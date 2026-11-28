@@ -1,7 +1,7 @@
 # VGL 5.0 — Checkpoint
 
 Missão: Prompt Mestre VGL 5.0 (2026-11-28). Relatório completo: `docs/vgl5/VGL5_REPORT.md`.
-Estado: **CONCLUÍDA, PUBLICADA E VALIDADA EM PRODUÇÃO**, com as ressalvas da seção "Pendências".
+Estado: **CONCLUÍDA, PUBLICADA E VALIDADA EM PRODUÇÃO**. Sucedida pela VGL 5.1 (`docs/vgl51/VGL51_CHECKPOINT.md`), que fechou a pendência 1 (perfil público ligado, validado em produção) e a 3 (Treino), e corrigiu o registro sobre FACEIT nos agregados, com as ressalvas da seção "Pendências".
 
 ## Estado exato (2026-11-28)
 
