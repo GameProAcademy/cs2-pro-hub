@@ -39,7 +39,7 @@ Implementação: `src/lib/maps/mapRanking.ts` (pura, determinística), testes em
 - o jogador jogou pelo menos 10 rounds (uma partida lida em parte ou abandonada cedo não conta como encerrada);
 - a partida tem rating.
 
-Entram as partidas do overview, que é construído só a partir de demos analisadas (`loadPlayerOverview` parte de `demo_jobs`). Partidas nativas da FACEIT não entram (ver Frente 8).
+Entram as partidas do overview. **Correção (VGL 5.1, 2026-11-28):** o overview lê todas as `match_metrics` do jogador, de qualquer fonte, e não só as de demos, como dizia esta linha. Desde a VGL 5.1, o Melhor Mapa ignora explicitamente partidas importadas, porque usa o rating, que só a demo tem (`docs/vgl51/VGL51_FACEIT_INTEGRATION.md`).
 
 **Sinais e pesos.** Os sinais são agregados pela regra canônica (`metrics-catalog-v2.1`), com peso de recência de meia-vida de 120 dias, contada a partir da partida mais nova (o resultado não depende do relógio).
 
@@ -186,7 +186,7 @@ O botão "Falar com o Treinador" abre o chat flutuante da página atual com um r
 
 **Defeito latente corrigido.** Quando o resolver ligava uma observação FACEIT a uma partida de demo, o worker sobrescrevia `source_*` e `match_metrics` da demo. Agora só linhas `data_source='faceit'` são gravadas (`faceitWritableMatchIds`, com `.eq("data_source","faceit")` como segunda trava). Uma ligação a uma demo vira só vínculo e é contada em `linked_to_demo`.
 
-**Superfície nova.** O card "Partidas FACEIT" no Perfil fica rotulado como dado do FACEIT e separado do Score, do DNA e dos agregados, que continuam só de demos.
+**Superfície nova.** O card "Partidas FACEIT" no Perfil fica rotulado como dado do FACEIT. **Correção (VGL 5.1):** os agregados não eram "só de demos"; o overview já lia as `match_metrics` FACEIT. A VGL 5.1 criou a regra explícita por métrica (`METRIC_SOURCE_POLICY`).
 
 **Parser não tocado.**
 

@@ -4,7 +4,7 @@
 > da fase ativa. Protocolo: `docs/checkpoints/README.md`. Este arquivo não é verdade
 > absoluta: confira o estado real do GitHub (seção 24) e corrija-o se divergir.
 
-Atualizado em: 2026-11-28 (America/Sao_Paulo) — VGL 5.0 CONCLUÍDA, PUBLICADA E VALIDADA EM PRODUÇÃO · por: sessão Claude
+Atualizado em: 2026-11-28 (America/Sao_Paulo) — VGL 5.1 PUBLICADA E VALIDADA EM PRODUÇÃO (pendências externas registradas) · por: sessão Claude
 `session_012aG79D5h8yCsYxNjWpDaHG`
 
 Estados usados: CONFIRMADO · IMPLEMENTADO, NÃO VALIDADO · VALIDADO EM TESTE · VALIDADO EM
@@ -12,23 +12,23 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 
 ## ESTADO EXATO PARA RETOMADA
 
-| Item                               | Valor                                                                                                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fase atual                         | **VGL 5.0 — concluída, publicada e validada em produção** — `docs/checkpoints/VGL5_CHECKPOINT.md`                                                            |
-| Etapa atual                        | Encerramento documental da VGL 5.0                                                                                                                           |
-| Última etapa concluída             | VGL 5.0: #436–#443, migration `20261128120000`, deploy Lovable `a28754af` (bundle `index-BYzvy3f2`)                                                          |
-| Operações em andamento             | Nenhuma                                                                                                                                                      |
-| Processos em execução              | Nenhum                                                                                                                                                       |
-| Branch ativa                       | `vgl5/9-docs`                                                                                                                                                |
-| Último commit confirmado em `main` | `ab1cb961` (merge do #443)                                                                                                                                   |
-| Build validado em produção         | App: deploy `a28754af` de `ab1cb961` (bundle `index-BYzvy3f2`). Worker: inalterado (Railway `c372485e`, R5.8.32)                                             |
-| Gates mais recentes                | CI verde em todos os PRs #436–#443 antes do merge                                                                                                            |
-| Problemas abertos                  | Perfil público "ligado" sem validação ponta a ponta (depende do switch do dono); FACEIT sem conta com partidas CS2; revisão do mapeamento prioridade → curso |
-| **Próxima ação exata**             | Dono: ligar o perfil público numa conta de teste e conferir `/p/<ID>` e a comparação; depois desligar                                                        |
-| Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migration `20261128120000`, merges #436–#443, deploy `a28754af`                                                               |
-| Ações manuais necessárias          | Validar o perfil público ligado (acima)                                                                                                                      |
+| Item                               | Valor                                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Fase atual                         | **VGL 5.1 — 12 frentes publicadas e validadas em produção** — `docs/vgl51/VGL51_CHECKPOINT.md`                               |
+| Etapa atual                        | Encerramento documental da VGL 5.1                                                                                           |
+| Última etapa concluída             | VGL 5.1: #445–#454, migration `20261128190000`, deploy Lovable `730d8151` (bundle `index-CeYbIuH3`)                          |
+| Operações em andamento             | Nenhuma                                                                                                                      |
+| Processos em execução              | Nenhum                                                                                                                       |
+| Branch ativa                       | `vgl51/z-docs`                                                                                                               |
+| Último commit confirmado em `main` | `ac0ed668` (merge do #454)                                                                                                   |
+| Build validado em produção         | App: deploy `730d8151` de `ac0ed668` (bundle `index-CeYbIuH3`). Worker: inalterado                                           |
+| Gates mais recentes                | CI verde em todos os PRs #445–#454 antes do merge                                                                            |
+| Problemas abertos                  | FACEIT sem conta com partidas CS2; PWA sem teste em iOS/macOS Safari/Edge/Android reais; perfil público com foto não testado |
+| **Próxima ação exata**             | Dono: conectar uma conta FACEIT com histórico de CS2 e testar a instalação do PWA em iPhone/Android                          |
+| Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migration `20261128190000`, merges #445–#454, deploys `9958c379`, `daae8381`, `730d8151`      |
+| Ações manuais necessárias          | As do item "Próxima ação exata"                                                                                              |
 
-Última missão: VGL 5.0 — `docs/checkpoints/VGL5_CHECKPOINT.md` e `docs/vgl5/VGL5_REPORT.md`. Antes: UX-1.0 — `docs/checkpoints/UX1_0_CHECKPOINT.md`. Missão anterior: Steam/Valve — `docs/steam/STEAM_CHECKPOINT.md`. Última fase concluída: PM5 — `docs/pm5/PM5_CHECKPOINT.md` e `docs/pm5/PM5_REPORT.md`.
+Última missão: VGL 5.1 — `docs/vgl51/VGL51_CHECKPOINT.md` e `docs/vgl51/VGL51_FINAL_REPORT.md`. Antes: VGL 5.0 — `docs/checkpoints/VGL5_CHECKPOINT.md` e `docs/vgl5/VGL5_REPORT.md`. Antes: UX-1.0 — `docs/checkpoints/UX1_0_CHECKPOINT.md`. Missão anterior: Steam/Valve — `docs/steam/STEAM_CHECKPOINT.md`. Última fase concluída: PM5 — `docs/pm5/PM5_CHECKPOINT.md` e `docs/pm5/PM5_REPORT.md`.
 
 ## 1. Identificação
 
@@ -309,6 +309,11 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> Atualização 2026-11-28 (VGL 5.1):
+>
+> - `main` `ac0ed668` + o PR documental. 12 frentes publicadas (deploy `730d8151`, bundle `index-CeYbIuH3`) e validadas em produção (#445–#454).
+>   Ver `docs/vgl51/VGL51_CHECKPOINT.md`. Pendências: FACEIT com partida real, PWA em aparelhos reais, perfil com foto.
+>
 > Atualização 2026-11-28 (VGL 5.0):
 >
 > - `main` `ab1cb961` + o PR documental. 10 frentes publicadas (deploy `a28754af`) e validadas em produção (#436–#443). Ver
