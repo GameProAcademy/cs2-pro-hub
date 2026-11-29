@@ -40,11 +40,14 @@ import type { OverviewMatch } from "@/lib/playerOverview";
 import { getMatchRounds } from "@/lib/rounds.functions";
 import { cn } from "@/lib/utils";
 import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
+import { ArsenalMatchBody } from "@/components/arsenal/ArsenalPage";
+import { getMatchArsenal } from "@/lib/arsenal.functions";
 
 export const MATCH_ROOM_TABS = [
   "summary",
   "rounds",
   "duels",
+  "weapons",
   "deaths",
   "utility",
   "map",
@@ -57,6 +60,7 @@ const TAB_ICON: Record<MatchRoomTab, GameIconName> = {
   summary: "target",
   rounds: "rounds",
   duels: "crosshair",
+  weapons: "rifle",
   deaths: "skull",
   utility: "grenade",
   map: "map",
@@ -139,6 +143,8 @@ export function RealMatchRoomPage({
                       <RealRoundsPage search={{ matchId }} onSearch={noop} />
                     ) : tab === "duels" ? (
                       <RealCombatPage search={{ matchId }} onSearch={noop} />
+                    ) : tab === "weapons" ? (
+                      <MatchWeaponsTab matchId={matchId} />
                     ) : tab === "deaths" ? (
                       <RealDeathReviewPage
                         search={{ matchId, event: search.event }}
@@ -175,6 +181,28 @@ export function RealMatchRoomPage({
       </div>
     </AppShell>
   );
+}
+
+/** VGL 6.0: the Arsenal of this one match (the player's own events only). */
+function MatchWeaponsTab({ matchId }: { matchId: string }) {
+  const t = useT();
+  const q = useQuery({
+    queryKey: ["arsenal", "match", matchId],
+    queryFn: () => getMatchArsenal({ data: { matchId } }),
+    staleTime: 5 * 60_000,
+  });
+  if (q.isPending) return <LoadingState />;
+  if (q.isError)
+    return (
+      <ErrorState
+        title={t("real.error.title")}
+        description={t("real.error.description")}
+        onRetry={() => void q.refetch()}
+      />
+    );
+  if (!q.data)
+    return <EmptyState title={t("room.tab.weapons")} description={t("vgl6.match.empty")} />;
+  return <ArsenalMatchBody payload={q.data} />;
 }
 
 /** "Mirage · 17 nov": the visible title is the match itself; "Sala da Partida" is internal. */

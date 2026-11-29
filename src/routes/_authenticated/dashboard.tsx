@@ -44,6 +44,7 @@ import {
 } from "@/services/playerService";
 import type { TranslationKey } from "@/i18n";
 import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
+import { ArsenalDashboardStrip } from "@/components/arsenal/ArsenalDashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -116,6 +117,8 @@ function RealDashboardPage() {
                 <RealProScoreCard />
                 <DnaIdentityCard fallback={<RealDnaSummary />} />
               </div>
+              {/* VGL 6.0: the Arsenal strip (hidden until there is at least one demo match). */}
+              <ArsenalDashboardStrip />
               <CoachWordCard section="dashboard" />
               <HomeCommandRow matches={overview.matches} />
               {overview.matches.length ? (

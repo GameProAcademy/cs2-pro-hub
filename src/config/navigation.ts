@@ -17,6 +17,7 @@ import {
   Coins,
   TrendingUp,
   Bookmark,
+  Swords,
 } from "lucide-react";
 
 import type { TranslationKey } from "@/i18n/config";
@@ -38,6 +39,7 @@ export const navItems: NavItem[] = [
   { labelKey: "nav.moments", to: "/moments", icon: Bookmark },
   { labelKey: "nav.playerDna", to: "/player-dna", icon: Dna },
   { labelKey: "nav.maps", to: "/maps", icon: MapPinned },
+  { labelKey: "nav.arsenal", to: "/arsenal", icon: Swords },
   { labelKey: "nav.deaths", to: "/deaths", icon: Skull },
   { labelKey: "nav.replay", to: "/replay", icon: Film },
   { labelKey: "nav.combat", to: "/duels", icon: Crosshair },
@@ -102,8 +104,9 @@ export const navAreas: NavArea[] = [
       item("/performance"),
       item("/evolution"),
       item("/maps"),
+      item("/arsenal"),
     ],
-    paths: ["/analysis", "/player-dna", "/performance", "/evolution", "/maps"],
+    paths: ["/analysis", "/player-dna", "/performance", "/evolution", "/maps", "/arsenal"],
   },
   {
     id: "training",
