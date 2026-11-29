@@ -139,19 +139,19 @@ const XRAY_ART: Record<string, string> = {
   decision: HUD.icon_c4_default,
 };
 
-export function XRayBody({ x }: { x: XRayDiagnosis }) {
+export function XRayBody({
+  x,
+  afterRail,
+}: {
+  x: XRayDiagnosis;
+  /** VGL 5.4: rendered right after the 01 › 02 › 03 rail (the page's Palavra do Treinador). */
+  afterRail?: ReactNode;
+}) {
   const t = useT();
   const { intlTag } = useI18n();
   return (
     <div className="space-y-8" data-xray-version={x.version} data-xray-state={x.state}>
-      <p className="surface-panel flex items-start gap-3 rounded-lg border border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-        <GameIcon name="rounds" className="mt-0.5 size-4 shrink-0 text-context" />
-        {fill(t("xray.sample"), {
-          matches: x.sample.matches,
-          rounds: x.sample.rounds ?? NOT_AVAILABLE_MARK,
-          decided: x.sample.decided,
-        })}
-      </p>
+      {/* VGL 5.4: the 01 › 02 › 03 rail is the first card of the page. */}
       <BriefingRail
         steps={[
           {
@@ -174,6 +174,15 @@ export function XRayBody({ x }: { x: XRayDiagnosis }) {
           },
         ]}
       />
+      {afterRail}
+      <p className="surface-panel flex items-start gap-3 rounded-lg border border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+        <GameIcon name="rounds" className="mt-0.5 size-4 shrink-0 text-context" />
+        {fill(t("xray.sample"), {
+          matches: x.sample.matches,
+          rounds: x.sample.rounds ?? NOT_AVAILABLE_MARK,
+          decided: x.sample.decided,
+        })}
+      </p>
       {x.state === "IN_FORMATION" ? (
         <p className="flex items-start gap-3 rounded-lg border border-warning/25 bg-warning/8 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
           <GameIcon name="alert" className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -406,7 +415,7 @@ export function RealXRayPage() {
           title={t("analysis.title")}
           description={t("analysis.description")}
         />
-        <CoachWordCard section="analysis" />
+        {query.data && query.data.state !== "EMPTY" ? null : <CoachWordCard section="analysis" />}
         {query.isPending ? (
           <LoadingState />
         ) : query.isError || !query.data ? (
@@ -425,7 +434,7 @@ export function RealXRayPage() {
             <WithOverview>{(overview) => <OverviewStatePanel overview={overview} />}</WithOverview>
           </>
         ) : (
-          <XRayBody x={query.data} />
+          <XRayBody x={query.data} afterRail={<CoachWordCard section="analysis" />} />
         )}
       </div>
     </AppShell>

@@ -6,7 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CircleDashed } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { DnaRadarA, type RadarAxis } from "@/components/charts/DnaRadarA";
 import { ChartCard } from "@/components/common/ChartCard";
@@ -38,7 +38,14 @@ export const PLAYER_DNA_QUERY_KEY = ["player", "dna"] as const;
 
 const DNA_ART = DIMENSION_ART;
 
-export function DnaBody({ dna }: { dna: RealPlayerDna }) {
+export function DnaBody({
+  dna,
+  afterRadar,
+}: {
+  dna: RealPlayerDna;
+  /** VGL 5.4: rendered right after the radar (the page's Palavra do Treinador). */
+  afterRadar?: ReactNode;
+}) {
   const { t, intlTag, locale } = useI18n();
   const observed = dna.dimensions.filter((d) => d.value !== null);
   const [selected, setSelected] = useState<DnaDimension | null>(null);
@@ -201,6 +208,7 @@ export function DnaBody({ dna }: { dna: RealPlayerDna }) {
           </div>
         </section>
       ) : null}
+      {afterRadar}
       {stable ? (
         <DnaSignature
           dims={dna.dimensions}
@@ -555,7 +563,9 @@ export function RealPlayerDnaPage() {
           title={t("dna.title")}
           description={t("real.dna.description")}
         />
-        <CoachWordCard section="playerDna" />
+        {/* VGL 5.4: with data the radar comes first and the Palavra do Treinador right after
+            it (inside DnaBody); in every other state it stays here. */}
+        {query.data && query.data.state !== "EMPTY" ? null : <CoachWordCard section="playerDna" />}
         {query.isPending ? (
           <LoadingState />
         ) : query.isError || !query.data ? (
@@ -574,7 +584,7 @@ export function RealPlayerDnaPage() {
             <WithOverview>{(overview) => <OverviewStatePanel overview={overview} />}</WithOverview>
           </>
         ) : (
-          <DnaBody dna={query.data} />
+          <DnaBody dna={query.data} afterRadar={<CoachWordCard section="playerDna" />} />
         )}
       </div>
     </AppShell>

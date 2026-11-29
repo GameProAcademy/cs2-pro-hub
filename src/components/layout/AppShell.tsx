@@ -73,7 +73,7 @@ function NavLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
                         className={cn(
                           "relative flex min-h-9 items-center gap-2 rounded px-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           on &&
-                            "bg-primary/10 font-semibold text-foreground before:absolute before:-left-[9px] before:top-1.5 before:h-6 before:w-0.5 before:rounded-full before:bg-primary",
+                            "font-semibold text-foreground before:absolute before:-left-[9px] before:top-1.5 before:h-6 before:w-0.5 before:rounded-full before:bg-primary",
                         )}
                       >
                         <span
