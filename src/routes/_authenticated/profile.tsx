@@ -422,7 +422,7 @@ function ProfilePage() {
                 <span aria-hidden className="h-3 w-1 -skew-x-12 rounded-sm bg-primary" />
                 {t("vgl52.profile.accounts")}
               </h2>
-              <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <SteamPanel callback={steamCallback} />
                 <div id="faceit" className="min-w-0">
                   <FaceitPanel callback={faceitCallback} />

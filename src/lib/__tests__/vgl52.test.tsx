@@ -125,6 +125,8 @@ describe("wiring", () => {
   it("dashboard greeting replaces the Dashboard title; period from the viewer's clock", () => {
     const d = read("src/routes/_authenticated/dashboard.tsx");
     expect(d).toContain("<GreetingHeader />");
+    // The player's in-game nickname first (player profile), then account names.
+    expect(d).toContain("player?.nickname?.trim() || account?.nickname?.trim()");
     expect(d).toContain("useEffect(() => setPeriod(dayPeriod(new Date().getHours())), [])");
     expect([dayPeriod(8), dayPeriod(14), dayPeriod(21), dayPeriod(3)]).toEqual([
       "morning",
@@ -150,7 +152,7 @@ describe("wiring", () => {
   it("profile: three account cards side by side; FACEIT matches card gone", () => {
     const p = read("src/routes/_authenticated/profile.tsx");
     expect(p).toContain("<GamersClubAccountCard />");
-    expect(p).toContain("md:grid-cols-2 xl:grid-cols-3");
+    expect(p).toContain("items-start gap-5 md:grid-cols-2 xl:grid-cols-3");
     expect(p).not.toContain("<FaceitMatchesCard");
     expect(p).toContain("extraActions={<PublicProfileShortcut />}");
     expect(read("src/components/profile/IdentitiesCard.tsx")).not.toContain(

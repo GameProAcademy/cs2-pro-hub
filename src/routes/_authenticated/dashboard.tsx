@@ -8,6 +8,7 @@ import { DemoDataNotice } from "@/components/common/DemoDataNotice";
 import { MetricCard } from "@/components/common/MetricCard";
 import { PageHeader } from "@/components/common/PageHeader";
 import { useAccount } from "@/hooks/useAccount";
+import { usePlayerProfile } from "@/hooks/usePlayerProfile";
 import { dayPeriod } from "@/lib/greeting";
 import { AppShell } from "@/components/layout/AppShell";
 import { MapPoolCard } from "@/components/real/MapPool";
@@ -67,9 +68,12 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function GreetingHeader() {
   const t = useT();
   const { data: account } = useAccount();
+  // The in-game nickname lives in the player profile; the account row only has display data.
+  const { data: player } = usePlayerProfile();
   const [period, setPeriod] = useState<ReturnType<typeof dayPeriod> | null>(null);
   useEffect(() => setPeriod(dayPeriod(new Date().getHours())), []);
-  const nick = account?.nickname?.trim() || account?.display_name?.trim() || "";
+  const nick =
+    player?.nickname?.trim() || account?.nickname?.trim() || account?.display_name?.trim() || "";
   const hello = nick
     ? t("vgl52.greeting.hello").replace("{nick}", nick)
     : t("vgl52.greeting.helloAnon");
