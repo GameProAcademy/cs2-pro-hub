@@ -70,45 +70,6 @@ export function DnaBody({ dna }: { dna: RealPlayerDna }) {
       {/* VGL 5.1 (Frente 12.1): "Identidade técnica" (IdentityCard) is not shown on this page —
           the Assinatura técnica below carries the same reading. The component stays in use
           elsewhere. */}
-      <details className="group rounded-lg border border-border px-4 py-3" data-dna-basis>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground">
-          <span className="flex items-center gap-2">
-            <GameIcon name="rounds" className="size-4 text-context" />
-            {fill(t("vgl3.dna.basis"), { matches: dna.matches })}
-          </span>
-          <span
-            aria-hidden
-            className="text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
-          >
-            ›
-          </span>
-        </summary>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {t("real.dna.basis")
-            .replace("{matches}", String(dna.matches))
-            .replace("{rounds}", dna.rounds === null ? "—" : String(dna.rounds))
-            .replace("{partial}", String(dna.partialMatches))}
-        </p>
-        <p className="mt-2 font-mono text-xs text-muted-foreground" data-testid="dna-snapshot">
-          {dna.snapshot?.createdAt
-            ? t("real.dna.snapshot")
-                .replace("{version}", dna.snapshot.dnaVersion ?? "—")
-                .replace(
-                  "{date}",
-                  new Date(dna.snapshot.createdAt).toLocaleString(intlTag, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }),
-                )
-                .replace("{n}", String(dna.snapshot.matchCount))
-            : t("real.dna.snapshotPending")}
-        </p>
-        {stable && observed.length >= 3 ? (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground" data-dna-radar-method>
-            {fill(t("real.dna.radarSub"), { min: DNA_MIN_EVENT_SAMPLE })}
-          </p>
-        ) : null}
-      </details>
       {dna.state === "INSUFFICIENT_SAMPLE" ? (
         <p className="rounded-lg border border-warning/25 bg-warning/8 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
           {t("real.dna.insufficient")
@@ -142,12 +103,12 @@ export function DnaBody({ dna }: { dna: RealPlayerDna }) {
             </InfoTip>
           </div>
           <div
-            className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start"
+            className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center"
             data-dna-focus-layout
           >
             <div className="min-w-0">
               {/* UX-1.6 / R-14: radar A — ten axes always, empty axes dashed, one selection. */}
-              <DnaRadarA axes={axes} selected={selected} onSelect={setSelected} />
+              <DnaRadarA axes={axes} selected={selected} onSelect={setSelected} animate />
               <p className="sr-only" aria-live="polite" data-dna-announce>
                 {selectedDim
                   ? fill(t("real.dna.selected"), {
@@ -252,6 +213,46 @@ export function DnaBody({ dna }: { dna: RealPlayerDna }) {
           }}
         />
       ) : null}
+      {/* VGL 5.2 (5): the reading's basis sits right after the Assinatura técnica. */}
+      <details className="group rounded-lg border border-border px-4 py-3" data-dna-basis>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground">
+          <span className="flex items-center gap-2">
+            <GameIcon name="rounds" className="size-4 text-context" />
+            {fill(t("vgl3.dna.basis"), { matches: dna.matches })}
+          </span>
+          <span
+            aria-hidden
+            className="text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          >
+            ›
+          </span>
+        </summary>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {t("real.dna.basis")
+            .replace("{matches}", String(dna.matches))
+            .replace("{rounds}", dna.rounds === null ? "—" : String(dna.rounds))
+            .replace("{partial}", String(dna.partialMatches))}
+        </p>
+        <p className="mt-2 font-mono text-xs text-muted-foreground" data-testid="dna-snapshot">
+          {dna.snapshot?.createdAt
+            ? t("real.dna.snapshot")
+                .replace("{version}", dna.snapshot.dnaVersion ?? "—")
+                .replace(
+                  "{date}",
+                  new Date(dna.snapshot.createdAt).toLocaleString(intlTag, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }),
+                )
+                .replace("{n}", String(dna.snapshot.matchCount))
+            : t("real.dna.snapshotPending")}
+        </p>
+        {stable && observed.length >= 3 ? (
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground" data-dna-radar-method>
+            {fill(t("real.dna.radarSub"), { min: DNA_MIN_EVENT_SAMPLE })}
+          </p>
+        ) : null}
+      </details>
       <div className="grid gap-5 lg:grid-cols-2">
         {ordered
           .filter((d) => !(focusOn && d.dimension === focusDim?.dimension))
