@@ -22,3 +22,11 @@ Sem migrations. Parser, Score, motor do Coach, RLS e fluxo de envio não tocados
 Cadastro com FACEIT usa o fluxo existente (PM5): conta nova só com e-mail verificado pela
 FACEIT e sem conta no CS2 PRO; FACEIT já conectada e primeira sincronização enfileirada. Não
 testado ponta a ponta nesta sessão (exige uma conta FACEIT nova).
+
+## VGL 5.4 (29/11/2026, 04:14)
+
+- Cursos do catálogo: semanas de novo uma por linha; removido o texto de comentário que aparecia na tela (um `//` dentro do JSX do #457).
+- Menu lateral: item de submenu selecionado sem fundo verde (barra lateral, negrito e hover mantidos).
+- Player DNA: radar primeiro, Palavra do Treinador logo depois; montagem do radar começa 0,6 s depois de entrar na tela e roda ~1,5× mais devagar.
+- Performance: CS2 PRO Score primeiro, Palavra do Treinador depois.
+- Meu Raio-X: trilho 01 Observado › 02 Inferência › 03 Recomendação primeiro, Palavra do Treinador depois.

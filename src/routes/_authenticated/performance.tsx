@@ -60,8 +60,9 @@ function RealPerformancePage() {
           title={t("performance.title")}
           description={t("performance.description")}
         />
-        <CoachWordCard section="performance" />
+        {/* VGL 5.4: the CS2 PRO Score first, the Palavra do Treinador right after it. */}
         <ProScoreContext />
+        <CoachWordCard section="performance" />
         <WithOverview>
           {(overview) =>
             overview.matches.length === 0 ? (

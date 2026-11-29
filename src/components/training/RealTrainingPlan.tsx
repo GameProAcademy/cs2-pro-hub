@@ -150,8 +150,8 @@ function PlanView({
       ) : (
         <>
           <p className="text-xs text-muted-foreground">{t("training.real.frequency")}</p>
-          // VGL 5.2 (10): weeks in two columns on desktop instead of a tall single column.
-          <ol className="grid gap-4 lg:grid-cols-2 lg:items-start">
+          {/* VGL 5.4: one week per row again (owner's request). */}
+          <ol className="space-y-4">
             {plan.weeks.map((w) => (
               <li
                 key={w.week}
