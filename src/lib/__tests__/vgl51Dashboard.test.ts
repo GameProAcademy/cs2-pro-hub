@@ -44,6 +44,14 @@ describe("Score card (Frente 4)", () => {
 
   it("keeps the number, tooltips and details link; reads contributions without recomputing", () => {
     expect(card).toContain("<ScoreHero score={score} tips={<ScoreTips />} />");
+    // VGL 5.2 (3): a single tooltip — "What the Score means".
+    const tips = src.slice(
+      src.indexOf("export function ScoreTips"),
+      src.indexOf("function topContributions"),
+    );
+    expect(tips.match(/<InfoTip/g)?.length).toBe(1);
+    expect(tips).toContain("vgl5.score.tip.meaning");
+    expect(tips).not.toContain("vgl5.score.tip.method");
     expect(card).toContain('hash="cs2-pro-score"');
     expect(card).toContain("c.available && c.contribution > 0");
     expect(card).not.toMatch(/weight\s*\*|computeProScore|buildProScore/);
@@ -55,7 +63,10 @@ describe("Score card on phones (production sweep 360–430 px)", () => {
     const src = read("src/components/real/RealProScore.tsx");
     expect(src).toContain('<ol className="grid grid-cols-[minmax(0,1fr)] gap-2" data-score-top>');
     expect(src).toContain('<span className="min-w-0 flex-1 break-words text-sm font-medium">');
-    const top = src.slice(src.indexOf("data-score-top"), src.indexOf("data-score-identity-cta"));
+    const top = src.slice(
+      src.indexOf("data-score-top"),
+      src.indexOf("export function RealProScoreCard"),
+    );
     expect(top).not.toContain("truncate");
   });
 });

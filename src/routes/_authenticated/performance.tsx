@@ -199,17 +199,12 @@ function ProScoreContext() {
       className="surface-panel vgl-grid relative overflow-hidden rounded-xl border border-border p-4 sm:p-6"
     >
       <span aria-hidden className="absolute left-0 top-0 h-full w-1 bg-primary" />
-      <h2
-        id="cs2-pro-score-title"
-        className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-foreground"
-      >
-        <MetricTerm id="proScore" variant="label" />
+      {/* VGL 5.2 (7): no white repeated title (the lime badge is the title); the explanation
+          sits under the badge; one tooltip. The heading stays for assistive technology. */}
+      <h2 id="cs2-pro-score-title" className="sr-only">
+        {t("vgl5.score.badge")}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {t("real.proScoreContext.body")}
-      </p>
-      {/* VGL 5.0: the three explanations are tooltips beside the Score (ScoreTips). */}
-      <RealProScoreDetails />
+      <RealProScoreDetails intro={t("real.proScoreContext.body")} />
     </section>
   );
 }

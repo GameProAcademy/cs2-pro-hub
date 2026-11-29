@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import { DnaRadarChart } from "@/components/charts/DnaRadarChart";
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -6,6 +7,8 @@ import { ChartCard } from "@/components/common/ChartCard";
 import { DemoDataNotice } from "@/components/common/DemoDataNotice";
 import { MetricCard } from "@/components/common/MetricCard";
 import { PageHeader } from "@/components/common/PageHeader";
+import { useAccount } from "@/hooks/useAccount";
+import { dayPeriod } from "@/lib/greeting";
 import { AppShell } from "@/components/layout/AppShell";
 import { MapPoolCard } from "@/components/real/MapPool";
 import { BestMapHero } from "@/components/cs2/BestMap";
@@ -60,17 +63,36 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DEMO_DATA ? DemoDashboardPage : RealDashboardPage,
 });
 
+/** VGL 5.2 (2): a greeting with the player's nickname replaces the repeated "Dashboard" title. */
+function GreetingHeader() {
+  const t = useT();
+  const { data: account } = useAccount();
+  const [period, setPeriod] = useState<ReturnType<typeof dayPeriod> | null>(null);
+  useEffect(() => setPeriod(dayPeriod(new Date().getHours())), []);
+  const nick = account?.nickname?.trim() || account?.display_name?.trim() || "";
+  const hello = nick
+    ? t("vgl52.greeting.hello").replace("{nick}", nick)
+    : t("vgl52.greeting.helloAnon");
+  const title = period ? `${hello} ${t(`vgl52.greeting.${period}`)}` : hello;
+  return (
+    <div data-dashboard-greeting={period ?? "pending"}>
+      <PageHeader
+        eyebrow={t("dashboard.eyebrow")}
+        title={title}
+        titleNormalCase
+        description={`${t("vgl52.greeting.ready")} ${t("real.dashboard.description")}`}
+      />
+    </div>
+  );
+}
+
 /** Production: only the player's own persisted data, or an honest state. */
 function RealDashboardPage() {
   const t = useT();
   return (
     <AppShell>
       <div className="space-y-8">
-        <PageHeader
-          eyebrow={t("dashboard.eyebrow")}
-          title={t("dashboard.title")}
-          description={t("real.dashboard.description")}
-        />
+        <GreetingHeader />
         <PendingActionsBanner />
         <WithOverview>
           {(overview) => (

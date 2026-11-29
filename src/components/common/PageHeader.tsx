@@ -6,6 +6,7 @@ export function PageHeader({
   description,
   actions,
   titleAddon,
+  titleNormalCase,
 }: {
   eyebrow?: string | undefined;
   title: string;
@@ -13,6 +14,8 @@ export function PageHeader({
   actions?: ReactNode;
   /** VGL 5.1: a small control right after the title (e.g. an explanatory InfoTip). */
   titleAddon?: ReactNode;
+  /** VGL 5.2: keep the title's own case (a greeting with the player's nickname). */
+  titleNormalCase?: boolean;
 }) {
   return (
     <header className="relative isolate flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -41,7 +44,13 @@ export function PageHeader({
           </p>
         ) : null}
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-semibold uppercase tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className={
+              titleNormalCase
+                ? "text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+                : "text-2xl font-semibold uppercase tracking-tight text-foreground sm:text-3xl"
+            }
+          >
             {title}
           </h1>
           {titleAddon}

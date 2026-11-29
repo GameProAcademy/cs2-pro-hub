@@ -12,6 +12,7 @@ import {
   STACK_WIDE,
 } from "@/lib/ui/stackedTable";
 import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
@@ -49,26 +50,62 @@ const pct = (v: number, tag: string, digits = 0) =>
     minimumFractionDigits: digits,
   }).format(v * 100);
 
-/** The three explanations of the Score, as tooltips (texts unchanged, 5 languages). */
+/**
+ * VGL 5.2 (3, 7): one explanation beside the Score — "What the Score means". How it is computed
+ * is already the text under the badge / the details link, so that tooltip is gone; on
+ * Performance the "Score vs match rating" note joins this same tooltip instead of a third one.
+ */
 export function ScoreTips({ withRating = false }: { withRating?: boolean }) {
-  const { t, intlTag } = useI18n();
+  const { t } = useI18n();
   return (
-    <>
-      <InfoTip id="method" label={t("vgl5.score.tip.method")} title={t("vgl5.score.tip.method")}>
-        {fill(t("score.method"), {
-          minimum: PRO_SCORE_MIN_MATCHES,
-          minCoverage: pct(PRO_SCORE_MIN_COVERAGE, intlTag),
-        })}
-      </InfoTip>
-      <InfoTip id="meaning" label={t("vgl5.score.tip.meaning")} title={t("vgl5.score.tip.meaning")}>
-        {t("score.notPercentile")} {t("score.dnaDifference")}
-      </InfoTip>
-      {withRating ? (
-        <InfoTip id="rating" label={t("vgl5.score.tip.rating")} title={t("vgl5.score.tip.rating")}>
-          {t("real.proScoreContext.instead")}
-        </InfoTip>
-      ) : null}
-    </>
+    <InfoTip id="meaning" label={t("vgl5.score.tip.meaning")} title={t("vgl5.score.tip.meaning")}>
+      {t("score.notPercentile")} {t("score.dnaDifference")}
+      {withRating ? <> {t("real.proScoreContext.instead")}</> : null}
+    </InfoTip>
+  );
+}
+
+/** VGL 5.2: the components with the largest contribution (read as is, nothing recomputed). */
+function topContributions(score: ProScore | undefined, n: number) {
+  return score && score.state === "READY"
+    ? [...score.components]
+        .filter((c) => c.available && c.contribution > 0)
+        .sort((a, b) => b.contribution - a.contribution || a.id.localeCompare(b.id))
+        .slice(0, n)
+    : [];
+}
+
+export function TopContributions({
+  items,
+  className,
+}: {
+  items: ReturnType<typeof topContributions>;
+  className?: string;
+}) {
+  const { t, intlTag } = useI18n();
+  if (!items.length) return null;
+  return (
+    <div className={className}>
+      <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+        {t("vgl51.score.top")}
+      </h3>
+      <ol className="grid grid-cols-[minmax(0,1fr)] gap-2" data-score-top>
+        {items.map((c, i) => (
+          <li
+            key={c.id}
+            className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background/50 px-3 py-2"
+          >
+            <span className="font-mono text-xs text-muted-foreground">#{i + 1}</span>
+            <span className="min-w-0 flex-1 break-words text-sm font-medium">
+              {t(`score.c.${c.id}` as TranslationKey)}
+            </span>
+            <span className="font-mono text-sm tabular-nums text-primary">
+              +{new Intl.NumberFormat(intlTag, { maximumFractionDigits: 1 }).format(c.contribution)}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -84,13 +121,8 @@ export function RealProScoreCard() {
   const { t, intlTag } = useI18n();
   const query = useProScore();
   const score = query.data;
-  const top =
-    score && score.state === "READY"
-      ? [...score.components]
-          .filter((c) => c.available && c.contribution > 0)
-          .sort((a, b) => b.contribution - a.contribution || a.id.localeCompare(b.id))
-          .slice(0, 3)
-      : [];
+  // c.available && c.contribution > 0 — read from pro-score-v1, never recomputed.
+  const top = topContributions(score, 3);
   return (
     <section
       className="surface-panel vgl-grid relative isolate flex h-full flex-col overflow-hidden rounded-xl border border-border p-5 sm:p-6"
@@ -112,32 +144,7 @@ export function RealProScoreCard() {
       ) : (
         <>
           <ScoreHero score={score} tips={<ScoreTips />} />
-          {top.length ? (
-            <div className="mt-5">
-              <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                {t("vgl51.score.top")}
-              </h3>
-              <ol className="grid grid-cols-[minmax(0,1fr)] gap-2" data-score-top>
-                {top.map((c, i) => (
-                  <li
-                    key={c.id}
-                    className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background/50 px-3 py-2"
-                  >
-                    <span className="font-mono text-xs text-muted-foreground">#{i + 1}</span>
-                    <span className="min-w-0 flex-1 break-words text-sm font-medium">
-                      {t(`score.c.${c.id}` as TranslationKey)}
-                    </span>
-                    <span className="font-mono text-sm tabular-nums text-primary">
-                      +
-                      {new Intl.NumberFormat(intlTag, { maximumFractionDigits: 1 }).format(
-                        c.contribution,
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
+          <TopContributions items={top} className="mt-5" />
           <div className="mt-auto flex flex-wrap items-center justify-end gap-3 pt-5">
             <Link
               to="/performance"
@@ -204,7 +211,7 @@ export function ContributionBar({
 }
 
 /** Performance section body: the number, every component with its sample, and the method. */
-export function RealProScoreDetails() {
+export function RealProScoreDetails({ intro }: { intro?: ReactNode } = {}) {
   const { t, intlTag } = useI18n();
   const query = useProScore();
   if (query.isPending) return <LoadingState label={t("score.loading")} />;
@@ -217,9 +224,17 @@ export function RealProScoreDetails() {
       />
     );
   const score = query.data;
+  const top = topContributions(score, 5);
   return (
-    <div className="mt-4 space-y-4">
-      <ScoreHero score={score} size="xl" tips={<ScoreTips withRating />} />
+    <div className="space-y-5">
+      {/* VGL 5.2 (7): two columns on wide screens — the Score, then its largest contributions. */}
+      <div
+        className={cn("grid gap-6", top.length && "lg:grid-cols-2 lg:items-start")}
+        data-score-details-grid
+      >
+        <ScoreHero score={score} size="xl" tips={<ScoreTips withRating />} intro={intro} />
+        <TopContributions items={top} className="lg:border-l lg:border-border lg:pl-6" />
+      </div>
       {score.partialMatchesExcluded > 0 ? (
         <p className="text-xs text-muted-foreground">
           {fill(t("score.partialExcluded"), { n: score.partialMatchesExcluded })}

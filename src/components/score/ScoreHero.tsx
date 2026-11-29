@@ -77,12 +77,15 @@ function Chip({ children }: { children: ReactNode }) {
 export function ScoreHero({
   score,
   tips,
+  intro,
   size = "lg",
 }: {
   score: ProScore;
   /** Explanation buttons shown next to the label (InfoTip elements). */
   tips?: ReactNode;
   size?: "lg" | "xl";
+  /** VGL 5.2 (7): a short explanation right under the badge (Performance page). */
+  intro?: ReactNode;
 }) {
   const { t, intlTag } = useI18n();
   const ready = score.state === "READY" && score.score !== null;
@@ -95,6 +98,11 @@ export function ScoreHero({
         </span>
         {tips}
       </div>
+      {intro ? (
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground" data-score-intro>
+          {intro}
+        </p>
+      ) : null}
       {ready ? (
         <p className="flex items-baseline gap-2" data-pro-score-value>
           <span
