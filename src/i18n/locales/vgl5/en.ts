@@ -647,4 +647,64 @@ export const vgl5En = {
   "vgl6.match.round": "See round {n}",
   "vgl6.loading": "Loading the Arsenal…",
   "vgl6.unit.shotShare": "{p} of your shots",
+  "mr.title": "Match result",
+  "mr.team": "Your team",
+  "mr.opponent": "Opponent",
+  "mr.origin.derived": "Reconstructed",
+  "mr.origin.derivedTip": "Result reconstructed from the demo's valid rounds.",
+  "mr.origin.official": "Official",
+  "mr.origin.official.sourceTip": "Official result provided by the match source.",
+  "mr.origin.official.demoTip": "Official result recorded in the demo.",
+  "mr.status.incomplete": "Not verified",
+  "mr.status.incompleteTip":
+    "The official end of this match was not proven: no win or loss is declared.",
+  "mr.status.conflict": "Conflict",
+  "mr.status.conflictTip":
+    "The result evidence disagrees: no result is shown until it is reviewed.",
+  "mr.end.normal": "Official end",
+  "mr.end.surrender": "Surrender",
+  "mr.end.unverified": "Not verified",
+  "mr.overtime": "Overtime · {n} rounds",
+  "mr.partialScore":
+    "Partial score: some rounds have no confirmed winner and were not counted; they could not change the result.",
+  "mr.fact.rounds": "Rounds counted",
+  "mr.fact.played": "Rounds won (your team : opponent)",
+  "mr.fact.unresolved": "Rounds without a confirmed winner",
+  "mr.fact.end": "End of match",
+  "mr.fact.confidence": "Confidence",
+  "mr.confidence.HIGH": "High",
+  "mr.confidence.MEDIUM": "Medium",
+  "mr.confidence.NONE": "—",
+  "mr.conflictDetail": "From the demo rounds: {derived} (your team : opponent).",
+  "mr.method.label": "How the result is determined",
+  "mr.method.title": "Method cs2.match-result.v1",
+  "mr.method.body1":
+    "A trusted official result comes first. Without one, the result is reconstructed from the demo's valid rounds: each round counts for the team that won it, only with a confirmed winner.",
+  "mr.method.body2":
+    "CT and T are sides, not teams: your team is identified by the players who were on your side in each round, so switching sides does not change the count.",
+  "mr.method.body3":
+    "A win, loss or draw only exists when the official end of the match was proven (normal end or surrender). End of file is not enough, and unplayed rounds are never created.",
+  "mr.reason.no_rounds": "The match has no recorded rounds.",
+  "mr.reason.player_not_in_rounds":
+    "You could not be associated with a team in this demo's rounds.",
+  "mr.reason.player_in_both_teams": "You appear on both teams: the result cannot be attributed.",
+  "mr.reason.roster_inconsistent":
+    "The teams cannot be safely separated (a player changed sides outside the normal switch).",
+  "mr.reason.end_not_verified":
+    "This match was analysed before the integrity contract: its official end was not recorded.",
+  "mr.reason.integrity_not_eligible": "The demo does not prove the match ended.",
+  "mr.reason.round_count_mismatch": "The recorded rounds do not match the integrity check count.",
+  "mr.reason.unresolved_rounds_could_change_result":
+    "Some rounds without a confirmed winner could change the result.",
+  "mr.reason.partial_score": "Some rounds have no confirmed winner and were left out of the score.",
+  "mr.reason.legacy_winner_records":
+    "Some winners come from records made before the winner-evidence contract.",
+  "mr.reason.surrender_winner_unknown":
+    "The match ended by surrender, but which team gave up cannot be determined.",
+  "mr.reason.surrender_reason_contradicts_winner":
+    "The surrender reason contradicts the winner of the final round.",
+  "mr.reason.official_differs_from_rounds":
+    "The official result differs from the one reconstructed from the rounds.",
+  "mr.winRate.derived": "{n} reconstructed from rounds",
+  "mr.winRate.excluded": "{n} without a verified result (excluded)",
 } as const;

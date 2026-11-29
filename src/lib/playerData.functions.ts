@@ -12,6 +12,7 @@
  * left out of every aggregate the player sees, exactly as they are left out of the
  * persisted DNA snapshot. It fails closed.
  */
+import { resultInputsFromRows, type MatchResultInputsRow } from "@/lib/matchResult/inputs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -20,6 +21,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   type FlashAssistMethodView,
+  type MatchResultRoundsInput,
   buildOverview,
   type OverviewJobRow,
   type OverviewMatchRow,
@@ -176,11 +178,12 @@ export async function loadPlayerOverview(
   const matchIds = [...new Set(visibleMetrics.map((row) => row.match_id))];
   // Fase 4.0.1 — flash-assist provenance, read defensively: a missing table or a failed read
   // only means "method not recorded"; it never hides or changes a metric.
-  const [matchesRead, methods] = await Promise.all([
+  const [matchesRead, methods, resultInputs] = await Promise.all([
     matchIds.length
       ? supabase.from("matches").select(MATCH_COLUMNS).in("id", matchIds)
       : Promise.resolve({ data: [], error: null }),
     loadFlashMethods(supabase, playerIds, matchIds),
+    loadMatchResultInputs(supabase, playerIds, matchIds),
   ]);
   const { data: matches, error: matchesError } = matchesRead;
   if (matchesError)
@@ -192,9 +195,33 @@ export async function loadPlayerOverview(
     metrics: visibleMetrics as OverviewMetricRow[],
     matches: (matches ?? []) as OverviewMatchRow[],
     now: new Date(),
+    resultInputs,
   });
   for (const m of overview.matches) m.flashAssistMethod = methods.get(m.matchId) ?? "NOT_RECORDED";
   return overview;
+}
+
+/**
+ * cs2.match-result.v1 inputs (migration 20261129160000), read defensively: a missing function or a
+ * failed read returns null, and the overview keeps the stored results exactly as before.
+ */
+async function loadMatchResultInputs(
+  supabase: SupabaseClient<Database>,
+  playerIds: string[],
+  matchIds: string[],
+): Promise<Map<string, MatchResultRoundsInput> | null> {
+  if (!matchIds.length) return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase as SupabaseClient<any>).rpc("match_result_inputs", {
+      p_match_ids: matchIds,
+      p_player_ids: playerIds,
+    });
+    if (error || !Array.isArray(data)) return null;
+    return resultInputsFromRows(data as MatchResultInputsRow[]);
+  } catch {
+    return null;
+  }
 }
 
 async function loadFlashMethods(

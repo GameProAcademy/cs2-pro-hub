@@ -660,4 +660,67 @@ export const vgl5Es = {
   "vgl6.match.round": "Ver ronda {n}",
   "vgl6.loading": "Cargando el Arsenal…",
   "vgl6.unit.shotShare": "{p} de tus disparos",
+  "mr.title": "Resultado de la partida",
+  "mr.team": "Tu equipo",
+  "mr.opponent": "Rival",
+  "mr.origin.derived": "Reconstruido",
+  "mr.origin.derivedTip": "Resultado reconstruido a partir de las rondas válidas de la demo.",
+  "mr.origin.official": "Oficial",
+  "mr.origin.official.sourceTip": "Resultado oficial informado por la fuente de la partida.",
+  "mr.origin.official.demoTip": "Resultado oficial registrado en la demo.",
+  "mr.status.incomplete": "No verificado",
+  "mr.status.incompleteTip":
+    "El final oficial de esta partida no se comprobó: no se declara victoria ni derrota.",
+  "mr.status.conflict": "Conflicto",
+  "mr.status.conflictTip":
+    "Las evidencias del resultado no coinciden: no se muestra resultado hasta la revisión.",
+  "mr.end.normal": "Final oficial",
+  "mr.end.surrender": "Rendición",
+  "mr.end.unverified": "No verificado",
+  "mr.overtime": "Prórroga · {n} rondas",
+  "mr.partialScore":
+    "Marcador parcial: algunas rondas no tienen ganador confirmado y no se contaron; no cambiarían el resultado.",
+  "mr.fact.rounds": "Rondas consideradas",
+  "mr.fact.played": "Rondas ganadas (tu equipo : rival)",
+  "mr.fact.unresolved": "Rondas sin ganador confirmado",
+  "mr.fact.end": "Final",
+  "mr.fact.confidence": "Confianza",
+  "mr.confidence.HIGH": "Alta",
+  "mr.confidence.MEDIUM": "Media",
+  "mr.confidence.NONE": "—",
+  "mr.conflictDetail": "Según las rondas de la demo: {derived} (tu equipo : rival).",
+  "mr.method.label": "Cómo se determina el resultado",
+  "mr.method.title": "Método cs2.match-result.v1",
+  "mr.method.body1":
+    "Un resultado oficial fiable tiene prioridad. Sin él, el resultado se reconstruye a partir de las rondas válidas de la demo: cada ronda cuenta para el equipo que la ganó, solo con ganador confirmado.",
+  "mr.method.body2":
+    "CT y T son lados, no equipos: tu equipo se identifica por los jugadores que estuvieron de tu lado en cada ronda, así que el cambio de lado no altera el conteo.",
+  "mr.method.body3":
+    "Solo hay victoria, derrota o empate cuando se comprobó el final oficial de la partida (final normal o rendición). El fin de archivo no basta y nunca se crean rondas no jugadas.",
+  "mr.reason.no_rounds": "La partida no tiene rondas registradas.",
+  "mr.reason.player_not_in_rounds":
+    "No fue posible asociarte a un equipo en las rondas de esta demo.",
+  "mr.reason.player_in_both_teams":
+    "Apareces en los dos equipos: el resultado no puede atribuirse.",
+  "mr.reason.roster_inconsistent":
+    "Los equipos no pueden separarse con seguridad (un jugador cambió de lado fuera del cambio normal).",
+  "mr.reason.end_not_verified":
+    "Esta partida se analizó antes del contrato de integridad: el final oficial no se registró.",
+  "mr.reason.integrity_not_eligible": "La demo no comprueba que la partida terminó.",
+  "mr.reason.round_count_mismatch":
+    "Las rondas registradas no coinciden con el conteo de la verificación de integridad.",
+  "mr.reason.unresolved_rounds_could_change_result":
+    "Hay rondas sin ganador confirmado que podrían cambiar el resultado.",
+  "mr.reason.partial_score":
+    "Algunas rondas no tienen ganador confirmado y quedaron fuera del marcador.",
+  "mr.reason.legacy_winner_records":
+    "Parte de los ganadores proviene de registros anteriores al contrato de evidencia de ganador.",
+  "mr.reason.surrender_winner_unknown":
+    "La partida terminó por rendición, pero no se puede saber qué equipo se rindió.",
+  "mr.reason.surrender_reason_contradicts_winner":
+    "El motivo de la rendición contradice al ganador de la última ronda.",
+  "mr.reason.official_differs_from_rounds":
+    "El resultado oficial difiere del reconstruido por las rondas.",
+  "mr.winRate.derived": "{n} reconstruida(s) por rondas",
+  "mr.winRate.excluded": "{n} sin resultado verificado (excluidas)",
 } as const;

@@ -75,7 +75,11 @@ describe("matches table and room (source contracts)", () => {
   it("matches list: map tile for a real map, the em dash otherwise; result badge only when known", () => {
     expect(data).toContain('{row.map ? <MapTile map={row.map} size="sm" /> : null}');
     expect(data).toContain("row.map ? mapDisplayName(row.map) : NOT_AVAILABLE_MARK");
-    expect(data).toMatch(/row\.result \? \(\s*<ToneBadge tone=\{RESULT_TONE\[row\.result\]\}/);
+    expect(data).toMatch(
+      /row\.result \? \(\s*<span className="inline-flex flex-wrap items-center gap-1\.5">\s*<ToneBadge tone=\{RESULT_TONE\[row\.result\]\}/,
+    );
+    // A reconstructed result always carries its origin (cs2.match-result.v1).
+    expect(data).toContain("<ResultOriginTag m={row} compact />");
     // Unknown result keeps its own explanation (never a loss).
     expect(data).toContain('row.resultStatus === "UNRESOLVED_BY_DEMO"');
   });
@@ -95,7 +99,8 @@ describe("matches table and room (source contracts)", () => {
 
   it("room: map tile, result badge only for a resolved result, a pictogram per tab", () => {
     expect(room).toContain('<MapTile map={m.map} size="lg" />');
-    expect(room).toContain('m.result && m.resultStatus !== "UNRESOLVED_BY_DEMO"');
+    expect(room).toMatch(/\{m\.result \? \(\s*<>\s*<ToneBadge/);
+    expect(room).toContain("<ResultOriginTag m={m} />");
     for (const tab of ["summary", "rounds", "duels", "deaths", "utility", "map", "replay"])
       expect(room).toMatch(new RegExp(`\\b${tab}: "`));
   });

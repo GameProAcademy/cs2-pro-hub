@@ -9,6 +9,13 @@
  */
 
 import { compositeRatingUnfloored } from "@/lib/pipeline/metrics";
+import {
+  integrityFromJob,
+  matchResult,
+  type MatchResult,
+  type ResultIntegrity,
+  type ResultRound,
+} from "@/lib/matchResult/matchResult";
 import { pooledValue } from "@/lib/metrics/canonicalAggregate";
 
 export type OverviewState =
@@ -119,11 +126,15 @@ export interface OverviewMatchRow {
 export type MatchDateSource = "played" | "processed";
 
 /**
- * Why a result is or is not shown. KNOWN: `result` is set. UNRESOLVED_BY_DEMO: admission
- * contract v3 limitation L04 (the demo did not resolve teams/score), so it was persisted as
- * null on purpose. UNKNOWN: null for any other reason.
+ * Why a result is or is not shown. KNOWN: an official result (source or demo) is set.
+ * DERIVED: cs2.match-result.v1 reconstructed it from the canonical rounds of an officially ended
+ * match (shown as reconstructed, never as official). INCOMPLETE: the end of the match is not
+ * verified (no definitive result). CONFLICT: evidence disagrees (no result shown).
+ * UNRESOLVED_BY_DEMO: admission v3 limitation L04 and no reconstruction possible.
+ * UNKNOWN: null for any other reason.
  */
-export type MatchResultStatus = "KNOWN" | "UNRESOLVED_BY_DEMO" | "UNKNOWN";
+export type MatchResultStatus =
+  "KNOWN" | "DERIVED" | "INCOMPLETE" | "CONFLICT" | "UNRESOLVED_BY_DEMO" | "UNKNOWN";
 
 export const RESULT_UNRESOLVED_LIMITATION = "L04-MATCH-RESULT-UNRESOLVED";
 
@@ -183,6 +194,11 @@ export interface OverviewMatch {
    * cs2.match-integrity.v1 decision). null when the match predates the contract.
    */
   matchEnd?: { endedBy: "NORMAL" | "SURRENDER"; validRounds: number } | null;
+  /**
+   * cs2.match-result.v1 — the full decision (provenance, played rounds, reasons). Server-built
+   * from the canonical rounds; carries no participant key. null when it was not computed.
+   */
+  matchResult?: MatchResult | null;
 }
 
 export interface OverviewAggregates {
@@ -198,8 +214,10 @@ export interface OverviewAggregates {
   wins: number;
   /** Matches with a win or a loss: the win-rate denominator. */
   decided: number;
-  /** Matches whose result the demo did not resolve (L04): never counted as a loss. */
+  /** Matches without a decided result (L04, end not verified, conflict…): never counted. */
   resultUnresolved: number;
+  /** Decided matches whose result was reconstructed from the rounds (cs2.match-result.v1). */
+  resultDerived: number;
   /** Matches admitted with declared limitations (admission contract v3). */
   limited: number;
 }
@@ -290,7 +308,8 @@ export function aggregate(matches: OverviewMatch[]): OverviewAggregates | null {
     rating: pooledValue(matches, "rating").value,
     wins: matches.filter((m) => m.result === "win").length,
     decided: decided.length,
-    resultUnresolved: matches.filter((m) => m.resultStatus === "UNRESOLVED_BY_DEMO").length,
+    resultUnresolved: matches.filter((m) => m.result === null).length,
+    resultDerived: matches.filter((m) => m.result !== null && m.resultStatus === "DERIVED").length,
     limited: matches.filter((m) => m.admission === "LIMITED").length,
   };
 }
@@ -304,31 +323,46 @@ export function shapeMatches(
   metrics: OverviewMetricRow[],
   matches: OverviewMatchRow[],
   jobs: OverviewJobRow[] = [],
+  resultInputs: Map<string, MatchResultRoundsInput> | null = null,
 ): OverviewMatch[] {
   const byId = new Map(matches.map((m) => [m.id, m]));
   const admission = admissionByMatch(jobs);
   const ends = matchEndByMatch(jobs);
+  const integrity = integrityByMatch(jobs);
   return metrics
     .flatMap((row) => {
       const match = byId.get(row.match_id);
       if (!match) return [];
       const admitted = admission.get(match.id);
       const ownDate = match.played_at ?? match.match_date;
+      const l04 = admitted?.limitations.includes(RESULT_UNRESOLVED_LIMITATION) ?? false;
+      const computed = resultInputs ? resultFor(match, resultInputs, integrity) : null;
+      const shown = computed
+        ? {
+            resultStatus: statusOf(computed, l04),
+            result: computed.playerResult,
+            scorePlayer: computed.teamScore,
+            scoreOpponent: computed.opponentScore,
+          }
+        : {
+            resultStatus:
+              match.result !== null
+                ? ("KNOWN" as const)
+                : l04
+                  ? ("UNRESOLVED_BY_DEMO" as const)
+                  : ("UNKNOWN" as const),
+            result: match.result,
+            scorePlayer: match.score_player,
+            scoreOpponent: match.score_opponent,
+          };
       return [
         {
           matchId: match.id,
           map: match.map,
           playedAt: ownDate ?? match.created_at,
           dateSource: ownDate ? ("played" as const) : ("processed" as const),
-          resultStatus:
-            match.result !== null
-              ? ("KNOWN" as const)
-              : admitted?.limitations.includes(RESULT_UNRESOLVED_LIMITATION)
-                ? ("UNRESOLVED_BY_DEMO" as const)
-                : ("UNKNOWN" as const),
-          result: match.result,
-          scorePlayer: match.score_player,
-          scoreOpponent: match.score_opponent,
+          ...shown,
+          matchResult: computed,
           source: match.data_source,
           kills: row.kills,
           deaths: row.deaths,
@@ -380,6 +414,83 @@ export function admissionByMatch(
     out.set(job.match_id, { admission, limitations });
   }
   return out;
+}
+
+/**
+ * The overview as stored before cs2.match-result.v1: reconstructed or undecided results are
+ * removed and only official ones kept. Used for the AI Coach, whose context and prompt describe
+ * the match result as unavailable (L04) — feeding it reconstructed results would contradict that
+ * text, and changing it is a prompt change this mission does not make.
+ */
+export function withStoredResultsOnly(overview: PlayerOverview): PlayerOverview {
+  const matches = overview.matches.map((m) =>
+    m.resultStatus === "KNOWN"
+      ? { ...m, matchResult: null }
+      : {
+          ...m,
+          result: null,
+          scorePlayer: null,
+          scoreOpponent: null,
+          resultStatus: m.limitations.includes(RESULT_UNRESOLVED_LIMITATION)
+            ? ("UNRESOLVED_BY_DEMO" as const)
+            : ("UNKNOWN" as const),
+          matchResult: null,
+        },
+  );
+  return { ...overview, matches, aggregates: aggregate(matches) };
+}
+
+/** The rounds of one match as read by `match_result_inputs` (server only; keys never leave). */
+export interface MatchResultRoundsInput {
+  ownKeys: string[];
+  rounds: ResultRound[] | null;
+}
+
+/** cs2.match-integrity.v1 decision of each match from the player's processed jobs. */
+export function integrityByMatch(jobs: OverviewJobRow[]): Map<string, ResultIntegrity> {
+  const out = new Map<string, ResultIntegrity>();
+  for (const job of jobs) {
+    if (job.status !== "processed" || !job.match_id) continue;
+    const d = integrityFromJob(job.match_integrity);
+    if (!d) continue;
+    const current = out.get(job.match_id);
+    // An eligible decision wins over a non-eligible one; a surrender is never hidden.
+    if (current?.eligible && !d.eligible) continue;
+    if (current?.endedBy === "SURRENDER" && d.endedBy === "NORMAL") continue;
+    out.set(job.match_id, d);
+  }
+  return out;
+}
+
+function resultFor(
+  match: OverviewMatchRow,
+  inputs: Map<string, MatchResultRoundsInput>,
+  integrity: Map<string, ResultIntegrity>,
+): MatchResult {
+  const read = inputs.get(match.id);
+  return matchResult({
+    matchId: match.id,
+    rounds: read?.rounds ?? null,
+    playerKeys: read?.ownKeys ?? [],
+    integrity: integrity.get(match.id) ?? null,
+    official:
+      match.result !== null
+        ? {
+            result: match.result,
+            scorePlayer: match.score_player,
+            scoreOpponent: match.score_opponent,
+            source: match.data_source === "demo" ? "DEMO_OFFICIAL" : "OFFICIAL_SOURCE",
+          }
+        : null,
+  });
+}
+
+function statusOf(r: MatchResult, l04: boolean): MatchResultStatus {
+  if (r.source === "OFFICIAL_SOURCE" || r.source === "DEMO_OFFICIAL") return "KNOWN";
+  if (r.source === "ROUND_DERIVED") return "DERIVED";
+  if (r.status === "CONFLICT") return "CONFLICT";
+  if (r.status === "INCOMPLETE") return "INCOMPLETE";
+  return l04 ? "UNRESOLVED_BY_DEMO" : "UNKNOWN";
 }
 
 /** PM6 C: official end of each match from its eligible match-integrity decisions. */
@@ -461,9 +572,11 @@ export function buildOverview(args: {
   metrics: OverviewMetricRow[];
   matches: OverviewMatchRow[];
   now: Date;
+  /** cs2.match-result.v1 inputs; null/absent = not read (results stay as stored). */
+  resultInputs?: Map<string, MatchResultRoundsInput> | null;
 }): PlayerOverview {
   const jobs = shapeJobs(args.jobs, args.fileNames);
-  const matches = shapeMatches(args.metrics, args.matches, args.jobs);
+  const matches = shapeMatches(args.metrics, args.matches, args.jobs, args.resultInputs ?? null);
   const counts = countJobs(jobs);
   return {
     state: deriveState(counts, matches.length),

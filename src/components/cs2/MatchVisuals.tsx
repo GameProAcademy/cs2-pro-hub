@@ -3,6 +3,7 @@
  * official emblem, the result, and a HUD strip of the player's real events in that match.
  * Every number is the overview's own value; a missing value is "—" (never 0).
  */
+import { ResultOriginTag, ResultPendingTag } from "@/components/matchResult/MatchResultUi";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
@@ -27,11 +28,14 @@ const RESULT_TONE: Record<"win" | "loss" | "draw", BadgeTone> = {
 
 function ResultBadge({ m }: { m: OverviewMatch }) {
   const { t } = useI18n();
-  if (!m.result) return null;
+  if (!m.result) return <ResultPendingTag m={m} />;
   return (
-    <ToneBadge tone={RESULT_TONE[m.result]} data-result={m.result}>
-      {t(`matches.result.${m.result}` as TranslationKey)}
-    </ToneBadge>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <ToneBadge tone={RESULT_TONE[m.result]} data-result={m.result}>
+        {t(`matches.result.${m.result}` as TranslationKey)}
+      </ToneBadge>
+      <ResultOriginTag m={m} compact />
+    </span>
   );
 }
 

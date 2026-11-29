@@ -7,6 +7,11 @@
  * recalculated here. The Summary reads the match row the overview already loaded and the round
  * report the Rounds tab already loads.
  */
+import {
+  MatchResultPanel,
+  ResultOriginTag,
+  ResultPendingTag,
+} from "@/components/matchResult/MatchResultUi";
 import { FaceitMatchRoom } from "@/components/integrations/FaceitMatchRoom";
 import { isImportedSource } from "@/lib/metrics/canonicalAggregate";
 import { MapTile } from "@/components/common/GameVisuals";
@@ -213,16 +218,13 @@ export function roomTitle(m: Pick<OverviewMatch, "map" | "playedAt">, intlTag: s
 function RoomHeader({ m }: { m: OverviewMatch }) {
   const t = useT();
   const { intlTag } = useI18n();
-  const result =
-    m.resultStatus === "UNRESOLVED_BY_DEMO"
-      ? t("room.result.unresolved")
-      : m.result
-        ? `${t(`real.result.${m.result}` as TranslationKey)}${
-            m.scorePlayer !== null && m.scoreOpponent !== null
-              ? ` ${m.scorePlayer}–${m.scoreOpponent}`
-              : ""
-          }`
-        : t("room.result.unresolved");
+  const result = m.result
+    ? `${t(`real.result.${m.result}` as TranslationKey)}${
+        m.scorePlayer !== null && m.scoreOpponent !== null
+          ? ` ${m.scorePlayer}–${m.scoreOpponent}`
+          : ""
+      }`
+    : t("room.result.unresolved");
   return (
     <header
       className="vgl-rise relative overflow-hidden rounded-xl border border-border shadow-[var(--shadow-elevated)]"
@@ -251,13 +253,20 @@ function RoomHeader({ m }: { m: OverviewMatch }) {
                   {fill(t("room.rounds"), { n: m.roundsPlayed })}
                 </span>
               ) : null}
-              {m.result && m.resultStatus !== "UNRESOLVED_BY_DEMO" ? (
-                <ToneBadge
-                  tone={RESULT_TONE[m.result] ?? "context"}
-                  data-room-result={m.resultStatus}
-                >
-                  {result}
-                </ToneBadge>
+              {m.result ? (
+                <>
+                  <ToneBadge
+                    tone={RESULT_TONE[m.result] ?? "context"}
+                    data-room-result={m.resultStatus}
+                  >
+                    {result}
+                  </ToneBadge>
+                  <ResultOriginTag m={m} />
+                </>
+              ) : m.resultStatus === "INCOMPLETE" || m.resultStatus === "CONFLICT" ? (
+                <span data-room-result={m.resultStatus}>
+                  <ResultPendingTag m={m} />
+                </span>
               ) : (
                 <span data-room-result={m.resultStatus}>{result}</span>
               )}
@@ -265,9 +274,7 @@ function RoomHeader({ m }: { m: OverviewMatch }) {
           </div>
           {/* The line above already says when the result is not determined: the score block
               only appears with a resolved score. */}
-          {m.resultStatus !== "UNRESOLVED_BY_DEMO" &&
-          m.scorePlayer !== null &&
-          m.scoreOpponent !== null ? (
+          {m.result && m.scorePlayer !== null && m.scoreOpponent !== null ? (
             <ScoreLine
               result={m.result}
               scorePlayer={m.scorePlayer}
@@ -327,6 +334,7 @@ function RoomSummary({ m }: { m: OverviewMatch }) {
   return (
     <div className="space-y-6" data-room-summary>
       <CoachWordCard section="match" match={m} />
+      <MatchResultPanel m={m} />
       <section aria-label={t("room.kpis")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
           showDemoTag={false}

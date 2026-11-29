@@ -217,7 +217,9 @@ describe("release matrix", () => {
       )
         expect(e.release, e.metric_key).not.toBe("SUPPORTED");
     expect(releaseEntry("pro.benchmark")?.release).toBe("UNAVAILABLE");
-    expect(releaseEntry("match.winRate")?.release).toBe("UNAVAILABLE");
+    // cs2.match-result.v1: reconstructed for officially ended matches only; L04 still blocks the rest.
+    expect(releaseEntry("match.winRate")?.release).toBe("PARTIAL");
+    expect(releaseEntry("match.result_and_score")?.release).toBe("PARTIAL");
   });
 
   it("death/kill heatmaps are PARTIAL (positions proven), density stays NOT_MEASURED", () => {
