@@ -4,7 +4,7 @@ import { Bot, Maximize2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { CoachChat } from "@/components/coach/CoachChat";
-import { RealCoachChat } from "@/components/coach/RealCoachChat";
+import { CoachDisclaimerTip, RealCoachChat } from "@/components/coach/RealCoachChat";
 import { Button } from "@/components/ui/button";
 import { DEMO_DATA, FEATURES } from "@/config/app";
 import { useT } from "@/i18n";
@@ -56,9 +56,12 @@ export function CoachFab() {
         >
           <header className="flex items-center gap-2 border-b border-border px-4 py-2">
             <Bot className="size-4 text-primary" aria-hidden />
-            <DialogPrimitive.Title className="flex-1 font-display text-sm font-semibold uppercase tracking-[0.14em] text-foreground">
-              {t("coach.drawerTitle")}
-            </DialogPrimitive.Title>
+            <div className="flex min-w-0 flex-1 items-center gap-1">
+              <DialogPrimitive.Title className="truncate font-display text-sm font-semibold uppercase tracking-[0.14em] text-foreground">
+                {t("coach2.persona.identity")}
+              </DialogPrimitive.Title>
+              <CoachDisclaimerTip />
+            </div>
             <Button
               asChild
               variant="ghost"

@@ -398,6 +398,10 @@ function ProfilePage() {
                   ) : null}
                 </div>
               </form>
+              {/* VGL 5.3 (5): the external accounts fill the space under "Salvar alterações". */}
+              <div className="mt-8 border-t border-border pt-6">
+                <IdentitiesCard embedded />
+              </div>
             </ChartCard>
 
             <div className="space-y-5">
@@ -422,7 +426,8 @@ function ProfilePage() {
                 <span aria-hidden className="h-3 w-1 -skew-x-12 rounded-sm bg-primary" />
                 {t("vgl52.profile.accounts")}
               </h2>
-              <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {/* VGL 5.3 (6): one account per row — the three have very different heights. */}
+              <div className="grid gap-5" data-profile-accounts-list>
                 <SteamPanel callback={steamCallback} />
                 <div id="faceit" className="min-w-0">
                   <FaceitPanel callback={faceitCallback} />
@@ -431,12 +436,14 @@ function ProfilePage() {
               </div>
             </section>
 
-            <div className="grid gap-5 lg:col-span-3 lg:grid-cols-2 lg:items-start">
-              <IdentitiesCard />
-              <NicknameHistoryCard history={profile?.nicknameHistory ?? []} />
+            {/* VGL 5.3 (6): maps and nicknames side by side, same height. */}
+            <div
+              className="grid items-stretch gap-5 lg:col-span-3 lg:grid-cols-2"
+              data-profile-maps-nicks
+            >
+              <ProfileMapPool />
+              <NicknameHistoryCard history={profile?.nicknameHistory ?? []} className="h-full" />
             </div>
-
-            <ProfileMapPool />
           </div>
         )}
       </div>
@@ -452,11 +459,7 @@ function ProfileMapPool() {
   const q = usePlayerOverview();
   // No identified map → no grid cell at all (an empty cell would still add a gap).
   if (!q.data || mapPool(q.data.matches).entries.length === 0) return null;
-  return (
-    <div className="lg:col-span-3">
-      <MapPoolCard rows={q.data.matches} />
-    </div>
-  );
+  return <MapPoolCard rows={q.data.matches} compact className="h-full" />;
 }
 
 /**

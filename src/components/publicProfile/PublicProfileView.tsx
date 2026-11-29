@@ -2,6 +2,7 @@
  * VGL 5.0 — public player profile page and side-by-side comparison. Renders only the
  * whitelisted `PublicProfile` view; a private or unknown id is one and the same state.
  */
+import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -33,6 +34,8 @@ import {
   type PublicProfile,
 } from "@/lib/publicProfile/publicProfile";
 import { cn } from "@/lib/utils";
+
+import { LanguageSelector } from "@/components/common/LanguageSelector";
 
 import { PublicDuel } from "./PublicDuel";
 import { ShareBar } from "./ShareBar";
@@ -496,6 +499,106 @@ function RecentPanel({ p }: { p: PublicProfile }) {
   );
 }
 
+/**
+ * VGL 5.3 (3): "Forma recente" — fills the slot beside "Últimas partidas" on the normal public
+ * profile: results of the last matches, rounds analysed and the average of the last matches'
+ * K/D, ADR and rating (only values present in the public DTO; missing → "—").
+ */
+function avg(values: Array<number | null>): number | null {
+  const v = values.filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
+function FormPanel({ p }: { p: PublicProfile }) {
+  const { t, intlTag } = useI18n();
+  const r = p.recent;
+  const wins = r.filter((m) => m.result === "win").length;
+  const losses = r.filter((m) => m.result === "loss").length;
+  const kd = avg(
+    r.map((m) =>
+      m.kills !== null && m.deaths !== null && m.deaths > 0 ? m.kills / m.deaths : null,
+    ),
+  );
+  const adr = avg(r.map((m) => m.adr));
+  const rating = avg(r.map((m) => m.rating));
+  const cells: Array<[string, string]> = [
+    [t("vgl53.pub.form.rounds"), formatNumber(p.stats.rounds, intlTag, 0)],
+    [t("vgl53.pub.form.kd"), formatNumber(kd, intlTag, 2)],
+    [t("vgl53.pub.form.adr"), formatNumber(adr, intlTag, 0)],
+    [t("vgl53.pub.form.rating"), formatNumber(rating, intlTag, 2)],
+  ];
+  return (
+    <Panel title={t("vgl53.pub.form.title")} icon="trend">
+      <div className="space-y-5" data-public-form>
+        <div>
+          <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            {fill(t("vgl53.pub.form.last"), { n: r.length })}
+          </p>
+          {r.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {r.map((m, i) => (
+                <span
+                  key={`${m.playedAt}-${i}`}
+                  className={cn(
+                    "inline-flex size-9 items-center justify-center rounded-md border font-mono text-sm font-semibold",
+                    m.result === "win"
+                      ? "border-success/40 bg-success/15 text-success"
+                      : m.result === "loss"
+                        ? "border-destructive/40 bg-destructive/15 text-destructive"
+                        : "border-border bg-muted text-muted-foreground",
+                  )}
+                  title={mapDisplayName(m.map)}
+                  data-form-result={m.result ?? "unknown"}
+                >
+                  {t(`vgl53.pub.form.short.${m.result ?? "unknown"}` as TranslationKey)}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("vgl5.pub.noMatches")}</p>
+          )}
+          {wins + losses > 0 ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {fill(t("vgl53.pub.form.record"), { w: wins, l: losses })}
+            </p>
+          ) : null}
+        </div>
+        <dl className="grid grid-cols-2 gap-2">
+          {cells.map(([label, value]) => (
+            <div key={label} className="rounded-lg border border-border bg-background/50 p-3">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-xs text-muted-foreground">{t("vgl53.pub.form.note")}</p>
+      </div>
+    </Panel>
+  );
+}
+
+/** VGL 5.3 (2): leaves the duel and goes back to the player's normal public profile. */
+function BackPanel({ self }: { self: PublicProfile }) {
+  const { t } = useI18n();
+  return (
+    <Panel title={t("vgl53.pub.back.title")} icon="rounds">
+      <div className="flex h-full flex-col items-start gap-4" data-public-duel-back>
+        <p className="text-sm text-muted-foreground">
+          {fill(t("vgl53.pub.back.hint"), {
+            name: self.identity.nickname ?? self.identity.publicId,
+          })}
+        </p>
+        <Button asChild size="lg">
+          <Link to="/p/$publicId" params={{ publicId: self.identity.publicId }} search={{}}>
+            <ArrowLeft className="size-4" aria-hidden />
+            {t("vgl53.pub.back.button")}
+          </Link>
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
 function CompareForm({ selfId, vs }: { selfId: string; vs: string | undefined }) {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -521,13 +624,6 @@ function CompareForm({ selfId, vs }: { selfId: string; vs: string | undefined })
         className="sm:max-w-xs"
       />
       <Button type="submit">{t("vgl5.pub.compare.submit")}</Button>
-      {vs ? (
-        <Button variant="ghost" type="button" asChild>
-          <Link to="/p/$publicId" params={{ publicId: selfId }} search={{}}>
-            {t("vgl5.pub.compare.clear")}
-          </Link>
-        </Button>
-      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive sm:self-center">
           {t(error)}
@@ -602,26 +698,44 @@ export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: str
     );
   else if (q.data.state === "OK") {
     const p = q.data.profile;
-    body = (
-      <div className="space-y-5 sm:space-y-6" data-public-profile>
-        <Hero p={p} />
-        <ShareBar
-          publicId={p.identity.publicId}
-          name={p.identity.nickname ?? p.identity.publicId}
-        />
-        {rival ? <PublicDuel a={p} b={rival} /> : null}
-        <StatStrip p={p} />
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <DnaPanel p={p} />
-          <BestMapPanel p={p} />
+    if (vs && (rival || other.isPending)) {
+      // VGL 5.3 (2): during a duel only the duel is shown; then "back" + compare side by side.
+      body = (
+        <div className="space-y-5 sm:space-y-6" data-public-profile data-public-duel-mode>
+          {rival ? (
+            <PublicDuel a={p} b={rival} />
+          ) : (
+            <p className="text-center text-sm text-muted-foreground">{t("vgl5.pub.loading")}</p>
+          )}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <BackPanel self={p} />
+            <ComparePanel self={p} vs={vs} />
+          </div>
+          <p className="text-xs text-muted-foreground">{t("vgl5.pub.footer")}</p>
         </div>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <RecentPanel p={p} />
+      );
+    } else
+      body = (
+        <div className="space-y-5 sm:space-y-6" data-public-profile>
+          <Hero p={p} />
+          <ShareBar
+            publicId={p.identity.publicId}
+            name={p.identity.nickname ?? p.identity.publicId}
+          />
+          <StatStrip p={p} />
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <DnaPanel p={p} />
+            <BestMapPanel p={p} />
+          </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <RecentPanel p={p} />
+            <FormPanel p={p} />
+          </div>
+          {/* VGL 5.3 (3): the compare form is the last card, full width. */}
           <ComparePanel self={p} vs={vs} />
+          <p className="text-xs text-muted-foreground">{t("vgl5.pub.footer")}</p>
         </div>
-        <p className="text-xs text-muted-foreground">{t("vgl5.pub.footer")}</p>
-      </div>
-    );
+      );
   }
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -630,9 +744,13 @@ export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: str
           <Link to="/" aria-label="CS2 PRO">
             <Brand />
           </Link>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/register">{t("vgl5.pub.cta")}</Link>
-          </Button>
+          {/* VGL 5.3 (4): visitors pick the language of the public profile. */}
+          <div className="flex items-center gap-2">
+            <LanguageSelector compact className="shrink-0" />
+            <Button asChild variant="outline" size="sm">
+              <Link to="/register">{t("vgl5.pub.cta")}</Link>
+            </Button>
+          </div>
         </div>
         {body}
       </div>

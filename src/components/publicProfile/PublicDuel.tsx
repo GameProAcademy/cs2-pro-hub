@@ -8,6 +8,8 @@ import { Crown } from "lucide-react";
 
 import fallbackSymbol from "@/assets/gamepro-symbol.png";
 import { DnaRadarA, type RadarAxis } from "@/components/charts/DnaRadarA";
+import { MapArt, MapEmblem } from "@/components/cs2/Cs2Art";
+import { mapDisplayName } from "@/lib/cs2/maps";
 import { GameIcon } from "@/components/common/GameIcon";
 import { useI18n, type TranslationKey } from "@/i18n";
 import { fill, formatNumber } from "@/lib/format";
@@ -73,6 +75,35 @@ function Fighter({ p, side, wins }: { p: PublicProfile; side: "A" | "B"; wins: n
         <span className="font-display text-3xl font-semibold tabular-nums">
           {p.score.value === null ? "—" : formatNumber(p.score.value, intlTag, 0)}
         </span>
+      </div>
+      {/* VGL 5.3 (1): each player's best map in the duel. */}
+      <div className="w-full" data-duel-best-map={side}>
+        <p className="mb-1.5 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+          {t("vgl5.pub.bestMap")}
+        </p>
+        {p.maps.best ? (
+          <MapArt
+            map={p.maps.best.map}
+            overlay="soft"
+            className="rounded-lg border border-border px-3 py-2.5"
+          >
+            <div className="flex items-center justify-center gap-2.5">
+              <MapEmblem map={p.maps.best.map} className="size-9" />
+              <div className="text-left">
+                <p className="font-display text-lg font-semibold uppercase leading-none">
+                  {mapDisplayName(p.maps.best.map)}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {fill(t("bestMap.matches"), { n: p.maps.best.matches })}
+                </p>
+              </div>
+            </div>
+          </MapArt>
+        ) : (
+          <p className="rounded-lg border border-dashed border-border px-3 py-3 text-xs text-muted-foreground">
+            {t("vgl5.pub.insufficient")}
+          </p>
+        )}
       </div>
       <p
         className={cn(

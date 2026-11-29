@@ -159,14 +159,15 @@ describe("service worker never caches private data", () => {
 });
 
 describe("invite placement (production check on a 375 px phone)", () => {
-  it("glass panel (VGL 5.2) at the top on phones, centered above the coach row from sm", () => {
+  it("glass panel; middle of the screen below lg; same bottom as the coach button on lg (VGL 5.3)", () => {
     const ui = read("src/components/pwa/InstallApp.tsx");
     const aside = ui.slice(ui.indexOf("<aside"), ui.indexOf("data-pwa-invite="));
-    expect(aside).toContain("bg-card/55");
     expect(aside).toContain("backdrop-blur-xl");
-    expect(aside).toContain("top-[calc(4rem+env(safe-area-inset-top))]");
-    expect(aside).toContain("sm:-translate-x-1/2");
-    expect(aside).toContain("lg:left-[calc(16rem+(100vw-16rem)/2)]");
+    expect(aside).toContain("top-1/2");
+    expect(aside).toContain("-translate-y-1/2");
+    expect(aside).toContain("lg:bottom-6");
+    expect(read("src/components/coach/CoachFab.tsx")).toContain("lg:bottom-6");
+    expect(aside).toContain("lg:w-[min(42rem,calc(100vw-39rem))]");
     expect(aside).not.toContain("surface-panel");
   });
 });

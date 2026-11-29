@@ -148,12 +148,12 @@ export function InstallInvite() {
         role="region"
         aria-label={t("vgl51.pwa.button")}
         className={cn(
-          // VGL 5.2 (1): glass panel. Phones: under the header (never over the coach button or
-          // the bottom navigation). From `sm`: centered in the content column, raised above the
-          // floating coach button row, never over the sidebar user card (sidebar is lg:w-64).
-          "fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-40 overflow-hidden rounded-2xl border border-white/10 bg-card/55 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-card/45",
-          "sm:inset-x-auto sm:top-auto sm:bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:left-1/2 sm:w-[min(40rem,calc(100vw-3rem))] sm:-translate-x-1/2 sm:p-5",
-          "lg:bottom-24 lg:left-[calc(16rem+(100vw-16rem)/2)] lg:w-[min(42rem,calc(100vw-16rem-4rem))]",
+          // VGL 5.3 (7): glass panel. Below lg: in the middle of the screen (both axes).
+          // From lg: centered in the content column with the SAME bottom offset as the floating
+          // coach button (bottom-6), and narrow enough (100vw − sidebar − 2 × coach-button lane)
+          // never to reach the button or the sidebar user card.
+          "fixed left-1/2 top-1/2 z-40 w-[min(30rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-white/10 bg-card/55 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-card/45 sm:p-5",
+          "lg:bottom-6 lg:top-auto lg:left-[calc(16rem+(100vw-16rem)/2)] lg:w-[min(42rem,calc(100vw-39rem))] lg:translate-y-0",
         )}
         data-pwa-invite={pwa.platform.device}
       >
@@ -166,7 +166,7 @@ export function InstallInvite() {
         >
           <X className="size-4" aria-hidden />
         </button>
-        <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:gap-5">
+        <div className="flex flex-col gap-3 pr-6 xl:flex-row xl:items-center xl:gap-5">
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <img src={gameproSymbol} alt="" className="size-11 shrink-0 rounded-lg" />
             <div className="min-w-0">

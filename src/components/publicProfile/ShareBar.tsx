@@ -4,13 +4,15 @@
  * short text are sent; nothing private is in the URL. The URL is built after mount (window).
  */
 import { Check, Link2, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { useI18n } from "@/i18n";
 import { fill } from "@/lib/format";
+import { SHARE_ICONS } from "@/lib/shareIcons";
 import { cn } from "@/lib/utils";
 
-type Net = "whatsapp" | "telegram" | "x" | "facebook" | "reddit";
+type Net = keyof typeof SHARE_ICONS;
+const NETS: Net[] = ["whatsapp", "telegram", "x", "facebook", "reddit"];
 
 const LABEL: Record<Net, string> = {
   whatsapp: "WhatsApp",
@@ -18,14 +20,6 @@ const LABEL: Record<Net, string> = {
   x: "X",
   facebook: "Facebook",
   reddit: "Reddit",
-};
-
-const STYLE: Record<Net, string> = {
-  whatsapp: "hover:border-[#25d366]/60 hover:text-[#25d366]",
-  telegram: "hover:border-[#2aabee]/60 hover:text-[#2aabee]",
-  x: "hover:border-foreground/60",
-  facebook: "hover:border-[#1877f2]/60 hover:text-[#1877f2]",
-  reddit: "hover:border-[#ff4500]/60 hover:text-[#ff4500]",
 };
 
 export function shareUrl(net: Net, url: string, text: string): string {
@@ -68,17 +62,28 @@ export function ShareBar({ publicId, name }: { publicId: string; name: string })
         {t("vgl52.share.title")}
       </p>
       <div className="flex flex-wrap gap-2">
-        {(Object.keys(LABEL) as Net[]).map((net) => (
+        {/* VGL 5.3 (1): brand icons in each network's own color; lift + glow on hover. */}
+        {NETS.map((net) => (
           <a
             key={net}
             href={url ? shareUrl(net, url, text) : undefined}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={fill(t("vgl53.share.on"), { net: LABEL[net] })}
+            title={LABEL[net]}
             aria-disabled={!url}
-            className={cn(btn, STYLE[net], !url && "pointer-events-none opacity-50")}
+            style={{ "--brand": SHARE_ICONS[net].color } as CSSProperties}
+            className={cn(
+              "group inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/60 transition-all duration-200",
+              "hover:-translate-y-0.5 hover:scale-110 hover:border-[var(--brand)] hover:bg-[color-mix(in_oklab,var(--brand)_18%,transparent)] hover:shadow-[0_0_18px_-4px_var(--brand)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              !url && "pointer-events-none opacity-50",
+            )}
             data-share={net}
           >
-            {LABEL[net]}
+            <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="var(--brand)">
+              <path d={SHARE_ICONS[net].path} />
+            </svg>
           </a>
         ))}
         <button
