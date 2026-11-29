@@ -14,7 +14,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 
-import { isLocale, type Locale } from "./config";
+import { isLocale, matchLocale, type Locale } from "./config";
 
 export const LOCALE_COOKIE = "cs2pro_locale";
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -31,7 +31,26 @@ export function localeFromCookieHeader(header: string | null | undefined): Local
   return null;
 }
 
-/** Same answer on the server (request cookie) and in the browser (document.cookie). */
+/** First supported locale of an Accept-Language header, by q weight (ties keep order). */
+export function localeFromAcceptLanguage(header: string | null | undefined): Locale | null {
+  if (!header) return null;
+  const tags = header
+    .split(",")
+    .map((part, i) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      return { tag: (tag ?? "").trim(), q: q ? Number(q.slice(2)) || 0 : 1, i };
+    })
+    .filter((x) => x.tag && x.q > 0)
+    .sort((a, b) => b.q - a.q || a.i - b.i);
+  for (const { tag } of tags) {
+    const m = matchLocale(tag);
+    if (m) return m;
+  }
+  return null;
+}
+
+/** The saved choice only (cookie), identical on the server and in the browser. */
 export const cookieLocale = createIsomorphicFn()
   .server((): Locale | null => {
     try {
@@ -43,6 +62,31 @@ export const cookieLocale = createIsomorphicFn()
   .client((): Locale | null =>
     typeof document === "undefined" ? null : localeFromCookieHeader(document.cookie),
   );
+
+/**
+ * The locale of the first render: the saved cookie, else the browser's languages — read from
+ * Accept-Language on the server and from navigator.languages in the browser (the same list),
+ * so a first visit renders the visitor's language on both sides too.
+ */
+export const requestLocale = createIsomorphicFn()
+  .server((): Locale | null => {
+    try {
+      const headers = getRequest()?.headers;
+      return (
+        localeFromCookieHeader(headers?.get("cookie")) ??
+        localeFromAcceptLanguage(headers?.get("accept-language"))
+      );
+    } catch {
+      return null;
+    }
+  })
+  .client((): Locale | null => {
+    if (typeof document === "undefined") return null;
+    const saved = localeFromCookieHeader(document.cookie);
+    if (saved) return saved;
+    const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+    return localeFromAcceptLanguage(langs.filter(Boolean).join(","));
+  });
 
 export function writeLocaleCookie(locale: Locale) {
   if (typeof document === "undefined") return;

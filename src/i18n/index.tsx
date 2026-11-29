@@ -22,7 +22,7 @@ import {
   type Locale,
   type TranslationKey,
 } from "./config";
-import { cookieLocale, writeLocaleCookie } from "./localeCookie";
+import { cookieLocale, requestLocale, writeLocaleCookie } from "./localeCookie";
 
 interface I18nContextValue {
   locale: Locale;
@@ -44,7 +44,7 @@ export function I18nProvider({
   // The cookie is read identically on the server and in the browser, so the first client
   // render equals the server HTML (no #418). Tests/SSR helpers may force a locale.
   const [locale, setLocaleState] = useState<Locale>(
-    () => initialLocale ?? cookieLocale() ?? DEFAULT_LOCALE,
+    () => initialLocale ?? requestLocale() ?? DEFAULT_LOCALE,
   );
 
   useEffect(() => {

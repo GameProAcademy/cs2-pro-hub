@@ -152,10 +152,14 @@ export async function loadSideRounds(
   }
   const ids = [...keyByMatch].filter(([, key]) => key).map(([id]) => id);
   if (!ids.length) return [];
+  // Only the player's OWN rows: reading every participant of every match exceeded the API's
+  // 1,000-row page and silently truncated the CT/T round counts (VGL 6.0 finishing).
+  const ownKeys = [...new Set([...keyByMatch.values()].filter(Boolean))];
   const { data: rows, error: roundsError } = await supabase
     .from("round_players")
     .select("match_id, participant_key, side")
-    .in("match_id", ids);
+    .in("match_id", ids)
+    .in("participant_key", ownKeys);
   if (roundsError) throw new Error(`XRAY_ROUNDS_FAILED:${roundsError.code ?? "unknown"}`);
   return sideRoundsFrom(rows ?? [], keyByMatch);
 }

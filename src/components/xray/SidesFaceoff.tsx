@@ -136,7 +136,21 @@ function usePlayOnce(ref: React.RefObject<HTMLElement | null>) {
       { threshold: 0.25 },
     );
     io.observe(el);
+    // Safety: the values must never stay hidden (e.g. an observer that never reports in a
+    // background tab): once the page is visible, play after a short delay regardless.
+    const fallback = () => {
+      if (document.visibilityState !== "visible") return;
+      timers.push(
+        window.setTimeout(() => {
+          io.disconnect();
+          setPhase((p) => (p === "idle" ? "done" : p));
+        }, 2500),
+      );
+    };
+    fallback();
+    document.addEventListener("visibilitychange", fallback);
     return () => {
+      document.removeEventListener("visibilitychange", fallback);
       io.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
     };

@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 import { SidesFaceoff } from "@/components/xray/SidesFaceoff";
 import { I18nProvider } from "@/i18n";
 import { dictionaries, type Locale } from "@/i18n/config";
-import { LOCALE_COOKIE, localeFromCookieHeader } from "@/i18n/localeCookie";
+import {
+  LOCALE_COOKIE,
+  localeFromAcceptLanguage,
+  localeFromCookieHeader,
+} from "@/i18n/localeCookie";
 import {
   PISTOL_RANKING_LIMIT,
   buildArsenal,
@@ -313,9 +317,18 @@ describe("React #418 root causes", () => {
     expect(localeFromCookieHeader(null)).toBeNull();
   });
 
+  it("a first visit renders the browser language on both sides (Accept-Language = navigator.languages)", () => {
+    expect(localeFromAcceptLanguage("fr-CA,fr;q=0.9,en;q=0.8")).toBe("fr");
+    expect(localeFromAcceptLanguage("de-DE,de;q=0.9,en-US;q=0.8")).toBe("en");
+    expect(localeFromAcceptLanguage("en;q=0.5,es;q=0.9")).toBe("es");
+    expect(localeFromAcceptLanguage("pt-PT,pt;q=0.9")).toBe("pt-PT");
+    expect(localeFromAcceptLanguage("de")).toBeNull();
+    expect(localeFromAcceptLanguage(null)).toBeNull();
+  });
+
   it("the provider starts from the cookie (no switch after hydration) and the shell lang follows it", () => {
     const i18n = read("src/i18n/index.tsx");
-    expect(i18n).toContain("initialLocale ?? cookieLocale() ?? DEFAULT_LOCALE");
+    expect(i18n).toContain("initialLocale ?? requestLocale() ?? DEFAULT_LOCALE");
     expect(i18n).toContain("if (fromCookie) return; // the server already rendered this locale");
     expect(i18n).toContain("writeLocaleCookie(next);");
     const root = read("src/routes/__root.tsx");
@@ -340,5 +353,19 @@ describe("new vgl6f.* keys in 5 languages", () => {
           expect((dictionaries[l] as Record<string, string>)[k], `${l}:${k}`).not.toBe(
             (dictionaries["pt-BR"] as Record<string, string>)[k],
           );
+  });
+});
+
+describe("side round counts are not truncated (pre-existing bug found in production)", () => {
+  it("loadSideRounds reads only the player's own round_players rows", () => {
+    const src = read("src/lib/xray.functions.ts");
+    expect(src).toMatch(
+      /\.from\("round_players"\)\s*\.select\("match_id, participant_key, side"\)\s*\.in\("match_id", ids\)\s*\.in\("participant_key", ownKeys\)/,
+    );
+  });
+  it("the face-off can never keep its values hidden (visibility fallback)", () => {
+    const src = read("src/components/xray/SidesFaceoff.tsx");
+    expect(src).toContain('document.addEventListener("visibilitychange", fallback)');
+    expect(src).toContain('setPhase((p) => (p === "idle" ? "done" : p))');
   });
 });
