@@ -28,13 +28,14 @@ import { fill, formatDate, formatNumber, NOT_AVAILABLE_MARK } from "@/lib/format
 import type { DnaDimension } from "@/types";
 import { getPublicProfile, type PublicProfileResult } from "@/lib/publicProfile.functions";
 import {
-  COMPARE_MIN_MATCHES,
-  comparePublicProfiles,
   normalizePublicId,
   type CompareRow,
   type PublicProfile,
 } from "@/lib/publicProfile/publicProfile";
 import { cn } from "@/lib/utils";
+
+import { PublicDuel } from "./PublicDuel";
+import { ShareBar } from "./ShareBar";
 
 export function usePublicProfile(publicId: string | null | undefined) {
   return useQuery<PublicProfileResult>({
@@ -536,62 +537,6 @@ function CompareForm({ selfId, vs }: { selfId: string; vs: string | undefined })
   );
 }
 
-function CompareTable({ a, b }: { a: PublicProfile; b: PublicProfile }) {
-  const { t, intlTag } = useI18n();
-  const rows = comparePublicProfiles(a, b);
-  const nameA = a.identity.nickname ?? a.identity.publicId;
-  const nameB = b.identity.nickname ?? b.identity.publicId;
-  const verdict = (r: CompareRow) => {
-    if (r.key === "hsPercent") return t("vgl5.pub.compare.context");
-    if (r.verdict === "A") return fill(t("vgl5.pub.compare.ahead"), { name: nameA });
-    if (r.verdict === "B") return fill(t("vgl5.pub.compare.ahead"), { name: nameB });
-    return t(`vgl5.pub.compare.${r.verdict}` as TranslationKey);
-  };
-  return (
-    <div className="overflow-x-auto" data-public-compare>
-      <table className="w-full min-w-[28rem] text-sm">
-        <thead>
-          <tr className="text-left text-xs text-muted-foreground">
-            <th className="py-2 pr-2 font-medium">{t("vgl5.pub.compare.metric")}</th>
-            <th className="py-2 pr-2 font-medium">{nameA}</th>
-            <th className="py-2 pr-2 font-medium">{nameB}</th>
-            <th className="py-2 font-medium">{t("vgl5.pub.compare.verdict")}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {rows.map((r) => (
-            <tr key={r.key} data-compare-row={r.key} data-compare-verdict={r.verdict}>
-              <th scope="row" className="py-2 pr-2 text-left font-medium">
-                {t(`vgl5.pub.metric.${r.key}` as TranslationKey)}
-              </th>
-              <td
-                className={cn(
-                  "py-2 pr-2 font-mono tabular-nums",
-                  r.verdict === "A" && "font-semibold text-primary",
-                )}
-              >
-                {formatCompareValue(r.key, r.a, intlTag)}
-              </td>
-              <td
-                className={cn(
-                  "py-2 pr-2 font-mono tabular-nums",
-                  r.verdict === "B" && "font-semibold text-primary",
-                )}
-              >
-                {formatCompareValue(r.key, r.b, intlTag)}
-              </td>
-              <td className="py-2 text-xs text-muted-foreground">{verdict(r)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-3 text-xs text-muted-foreground">
-        {fill(t("vgl5.pub.compare.note"), { n: COMPARE_MIN_MATCHES })}
-      </p>
-    </div>
-  );
-}
-
 function ComparePanel({ self, vs }: { self: PublicProfile; vs: string | undefined }) {
   const { t } = useI18n();
   const other = usePublicProfile(vs);
@@ -605,7 +550,16 @@ function ComparePanel({ self, vs }: { self: PublicProfile; vs: string | undefine
           ) : other.isError ? (
             <p className="text-sm text-destructive">{t("vgl5.pub.error")}</p>
           ) : other.data?.state === "OK" ? (
-            <CompareTable a={self} b={other.data.profile} />
+            <a
+              href="#duel-title"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              data-public-compare-duel-link
+            >
+              {fill(t("vgl52.duel.title"), {
+                a: self.identity.nickname ?? self.identity.publicId,
+                b: other.data.profile.identity.nickname ?? other.data.profile.identity.publicId,
+              })}
+            </a>
           ) : (
             <p className="text-sm text-muted-foreground" data-public-compare-missing>
               {t(
@@ -624,6 +578,9 @@ function ComparePanel({ self, vs }: { self: PublicProfile; vs: string | undefine
 export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: string | undefined }) {
   const { t } = useI18n();
   const q = usePublicProfile(publicId);
+  // VGL 5.2 (17): with a valid second profile the page opens on the 1v1 duel screen.
+  const other = usePublicProfile(vs);
+  const rival = other.data?.state === "OK" ? other.data.profile : null;
   let body: ReactNode;
   if (q.isPending)
     body = <p className="text-center text-sm text-muted-foreground">{t("vgl5.pub.loading")}</p>;
@@ -648,6 +605,11 @@ export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: str
     body = (
       <div className="space-y-5 sm:space-y-6" data-public-profile>
         <Hero p={p} />
+        <ShareBar
+          publicId={p.identity.publicId}
+          name={p.identity.nickname ?? p.identity.publicId}
+        />
+        {rival ? <PublicDuel a={p} b={rival} /> : null}
         <StatStrip p={p} />
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <DnaPanel p={p} />

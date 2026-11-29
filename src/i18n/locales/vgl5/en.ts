@@ -405,4 +405,11 @@ export const vgl5En = {
   "vgl52.goals.default.PRO_CAREER":
     "A pro career is built on a high, steady level, discipline and a track record. Analyse matches often, keep a training plan, play tournaments and take care of your routine away from the game. Use your numbers as a portfolio of your progress.",
   "vgl52.sources.primary": "Main source",
+  "vgl52.duel.title": "Duel: {a} vs {b}",
+  "vgl52.duel.wins": "Ahead in {n} metric(s)",
+  "vgl52.share.title": "Share profile",
+  "vgl52.share.text": "Check out {name}'s CS2 PRO profile and compare it with yours:",
+  "vgl52.share.copy": "Copy link",
+  "vgl52.share.copied": "Link copied",
+  "vgl52.share.more": "More options",
 } as const;

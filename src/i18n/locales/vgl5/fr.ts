@@ -420,4 +420,11 @@ export const vgl5Fr = {
   "vgl52.goals.default.PRO_CAREER":
     "Une carrière pro se construit avec un niveau élevé et constant, de la discipline et un historique. Analyse souvent tes matchs, garde un plan d’entraînement, joue des tournois et prends soin de ta routine hors du jeu. Utilise tes chiffres comme un portfolio de ta progression.",
   "vgl52.sources.primary": "Source principale",
+  "vgl52.duel.title": "Duel : {a} contre {b}",
+  "vgl52.duel.wins": "Devant sur {n} métrique(s)",
+  "vgl52.share.title": "Partager le profil",
+  "vgl52.share.text": "Découvre le profil CS2 PRO de {name} et compare-le au tien :",
+  "vgl52.share.copy": "Copier le lien",
+  "vgl52.share.copied": "Lien copié",
+  "vgl52.share.more": "Plus d’options",
 } as const;

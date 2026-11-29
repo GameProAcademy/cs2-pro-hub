@@ -66,8 +66,11 @@ describe("read surface", () => {
     expect(loader).toContain('.from("match_metrics")');
   });
 
-  it("the profile shows the FACEIT list next to the connection panel", () => {
-    expect(read("src/routes/_authenticated/profile.tsx")).toContain("<FaceitMatchesCard />");
+  it("VGL 5.2: the FACEIT explanation lives in the account card; imported matches in Minhas Partidas", () => {
+    expect(read("src/routes/_authenticated/profile.tsx")).not.toContain("<FaceitMatchesCard />");
+    expect(read("src/components/integrations/FaceitPanel.tsx")).toContain(
+      't("vgl5.faceit.description")',
+    );
     const card = read("src/components/integrations/FaceitMatchesCard.tsx");
     expect(card).toContain('data-source="faceit"');
     expect(card).toContain("enabled: connected");
