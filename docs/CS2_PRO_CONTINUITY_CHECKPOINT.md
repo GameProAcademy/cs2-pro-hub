@@ -4,7 +4,7 @@
 > da fase ativa. Protocolo: `docs/checkpoints/README.md`. Este arquivo não é verdade
 > absoluta: confira o estado real do GitHub (seção 24) e corrija-o se divergir.
 
-Atualizado em: 2026-11-29 (America/Sao_Paulo) — CS2.MATCH-RESULT.V1 PUBLICADA E VALIDADA EM PRODUÇÃO · por: sessão Claude
+Atualizado em: 2026-11-29 (America/Sao_Paulo) — VGL 6.0 ACABAMENTO PUBLICADO E VALIDADO EM PRODUÇÃO · por: sessão Claude
 `session_012aG79D5h8yCsYxNjWpDaHG`
 
 Estados usados: CONFIRMADO · IMPLEMENTADO, NÃO VALIDADO · VALIDADO EM TESTE · VALIDADO EM
@@ -28,7 +28,7 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 | Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migrations `20261128190000`, `20261129120000`, `20261129120100`; merges #445–#457; deploys `9958c379`, `daae8381`, `730d8151`, `d882f5ae` |
 | Ações manuais necessárias          | As do item "Próxima ação exata"                                                                                                                                          |
 
-Última missão: CS2.MATCH-RESULT.V1 — `docs/match-result/MATCH_RESULT_CHECKPOINT.md` e `docs/match-result/MATCH_RESULT_PRODUCTION_REPORT.md` (PRs #464/#465, main `1c5f7867`, migration `20261129160000`, deploy `99c7f135`, bundle `index-C01VOTyb`). Antes: VGL 6.0 (Arsenal) — `docs/vgl6/VGL6_CHECKPOINT.md` e `docs/vgl6/VGL6_REPORT.md` (PR #462, main `0a754773`, migration `20261129140000`, deploy `320b8875`, bundle `index-D7OECHYm`). Antes: VGL 5.4 (#461). Antes: VGL 5.3 — `docs/vgl53/VGL53_CHECKPOINT.md`. Antes: VGL 5.2 — `docs/vgl52/VGL52_CHECKPOINT.md` e `docs/vgl52/VGL52_FINAL_REPORT.md`. Antes: VGL 5.1 — `docs/vgl51/VGL51_CHECKPOINT.md` e `docs/vgl51/VGL51_FINAL_REPORT.md`. Antes: VGL 5.0 — `docs/checkpoints/VGL5_CHECKPOINT.md` e `docs/vgl5/VGL5_REPORT.md`. Antes: UX-1.0 — `docs/checkpoints/UX1_0_CHECKPOINT.md`. Missão anterior: Steam/Valve — `docs/steam/STEAM_CHECKPOINT.md`. Última fase concluída: PM5 — `docs/pm5/PM5_CHECKPOINT.md` e `docs/pm5/PM5_REPORT.md`.
+Última missão: VGL 6.0 acabamento — `docs/vgl6/VGL6_FINISHING.md` e `docs/vgl6/VGL6_FINISHING_PRODUCTION.md` (PRs #467/#468/#469, main `3a952311`, deploy `b68b76b6`, bundle `index-DdHe5uf4`; pistola principal = mais abates; Arsenal no AI Coach; React #418 corrigido; card CT vs TR no Raio-X). Antes: CS2.MATCH-RESULT.V1 — `docs/match-result/MATCH_RESULT_CHECKPOINT.md` e `docs/match-result/MATCH_RESULT_PRODUCTION_REPORT.md` (PRs #464/#465, main `1c5f7867`, migration `20261129160000`, deploy `99c7f135`, bundle `index-C01VOTyb`). Antes: VGL 6.0 (Arsenal) — `docs/vgl6/VGL6_CHECKPOINT.md` e `docs/vgl6/VGL6_REPORT.md` (PR #462, main `0a754773`, migration `20261129140000`, deploy `320b8875`, bundle `index-D7OECHYm`). Antes: VGL 5.4 (#461). Antes: VGL 5.3 — `docs/vgl53/VGL53_CHECKPOINT.md`. Antes: VGL 5.2 — `docs/vgl52/VGL52_CHECKPOINT.md` e `docs/vgl52/VGL52_FINAL_REPORT.md`. Antes: VGL 5.1 — `docs/vgl51/VGL51_CHECKPOINT.md` e `docs/vgl51/VGL51_FINAL_REPORT.md`. Antes: VGL 5.0 — `docs/checkpoints/VGL5_CHECKPOINT.md` e `docs/vgl5/VGL5_REPORT.md`. Antes: UX-1.0 — `docs/checkpoints/UX1_0_CHECKPOINT.md`. Missão anterior: Steam/Valve — `docs/steam/STEAM_CHECKPOINT.md`. Última fase concluída: PM5 — `docs/pm5/PM5_CHECKPOINT.md` e `docs/pm5/PM5_REPORT.md`.
 
 ## 1. Identificação
 

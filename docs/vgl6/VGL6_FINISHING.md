@@ -1,6 +1,6 @@
 # VGL 6.0 — Acabamento (2026-11-29)
 
-PRs: #467 (merge `7348f1f2`) e #468 (correções e refinamentos da validação). Estado final: ver §Produção.
+PRs: #467 (merge `7348f1f2`), #468 (`a9b445e1`) e #469 (`3a952311`), as duas últimas com correções e refinamentos achados na validação. Estado final: `VGL6_FINISHING_PRODUCTION.md`.
 
 ## 1. Pistolas — decisão definitiva
 
@@ -111,7 +111,9 @@ Os erros vistos antes em `/arsenal` e `/training` vinham do buffer do console, q
 - `/p/…`, `/training`, `/arsenal`, `/analysis`, `/dashboard`, `/matches/…` e `/login`;
 - os idiomas pt-BR, en e fr.
 
-Em todos, `<html lang>` acompanha o idioma escolhido. O único caso restante, primeira visita sem cookie com idioma salvo diferente do navegador, foi coberto pela leitura de `Accept-Language` no #468 (ver §Produção).
+Em todos, `<html lang>` acompanha o idioma escolhido.
+
+O #468 passou a ler `Accept-Language` na primeira visita sem cookie: o servidor renderiza o idioma do navegador, o mesmo que o cliente escolhe. Resta um único caso de troca pós-hidratação: um jogador antigo com idioma salvo só no localStorage, diferente do idioma do navegador, e sem cookie. Ele vê o erro uma única vez; o cookie é gravado na hora e as visitas seguintes ficam limpas.
 
 ## 4. Meu Raio-X — card CT vs TR
 
