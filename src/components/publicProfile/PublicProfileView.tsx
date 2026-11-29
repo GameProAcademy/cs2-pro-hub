@@ -785,9 +785,8 @@ export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: str
     <div className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <div className="mb-8 flex items-center justify-between gap-3">
-          <Link to="/" aria-label="CS2 PRO">
-            <Brand />
-          </Link>
+          {/* Brand is itself a link: wrapping it in another <a> broke hydration (React #418). */}
+          <Brand to="/" />
           {/* VGL 5.3 (4): visitors pick the language of the public profile. */}
           <div className="flex items-center gap-2">
             <LanguageSelector compact className="shrink-0" />

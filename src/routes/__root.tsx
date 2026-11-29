@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 // with a relative path can yield two module instances (two React contexts)
 // across the SSR/client graphs, which makes useI18n() throw inside the provider.
 import { I18nProvider } from "@/i18n";
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import { cookieLocale } from "@/i18n/localeCookie";
 import { InitialAppLoader } from "@/components/common/AppLoaders";
 import { supabase } from "@/integrations/supabase/client";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -134,8 +136,10 @@ function RootShell({ children }: { children: ReactNode }) {
   // route — is therefore always inside the same context instance. Providing it
   // only in RootComponent leaves the root error/not-found branches outside the
   // tree, where any useT() consumer would read a null context.
+  // The document language follows the same cookie the I18nProvider reads (server and client).
+  const lang = cookieLocale() ?? DEFAULT_LOCALE;
   return (
-    <html lang="pt-BR">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>

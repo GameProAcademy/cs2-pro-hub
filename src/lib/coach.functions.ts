@@ -52,6 +52,7 @@ import { buildXRay } from "@/lib/diagnostics/xray";
 import { asRealPlayerDna } from "@/lib/playerDnaV3";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
 import { withStoredResultsOnly } from "@/lib/playerOverview";
+import { loadCoachArsenal } from "@/lib/coach/coachArsenal.server";
 import { loadCoachPreferences } from "@/lib/coachSession.functions";
 import { loadRoundContext, loadSideRounds } from "@/lib/xray.functions";
 import { loadDeathPatterns } from "@/lib/diagnosis.functions";
@@ -428,6 +429,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             trainingPlan,
             savedMoments,
             externalAccounts,
+            arsenal,
           ] = await Promise.all([
             loadSideRounds(db, [playerId], coachMatchIds),
             loadRoundContext(db, [playerId], coachMatchIds),
@@ -444,6 +446,9 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             loadCoachMoments(db as never).catch(() => null),
             // STEAM: own linked accounts (state + provenance only, never an id or key).
             loadCoachExternalAccounts(db as never, playerId).catch(() => null),
+            // VGL 6.0: own Arsenal (caller's client + RLS, same transport as /arsenal); compact
+            // summary only, cached per user; a read failure only drops the block.
+            loadCoachArsenal(db as never, context.userId).catch(() => null),
           ]);
           // UX-1.6: the Coach reads the DNA the screens show (dna-weighted-v3).
           const dna = asRealPlayerDna(dnaV3, false);
@@ -465,6 +470,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             trainingPlan,
             savedMoments,
             externalAccounts,
+            arsenal,
             screen: screenFact,
             // PM4: same pure report as /evolution (last 10 eligible matches, all maps).
             evolution: overview.matches.length

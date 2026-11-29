@@ -122,7 +122,8 @@ export function publicWeaponIdentity(r: ArsenalReport | null): PublicWeaponIdent
           damageEvents: w.damageEvents,
         }
       : null;
-  const pistol = h.pistolMostKills ?? h.pistolMostUsed;
+  // Pistola principal = most kills (arsenal-v1 `pistolMain`); never the most used as a fallback.
+  const pistol = h.pistolMain;
   return {
     version: "arsenal-v1",
     matches: r.matches,

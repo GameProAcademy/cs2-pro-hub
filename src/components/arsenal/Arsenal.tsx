@@ -638,6 +638,7 @@ export function WeaponRanking({
   sort,
   onSort,
   extra,
+  note = null,
 }: {
   rows: WeaponStats[];
   id: string;
@@ -648,6 +649,8 @@ export function WeaponRanking({
   sort: ArsenalSort;
   onSort: (s: ArsenalSort) => void;
   extra?: ReactNode;
+  /** Shown under the list (e.g. "top 5 of N pistols"). */
+  note?: string | null;
 }) {
   const t = useT();
   const sorted = sortWeapons(rows, sort);
@@ -686,35 +689,81 @@ export function WeaponRanking({
       ) : (
         <p className="text-sm text-muted-foreground">{empty}</p>
       )}
+      {note ? (
+        <p className="mt-3 text-xs text-muted-foreground" data-ranking-note={id}>
+          {note}
+        </p>
+      ) : null}
     </HudPanel>
   );
 }
 
 export function PistolHighlights({ r }: { r: ArsenalReport }) {
   const t = useT();
+  const { intlTag } = useI18n();
   const name = useWeaponName();
   const h = r.highlights;
-  const items: Array<[string, string | null]> = [
-    [t("vgl6.pistols.mostUsed"), h.pistolMostUsed?.weapon ?? null],
-    [t("vgl6.pistols.mostKills"), h.pistolMostKills?.weapon ?? null],
-    [t("vgl6.pistols.efficient"), h.pistolMostEfficient?.weapon ?? null],
-    [t("vgl6.pistols.killedMe"), h.pistolKilledMeMost?.weapon ?? null],
+  const n = (v: number | null, d = 0) => formatNumber(v, intlTag, d);
+  // Three separate indicators with separate meanings; the principal one is always "most kills".
+  const items: Array<{ key: string; label: string; weapon: string | null; value: string }> = [
+    {
+      key: "main",
+      label: t("vgl6.pub.pistolMain"),
+      weapon: h.pistolMain?.weapon ?? null,
+      value: h.pistolMain
+        ? fill(t("vgl6.unit.kills"), { n: n(h.pistolMain.kills) })
+        : t("vgl6f.pistols.noKills"),
+    },
+    {
+      key: "used",
+      label: t("vgl6f.pistols.mostUsed"),
+      weapon: h.pistolMostUsed?.weapon ?? null,
+      value: h.pistolMostUsed
+        ? fill(t("vgl6.unit.shots"), { n: n(h.pistolMostUsed.shots) })
+        : t("vgl6f.pistols.noShots"),
+    },
+    {
+      key: "efficient",
+      label: t("vgl6.pub.pistolEfficient"),
+      weapon: h.pistolMostEfficient?.weapon ?? null,
+      value: h.pistolMostEfficient
+        ? fill(t("vgl6.unit.dpr"), { v: n(h.pistolMostEfficient.damagePerRound, 1) })
+        : t("vgl6f.pistols.insufficient"),
+    },
+    {
+      key: "killedMe",
+      label: t("vgl6.pistols.killedMe"),
+      weapon: h.pistolKilledMeMost?.weapon ?? null,
+      value: h.pistolKilledMeMost
+        ? fill(t("vgl6f.unit.deaths"), { n: n(h.pistolKilledMeMost.deaths) })
+        : "",
+    },
   ];
   return (
     <ul className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4" data-pistol-highlights>
-      {items.map(([label, w]) => (
+      {items.map((it) => (
         <li
-          key={label}
+          key={it.key}
           className="flex items-center gap-3 rounded-lg border border-border bg-card/60 p-3"
+          data-pistol-highlight={it.key}
         >
-          <WeaponArt weapon={w} category="pistol" className="h-8 w-12 shrink-0 text-primary" />
+          <WeaponArt
+            weapon={it.weapon}
+            category="pistol"
+            className="h-8 w-12 shrink-0 text-primary"
+          />
           <span className="min-w-0">
             <span className="block text-[0.7rem] uppercase tracking-wider text-muted-foreground">
-              {label}
+              {it.label}
             </span>
             <span className="block truncate font-display text-sm font-semibold uppercase">
-              {w ? name(w) : NOT_AVAILABLE_MARK}
+              {it.weapon ? name(it.weapon) : NOT_AVAILABLE_MARK}
             </span>
+            {it.value ? (
+              <span className="block truncate font-mono text-[0.7rem] text-muted-foreground">
+                {it.value}
+              </span>
+            ) : null}
           </span>
         </li>
       ))}

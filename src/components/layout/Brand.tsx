@@ -11,14 +11,17 @@ import { cn } from "@/lib/utils";
 export function Brand({
   className,
   compact = false,
+  to = "/dashboard",
 }: {
   className?: string | undefined;
   compact?: boolean | undefined;
+  /** Where the brand links to. It is itself a link: never wrap it in another <a> (React #418). */
+  to?: "/dashboard" | "/";
 }) {
   const t = useT();
   return (
     <Link
-      to="/dashboard"
+      to={to}
       className={cn("group flex items-center gap-3", className)}
       aria-label={t("brand.ariaLabel")}
     >
