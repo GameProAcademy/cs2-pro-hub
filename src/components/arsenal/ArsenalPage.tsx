@@ -28,7 +28,9 @@ import { Button } from "@/components/ui/button";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import {
   ARSENAL_CATEGORIES,
+  PISTOL_RANKING_LIMIT,
   buildArsenal,
+  topPistols,
   type ArsenalCategory,
   type ArsenalFilters,
   type ArsenalReport,
@@ -37,7 +39,7 @@ import {
 import { decodeKills, decodeUsage, type ArsenalPayload } from "@/lib/arsenal/transport";
 import { getMyArsenal } from "@/lib/arsenal.functions";
 import { mapDisplayName } from "@/lib/cs2/maps";
-import { formatDate } from "@/lib/format";
+import { fill, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const ARSENAL_QUERY_KEY = ["arsenal", "me"] as const;
@@ -94,6 +96,14 @@ function Select<T extends string>({
       </select>
     </label>
   );
+}
+
+/** "Top 5 of N pistols" note when the ranking is capped (the data itself stays complete). */
+function pistolLimitNote(r: ArsenalReport, t: (k: TranslationKey) => string): string | null {
+  const total = r.weapons.filter((w) => w.category === "pistol").length;
+  return total > PISTOL_RANKING_LIMIT
+    ? fill(t("vgl6f.pistols.limited"), { shown: PISTOL_RANKING_LIMIT, total })
+    : null;
 }
 
 export function RealArsenalPage() {
@@ -300,10 +310,11 @@ function ArsenalContent({ payload }: { payload: ArsenalPayload }) {
         title={t("vgl6.pistols.title")}
         subtitle={t("vgl6.pistols.subtitle")}
         empty={t("vgl6.pistols.empty")}
-        rows={r.weapons.filter((w) => w.category === "pistol")}
+        rows={topPistols(r.weapons)}
         sort={pistolSort}
         onSort={setPistolSort}
         extra={<PistolHighlights r={r} />}
+        note={pistolLimitNote(r, t)}
       />
       <DeathsSection r={r} />
       <FeatsSection r={r} />

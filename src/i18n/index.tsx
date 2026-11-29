@@ -22,6 +22,7 @@ import {
   type Locale,
   type TranslationKey,
 } from "./config";
+import { cookieLocale, writeLocaleCookie } from "./localeCookie";
 
 interface I18nContextValue {
   locale: Locale;
@@ -40,15 +41,24 @@ export function I18nProvider({
   /** Server/test rendering in a given locale; the browser preference still applies after mount. */
   initialLocale?: Locale;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? DEFAULT_LOCALE);
+  // The cookie is read identically on the server and in the browser, so the first client
+  // render equals the server HTML (no #418). Tests/SSR helpers may force a locale.
+  const [locale, setLocaleState] = useState<Locale>(
+    () => initialLocale ?? cookieLocale() ?? DEFAULT_LOCALE,
+  );
 
   useEffect(() => {
+    if (initialLocale) return;
+    const fromCookie = cookieLocale();
+    if (fromCookie) return; // the server already rendered this locale
+    // First visit without the cookie: decide once, persist for the next server render, and
+    // apply it on the next task (this one load may still re-render boundaries client-side).
     const next = readStoredLocale() ?? detectBrowserLocale();
-    // Keep the first client render deterministic for SSR hydration, then
-    // apply the browser preference on the next task. Do not depend on
-    // requestIdleCallback: it is not available in all production browsers.
+    writeLocaleCookie(next);
+    if (next === locale) return;
     const timer = window.setTimeout(() => setLocaleState(next), 0);
     return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -58,6 +68,7 @@ export function I18nProvider({
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
     persistLocale(next);
+    writeLocaleCookie(next);
   }, []);
 
   const value = useMemo<I18nContextValue>(() => {

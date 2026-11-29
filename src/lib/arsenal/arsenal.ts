@@ -26,6 +26,17 @@ export const ARSENAL_VERSION = "arsenal-v1" as const;
 export const EFFICIENCY_MIN_DAMAGE_EVENTS = 20;
 export const EFFICIENCY_MIN_ROUNDS = 5;
 /** A period trend needs ≥ 5 rounds with the weapon in BOTH halves. */
+/** The /arsenal pistol ranking shows at most this many pistols (top by kills); data stays whole. */
+export const PISTOL_RANKING_LIMIT = 5;
+
+/** The pistols shown in the ranking: the top `limit` by kills (shots, then name, break ties). */
+export function topPistols(weapons: WeaponStats[], limit = PISTOL_RANKING_LIMIT): WeaponStats[] {
+  return weapons
+    .filter((w) => w.category === "pistol")
+    .sort((a, b) => b.kills - a.kills || b.shots - a.shots || a.weapon.localeCompare(b.weapon))
+    .slice(0, limit);
+}
+
 export const TREND_MIN_ROUNDS = 5;
 
 export type ArsenalCategory =
@@ -194,6 +205,12 @@ export interface ArsenalReport {
     mostEfficient: WeaponStats | null;
     pistolMostUsed: WeaponStats | null;
     pistolMostKills: WeaponStats | null;
+    /**
+     * PISTOLA PRINCIPAL — the single criterion used on every screen (Arsenal, Dashboard, public
+     * profile, duel, AI Coach): the pistol with the most kills. Never the most used one; null when
+     * no pistol has a kill.
+     */
+    pistolMain: WeaponStats | null;
     pistolMostEfficient: WeaponStats | null;
     killedMeMost: DeathWeaponStats | null;
     pistolKilledMeMost: DeathWeaponStats | null;
@@ -906,6 +923,7 @@ export function buildArsenal(
       mostEfficient: ranked[0] ?? null,
       pistolMostUsed: pick(pistols, (w) => w.shots),
       pistolMostKills: pick(pistols, (w) => w.kills),
+      pistolMain: pick(pistols, (w) => w.kills),
       pistolMostEfficient: ranked.find((w) => w.category === "pistol") ?? null,
       killedMeMost: pick(deathsBy, (d) => d.deaths),
       pistolKilledMeMost: pick(

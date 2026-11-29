@@ -16,7 +16,7 @@ import {
   EFFICIENCY_MIN_ROUNDS,
   type ArsenalFeat,
 } from "@/lib/arsenal/arsenal";
-import { fill, formatNumber } from "@/lib/format";
+import { NOT_AVAILABLE_MARK, fill, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const EMPTY = {};
@@ -88,7 +88,8 @@ export function ArsenalDashboardStrip() {
   if (q.isPending || q.isError || !r || r.matches === 0) return null;
   const h = r.highlights;
   const main = h.mostUsed ?? h.mostKills;
-  const pistol = h.pistolMostEfficient ?? h.pistolMostUsed;
+  // Pistola principal = most kills (same criterion as the Arsenal page and the public profile).
+  const pistol = h.pistolMain;
   const feat = FEATURE_ORDER.map((k) => r.feats.find((f) => f.key === k)).find(Boolean) ?? null;
   const n = (v: number | null, d = 0) => formatNumber(v, intlTag, d);
   const none = (
@@ -155,22 +156,24 @@ export function ArsenalDashboardStrip() {
             none
           )}
         </Tile>
-        <Tile id="pistol" title={t("vgl6.dash.pistol")} to="/arsenal" weapon={pistol?.weapon}>
+        <Tile id="pistol" title={t("vgl6.pub.pistolMain")} to="/arsenal" weapon={pistol?.weapon}>
           {pistol ? (
             <>
               <p className="font-display text-2xl font-semibold uppercase">{name(pistol.weapon)}</p>
               <p className="font-mono text-sm text-primary">
                 {fill(t("vgl6.unit.kills"), { n: n(pistol.kills) })}
-                {h.pistolMostEfficient
-                  ? ` · ${fill(t("vgl6.unit.dpr"), { v: n(pistol.damagePerRound, 1) })}`
-                  : ""}
               </p>
-              <p className="mt-auto text-xs text-muted-foreground">
-                {h.pistolMostEfficient ? t("vgl6.dash.pistolEfficient") : t("vgl6.dash.pistolUsed")}
+              <p className="mt-auto text-xs text-muted-foreground" data-dash-pistol-others>
+                {t("vgl6f.pistols.mostUsed")}:{" "}
+                {h.pistolMostUsed ? name(h.pistolMostUsed.weapon) : NOT_AVAILABLE_MARK} ·{" "}
+                {t("vgl6.pub.pistolEfficient")}:{" "}
+                {h.pistolMostEfficient
+                  ? name(h.pistolMostEfficient.weapon)
+                  : t("vgl6f.pistols.insufficientShort")}
               </p>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("vgl6.pistols.empty")}</p>
+            <p className="text-sm text-muted-foreground">{t("vgl6f.pistols.noKills")}</p>
           )}
         </Tile>
         <Tile

@@ -709,4 +709,20 @@ export const vgl5En = {
   "mr.winRate.excluded": "{n} without a verified result (excluded)",
   "mr.pub.derivedNote":
     "Results with a dashed outline were reconstructed from the demo's valid rounds.",
+  "vgl6f.pistols.mostUsed": "Most used pistol",
+  "vgl6f.pistols.noKills": "No pistol kill in this selection",
+  "vgl6f.pistols.noShots": "No pistol shot recorded",
+  "vgl6f.pistols.insufficient": "Insufficient sample (20 hits and 5 rounds)",
+  "vgl6f.pistols.insufficientShort": "insufficient sample",
+  "vgl6f.pistols.limited":
+    "Showing the {shown} pistols with the most kills out of {total} used. All of them stay in the other statistics.",
+  "vgl6f.unit.deaths": "{n} deaths",
+  "vgl6f.faceoff.rounds": "Rounds played",
+  "vgl6f.faceoff.won": "Rounds won",
+  "vgl6f.faceoff.lost": "Rounds lost",
+  "vgl6f.faceoff.kills": "Kills",
+  "vgl6f.faceoff.deaths": "Deaths",
+  "vgl6f.faceoff.ctName": "Counter-Terrorists",
+  "vgl6f.faceoff.tName": "Terrorists",
+  "vgl6f.faceoff.base": "Based on {n} analysed match(es)",
 } as const;

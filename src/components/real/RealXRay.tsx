@@ -15,7 +15,7 @@ import { HUD } from "@/lib/cs2/assets";
 import { BriefingRail } from "@/components/cs2/BriefingKit";
 import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
 import { ProgressBar } from "@/components/common/ProgressBar";
-import { SideBadge, ToneBadge } from "@/components/common/VisualBadges";
+import { ToneBadge } from "@/components/common/VisualBadges";
 import { MetricTerm } from "@/components/common/MetricTerm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
@@ -28,10 +28,10 @@ import { dnaLabelKey } from "@/lib/dna";
 import { NOT_AVAILABLE_MARK, fill, formatNumber, formatPooledPart } from "@/lib/format";
 import { METRIC_IDS, type MetricId } from "@/lib/glossary";
 import { canonicalMetric } from "@/lib/metrics/canonicalMetrics";
-import type { SideSummary } from "@/lib/roundContext";
 import { getXRay, XRAY_QUERY_KEY } from "@/lib/xray.functions";
 import { cn } from "@/lib/utils";
 import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
+import { SidesFaceoff } from "@/components/xray/SidesFaceoff";
 
 export { XRAY_QUERY_KEY };
 
@@ -151,7 +151,9 @@ export function XRayBody({
   const { intlTag } = useI18n();
   return (
     <div className="space-y-8" data-xray-version={x.version} data-xray-state={x.state}>
-      {/* VGL 5.4: the 01 › 02 › 03 rail is the first card of the page. */}
+      {/* VGL 6.0 finishing: the CT vs TR face-off is the featured card at the top (it replaces
+          the former "Lados CT e TR" card — same numbers, same sources), then the rail. */}
+      <SidesFaceoff x={x} renderRating={(o) => <ObservationValue o={o} />} />
       <BriefingRail
         steps={[
           {
@@ -270,52 +272,6 @@ export function XRayBody({
             </ChartCard>
           ))}
         </div>
-        <ChartCard
-          showDemoTag={false}
-          icon="shield"
-          title={t("xray.sides.title")}
-          subtitle={t("xray.sides.description")}
-        >
-          <dl className="grid gap-4 sm:grid-cols-2" data-xray-sides>
-            {(["ct", "t"] as const).map((side) => (
-              <div
-                key={side}
-                className={cn(
-                  "rounded-md border bg-elevated/30 p-3",
-                  side === "ct" ? "border-side-ct/30" : "border-side-t/30",
-                )}
-              >
-                <dt className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  <SideBadge side={side === "ct" ? "CT" : "T"} />
-                  {/* The badge shows the side; the localized name stays for screen readers. */}
-                  <span className="sr-only">{t(`xray.sides.${side}` as TranslationKey)} · </span>
-                  {x.sides[side].rounds === null
-                    ? NOT_AVAILABLE_MARK
-                    : fill(t("xray.sides.rounds"), {
-                        n: formatNumber(x.sides[side].rounds, intlTag, 0),
-                      })}
-                </dt>
-                <dd className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="text-xs text-muted-foreground">
-                    {t(`xray.metric.${side === "ct" ? "ctRating" : "tRating"}` as TranslationKey)}
-                  </span>
-                  <ObservationValue o={x.sides[side].rating} />
-                </dd>
-                {x.roundContext && x.roundContext.status === "OBSERVED" ? (
-                  <SideRoundContext
-                    s={x.roundContext[side]}
-                    min={x.roundContext.minRoundsForRates}
-                  />
-                ) : null}
-              </div>
-            ))}
-          </dl>
-          {x.roundContext && x.roundContext.status === "OBSERVED" ? (
-            <p className="mt-3 text-xs text-muted-foreground" data-xray-round-context-note>
-              {fill(t("xray.roundContext.note"), { version: x.roundContext.version })}
-            </p>
-          ) : null}
-        </ChartCard>
       </Layer>
 
       <Layer
@@ -438,65 +394,5 @@ export function RealXRayPage() {
         )}
       </div>
     </AppShell>
-  );
-}
-
-/** Marco 1: own round outcome and own kills/damage on one side (`round-context-v2`). */
-function SideRoundContext({ s, min }: { s: SideSummary; min: number }) {
-  const { t, intlTag } = useI18n();
-  const n = (v: number, d = 0) => formatNumber(v, intlTag, d);
-  return (
-    <dl
-      className="mt-3 space-y-1 border-t border-border pt-2 text-xs"
-      data-xray-side-context={s.side}
-    >
-      <div className="flex justify-between gap-2">
-        <dt className="text-muted-foreground">{t("xray.roundContext.outcome")}</dt>
-        <dd className="font-mono">
-          {fill(t("xray.roundContext.outcomeValue"), {
-            won: n(s.roundsWon),
-            lost: n(s.roundsLost),
-          })}
-          {s.roundsOutcomeUnknown
-            ? ` · ${fill(t("xray.roundContext.outcomeUnknown"), { n: n(s.roundsOutcomeUnknown) })}`
-            : ""}
-        </dd>
-      </div>
-      <div className="flex justify-between gap-2">
-        <dt className="text-muted-foreground">{t("xray.roundContext.killsDeaths")}</dt>
-        <dd className="font-mono">{`${n(s.kills)} / ${n(s.deaths)}`}</dd>
-      </div>
-      {s.rateStatus === "DERIVED" ? (
-        <>
-          <div className="flex justify-between gap-2">
-            <dt className="text-muted-foreground">{t("xray.roundContext.winRate")}</dt>
-            <dd className="font-mono">
-              {s.roundWinRate === null ? NOT_AVAILABLE_MARK : `${n(s.roundWinRate, 1)}%`}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-2">
-            <dt className="text-muted-foreground">{t("xray.roundContext.kpr")}</dt>
-            <dd className="font-mono">
-              {s.killsPerRound === null ? NOT_AVAILABLE_MARK : n(s.killsPerRound, 2)}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-2">
-            <dt className="text-muted-foreground">{t("xray.roundContext.adr")}</dt>
-            <dd className="font-mono">
-              {s.damagePerRound === null ? NOT_AVAILABLE_MARK : n(s.damagePerRound, 1)}
-              {s.damagePerRound !== null && s.damagePartialRounds > 0 ? (
-                <span className="block text-xs text-warning" data-adr-partial="true">
-                  {fill(t("adr.partialRounds"), { n: s.damagePartialRounds })}
-                </span>
-              ) : null}
-            </dd>
-          </div>
-        </>
-      ) : (
-        <p className="text-muted-foreground">
-          {fill(t("xray.roundContext.insufficient"), { n: n(s.rounds), min: n(min) })}
-        </p>
-      )}
-    </dl>
   );
 }

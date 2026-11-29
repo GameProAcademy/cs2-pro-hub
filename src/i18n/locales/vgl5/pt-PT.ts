@@ -721,4 +721,20 @@ export const vgl5PtPT = {
   "mr.winRate.excluded": "{n} sem resultado verificado (excluídos)",
   "mr.pub.derivedNote":
     "Os resultados com contorno tracejado foram reconstruídos a partir das rondas válidas da demo.",
+  "vgl6f.pistols.mostUsed": "Pistola mais utilizada",
+  "vgl6f.pistols.noKills": "Nenhuma eliminação com pistola nesta seleção",
+  "vgl6f.pistols.noShots": "Nenhum disparo de pistola registado",
+  "vgl6f.pistols.insufficient": "Amostra insuficiente (20 acertos e 5 rondas)",
+  "vgl6f.pistols.insufficientShort": "amostra insuficiente",
+  "vgl6f.pistols.limited":
+    "A mostrar as {shown} pistolas com mais eliminações de {total} usadas. Todas continuam nas restantes estatísticas.",
+  "vgl6f.unit.deaths": "{n} mortes",
+  "vgl6f.faceoff.rounds": "Rondas jogadas",
+  "vgl6f.faceoff.won": "Rondas ganhas",
+  "vgl6f.faceoff.lost": "Rondas perdidas",
+  "vgl6f.faceoff.kills": "Eliminações",
+  "vgl6f.faceoff.deaths": "Mortes",
+  "vgl6f.faceoff.ctName": "Contraterroristas",
+  "vgl6f.faceoff.tName": "Terroristas",
+  "vgl6f.faceoff.base": "Base: {n} jogo(s) analisado(s)",
 } as const;
