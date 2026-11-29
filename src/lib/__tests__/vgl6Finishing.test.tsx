@@ -277,7 +277,8 @@ describe("CT vs TR face-off — every indicator of the former card, same sources
     const src = read("src/components/xray/SidesFaceoff.tsx");
     expect(src).toContain("prefers-reduced-motion: reduce");
     expect(src).toContain("io.disconnect(); // plays once");
-    expect(src).toMatch(/const wide = box\.width >= 900;/);
+    expect(src).toContain("const wide = columns >= 3;");
+    expect(src).not.toMatch(/min-\[900px\]/);
     expect(src).toMatch(/if \(wide \|\| medium\)/);
   });
 
