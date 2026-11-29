@@ -3,6 +3,7 @@
  * (the signed-in player's own rows under RLS) or is an explicit, honest state.
  * No component in this file renders a demonstration value.
  */
+import { ResultOriginTag, ResultPendingTag } from "@/components/matchResult/MatchResultUi";
 import { isImportedSource } from "@/lib/metrics/canonicalAggregate";
 import { cn } from "@/lib/utils";
 import { MapTile } from "@/components/common/GameVisuals";
@@ -190,7 +191,13 @@ export function RealAggregates({ overview }: { overview: PlayerOverview }) {
         unit="%"
         hint={
           a.decided
-            ? fill(t("real.winRate.sample"), { wins: a.wins, decided: a.decided })
+            ? `${fill(t("real.winRate.sample"), { wins: a.wins, decided: a.decided })}${
+                a.resultDerived ? ` · ${fill(t("mr.winRate.derived"), { n: a.resultDerived })}` : ""
+              }${
+                a.resultUnresolved
+                  ? ` · ${fill(t("mr.winRate.excluded"), { n: a.resultUnresolved })}`
+                  : ""
+              }`
             : a.resultUnresolved
               ? fill(t("real.winRate.unresolved"), { n: a.resultUnresolved })
               : undefined
@@ -380,9 +387,14 @@ export function RealMatchesTable({ rows }: { rows: OverviewMatch[] }) {
               </TableCell>
               <TableCell>
                 {row.result ? (
-                  <ToneBadge tone={RESULT_TONE[row.result]} data-result={row.result}>
-                    {t(RESULT_KEY[row.result])}
-                  </ToneBadge>
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    <ToneBadge tone={RESULT_TONE[row.result]} data-result={row.result}>
+                      {t(RESULT_KEY[row.result])}
+                    </ToneBadge>
+                    <ResultOriginTag m={row} compact />
+                  </span>
+                ) : row.resultStatus === "INCOMPLETE" || row.resultStatus === "CONFLICT" ? (
+                  <ResultPendingTag m={row} />
                 ) : (
                   <span
                     title={

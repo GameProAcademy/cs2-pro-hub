@@ -14,7 +14,8 @@ describe("VGL 3.0 production fixes", () => {
   it("room header: no duplicate 'not determined' score block", () => {
     const r = src("src/components/real/RealMatchRoom.tsx");
     expect(r).toMatch(
-      /m\.resultStatus !== "UNRESOLVED_BY_DEMO" &&\s+m\.scorePlayer !== null &&\s+m\.scoreOpponent !== null \? \(\s+<ScoreLine/,
+      // cs2.match-result.v1: the score block needs a decided result (official or reconstructed).
+      /m\.result && m\.scorePlayer !== null && m\.scoreOpponent !== null \? \(\s+<ScoreLine/,
     );
   });
   it("kill feed: tick hidden on phones only", () => {

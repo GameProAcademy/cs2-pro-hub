@@ -175,11 +175,13 @@ export interface ReleaseEntry {
 const current = (m: CanonicalMetric): ReleaseEntry => ({
   metric_key: `match.${m.id}`,
   delivery: "current",
-  release: m.id === "winRate" ? "UNAVAILABLE" : "SUPPORTED",
+  // cs2.match-result.v1: decided results are reconstructed from the canonical rounds of matches
+  // with a verified official end; L04 still blocks every match without one (PARTIAL).
+  release: m.id === "winRate" ? "PARTIAL" : "SUPPORTED",
   blockers: m.id === "winRate" ? ["L04_MATCH_RESULT"] : [],
   evidence:
     m.id === "winRate"
-      ? "docs/ADMISSION_CONTRACT_V3.md (L04)"
+      ? "docs/ADMISSION_CONTRACT_V3.md (L04); docs/match-result/MATCH_RESULT_SPEC.md"
       : `canonicalMetrics.ts → ${m.source}`,
 });
 
@@ -224,9 +226,10 @@ export const RELEASE_MATRIX: readonly ReleaseEntry[] = [
   {
     metric_key: "match.result_and_score",
     delivery: "current",
-    release: "UNAVAILABLE",
+    release: "PARTIAL",
     blockers: ["L04_MATCH_RESULT"],
-    evidence: "docs/ADMISSION_CONTRACT_V3.md (L04)",
+    evidence:
+      "src/lib/matchResult/matchResult.ts (cs2.match-result.v1, ROUND_DERIVED); docs/ADMISSION_CONTRACT_V3.md (L04)",
   },
   // Original §4 table — proposed 4.2 metrics.
   {

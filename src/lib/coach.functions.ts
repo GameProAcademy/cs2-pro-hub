@@ -51,6 +51,7 @@ import { coachSendFlow } from "@/lib/coach/coachSendFlow";
 import { buildXRay } from "@/lib/diagnostics/xray";
 import { asRealPlayerDna } from "@/lib/playerDnaV3";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
+import { withStoredResultsOnly } from "@/lib/playerOverview";
 import { loadCoachPreferences } from "@/lib/coachSession.functions";
 import { loadRoundContext, loadSideRounds } from "@/lib/xray.functions";
 import { loadDeathPatterns } from "@/lib/diagnosis.functions";
@@ -386,7 +387,9 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         generate: async (markProviderCalled) => {
           stage = "context";
           const [overview, { dnaV3, rows: dnaRows }, declared, preferredName] = await Promise.all([
-            loadPlayerOverview(db, context.userId),
+            // cs2.match-result.v1: the Coach keeps the stored (official-only) results — its
+            // context says match results are unavailable (L04); prompts are not changed.
+            loadPlayerOverview(db, context.userId).then(withStoredResultsOnly),
             loadPlayerDna(db, context.userId),
             loadDeclaredProfile(db, playerId),
             loadCoachPreferences(db, playerId)

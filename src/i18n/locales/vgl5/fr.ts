@@ -666,4 +666,67 @@ export const vgl5Fr = {
   "vgl6.match.round": "Voir le round {n}",
   "vgl6.loading": "Chargement de l’Arsenal…",
   "vgl6.unit.shotShare": "{p} de tes tirs",
+  "mr.title": "Résultat du match",
+  "mr.team": "Ton équipe",
+  "mr.opponent": "Adversaire",
+  "mr.origin.derived": "Reconstitué",
+  "mr.origin.derivedTip": "Résultat reconstitué à partir des rounds valides de la démo.",
+  "mr.origin.official": "Officiel",
+  "mr.origin.official.sourceTip": "Résultat officiel fourni par la source du match.",
+  "mr.origin.official.demoTip": "Résultat officiel enregistré dans la démo.",
+  "mr.status.incomplete": "Non vérifié",
+  "mr.status.incompleteTip":
+    "La fin officielle de ce match n’a pas été prouvée : aucune victoire ni défaite n’est déclarée.",
+  "mr.status.conflict": "Conflit",
+  "mr.status.conflictTip":
+    "Les preuves du résultat ne concordent pas : aucun résultat n’est affiché avant révision.",
+  "mr.end.normal": "Fin officielle",
+  "mr.end.surrender": "Abandon",
+  "mr.end.unverified": "Non vérifiée",
+  "mr.overtime": "Prolongations · {n} rounds",
+  "mr.partialScore":
+    "Score partiel : certains rounds n’ont pas de vainqueur confirmé et n’ont pas été comptés ; ils ne changeraient pas le résultat.",
+  "mr.fact.rounds": "Rounds pris en compte",
+  "mr.fact.played": "Rounds gagnés (ton équipe : adversaire)",
+  "mr.fact.unresolved": "Rounds sans vainqueur confirmé",
+  "mr.fact.end": "Fin du match",
+  "mr.fact.confidence": "Confiance",
+  "mr.confidence.HIGH": "Élevée",
+  "mr.confidence.MEDIUM": "Moyenne",
+  "mr.confidence.NONE": "—",
+  "mr.conflictDetail": "D’après les rounds de la démo : {derived} (ton équipe : adversaire).",
+  "mr.method.label": "Comment le résultat est déterminé",
+  "mr.method.title": "Méthode cs2.match-result.v1",
+  "mr.method.body1":
+    "Un résultat officiel fiable passe en premier. Sinon, le résultat est reconstitué à partir des rounds valides de la démo : chaque round compte pour l’équipe qui l’a gagné, uniquement avec un vainqueur confirmé.",
+  "mr.method.body2":
+    "CT et T sont des camps, pas des équipes : ton équipe est identifiée par les joueurs qui étaient de ton côté à chaque round, donc le changement de camp ne modifie pas le décompte.",
+  "mr.method.body3":
+    "Il n’y a victoire, défaite ou nul que lorsque la fin officielle du match est prouvée (fin normale ou abandon). La fin du fichier ne suffit pas, et aucun round non joué n’est créé.",
+  "mr.reason.no_rounds": "Le match n’a aucun round enregistré.",
+  "mr.reason.player_not_in_rounds":
+    "Impossible de t’associer à une équipe dans les rounds de cette démo.",
+  "mr.reason.player_in_both_teams":
+    "Tu apparais dans les deux équipes : le résultat ne peut pas être attribué.",
+  "mr.reason.roster_inconsistent":
+    "Les équipes ne peuvent pas être séparées avec certitude (un joueur a changé de camp hors du changement normal).",
+  "mr.reason.end_not_verified":
+    "Ce match a été analysé avant le contrat d’intégrité : sa fin officielle n’a pas été enregistrée.",
+  "mr.reason.integrity_not_eligible": "La démo ne prouve pas que le match s’est terminé.",
+  "mr.reason.round_count_mismatch":
+    "Les rounds enregistrés ne correspondent pas au décompte du contrôle d’intégrité.",
+  "mr.reason.unresolved_rounds_could_change_result":
+    "Des rounds sans vainqueur confirmé pourraient changer le résultat.",
+  "mr.reason.partial_score":
+    "Certains rounds n’ont pas de vainqueur confirmé et ont été exclus du score.",
+  "mr.reason.legacy_winner_records":
+    "Une partie des vainqueurs provient d’enregistrements antérieurs au contrat de preuve du vainqueur.",
+  "mr.reason.surrender_winner_unknown":
+    "Le match s’est terminé par abandon, mais on ne peut pas savoir quelle équipe a abandonné.",
+  "mr.reason.surrender_reason_contradicts_winner":
+    "Le motif d’abandon contredit le vainqueur du dernier round.",
+  "mr.reason.official_differs_from_rounds":
+    "Le résultat officiel diffère de celui reconstitué à partir des rounds.",
+  "mr.winRate.derived": "{n} reconstitué(s) via les rounds",
+  "mr.winRate.excluded": "{n} sans résultat vérifié (exclus)",
 } as const;
