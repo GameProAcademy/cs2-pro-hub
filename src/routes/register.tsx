@@ -14,7 +14,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CountrySelect } from "@/components/profile/CountrySelect";
-import { useI18n, useT } from "@/i18n";
+import { useI18n, useT, type TranslationKey } from "@/i18n";
+import { FaceitIcon } from "@/components/brand/BrandIcons";
+import { fill } from "@/lib/format";
+import { passwordLevel, passwordScore } from "@/lib/passwordStrength";
+import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MIN_PASSWORD_LENGTH, isValidEmail, signUpErrorKey } from "@/lib/auth";
 import {
@@ -47,6 +51,19 @@ export const Route = createFileRoute("/register")({
   component: RegisterPage,
 });
 
+const METER: Record<number, string> = {
+  1: "bg-destructive",
+  2: "bg-warning",
+  3: "bg-primary/70",
+  4: "bg-primary",
+};
+const LEVEL_TEXT: Record<string, string> = {
+  weak: "text-destructive",
+  fair: "text-warning",
+  good: "text-primary/80",
+  strong: "text-primary",
+};
+
 function RegisterPage() {
   const t = useT();
   const { locale } = useI18n();
@@ -72,6 +89,10 @@ function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState(false);
+
+  const score = passwordScore(password);
+  const pwLevel = passwordLevel(password);
+  const mismatch = confirm.length > 0 && password !== confirm;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -143,13 +164,32 @@ function RegisterPage() {
         </span>
       }
     >
+      {/* VGL 5.3 (9): sign up with FACEIT — same server flow as "Continue with FACEIT" on the
+          login page: a NEW account is created only with a FACEIT-verified e-mail nobody uses,
+          FACEIT comes already connected and a first sync is queued. */}
+      <div className="mb-5 space-y-3">
+        <Button asChild variant="outline" className="w-full gap-2">
+          <a href="/faceit/login" data-faceit-signup>
+            <FaceitIcon className="size-4" />
+            {t("vgl53.register.faceit")}
+          </a>
+        </Button>
+        <p className="text-center text-xs leading-relaxed text-muted-foreground">
+          {t("vgl53.register.faceitNote")}
+        </p>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          {t("login.faceit.or")}
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      </div>
       <SafeForm className="space-y-4" onSubmit={handleSubmit}>
         <div className="space-y-2">
           <Label htmlFor="name">{t("register.name")}</Label>
           <Input
             id="name"
             autoComplete="name"
-            placeholder={t("register.namePlaceholder")}
+            placeholder={t("vgl53.register.namePlaceholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={loading}
@@ -160,6 +200,7 @@ function RegisterPage() {
           <Input
             id="nickname"
             autoComplete="nickname"
+            placeholder={t("vgl53.register.nickPlaceholder")}
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             disabled={loading}
@@ -187,6 +228,8 @@ function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
+              aria-describedby="password-strength"
+              aria-invalid={password.length > 0 && password.length < MIN_PASSWORD_LENGTH}
               required
             />
           </div>
@@ -198,9 +241,43 @@ function RegisterPage() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               disabled={loading}
+              aria-describedby="password-match"
+              aria-invalid={mismatch}
               required
             />
+            {mismatch ? (
+              <p id="password-match" className="text-xs text-destructive" data-password-mismatch>
+                {t("register.passwordMismatch")}
+              </p>
+            ) : null}
           </div>
+        </div>
+        {/* VGL 5.3 (9): live strength meter + the minimum rule, shown while typing. */}
+        <div id="password-strength" className="space-y-1.5" data-password-level={pwLevel}>
+          <div className="grid grid-cols-4 gap-1" aria-hidden>
+            {[1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                className={cn(
+                  "h-1.5 rounded-full transition-colors duration-300",
+                  i <= score ? METER[score] : "bg-muted",
+                )}
+              />
+            ))}
+          </div>
+          <p className="flex flex-wrap justify-between gap-2 text-xs">
+            <span
+              className={pwLevel === "tooShort" ? "text-destructive" : "text-muted-foreground"}
+              data-password-min
+            >
+              {fill(t("vgl53.register.minRule"), { n: MIN_PASSWORD_LENGTH })}
+            </span>
+            {pwLevel !== "empty" && pwLevel !== "tooShort" ? (
+              <span className={cn("font-medium", LEVEL_TEXT[pwLevel])}>
+                {t(`vgl53.register.strength.${pwLevel}` as TranslationKey)}
+              </span>
+            ) : null}
+          </p>
         </div>
 
         <div className="rounded-lg border border-border p-4">

@@ -36,7 +36,16 @@ export function mapPool(rows: ReadonlyArray<{ map: string | null }>): {
   return { entries, unknown };
 }
 
-export function MapPoolCard({ rows }: { rows: ReadonlyArray<{ map: string | null }> }) {
+export function MapPoolCard({
+  rows,
+  compact = false,
+  className,
+}: {
+  rows: ReadonlyArray<{ map: string | null }>;
+  /** VGL 5.3: half-width placement (profile) — two map tiles per row. */
+  compact?: boolean;
+  className?: string;
+}) {
   const t = useT();
   const { entries, unknown } = mapPool(rows);
   if (entries.length === 0) return null;
@@ -46,8 +55,16 @@ export function MapPoolCard({ rows }: { rows: ReadonlyArray<{ map: string | null
       icon="map"
       title={t("vgl.mapPool.title")}
       subtitle={t("vgl.mapPool.subtitle")}
+      className={className}
     >
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-map-pool>
+      <ul
+        className={
+          compact
+            ? "grid gap-3 sm:grid-cols-2"
+            : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        }
+        data-map-pool
+      >
         {entries.map((e, i) => (
           <li key={e.map} className="vgl-rise" style={{ "--vgl-i": i } as CSSProperties}>
             <Link

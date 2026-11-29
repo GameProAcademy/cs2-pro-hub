@@ -102,13 +102,20 @@ describe("public profile: share + 1v1 duel (17)", () => {
   it("share bar on the page; duel only with a valid second profile", () => {
     const solo = renderPage();
     expect(solo).toContain("data-public-share");
+    expect(solo).toContain("data-public-form");
+    expect(solo.indexOf("data-public-form")).toBeLessThan(solo.indexOf("data-public-compare-form"));
+    expect(solo).toContain('data-share="whatsapp"');
+    expect(solo).toContain('aria-label="Compartilhar no WhatsApp"');
     expect(solo).not.toContain("data-public-duel");
     const duel = renderPage("BBBBB-BBBBB");
     expect(duel).toContain("data-public-duel");
     expect(duel).toContain('data-duel-fighter="A"');
     expect(duel).toContain('data-duel-fighter="B"');
     expect(duel).toContain('data-compare-row="adr" data-compare-verdict="A"');
-    expect(duel.indexOf("data-public-duel")).toBeLessThan(duel.indexOf("data-public-stats"));
+    // VGL 5.3 (2): during a duel only the duel (+ back / compare) is shown.
+    expect(duel).not.toContain("data-public-stats");
+    expect(duel).toContain("data-public-duel-back");
+    expect(duel).toContain('data-duel-best-map="A"');
     expect(duel.match(/data-duel-radar=/g)?.length).toBe(2);
   });
 
@@ -152,12 +159,15 @@ describe("wiring", () => {
   it("profile: three account cards side by side; FACEIT matches card gone", () => {
     const p = read("src/routes/_authenticated/profile.tsx");
     expect(p).toContain("<GamersClubAccountCard />");
-    expect(p).toContain("items-start gap-5 md:grid-cols-2 xl:grid-cols-3");
+    expect(p).toContain("data-profile-accounts-list");
     expect(p).not.toContain("<FaceitMatchesCard");
     expect(p).toContain("extraActions={<PublicProfileShortcut />}");
     expect(read("src/components/profile/IdentitiesCard.tsx")).not.toContain(
       "profile.identities.readOnly",
     );
+    // VGL 5.3 (5, 6): identities inside the Identity card; maps + nicknames side by side.
+    expect(p).toContain("<IdentitiesCard embedded />");
+    expect(p).toContain("data-profile-maps-nicks");
   });
 
   it("Upload: one board with four source tiles; no GC link field there", () => {
@@ -178,6 +188,7 @@ describe("wiring", () => {
     const inv = read("src/components/pwa/InstallApp.tsx");
     expect(inv).toContain("backdrop-blur-xl");
     expect(inv).not.toContain("sm:right-4");
+    expect(inv).toContain("lg:bottom-6");
   });
 });
 

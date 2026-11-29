@@ -30,18 +30,18 @@ function PlatformIcon({ platform }: { platform: ExternalPlatform }) {
   return <Fingerprint className="size-4 shrink-0 text-primary" aria-hidden />;
 }
 
-export function IdentitiesCard() {
+/**
+ * VGL 5.3 (5): `embedded` renders the list inside another card (the profile's Identity card,
+ * under "Salvar alterações") with "Contas externas ligadas à sua conta." as its title.
+ */
+export function IdentitiesCard({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useT();
   const links = useExternalLinks();
   const gc = useGamersClubLink();
   const gcUrl = gc.data?.url ?? null;
 
-  return (
-    <ChartCard
-      title={t("profile.section.identities")}
-      subtitle={t("profile.section.identitiesDesc")}
-      showDemoTag={false}
-    >
+  const list = (
+    <>
       <ul className="space-y-2" data-testid="identities-card">
         {(links.data ?? []).map((link) => (
           <li
@@ -88,6 +88,27 @@ export function IdentitiesCard() {
       </ul>
 
       {/* VGL 5.2 (12): no "managed by the server" line and no "connect accounts above" link. */}
+    </>
+  );
+  if (embedded)
+    return (
+      <section aria-labelledby="profile-external-accounts" data-identities-embedded>
+        <h3
+          id="profile-external-accounts"
+          className="mb-3 font-display text-base font-semibold text-foreground"
+        >
+          {t("vgl53.identities.title")}
+        </h3>
+        {list}
+      </section>
+    );
+  return (
+    <ChartCard
+      title={t("profile.section.identities")}
+      subtitle={t("profile.section.identitiesDesc")}
+      showDemoTag={false}
+    >
+      {list}
     </ChartCard>
   );
 }

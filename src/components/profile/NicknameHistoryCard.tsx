@@ -5,15 +5,23 @@ import { ChartCard } from "@/components/common/ChartCard";
 import { useI18n, useT } from "@/i18n";
 import type { PlayerNicknameHistoryRow } from "@/lib/profile.functions";
 
-export function NicknameHistoryCard({ history }: { history: PlayerNicknameHistoryRow[] }) {
+const NICKS_VISIBLE = 5;
+
+export function NicknameHistoryCard({
+  history,
+  className,
+}: {
+  history: PlayerNicknameHistoryRow[];
+  className?: string;
+}) {
   const t = useT();
   const { intlTag } = useI18n();
-  // VGL 5.2 (12): only the most recently used nickname is visible; the rest behind "Ver todos".
+  // VGL 5.2 (12) / 5.3 (6): the most recent nicknames are visible; the rest behind "Ver todos".
   const [all, setAll] = useState(false);
   const sorted = [...history].sort(
     (a, b) => new Date(b.lastSeenAt).getTime() - new Date(a.lastSeenAt).getTime(),
   );
-  const shown = all ? sorted : sorted.slice(0, 1);
+  const shown = all ? sorted : sorted.slice(0, NICKS_VISIBLE);
   const format = (value: string) =>
     new Intl.DateTimeFormat(intlTag, { dateStyle: "medium" }).format(new Date(value));
 
@@ -22,6 +30,7 @@ export function NicknameHistoryCard({ history }: { history: PlayerNicknameHistor
       title={t("profile.nicknameHistory.title")}
       subtitle={t("profile.nicknameHistory.subtitle")}
       showDemoTag={false}
+      className={className}
     >
       {history.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("profile.nicknameHistory.empty")}</p>
@@ -53,7 +62,7 @@ export function NicknameHistoryCard({ history }: { history: PlayerNicknameHistor
               </li>
             ))}
           </ul>
-          {sorted.length > 1 ? (
+          {sorted.length > NICKS_VISIBLE ? (
             <button
               type="button"
               aria-expanded={all}
