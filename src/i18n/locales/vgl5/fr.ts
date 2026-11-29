@@ -374,4 +374,57 @@ export const vgl5Fr = {
   "vgl52.greeting.afternoon": "Bon après-midi.",
   "vgl52.greeting.evening": "Bonsoir.",
   "vgl52.greeting.ready": "Prêt à voir tes stats ?",
+  "vgl52.gc.title": "Compte Gamers Club",
+  "vgl52.gc.subtitle": "Lien vers ton profil public Gamers Club",
+  "vgl52.gc.state.declared": "Lien enregistré",
+  "vgl52.gc.state.none": "Non renseigné",
+  "vgl52.gc.save": "Enregistrer le lien",
+  "vgl52.gc.open": "Ouvrir le profil",
+  "vgl52.gc.savedAt": "Enregistré le {date}",
+  "vgl52.gc.saveError": "Impossible d’enregistrer le lien pour le moment. Réessaie.",
+  "vgl52.gc.noPlayer": "Enregistre d’abord ton profil compétitif pour ajouter le lien.",
+  "vgl52.gc.notice":
+    "Le lien est conservé tel que tu l’as indiqué : il ne prouve pas que le compte est le tien et n’importe aucun match. Tes démos restent la source de l’analyse.",
+  "vgl52.nick.showAll": "Tout voir ({n})",
+  "vgl52.nick.showLess": "Afficher seulement l’actuel",
+  "vgl52.pub.shortcut": "Voir mon profil public",
+  "vgl52.pub.shortcutHint": "Compare tes scores avec tes amis",
+  "vgl52.profile.accounts": "Comptes connectés",
+  "vgl52.goals.profileLink": "Créer un objectif personnalisé",
+  "vgl52.goals.section": "Objectifs de ton profil",
+  "vgl52.goals.sectionDesc":
+    "Créés à partir de ce que tu as choisi dans ton Profil. Modifie le texte pour adapter chaque objectif.",
+  "vgl52.goals.primary": "Principal",
+  "vgl52.goals.edited": "Personnalisé",
+  "vgl52.goals.edit": "Modifier",
+  "vgl52.goals.save": "Enregistrer",
+  "vgl52.goals.cancel": "Annuler",
+  "vgl52.goals.reset": "Rétablir le texte par défaut",
+  "vgl52.goals.titleLabel": "Titre",
+  "vgl52.goals.noteLabel": "Description",
+  "vgl52.goals.saveError": "Impossible d’enregistrer pour le moment. Réessaie.",
+  "vgl52.goals.empty":
+    "Tu n’as pas encore choisi d’objectif dans ton Profil. Choisis-en un et il apparaîtra ici, prêt à modifier.",
+  "vgl52.goals.choose": "Choisir des objectifs dans le Profil",
+  "vgl52.goals.metricTitle": "Objectifs chiffrés",
+  "vgl52.goals.default.CLIMB_RATING":
+    "Monter de niveau demande de la régularité : gagner plus de rounds que tu n’en perds, match après match. Suis ton rating, ton ADR et ton KAST sur les matchs analysés et concentre-toi sur les erreurs qui coûtent des rounds — morts non échangées et actions isolées. De petits progrès réguliers te font monter plus que des pics ponctuels.",
+  "vgl52.goals.default.AIM_MECHANICS":
+    "La visée et la mécanique décident des duels : réticule à hauteur de tête, contrôle du spray et arrêt avant de tirer. Entraîne-toi un peu chaque jour, revois dans tes démos où tu as perdu des duels et suis ton HS% et tes duels d’ouverture pour voir les progrès.",
+  "vgl52.goals.default.GAMESENSE_DECISION":
+    "Lire le jeu, c’est savoir où être et quand agir : lire l’économie, le temps du round et les infos de l’équipe. Revois dans tes démos les décisions qui ont mené à des morts évitables et demande-toi ce que tu savais à ce moment-là. De meilleures décisions se voient dans plus de survie et plus d’échanges.",
+  "vgl52.goals.default.CONSISTENCY":
+    "La régularité, c’est jouer près de ton meilleur niveau dans la plupart des matchs, pas seulement les bons jours. Garde une routine d’échauffement, joue reposé et compare tes matchs : le but est de réduire l’écart entre ton meilleur et ton pire match.",
+  "vgl52.goals.default.COMPETITIVE_TEAM":
+    "Jouer en équipe compétitive demande une communication claire, un rôle défini et du jeu collectif : échanger les morts, utiliser les utilitaires pour tes coéquipiers et suivre le plan du round. Montre dans tes démos que tu joues pour l’équipe — la participation aux échanges et les assists flash comptent beaucoup.",
+  "vgl52.goals.default.PRO_CAREER":
+    "Une carrière pro se construit avec un niveau élevé et constant, de la discipline et un historique. Analyse souvent tes matchs, garde un plan d’entraînement, joue des tournois et prends soin de ta routine hors du jeu. Utilise tes chiffres comme un portfolio de ta progression.",
+  "vgl52.sources.primary": "Source principale",
+  "vgl52.duel.title": "Duel : {a} contre {b}",
+  "vgl52.duel.wins": "Devant sur {n} métrique(s)",
+  "vgl52.share.title": "Partager le profil",
+  "vgl52.share.text": "Découvre le profil CS2 PRO de {name} et compare-le au tien :",
+  "vgl52.share.copy": "Copier le lien",
+  "vgl52.share.copied": "Lien copié",
+  "vgl52.share.more": "Plus d’options",
 } as const;

@@ -11,7 +11,7 @@ import { AlertTriangle, ExternalLink, Link2Off, Loader2, RefreshCw } from "lucid
 import { useState } from "react";
 
 import { FaceitIcon } from "@/components/brand/BrandIcons";
-import { ChartCard } from "@/components/common/ChartCard";
+import { AccountShell } from "@/components/integrations/AccountShell";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useT } from "@/i18n";
@@ -126,9 +126,20 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
     localReason ?? (callback?.status === "error" ? (callback.reason ?? "error") : null);
 
   return (
-    <ChartCard title={t("faceit.title")} subtitle={t("faceit.subtitle")}>
+    <AccountShell
+      id="faceit-account"
+      platform="faceit"
+      mark={<FaceitIcon className="size-6" />}
+      title={t("faceit.title")}
+      subtitle={t("faceit.subtitle")}
+    >
       <div className="space-y-5">
         <p className="text-sm leading-relaxed text-muted-foreground">{t("faceit.notice")}</p>
+        {/* VGL 5.2 (12): the "Partidas FACEIT" explanation lives here now (that card left the
+            profile; imported matches are listed in Minhas Partidas with the FACEIT tag). */}
+        <p className="text-sm leading-relaxed text-muted-foreground" data-faceit-matches-note>
+          {t("vgl5.faceit.description")}
+        </p>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-border/70 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
@@ -242,7 +253,7 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
 
         <p className="text-xs leading-relaxed text-muted-foreground">{t("faceit.limits")}</p>
       </div>
-    </ChartCard>
+    </AccountShell>
   );
 }
 

@@ -1,0 +1,141 @@
+/**
+ * VGL 5.2 (12): "Conta Gamers Club" on the profile — same frame and weight as Steam and FACEIT.
+ * The player saves the public profile link (validated by the same pure parser on both sides).
+ * Honest state: a saved link is "link informado", never "verified"; automatic collection stays
+ * blocked and the app never fetches the page.
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExternalLink, Info } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+
+import { GamersClubMark } from "@/components/brand/BrandIcons";
+import { ToneBadge } from "@/components/common/VisualBadges";
+import { AccountShell } from "@/components/integrations/AccountShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useI18n, useT } from "@/i18n";
+import { formatDateTime } from "@/lib/format";
+import { parseGamersClubProfileUrl } from "@/lib/gamersclub/gamersclub.url";
+import { getMyGamersClubLink, setMyGamersClubLink } from "@/lib/gamersclubLink.functions";
+
+export const GC_LINK_QUERY_KEY = ["gamersclub", "link"] as const;
+
+export function useGamersClubLink() {
+  return useQuery({ queryKey: GC_LINK_QUERY_KEY, queryFn: () => getMyGamersClubLink() });
+}
+
+export function GamersClubAccountCard() {
+  const t = useT();
+  const { intlTag } = useI18n();
+  const queryClient = useQueryClient();
+  const link = useGamersClubLink();
+  const saved = link.data?.url ?? null;
+  const [value, setValue] = useState("");
+  useEffect(() => setValue(saved ?? ""), [saved]);
+  const parsed = useMemo(
+    () => (value.trim() === "" ? null : parseGamersClubProfileUrl(value)),
+    [value],
+  );
+  const save = useMutation({
+    mutationFn: (url: string | null) => setMyGamersClubLink({ data: { url } }),
+    onSuccess: (r) => {
+      if (r.ok) queryClient.setQueryData(GC_LINK_QUERY_KEY, r.view);
+    },
+  });
+  const failed = save.data && !save.data.ok;
+  const dirty = (parsed?.ok ? parsed.profile.canonicalProfileUrl : value.trim()) !== (saved ?? "");
+  return (
+    <AccountShell
+      platform="gamersclub"
+      mark={<GamersClubMark className="size-7" />}
+      title={t("vgl52.gc.title")}
+      subtitle={t("vgl52.gc.subtitle")}
+      status={
+        <ToneBadge
+          tone={saved ? "brand" : "neutral"}
+          className="font-mono uppercase tracking-wider"
+          data-gc-link-state={saved ? "declared" : "none"}
+        >
+          {saved ? t("vgl52.gc.state.declared") : t("vgl52.gc.state.none")}
+        </ToneBadge>
+      }
+    >
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (parsed && !parsed.ok) return;
+          save.mutate(value.trim() === "" ? null : value.trim());
+        }}
+        data-gc-link-form
+      >
+        <label className="block space-y-1.5">
+          <span className="text-xs font-medium text-muted-foreground">{t("gc.urlLabel")}</span>
+          <Input
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder="https://gamersclub.com.br/player/…"
+            inputMode="url"
+            spellCheck={false}
+            aria-invalid={parsed !== null && !parsed.ok}
+            disabled={link.isPending || !link.data?.hasPlayer}
+          />
+        </label>
+        {parsed !== null && !parsed.ok ? (
+          <p className="text-xs text-destructive">{t("gc.invalidUrl")}</p>
+        ) : null}
+        {failed ? (
+          <p role="alert" className="text-xs text-destructive">
+            {t("vgl52.gc.saveError")}
+          </p>
+        ) : null}
+        {link.data && !link.data.hasPlayer ? (
+          <p className="text-xs text-muted-foreground">{t("vgl52.gc.noPlayer")}</p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="submit"
+            size="sm"
+            disabled={save.isPending || !dirty || (parsed !== null && !parsed.ok)}
+          >
+            {t("vgl52.gc.save")}
+          </Button>
+          {saved ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={save.isPending}
+                onClick={() => {
+                  setValue("");
+                  save.mutate(null);
+                }}
+              >
+                {t("gc.remove")}
+              </Button>
+              <a
+                href={saved}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("vgl52.gc.open")}
+                <ExternalLink className="size-3" aria-hidden />
+              </a>
+            </>
+          ) : null}
+        </div>
+        {saved && link.data?.setAt ? (
+          <p className="font-mono text-xs text-muted-foreground">
+            {t("vgl52.gc.savedAt").replace("{date}", formatDateTime(link.data.setAt, intlTag))}
+          </p>
+        ) : null}
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          {t("vgl52.gc.notice")}
+        </p>
+      </form>
+    </AccountShell>
+  );
+}

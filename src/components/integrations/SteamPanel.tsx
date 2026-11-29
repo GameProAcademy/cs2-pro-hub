@@ -23,7 +23,7 @@ import {
 import { useState } from "react";
 
 import { SteamIcon } from "@/components/brand/BrandIcons";
-import { ChartCard } from "@/components/common/ChartCard";
+import { AccountShell } from "@/components/integrations/AccountShell";
 import { LinkStateBadge } from "@/components/identity/LinkStateBadge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
@@ -113,7 +113,12 @@ export function SteamPanel({ callback }: SteamPanelProps) {
     reason ?? (callback?.status === "error" ? (callback.reason ?? "error") : null);
 
   return (
-    <ChartCard title={t("steam.title")} subtitle={t("steam.subtitle")} showDemoTag={false}>
+    <AccountShell
+      platform="steam"
+      mark={<SteamIcon className="size-6" />}
+      title={t("steam.title")}
+      subtitle={t("steam.subtitle")}
+    >
       <div className="space-y-4">
         {/* State line */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card/40 px-3 py-2.5">
@@ -265,6 +270,6 @@ export function SteamPanel({ callback }: SteamPanelProps) {
           <p className="text-xs text-muted-foreground">{t("steam.note.unlinkKeepsHistory")}</p>
         ) : null}
       </div>
-    </ChartCard>
+    </AccountShell>
   );
 }
