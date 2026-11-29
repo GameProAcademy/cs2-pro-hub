@@ -16,6 +16,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticated/analysis'
+import { Route as AuthenticatedArsenalRouteImport } from './routes/_authenticated/arsenal'
 import { Route as AuthenticatedClientParserPocRouteImport } from './routes/_authenticated/client-parser-poc'
 import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -95,6 +96,11 @@ const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
 const AuthenticatedAnalysisRoute = AuthenticatedAnalysisRouteImport.update({
   id: '/analysis',
   path: '/analysis',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedArsenalRoute = AuthenticatedArsenalRouteImport.update({
+  id: '/arsenal',
+  path: '/arsenal',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedClientParserPocRoute =
@@ -357,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/analysis': typeof AuthenticatedAnalysisRoute
+  '/arsenal': typeof AuthenticatedArsenalRoute
   '/client-parser-poc': typeof AuthenticatedClientParserPocRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
+  '/arsenal': typeof AuthenticatedArsenalRoute
   '/client-parser-poc': typeof AuthenticatedClientParserPocRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -466,6 +474,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/analysis': typeof AuthenticatedAnalysisRoute
+  '/_authenticated/arsenal': typeof AuthenticatedArsenalRoute
   '/_authenticated/client-parser-poc': typeof AuthenticatedClientParserPocRoute
   '/_authenticated/coach': typeof AuthenticatedCoachRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -522,6 +531,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/analysis'
+    | '/arsenal'
     | '/client-parser-poc'
     | '/coach'
     | '/dashboard'
@@ -575,6 +585,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/analysis'
+    | '/arsenal'
     | '/client-parser-poc'
     | '/coach'
     | '/dashboard'
@@ -630,6 +641,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/admin'
     | '/_authenticated/analysis'
+    | '/_authenticated/arsenal'
     | '/_authenticated/client-parser-poc'
     | '/_authenticated/coach'
     | '/_authenticated/dashboard'
@@ -752,6 +764,13 @@ declare module '@tanstack/react-router' {
       path: '/analysis'
       fullPath: '/analysis'
       preLoaderRoute: typeof AuthenticatedAnalysisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/arsenal': {
+      id: '/_authenticated/arsenal'
+      path: '/arsenal'
+      fullPath: '/arsenal'
+      preLoaderRoute: typeof AuthenticatedArsenalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/client-parser-poc': {
@@ -1112,6 +1131,7 @@ const AuthenticatedAdminRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedAnalysisRoute: typeof AuthenticatedAnalysisRoute
+  AuthenticatedArsenalRoute: typeof AuthenticatedArsenalRoute
   AuthenticatedClientParserPocRoute: typeof AuthenticatedClientParserPocRoute
   AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1137,6 +1157,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedAnalysisRoute: AuthenticatedAnalysisRoute,
+  AuthenticatedArsenalRoute: AuthenticatedArsenalRoute,
   AuthenticatedClientParserPocRoute: AuthenticatedClientParserPocRoute,
   AuthenticatedCoachRoute: AuthenticatedCoachRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,

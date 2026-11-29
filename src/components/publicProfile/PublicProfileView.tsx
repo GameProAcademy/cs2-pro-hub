@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { LanguageSelector } from "@/components/common/LanguageSelector";
 
 import { PublicDuel } from "./PublicDuel";
+import { WeaponIdentityPanel } from "./WeaponIdentity";
 import { ShareBar } from "./ShareBar";
 
 export function usePublicProfile(publicId: string | null | undefined) {
@@ -754,6 +755,7 @@ export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: str
             <DnaPanel p={p} />
             <BestMapPanel p={p} />
           </div>
+          <WeaponIdentityPanel p={p} />
           <div className="grid gap-5 lg:grid-cols-2">
             <RecentPanel p={p} />
             <FormPanel p={p} />

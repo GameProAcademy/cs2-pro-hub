@@ -13,13 +13,22 @@ import { NOT_AVAILABLE_MARK, formatNumber } from "@/lib/format";
 import type { OverviewMatch } from "@/lib/playerOverview";
 import { cn } from "@/lib/utils";
 
-export const ROOM_DETAIL_TABS = ["rounds", "duels", "deaths", "utility", "map", "replay"] as const;
+export const ROOM_DETAIL_TABS = [
+  "rounds",
+  "duels",
+  "weapons",
+  "deaths",
+  "utility",
+  "map",
+  "replay",
+] as const;
 export type RoomDetailTab = (typeof ROOM_DETAIL_TABS)[number];
 
 export const ROOM_TAB_ICON: Record<RoomDetailTab | "summary", GameIconName> = {
   summary: "crosshair",
   rounds: "rounds",
   duels: "trade",
+  weapons: "rifle",
   deaths: "kill",
   utility: "flash",
   map: "map",

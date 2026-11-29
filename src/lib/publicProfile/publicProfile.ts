@@ -6,6 +6,7 @@
  * Never part of it: e-mail, auth data, internal ids (user / player / match / job ids), demo
  * files or URLs, Coach conversations, admin fields. A missing value is null, never 0.
  */
+import type { ArsenalReport, WeaponStats } from "@/lib/arsenal/arsenal";
 import { rankMaps, type MapRank } from "@/lib/maps/mapRanking";
 import { pooledValue } from "@/lib/metrics/canonicalAggregate";
 import type { RealPlayerDna } from "@/lib/playerDna";
@@ -69,6 +70,12 @@ export interface PublicProfile {
     winRate: number | null;
     decided: number;
   };
+  /**
+   * VGL 6.0 — "Player weapon identity": aggregates of the player's own demo matches only
+   * (arsenal-v1). Whitelisted: weapon names and counts — no opponents, matches or events.
+   * null when the Arsenal could not be read (the rest of the profile still shows).
+   */
+  weapons: PublicWeaponIdentity | null;
   recent: Array<{
     map: string | null;
     playedAt: string;
@@ -78,6 +85,59 @@ export interface PublicProfile {
     adr: number | null;
     rating: number | null;
   }>;
+}
+
+export interface PublicWeaponIdentity {
+  version: "arsenal-v1";
+  matches: number;
+  mostUsed: { weapon: string; shots: number } | null;
+  mostKills: { weapon: string; kills: number; headshots: number; hsRate: number | null } | null;
+  mostEfficient: PublicEfficientWeapon | null;
+  pistolMostEfficient: PublicEfficientWeapon | null;
+  pistolMain: { weapon: string; kills: number; shots: number } | null;
+  favoriteCategory: { category: string; kills: number } | null;
+}
+
+export interface PublicEfficientWeapon {
+  weapon: string;
+  damagePerRound: number;
+  killsPerRound: number | null;
+  rounds: number;
+  damageEvents: number;
+}
+
+/** Whitelist of the Arsenal report for the public page (and for the public duel). */
+export function publicWeaponIdentity(r: ArsenalReport | null): PublicWeaponIdentity | null {
+  if (!r || r.matches === 0) return null;
+  const h = r.highlights;
+  const eff = (w: WeaponStats | null): PublicEfficientWeapon | null =>
+    w && w.damagePerRound !== null
+      ? {
+          weapon: w.weapon,
+          damagePerRound: w.damagePerRound,
+          killsPerRound: w.killsPerRound,
+          rounds: w.rounds,
+          damageEvents: w.damageEvents,
+        }
+      : null;
+  const pistol = h.pistolMostKills ?? h.pistolMostUsed;
+  return {
+    version: "arsenal-v1",
+    matches: r.matches,
+    mostUsed: h.mostUsed ? { weapon: h.mostUsed.weapon, shots: h.mostUsed.shots } : null,
+    mostKills: h.mostKills
+      ? {
+          weapon: h.mostKills.weapon,
+          kills: h.mostKills.kills,
+          headshots: h.mostKills.headshots,
+          hsRate: h.mostKills.hsRate,
+        }
+      : null,
+    mostEfficient: eff(h.mostEfficient),
+    pistolMostEfficient: eff(h.pistolMostEfficient),
+    pistolMain: pistol ? { weapon: pistol.weapon, kills: pistol.kills, shots: pistol.shots } : null,
+    favoriteCategory: h.favoriteCategory,
+  };
 }
 
 const clean = (v: string | null | undefined, max = 40): string | null => {
@@ -97,6 +157,7 @@ export function buildPublicProfile(args: {
   matches: ReadonlyArray<OverviewMatch>;
   score: ProScore;
   dna: RealPlayerDna;
+  weapons?: PublicWeaponIdentity | null;
 }): PublicProfile {
   const { matches, score, dna } = args;
   const ranking = rankMaps(matches);
@@ -154,6 +215,7 @@ export function buildPublicProfile(args: {
         : null,
       decided: decided.length,
     },
+    weapons: args.weapons ?? null,
     recent: [...matches]
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt))
       .slice(0, PUBLIC_RECENT_MATCHES)

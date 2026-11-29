@@ -18,7 +18,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   buildPublicProfile,
   normalizePublicId,
+  publicWeaponIdentity,
   type PublicProfile,
+  type PublicWeaponIdentity,
 } from "./publicProfile/publicProfile";
 
 export type PublicProfileResult =
@@ -53,6 +55,20 @@ export const getPublicProfile = createServerFn({ method: "GET" })
       loadPlayerDna(db, player.user_id),
       db.from("profiles").select("avatar_url, nickname").eq("id", player.user_id).maybeSingle(),
     ]);
+    // VGL 6.0: weapon identity from the owner's own demo matches (whitelisted). A failure here
+    // never hides the rest of the public profile.
+    let weapons: PublicWeaponIdentity | null = null;
+    try {
+      const [{ loadArsenalPayload, decodeKills, decodeUsage }, { buildArsenal }] =
+        await Promise.all([import("@/lib/arsenal/transport"), import("@/lib/arsenal/arsenal")]);
+      const payload = await loadArsenalPayload(db, player.user_id);
+      if (payload)
+        weapons = publicWeaponIdentity(
+          buildArsenal(payload.metas, decodeKills(payload.k), decodeUsage(payload.u)),
+        );
+    } catch {
+      weapons = null;
+    }
     let avatarUrl: string | null = null;
     const avatar: unknown = account.data?.avatar_url;
     if (typeof avatar === "string" && avatar) {
@@ -77,6 +93,7 @@ export const getPublicProfile = createServerFn({ method: "GET" })
         matches: overview.matches,
         score: buildProScore(dna.rows),
         dna: asRealPlayerDna(dna.dnaV3),
+        weapons,
       }),
     };
   });

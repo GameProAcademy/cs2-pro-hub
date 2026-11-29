@@ -66,11 +66,12 @@ describe("five areas", () => {
 });
 
 describe("Match Room", () => {
-  it("has the seven tabs of the spec", () => {
+  it("has the eight tabs of the spec (VGL 6.0 adds weapons)", () => {
     expect(MATCH_ROOM_TABS).toEqual([
       "summary",
       "rounds",
       "duels",
+      "weapons",
       "deaths",
       "utility",
       "map",

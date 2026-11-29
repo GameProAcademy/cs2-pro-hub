@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import type { DnaDimension } from "@/types";
 
 import { flagEmoji, formatCompareValue } from "./PublicProfileView";
+import { DuelWeaponIdentity } from "./WeaponIdentity";
 
 const nameOf = (p: PublicProfile) => p.identity.nickname ?? p.identity.publicId;
 
@@ -258,6 +259,7 @@ export function PublicDuel({ a, b }: { a: PublicProfile; b: PublicProfile }) {
           <DuelRow key={r.key} r={r} a={nameOf(a)} b={nameOf(b)} />
         ))}
       </ol>
+      <DuelWeaponIdentity a={a} b={b} />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <DuelRadar p={a} side="A" />
         <DuelRadar p={b} side="B" />
