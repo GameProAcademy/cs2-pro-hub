@@ -359,4 +359,49 @@ export const vgl5En = {
   "vgl52.greeting.afternoon": "Good afternoon.",
   "vgl52.greeting.evening": "Good evening.",
   "vgl52.greeting.ready": "Ready to check your stats?",
+  "vgl52.gc.title": "Gamers Club account",
+  "vgl52.gc.subtitle": "Link to your public Gamers Club profile",
+  "vgl52.gc.state.declared": "Link saved",
+  "vgl52.gc.state.none": "Not added",
+  "vgl52.gc.save": "Save link",
+  "vgl52.gc.open": "Open profile",
+  "vgl52.gc.savedAt": "Saved on {date}",
+  "vgl52.gc.saveError": "The link could not be saved right now. Try again.",
+  "vgl52.gc.noPlayer": "Save your competitive profile first to add the link.",
+  "vgl52.gc.notice":
+    "The link is kept as provided by you: it does not prove the account is yours and imports no matches. Your demos remain the source of the analysis.",
+  "vgl52.nick.showAll": "See all ({n})",
+  "vgl52.nick.showLess": "Show only the current one",
+  "vgl52.pub.shortcut": "View my public profile",
+  "vgl52.pub.shortcutHint": "Compare your scores with friends",
+  "vgl52.profile.accounts": "Connected accounts",
+  "vgl52.goals.profileLink": "Create a custom goal",
+  "vgl52.goals.section": "Goals from your profile",
+  "vgl52.goals.sectionDesc":
+    "Created from what you picked in your Profile. Edit the text to make each goal your own.",
+  "vgl52.goals.primary": "Main",
+  "vgl52.goals.edited": "Customised",
+  "vgl52.goals.edit": "Edit",
+  "vgl52.goals.save": "Save",
+  "vgl52.goals.cancel": "Cancel",
+  "vgl52.goals.reset": "Restore default text",
+  "vgl52.goals.titleLabel": "Title",
+  "vgl52.goals.noteLabel": "Description",
+  "vgl52.goals.saveError": "Could not save right now. Try again.",
+  "vgl52.goals.empty":
+    "You have not picked any goals in your Profile yet. Pick one and it shows up here, ready to edit.",
+  "vgl52.goals.choose": "Pick goals in your Profile",
+  "vgl52.goals.metricTitle": "Metric targets",
+  "vgl52.goals.default.CLIMB_RATING":
+    "Climbing takes consistency: winning more rounds than you lose, match after match. Track your rating, ADR and KAST in your analysed matches and focus on mistakes that cost rounds — untraded deaths and isolated plays. Small, steady gains raise your level more than occasional peaks.",
+  "vgl52.goals.default.AIM_MECHANICS":
+    "Aim and mechanics win duels: crosshair placement at head height, spray control and stopping before you shoot. Practise a little every day, review in your demos where you lost duels, and track HS% and opening duels to see progress.",
+  "vgl52.goals.default.GAMESENSE_DECISION":
+    "Game sense is knowing where to be and when to act: reading the economy, the round timer and your team's info. Review in your demos the decisions that led to avoidable deaths and ask what you knew at that moment. Better decisions show up as more survival and more trades.",
+  "vgl52.goals.default.CONSISTENCY":
+    "Consistency means playing close to your best level in most matches, not only on good days. Keep a warm-up routine, play rested and compare your matches: the goal is to shrink the gap between your best and your worst game.",
+  "vgl52.goals.default.COMPETITIVE_TEAM":
+    "Playing in a competitive team needs clear comms, a defined role and team play: trading kills, using utility for teammates and following the round plan. Show in your demos that you play for the team — trade participation and flash assists count a lot.",
+  "vgl52.goals.default.PRO_CAREER":
+    "A pro career is built on a high, steady level, discipline and a track record. Analyse matches often, keep a training plan, play tournaments and take care of your routine away from the game. Use your numbers as a portfolio of your progress.",
 } as const;

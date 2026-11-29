@@ -4,6 +4,7 @@
  * already listed for them. The "most played map" appears only when one map strictly leads the
  * count; a tie names no map. No e-mail, no SteamID, no score, no rank.
  */
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { GameIcon } from "@/components/common/GameIcon";
@@ -33,6 +34,7 @@ export function ProfileHero({
   platform,
   roles,
   matches,
+  extraActions,
 }: {
   avatarSource: string | null;
   displayName: string | null;
@@ -42,6 +44,8 @@ export function ProfileHero({
   platform: string | null;
   roles: string[];
   matches: ReadonlyArray<{ map: string | null }> | null;
+  /** VGL 5.2 (12): e.g. the public profile shortcut, after the two existing links. */
+  extraActions?: ReactNode;
 }) {
   const t = useT();
   const lead = matches ? leadingMap(matches) : null;
@@ -124,7 +128,7 @@ export function ProfileHero({
               </span>
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-start gap-2">
             <Link
               to="/player-dna"
               className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-medium text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -139,6 +143,7 @@ export function ProfileHero({
               <GameIcon name="map" className="size-4" />
               {t("vgl.profile.hero.matchesLink")}
             </Link>
+            {extraActions}
           </div>
         </div>
       </div>

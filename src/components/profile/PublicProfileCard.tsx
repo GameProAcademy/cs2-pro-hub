@@ -4,6 +4,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Swords } from "lucide-react";
 import { useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
@@ -100,5 +101,32 @@ export function PublicProfileCard() {
         </div>
       )}
     </ChartCard>
+  );
+}
+
+/**
+ * VGL 5.2 (12): shortcut in the profile hero, beside "Ver Player DNA" / "Ver partidas" — only
+ * while the public profile is on. Same settings query as the card (no extra request).
+ */
+export function PublicProfileShortcut() {
+  const t = useT();
+  const q = useQuery({
+    queryKey: PUBLIC_PROFILE_SETTINGS_KEY,
+    queryFn: () => getMyPublicProfileSettings(),
+  });
+  const s = q.data;
+  if (!s?.isPublic || !s.publicId) return null;
+  return (
+    <span className="inline-flex flex-col gap-1" data-public-profile-shortcut>
+      <Link
+        to="/p/$publicId"
+        params={{ publicId: s.publicId }}
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-[0_0_18px_-6px_var(--primary)] hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Swords className="size-4" aria-hidden />
+        {t("vgl52.pub.shortcut")}
+      </Link>
+      <span className="text-xs text-muted-foreground">{t("vgl52.pub.shortcutHint")}</span>
+    </span>
   );
 }

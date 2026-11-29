@@ -1,5 +1,5 @@
 import { ConnectionSuccessOverlay } from "@/components/feedback/ConnectionSuccessOverlay";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
@@ -19,8 +19,9 @@ import { FaceitPanel } from "@/components/integrations/FaceitPanel";
 import { SteamPanel } from "@/components/integrations/SteamPanel";
 import { IdentitiesCard } from "@/components/profile/IdentitiesCard";
 import { PasswordCard } from "@/components/profile/PasswordCard";
-import { PublicProfileCard } from "@/components/profile/PublicProfileCard";
-import { FaceitMatchesCard } from "@/components/integrations/FaceitMatchesCard";
+import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
+import { GamersClubAccountCard } from "@/components/integrations/GamersClubAccountCard";
+import { GameIcon } from "@/components/common/GameIcon";
 import { VerificationCard } from "@/components/profile/VerificationCard";
 import { NicknameHistoryCard } from "@/components/profile/NicknameHistoryCard";
 import { Button } from "@/components/ui/button";
@@ -372,6 +373,15 @@ function ProfilePage() {
                     primaryLabel={t("profile.primaryGoal")}
                   />
                   <p className="text-xs text-muted-foreground">{t("profile.field.goalsHint")}</p>
+                  {/* VGL 5.2 (11): each chosen objective becomes an editable objective in /goals. */}
+                  <Link
+                    to="/goals"
+                    className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                    data-profile-goals-link
+                  >
+                    <GameIcon name="target" className="size-3.5" />
+                    {t("vgl52.goals.profileLink")}
+                  </Link>
                 </div>
 
                 <div className="sm:col-span-2">
@@ -399,25 +409,34 @@ function ProfilePage() {
               <PasswordCard />
             </div>
 
-            <div className="lg:col-span-2">
-              <SteamPanel callback={steamCallback} />
-            </div>
-
-            <div className="lg:col-span-3" id="faceit">
-              <FaceitPanel callback={faceitCallback} />
-              <div className="mt-4">
-                <FaceitMatchesCard />
+            {/* VGL 5.2 (12, 13): the three accounts with the same weight, side by side. */}
+            <section
+              className="lg:col-span-3"
+              aria-labelledby="profile-accounts-title"
+              data-profile-accounts
+            >
+              <h2
+                id="profile-accounts-title"
+                className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-primary"
+              >
+                <span aria-hidden className="h-3 w-1 -skew-x-12 rounded-sm bg-primary" />
+                {t("vgl52.profile.accounts")}
+              </h2>
+              <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <SteamPanel callback={steamCallback} />
+                <div id="faceit" className="min-w-0">
+                  <FaceitPanel callback={faceitCallback} />
+                </div>
+                <GamersClubAccountCard />
               </div>
+            </section>
+
+            <div className="grid gap-5 lg:col-span-3 lg:grid-cols-2 lg:items-start">
+              <IdentitiesCard />
+              <NicknameHistoryCard history={profile?.nicknameHistory ?? []} />
             </div>
 
             <ProfileMapPool />
-
-            <div className="lg:col-span-3">
-              <IdentitiesCard />
-            </div>
-            <div className="lg:col-span-3">
-              <NicknameHistoryCard history={profile?.nicknameHistory ?? []} />
-            </div>
           </div>
         )}
       </div>
@@ -459,6 +478,7 @@ function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null
       platform={profile.mainPlatform ? t(platformLabelKey(profile.mainPlatform as never)) : null}
       roles={profile.roleCodes.map((c) => t(roleLabelKey(c as never)))}
       matches={q.data ? q.data.matches : null}
+      extraActions={<PublicProfileShortcut />}
     />
   );
 }

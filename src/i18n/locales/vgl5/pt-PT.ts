@@ -369,4 +369,49 @@ export const vgl5PtPT = {
   "vgl52.greeting.afternoon": "Boa tarde.",
   "vgl52.greeting.evening": "Boa noite.",
   "vgl52.greeting.ready": "Pronto para ver as suas métricas?",
+  "vgl52.gc.title": "Conta Gamers Club",
+  "vgl52.gc.subtitle": "Link do seu perfil público na Gamers Club",
+  "vgl52.gc.state.declared": "Link guardado",
+  "vgl52.gc.state.none": "Não indicado",
+  "vgl52.gc.save": "Guardar link",
+  "vgl52.gc.open": "Abrir perfil",
+  "vgl52.gc.savedAt": "Guardado em {date}",
+  "vgl52.gc.saveError": "Não foi possível guardar o link agora. Tente novamente.",
+  "vgl52.gc.noPlayer": "Guarde primeiro o seu perfil competitivo para poder adicionar o link.",
+  "vgl52.gc.notice":
+    "O link fica guardado como indicado por si: não prova que a conta é sua e não importa jogos. As suas demos continuam a ser a fonte da análise.",
+  "vgl52.nick.showAll": "Ver todos ({n})",
+  "vgl52.nick.showLess": "Mostrar só o atual",
+  "vgl52.pub.shortcut": "Ver o meu perfil público",
+  "vgl52.pub.shortcutHint": "Compare as suas pontuações com amigos",
+  "vgl52.profile.accounts": "Contas ligadas",
+  "vgl52.goals.profileLink": "Criar um objetivo personalizado",
+  "vgl52.goals.section": "Objetivos do seu perfil",
+  "vgl52.goals.sectionDesc":
+    "Criados a partir do que escolheu no Perfil. Edite o texto para adaptar cada objetivo a si.",
+  "vgl52.goals.primary": "Principal",
+  "vgl52.goals.edited": "Personalizado",
+  "vgl52.goals.edit": "Editar",
+  "vgl52.goals.save": "Guardar",
+  "vgl52.goals.cancel": "Cancelar",
+  "vgl52.goals.reset": "Repor texto padrão",
+  "vgl52.goals.titleLabel": "Título",
+  "vgl52.goals.noteLabel": "Descrição",
+  "vgl52.goals.saveError": "Não foi possível guardar agora. Tente novamente.",
+  "vgl52.goals.empty":
+    "Ainda não escolheu objetivos no Perfil. Escolha um e ele aparece aqui, pronto para editar.",
+  "vgl52.goals.choose": "Escolher objetivos no Perfil",
+  "vgl52.goals.metricTitle": "Metas por métrica",
+  "vgl52.goals.default.CLIMB_RATING":
+    "Subir de nível pede regularidade: ganhar mais rondas do que perde, jogo após jogo. Acompanhe o seu rating, ADR e KAST nos jogos analisados e foque-se nos erros que custam rondas — mortes sem troca e jogadas isoladas. Pequenas melhorias constantes sobem o seu nível mais do que picos de desempenho.",
+  "vgl52.goals.default.AIM_MECHANICS":
+    "Mira e mecânica decidem duelos: mira à altura da cabeça, controlo do spray e parar antes de disparar. Treine um pouco todos os dias, reveja nas suas demos onde perdeu duelos e acompanhe o HS% e os duelos de abertura para ver a evolução.",
+  "vgl52.goals.default.GAMESENSE_DECISION":
+    "Leitura de jogo é saber onde estar e quando agir: ler a economia, o tempo da ronda e as informações da equipa. Reveja nas demos as decisões que levaram a mortes evitáveis e pergunte-se o que sabia naquele momento. Melhores decisões aparecem em mais sobrevivência e mais trocas.",
+  "vgl52.goals.default.CONSISTENCY":
+    "Consistência é jogar perto do seu melhor nível na maioria dos jogos, não só nos dias bons. Mantenha uma rotina de aquecimento, jogue descansado e compare os seus jogos: o objetivo é reduzir a distância entre o seu melhor e o seu pior jogo.",
+  "vgl52.goals.default.COMPETITIVE_TEAM":
+    "Jogar numa equipa competitiva pede comunicação clara, função definida e jogo coletivo: trocar mortes, usar utilitários para o colega e seguir o plano da ronda. Mostre nas suas demos que joga para a equipa — participação em trocas e assistências de flash contam muito.",
+  "vgl52.goals.default.PRO_CAREER":
+    "Uma carreira profissional constrói-se com nível alto e constante, disciplina e histórico. Analise jogos com frequência, mantenha um plano de treino, jogue campeonatos e cuide da rotina fora do jogo. Use os seus números como um portefólio do seu progresso.",
 } as const;

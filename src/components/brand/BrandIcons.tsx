@@ -30,3 +30,64 @@ export function SteamIcon(props: IconProps) {
 export function FaceitIcon(props: IconProps) {
   return <BrandSvg data-brand="faceit" shape={FACEIT_PATH} {...props} />;
 }
+
+/**
+ * VGL 5.2: Gamers Club has no mark in Simple Icons and the official artwork is not bundled in
+ * this project, so it is identified by a neutral "GC" monogram (no official logo reproduced).
+ */
+export function GamersClubMark({ className, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      focusable="false"
+      data-brand="gamersclub"
+      className={className}
+      {...props}
+    >
+      <rect x="1" y="1" width="22" height="22" rx="5" fill="currentColor" opacity="0.16" />
+      <rect
+        x="1"
+        y="1"
+        width="22"
+        height="22"
+        rx="5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <text
+        x="12"
+        y="16"
+        textAnchor="middle"
+        fontSize="10"
+        fontWeight="800"
+        fontFamily="ui-sans-serif, system-ui, sans-serif"
+        fill="currentColor"
+      >
+        GC
+      </text>
+    </svg>
+  );
+}
+
+/** VGL 5.2: a demo file (.dem) — original drawing, not a brand mark. */
+export function DemoFileIcon({ className, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      focusable="false"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+      className={className}
+      {...props}
+    >
+      <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
+      <path d="M14 2v5h5" />
+      <path d="M7.5 17.5v-4h1.2a2 2 0 0 1 0 4zM12.5 13.5h-2v4h2M10.5 15.5h1.5M14 17.5v-4l1.5 2 1.5-2v4" />
+    </svg>
+  );
+}
