@@ -532,27 +532,54 @@ function FormPanel({ p }: { p: PublicProfile }) {
       <div className="space-y-5" data-public-form>
         <div>
           <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            {fill(t("vgl53.pub.form.last"), { n: r.length })}
+            {fill(t("vgl53.pub.form.lastRating"), { n: r.length })}
           </p>
           {r.length ? (
-            <div className="flex flex-wrap gap-1.5">
-              {r.map((m, i) => (
-                <span
-                  key={`${m.playedAt}-${i}`}
-                  className={cn(
-                    "inline-flex size-9 items-center justify-center rounded-md border font-mono text-sm font-semibold",
-                    m.result === "win"
-                      ? "border-success/40 bg-success/15 text-success"
-                      : m.result === "loss"
-                        ? "border-destructive/40 bg-destructive/15 text-destructive"
-                        : "border-border bg-muted text-muted-foreground",
-                  )}
-                  title={mapDisplayName(m.map)}
-                  data-form-result={m.result ?? "unknown"}
-                >
-                  {t(`vgl53.pub.form.short.${m.result ?? "unknown"}` as TranslationKey)}
-                </span>
-              ))}
+            // Each recent match: result letter when the demo decided it (W/L/D color), and its
+            // rating as a bar (lime at ≥ 1.00). Matches without a result still show their rating.
+            <div className="flex items-end gap-1.5" data-form-bars>
+              {r.map((m, i) => {
+                const h = m.rating === null ? 0 : Math.max(8, Math.min(100, (m.rating / 2) * 100));
+                return (
+                  <div
+                    key={`${m.playedAt}-${i}`}
+                    className="flex min-w-0 flex-1 flex-col items-center gap-1"
+                    title={`${mapDisplayName(m.map)} · ${formatNumber(m.rating, intlTag, 2)}`}
+                    data-form-result={m.result ?? "unknown"}
+                  >
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {formatNumber(m.rating, intlTag, 2)}
+                    </span>
+                    <div className="flex h-16 w-full items-end overflow-hidden rounded-md bg-muted/40">
+                      <span
+                        className={cn(
+                          "w-full rounded-md transition-all",
+                          m.rating !== null && m.rating >= 1
+                            ? "bg-primary shadow-[0_0_10px_-2px_var(--primary)]"
+                            : "bg-foreground/35",
+                        )}
+                        style={{ height: `${h}%` }}
+                      />
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-flex size-6 items-center justify-center rounded font-mono text-xs font-semibold",
+                        m.result === "win"
+                          ? "bg-success/15 text-success"
+                          : m.result === "loss"
+                            ? "bg-destructive/15 text-destructive"
+                            : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {m.result ? (
+                        t(`vgl53.pub.form.short.${m.result}` as TranslationKey)
+                      ) : (
+                        <MapEmblem map={m.map} className="size-5" />
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">{t("vgl5.pub.noMatches")}</p>
