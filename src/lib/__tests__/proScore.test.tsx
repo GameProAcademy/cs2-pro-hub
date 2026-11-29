@@ -317,7 +317,9 @@ describe("one value on every surface", () => {
     const coach = read("src/lib/coach.functions.ts");
     expect(coach).toContain("proScore: buildProScore(dnaRows)");
     expect(read("src/routes/_authenticated/dashboard.tsx")).toContain("<RealProScoreCard />");
-    expect(read("src/routes/_authenticated/performance.tsx")).toContain("<RealProScoreDetails />");
+    expect(read("src/routes/_authenticated/performance.tsx")).toContain(
+      "<RealProScoreDetails intro=",
+    );
   });
 
   it("the Coach gets the shown value when READY and a state (no number) otherwise", () => {
