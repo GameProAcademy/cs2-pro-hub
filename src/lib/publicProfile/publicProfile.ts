@@ -80,6 +80,8 @@ export interface PublicProfile {
     map: string | null;
     playedAt: string;
     result: "win" | "loss" | "draw" | null;
+    /** cs2.match-result.v1: the result was reconstructed from the rounds (not official). */
+    resultDerived: boolean;
     kills: number | null;
     deaths: number | null;
     adr: number | null;
@@ -223,6 +225,7 @@ export function buildPublicProfile(args: {
         map: normalizeMapCode(m.map) ?? null,
         playedAt: m.playedAt,
         result: m.result,
+        resultDerived: m.result !== null && m.resultStatus === "DERIVED",
         kills: m.kills,
         deaths: m.deaths,
         adr: m.adr,

@@ -219,7 +219,7 @@ function RoomHeader({ m }: { m: OverviewMatch }) {
   const t = useT();
   const { intlTag } = useI18n();
   const result = m.result
-    ? `${t(`real.result.${m.result}` as TranslationKey)}${
+    ? `${t(`matches.result.${m.result}` as TranslationKey)}${
         m.scorePlayer !== null && m.scoreOpponent !== null
           ? ` ${m.scorePlayer}–${m.scoreOpponent}`
           : ""

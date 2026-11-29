@@ -729,4 +729,6 @@ export const vgl5Fr = {
     "Le résultat officiel diffère de celui reconstitué à partir des rounds.",
   "mr.winRate.derived": "{n} reconstitué(s) via les rounds",
   "mr.winRate.excluded": "{n} sans résultat vérifié (exclus)",
+  "mr.pub.derivedNote":
+    "Les résultats au contour en pointillés ont été reconstitués à partir des rounds valides de la démo.",
 } as const;
