@@ -38,7 +38,7 @@ export function AccountShell({
     <section
       id={id}
       className={cn(
-        "surface-panel vgl-grid relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border",
+        "surface-panel vgl-grid relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl border border-border",
         className,
       )}
       data-account-card={platform}
