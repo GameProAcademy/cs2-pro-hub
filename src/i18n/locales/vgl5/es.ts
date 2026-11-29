@@ -723,4 +723,6 @@ export const vgl5Es = {
     "El resultado oficial difiere del reconstruido por las rondas.",
   "mr.winRate.derived": "{n} reconstruida(s) por rondas",
   "mr.winRate.excluded": "{n} sin resultado verificado (excluidas)",
+  "mr.pub.derivedNote":
+    "Los resultados con contorno discontinuo se reconstruyeron a partir de las rondas válidas de la demo.",
 } as const;

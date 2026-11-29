@@ -547,6 +547,7 @@ function FormPanel({ p }: { p: PublicProfile }) {
                     className="flex min-w-0 flex-1 flex-col items-center gap-1"
                     title={`${mapDisplayName(m.map)} · ${formatNumber(m.rating, intlTag, 2)}`}
                     data-form-result={m.result ?? "unknown"}
+                    data-form-derived={m.resultDerived ? "" : undefined}
                   >
                     <span className="font-mono text-xs tabular-nums text-muted-foreground">
                       {formatNumber(m.rating, intlTag, 2)}
@@ -563,8 +564,12 @@ function FormPanel({ p }: { p: PublicProfile }) {
                       />
                     </div>
                     <span
+                      title={m.resultDerived ? t("mr.origin.derivedTip") : undefined}
                       className={cn(
                         "inline-flex size-6 items-center justify-center rounded font-mono text-xs font-semibold",
+                        // A reconstructed result is outlined (dashed), an official one is solid.
+                        m.resultDerived &&
+                          "outline-dashed outline-1 outline-offset-1 outline-current",
                         m.result === "win"
                           ? "bg-success/15 text-success"
                           : m.result === "loss"
@@ -573,7 +578,12 @@ function FormPanel({ p }: { p: PublicProfile }) {
                       )}
                     >
                       {m.result ? (
-                        t(`vgl53.pub.form.short.${m.result}` as TranslationKey)
+                        <>
+                          {t(`vgl53.pub.form.short.${m.result}` as TranslationKey)}
+                          {m.resultDerived ? (
+                            <span className="sr-only"> ({t("mr.origin.derived")})</span>
+                          ) : null}
+                        </>
                       ) : (
                         <MapEmblem map={m.map} className="size-5" />
                       )}
@@ -588,6 +598,11 @@ function FormPanel({ p }: { p: PublicProfile }) {
           {wins + losses > 0 ? (
             <p className="mt-2 text-xs text-muted-foreground">
               {fill(t("vgl53.pub.form.record"), { w: wins, l: losses })}
+            </p>
+          ) : null}
+          {r.some((m) => m.resultDerived) ? (
+            <p className="mt-1 text-xs text-muted-foreground" data-form-derived-note>
+              {t("mr.pub.derivedNote")}
             </p>
           ) : null}
         </div>

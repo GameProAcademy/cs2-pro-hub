@@ -99,7 +99,7 @@ describe("buildPublicProfile — whitelist", () => {
     );
     expect(p.identity.nickname).toBe("Player One");
     expect(Object.keys(p.recent[0]!).sort()).toEqual(
-      ["adr", "deaths", "kills", "map", "playedAt", "rating", "result"].sort(),
+      ["adr", "deaths", "kills", "map", "playedAt", "rating", "result", "resultDerived"].sort(),
     );
     expect(p.recent.length).toBeLessThanOrEqual(5);
   });

@@ -707,4 +707,6 @@ export const vgl5En = {
     "The official result differs from the one reconstructed from the rounds.",
   "mr.winRate.derived": "{n} reconstructed from rounds",
   "mr.winRate.excluded": "{n} without a verified result (excluded)",
+  "mr.pub.derivedNote":
+    "Results with a dashed outline were reconstructed from the demo's valid rounds.",
 } as const;

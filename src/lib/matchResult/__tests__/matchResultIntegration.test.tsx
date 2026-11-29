@@ -1,4 +1,5 @@
 /** cs2.match-result.v1 — wiring into the overview, the read layer, the screens and 5 languages. */
+import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -367,5 +368,48 @@ describe("AI Coach keeps stored results only (no prompt change)", () => {
     expect(read("src/lib/coach.functions.ts")).toContain(
       "loadPlayerOverview(db, context.userId).then(withStoredResultsOnly)",
     );
+  });
+});
+
+describe("result labels exist for every template (regression: raw key in the room header)", () => {
+  it("every `<prefix>.${…result}` key template resolves for win/loss/draw in 5 languages", () => {
+    const out = execSync(
+      "grep -rhoE '`[a-zA-Z0-9.]+\\.\\$\\{[a-zA-Z.]*result\\}`' src --include=*.tsx | sort -u",
+    ).toString();
+    const prefixes = [...out.matchAll(/`([a-zA-Z0-9.]+)\.\$\{/g)].map((m) => m[1] as string);
+    expect(prefixes).toContain("matches.result");
+    expect(prefixes).not.toContain("real.result");
+    for (const p of prefixes)
+      for (const l of LOCALES)
+        for (const r of ["win", "loss", "draw"])
+          expect(
+            (dictionaries[l] as Record<string, string>)[`${p}.${r}`],
+            `${l}:${p}.${r}`,
+          ).toBeTruthy();
+  });
+
+  it("the public form marks reconstructed results (dashed outline + sr text + note)", async () => {
+    const { buildPublicProfile } = await import("@/lib/publicProfile/publicProfile");
+    const { buildProScore } = await import("@/lib/proScore");
+    const { asRealPlayerDna, buildPlayerDnaV3 } = await import("@/lib/playerDnaV3");
+    const o = build([{ id: "m1", winners: win139, integrity: integrity(22) }]);
+    const src = read("src/components/publicProfile/PublicProfileView.tsx");
+    expect(src).toContain('data-form-derived={m.resultDerived ? "" : undefined}');
+    expect(src).toContain('t("mr.pub.derivedNote")');
+    const p = buildPublicProfile({
+      identity: {
+        publicId: "AAAAA-AAAAA",
+        nickname: "x",
+        country: null,
+        platform: null,
+        role: null,
+        team: null,
+        avatarUrl: null,
+      },
+      matches: o.matches,
+      score: buildProScore([]),
+      dna: asRealPlayerDna(buildPlayerDnaV3([])),
+    } as unknown as Parameters<typeof buildPublicProfile>[0]);
+    expect(p.recent[0]).toMatchObject({ result: "win", resultDerived: true });
   });
 });
