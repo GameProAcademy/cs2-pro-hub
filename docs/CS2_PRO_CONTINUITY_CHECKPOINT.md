@@ -4,7 +4,7 @@
 > da fase ativa. Protocolo: `docs/checkpoints/README.md`. Este arquivo não é verdade
 > absoluta: confira o estado real do GitHub (seção 24) e corrija-o se divergir.
 
-Atualizado em: 2026-11-28 (America/Sao_Paulo) — VGL 5.2 (17 ajustes visuais) PUBLICADA E VALIDADA EM PRODUÇÃO · por: sessão Claude
+Atualizado em: 2026-11-28 (America/Sao_Paulo) — VGL 5.3 (9 ajustes) PUBLICADA E VALIDADA EM PRODUÇÃO · por: sessão Claude
 `session_012aG79D5h8yCsYxNjWpDaHG`
 
 Estados usados: CONFIRMADO · IMPLEMENTADO, NÃO VALIDADO · VALIDADO EM TESTE · VALIDADO EM
@@ -28,7 +28,7 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 | Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migrations `20261128190000`, `20261129120000`, `20261129120100`; merges #445–#457; deploys `9958c379`, `daae8381`, `730d8151`, `d882f5ae` |
 | Ações manuais necessárias          | As do item "Próxima ação exata"                                                                                                                                          |
 
-Última missão: VGL 5.2 — `docs/vgl52/VGL52_CHECKPOINT.md` e `docs/vgl52/VGL52_FINAL_REPORT.md`. Antes: VGL 5.1 — `docs/vgl51/VGL51_CHECKPOINT.md` e `docs/vgl51/VGL51_FINAL_REPORT.md`. Antes: VGL 5.0 — `docs/checkpoints/VGL5_CHECKPOINT.md` e `docs/vgl5/VGL5_REPORT.md`. Antes: UX-1.0 — `docs/checkpoints/UX1_0_CHECKPOINT.md`. Missão anterior: Steam/Valve — `docs/steam/STEAM_CHECKPOINT.md`. Última fase concluída: PM5 — `docs/pm5/PM5_CHECKPOINT.md` e `docs/pm5/PM5_REPORT.md`.
+Última missão: VGL 5.3 — `docs/vgl53/VGL53_CHECKPOINT.md`. Antes: VGL 5.2 — `docs/vgl52/VGL52_CHECKPOINT.md` e `docs/vgl52/VGL52_FINAL_REPORT.md`. Antes: VGL 5.1 — `docs/vgl51/VGL51_CHECKPOINT.md` e `docs/vgl51/VGL51_FINAL_REPORT.md`. Antes: VGL 5.0 — `docs/checkpoints/VGL5_CHECKPOINT.md` e `docs/vgl5/VGL5_REPORT.md`. Antes: UX-1.0 — `docs/checkpoints/UX1_0_CHECKPOINT.md`. Missão anterior: Steam/Valve — `docs/steam/STEAM_CHECKPOINT.md`. Última fase concluída: PM5 — `docs/pm5/PM5_CHECKPOINT.md` e `docs/pm5/PM5_REPORT.md`.
 
 ## 1. Identificação
 

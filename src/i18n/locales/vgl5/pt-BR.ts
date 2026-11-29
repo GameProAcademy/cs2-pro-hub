@@ -452,4 +452,5 @@ export const vgl5PtBR = {
   "vgl53.pub.back.title": "Seu perfil",
   "vgl53.pub.back.hint": "Saia do duelo e volte ao perfil público de {name}.",
   "vgl53.pub.back.button": "Voltar ao meu perfil",
+  "vgl53.pub.form.lastRating": "Rating nas últimas {n} partidas",
 } as const;
