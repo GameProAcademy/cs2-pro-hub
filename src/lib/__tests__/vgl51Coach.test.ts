@@ -21,7 +21,7 @@ describe("Coach page", () => {
   it("the chat top bar has no title nor 'delete conversation' on the page; desktop hides the bar", () => {
     expect(chat).toContain('layout === "page" && "py-1.5 lg:hidden"');
     expect(chat).toContain(
-      '{layout === "drawer" ? (\n          <div className="min-w-0 flex-1 max-sm:contents">',
+      '{layout === "drawer" ? (\n          <div className="min-w-0 flex-1 max-sm:contents sm:basis-full">',
     );
     expect(chat).toMatch(/\{layout === "drawer" \? \(\s*<DeleteConversationButton/);
   });

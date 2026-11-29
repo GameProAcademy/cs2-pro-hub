@@ -93,10 +93,14 @@ export function RealHeatmapPage({
           title={t("spatial.title")}
           description={t("spatial.description")}
         />
-        {/* Standalone /maps only (inside the Match Room the match summary has its own). */}
-        <MatchSelectSlot>
-          <CoachWordCard section="maps" />
-        </MatchSelectSlot>
+        {/* Standalone /maps only (inside the Match Room the match summary has its own). With
+            map data, VGL 5.2 (9) puts "Seu melhor mapa" first and this card right after it
+            (rendered by HeatmapBody); in every other state it stays here. */}
+        {query.data?.heatmap && query.data.maps.length ? null : (
+          <MatchSelectSlot>
+            <CoachWordCard section="maps" />
+          </MatchSelectSlot>
+        )}
         {query.isPending ? (
           <LoadingState />
         ) : query.isError || !query.data ? (
@@ -137,13 +141,15 @@ export function HeatmapBody({
   return (
     <div className="space-y-6" data-heatmap-status={h.events.status} data-map-support={h.support}>
       <MatchSelectSlot>
+        {/* VGL 5.2 (9): "Seu melhor mapa" is the first card of the page. */}
+        <BestMapIdentity ranking={ranking} maps={r.maps} fallback={h} />
+        <CoachWordCard section="maps" />
         <MapGallery
           maps={r.maps}
           current={h.map}
           onPick={(map) => onSearch({ map })}
           ranking={ranking}
         />
-        <BestMapIdentity ranking={ranking} maps={r.maps} fallback={h} />
       </MatchSelectSlot>
       <Filters r={r} h={h} search={search} onSearch={onSearch} />
       {h.support !== "SUPPORTED" ? (
