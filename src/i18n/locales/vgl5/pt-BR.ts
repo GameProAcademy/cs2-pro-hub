@@ -363,4 +363,5 @@ export const vgl5PtBR = {
   "vgl51.faceit.metric.deaths": "Mortes",
   "vgl51.faceit.metric.assists": "Assistências",
   "vgl51.faceit.metric.rounds": "Rounds",
+  "vgl52.nav.viewProfile": "Ver perfil",
 } as const;

@@ -367,4 +367,5 @@ export const vgl5Fr = {
   "vgl51.faceit.metric.deaths": "Morts",
   "vgl51.faceit.metric.assists": "Assistances",
   "vgl51.faceit.metric.rounds": "Rounds",
+  "vgl52.nav.viewProfile": "Voir le profil",
 } as const;

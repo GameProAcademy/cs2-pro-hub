@@ -1,7 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Menu, Shield, Upload, X } from "lucide-react";
+import { LogOut, Menu, Shield, Upload, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { CoachFab } from "@/components/coach/CoachFab";
@@ -225,10 +225,23 @@ function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined 
             {t("nav.demoSession")}
           </p>
         ) : null}
+        {/* VGL 5.2 (16): explicit entry to the profile, above "Sair". */}
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="mt-3 w-full justify-start gap-2 px-2"
+          data-nav-view-profile
+        >
+          <Link to="/profile" onClick={onNavigate}>
+            <UserRound className="size-3.5" aria-hidden />
+            {t("vgl52.nav.viewProfile")}
+          </Link>
+        </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="mt-2 w-full justify-start gap-2 px-2"
+          className="mt-1 w-full justify-start gap-2 px-2"
           onClick={async () => {
             onNavigate?.();
             await queryClient.cancelQueries();
