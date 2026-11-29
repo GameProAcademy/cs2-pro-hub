@@ -342,3 +342,17 @@ describe("new vgl6f.* keys in 5 languages", () => {
           );
   });
 });
+
+describe("side round counts are not truncated (pre-existing bug found in production)", () => {
+  it("loadSideRounds reads only the player's own round_players rows", () => {
+    const src = read("src/lib/xray.functions.ts");
+    expect(src).toMatch(
+      /\.from\("round_players"\)\s*\.select\("match_id, participant_key, side"\)\s*\.in\("match_id", ids\)\s*\.in\("participant_key", ownKeys\)/,
+    );
+  });
+  it("the face-off can never keep its values hidden (visibility fallback)", () => {
+    const src = read("src/components/xray/SidesFaceoff.tsx");
+    expect(src).toContain('document.addEventListener("visibilitychange", fallback)');
+    expect(src).toContain('setPhase((p) => (p === "idle" ? "done" : p))');
+  });
+});
