@@ -7,8 +7,8 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CircleDashed, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, CircleDashed, ExternalLink } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { SegmentedCount } from "@/components/cs2/HudKit";
 import { ChartCard } from "@/components/common/ChartCard";
@@ -49,8 +49,40 @@ export function AdaptiveTraining() {
   return <AdaptiveTrainingBody v={q.data} />;
 }
 
+/** VGL 5.2 (10): a card that opens on demand (native details: keyboard and SSR friendly). */
+function FoldCard({
+  id,
+  title,
+  subtitle,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className="group surface-panel rounded-xl border border-border" data-fold-card={id}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="block font-display text-base font-semibold text-foreground">
+            {title}
+          </span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">{subtitle}</span>
+        </span>
+        <ChevronDown
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="border-t border-border px-5 py-4">{children}</div>
+    </details>
+  );
+}
+
 export function AdaptiveTrainingBody({ v }: { v: TrainingView }) {
   const t = useT();
+  const { intlTag } = useI18n();
   return (
     <section
       className="space-y-6"
@@ -72,20 +104,49 @@ export function AdaptiveTrainingBody({ v }: { v: TrainingView }) {
           )}
         />
       )}
-      {v.history.length ? (
-        <ChartCard
-          title={t("training.adaptive.history")}
-          subtitle={t("training.adaptive.history.subtitle")}
-        >
-          <ul className="space-y-1 text-sm" data-plan-history>
-            {v.history.map((h) => (
-              <li key={h.id}>
-                {fill(t("training.adaptive.history.item"), { h: h.horizon, start: h.startDate })} ·{" "}
-                {t(`training.adaptive.status.${h.status}` as TranslationKey)}
-              </li>
-            ))}
-          </ul>
-        </ChartCard>
+      {/* VGL 5.2 (10): plan versions and previous plans side by side, closed by default. */}
+      {v.plan?.versions.length || v.history.length ? (
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start" data-plan-records>
+          {v.plan?.versions.length ? (
+            <FoldCard
+              id="versions"
+              title={t("training.adaptive.versions")}
+              subtitle={t("training.adaptive.versions.subtitle")}
+            >
+              <ul className="space-y-1 text-sm" data-versions>
+                {v.plan.versions.map((pv) => (
+                  <li key={pv.version}>
+                    {fill(t("training.adaptive.versionItem"), {
+                      v: pv.version,
+                      d: formatDate(pv.createdAt, intlTag),
+                    })}{" "}
+                    · {t(`training.adaptive.reason.${pv.reason}` as TranslationKey)}
+                    {pv.diff ? ` · ${diffText(t, pv.diff)}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </FoldCard>
+          ) : null}
+          {v.history.length ? (
+            <FoldCard
+              id="history"
+              title={t("training.adaptive.history")}
+              subtitle={t("training.adaptive.history.subtitle")}
+            >
+              <ul className="space-y-1 text-sm" data-plan-history>
+                {v.history.map((h) => (
+                  <li key={h.id}>
+                    {fill(t("training.adaptive.history.item"), {
+                      h: h.horizon,
+                      start: h.startDate,
+                    })}{" "}
+                    · {t(`training.adaptive.status.${h.status}` as TranslationKey)}
+                  </li>
+                ))}
+              </ul>
+            </FoldCard>
+          ) : null}
+        </div>
       ) : null}
       <p className="text-xs text-muted-foreground">{t("training.adaptive.noPromise")}</p>
     </section>
@@ -429,9 +490,9 @@ function PlanPanel({ plan }: { plan: PlanView }) {
         title={t("training.adaptive.sessions")}
         subtitle={t("training.adaptive.sessions.subtitle")}
       >
-        <div className="space-y-4" data-sessions>
+        <div className="grid gap-4 lg:grid-cols-2 lg:items-start" data-sessions>
           {[...weeks.entries()].map(([w, list]) => (
-            <div key={w}>
+            <div key={w} className="min-w-0">
               <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {fill(t("training.adaptive.week"), { n: w })}
               </h4>
@@ -448,24 +509,6 @@ function PlanPanel({ plan }: { plan: PlanView }) {
             </div>
           ))}
         </div>
-      </ChartCard>
-
-      <ChartCard
-        title={t("training.adaptive.versions")}
-        subtitle={t("training.adaptive.versions.subtitle")}
-      >
-        <ul className="space-y-1 text-sm" data-versions>
-          {plan.versions.map((v) => (
-            <li key={v.version}>
-              {fill(t("training.adaptive.versionItem"), {
-                v: v.version,
-                d: formatDate(v.createdAt, intlTag),
-              })}{" "}
-              · {t(`training.adaptive.reason.${v.reason}` as TranslationKey)}
-              {v.diff ? ` · ${diffText(t, v.diff)}` : ""}
-            </li>
-          ))}
-        </ul>
       </ChartCard>
     </div>
   );

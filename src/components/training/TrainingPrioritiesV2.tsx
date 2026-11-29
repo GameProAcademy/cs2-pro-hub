@@ -53,11 +53,12 @@ export function TrainingPrioritiesBody({ r }: { r: PriorityResultV2 }) {
     >
       <div data-training-v2 data-priorities-count={r.priorities.length} className="space-y-4">
         {r.priorities.length ? (
-          <ol className="space-y-3">
+          // VGL 5.2 (10): the (at most 3) priorities side by side on desktop.
+          <ol className="grid gap-3 lg:grid-cols-3">
             {r.priorities.map((p, i) => (
               <li
                 key={p.key}
-                className="surface-panel relative overflow-hidden rounded-lg border border-primary/30 p-4 pl-5"
+                className="surface-panel relative min-w-0 overflow-hidden rounded-lg border border-primary/30 p-4 pl-5"
                 data-priority-v2={p.key}
               >
                 <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-primary/70" />
@@ -86,14 +87,11 @@ export function TrainingPrioritiesBody({ r }: { r: PriorityResultV2 }) {
               {fill(t("training.v2.observing"), { n: r.observing.length })}
             </button>
             {open ? (
-              <ul
-                id="training-v2-observing"
-                className="mt-2 divide-y divide-border rounded-lg border border-dashed border-border-strong px-3"
-              >
+              <ul id="training-v2-observing" className="mt-2 grid gap-2 lg:grid-cols-2">
                 {r.observing.map((s) => (
                   <li
                     key={s.key}
-                    className="py-2"
+                    className="min-w-0 rounded-lg border border-dashed border-border-strong p-3"
                     data-observing={s.key}
                     data-reason={s.reason ?? "WAITING"}
                   >
