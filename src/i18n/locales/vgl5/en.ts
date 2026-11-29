@@ -352,4 +352,11 @@ export const vgl5En = {
   "vgl51.faceit.metric.deaths": "Deaths",
   "vgl51.faceit.metric.assists": "Assists",
   "vgl51.faceit.metric.rounds": "Rounds",
+  "vgl52.nav.viewProfile": "View profile",
+  "vgl52.greeting.hello": "Hi, {nick}!",
+  "vgl52.greeting.helloAnon": "Hi!",
+  "vgl52.greeting.morning": "Good morning.",
+  "vgl52.greeting.afternoon": "Good afternoon.",
+  "vgl52.greeting.evening": "Good evening.",
+  "vgl52.greeting.ready": "Ready to check your stats?",
 } as const;

@@ -531,7 +531,7 @@ export function RealCoachChat({
           <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-20 bg-primary" />
         ) : null}
         {layout === "drawer" ? (
-          <div className="min-w-0 flex-1 max-sm:contents">
+          <div className="min-w-0 flex-1 max-sm:contents sm:basis-full">
             <p className="flex items-center gap-2 text-xs font-semibold text-foreground max-sm:order-1 sm:text-sm">
               <span className="flex size-6 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary">
                 <GameIcon name="crosshair" className="size-3.5" />
@@ -560,7 +560,13 @@ export function RealCoachChat({
             </p>
           </div>
         ) : null}
-        <div className="flex flex-wrap items-center gap-1 max-sm:order-2" data-coach-actions>
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-1 max-sm:order-2",
+            layout === "drawer" && "sm:flex-nowrap",
+          )}
+          data-coach-actions
+        >
           <div className="lg:hidden">
             <ConversationMenu
               activeId={conversationId}

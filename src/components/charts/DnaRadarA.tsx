@@ -10,7 +10,7 @@
  *
  * Pure SVG (no chart library): the geometry is explicit and testable.
  */
-import { useId, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useI18n } from "@/i18n";
 import { dnaLabelKey } from "@/lib/dna";
 import { splitAxisLabel } from "@/lib/dnaAxisLabel";
@@ -25,9 +25,11 @@ export interface RadarAxis {
 }
 
 // Labels sit at R + 26 with up to ~12 characters on a line: 520 keeps them inside the box.
+// VGL 5.2 (6): a larger web (R 140 → 172) so the radar fills its column instead of floating in
+// empty space; the bottom label still ends inside the 520 box (C + 198 + 2 lines + value).
 const SIZE = 520;
 const C = SIZE / 2;
-const R = 140;
+const R = 172;
 /** Side margin so left/right axis labels are never clipped by the viewBox (VGL 5.1). */
 const PAD_X = 64;
 const GRID = [25, 50, 75, 100];
@@ -48,27 +50,68 @@ export function filledSectors(axes: Pick<RadarAxis, "value">[]): Array<[number, 
   return out;
 }
 
+/**
+ * VGL 5.2 (6): "assemble" animation the first time the radar scrolls into view — the grid rings
+ * expand, the axes extend from the centre, a radar sweep passes once, the lime area grows and
+ * the vertices lock in. Off by default, skipped with prefers-reduced-motion and when the browser
+ * has no IntersectionObserver; the radar is fully drawn in every other case.
+ */
+function useAssemble(enabled: boolean) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [state, setState] = useState<"static" | "wait" | "play">("static");
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined" || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    setState("wait");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setState("play");
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [enabled]);
+  return { ref, state };
+}
+
 export function DnaRadarA({
   axes,
   selected,
   onSelect,
+  animate = false,
 }: {
   axes: RadarAxis[];
   selected: DnaDimension | null;
   /** Omit for a read-only radar (e.g. the public profile): axes are then not interactive. */
   onSelect?: ((d: DnaDimension) => void) | undefined;
+  /** VGL 5.2: play the assemble animation when the radar first comes into view. */
+  animate?: boolean;
 }) {
   const { t } = useI18n();
+  const { ref, state } = useAssemble(animate);
+  const origin = { transformOrigin: `${C}px ${C}px` } as CSSProperties;
   const n = axes.length;
   const pt = (i: number) => axisPoint(i, n, (R * (axes[i]!.value ?? 0)) / 100);
   const uid = useId().replace(/:/g, "");
   return (
     <svg
+      ref={ref}
       viewBox={`${-PAD_X} 0 ${SIZE + 2 * PAD_X} ${SIZE}`}
-      className="mx-auto block h-auto w-full max-w-[560px]"
+      className={cn(
+        "mx-auto block h-auto w-full max-w-[760px]",
+        state !== "static" && "dna-radar-anim",
+        state === "wait" && "dna-radar-wait",
+      )}
       role="group"
       aria-label={t("real.dna.select")}
       data-dna-radar-a
+      data-radar-anim={state}
     >
       {/* V-4: depth for the protagonist radar; a soft lime glow under the filled sectors. */}
       <defs>
@@ -85,16 +128,29 @@ export function DnaRadarA({
         </filter>
       </defs>
       <circle cx={C} cy={C} r={R} fill={`url(#${uid}-bg)`} />
-      {GRID.map((g) => (
+      {GRID.map((g, gi) => (
         <polygon
           key={g}
+          className="dna-ra-ring"
+          style={{ ...origin, "--i": gi } as CSSProperties}
           points={axes.map((_, i) => axisPoint(i, n, (R * g) / 100).join(",")).join(" ")}
           fill="none"
           stroke="var(--border)"
           strokeWidth={g === 100 ? 1.2 : 0.8}
         />
       ))}
-      <g filter={`url(#${uid}-glow)`} data-radar-fill>
+      {/* Radar sweep: one pass during the assemble animation (decorative, hidden otherwise). */}
+      {state !== "static" ? (
+        <g aria-hidden className="dna-ra-sweep" style={origin}>
+          <path
+            d={`M${C},${C} L${C},${C - R} A${R},${R} 0 0 1 ${axisPoint(1, 10, R)[0]},${axisPoint(1, 10, R)[1]} Z`}
+            fill="var(--chart-1)"
+            fillOpacity={0.18}
+          />
+          <line x1={C} y1={C} x2={C} y2={C - R} stroke="var(--chart-1)" strokeWidth={1.5} />
+        </g>
+      ) : null}
+      <g filter={`url(#${uid}-glow)`} data-radar-fill className="dna-ra-fill" style={origin}>
         {filledSectors(axes).map(([i, j]) => {
           const [x1, y1] = pt(i);
           const [x2, y2] = pt(j);
@@ -151,6 +207,8 @@ export function DnaRadarA({
           >
             <title>{`${label}: ${empty ? statusText : `${a.value} / 100`}`}</title>
             <line
+              className="dna-ra-axis"
+              style={{ ...origin, "--i": i } as CSSProperties}
               x1={C}
               y1={C}
               x2={ex}
@@ -161,6 +219,8 @@ export function DnaRadarA({
             />
             {empty ? null : (
               <circle
+                className="dna-ra-dot"
+                style={{ "--i": i } as CSSProperties}
                 cx={pt(i)[0]}
                 cy={pt(i)[1]}
                 r={isSel ? 5 : 3.5}
@@ -172,6 +232,8 @@ export function DnaRadarA({
             {/* Generous hit area around the label (≥ 44 px on a 375 px screen). */}
             <circle cx={lx} cy={ly} r={30} fill="transparent" />
             <text
+              className="dna-ra-label"
+              style={{ "--i": i } as CSSProperties}
               x={lx}
               y={ly - (lines.length - 1) * 7 - 4}
               textAnchor={anchor}

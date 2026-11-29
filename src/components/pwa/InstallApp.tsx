@@ -147,7 +147,14 @@ export function InstallInvite() {
       <aside
         role="region"
         aria-label={t("vgl51.pwa.button")}
-        className="vgl-grid fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-40 overflow-hidden rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-elevated)] sm:inset-x-auto sm:bottom-6 sm:right-4 sm:top-auto sm:w-96"
+        className={cn(
+          // VGL 5.2 (1): glass panel. Phones: under the header (never over the coach button or
+          // the bottom navigation). From `sm`: centered in the content column, raised above the
+          // floating coach button row, never over the sidebar user card (sidebar is lg:w-64).
+          "fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-40 overflow-hidden rounded-2xl border border-white/10 bg-card/55 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-card/45",
+          "sm:inset-x-auto sm:top-auto sm:bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:left-1/2 sm:w-[min(40rem,calc(100vw-3rem))] sm:-translate-x-1/2 sm:p-5",
+          "lg:bottom-24 lg:left-[calc(16rem+(100vw-16rem)/2)] lg:w-[min(42rem,calc(100vw-16rem-4rem))]",
+        )}
         data-pwa-invite={pwa.platform.device}
       >
         <button
@@ -159,31 +166,33 @@ export function InstallInvite() {
         >
           <X className="size-4" aria-hidden />
         </button>
-        <div className="flex gap-3 pr-6">
-          <img src={gameproSymbol} alt="" className="size-10 shrink-0 rounded-lg" />
-          <div className="min-w-0">
-            <p className="font-display text-sm font-semibold uppercase tracking-wide">
-              {mobile ? t("vgl51.pwa.invite.titleMobile") : t("vgl51.pwa.invite.titleDesktop")}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              {t("vgl51.pwa.invite.body")}
-            </p>
+        <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <img src={gameproSymbol} alt="" className="size-11 shrink-0 rounded-lg" />
+            <div className="min-w-0">
+              <p className="font-display text-sm font-semibold uppercase tracking-wide">
+                {mobile ? t("vgl51.pwa.invite.titleMobile") : t("vgl51.pwa.invite.titleDesktop")}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {t("vgl51.pwa.invite.body")}
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={() => dismissInvite()}>
-            {t("vgl51.pwa.invite.later")}
-          </Button>
-          <Button type="button" size="sm" onClick={() => void act()} data-pwa-invite-action>
-            {pwa.canPrompt ? (
-              <>
-                <Download className="size-4" aria-hidden />
-                {t("vgl51.pwa.invite.install")}
-              </>
-            ) : (
-              t("vgl51.pwa.invite.how")
-            )}
-          </Button>
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => dismissInvite()}>
+              {t("vgl51.pwa.invite.later")}
+            </Button>
+            <Button type="button" size="sm" onClick={() => void act()} data-pwa-invite-action>
+              {pwa.canPrompt ? (
+                <>
+                  <Download className="size-4" aria-hidden />
+                  {t("vgl51.pwa.invite.install")}
+                </>
+              ) : (
+                t("vgl51.pwa.invite.how")
+              )}
+            </Button>
+          </div>
         </div>
       </aside>
       <InstallInstructions open={help} onOpenChange={setHelp} mode={pwa.platform.mode} />

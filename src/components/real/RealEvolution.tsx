@@ -11,7 +11,6 @@ import { Link } from "@tanstack/react-router";
 import { CircleDashed, Info } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
-import { ProBenchmarkCard } from "@/components/benchmarks/ProBenchmarkCard";
 import { MonthlyReviewCard } from "@/components/review/MonthlyReviewCard";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { ChartCard } from "@/components/common/ChartCard";
@@ -95,7 +94,8 @@ export function RealEvolutionPage({
         <DnaCard />
         <SnapshotTimeline />
         <MonthlyReviewCard />
-        <ProBenchmarkCard />
+        {/* VGL 5.2 (8): "Comparação com profissionais" is not shown — there is no professional
+            reference dataset in production. The component and its tests stay for later. */}
       </div>
     </AppShell>
   );

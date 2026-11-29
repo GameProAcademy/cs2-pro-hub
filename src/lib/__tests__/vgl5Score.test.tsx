@@ -70,9 +70,9 @@ describe("ScoreHero", () => {
 });
 
 describe("Performance and Início wiring", () => {
-  it("three tooltips (texts unchanged) and a closed-by-default accordion", () => {
+  it("one tooltip (VGL 5.2) holding meaning + rating note, and a closed-by-default accordion", () => {
     const src = read("src/components/real/RealProScore.tsx");
-    expect(src).toContain('fill(t("score.method")');
+    expect(src).not.toContain('fill(t("score.method")');
     expect(src).toContain('{t("score.notPercentile")} {t("score.dnaDifference")}');
     expect(src).toContain('{t("real.proScoreContext.instead")}');
     expect(src).toContain('<Accordion type="single" collapsible data-score-formation>');

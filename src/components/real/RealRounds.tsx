@@ -11,7 +11,7 @@ import { CircleDashed, Info, UserX } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
-import { GameIcon } from "@/components/common/GameIcon";
+import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
 import { HudIcon, SideLogo } from "@/components/cs2/Cs2Art";
 import { KillFeedLine } from "@/components/cs2/MatchTimeline";
 import { RoundFocus } from "@/components/cs2/RoundFocus";
@@ -24,7 +24,12 @@ import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { mapDisplayName } from "@/lib/cs2/maps";
 import { NOT_AVAILABLE_MARK, fill, formatDate, formatNumber } from "@/lib/format";
 import { getMatchRounds, type RoundsResponse } from "@/lib/rounds.functions";
-import { BUY_CATEGORIES, ECONOMY_SOURCE, type BuyLabel } from "@/lib/rounds/economy";
+import {
+  BUY_CATEGORIES,
+  ECONOMY_SOURCE,
+  type BuyCategory,
+  type BuyLabel,
+} from "@/lib/rounds/economy";
 import type { Rate, RoundReport } from "@/lib/rounds/roundImpact";
 
 export interface RoundsSearch {
@@ -220,132 +225,357 @@ function RoundsReportView({ r }: { r: Extract<RoundsResponse, { status: "OK" }> 
         </ol>
       </ChartCard>
 
-      <ChartCard title={t("rounds.section.team")} subtitle={t("rounds.section.team.subtitle")}>
-        <div data-rounds-section="team" className="grid gap-6 lg:grid-cols-2">
+      {/* VGL 5.2 (4): the two summary cards as a CS2 HUD — tiles with icon, big number and a
+          segmented meter. Same numbers and the same rate rules (n of d, "no eligible rounds"). */}
+      <HudSection
+        id="team"
+        icon="rounds"
+        title={t("rounds.section.team")}
+        subtitle={t("rounds.section.team.subtitle")}
+      >
+        <div data-rounds-section="team" className="grid gap-6 xl:grid-cols-2">
           <div>
-            <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("rounds.byBuy")}
-            </h3>
-            {BUY_CATEGORIES.filter((c) => s.team.byBuy[c]).map((c) => (
-              <Row key={c} label={t(`rounds.buy.${c}` as TranslationKey)}>
-                <RateText r={s.team.byBuy[c]!} k={`buy.${c}`} />
-              </Row>
-            ))}
-            {s.team.unknownBuyRounds ? (
-              <Row label={t("rounds.unknownBuyRounds")}>
-                <span className="font-mono">{s.team.unknownBuyRounds}</span>
-              </Row>
-            ) : null}
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            <HudLabel>{t("rounds.byBuy")}</HudLabel>
+            <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
+              {BUY_CATEGORIES.filter((c) => s.team.byBuy[c]).map((c) => (
+                <RateTile
+                  key={c}
+                  icon={BUY_ICON[c]}
+                  label={t(`rounds.buy.${c}` as TranslationKey)}
+                  r={s.team.byBuy[c]!}
+                  k={`buy.${c}`}
+                />
+              ))}
+              {s.team.unknownBuyRounds ? (
+                <StatTile
+                  icon="alert"
+                  label={t("rounds.unknownBuyRounds")}
+                  value={String(s.team.unknownBuyRounds)}
+                />
+              ) : null}
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {fill(t("rounds.buyMethod"), { source: ECONOMY_SOURCE })}
             </p>
           </div>
           <div>
-            <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("rounds.situations")}
-            </h3>
-            <Row label={t("rounds.team.openingWon")}>
-              <RateText r={s.team.openingWon} k="openingWon" />
-            </Row>
-            <Row label={t("rounds.team.openingLost")}>
-              <RateText r={s.team.openingLost} k="openingLost" />
-            </Row>
-            <Row label={t("rounds.team.advantageHeld")}>
-              <RateText r={s.team.advantageHeld} k="advantageHeld" />
-            </Row>
-            <Row label={t("rounds.team.fromDisadvantage")}>
-              <RateText r={s.team.fromDisadvantage} k="fromDisadvantage" />
-            </Row>
-            <Row label={t("rounds.team.retakeCt")}>
-              <RateText r={s.team.retakeCt} k="retakeCt" />
-            </Row>
-            <Row label={t("rounds.team.postPlantT")}>
-              <RateText r={s.team.postPlantT} k="postPlantT" />
-            </Row>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            <HudLabel>{t("rounds.situations")}</HudLabel>
+            <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
+              <RateTile
+                icon="opening"
+                label={t("rounds.team.openingWon")}
+                r={s.team.openingWon}
+                k="openingWon"
+              />
+              <RateTile
+                icon="skull"
+                label={t("rounds.team.openingLost")}
+                r={s.team.openingLost}
+                k="openingLost"
+              />
+              <RateTile
+                icon="trend"
+                label={t("rounds.team.advantageHeld")}
+                r={s.team.advantageHeld}
+                k="advantageHeld"
+              />
+              <RateTile
+                icon="shield"
+                label={t("rounds.team.fromDisadvantage")}
+                r={s.team.fromDisadvantage}
+                k="fromDisadvantage"
+              />
+              <RateTile
+                icon="defuse"
+                label={t("rounds.team.retakeCt")}
+                r={s.team.retakeCt}
+                k="retakeCt"
+                side="CT"
+              />
+              <RateTile
+                icon="bomb"
+                label={t("rounds.team.postPlantT")}
+                r={s.team.postPlantT}
+                k="postPlantT"
+                side="T"
+              />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {t("rounds.teamNotCausal")}
             </p>
           </div>
         </div>
-      </ChartCard>
+      </HudSection>
 
-      <ChartCard title={t("rounds.section.me")} subtitle={t("rounds.section.me.subtitle")}>
-        <div data-rounds-section="me" className="grid gap-6 lg:grid-cols-2">
-          <div>
-            <Row label={t("rounds.me.kda")}>
-              <span className="font-mono">{`${m.kills} / ${m.deaths} / ${m.assists}`}</span>
-            </Row>
-            <Row label={t("rounds.me.adr")}>
-              <span className="font-mono">{perRound(m.damage)}</span>
-              {m.damagePartialRounds > 0 ? (
-                <span className="block text-xs text-warning" data-adr-partial="true">
-                  {fill(t("adr.partialRounds"), { n: m.damagePartialRounds })}
-                </span>
-              ) : null}
-            </Row>
-            <Row label={t("rounds.me.opening")}>
-              <span className="font-mono" data-rate="opening">
-                {fill(t("rounds.me.openingValue"), {
-                  k: m.openingKills,
-                  d: m.openingDeaths,
-                  n: m.openingRounds,
-                })}
-              </span>
-            </Row>
-            <Row label={t("rounds.me.tradeKills")}>
-              <span className="font-mono">{m.tradeKills}</span>
-            </Row>
-            <Row label={t("rounds.me.deathsTraded")}>
-              <RateText r={m.deathsTraded} k="deathsTraded" />
-            </Row>
-            <Row label={t("rounds.me.survival")}>
-              <RateText r={m.survival} k="survival" />
-            </Row>
-            <Row label={t("rounds.me.objective")}>
-              <span className="font-mono">
-                {fill(t("rounds.me.objectiveValue"), { p: m.plants, d: m.defuses })}
-              </span>
-            </Row>
-          </div>
-          <div>
-            <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("rounds.me.clutches")}
-            </h3>
-            {Object.keys(m.clutches).length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("rounds.me.noClutch")}</p>
-            ) : (
-              Object.entries(m.clutches)
-                .sort(([a], [b]) => a.localeCompare(b))
-                .map(([size, rate]) => (
-                  <Row key={size} label={size}>
-                    <RateText r={rate} k={`clutch.${size}`} />
-                  </Row>
-                ))
-            )}
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              {t("rounds.me.clutchNote")}
-            </p>
-            <h3 className="mb-1 mt-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("rounds.me.byOwnBuy")}
-            </h3>
-            {BUY_CATEGORIES.filter((c) => m.byOwnBuy[c]).map((c) => {
-              const b = m.byOwnBuy[c]!;
-              return (
-                <Row key={c} label={t(`rounds.buy.${c}` as TranslationKey)}>
-                  <span className="font-mono" data-own-buy={c}>
-                    {fill(t("rounds.me.byOwnBuyValue"), {
-                      r: b.rounds,
-                      k: b.kills,
-                      d: b.deaths,
-                      adr: formatNumber(b.damage / b.rounds, intlTag, 0),
-                    })}
+      <HudSection
+        id="me"
+        icon="crosshair"
+        title={t("rounds.section.me")}
+        subtitle={t("rounds.section.me.subtitle")}
+      >
+        <div data-rounds-section="me" className="space-y-6">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <StatTile
+              icon="kill"
+              label={t("rounds.me.kda")}
+              value={`${m.kills} / ${m.deaths} / ${m.assists}`}
+              big
+            />
+            <StatTile
+              icon="fire"
+              label={t("rounds.me.adr")}
+              value={perRound(m.damage)}
+              big
+              note={
+                m.damagePartialRounds > 0 ? (
+                  <span className="text-warning" data-adr-partial="true">
+                    {fill(t("adr.partialRounds"), { n: m.damagePartialRounds })}
                   </span>
-                </Row>
-              );
-            })}
+                ) : null
+              }
+            />
+            <StatTile
+              icon="trade"
+              label={t("rounds.me.tradeKills")}
+              value={String(m.tradeKills)}
+              big
+            />
+            <StatTile
+              icon="bomb"
+              label={t("rounds.me.objective")}
+              value={fill(t("rounds.me.objectiveValue"), { p: m.plants, d: m.defuses })}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <StatTile
+              icon="opening"
+              label={t("rounds.me.opening")}
+              value={
+                <span data-rate="opening">
+                  {fill(t("rounds.me.openingValue"), {
+                    k: m.openingKills,
+                    d: m.openingDeaths,
+                    n: m.openingRounds,
+                  })}
+                </span>
+              }
+            />
+            <RateTile
+              icon="assist"
+              label={t("rounds.me.deathsTraded")}
+              r={m.deathsTraded}
+              k="deathsTraded"
+            />
+            <RateTile icon="shield" label={t("rounds.me.survival")} r={m.survival} k="survival" />
+          </div>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <div>
+              <HudLabel>{t("rounds.me.clutches")}</HudLabel>
+              {Object.keys(m.clutches).length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("rounds.me.noClutch")}</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {Object.entries(m.clutches)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([size, rate]) => (
+                      <RateTile
+                        key={size}
+                        icon="clutch"
+                        label={size}
+                        r={rate}
+                        k={`clutch.${size}`}
+                      />
+                    ))}
+                </div>
+              )}
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {t("rounds.me.clutchNote")}
+              </p>
+            </div>
+            <div>
+              <HudLabel>{t("rounds.me.byOwnBuy")}</HudLabel>
+              <ul className="space-y-1.5">
+                {BUY_CATEGORIES.filter((c) => m.byOwnBuy[c]).map((c) => {
+                  const b = m.byOwnBuy[c]!;
+                  return (
+                    <li
+                      key={c}
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-background/50 px-3 py-2 text-sm"
+                    >
+                      <GameIcon name={BUY_ICON[c]} className="size-4 shrink-0 text-primary" />
+                      <span className="min-w-0 flex-1 font-medium">
+                        {t(`rounds.buy.${c}` as TranslationKey)}
+                      </span>
+                      <span className="font-mono text-xs text-muted-foreground" data-own-buy={c}>
+                        {fill(t("rounds.me.byOwnBuyValue"), {
+                          r: b.rounds,
+                          k: b.kills,
+                          d: b.deaths,
+                          adr: formatNumber(b.damage / b.rounds, intlTag, 0),
+                        })}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
-      </ChartCard>
+      </HudSection>
+    </div>
+  );
+}
+
+const BUY_ICON: Record<BuyCategory, GameIconName> = {
+  pistol: "pistol",
+  eco: "knife",
+  low_buy: "smg",
+  half_buy: "smg",
+  hero_low_buy: "shield",
+  hero_half_buy: "shield",
+  full_buy: "rifle",
+};
+
+/** VGL 5.2 (4): a HUD panel — tactical grid, lime corner bracket, icon badge and title. */
+function HudSection({
+  id,
+  icon,
+  title,
+  subtitle,
+  children,
+}: {
+  id: string;
+  icon: GameIconName;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className="surface-panel vgl-grid relative isolate overflow-hidden rounded-xl border border-border p-4 sm:p-6"
+      aria-labelledby={`rounds-hud-${id}`}
+      data-rounds-hud={id}
+    >
+      <span aria-hidden className="absolute left-0 top-0 h-0.5 w-24 bg-primary" />
+      <span aria-hidden className="absolute left-0 top-0 h-10 w-0.5 bg-primary" />
+      <header className="mb-5 flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary shadow-[0_0_20px_-6px_var(--primary)]">
+          <GameIcon name={icon} className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h2
+            id={`rounds-hud-${id}`}
+            className="font-display text-base font-semibold uppercase tracking-[0.14em] text-foreground"
+          >
+            {title}
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function HudLabel({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="mb-2 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-primary">
+      <span aria-hidden className="h-3 w-1 -skew-x-12 rounded-sm bg-primary" />
+      {children}
+    </h3>
+  );
+}
+
+/** A rate as a HUD tile: big percent, "n of d" and a 10-segment meter. No sample → muted. */
+function RateTile({
+  icon,
+  label,
+  r,
+  k,
+  side,
+}: {
+  icon: GameIconName;
+  label: string;
+  r: Rate;
+  k: string;
+  side?: "CT" | "T";
+}) {
+  const { intlTag } = useI18n();
+  const has = r.denominator > 0;
+  const ratio = has ? r.numerator / r.denominator : 0;
+  const lit = Math.round(ratio * 10);
+  return (
+    <div
+      className={cn(
+        "relative flex min-w-0 flex-col gap-2 rounded-lg border bg-background/55 p-3",
+        has ? "border-border" : "border-dashed border-border/70",
+      )}
+      data-rate-tile={k}
+    >
+      <div className="flex min-w-0 items-start gap-2">
+        <GameIcon
+          name={icon}
+          className={cn(
+            "mt-0.5 size-4 shrink-0",
+            side === "CT" ? "text-side-ct" : side === "T" ? "text-side-t" : "text-primary",
+          )}
+        />
+        <span className="min-w-0 flex-1 break-words text-xs leading-snug text-muted-foreground">
+          {label}
+        </span>
+        {has ? (
+          <span className="font-display text-xl font-semibold leading-none tabular-nums text-foreground">
+            {formatNumber(ratio * 100, intlTag, 0)}
+            <span className="text-xs text-muted-foreground">%</span>
+          </span>
+        ) : null}
+      </div>
+      <div aria-hidden className="grid grid-cols-10 gap-0.5">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 -skew-x-12 rounded-[1px]",
+              has && i < lit ? "bg-primary shadow-[0_0_6px_var(--primary)]" : "bg-muted",
+            )}
+          />
+        ))}
+      </div>
+      <span className="text-xs">
+        <RateText r={r} k={k} />
+      </span>
+    </div>
+  );
+}
+
+function StatTile({
+  icon,
+  label,
+  value,
+  note,
+  big,
+}: {
+  icon: GameIconName;
+  label: string;
+  value: ReactNode;
+  note?: ReactNode;
+  big?: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-background/55 p-3">
+      <span className="flex items-center gap-2 text-xs leading-snug text-muted-foreground">
+        <GameIcon name={icon} className="size-4 shrink-0 text-primary" />
+        <span className="min-w-0 break-words">{label}</span>
+      </span>
+      <span
+        className={cn(
+          "break-words font-mono tabular-nums text-foreground",
+          big ? "font-display text-2xl font-semibold leading-tight" : "text-sm",
+        )}
+      >
+        {value}
+      </span>
+      {note ? <span className="text-xs">{note}</span> : null}
     </div>
   );
 }

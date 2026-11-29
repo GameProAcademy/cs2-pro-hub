@@ -159,12 +159,14 @@ describe("service worker never caches private data", () => {
 });
 
 describe("invite placement (production check on a 375 px phone)", () => {
-  it("is opaque and sits at the top on phones, so it never covers the message box", () => {
+  it("glass panel (VGL 5.2) at the top on phones, centered above the coach row from sm", () => {
     const ui = read("src/components/pwa/InstallApp.tsx");
     const aside = ui.slice(ui.indexOf("<aside"), ui.indexOf("data-pwa-invite="));
-    expect(aside).toContain("bg-card");
+    expect(aside).toContain("bg-card/55");
+    expect(aside).toContain("backdrop-blur-xl");
     expect(aside).toContain("top-[calc(4rem+env(safe-area-inset-top))]");
-    expect(aside).toContain("sm:bottom-6");
+    expect(aside).toContain("sm:-translate-x-1/2");
+    expect(aside).toContain("lg:left-[calc(16rem+(100vw-16rem)/2)]");
     expect(aside).not.toContain("surface-panel");
   });
 });

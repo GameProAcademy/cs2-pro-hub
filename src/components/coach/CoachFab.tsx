@@ -52,7 +52,7 @@ export function CoachFab() {
         <DialogPrimitive.Content
           aria-describedby={undefined}
           data-coach-drawer
-          className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-card)] focus:outline-none sm:w-[26rem]"
+          className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-card)] focus:outline-none sm:w-[36.5rem] sm:max-w-[calc(100vw-2rem)]"
         >
           <header className="flex items-center gap-2 border-b border-border px-4 py-2">
             <Bot className="size-4 text-primary" aria-hidden />
