@@ -12,8 +12,8 @@
  * glow marks the meeting, then connector lines run from each agent to EACH of its indicators
  * (measured from the real layout) and the values appear. It plays once, when the card enters
  * the viewport; with prefers-reduced-motion everything is shown at once, statically.
- * Lines are drawn only where they cannot cross text: per indicator on wide screens, to each
- * panel header on medium screens, none on narrow ones.
+ * Lines are drawn only where they cannot cross text: per indicator in the 3-column layout (xl),
+ * to each panel header in the 2-column layout (sm–lg), none in the single column.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -178,8 +178,11 @@ function useLinks(wrap: React.RefObject<HTMLDivElement | null>, deps: unknown[])
     if (!el) return;
     const compute = () => {
       const box = el.getBoundingClientRect();
-      const wide = box.width >= 900;
-      const medium = !wide && box.width >= 560;
+      // The layout the CSS actually produced decides where lines may go (never a guessed width):
+      // 3 columns → one line per indicator; 2 columns → one line per panel header; 1 → none.
+      const columns = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
+      const wide = columns >= 3;
+      const medium = columns === 2;
       const items: Link[] = [];
       if (wide || medium) {
         for (const side of ["ct", "t"] as const) {
@@ -346,11 +349,12 @@ export function SidesFaceoff({
 
       <div
         ref={wrap}
-        className="relative mt-5 grid items-center gap-4 sm:grid-cols-2 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)_minmax(0,1fr)]"
+        className="relative mt-5 grid items-center gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)_minmax(0,1fr)]"
+        data-faceoff-grid
       >
         {/* Stage: on top on small screens, in the middle on wide ones. */}
         <div
-          className="relative order-first mx-auto flex h-44 w-full max-w-xs items-end justify-center sm:col-span-2 sm:h-52 min-[900px]:order-none min-[900px]:col-span-1 min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:h-72"
+          className="relative flex h-44 w-full max-w-xs items-end justify-center justify-self-center sm:col-span-2 sm:h-52 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:h-72 xl:max-w-none"
           data-faceoff-stage
           aria-hidden
         >
@@ -395,10 +399,10 @@ export function SidesFaceoff({
           </span>
         </div>
 
-        <div className="min-[900px]:col-start-1 min-[900px]:row-start-1">
+        <div className="xl:col-start-1 xl:row-start-1">
           <SidePanel side="ct" rows={ct.rows} message={ct.message} phase={phase} />
         </div>
-        <div className="min-[900px]:col-start-3 min-[900px]:row-start-1">
+        <div className="xl:col-start-3 xl:row-start-1">
           <SidePanel side="t" rows={tr.rows} message={tr.message} phase={phase} />
         </div>
 
