@@ -415,4 +415,5 @@ export const vgl5PtBR = {
     "Jogar em time competitivo pede comunicação clara, função definida e jogo coletivo: trocar mortes, usar utilitários para o colega e seguir o plano do round. Mostre nas suas demos que você joga para o time — participação em trocas e assistências de flash contam muito.",
   "vgl52.goals.default.PRO_CAREER":
     "Uma carreira profissional se constrói com nível alto e constante, disciplina e histórico. Analise partidas com frequência, mantenha um plano de treino, jogue campeonatos e cuide da rotina fora do jogo. Use seus números como um portfólio do seu progresso.",
+  "vgl52.sources.primary": "Fonte principal",
 } as const;

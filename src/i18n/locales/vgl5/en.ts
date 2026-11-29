@@ -404,4 +404,5 @@ export const vgl5En = {
     "Playing in a competitive team needs clear comms, a defined role and team play: trading kills, using utility for teammates and following the round plan. Show in your demos that you play for the team — trade participation and flash assists count a lot.",
   "vgl52.goals.default.PRO_CAREER":
     "A pro career is built on a high, steady level, discipline and a track record. Analyse matches often, keep a training plan, play tournaments and take care of your routine away from the game. Use your numbers as a portfolio of your progress.",
+  "vgl52.sources.primary": "Main source",
 } as const;

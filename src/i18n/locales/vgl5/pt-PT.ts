@@ -414,4 +414,5 @@ export const vgl5PtPT = {
     "Jogar numa equipa competitiva pede comunicação clara, função definida e jogo coletivo: trocar mortes, usar utilitários para o colega e seguir o plano da ronda. Mostre nas suas demos que joga para a equipa — participação em trocas e assistências de flash contam muito.",
   "vgl52.goals.default.PRO_CAREER":
     "Uma carreira profissional constrói-se com nível alto e constante, disciplina e histórico. Analise jogos com frequência, mantenha um plano de treino, jogue campeonatos e cuide da rotina fora do jogo. Use os seus números como um portefólio do seu progresso.",
+  "vgl52.sources.primary": "Fonte principal",
 } as const;

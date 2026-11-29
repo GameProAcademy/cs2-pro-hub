@@ -5,9 +5,7 @@ import { ChartCard } from "@/components/common/ChartCard";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
 import { DemoIngestPanel } from "@/components/pipeline/DemoIngestPanel";
-import { GamersClubPanel } from "@/components/integrations/GamersClubPanel";
-import { PlayerIdentityPanel } from "@/components/integrations/PlayerIdentityPanel";
-import { SourcesPanel } from "@/components/pipeline/SourcesPanel";
+import { DataSourcesBoard } from "@/components/pipeline/DataSourcesBoard";
 import { UploadLoop } from "@/components/pipeline/UploadLoop";
 import { useT } from "@/i18n";
 
@@ -90,16 +88,10 @@ function AnalyzePage() {
               icon="shield"
               showDemoTag={false}
             >
-              {/* E3: the three panels touched each other (no gap); now 20 px apart. From 1280 px
-                  the source list and Gamers Club sit side by side; PlayerIdentityPanel (protected
-                  in this stage) keeps its full width and its own markup. */}
-              <div className="space-y-5">
-                <div className="space-y-5 xl:grid xl:grid-cols-2 xl:items-start xl:gap-5 xl:space-y-0">
-                  <SourcesPanel />
-                  <GamersClubPanel />
-                </div>
-                <PlayerIdentityPanel />
-              </div>
+              {/* VGL 5.2 (14): one visual board — four equal source columns, each with the
+                  player's identity state for that source. Connecting and the Gamers Club link
+                  live in Perfil. */}
+              <DataSourcesBoard />
             </ChartCard>
           </div>
         </div>

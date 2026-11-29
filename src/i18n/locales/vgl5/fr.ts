@@ -419,4 +419,5 @@ export const vgl5Fr = {
     "Jouer en équipe compétitive demande une communication claire, un rôle défini et du jeu collectif : échanger les morts, utiliser les utilitaires pour tes coéquipiers et suivre le plan du round. Montre dans tes démos que tu joues pour l’équipe — la participation aux échanges et les assists flash comptent beaucoup.",
   "vgl52.goals.default.PRO_CAREER":
     "Une carrière pro se construit avec un niveau élevé et constant, de la discipline et un historique. Analyse souvent tes matchs, garde un plan d’entraînement, joue des tournois et prends soin de ta routine hors du jeu. Utilise tes chiffres comme un portfolio de ta progression.",
+  "vgl52.sources.primary": "Source principale",
 } as const;

@@ -415,4 +415,5 @@ export const vgl5Es = {
     "Jugar en un equipo competitivo pide comunicación clara, un rol definido y juego colectivo: intercambiar muertes, usar utilidades para el compañero y seguir el plan de la ronda. Demuestra en tus demos que juegas para el equipo — la participación en intercambios y las asistencias con flash cuentan mucho.",
   "vgl52.goals.default.PRO_CAREER":
     "Una carrera profesional se construye con un nivel alto y constante, disciplina e historial. Analiza partidas con frecuencia, mantén un plan de entrenamiento, juega torneos y cuida tu rutina fuera del juego. Usa tus números como un portafolio de tu progreso.",
+  "vgl52.sources.primary": "Fuente principal",
 } as const;
