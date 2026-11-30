@@ -24,6 +24,7 @@ import {
 } from "@/lib/coachSession.functions";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { MyCoachButton } from "@/components/coach/identity/MyCoachDialog";
 
 export const COACH_CONVERSATIONS_KEY = ["coach", "conversations"] as const;
 export const COACH_PREFERENCES_KEY = ["coach", "preferences"] as const;
@@ -449,6 +450,7 @@ export function ConversationSidebar({
           <Plus className="size-4" aria-hidden />
           {t("real.aicoach.newConversation")}
         </Button>
+        <MyCoachButton variant="sidebar" />
         {onPersonalize ? (
           <Button
             type="button"
