@@ -567,9 +567,6 @@ function FormPanel({ p }: { p: PublicProfile }) {
                       title={m.resultDerived ? t("mr.origin.derivedTip") : undefined}
                       className={cn(
                         "inline-flex size-6 items-center justify-center rounded font-mono text-xs font-semibold",
-                        // A reconstructed result is outlined (dashed), an official one is solid.
-                        m.resultDerived &&
-                          "outline-dashed outline-1 outline-offset-1 outline-current",
                         m.result === "win"
                           ? "bg-success/15 text-success"
                           : m.result === "loss"
@@ -598,11 +595,6 @@ function FormPanel({ p }: { p: PublicProfile }) {
           {wins + losses > 0 ? (
             <p className="mt-2 text-xs text-muted-foreground">
               {fill(t("vgl53.pub.form.record"), { w: wins, l: losses })}
-            </p>
-          ) : null}
-          {r.some((m) => m.resultDerived) ? (
-            <p className="mt-1 text-xs text-muted-foreground" data-form-derived-note>
-              {t("mr.pub.derivedNote")}
             </p>
           ) : null}
         </div>

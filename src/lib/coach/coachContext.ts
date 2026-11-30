@@ -347,6 +347,12 @@ export interface CoachFacts {
   /** UX-1.8: the screen the player has open when asking. null = not sent. */
   screen: CoachScreenFact | null;
   /**
+   * cs2.match-result.v1 over ALL the player's matches: how many were won / lost / drawn, how many
+   * have no verified result, and how many decided results are reconstructed vs official. The win
+   * rate is wins ÷ (wins + losses) over decided matches only.
+   */
+  matchResults: CoachMatchResults;
+  /**
    * VGL 6.0: the player's Arsenal (arsenal-v1 via coach-arsenal-v1) — weapon identity, per-weapon
    * performance, style, sides and maps, each with method, sample, coverage and status. null =
    * not available (no demo with weapon events, or the read failed).
@@ -356,6 +362,14 @@ export interface CoachFacts {
   matchesIncluded: number;
   matches: Array<{
     map: string | null;
+    /**
+     * cs2.match-result.v1 for this match: status WIN / LOSS / DRAW only when decided, otherwise
+     * INCOMPLETE / CONFLICT / UNKNOWN (no result). source says where it comes from:
+     * OFFICIAL_SOURCE / DEMO_OFFICIAL (official) or ROUND_DERIVED (reconstructed from the
+     * confirmed rounds of an officially ended match — never official). Scores are the player's
+     * team first. null = not computed.
+     */
+    result?: CoachMatchResult | null;
     /** dateBasis tells whether this is the match date or the processing date. */
     date: string;
     dateBasis: "played" | "processed";
@@ -484,6 +498,68 @@ export interface CoachFacts {
   }>;
 }
 
+export interface CoachMatchResult {
+  status: "WIN" | "LOSS" | "DRAW" | "INCOMPLETE" | "CONFLICT" | "UNKNOWN";
+  source: "OFFICIAL_SOURCE" | "DEMO_OFFICIAL" | "ROUND_DERIVED" | "UNKNOWN" | "CONFLICT";
+  reconstructed: boolean;
+  teamScore: number | null;
+  opponentScore: number | null;
+  /** false = some rounds had no confirmed winner (they could not change the result). */
+  scoreExact: boolean;
+  endReason: "NORMAL" | "SURRENDER" | null;
+  overtimeRounds: number | null;
+  confidence: "HIGH" | "MEDIUM" | "NONE";
+}
+
+export interface CoachMatchResults {
+  method: "cs2.match-result.v1";
+  matches: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  /** Matches without a verified result (end not verified, conflict, unknown): never counted. */
+  undecided: number;
+  /** Decided results reconstructed from the rounds (ROUND_DERIVED) vs official ones. */
+  reconstructed: number;
+  official: number;
+  /** wins ÷ (wins + losses) × 100, one decimal; null without a decided win or loss. */
+  winRatePercent: number | null;
+}
+
+export function coachMatchResult(m: PlayerOverview["matches"][number]): CoachMatchResult | null {
+  const r = m.matchResult;
+  if (!r) return null;
+  return {
+    status: r.status,
+    source: r.source,
+    reconstructed: r.source === "ROUND_DERIVED",
+    teamScore: r.teamScore,
+    opponentScore: r.opponentScore,
+    scoreExact: r.scoreExact,
+    endReason: r.endReason,
+    overtimeRounds: r.overtimeRounds,
+    confidence: r.confidence,
+  };
+}
+
+export function coachMatchResults(matches: PlayerOverview["matches"]): CoachMatchResults {
+  const wins = matches.filter((m) => m.result === "win").length;
+  const losses = matches.filter((m) => m.result === "loss").length;
+  const draws = matches.filter((m) => m.result === "draw").length;
+  const decided = matches.filter((m) => m.result !== null);
+  return {
+    method: "cs2.match-result.v1",
+    matches: matches.length,
+    wins,
+    losses,
+    draws,
+    undecided: matches.length - decided.length,
+    reconstructed: decided.filter((m) => m.resultStatus === "DERIVED").length,
+    official: decided.filter((m) => m.resultStatus === "KNOWN").length,
+    winRatePercent: wins + losses ? Math.round((wins / (wins + losses)) * 1000) / 10 : null,
+  };
+}
+
 export interface CoachDeclaredProfile {
   goals: string[];
   primaryGoal: string | null;
@@ -518,7 +594,7 @@ const SIDE_SPLIT_WITH_ARSENAL =
 const WEAPON_ACCURACY_NOT_AVAILABLE =
   "weapon accuracy (hits ÷ shots): NOT MEASURED — shots are weapon_fire events, pellets and wall penetration distort any ratio; never compute it";
 const NOT_AVAILABLE = [
-  "match result, final score and team names (not resolved from these demos; admission limitation L04 when it applies)",
+  "team names (not resolved from these demos). Match results and scores exist ONLY in matchResults and matches[].result (cs2.match-result.v1); a match whose result status is INCOMPLETE, CONFLICT or UNKNOWN has NO result",
   "round win reason (not supported yet)",
   "match wall-clock date inside the demo (CS2 demos carry none; the processing date is used, see period.dateBasis)",
   "player positions / heatmaps (not extracted)",
@@ -541,7 +617,7 @@ const METRIC_NOTES: Record<string, string> = {
   flashAssists:
     "A count DERIVED by CS2 PRO when the demo was processed, by one of two methods: the game's per-kill flash-assist flag when every kill of the match carried it, otherwise a timed attribution (a teammate's flash on the same victim shortly before the kill). Four different things, never confused: (a) the COUNT is a CS2 PRO derivation, not a game report, unless the observation's provenance is GAME_FLAG; (b) the METHOD of each match is recorded from flash-assist-provenance-v1 on (methods: GAME_FLAG, TIMED_ATTRIBUTION, MIXED); matches processed earlier read NOT_RECORDED, which says nothing about whether flash assists happened; (c) a count of 0 means no kill was credited as flash-assisted by either method, NOT that the player threw no flashes or never helps teammates (flashes thrown are not part of this metric) — never as proof that the player does not flash for teammates; (d) enemies flashed is a different metric and is NOT MEASURED.",
   winRate:
-    "Excluded by the demo admission (match result not resolved); never estimate wins, losses or a score.",
+    "cs2.match-result.v1: wins ÷ (wins + losses) over matches with a decided result only (draws and matches without a verified result are left out). Most results are RECONSTRUCTED from the confirmed rounds of an officially ended match (source ROUND_DERIVED), never official; see matchResults for the split.",
   hsPercent:
     "Pooled over kills (metrics-catalog-v2): Σ headshot kills ÷ Σ kills × 100 — numerator and denominator are those counts. The same value the Dashboard, the X-ray and Evolution show.",
   adr: "Pooled over rounds (metrics-catalog-v2): Σ damage ÷ Σ rounds played — numerator is the damage, denominator the rounds. The same value the Dashboard, the X-ray and Evolution show.",
@@ -630,6 +706,7 @@ export function buildCoachFacts(
     : all.slice(0, RECENT_MATCHES);
   const toRow = (m: PlayerOverview["matches"][number]) => ({
     map: m.map,
+    result: coachMatchResult(m),
     date: m.playedAt,
     dateBasis: m.dateSource,
     admission: m.admission,
@@ -797,6 +874,7 @@ export function buildCoachFacts(
     matchesIncluded: matches.length,
     matches,
     totals: coachTotals(allRows),
+    matchResults: coachMatchResults(overview.matches),
     playerDna: {
       status: dna.state === "EMPTY" ? "NOT_OBSERVED" : stable ? "READY" : "INSUFFICIENT_SAMPLE",
       matches: dna.matches,
@@ -951,7 +1029,7 @@ export function coachSystemPrompt(locale: Locale): string {
     "11. When you explain a metric, use the product's own definitions: K/D = kills / deaths. ADR = total damage dealt / rounds played. KAST = rounds in which the player got a Kill, an Assist, Survived, or was Traded (died and a teammate killed the killer shortly after), divided by rounds played, as a percentage; each round counts once, the four parts are not added together. HS% = headshot kills / kills. Never present another formula for these metrics. observations[].aggregation says how matches were combined: pooled is Σ numerator ÷ Σ of the metric's own denominator (ADR and KAST over rounds, HS% over kills) — the value every screen shows; quote it as given and never recompute, re-average or adjust it. mean_of_matches (CT/T rating only) is the average of per-match values.",
     "12. Units: every count in matches[] (kills, deaths, assists, openingKills, openingDeaths, tradeKills, flashAssists) is per MATCH. A per-round rate is count / roundsPlayed; the number of matches is never a number of rounds. Copy sums and per-round rates from totals instead of computing them; totals and observations cover ALL matches together (sample.matches), while matches[] may hold only the matches relevant to this question (matchesIncluded), so never list a totals value under one map or match; if a value you need is null there, say it cannot be computed. The K/D of one match is matches[].killDeathRatio; the overall K/D is the kd observation (with its numerator / denominator); never quote one as the other. For the strongest or weakest Player DNA dimension, copy playerDna.strongest / playerDna.weakest (empty unless READY).",
     "13. Dates: when period.dateBasis (or a match's dateBasis) is 'processed', the date is when CS2 PRO processed the demo, never when the match was played; say so if you mention a date.",
-    "14. Match result, score and win rate are UNAVAILABLE unless an observation with status OBSERVED or DERIVED says otherwise: never infer a win, a loss or a score from kills, rounds or anything else.",
+    "14. Match results: use ONLY matchResults and matches[].result (cs2.match-result.v1). WIN / LOSS / DRAW exist only when result.status says so; INCOMPLETE (end of the match not verified), CONFLICT (evidence disagrees) and UNKNOWN have NO result: say the result is not verified, never guess it. source ROUND_DERIVED (reconstructed: true) means CS2 PRO reconstructed the result from the confirmed rounds of an officially ended match: you may use it, but call it reconstructed from the rounds, never official; only OFFICIAL_SOURCE / DEMO_OFFICIAL are official. Quote scores as teamScore–opponentScore (the player's team first); if scoreExact is false say the score is partial; endReason SURRENDER means the match ended early by surrender. Copy win, loss, draw and undecided counts and winRatePercent from matchResults; never recompute them. A team result is not the player's individual performance: never say the player won or lost a match because of their kills, ADR or rating, and never infer a result from kills, rounds or anything else.",
     `15. Flash assists: read the flashAssists observation's provenance and methods. If provenance is GAME_FLAG (every match counted by the game's own flag) you may say the game recorded the number. Otherwise it is a count derived by CS2 PRO: write it in ${LANGUAGE[locale]} like this: '${FLASH_PHRASE[locale]}', and if methods has NOT_RECORDED matches say that the counting method was not recorded for those matches. Never treat an unrecorded method as a missing event, and never conclude from a 0 that the player does not flash for teammates or throws no flashes. Enemies flashed is NOT MEASURED across matches; for the most recent match only, use latestMatchPlay.utility (rule 26).`,
     "19. Sources: when you name where a number comes from, copy an observations[].source or a PLAYER_FACTS path exactly (e.g. totals.perRound.openingKills, matches[0].adr); never write any other table, column or source name. Every number in your answer must be copied from PLAYER_FACTS; never estimate one. Lines with an unverifiable number or source, and any comparison with other players or an average, are removed before the player sees the answer.",
     "16. declared holds what the PLAYER said about themself (goals, level, experience, roles, main difficulty, maps of interest). Use it to choose the focus and to phrase advice, but it is a preference, never a measurement: never present it as data about how they play.",
