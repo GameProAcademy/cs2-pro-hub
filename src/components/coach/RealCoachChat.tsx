@@ -16,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, useT } from "@/i18n";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
-import { MyCoachButton, temperamentName } from "@/components/coach/identity/MyCoachDialog";
+import { MyCoachButton, ReplyOf, temperamentName } from "@/components/coach/identity/MyCoachDialog";
 import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
 import { COACH_STATE_KEY, coachErrorKey } from "@/components/coach/coachErrors";
 
@@ -340,7 +340,7 @@ function Bubble({
             <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary/60" />
             <p className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.16em] text-primary">
               <span className="min-w-0" data-coach-reply-label>
-                {persona ? t("coachid.replyOf").replace("{nick}", persona.nick) : aiLabel}
+                {persona ? <ReplyOf nick={persona.nick} /> : aiLabel}
                 {persona ? (
                   <span
                     className="block font-sans text-xs normal-case tracking-normal text-muted-foreground"

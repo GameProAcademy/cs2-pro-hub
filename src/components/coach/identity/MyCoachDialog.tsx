@@ -49,6 +49,21 @@ export function useCoachIdentity() {
 }
 
 const tk = (key: string) => key as TranslationKey;
+/** "Resposta do {nick}" with the nick kept as written (zonic, sAw, maaRaa) inside uppercase labels. */
+export function ReplyOf({ nick }: { nick: string }) {
+  const t = useT();
+  const [before, after] = t("coachid.replyOf").split("{nick}");
+  return (
+    <>
+      {before}
+      <span className="normal-case" data-coach-nick>
+        {nick}
+      </span>
+      {after}
+    </>
+  );
+}
+
 export const temperamentName = (t: (k: TranslationKey) => string, id: CoachTemperamentId) =>
   t(tk(`coachid.temp.${id}.name`));
 
@@ -283,7 +298,7 @@ function MyCoachDialog({
             <CoachPersonaAvatar persona={persona} size={40} />
             <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-                {t("coachid.replyOf").replace("{nick}", nick)}
+                <ReplyOf nick={nick} />
               </p>
               <p className="text-xs text-muted-foreground">
                 {t("coachid.inspired").replace("{nick}", nick)} · {temperamentName(t, temperament)}
