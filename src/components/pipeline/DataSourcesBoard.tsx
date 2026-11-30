@@ -33,8 +33,9 @@ const MARK: Record<Tile, { icon: ReactNode; tint: string }> = {
     tint: "text-[#ff5500] border-[#ff5500]/35 bg-[#ff5500]/10",
   },
   gamers_club: {
-    icon: <GamersClubMark className="size-8" />,
-    tint: "text-[#f2c94c] border-[#f2c94c]/35 bg-[#f2c94c]/10",
+    // The official symbol is shown as supplied (white); no invented brand colour around it.
+    icon: <GamersClubMark className="size-7" />,
+    tint: "text-foreground border-border bg-foreground/5",
   },
   steam: {
     icon: <SteamIcon className="size-7" />,
@@ -144,6 +145,9 @@ export function DataSourcesBoard() {
         </span>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">{t("sources.privacy")}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground" data-brand-trademarks>
+        {t("brandx.trademarks")}
+      </p>
     </div>
   );
 }

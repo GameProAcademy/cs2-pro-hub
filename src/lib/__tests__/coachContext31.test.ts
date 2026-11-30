@@ -284,7 +284,7 @@ describe("3.1.2 flash assists and unproven metrics", () => {
     expect(facts.totals.flashAssists).toBeNull();
   });
 
-  it("win rate is UNAVAILABLE (L04) and the prompt forbids inferring a result", () => {
+  it("without a decided result win rate is UNAVAILABLE and the prompt forbids inferring a result", () => {
     const facts = buildCoachFacts(two, dna("INSUFFICIENT_SAMPLE", 2), "en");
     expect(facts.observations.find((o) => o.metric === "winRate")).toMatchObject({
       status: "UNAVAILABLE",
@@ -292,7 +292,10 @@ describe("3.1.2 flash assists and unproven metrics", () => {
       numerator: null,
       denominator: null,
     });
-    expect(coachSystemPrompt("en")).toContain("never infer a win, a loss or a score");
+    // cs2.match-result.v1: results only from matchResults / matches[].result, never inferred.
+    expect(coachSystemPrompt("en")).toContain(
+      "never infer a result from kills, rounds or anything else",
+    );
   });
 });
 

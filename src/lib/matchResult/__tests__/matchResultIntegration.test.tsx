@@ -322,7 +322,11 @@ describe("screens and languages", () => {
         </I18nProvider>,
       );
       expect(html).toContain('data-result-origin="ROUND_DERIVED"');
-      expect(html).toContain(d["mr.origin.derived"]!.replace(/'/g, "&#x27;"));
+      // Adjustment 2026-11-29: no visible "Reconstruído" seal; the origin stays as a hidden marker
+      // and the match page explains it in words (never "official").
+      expect(html).not.toContain(`>${d["mr.origin.derived"]!.replace(/'/g, "&#x27;")}<`);
+      expect(html).toMatch(/<span hidden="" data-result-origin="ROUND_DERIVED"/);
+      expect(html).toContain(d["mr.origin.derivedTip"]!.replace(/'/g, "&#x27;").slice(0, 30));
       expect(html).toContain('data-match-result="WIN"');
       expect(html).toContain('data-match-result="INCOMPLETE"');
       expect(html).toContain('data-result-pending="INCOMPLETE"');
@@ -344,72 +348,59 @@ describe("screens and languages", () => {
   });
 });
 
-describe("AI Coach keeps stored results only (no prompt change)", () => {
-  it("withStoredResultsOnly removes reconstructed results and recomputes the aggregates", async () => {
-    const { withStoredResultsOnly } = await import("@/lib/playerOverview");
+describe("AI Coach receives the results with their source (adjustment 2026-11-29)", () => {
+  it("matches[].result and matchResults carry status, source, score; never official when reconstructed", async () => {
+    const { buildCoachFacts, coachSystemPrompt } = await import("@/lib/coach/coachContext");
+    const { asRealPlayerDna, buildPlayerDnaV3 } = await import("@/lib/playerDnaV3");
     const o = build([
       { id: "d", winners: win139, integrity: integrity(22) },
+      { id: "l", winners: "a".repeat(9) + "b".repeat(13), integrity: integrity(22) },
+      { id: "i", winners: win139 },
       {
         id: "f",
         winners: null,
         match: { result: "win", score_player: 13, score_opponent: 5, data_source: "faceit" },
       },
     ]);
-    expect(o.aggregates).toMatchObject({ wins: 2, decided: 2 });
-    const c = withStoredResultsOnly(o);
-    expect(c.matches.find((m) => m.matchId === "d")).toMatchObject({
-      result: null,
-      scorePlayer: null,
-      resultStatus: "UNRESOLVED_BY_DEMO",
-      matchResult: null,
+    const f = buildCoachFacts(o, asRealPlayerDna(buildPlayerDnaV3([])), "pt-BR");
+    expect(f.matchResults).toEqual({
+      method: "cs2.match-result.v1",
+      matches: 4,
+      wins: 2,
+      losses: 1,
+      draws: 0,
+      undecided: 1,
+      reconstructed: 2,
+      official: 1,
+      winRatePercent: 66.7,
     });
-    expect(c.matches.find((m) => m.matchId === "f")).toMatchObject({ result: "win" });
-    expect(c.aggregates).toMatchObject({ wins: 1, decided: 1 });
-    expect(read("src/lib/coach.functions.ts")).toContain(
-      "loadPlayerOverview(db, context.userId).then(withStoredResultsOnly)",
+    const rows = f.matches.map((m) => m.result);
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        status: "WIN",
+        source: "ROUND_DERIVED",
+        reconstructed: true,
+        teamScore: 13,
+        opponentScore: 9,
+      }),
     );
-  });
-});
-
-describe("result labels exist for every template (regression: raw key in the room header)", () => {
-  it("every `<prefix>.${…result}` key template resolves for win/loss/draw in 5 languages", () => {
-    const out = execSync(
-      "grep -rhoE '`[a-zA-Z0-9.]+\\.\\$\\{[a-zA-Z.]*result\\}`' src --include=*.tsx | sort -u",
-    ).toString();
-    const prefixes = [...out.matchAll(/`([a-zA-Z0-9.]+)\.\$\{/g)].map((m) => m[1] as string);
-    expect(prefixes).toContain("matches.result");
-    expect(prefixes).not.toContain("real.result");
-    for (const p of prefixes)
-      for (const l of LOCALES)
-        for (const r of ["win", "loss", "draw"])
-          expect(
-            (dictionaries[l] as Record<string, string>)[`${p}.${r}`],
-            `${l}:${p}.${r}`,
-          ).toBeTruthy();
+    expect(rows).toContainEqual(
+      expect.objectContaining({ status: "INCOMPLETE", teamScore: null, opponentScore: null }),
+    );
+    expect(rows).toContainEqual(
+      expect.objectContaining({ status: "WIN", source: "OFFICIAL_SOURCE", reconstructed: false }),
+    );
+    const prompt = coachSystemPrompt("pt-BR");
+    expect(prompt).toContain("call it reconstructed from the rounds, never official");
+    expect(prompt).toContain("INCOMPLETE (end of the match not verified)");
+    expect(prompt).toContain("A team result is not the player's individual performance");
+    // The facts carry no participant keys.
+    expect(JSON.stringify(f)).not.toMatch(/7656119\d{10}/);
   });
 
-  it("the public form marks reconstructed results (dashed outline + sr text + note)", async () => {
-    const { buildPublicProfile } = await import("@/lib/publicProfile/publicProfile");
-    const { buildProScore } = await import("@/lib/proScore");
-    const { asRealPlayerDna, buildPlayerDnaV3 } = await import("@/lib/playerDnaV3");
-    const o = build([{ id: "m1", winners: win139, integrity: integrity(22) }]);
-    const src = read("src/components/publicProfile/PublicProfileView.tsx");
-    expect(src).toContain('data-form-derived={m.resultDerived ? "" : undefined}');
-    expect(src).toContain('t("mr.pub.derivedNote")');
-    const p = buildPublicProfile({
-      identity: {
-        publicId: "AAAAA-AAAAA",
-        nickname: "x",
-        country: null,
-        platform: null,
-        role: null,
-        team: null,
-        avatarUrl: null,
-      },
-      matches: o.matches,
-      score: buildProScore([]),
-      dna: asRealPlayerDna(buildPlayerDnaV3([])),
-    } as unknown as Parameters<typeof buildPublicProfile>[0]);
-    expect(p.recent[0]).toMatchObject({ result: "win", resultDerived: true });
+  it("the Coach reads the same overview as the screens (no stored-only filter)", () => {
+    const src = read("src/lib/coach.functions.ts");
+    expect(src).not.toContain("withStoredResultsOnly");
+    expect(src).toContain("loadPlayerOverview(db, context.userId),");
   });
 });

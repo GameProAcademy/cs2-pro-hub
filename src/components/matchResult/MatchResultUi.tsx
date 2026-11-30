@@ -34,15 +34,11 @@ export function ResultOriginTag({
 }) {
   const t = useT();
   if (!m.result) return null;
+  // Adjustment 2026-11-29: no visible "Reconstruído" seal. The origin stays in the data (this
+  // hidden marker, OverviewMatch.resultStatus / matchResult.source) and is explained in words on
+  // the match page (MatchResultPanel) — never presented as official.
   if (m.resultStatus === "DERIVED")
-    return (
-      <span title={t("mr.origin.derivedTip")} className={cn("inline-flex", className)}>
-        <ToneBadge tone="neutral" icon="rounds" data-result-origin="ROUND_DERIVED">
-          {t("mr.origin.derived")}
-          <span className="sr-only"> — {t("mr.origin.derivedTip")}</span>
-        </ToneBadge>
-      </span>
-    );
+    return <span hidden data-result-origin="ROUND_DERIVED" className={className} />;
   if (compact || m.resultStatus !== "KNOWN") return null;
   const source = m.matchResult?.source === "DEMO_OFFICIAL" ? "demo" : "source";
   return (

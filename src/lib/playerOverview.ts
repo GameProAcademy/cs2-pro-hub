@@ -416,30 +416,6 @@ export function admissionByMatch(
   return out;
 }
 
-/**
- * The overview as stored before cs2.match-result.v1: reconstructed or undecided results are
- * removed and only official ones kept. Used for the AI Coach, whose context and prompt describe
- * the match result as unavailable (L04) — feeding it reconstructed results would contradict that
- * text, and changing it is a prompt change this mission does not make.
- */
-export function withStoredResultsOnly(overview: PlayerOverview): PlayerOverview {
-  const matches = overview.matches.map((m) =>
-    m.resultStatus === "KNOWN"
-      ? { ...m, matchResult: null }
-      : {
-          ...m,
-          result: null,
-          scorePlayer: null,
-          scoreOpponent: null,
-          resultStatus: m.limitations.includes(RESULT_UNRESOLVED_LIMITATION)
-            ? ("UNRESOLVED_BY_DEMO" as const)
-            : ("UNKNOWN" as const),
-          matchResult: null,
-        },
-  );
-  return { ...overview, matches, aggregates: aggregate(matches) };
-}
-
 /** The rounds of one match as read by `match_result_inputs` (server only; keys never leave). */
 export interface MatchResultRoundsInput {
   ownKeys: string[];

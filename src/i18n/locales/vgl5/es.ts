@@ -741,4 +741,6 @@ export const vgl5Es = {
   "vgl6f.faceoff.ctName": "Antiterroristas",
   "vgl6f.faceoff.tName": "Terroristas",
   "vgl6f.faceoff.base": "Base: {n} partida(s) analizada(s)",
+  "brandx.trademarks":
+    "Steam, FACEIT y Gamers Club son marcas de sus respectivos titulares, mostradas solo para identificar las integraciones. CS2 PRO no está afiliado, patrocinado ni respaldado por ellas.",
 } as const;

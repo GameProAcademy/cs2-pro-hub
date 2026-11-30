@@ -51,7 +51,6 @@ import { coachSendFlow } from "@/lib/coach/coachSendFlow";
 import { buildXRay } from "@/lib/diagnostics/xray";
 import { asRealPlayerDna } from "@/lib/playerDnaV3";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
-import { withStoredResultsOnly } from "@/lib/playerOverview";
 import { loadCoachArsenal } from "@/lib/coach/coachArsenal.server";
 import { loadCoachPreferences } from "@/lib/coachSession.functions";
 import { loadRoundContext, loadSideRounds } from "@/lib/xray.functions";
@@ -388,9 +387,9 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         generate: async (markProviderCalled) => {
           stage = "context";
           const [overview, { dnaV3, rows: dnaRows }, declared, preferredName] = await Promise.all([
-            // cs2.match-result.v1: the Coach keeps the stored (official-only) results — its
-            // context says match results are unavailable (L04); prompts are not changed.
-            loadPlayerOverview(db, context.userId).then(withStoredResultsOnly),
+            // cs2.match-result.v1: the Coach reads the same results the screens show (official or
+            // reconstructed, with their source); rule 14 tells it how to present each one.
+            loadPlayerOverview(db, context.userId),
             loadPlayerDna(db, context.userId),
             loadDeclaredProfile(db, playerId),
             loadCoachPreferences(db, playerId)
