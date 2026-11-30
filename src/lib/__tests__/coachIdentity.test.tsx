@@ -17,6 +17,7 @@ import {
   COACH_PERSONA_IDS,
   COACH_TEMPERAMENT_IDS,
   coachIdentityBlock,
+  coachVoiceReminder,
   identityFrom,
   identityFromRow,
   identityFromTag,
@@ -154,7 +155,10 @@ describe("layered prompt (A technical · B coach · C temperament · D language 
         expect(msgs).toHaveLength(2);
         const sys = msgs[0]!.content;
         expect(sys.startsWith(coachSystemPrompt(locale))).toBe(true);
-        expect(sys.slice(sys.indexOf("PLAYER_FACTS = "))).toBe(factsPart);
+        // Facts and address byte-identical; only the ids-only VOICE line may follow them.
+        const tail = sys.slice(sys.indexOf("PLAYER_FACTS = "));
+        expect(tail.startsWith(factsPart)).toBe(true);
+        expect(tail.slice(factsPart.length)).toBe(`\n\n${coachVoiceReminder(c)}`);
         expect(sys).toContain(coachIdentityBlock(c, locale));
       }
     }
@@ -250,6 +254,16 @@ describe("per-message identity", () => {
     expect(src.match(/select\("id, role, content, created_at, context_type"\)/g)).toHaveLength(2);
     expect(read("src/lib/coachSession.functions.ts")).toMatch(
       /select\("id, role, content, created_at, context_type"\)/,
+    );
+  });
+});
+
+describe("live reply identity", () => {
+  it("a fresh reply carries the identity it was generated with (no refresh needed)", () => {
+    const src = read("src/lib/coach.functions.ts");
+    expect(src).toMatch(/replyIdentity = identity;/);
+    expect(src).toMatch(
+      /"identity" in coachView \? coachView : \{ \.\.\.coachView, identity: replyIdentity \}/,
     );
   });
 });

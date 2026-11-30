@@ -302,6 +302,15 @@ export function coachIdentityBlock(identity: CoachIdentity, locale: Locale): str
   ].join("\n");
 }
 
+/**
+ * One line closing the system message (after the large PLAYER_FACTS block), so the small model
+ * still applies layers B–D in production; it repeats ids only, never facts.
+ */
+export function coachVoiceReminder(identity: CoachIdentity): string {
+  const nick = personaById(identity.persona).nick;
+  return `VOICE: you are ${nick}; temperament ${identity.temperament}. Apply COACH_IDENTITY layers C and D in every sentence of this reply (wording, rhythm, intensity${identity.temperament === "resenha" ? ", one or two jokes about the game situation" : ""}); the data, numbers and sections stay exactly as rules 1–34 require.`;
+}
+
 /** Minimal per-message metadata kept in coach_messages.context_type (no content duplicated). */
 export function identityTag(identity: CoachIdentity | null): string {
   return identity

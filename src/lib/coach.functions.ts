@@ -358,6 +358,8 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
     const db = context.supabase;
 
     let stage = "player";
+    /** coach-identity-v1 the fresh reply was generated with (null = default Coach). */
+    let replyIdentity: CoachIdentity | null = null;
     try {
       const playerIds = await ownPlayerIds(db, context.userId, "COACH");
       if (!playerIds.length) return { ok: false, error: "COACH_NO_PLAYER" };
@@ -423,6 +425,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
                 .then((st) => st.identity)
                 .catch(() => null),
             ]);
+          replyIdentity = identity;
           const address = await loadCoachAddress(
             db,
             context.userId,
@@ -617,11 +620,14 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         },
       });
       if (!result.ok) return result as CoachSendResult;
+      // A fresh reply is built by the flow without its context_type: attach the identity it was
+      // generated with (a replayed pair already carries the one parsed from its stored tag).
+      const coachView = result.coach as CoachMessageView;
       return {
         ok: true,
         conversationId: result.conversationId,
         player: result.player as CoachMessageView,
-        coach: result.coach as CoachMessageView,
+        coach: "identity" in coachView ? coachView : { ...coachView, identity: replyIdentity },
         ...(result.replayed ? { replayed: true } : {}),
       };
     } catch (error) {

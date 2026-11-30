@@ -18,7 +18,11 @@
 import type { CoachArsenal } from "@/lib/coach/coachArsenal";
 import { PRO_SCORE_VERSION, type ProScore } from "@/lib/proScore";
 import { coachPersonaRules, type CoachAddress } from "@/lib/coach/coachPersona";
-import { coachIdentityBlock, type CoachIdentity } from "@/lib/coach/identity/coachIdentity";
+import {
+  coachIdentityBlock,
+  coachVoiceReminder,
+  type CoachIdentity,
+} from "@/lib/coach/identity/coachIdentity";
 import { dictionaries, type Locale } from "@/i18n/config";
 import { dnaLabelKey } from "@/lib/dna";
 import { formatSignalValue } from "@/lib/dnaFormat";
@@ -1075,7 +1079,7 @@ export function buildCoachMessages(
   return [
     {
       role: "system",
-      content: `${coachSystemPrompt(locale)}${identity ? `\n\n${coachIdentityBlock(identity, locale)}` : ""}\n\nPLAYER_FACTS = ${JSON.stringify(facts)}\n\nPLAYER_ADDRESS = ${JSON.stringify(addressing)}`,
+      content: `${coachSystemPrompt(locale)}${identity ? `\n\n${coachIdentityBlock(identity, locale)}` : ""}\n\nPLAYER_FACTS = ${JSON.stringify(facts)}\n\nPLAYER_ADDRESS = ${JSON.stringify(addressing)}${identity ? `\n\n${coachVoiceReminder(identity)}` : ""}`,
     },
     ...history.slice(-COACH_MAX_HISTORY).map((turn) => ({
       role: turn.role === "coach" ? ("assistant" as const) : ("user" as const),
