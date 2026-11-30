@@ -53,6 +53,12 @@ import { asRealPlayerDna } from "@/lib/playerDnaV3";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
 import { loadCoachArsenal } from "@/lib/coach/coachArsenal.server";
 import { loadCoachPreferences } from "@/lib/coachSession.functions";
+import { loadCoachIdentity } from "@/lib/coachIdentity.functions";
+import {
+  identityFromTag,
+  identityTag,
+  type CoachIdentity,
+} from "@/lib/coach/identity/coachIdentity";
 import { loadRoundContext, loadSideRounds } from "@/lib/xray.functions";
 import { loadDeathPatterns } from "@/lib/diagnosis.functions";
 import { buildCombatReport } from "@/lib/combat/duels";
@@ -95,6 +101,11 @@ export interface CoachMessageView {
   role: "player" | "coach";
   content: string;
   createdAt: string;
+  /**
+   * Coach Identity the reply was written with (from its context_type tag); null = the default
+   * CS2 PRO Coach or a reply older than coach-identity-v1. Only the ids reach the client.
+   */
+  identity?: CoachIdentity | null;
 }
 
 export interface CoachState {
@@ -105,6 +116,8 @@ export interface CoachState {
   remainingThisHour: number;
   /** How the Coach greets the player (resolved server-side; never an e-mail or id). */
   playerName?: string | null;
+  /** The caller's current Coach Identity (null = default CS2 PRO Coach). */
+  identity?: CoachIdentity | null;
 }
 
 export type CoachSendResult =
@@ -135,17 +148,21 @@ type Db = SupabaseClient<Database>;
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_MESSAGES_SHOWN = 60;
 
-function view(row: {
+export function view(row: {
   id: string;
   role: string;
   content: string;
   created_at: string;
+  context_type?: string | null;
 }): CoachMessageView {
+  const coach = row.role === "coach";
   return {
     id: row.id,
-    role: row.role === "coach" ? "coach" : "player",
+    role: coach ? "coach" : "player",
     content: row.content,
     createdAt: row.created_at,
+    // Only the parsed ids leave the server, never the provenance tag (provider, tokens, cost).
+    identity: coach ? identityFromTag(row.context_type) : null,
   };
 }
 
@@ -163,7 +180,7 @@ async function latestConversation(db: Db, playerId: string): Promise<string | nu
 async function conversationMessages(db: Db, conversationId: string, limit: number) {
   const { data, error } = await db
     .from("coach_messages")
-    .select("id, role, content, created_at")
+    .select("id, role, content, created_at, context_type")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -300,7 +317,7 @@ export const getCoachState = createServerFn({ method: "GET" })
       };
     }
     const playerId = playerIds[0]!;
-    const [{ dna }, conversationId, used, address] = await Promise.all([
+    const [{ dna }, conversationId, used, address, identity] = await Promise.all([
       loadPlayerDna(db, context.userId),
       latestConversation(db, playerId),
       playerMessagesLastHour(db, playerId),
@@ -308,6 +325,10 @@ export const getCoachState = createServerFn({ method: "GET" })
         .then((p) => p.preferredName ?? null)
         .catch(() => null)
         .then((preferred) => loadCoachAddress(db, context.userId, playerId, null, preferred)),
+      // Coach Identity: a failed read only means the default Coach.
+      loadCoachIdentity(db, playerId)
+        .then((st) => st.identity)
+        .catch(() => null),
     ]);
     const messages = conversationId
       ? await conversationMessages(db, conversationId, MAX_MESSAGES_SHOWN)
@@ -324,6 +345,7 @@ export const getCoachState = createServerFn({ method: "GET" })
       messages: messages.map(view),
       remainingThisHour: Math.max(0, COACH_MAX_PLAYER_MESSAGES_PER_HOUR - used),
       playerName: address.name,
+      identity,
     };
   });
 
@@ -374,7 +396,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           // Through the caller's client: RLS proves the pair is theirs.
           const { data, error } = await db
             .from("coach_messages")
-            .select("id, role, content, created_at")
+            .select("id, role, content, created_at, context_type")
             .in("id", [playerMessageId, coachMessageId]);
           if (error) throw new Error(`COACH_MESSAGES_READ_FAILED:${error.code ?? "unknown"}`);
           const player = data?.find((m) => m.id === playerMessageId);
@@ -386,16 +408,21 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         log: (event, detail) => console.info(`[ai-coach] ${event}`, detail),
         generate: async (markProviderCalled) => {
           stage = "context";
-          const [overview, { dnaV3, rows: dnaRows }, declared, preferredName] = await Promise.all([
-            // cs2.match-result.v1: the Coach reads the same results the screens show (official or
-            // reconstructed, with their source); rule 14 tells it how to present each one.
-            loadPlayerOverview(db, context.userId),
-            loadPlayerDna(db, context.userId),
-            loadDeclaredProfile(db, playerId),
-            loadCoachPreferences(db, playerId)
-              .then((p) => p.preferredName ?? null)
-              .catch(() => null),
-          ]);
+          const [overview, { dnaV3, rows: dnaRows }, declared, preferredName, identity] =
+            await Promise.all([
+              // cs2.match-result.v1: the Coach reads the same results the screens show (official or
+              // reconstructed, with their source); rule 14 tells it how to present each one.
+              loadPlayerOverview(db, context.userId),
+              loadPlayerDna(db, context.userId),
+              loadDeclaredProfile(db, playerId),
+              loadCoachPreferences(db, playerId)
+                .then((p) => p.preferredName ?? null)
+                .catch(() => null),
+              // Coach Identity (layers B–D): a failed read only means the default Coach.
+              loadCoachIdentity(db, playerId)
+                .then((st) => st.identity)
+                .catch(() => null),
+            ]);
           const address = await loadCoachAddress(
             db,
             context.userId,
@@ -512,7 +539,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             : [];
           // Context size guard: the oldest turns go first; facts, rules and question stay.
           const fixedChars = contextChars(
-            buildCoachMessages(facts, [], input.message, input.locale, address),
+            buildCoachMessages(facts, [], input.message, input.locale, address, identity),
           );
           const { history, dropped } = fitHistory(fullHistory, fixedChars);
           if (dropped)
@@ -525,7 +552,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           try {
             markProviderCalled();
             completion = await completeCoach(
-              buildCoachMessages(facts, history, input.message, input.locale, address),
+              buildCoachMessages(facts, history, input.message, input.locale, address, identity),
               { maxTokens: COACH_MAX_REPLY_TOKENS, correlationId },
             );
           } catch (error) {
@@ -580,7 +607,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             // Provenance of the reply (no content, no key): who answered, why a fallback
             // answered, the data state it was grounded on, tokens and provider-reported cost.
             contextType:
-              `${coachProvenance(completion, facts)}|catalog=${facts.catalogSuggestions.length}|links_removed=${sanitized.removed}|${guardTag(guarded.removed)}|name=${address.source ?? "none"}:${address.useName ? 1 : 0}|filler=${persona.removed}`.slice(
+              `${coachProvenance(completion, facts, identityTag(identity))}|catalog=${facts.catalogSuggestions.length}|links_removed=${sanitized.removed}|${guardTag(guarded.removed)}|name=${address.source ?? "none"}:${address.useName ? 1 : 0}|filler=${persona.removed}`.slice(
                 0,
                 255,
               ),
@@ -618,10 +645,13 @@ function coachProvenance(
     };
   },
   facts: { dataState: string; matches: unknown[] },
+  /** coach-identity-v1 tag, kept early so the 255-char cut never drops it. */
+  coachTag: string,
 ): string {
   const u = completion.usage;
   return [
     COACH_VERSION,
+    coachTag,
     `provider=${completion.provider}`,
     `model=${completion.model}`,
     `fallback=${completion.fallbackReason ?? "none"}`,

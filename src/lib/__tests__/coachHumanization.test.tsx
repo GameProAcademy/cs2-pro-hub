@@ -331,7 +331,7 @@ describe("server wiring", () => {
     expect(src).toContain("playerName: address.name");
     expect(src).toContain('|name=${address.source ?? "none"}');
     expect(src).toContain(
-      "buildCoachMessages(facts, history, input.message, input.locale, address)",
+      "buildCoachMessages(facts, history, input.message, input.locale, address, identity)",
     );
   });
   it("provider and model are unchanged (OpenRouter only, no fallback added)", () => {

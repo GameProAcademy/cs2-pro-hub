@@ -14,7 +14,10 @@ import { UserAvatar } from "@/components/common/UserAvatar";
 import { useAccount } from "@/hooks/useAccount";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { useI18n } from "@/i18n";
+import { useI18n, useT } from "@/i18n";
+import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
+import { MyCoachButton, temperamentName } from "@/components/coach/identity/MyCoachDialog";
+import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
 import { COACH_STATE_KEY, coachErrorKey } from "@/components/coach/coachErrors";
 
 const FRESH_ID_AFTER = new Set<string>([
@@ -292,7 +295,12 @@ function Bubble({
   account?: { avatar_url?: string | null; nickname?: string | null } | null | undefined;
   youLabel?: string;
 }) {
+  const t = useT();
   const isCoach = message.role === "coach";
+  const persona =
+    isCoach && COACH_IDENTITY_ENABLED && message.identity
+      ? personaById(message.identity.persona)
+      : null;
   const time = new Date(message.createdAt).toLocaleString(intlTag, {
     day: "2-digit",
     month: "2-digit",
@@ -304,7 +312,13 @@ function Bubble({
       className={cn("flex gap-3", isCoach ? "justify-start" : "justify-end")}
       data-message-role={message.role}
     >
-      {isCoach ? (
+      {isCoach && persona ? (
+        // Coach Identity: the character the reply was WRITTEN with (its own tag), so old replies
+        // keep their original identity after the player switches coach.
+        <span className="mt-1 shrink-0" data-coach-avatar="persona">
+          <CoachPersonaAvatar persona={persona.id} size={32} />
+        </span>
+      ) : isCoach ? (
         // VGL 5.1: the same icon that identifies the Coach in the side menu (lucide Bot).
         <span
           className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary"
@@ -325,8 +339,23 @@ function Bubble({
           <>
             <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary/60" />
             <p className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              <span>{aiLabel}</span>
-              <span className="normal-case tracking-normal text-muted-foreground">{time}</span>
+              <span className="min-w-0" data-coach-reply-label>
+                {persona ? t("coachid.replyOf").replace("{nick}", persona.nick) : aiLabel}
+                {persona ? (
+                  <span
+                    className="block font-sans text-xs normal-case tracking-normal text-muted-foreground"
+                    data-coach-inspired
+                  >
+                    {t("coachid.inspired").replace("{nick}", persona.nick)}
+                    {message.identity
+                      ? ` · ${temperamentName(t, message.identity.temperament)}`
+                      : ""}
+                  </span>
+                ) : null}
+              </span>
+              <span className="shrink-0 normal-case tracking-normal text-muted-foreground">
+                {time}
+              </span>
             </p>
             <CoachText content={message.content} />
             <CoachMapContext content={message.content} />
@@ -563,6 +592,9 @@ export function RealCoachChat({
               </Link>
             </Button>
           ) : null}
+          <span className={layout === "page" ? "lg:hidden" : undefined}>
+            <MyCoachButton />
+          </span>
           {prefsAvailable ? (
             <span className={layout === "page" ? "lg:hidden" : undefined}>
               <PersonalizeButton onClick={() => setShowPrefs((v) => !v)} />

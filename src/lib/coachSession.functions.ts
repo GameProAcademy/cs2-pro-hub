@@ -13,6 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import type { CoachMessageView } from "@/lib/coach.functions";
+import { identityFromTag } from "@/lib/coach/identity/coachIdentity";
 import { COACH_NAME_MAX, sanitizeCoachName } from "@/lib/coach/coachPersona";
 import { ownPlayerIds } from "@/lib/playerData.functions";
 
@@ -161,18 +162,20 @@ export const getCoachConversation = createServerFn({ method: "GET" })
     if (!owned.data) return { found: false, messages: [] };
     const { data: rows, error } = await db
       .from("coach_messages")
-      .select("id, role, content, created_at")
+      .select("id, role, content, created_at, context_type")
       .eq("conversation_id", data.conversationId)
       .order("created_at", { ascending: false })
       .limit(MAX_MESSAGES_SHOWN);
     if (error) throw new Error(`COACH_MESSAGES_READ_FAILED:${error.code ?? "unknown"}`);
     return {
       found: true,
+      // Same mapping as the latest conversation (identity ids only, never the provenance tag).
       messages: (rows ?? []).reverse().map((r) => ({
         id: r.id,
         role: r.role === "coach" ? "coach" : "player",
         content: r.content,
         createdAt: r.created_at,
+        identity: r.role === "coach" ? identityFromTag(r.context_type) : null,
       })),
     };
   });

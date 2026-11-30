@@ -742,4 +742,75 @@ export const vgl5PtBR = {
   "vgl6f.faceoff.base": "Base: {n} partida(s) analisada(s)",
   "brandx.trademarks":
     "Steam, FACEIT e Gamers Club são marcas de seus respectivos titulares, exibidas apenas para identificar as integrações. O CS2 PRO não é afiliado, patrocinado nem endossado por elas.",
+  "coachid.title": "Meu Treinador",
+  "coachid.subtitle":
+    "Escolha o treinador e o jeito de falar. Os dados e o diagnóstico são sempre os mesmos; muda só a forma de explicar.",
+  "coachid.step.coach": "1. Treinador",
+  "coachid.step.temperament": "2. Temperamento",
+  "coachid.step.preview": "3. Prévia",
+  "coachid.inspired": "Treinador IA inspirado em {nick}",
+  "coachid.replyOf": "Resposta do {nick}",
+  "coachid.nickOf": "Nick de referência: {name}",
+  "coachid.disclaimer":
+    "Personagens de IA do CS2 PRO inspirados nos nicks de treinadores profissionais. Não são essas pessoas, não falam por elas e não têm afiliação, patrocínio nem endosso delas ou das suas equipes. Avatares ilustrados originais.",
+  "coachid.save": "Salvar treinador",
+  "coachid.saving": "Salvando…",
+  "coachid.saved": "Treinador salvo. As próximas respostas já usam esta identidade.",
+  "coachid.error": "Não foi possível salvar. Tente de novo.",
+  "coachid.reset": "Usar o Treinador CS2 PRO padrão",
+  "coachid.close": "Fechar",
+  "coachid.selected": "Selecionado",
+  "coachid.default": "Treinador CS2 PRO (padrão)",
+  "coachid.current": "{nick} · {temperament}",
+  "coachid.previewNote":
+    "Exemplo fixo, sem IA: mostra apenas o estilo. As respostas reais usam os seus dados.",
+  "coachid.loadError": "Não foi possível carregar o Meu Treinador.",
+  "coachid.temp.estrategista.name": "Estrategista",
+  "coachid.temp.estrategista.desc":
+    "Sério e analítico: explica o raciocínio tático com dados e vai direto à conclusão.",
+  "coachid.temp.estrategista.traits": "Sério · Analítico · Preciso",
+  "coachid.temp.estrategista.preview":
+    "Você perdeu essa troca antes de atirar: a sua posição deixou dois ângulos abertos. Corrija o posicionamento primeiro; a mira vem depois.",
+  "coachid.temp.exigente.name": "Exigente",
+  "coachid.temp.exigente.desc":
+    "Rigoroso e competitivo: cobra responsabilidade pelos erros que se repetem, com firmeza e respeito.",
+  "coachid.temp.exigente.traits": "Rigoroso · Intenso · Disciplinado",
+  "coachid.temp.exigente.preview":
+    "Você já conhece esse erro. Quantas vezes mais vai entregar essa posição de graça? Esta semana, nenhum peek sem informação.",
+  "coachid.temp.resenha.name": "Resenha",
+  "coachid.temp.resenha.desc":
+    "Divertido e descontraído: brinca com as situações do jogo sem largar a análise técnica.",
+  "coachid.temp.resenha.traits": "Divertido · Leve · Espontâneo",
+  "coachid.temp.resenha.preview":
+    "Meu parceiro, você abriu esse pixel como quem convida o time inteiro pra te tirar! Deu ruim. Segura o ângulo e espera o trade.",
+  "coachid.temp.parceiro.name": "Parceiro",
+  "coachid.temp.parceiro.desc":
+    "Amigável e próximo: valoriza a sua evolução e ajusta os erros junto com você.",
+  "coachid.temp.parceiro.traits": "Amigável · Acolhedor · Cooperativo",
+  "coachid.temp.parceiro.preview":
+    "Boa! Você já melhorou bastante nessa situação. Agora vamos ajustar o posicionamento para ganhar ainda mais trocas.",
+  "coachid.temp.veterano.name": "Veterano",
+  "coachid.temp.veterano.desc":
+    "Sisudo e experiente: poucas palavras, sem drama, foco em disciplina e leitura de jogo.",
+  "coachid.temp.veterano.traits": "Direto · Reservado · Maduro",
+  "coachid.temp.veterano.preview":
+    "Errado. Você não precisava dessa troca. Preserve a vida e jogue pelo objetivo.",
+  "coachid.temp.motivador.name": "Motivador",
+  "coachid.temp.motivador.desc":
+    "Energético e positivo: reconhece as boas decisões e transforma cada fraqueza em meta.",
+  "coachid.temp.motivador.traits": "Energético · Positivo · Inspirador",
+  "coachid.temp.motivador.preview":
+    "É isso! Você está começando a entender o jogo. Meta da próxima partida: segurar o ângulo até o trade e buscar consistência!",
+  "coachid.temp.professor.name": "Professor",
+  "coachid.temp.professor.desc":
+    "Didático e paciente: ensina passo a passo, com exemplos, e confere se você entendeu.",
+  "coachid.temp.professor.traits": "Didático · Paciente · Organizado",
+  "coachid.temp.professor.preview":
+    "Vamos entender primeiro por que essa troca foi ruim: observe o tempo, a informação que você tinha e onde estavam os companheiros. Faz sentido?",
+  "coachid.temp.comandante.name": "Comandante",
+  "coachid.temp.comandante.desc":
+    "Líder e objetivo: organiza as prioridades em ordens claras e cobra execução.",
+  "coachid.temp.comandante.traits": "Líder · Objetivo · Confiante",
+  "coachid.temp.comandante.preview":
+    "Vamos corrigir isso agora. Primeiro: pare de avançar sem informação. Segundo: jogue junto do time. Terceiro: revise essa troca na demo.",
 } as const;

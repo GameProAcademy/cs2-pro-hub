@@ -749,4 +749,75 @@ export const vgl5Fr = {
   "vgl6f.faceoff.base": "Base : {n} match(s) analysé(s)",
   "brandx.trademarks":
     "Steam, FACEIT et Gamers Club sont des marques de leurs propriétaires respectifs, affichées uniquement pour identifier les intégrations. CS2 PRO n’est ni affilié, ni sponsorisé, ni approuvé par elles.",
+  "coachid.title": "Mon Coach",
+  "coachid.subtitle":
+    "Choisis ton coach et sa façon de parler. Les données et le diagnostic restent les mêmes ; seule la manière d’expliquer change.",
+  "coachid.step.coach": "1. Coach",
+  "coachid.step.temperament": "2. Tempérament",
+  "coachid.step.preview": "3. Aperçu",
+  "coachid.inspired": "Coach IA inspiré de {nick}",
+  "coachid.replyOf": "Réponse de {nick}",
+  "coachid.nickOf": "Pseudo de référence : {name}",
+  "coachid.disclaimer":
+    "Personnages IA de CS2 PRO inspirés des pseudos de coachs professionnels. Ce ne sont pas ces personnes, ils ne parlent pas en leur nom et ne sont ni affiliés, ni sponsorisés, ni approuvés par elles ou leurs équipes. Avatars illustrés originaux.",
+  "coachid.save": "Enregistrer le coach",
+  "coachid.saving": "Enregistrement…",
+  "coachid.saved": "Coach enregistré. Les prochaines réponses utilisent cette identité.",
+  "coachid.error": "Impossible d’enregistrer. Réessaie.",
+  "coachid.reset": "Utiliser le Coach CS2 PRO par défaut",
+  "coachid.close": "Fermer",
+  "coachid.selected": "Sélectionné",
+  "coachid.default": "Coach CS2 PRO (par défaut)",
+  "coachid.current": "{nick} · {temperament}",
+  "coachid.previewNote":
+    "Exemple fixe, sans IA : il montre seulement le style. Les vraies réponses utilisent tes données.",
+  "coachid.loadError": "Impossible de charger Mon Coach.",
+  "coachid.temp.estrategista.name": "Stratège",
+  "coachid.temp.estrategista.desc":
+    "Sérieux et analytique : explique le raisonnement tactique avec des données et va droit à la conclusion.",
+  "coachid.temp.estrategista.traits": "Sérieux · Analytique · Précis",
+  "coachid.temp.estrategista.preview":
+    "Tu as perdu ce trade avant de tirer : ta position laissait deux angles ouverts. Corrige d’abord le placement ; la visée vient après.",
+  "coachid.temp.exigente.name": "Exigeant",
+  "coachid.temp.exigente.desc":
+    "Rigoureux et compétitif : te rend responsable des erreurs répétées, avec fermeté et respect.",
+  "coachid.temp.exigente.traits": "Rigoureux · Intense · Discipliné",
+  "coachid.temp.exigente.preview":
+    "Tu connais déjà cette erreur. Combien de fois encore vas-tu offrir cette position ? Cette semaine : aucun peek sans info.",
+  "coachid.temp.resenha.name": "Chambreur",
+  "coachid.temp.resenha.desc":
+    "Drôle et détendu : plaisante sur les situations de jeu sans lâcher l’analyse technique.",
+  "coachid.temp.resenha.traits": "Drôle · Léger · Spontané",
+  "coachid.temp.resenha.preview":
+    "Mon pote, t’as ouvert ce pixel comme si tu invitais toute l’équipe adverse à te sortir ! Tiens l’angle et attends le trade.",
+  "coachid.temp.parceiro.name": "Coéquipier",
+  "coachid.temp.parceiro.desc":
+    "Amical et proche : valorise ta progression et corrige les erreurs avec toi.",
+  "coachid.temp.parceiro.traits": "Amical · Bienveillant · Coopératif",
+  "coachid.temp.parceiro.preview":
+    "Bien joué ! Tu as déjà bien progressé sur cette situation. Maintenant, ajustons ton placement pour gagner encore plus de trades.",
+  "coachid.temp.veterano.name": "Vétéran",
+  "coachid.temp.veterano.desc":
+    "Austère et expérimenté : peu de mots, pas de drame, focus sur la discipline et la lecture du jeu.",
+  "coachid.temp.veterano.traits": "Direct · Réservé · Mûr",
+  "coachid.temp.veterano.preview":
+    "Non. Tu n’avais pas besoin de ce duel. Reste en vie et joue l’objectif.",
+  "coachid.temp.motivador.name": "Motivateur",
+  "coachid.temp.motivador.desc":
+    "Énergique et positif : reconnaît les bonnes décisions et transforme chaque faiblesse en objectif.",
+  "coachid.temp.motivador.traits": "Énergique · Positif · Inspirant",
+  "coachid.temp.motivador.preview":
+    "C’est ça ! Tu commences à comprendre le jeu. Objectif du prochain match : tenir l’angle jusqu’au trade et viser la régularité !",
+  "coachid.temp.professor.name": "Professeur",
+  "coachid.temp.professor.desc":
+    "Pédagogue et patient : explique étape par étape, avec des exemples, et vérifie que tu as compris.",
+  "coachid.temp.professor.traits": "Pédagogue · Patient · Organisé",
+  "coachid.temp.professor.preview":
+    "Comprenons d’abord pourquoi ce trade a mal tourné : regarde le timing, l’info que tu avais et où étaient tes coéquipiers. C’est clair ?",
+  "coachid.temp.comandante.name": "Commandant",
+  "coachid.temp.comandante.desc":
+    "Leader et objectif : organise les priorités en ordres clairs et exige l’exécution.",
+  "coachid.temp.comandante.traits": "Leader · Objectif · Confiant",
+  "coachid.temp.comandante.preview":
+    "On corrige ça maintenant. Un : arrête d’avancer sans info. Deux : joue avec ton équipe. Trois : revois ce duel dans la démo.",
 } as const;
