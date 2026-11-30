@@ -268,6 +268,16 @@ describe("live reply identity", () => {
   });
 });
 
+describe("nick casing", () => {
+  it("keeps the nick as written (sAw, maaRaa) inside the uppercase reply labels", () => {
+    const dialog = read("src/components/coach/identity/MyCoachDialog.tsx");
+    expect(dialog).toMatch(/<span className="normal-case" data-coach-nick>/);
+    expect(read("src/components/coach/RealCoachChat.tsx")).toMatch(
+      /<ReplyOf nick=\{persona\.nick\} \/>/,
+    );
+  });
+});
+
 describe("security", () => {
   it("every identity server function requires the caller's session and resolves the player server-side", () => {
     const src = read("src/lib/coachIdentity.functions.ts");
