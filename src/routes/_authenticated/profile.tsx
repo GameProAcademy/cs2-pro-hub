@@ -1,4 +1,8 @@
 import { ConnectionSuccessOverlay } from "@/components/feedback/ConnectionSuccessOverlay";
+import {
+  ConnectionResultDialog,
+  type ConnectionResult,
+} from "@/components/integrations/ConnectionResultDialog";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -107,6 +111,28 @@ function ProfilePage() {
         ...(search.reason ? { reason: search.reason } : {}),
       }
     : undefined;
+  // Failed Steam/FACEIT callbacks get a popup too (success has its own full-screen overlay).
+  const [callbackError, setCallbackError] = useState<ConnectionResult | null>(() =>
+    search.connection === "steam_error" || search.connection === "faceit_error"
+      ? {
+          platform: search.connection === "steam_error" ? "steam" : "faceit",
+          status: "error",
+          ...(search.reason ? { reason: search.reason } : {}),
+        }
+      : null,
+  );
+  const closeCallbackError = () => {
+    setCallbackError(null);
+    // Shown once: a reload must not show it again (the inline card message stays meanwhile).
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("connection");
+      url.searchParams.delete("reason");
+      window.history.replaceState(window.history.state, "", url.toString());
+    } catch {
+      /* ignore */
+    }
+  };
   const { locale } = useI18n();
   const { data: profile, isLoading, isError } = usePlayerProfile();
   const save = useSavePlayerProfile();
@@ -180,6 +206,7 @@ function ProfilePage() {
 
   return (
     <AppShell>
+      <ConnectionResultDialog result={callbackError} onClose={closeCallbackError} />
       <ConnectionSuccessOverlay
         provider={
           search.connection === "steam_success"

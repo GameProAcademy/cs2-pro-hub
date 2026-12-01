@@ -976,4 +976,17 @@ export const vgl5En = {
   "steamimp.live.upload": "Uploading",
   "steamimp.configDetail": "Steam Web API key: {api} · encryption key: {key} · storage: {storage}",
   "steamimp.diagnostics.title": "Server diagnostics (admin only; no value is shown)",
+  "conn.ok": "Got it",
+  "conn.steam.successTitle": "Steam connected",
+  "conn.steam.successBody":
+    "Steam confirmed this account is yours. Your Steam identity is now verified.",
+  "conn.steam.errorTitle": "Could not connect Steam",
+  "conn.faceit.successTitle": "FACEIT connected",
+  "conn.faceit.errorTitle": "Could not connect FACEIT",
+  "conn.gc.successTitle": "Gamers Club link saved",
+  "conn.gc.successBody":
+    "Your public profile link was saved as you entered it. It does not prove ownership and does not import matches.",
+  "conn.gc.removedTitle": "Gamers Club link removed",
+  "conn.gc.removedBody": "The profile link was removed from your account.",
+  "conn.gc.errorTitle": "Could not save the link",
 } as const;

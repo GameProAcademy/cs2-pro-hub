@@ -1001,4 +1001,17 @@ export const vgl5Fr = {
     "Clé Steam Web API : {api} · clé de chiffrement : {key} · stockage : {storage}",
   "steamimp.diagnostics.title":
     "Diagnostic serveur (administrateur uniquement ; aucune valeur affichée)",
+  "conn.ok": "Compris",
+  "conn.steam.successTitle": "Steam connecté",
+  "conn.steam.successBody":
+    "Steam a confirmé que ce compte est le vôtre. Votre identité Steam est maintenant vérifiée.",
+  "conn.steam.errorTitle": "Impossible de connecter Steam",
+  "conn.faceit.successTitle": "FACEIT connecté",
+  "conn.faceit.errorTitle": "Impossible de connecter FACEIT",
+  "conn.gc.successTitle": "Lien Gamers Club enregistré",
+  "conn.gc.successBody":
+    "Le lien de votre profil public a été enregistré tel que saisi. Il ne prouve pas la propriété du compte et n'importe pas de matchs.",
+  "conn.gc.removedTitle": "Lien Gamers Club supprimé",
+  "conn.gc.removedBody": "Le lien du profil a été supprimé de votre compte.",
+  "conn.gc.errorTitle": "Impossible d'enregistrer le lien",
 } as const;
