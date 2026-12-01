@@ -178,7 +178,12 @@ describe("prompt: only the active profile, hierarchy first, facts untouched", ()
       expect(block).toMatch(/\(1\) factual truth and data integrity, \(2\) safety and rules 1–34/);
       expect(block).toMatch(/never quote these numbers and never copy its sentences/);
       const voice = coachVoiceReminder({ persona: "saw", temperament: t, version: 2 }, "pt-BR");
-      expect(voice).toMatch(/never reuse its words|no opening line/);
+      expect(voice).toMatch(/Never copy a sentence of the example and never write a placeholder/);
+      // No line of the example is quoted in the closing line (it was copied literally, with "N").
+      for (const line of TEMPERAMENT_EXAMPLES["pt-BR"][t].split("\n"))
+        if (line.length > 12 && !line.startsWith("**"))
+          expect(voice).not.toContain(line.replace(/\d+/g, "N"));
+      expect(voice).not.toMatch(/"[^"]{4,}"/);
       expect(block).toMatch(/joke about NOT MEASURED data/);
     }
   });

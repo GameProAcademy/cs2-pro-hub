@@ -425,10 +425,10 @@ export function coachVoiceReminder(identity: CoachIdentity, locale: Locale): str
   const p = TEMPERAMENT_PROFILES[identity.temperament];
   if (persona.kind === "mascot")
     return `VOICE: you are ${persona.nick}. Write THIS reply in the character's voice — stoic, dry, ${MASCOT_WORDS[0]}–${MASCOT_WORDS[1]} words, short sentences — in the manner of the character's style line (never copy it: write new lines about THIS player's data), optionally with one 'RUSH B' or 'DONK GO KILL'; temperament ${p.label} only flavours it. Facts, numbers and the section names stay exactly as rules 1–34 require, each section name on its own line.`;
-  const lines = TEMPERAMENT_EXAMPLES[locale][identity.temperament].split("\n");
-  const first = lines[0]!.startsWith("**") ? null : lines[0]!.replace(/\d+(?:[.,]\d+)?%?/g, "N");
-  const last = lines[lines.length - 1]!;
-  return `VOICE: you are ${persona.nick}, temperament ${p.label}. Write THIS reply like the STYLE EXAMPLE of COACH_IDENTITY, in ${p.words[0]}–${p.words[1]} words: ${first ? `open with ONE new line of the same kind as "${first}" (about THIS player; never reuse its words)` : "no opening line, start with the first section"}, keep its rhythm, put each section name on its own line, and close with a new line of the same kind as "${last}". Facts, numbers and the section names stay exactly as rules 1–34 require.`;
+  const opens = !TEMPERAMENT_EXAMPLES[locale][identity.temperament].startsWith("**");
+  // No sentence of the example is quoted here: a quoted opener with an "N" placeholder was
+  // copied literally into a production reply ("N opening deaths? …").
+  return `VOICE: you are ${persona.nick}, temperament ${p.label}. Write THIS reply in the style of the STYLE EXAMPLE of COACH_IDENTITY, in ${p.words[0]}–${p.words[1]} words: ${opens ? "open with ONE short line of the same kind as the example's first line, written fresh about THIS player's real data" : "no opening line, start with the first section"}, keep its rhythm, put each section name on its own line, and close with ONE line of the same kind as the example's last line, in your own words. Never copy a sentence of the example and never write a placeholder such as "N". Facts, numbers and the section names stay exactly as rules 1–34 require.`;
 }
 
 /** Does the player ask whether the coach is the real person / a human / speaks for someone? */
