@@ -9,7 +9,8 @@ Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, 
 |---|---|---|---|---|
 | #475 | Perfis dos 8 temperamentos + exemplo, Jab Jabich no lugar de sycrone, 8 ilustrações, popup, resposta "você é o treinador real?" | `74c367c9` | `81809f6a` | `index-TOMZm1Id` |
 | #476 | Correções da 1ª rodada real: exemplos nativos nos 5 idiomas, guard para "Seção — conteúdo", âncora do popup | `e5dea8cf` | `3ddd78fc` | `index-Dpt6eq8t` |
-| #477 | Voz do Jab Jabich prevalece no tamanho, orçamento 6144 tokens, galeria no celular, docs | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+| #477 | Voz do Jab Jabich prevalece no tamanho, orçamento 6144 tokens, galeria no celular, docs | `bbd70d01` | `2a953c8f` | `index-CF3Y269G` |
+| #478 | Um único alvo de tamanho (personagem vs temperamento), bordão opcional, Veterano 50–110 palavras | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
 
 Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
 (`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
@@ -65,9 +66,14 @@ dados (Professor, pt-PT); unidade "por partida" onde o dado é por round (Estrat
 ## 4. Jab Jabich
 
 Rodada 2 (#476) com Jab Jabich + Resenha: respondeu com abertura do Resenha, 213 palavras, sem bordão — a voz do
-personagem **não** apareceu. Correção no #477: o personagem prevalece sobre o tamanho do temperamento (≤ 120 palavras,
-frases curtas, um bordão em inglês), também na linha `VOICE`. Revalidação após o deploy do #477: ver
-`PRODUCTION_REPORT.md` / checkpoint.
+personagem **não** apareceu. Correção no #477: o personagem prevalece sobre o tamanho do temperamento.
+
+Após o #477 (bundle `index-CF3Y269G`), pergunta "Perdi muitos rounds no começo. O que eu faço?": 1ª tentativa
+**truncada** (`COACH_PROVIDER_TRUNCATED` mesmo com 6144 tokens); 2ª tentativa respondeu como o personagem — 117 palavras,
+frases curtas, dados de opening kills/deaths, drill de 5 min, encerramento "RUSH B não resolve tudo.". Causa provável da
+truncagem: o bloco pedia 140–230 palavras (Resenha) e a linha `VOICE` pedia ≤ 120 (Jab), com bordão obrigatório — o modelo
+raciocinou até o limite. #478 deixa **um único alvo** (80–140 palavras, o do personagem), bordão opcional e o Veterano em
+50–110 palavras (cabendo drill + frequência + medida da regra 2).
 
 ## 5. Outros testes reais
 

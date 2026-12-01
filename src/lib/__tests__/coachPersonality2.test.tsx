@@ -267,7 +267,7 @@ describe("Jab Jabich replaces sycrone", () => {
     );
     expect(block).toMatch(/plush-frog meme coach/);
     expect(block).toMatch(/stoic/);
-    expect(block).toMatch(/ONE of the community catchphrases 'RUSH B' or 'DONK GO KILL'/);
+    expect(block).toMatch(/ONE of the community catchphrases 'RUSH B' or 'DONK GO KILL' once/);
     expect(block).toMatch(/never as advice to rush blindly/);
     expect(block).toMatch(/Never state anything about a real team, tournament/);
     // The overlay is Jab Jabich's alone: human coaches get no invented character traits.
@@ -286,8 +286,15 @@ describe("Jab Jabich replaces sycrone", () => {
         { persona: "jab_jabich", temperament: "professor", version: 2 },
         l,
       );
-      expect(v).toMatch(/stoic, dry, at most 120 words/);
-      expect(v).toMatch(/ONE of 'RUSH B' or 'DONK GO KILL' once/);
+      expect(v).toMatch(/stoic, dry, 80–140 words/);
+      expect(v).toMatch(/optionally with one 'RUSH B' or 'DONK GO KILL'/);
+      // One length target only (contradictory targets made the model reason until truncation).
+      const block = coachIdentityBlock(
+        { persona: "jab_jabich", temperament: "professor", version: 2 },
+        l,
+      );
+      expect(block).toMatch(/the character's length wins: 80–140 words/);
+      expect(block).not.toMatch(/180–300 words/);
       expect(v).toContain(JAB_STYLE[l]);
     }
     // Human coaches keep the temperament's own example and length.
