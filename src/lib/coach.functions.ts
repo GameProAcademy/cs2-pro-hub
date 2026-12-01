@@ -55,8 +55,10 @@ import { loadCoachArsenal } from "@/lib/coach/coachArsenal.server";
 import { loadCoachPreferences } from "@/lib/coachSession.functions";
 import { loadCoachIdentity } from "@/lib/coachIdentity.functions";
 import {
+  ensureIdentityAnswer,
   identityFromTag,
   identityTag,
+  personaById,
   type CoachIdentity,
 } from "@/lib/coach/identity/coachIdentity";
 import { loadRoundContext, loadSideRounds } from "@/lib/xray.functions";
@@ -592,7 +594,15 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           // Trainer voice: chatbot filler out; the name only where the server allowed it.
           const persona = stripChatbotPhrases(guarded.text.trim(), input.locale);
           const named = enforceNameUse(persona.text, address);
-          const content = named.text.trim();
+          // Coach Personality 2.0: "are you the real <nick> / a real person?" is always answered
+          // plainly first (fixed localized sentence when the model's opening did not say it).
+          const answered = ensureIdentityAnswer(
+            named.text.trim(),
+            input.message,
+            input.locale,
+            identity ? personaById(identity.persona).nick : null,
+          );
+          const content = answered.text.trim();
           if (Object.values(guarded.removed).some((n) => n > 0))
             console.info("[ai-coach] reply guarded", { correlationId, ...guarded.removed });
           if (persona.removed || named.removed)
@@ -610,7 +620,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             // Provenance of the reply (no content, no key): who answered, why a fallback
             // answered, the data state it was grounded on, tokens and provider-reported cost.
             contextType:
-              `${coachProvenance(completion, facts, identityTag(identity))}|catalog=${facts.catalogSuggestions.length}|links_removed=${sanitized.removed}|${guardTag(guarded.removed)}|name=${address.source ?? "none"}:${address.useName ? 1 : 0}|filler=${persona.removed}`.slice(
+              `${coachProvenance(completion, facts, identityTag(identity))}|catalog=${facts.catalogSuggestions.length}|links_removed=${sanitized.removed}|${guardTag(guarded.removed)}|name=${address.source ?? "none"}:${address.useName ? 1 : 0}|filler=${persona.removed}|idq=${answered.added ? 1 : 0}`.slice(
                 0,
                 255,
               ),

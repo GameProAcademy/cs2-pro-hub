@@ -52,7 +52,7 @@ describe("catalog", () => {
       "XTQZZZ",
       "hally",
       "sAw",
-      "sycrone",
+      "Jab Jabich",
       "maaRaa",
       "sidde",
     ]);
@@ -60,22 +60,27 @@ describe("catalog", () => {
     expect(COACH_PERSONAS.find((p) => p.id === "sidde")!.realName).toBe("Sidnei Macedo");
   });
 
-  it("stores no team affiliation, photo or URL in the catalog", () => {
+  it("stores no team affiliation, external image or URL in the catalog", () => {
     const src = read("src/lib/coach/identity/coachIdentity.ts");
     expect(src).not.toMatch(/https?:\/\//);
-    expect(src).not.toMatch(/\.(png|jpe?g|webp)\b/i);
     for (const p of COACH_PERSONAS)
-      expect(Object.keys(p).sort()).toEqual(["avatar", "id", "nick", "realName"]);
+      expect(Object.keys(p).sort()).toEqual(["avatar", "id", "kind", "nick", "realName"]);
   });
 
   it("the database CHECK whitelists equal the code ids", () => {
     const sql = read("supabase/migrations/20261130100000_coach_identity.sql");
-    const list = (col: string) =>
-      [...new RegExp(`${col} IN \\(([^)]*)\\)`).exec(sql)![1]!.matchAll(/'([a-z0-9]+)'/g)].map(
+    const list = (text: string, col: string) =>
+      [...new RegExp(`${col} IN \\(([^)]*)\\)`).exec(text)![1]!.matchAll(/'([a-z0-9_]+)'/g)].map(
         (m) => m[1],
       );
-    expect(list("persona")).toEqual([...COACH_PERSONA_IDS]);
-    expect(list("temperament")).toEqual([...COACH_TEMPERAMENT_IDS]);
+    // The persona whitelist in force is the one of the latest migration (Jab Jabich).
+    const latest = read("supabase/migrations/20261201100000_coach_identity_jab_jabich.sql")
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("--"))
+      .join("\n");
+    expect(list(latest, "persona")).toEqual([...COACH_PERSONA_IDS]);
+    const list2 = (col: string) => list(sql, col);
+    expect(list2("temperament")).toEqual([...COACH_TEMPERAMENT_IDS]);
     expect(sql).toMatch(/ENABLE ROW LEVEL SECURITY/);
     expect(sql).toMatch(
       /USING \(public\.owns_player\(player_id\)\)\s+WITH CHECK \(public\.owns_player\(player_id\)\)/,
@@ -134,13 +139,15 @@ describe("layered prompt (A technical · B coach · C temperament · D language 
         const block = coachIdentityBlock(c, locale);
         const p = COACH_PERSONAS.find((x) => x.id === c.persona)!;
         expect(block).toContain(`you are "${p.nick}"`);
-        expect(block).toContain("virtual AI coach inspired by the nick");
-        expect(block).toContain("You are NOT that person");
-        expect(block).toMatch(/never WHAT is true/);
+        expect(block).toContain("virtual AI coach inspired by");
+        if (p.kind === "coach") expect(block).toContain("You are NOT that person");
+        else expect(block).toContain("community character");
+        expect(block).toMatch(/the facts never change/);
         expect(block).toMatch(/never humiliate|no temperament may humiliate/);
         // Layer B never carries the real name (no biography for the model to riff on).
-        expect(block).not.toContain(p.realName);
-        expect(block.length).toBeLessThan(2200);
+        if (p.realName) expect(block).not.toContain(p.realName);
+        // Coach Personality 2.0 budget: only the active profile + example (≤ 4.2 k chars).
+        expect(block.length).toBeLessThan(4200);
       }
   });
 
@@ -292,12 +299,16 @@ describe("security", () => {
 });
 
 describe("avatar", () => {
-  it("is an original SVG badge for each coach: no photo, no external image", () => {
+  it("is the supplied illustration for each coach (local WebP, no external image, no SVG badge)", () => {
     for (const p of COACH_PERSONAS) {
       const html = renderToStaticMarkup(<CoachPersonaAvatar persona={p.id} size={32} />);
-      expect(html).toMatch(/^<svg/);
+      expect(html).toMatch(/^<img/);
+      expect(html).toContain(`src="/coach-identity/${p.avatar.file}-96.webp"`);
       expect(html).toContain(`data-coach-persona-avatar="${p.id}"`);
-      expect(html).not.toMatch(/<image|href=|<img/);
+      expect(html).toContain('loading="lazy"');
+      expect(html).not.toMatch(/https?:|<svg/);
+      const big = renderToStaticMarkup(<CoachPersonaAvatar persona={p.id} size={168} alt="x" />);
+      expect(big).toContain(`src="/coach-identity/${p.avatar.file}-400.webp"`);
     }
   });
 });

@@ -759,7 +759,7 @@ export const vgl5Fr = {
   "coachid.replyOf": "Réponse de {nick}",
   "coachid.nickOf": "Pseudo de référence : {name}",
   "coachid.disclaimer":
-    "Personnages IA de CS2 PRO inspirés des pseudos de coachs professionnels. Ce ne sont pas ces personnes, ils ne parlent pas en leur nom et ne sont ni affiliés, ni sponsorisés, ni approuvés par elles ou leurs équipes. Avatars illustrés originaux.",
+    "Personnages IA de CS2 PRO inspirés des pseudos de coachs professionnels et d’un personnage de la communauté CS2. Ce ne sont pas ces personnes, ils ne parlent pas en leur nom et ne sont ni affiliés, ni sponsorisés, ni approuvés par elles ou leurs équipes. Les portraits sont des illustrations artistiques, pas des photographies.",
   "coachid.save": "Enregistrer le coach",
   "coachid.saving": "Enregistrement…",
   "coachid.saved": "Coach enregistré. Les prochaines réponses utilisent cette identité.",
@@ -820,4 +820,11 @@ export const vgl5Fr = {
   "coachid.temp.comandante.traits": "Leader · Objectif · Confiant",
   "coachid.temp.comandante.preview":
     "On corrige ça maintenant. Un : arrête d’avancer sans info. Deux : joue avec ton équipe. Trois : revois ce duel dans la démo.",
+  "coachid.mascot": "Personnage de la communauté CS2",
+  "coachid.change": "Changer de coach",
+  "coachid.currentLabel": "Actuel",
+  "coachid.usedHere": "Dans cette réponse",
+  "coachid.temperamentLabel": "Personnalité",
+  "coachid.portraitAlt": "Illustration du coach IA inspiré de {nick}",
+  "coachid.openIdentity": "Voir l’identité du coach {nick}",
 } as const;

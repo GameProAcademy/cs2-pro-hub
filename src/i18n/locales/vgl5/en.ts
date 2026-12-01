@@ -737,7 +737,7 @@ export const vgl5En = {
   "coachid.replyOf": "Reply from {nick}",
   "coachid.nickOf": "Nick of: {name}",
   "coachid.disclaimer":
-    "CS2 PRO AI characters inspired by the nicks of professional coaches. They are not those people, do not speak for them and are not affiliated with, sponsored or endorsed by them or their teams. Original illustrated avatars.",
+    "CS2 PRO AI characters inspired by the nicks of professional coaches and by a CS2 community character. They are not those people, do not speak for them and are not affiliated with, sponsored or endorsed by them or their teams. The portraits are artistic illustrations, not photographs.",
   "coachid.save": "Save coach",
   "coachid.saving": "Saving…",
   "coachid.saved": "Coach saved. Your next replies use this identity.",
@@ -798,4 +798,11 @@ export const vgl5En = {
   "coachid.temp.comandante.traits": "Leader · Objective · Confident",
   "coachid.temp.comandante.preview":
     "Let’s fix this now. First: stop pushing without info. Second: play with your team. Third: review that trade in the demo.",
+  "coachid.mascot": "CS2 community character",
+  "coachid.change": "Change coach",
+  "coachid.currentLabel": "Current",
+  "coachid.usedHere": "In this reply",
+  "coachid.temperamentLabel": "Personality",
+  "coachid.portraitAlt": "Illustration of the AI coach inspired by {nick}",
+  "coachid.openIdentity": "View coach identity: {nick}",
 } as const;

@@ -1,5 +1,5 @@
 /**
- * "Meu Treinador" (coach-identity-v1): pick a coach character and a temperament, see a fixed
+ * "Meu Treinador" (coach-identity-v1, Coach Personality 2.0): pick a coach character and a temperament, see a fixed
  * preview (no AI call), save. Works the same in the floating chat and on /coach (one dialog,
  * one query key). The preview is controlled text from the i18n dictionaries, never generated.
  */
@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, UserRoundCog } from "lucide-react";
 import { useState } from "react";
 
+import { CoachIdentityPopover } from "@/components/coach/identity/CoachIdentityPopover";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
 import { COACH_STATE_KEY } from "@/components/coach/coachErrors";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,11 @@ export function ReplyOf({ nick }: { nick: string }) {
 export const temperamentName = (t: (k: TranslationKey) => string, id: CoachTemperamentId) =>
   t(tk(`coachid.temp.${id}.name`));
 
-/** The button that opens "Meu Treinador" (hidden when the feature is off or not migrated). */
+/**
+ * The "Meu Treinador" entry point (hidden when the feature is off or not migrated). With a saved
+ * coach it opens the identity popover of the CURRENT configuration (with "Trocar treinador");
+ * without one it opens the selection dialog directly.
+ */
 export function MyCoachButton({
   variant = "inline",
   className,
@@ -80,30 +85,39 @@ export function MyCoachButton({
   const [open, setOpen] = useState(false);
   if (!COACH_IDENTITY_ENABLED || identity.data?.available !== true) return null;
   const current = identity.data.identity;
+  const button = (
+    <Button
+      type="button"
+      variant="ghost"
+      size={variant === "sidebar" ? "default" : "sm"}
+      className={cn(
+        variant === "sidebar" &&
+          "mt-1 w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
+        className,
+      )}
+      onClick={current ? undefined : () => setOpen(true)}
+      aria-haspopup="dialog"
+      data-my-coach-open
+    >
+      {current ? (
+        <CoachPersonaAvatar persona={current.persona} size={variant === "sidebar" ? 20 : 18} />
+      ) : (
+        <UserRoundCog className={variant === "sidebar" ? "size-4" : "size-3.5"} aria-hidden />
+      )}
+      <span className={variant === "inline" ? "max-sm:sr-only" : undefined}>
+        {t("coachid.title")}
+      </span>
+    </Button>
+  );
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size={variant === "sidebar" ? "default" : "sm"}
-        className={cn(
-          variant === "sidebar" &&
-            "mt-1 w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
-          className,
-        )}
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        data-my-coach-open
-      >
-        {current ? (
-          <CoachPersonaAvatar persona={current.persona} size={variant === "sidebar" ? 18 : 16} />
-        ) : (
-          <UserRoundCog className={variant === "sidebar" ? "size-4" : "size-3.5"} aria-hidden />
-        )}
-        <span className={variant === "inline" ? "max-sm:sr-only" : undefined}>
-          {t("coachid.title")}
-        </span>
-      </Button>
+      {current ? (
+        <CoachIdentityPopover identity={current} source="current">
+          {button}
+        </CoachIdentityPopover>
+      ) : (
+        button
+      )}
       {open ? (
         <MyCoachDialog
           initial={current}
@@ -116,7 +130,7 @@ export function MyCoachButton({
   );
 }
 
-function MyCoachDialog({
+export function MyCoachDialog({
   initial,
   onOpenChange,
 }: {
@@ -210,13 +224,13 @@ function MyCoachDialog({
                   data-persona={p.id}
                   data-selected={on ? "true" : undefined}
                 >
-                  <CoachPersonaAvatar persona={p.id} size={36} />
+                  <CoachPersonaAvatar persona={p.id} size={52} rounded="lg" />
                   <span className="min-w-0">
                     <span className="block truncate font-display text-sm font-semibold text-foreground">
                       {p.nick}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {p.realName}
+                      {p.realName ?? t("coachid.mascot")}
                     </span>
                   </span>
                   {on ? (
@@ -295,7 +309,7 @@ function MyCoachDialog({
             data-my-coach-preview={`${persona}:${temperament}`}
             aria-live="polite"
           >
-            <CoachPersonaAvatar persona={persona} size={40} />
+            <CoachPersonaAvatar persona={persona} size={64} rounded="lg" />
             <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
                 <ReplyOf nick={nick} />
