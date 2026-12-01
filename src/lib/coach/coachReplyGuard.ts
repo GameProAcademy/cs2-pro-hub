@@ -191,8 +191,9 @@ function needsBacking(
   line: string,
 ): boolean {
   if (section === 0) return true; // Data: every number
-  if (section === 1) {
-    // Interpretation: decimals, percentages and anything that is not a small count.
+  if (section === 1 || section === -1) {
+    // Interpretation — and any opening line before the first section (Coach Personality 2.0
+    // openers): decimals, percentages and anything that is not a small count.
     const pct = new RegExp(`${n.raw.replace(/[.+]/g, "\\$&")}\\s*%`).test(line);
     return n.decimals > 0 || pct || Math.abs(n.value) > 10;
   }

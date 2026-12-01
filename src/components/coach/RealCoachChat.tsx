@@ -15,6 +15,7 @@ import { useAccount } from "@/hooks/useAccount";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, useT } from "@/i18n";
+import { CoachIdentityPopover } from "@/components/coach/identity/CoachIdentityPopover";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
 import { MyCoachButton, ReplyOf, temperamentName } from "@/components/coach/identity/MyCoachDialog";
 import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
@@ -315,9 +316,17 @@ function Bubble({
       {isCoach && persona ? (
         // Coach Identity: the character the reply was WRITTEN with (its own tag), so old replies
         // keep their original identity after the player switches coach.
-        <span className="mt-1 shrink-0" data-coach-avatar="persona">
-          <CoachPersonaAvatar persona={persona.id} size={32} />
-        </span>
+        <CoachIdentityPopover identity={message.identity!} source="message">
+          <button
+            type="button"
+            className="mt-1 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t("coachid.openIdentity").replace("{nick}", persona.nick)}
+            aria-haspopup="dialog"
+            data-coach-avatar="persona"
+          >
+            <CoachPersonaAvatar persona={persona.id} size={32} />
+          </button>
+        </CoachIdentityPopover>
       ) : isCoach ? (
         // VGL 5.1: the same icon that identifies the Coach in the side menu (lucide Bot).
         <span
