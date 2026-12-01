@@ -21,6 +21,8 @@ import { authenticatePipelineCronRequest } from "@/integrations/supabase/pipelin
 
 /** Wall-clock budget for the FACEIT part of this invocation. */
 const FACEIT_WORKER_BUDGET_MS = 20_000;
+/** Wall-clock budget for Steam match discovery (History API only; no demo download). */
+const STEAM_DISCOVERY_BUDGET_MS = 12_000;
 
 export const Route = createFileRoute("/api/public/pipeline-cron")({
   server: {
@@ -68,6 +70,34 @@ export const Route = createFileRoute("/api/public/pipeline-cron")({
           faceit = { recovered: 0, processed: [], budgetReached: false, error: "worker_error" };
         }
 
+        // STEAM AUTO-IMPORT: discovery only (History API; no demo is fetched server-side).
+        // Isolated: a failure here never affects the steps above.
+        let steam: { ran: number; skipped: string | null; error?: string };
+        try {
+          const { runDueSteamAutoSyncs, serviceSteamStore } =
+            await import("@/lib/steam/autoimport/sync.server");
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { walkHistory } = await import("@/lib/steam/autoimport/historyApi.server");
+          // Flag OFF: only master admins' authorizations run (production validation before release).
+          steam = await runDueSteamAutoSyncs(
+            {
+              store: serviceSteamStore(
+                supabaseAdmin as unknown as import("@/lib/steam/autoimport/sync.server").UntypedDb,
+              ),
+              apiKey: (process.env["STEAM_WEB_API_KEY"] ?? "").trim(),
+              walk: walkHistory,
+              previewAllowed: async (userId) => {
+                const { data } = await supabaseAdmin.rpc("is_admin_master", { _user_id: userId });
+                return data === true;
+              },
+            },
+            STEAM_DISCOVERY_BUDGET_MS,
+          );
+        } catch {
+          console.error("[cron] steam_discovery_error");
+          steam = { ran: 0, skipped: null, error: "discovery_error" };
+        }
+
         return Response.json({
           demoDispatch: "durable_queue",
           reconciled,
@@ -79,6 +109,7 @@ export const Route = createFileRoute("/api/public/pipeline-cron")({
             reason: "G6_R_RELEASE_GATE",
           },
           faceit,
+          steam,
         });
       },
     },

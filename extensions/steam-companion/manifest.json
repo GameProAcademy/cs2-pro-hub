@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "CS2 PRO Steam Companion",
+  "version": "0.1.0",
+  "description": "Imports the replays of your own CS2 matchmaking matches into CS2 PRO, using your own Steam session in this browser. Stores nothing.",
+  "minimum_chrome_version": "116",
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gamepro.network/*",
+        "https://www.gamepro.network/*",
+        "https://gameprohub.lovable.app/*",
+        "http://localhost/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "host_permissions": [
+    "https://steamcommunity.com/*",
+    "https://login.steampowered.com/*",
+    "http://*.valve.net/*",
+    "https://*.valve.net/*"
+  ],
+  "permissions": []
+}

@@ -33,6 +33,7 @@ import { Route as AuthenticatedPlayerDnaRouteImport } from './routes/_authentica
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReplayRouteImport } from './routes/_authenticated/replay'
 import { Route as AuthenticatedRoundsRouteImport } from './routes/_authenticated/rounds'
+import { Route as AuthenticatedSteamImportRouteImport } from './routes/_authenticated/steam-import'
 import { Route as AuthenticatedTrainingRouteImport } from './routes/_authenticated/training'
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedUtilityRouteImport } from './routes/_authenticated/utility'
@@ -187,6 +188,12 @@ const AuthenticatedRoundsRoute = AuthenticatedRoundsRouteImport.update({
   path: '/rounds',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSteamImportRoute =
+  AuthenticatedSteamImportRouteImport.update({
+    id: '/steam-import',
+    path: '/steam-import',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTrainingRoute = AuthenticatedTrainingRouteImport.update({
   id: '/training',
   path: '/training',
@@ -387,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/replay': typeof AuthenticatedReplayRoute
   '/rounds': typeof AuthenticatedRoundsRoute
+  '/steam-import': typeof AuthenticatedSteamImportRoute
   '/training': typeof AuthenticatedTrainingRoute
   '/upload': typeof AuthenticatedUploadRoute
   '/utility': typeof AuthenticatedUtilityRoute
@@ -442,6 +450,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/replay': typeof AuthenticatedReplayRoute
   '/rounds': typeof AuthenticatedRoundsRoute
+  '/steam-import': typeof AuthenticatedSteamImportRoute
   '/training': typeof AuthenticatedTrainingRoute
   '/upload': typeof AuthenticatedUploadRoute
   '/utility': typeof AuthenticatedUtilityRoute
@@ -500,6 +509,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/replay': typeof AuthenticatedReplayRoute
   '/_authenticated/rounds': typeof AuthenticatedRoundsRoute
+  '/_authenticated/steam-import': typeof AuthenticatedSteamImportRoute
   '/_authenticated/training': typeof AuthenticatedTrainingRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/_authenticated/utility': typeof AuthenticatedUtilityRoute
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/replay'
     | '/rounds'
+    | '/steam-import'
     | '/training'
     | '/upload'
     | '/utility'
@@ -613,6 +624,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/replay'
     | '/rounds'
+    | '/steam-import'
     | '/training'
     | '/upload'
     | '/utility'
@@ -670,6 +682,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/replay'
     | '/_authenticated/rounds'
+    | '/_authenticated/steam-import'
     | '/_authenticated/training'
     | '/_authenticated/upload'
     | '/_authenticated/utility'
@@ -896,6 +909,13 @@ declare module '@tanstack/react-router' {
       path: '/rounds'
       fullPath: '/rounds'
       preLoaderRoute: typeof AuthenticatedRoundsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/steam-import': {
+      id: '/_authenticated/steam-import'
+      path: '/steam-import'
+      fullPath: '/steam-import'
+      preLoaderRoute: typeof AuthenticatedSteamImportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/training': {
@@ -1171,6 +1191,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReplayRoute: typeof AuthenticatedReplayRoute
   AuthenticatedRoundsRoute: typeof AuthenticatedRoundsRoute
+  AuthenticatedSteamImportRoute: typeof AuthenticatedSteamImportRoute
   AuthenticatedTrainingRoute: typeof AuthenticatedTrainingRoute
   AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
   AuthenticatedUtilityRoute: typeof AuthenticatedUtilityRoute
@@ -1197,6 +1218,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReplayRoute: AuthenticatedReplayRoute,
   AuthenticatedRoundsRoute: AuthenticatedRoundsRoute,
+  AuthenticatedSteamImportRoute: AuthenticatedSteamImportRoute,
   AuthenticatedTrainingRoute: AuthenticatedTrainingRoute,
   AuthenticatedUploadRoute: AuthenticatedUploadRoute,
   AuthenticatedUtilityRoute: AuthenticatedUtilityRoute,

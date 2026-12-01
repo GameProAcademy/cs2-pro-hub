@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 
 import { DemoFileIcon, FaceitIcon, GamersClubMark, SteamIcon } from "@/components/brand/BrandIcons";
 import { useGamersClubLink } from "@/components/integrations/GamersClubAccountCard";
+import { SteamAutoImportEntry } from "@/components/integrations/SteamAutoImport";
 import { LinkStateBadge } from "@/components/identity/LinkStateBadge";
 import { ToneBadge } from "@/components/common/VisualBadges";
 import { useT } from "@/i18n";
@@ -130,6 +131,8 @@ export function DataSourcesBoard() {
                 {user ? (
                   <p className="truncate font-mono text-xs text-muted-foreground">{user}</p>
                 ) : null}
+                {/* Steam Auto-Import: rendered only when the feature is usable for this account. */}
+                {tile === "steam" ? <SteamAutoImportEntry className="mt-2 w-full" /> : null}
               </div>
             </li>
           );
