@@ -176,7 +176,9 @@ describe("prompt: only the active profile, hierarchy first, facts untouched", ()
       // Only the player's language: no other language's example.
       expect(block).not.toContain(TEMPERAMENT_EXAMPLES.en[t]);
       expect(block).toMatch(/\(1\) factual truth and data integrity, \(2\) safety and rules 1–34/);
-      expect(block).toMatch(/never quote these numbers/);
+      expect(block).toMatch(/never quote these numbers and never copy its sentences/);
+      const voice = coachVoiceReminder({ persona: "saw", temperament: t, version: 2 }, "pt-BR");
+      expect(voice).toMatch(/never reuse its words|no opening line/);
       expect(block).toMatch(/joke about NOT MEASURED data/);
     }
   });
@@ -295,7 +297,11 @@ describe("Jab Jabich replaces sycrone", () => {
       );
       expect(block).toMatch(/the character's length wins: 80–140 words/);
       expect(block).not.toMatch(/180–300 words/);
-      expect(v).toContain(JAB_STYLE[l]);
+      // The style line stays in the block as a tone reference only; the closing line never repeats
+      // it (the model copied it verbatim as the opening of an unrelated answer).
+      expect(v).not.toContain(JAB_STYLE[l]);
+      expect(v).toMatch(/never copy it/);
+      expect(block).toContain(`Style line (tone only, never copy it): "${JAB_STYLE[l]}"`);
     }
     // Human coaches keep the temperament's own example and length.
     expect(

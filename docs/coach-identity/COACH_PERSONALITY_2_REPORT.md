@@ -10,7 +10,8 @@ Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, 
 | #475 | Perfis dos 8 temperamentos + exemplo, Jab Jabich no lugar de sycrone, 8 ilustrações, popup, resposta "você é o treinador real?" | `74c367c9` | `81809f6a` | `index-TOMZm1Id` |
 | #476 | Correções da 1ª rodada real: exemplos nativos nos 5 idiomas, guard para "Seção — conteúdo", âncora do popup | `e5dea8cf` | `3ddd78fc` | `index-Dpt6eq8t` |
 | #477 | Voz do Jab Jabich prevalece no tamanho, orçamento 6144 tokens, galeria no celular, docs | `bbd70d01` | `2a953c8f` | `index-CF3Y269G` |
-| #478 | Um único alvo de tamanho (personagem vs temperamento), bordão opcional, Veterano 50–110 palavras | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+| #478 | Um único alvo de tamanho (personagem vs temperamento), bordão opcional, Veterano 50–110 palavras | `b1996c7a` | `0b093c40` | `index-CF3Y269G` (mudança só no servidor) |
+| #479 | Proíbe copiar frases dos exemplos (abertura/encerramento "do mesmo tipo", frase do Jab só como tom) | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
 
 Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
 (`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
@@ -74,6 +75,11 @@ frases curtas, dados de opening kills/deaths, drill de 5 min, encerramento "RUSH
 truncagem: o bloco pedia 140–230 palavras (Resenha) e a linha `VOICE` pedia ≤ 120 (Jab), com bordão obrigatório — o modelo
 raciocinou até o limite. #478 deixa **um único alvo** (80–140 palavras, o do personagem), bordão opcional e o Veterano em
 50–110 palavras (cabendo drill + frequência + medida da regra 2).
+
+Após o #478: Jab Jabich respondeu sem truncar, mas **copiou literalmente** a frase de estilo ("Você tinha a vantagem. Não
+precisava inventar um clutch…") como abertura de uma resposta sobre outra pergunta, com 209 palavras. O Resenha também
+reaproveitava a abertura do exemplo. #479: a linha `VOICE` não repete mais a frase do Jab, o bloco a marca como "tom,
+nunca copiar", e as aberturas/encerramentos pedem uma frase nova "do mesmo tipo".
 
 ## 5. Outros testes reais
 
