@@ -821,4 +821,19 @@ export const vgl5Es = {
   "coachid.temperamentLabel": "Personalidad",
   "coachid.portraitAlt": "Ilustración del entrenador IA inspirado en {nick}",
   "coachid.openIdentity": "Ver identidad del entrenador {nick}",
+  "steamprobe.nav": "Steam: prueba del historial",
+  "steamprobe.title": "Prueba de la Steam Match History API",
+  "steamprobe.subtitle":
+    "Fase 1 de Steam Auto-Import: consulta GetNextMatchSharingCode con TU cuenta Steam verificada. No se guarda nada; no se descarga ninguna demo.",
+  "steamprobe.authCode": "Game Authentication Code (secreto)",
+  "steamprobe.authHelp":
+    "Formato AAAA-AAAAA-AAAA. Se genera en help.steampowered.com → Counter-Strike 2 → “Acceso a tu historial de partidas”. No es tu contraseña ni Steam Guard. Se usa solo en esta consulta y no se guarda.",
+  "steamprobe.knownCode": "Match Sharing Code reciente (CSGO-…)",
+  "steamprobe.knownHelp":
+    "Código de una de tus partidas, de como máximo 1 mes (regla de Valve). Identifica la partida; no es una contraseña.",
+  "steamprobe.pages": "Consultas (1–5)",
+  "steamprobe.run": "Ejecutar prueba",
+  "steamprobe.running": "Consultando Steam…",
+  "steamprobe.blocked": "Prueba no ejecutada: {reason}",
+  "steamprobe.result": "Resultado",
 } as const;

@@ -48,6 +48,7 @@ import { Route as AuthenticatedAdminMemoryLabRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
 import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin/pipeline'
 import { Route as AuthenticatedAdminR5ForensicRouteImport } from './routes/_authenticated/admin/r5-forensic'
+import { Route as AuthenticatedAdminSteamHistoryProbeRouteImport } from './routes/_authenticated/admin/steam-history-probe'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches_.$matchId'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
@@ -267,6 +268,12 @@ const AuthenticatedAdminR5ForensicRoute =
     path: '/r5-forensic',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminSteamHistoryProbeRoute =
+  AuthenticatedAdminSteamHistoryProbeRouteImport.update({
+    id: '/steam-history-probe',
+    path: '/steam-history-probe',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -394,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/r5-forensic': typeof AuthenticatedAdminR5ForensicRoute
+  '/admin/steam-history-probe': typeof AuthenticatedAdminSteamHistoryProbeRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
@@ -448,6 +456,7 @@ export interface FileRoutesByTo {
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/r5-forensic': typeof AuthenticatedAdminR5ForensicRoute
+  '/admin/steam-history-probe': typeof AuthenticatedAdminSteamHistoryProbeRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
@@ -505,6 +514,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/_authenticated/admin/r5-forensic': typeof AuthenticatedAdminR5ForensicRoute
+  '/_authenticated/admin/steam-history-probe': typeof AuthenticatedAdminSteamHistoryProbeRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/matches_/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
@@ -562,6 +572,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/pipeline'
     | '/admin/r5-forensic'
+    | '/admin/steam-history-probe'
     | '/admin/users'
     | '/matches/$matchId'
     | '/api/public/a91-reference-fixture'
@@ -616,6 +627,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/pipeline'
     | '/admin/r5-forensic'
+    | '/admin/steam-history-probe'
     | '/admin/users'
     | '/matches/$matchId'
     | '/api/public/a91-reference-fixture'
@@ -672,6 +684,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/pipeline'
     | '/_authenticated/admin/r5-forensic'
+    | '/_authenticated/admin/steam-history-probe'
     | '/_authenticated/admin/users'
     | '/_authenticated/matches_/$matchId'
     | '/api/public/a91-reference-fixture'
@@ -990,6 +1003,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminR5ForensicRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/steam-history-probe': {
+      id: '/_authenticated/admin/steam-history-probe'
+      path: '/steam-history-probe'
+      fullPath: '/admin/steam-history-probe'
+      preLoaderRoute: typeof AuthenticatedAdminSteamHistoryProbeRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/users'
@@ -1106,6 +1126,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
   AuthenticatedAdminR5ForensicRoute: typeof AuthenticatedAdminR5ForensicRoute
+  AuthenticatedAdminSteamHistoryProbeRoute: typeof AuthenticatedAdminSteamHistoryProbeRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -1119,6 +1140,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
     AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
     AuthenticatedAdminR5ForensicRoute: AuthenticatedAdminR5ForensicRoute,
+    AuthenticatedAdminSteamHistoryProbeRoute:
+      AuthenticatedAdminSteamHistoryProbeRoute,
     AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }

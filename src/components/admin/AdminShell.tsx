@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ScrollText,
   Users,
+  History,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -25,6 +26,7 @@ const adminNav = [
   { to: "/admin/demo-e2e", labelKey: "admin.nav.demoE2E", icon: FlaskConical },
   { to: "/admin/r5-forensic", labelKey: "admin.nav.r5Forensic", icon: FileLock2 },
   { to: "/admin/catalog", labelKey: "admin.nav.catalog", icon: BookOpen },
+  { to: "/admin/steam-history-probe", labelKey: "steamprobe.nav", icon: History },
   { to: "/admin/notifications", labelKey: "adminNotify.nav", icon: Bell },
   { to: "/admin/audit", labelKey: "admin.nav.audit", icon: ScrollText },
 ] as const;
