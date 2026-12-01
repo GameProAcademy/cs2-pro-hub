@@ -12,6 +12,10 @@ import { useState } from "react";
 
 import { FaceitIcon } from "@/components/brand/BrandIcons";
 import { AccountShell } from "@/components/integrations/AccountShell";
+import {
+  ConnectionResultDialog,
+  type ConnectionResult,
+} from "@/components/integrations/ConnectionResultDialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useT } from "@/i18n";
@@ -66,6 +70,7 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
   const t = useT();
   const queryClient = useQueryClient();
   const [localReason, setLocalReason] = useState<string | null>(null);
+  const [popup, setPopup] = useState<ConnectionResult | null>(null);
 
   const connection = useQuery<FaceitConnectionView>({
     queryKey: ["faceit", "connection"],
@@ -86,9 +91,14 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
         window.location.href = result.authorizeUrl;
         return;
       }
-      setLocalReason(reasonFor(result.errorCode));
+      const failed = reasonFor(result.errorCode);
+      setLocalReason(failed);
+      setPopup({ platform: "faceit", status: "error", reason: failed });
     },
-    onError: () => setLocalReason("error"),
+    onError: () => {
+      setLocalReason("error");
+      setPopup({ platform: "faceit", status: "error", reason: "error" });
+    },
   });
 
   const syncMutation = useMutation({
@@ -126,134 +136,141 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
     localReason ?? (callback?.status === "error" ? (callback.reason ?? "error") : null);
 
   return (
-    <AccountShell
-      id="faceit-account"
-      platform="faceit"
-      mark={<FaceitIcon className="size-6" />}
-      title={t("faceit.title")}
-      subtitle={t("faceit.subtitle")}
-    >
-      <div className="space-y-5">
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("faceit.notice")}</p>
-        {/* VGL 5.2 (12): the "Partidas FACEIT" explanation lives here now (that card left the
+    <>
+      <ConnectionResultDialog result={popup} onClose={() => setPopup(null)} />
+      <AccountShell
+        id="faceit-account"
+        platform="faceit"
+        mark={<FaceitIcon className="size-6" />}
+        title={t("faceit.title")}
+        subtitle={t("faceit.subtitle")}
+      >
+        <div className="space-y-5">
+          <p className="text-sm leading-relaxed text-muted-foreground">{t("faceit.notice")}</p>
+          {/* VGL 5.2 (12): the "Partidas FACEIT" explanation lives here now (that card left the
             profile; imported matches are listed in Minhas Partidas with the FACEIT tag). */}
-        <p className="text-sm leading-relaxed text-muted-foreground" data-faceit-matches-note>
-          {t("vgl5.faceit.description")}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-border/70 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            {t(`faceit.state.${state}`)}
-          </span>
-          {data?.nickname ? (
-            <span className="text-sm font-medium text-foreground">{data.nickname}</span>
-          ) : null}
-          {data?.profileUrl ? (
-            <a
-              href={data.profileUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-            >
-              {t("faceit.openProfile")}
-              <ExternalLink className="size-3" aria-hidden />
-            </a>
-          ) : null}
-        </div>
-
-        {callback?.status === "success" ? (
-          <p className="text-sm text-foreground">{t("faceit.success")}</p>
-        ) : null}
-
-        {reason ? (
-          <p className="flex items-start gap-2 text-sm text-destructive">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t(`faceit.reason.${reason}` as Parameters<typeof t>[0])}
+          <p className="text-sm leading-relaxed text-muted-foreground" data-faceit-matches-note>
+            {t("vgl5.faceit.description")}
           </p>
-        ) : null}
 
-        {data && !data.oauthReady ? (
-          <p className="text-sm text-muted-foreground">{t("faceit.configHint")}</p>
-        ) : null}
-        {data?.oauthReady && !data.dataApiReady ? (
-          <p className="text-sm text-muted-foreground">{t("faceit.dataApiMissing")}</p>
-        ) : null}
-
-        {data?.connected ? (
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Field label={t("faceit.level")} value={num(data.skillLevel)} />
-            <Field label={t("faceit.elo")} value={num(data.faceitElo)} />
-            <Field label={t("faceit.region")} value={data.region ?? DASH} />
-            <Field label={t("faceit.country")} value={data.country ?? DASH} />
-            <Field label={t("faceit.matches")} value={String(data.syncedMatches)} />
-            <Field
-              label={t("faceit.lastSync")}
-              value={
-                data.lastSyncAt ? new Date(data.lastSyncAt).toLocaleString() : t("faceit.never")
-              }
-            />
-          </dl>
-        ) : null}
-
-        {data?.currentJob ? (
-          <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-xs text-muted-foreground">
-            <p className="font-mono uppercase tracking-[0.16em]">
-              {t("faceit.jobStatus")}: {data.currentJob.status}
-            </p>
-            <p className="mt-1">
-              {t("faceit.matchesFound")}: {num(data.currentJob.matchesFound)} ·{" "}
-              {t("faceit.matchesNew")}: {num(data.currentJob.matchesNew)} ·{" "}
-              {t("faceit.matchesUpdated")}: {num(data.currentJob.matchesUpdated)}
-            </p>
-          </div>
-        ) : null}
-
-        {data?.connected ? (
-          <AutoSyncControl
-            value={autoMutation.isPending ? (autoMutation.variables ?? null) : data.autoSync}
-            busy={autoMutation.isPending}
-            error={autoError}
-            onChange={(v) => autoMutation.mutate(v)}
-          />
-        ) : null}
-
-        <div className="flex flex-wrap gap-2">
-          {!data?.connected ? (
-            <Button
-              onClick={() => startMutation.mutate()}
-              disabled={busy || !data?.oauthReady || connection.isLoading}
-            >
-              {startMutation.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
-                <FaceitIcon className="size-4" />
-              )}
-              {t("faceit.connect")}
-            </Button>
-          ) : (
-            <>
-              <Button
-                onClick={() => syncMutation.mutate()}
-                disabled={busy || state === "syncing" || !data.dataApiReady}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-border/70 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              {t(`faceit.state.${state}`)}
+            </span>
+            {data?.nickname ? (
+              <span className="text-sm font-medium text-foreground">{data.nickname}</span>
+            ) : null}
+            {data?.profileUrl ? (
+              <a
+                href={data.profileUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
               >
-                {syncMutation.isPending || state === "syncing" ? (
+                {t("faceit.openProfile")}
+                <ExternalLink className="size-3" aria-hidden />
+              </a>
+            ) : null}
+          </div>
+
+          {callback?.status === "success" ? (
+            <p className="text-sm text-foreground">{t("faceit.success")}</p>
+          ) : null}
+
+          {reason ? (
+            <p className="flex items-start gap-2 text-sm text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {t(`faceit.reason.${reason}` as Parameters<typeof t>[0])}
+            </p>
+          ) : null}
+
+          {data && !data.oauthReady ? (
+            <p className="text-sm text-muted-foreground">{t("faceit.configHint")}</p>
+          ) : null}
+          {data?.oauthReady && !data.dataApiReady ? (
+            <p className="text-sm text-muted-foreground">{t("faceit.dataApiMissing")}</p>
+          ) : null}
+
+          {data?.connected ? (
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <Field label={t("faceit.level")} value={num(data.skillLevel)} />
+              <Field label={t("faceit.elo")} value={num(data.faceitElo)} />
+              <Field label={t("faceit.region")} value={data.region ?? DASH} />
+              <Field label={t("faceit.country")} value={data.country ?? DASH} />
+              <Field label={t("faceit.matches")} value={String(data.syncedMatches)} />
+              <Field
+                label={t("faceit.lastSync")}
+                value={
+                  data.lastSyncAt ? new Date(data.lastSyncAt).toLocaleString() : t("faceit.never")
+                }
+              />
+            </dl>
+          ) : null}
+
+          {data?.currentJob ? (
+            <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-xs text-muted-foreground">
+              <p className="font-mono uppercase tracking-[0.16em]">
+                {t("faceit.jobStatus")}: {data.currentJob.status}
+              </p>
+              <p className="mt-1">
+                {t("faceit.matchesFound")}: {num(data.currentJob.matchesFound)} ·{" "}
+                {t("faceit.matchesNew")}: {num(data.currentJob.matchesNew)} ·{" "}
+                {t("faceit.matchesUpdated")}: {num(data.currentJob.matchesUpdated)}
+              </p>
+            </div>
+          ) : null}
+
+          {data?.connected ? (
+            <AutoSyncControl
+              value={autoMutation.isPending ? (autoMutation.variables ?? null) : data.autoSync}
+              busy={autoMutation.isPending}
+              error={autoError}
+              onChange={(v) => autoMutation.mutate(v)}
+            />
+          ) : null}
+
+          <div className="flex flex-wrap gap-2">
+            {!data?.connected ? (
+              <Button
+                onClick={() => startMutation.mutate()}
+                disabled={busy || !data?.oauthReady || connection.isLoading}
+              >
+                {startMutation.isPending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden />
                 ) : (
-                  <RefreshCw className="size-4" aria-hidden />
+                  <FaceitIcon className="size-4" />
                 )}
-                {state === "syncing" ? t("faceit.syncing") : t("faceit.sync")}
+                {t("faceit.connect")}
               </Button>
-              <Button variant="outline" onClick={() => disconnectMutation.mutate()} disabled={busy}>
-                <Link2Off className="size-4" aria-hidden />
-                {t("faceit.disconnect")}
-              </Button>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <Button
+                  onClick={() => syncMutation.mutate()}
+                  disabled={busy || state === "syncing" || !data.dataApiReady}
+                >
+                  {syncMutation.isPending || state === "syncing" ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <RefreshCw className="size-4" aria-hidden />
+                  )}
+                  {state === "syncing" ? t("faceit.syncing") : t("faceit.sync")}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => disconnectMutation.mutate()}
+                  disabled={busy}
+                >
+                  <Link2Off className="size-4" aria-hidden />
+                  {t("faceit.disconnect")}
+                </Button>
+              </>
+            )}
+          </div>
 
-        <p className="text-xs leading-relaxed text-muted-foreground">{t("faceit.limits")}</p>
-      </div>
-    </AccountShell>
+          <p className="text-xs leading-relaxed text-muted-foreground">{t("faceit.limits")}</p>
+        </div>
+      </AccountShell>
+    </>
   );
 }
 

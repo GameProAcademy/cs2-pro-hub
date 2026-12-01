@@ -195,6 +195,8 @@ export const unlinkSteamConnection = createServerFn({ method: "POST" })
   });
 
 export interface SteamDiagnostics {
+  /** STEAM_INTEGRATION_ENABLED (already in the payload via `...status`; typed here). */
+  enabled: boolean;
   realm: boolean;
   returnUrl: boolean;
   endpoint: boolean;

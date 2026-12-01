@@ -989,4 +989,21 @@ export const vgl5PtPT = {
   "steamimp.live.download": "A descarregar",
   "steamimp.live.decompress": "A descompactar",
   "steamimp.live.upload": "A enviar",
+  "steamimp.configDetail":
+    "Chave Steam Web API: {api} · chave de cifragem: {key} · armazenamento: {storage}",
+  "steamimp.diagnostics.title":
+    "Diagnóstico do servidor (só administrador; nenhum valor é mostrado)",
+  "conn.ok": "Entendi",
+  "conn.steam.successTitle": "Steam ligada",
+  "conn.steam.successBody":
+    "A Steam confirmou que esta conta é sua. A sua identidade Steam está agora verificada.",
+  "conn.steam.errorTitle": "Não foi possível ligar a Steam",
+  "conn.faceit.successTitle": "FACEIT ligada",
+  "conn.faceit.errorTitle": "Não foi possível ligar a FACEIT",
+  "conn.gc.successTitle": "Link da Gamers Club guardado",
+  "conn.gc.successBody":
+    "O link do seu perfil público foi guardado como indicado. Não prova a posse da conta e não importa partidas.",
+  "conn.gc.removedTitle": "Link da Gamers Club removido",
+  "conn.gc.removedBody": "O link do perfil foi removido da sua conta.",
+  "conn.gc.errorTitle": "Não foi possível guardar o link",
 } as const;

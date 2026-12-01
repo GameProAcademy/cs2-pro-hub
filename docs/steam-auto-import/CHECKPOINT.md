@@ -55,3 +55,39 @@ the `/upload` intake were not changed.
 | Validated in production | PARTIAL      | non-admin test account: `/steam-import` shows "not available" (flag OFF); `/upload` keeps `input[type=file][accept=.dem]`; Steam tile shows no import entry. Admin view not exercised (no admin session in the validation browser; Claude never types passwords) |
 | Migration applied       | **NOT DONE** | production DDL refused by the session's permission guard; code degrades to "not configured"                                                                                                                                                                      |
 | Real E2E                | BLOCKED      | needs the migration, `STEAM_HISTORY_ENC_KEY_V1`, an eligible Valve match and the extension in the owner's browser                                                                                                                                                |
+
+## Session 2026-12-01 (evening)
+
+- Admin master account in production (`ia@gamepro.academy`): `/steam-import` opens in admin preview;
+  **no Steam identity is linked to it** — no account in production has an OpenID-verified Steam
+  (only one test account had a _correlated_, unverified one). Step 2 stays locked until the owner
+  links Steam (OpenID) on the admin account.
+- Status reported "server configuration incomplete" right after the owner created
+  `STEAM_HISTORY_ENC_KEY_V1`; a safe diagnostic (`webApiKey`/`encryptionKey: missing|malformed|ok`/
+  `storage`, no values) was added to tell which prerequisite is missing.
+
+## Companion E2E (simulated Steam, real extension)
+
+`scripts/steam-companion-e2e/run.py` — the real unpacked extension in Chrome for Testing 153, Steam and
+Valve hostnames mapped to local fakes, the real page code; only the CS2 PRO upload is stubbed.
+Replay = a real 112,183,291-byte CS2 demo, bzip2-compressed (71,257,260 bytes).
+
+| Scenario        | Result                                                                                                                                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ok              | detected v0.1.0; 3 tabs + continue token read; same match in 2 tabs downloaded **once**; submitted `steam_<id>.dem`, 112,183,291 B, SHA-256 `985f5b78…a5` = original; expired replay → `REPLAY_EXPIRED`; scan complete; ~16 s |
+| URL restriction | 6 forbidden URLs (inventory, `/profiles/…`, other GCPD tab, foreign host, non-`.bz2`, page URL as replay) → `URL_NOT_ALLOWED`, none reached the fake server                                                                   |
+| mismatch        | other SteamID logged in → `STEAM_ACCOUNT_MISMATCH`, no download                                                                                                                                                               |
+| login           | Steam logged out → refresh attempt → `STEAM_LOGIN_REQUIRED`                                                                                                                                                                   |
+| corrupt         | 1 flipped byte → `CRC_MISMATCH`, nothing submitted                                                                                                                                                                            |
+| vanity          | `/id/<vanity>` → SteamID from profile XML; submitted with identical SHA                                                                                                                                                       |
+
+Not covered by this harness (needs production + a real match): real Steam markup, real Valve replay
+hosts, the real `submitDemo()` upload and server-side de-duplication by SHA-256 (`reserve_demo_upload`).
+
+- Owner could not link his Steam on the admin account after unlinking it from a test account:
+  `steam_link_commit` treats ANY row of another player carrying the SteamID (even `disconnected` /
+  non-verified) as a takeover. With the owner's request, the SteamID was released on the test
+  account's 2 rows (`external_id` → NULL, rows kept, no match data touched), audited as
+  `steam_id_released`. Product defect recorded: an unlinked Steam can never be linked elsewhere; a
+  permanent fix in `steam_link_commit` (ignore disconnected / non-verified rows, release them inside
+  the link transaction) needs owner approval because it touches the OpenID flow.
