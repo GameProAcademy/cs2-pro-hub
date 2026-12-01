@@ -12,7 +12,8 @@ Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, 
 | #477 | Voz do Jab Jabich prevalece no tamanho, orçamento 6144 tokens, galeria no celular, docs | `bbd70d01` | `2a953c8f` | `index-CF3Y269G` |
 | #478 | Um único alvo de tamanho (personagem vs temperamento), bordão opcional, Veterano 50–110 palavras | `b1996c7a` | `0b093c40` | `index-CF3Y269G` (mudança só no servidor) |
 | #479 | Proíbe copiar frases dos exemplos (abertura/encerramento "do mesmo tipo", frase do Jab só como tom) | `fb4ceb63` | `b0701f2b` | (só servidor) |
-| #480 | A linha `VOICE` deixa de citar a abertura com "N" (copiada literalmente) | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+| #480 | A linha `VOICE` deixa de citar a abertura com "N" (copiada literalmente) | `fc131251` | `0349e67a` | (só servidor) |
+| #481 | Com identidade de treinador, resposta truncada é repetida 1 vez (mesmas mensagens) | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
 
 Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
 (`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
@@ -64,6 +65,15 @@ Falha observada: 1 resposta do Veterano truncada (`COACH_PROVIDER_TRUNCATED`; ra
 Achados **pré-existentes** do modelo (não introduzidos aqui, registrados): menção a situações "1 v 5" não presentes nos
 dados (Professor, pt-PT); unidade "por partida" onde o dado é por round (Estrategista); nomes de coluna
 `match_metrics.*` que o guard de fontes não substitui por "—".
+
+## 3.1 Truncagens (regressão medida)
+
+`coach_request_reservations`: nos 20 dias anteriores, 0 falhas `COACH_PROVIDER_TRUNCATED`. Com Coach Personality 2.0,
+3 truncagens em ~30 pedidos (Veterano às 02:41 UTC com 4096; Jab Jabich às 03:24 e B1ad3 + Resenha às 05:12 com 6144).
+Todas resolvidas no "Tentar novamente" do jogador (mesma reserva). O provedor, por desenho, não repete falhas que podem
+ter sido cobradas. #481 repete **uma vez**, só quando há identidade de treinador e só para truncagem, com as mesmas
+mensagens — o mesmo custo do clique manual, sem o erro na tela. Monitorar a taxa (`[ai-coach] truncated with coach
+identity, one retry` nos logs).
 
 ## 4. Jab Jabich
 

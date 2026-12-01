@@ -554,12 +554,36 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           const { completeCoach, CoachProviderFailure, outcomeUncertain } =
             await import("@/lib/coach/coachProvider.server");
           let completion;
+          const messages = buildCoachMessages(
+            facts,
+            history,
+            input.message,
+            input.locale,
+            address,
+            identity,
+          );
+          const call = () =>
+            completeCoach(messages, { maxTokens: COACH_MAX_REPLY_TOKENS, correlationId });
           try {
             markProviderCalled();
-            completion = await completeCoach(
-              buildCoachMessages(facts, history, input.message, input.locale, address, identity),
-              { maxTokens: COACH_MAX_REPLY_TOKENS, correlationId },
-            );
+            try {
+              completion = await call();
+            } catch (first) {
+              // Coach Personality 2.0: with a coach identity the hidden reasoning occasionally runs
+              // past the budget (2 truncations in ~30 production replies on 2026-12-01, none in
+              // the 20 days before). One identical retry, only for that case, instead of making
+              // the player press "Tentar novamente" (which costs the same call).
+              if (
+                !identity ||
+                !(first instanceof CoachProviderFailure) ||
+                first.code !== "COACH_PROVIDER_TRUNCATED"
+              )
+                throw first;
+              console.warn("[ai-coach] truncated with coach identity, one retry", {
+                correlationId,
+              });
+              completion = await call();
+            }
           } catch (error) {
             if (!(error instanceof CoachProviderFailure)) throw error;
             console.error("[ai-coach] provider failure", {

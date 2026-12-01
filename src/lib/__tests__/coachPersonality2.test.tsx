@@ -384,6 +384,14 @@ describe("the eight supplied illustrations", () => {
 });
 
 describe("reply budget and mobile gallery", () => {
+  it("a truncated reply WITH a coach identity is retried once with the same messages; nothing else is retried", () => {
+    const src = read("src/lib/coach.functions.ts");
+    expect(src).toMatch(/first\.code !== "COACH_PROVIDER_TRUNCATED"/);
+    expect(src).toMatch(/!identity \|\|/);
+    expect(src.match(/completion = await call\(\);/g)).toHaveLength(2);
+    // Still one provider entry point and the same messages for both attempts.
+    expect(src.match(/completeCoach\(/g)).toHaveLength(1);
+  });
   it("the reply token budget leaves room for hidden reasoning (one Veteran reply was truncated at 4096)", () => {
     expect(read("src/lib/coach/coachContext.ts")).toMatch(
       /export const COACH_MAX_REPLY_TOKENS = 6144;/,
