@@ -62,6 +62,13 @@ export function parseKeyMaterial(raw: string | undefined): Uint8Array<ArrayBuffe
   }
 }
 
+/** Presence/shape of the CURRENT key, for admin diagnostics. Never exposes any part of the value. */
+export function encryptionKeyStatus(env: EnvReader = defaultEnv): "missing" | "malformed" | "ok" {
+  const raw = (env(`STEAM_HISTORY_ENC_KEY_V${CURRENT_KEY_VERSION}`) ?? "").trim();
+  if (!raw) return "missing";
+  return parseKeyMaterial(raw) ? "ok" : "malformed";
+}
+
 /** True when the CURRENT key version is configured and well formed (no value is exposed). */
 export function encryptionKeyReady(env: EnvReader = defaultEnv): boolean {
   return parseKeyMaterial(env(`STEAM_HISTORY_ENC_KEY_V${CURRENT_KEY_VERSION}`)) !== null;

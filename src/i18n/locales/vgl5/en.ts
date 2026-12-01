@@ -974,4 +974,5 @@ export const vgl5En = {
   "steamimp.live.download": "Downloading",
   "steamimp.live.decompress": "Decompressing",
   "steamimp.live.upload": "Uploading",
+  "steamimp.configDetail": "Steam Web API key: {api} · encryption key: {key} · storage: {storage}",
 } as const;

@@ -511,6 +511,15 @@ export function SteamAutoImport() {
       {!s.configReady ? (
         <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {t("steamimp.notConfigured")}
+          {s.config ? (
+            <span className="mt-1 block font-mono" data-steam-config>
+              {fill(t("steamimp.configDetail"), {
+                api: s.config.webApiKey ? "ok" : "missing",
+                key: s.config.encryptionKey,
+                storage: s.config.storage ? "ok" : "missing",
+              })}
+            </span>
+          ) : null}
         </p>
       ) : null}
 

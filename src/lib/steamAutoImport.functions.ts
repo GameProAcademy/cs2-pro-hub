@@ -55,6 +55,12 @@ export interface SteamImportStatus {
   steamVerified: boolean;
   steamIdSuffix: string | null;
   configReady: boolean;
+  /** Which server prerequisite is missing — booleans/enums only, never a value. */
+  config: {
+    webApiKey: boolean;
+    encryptionKey: "missing" | "malformed" | "ok";
+    storage: boolean;
+  } | null;
   authorization: null | {
     status: "active" | "paused" | "invalid" | "cursor_expired" | "revoked";
     codeHint: string | null;
@@ -243,6 +249,7 @@ export const getSteamAutoImportStatus = createServerFn({ method: "GET" })
         steamVerified: false,
         steamIdSuffix: null,
         configReady: false,
+        config: null,
         authorization: null,
         counts: empty,
       };
@@ -258,6 +265,12 @@ export const getSteamAutoImportStatus = createServerFn({ method: "GET" })
       .maybeSingle();
     // Storage not available (migration pending) counts as "not configured": nothing can be saved.
     const ready = (await configReady()) && !authReadError;
+    const { encryptionKeyStatus } = await import("@/lib/steam/autoimport/crypto.server");
+    const config = {
+      webApiKey: Boolean(apiKey()),
+      encryptionKey: encryptionKeyStatus(),
+      storage: !authReadError,
+    };
     const row = data as Record<string, unknown> | null;
     // Status must render even if the matches read fails (e.g. migration not applied yet).
     const matches = await loadMatches(context.userId, 200).catch(() => [] as SteamMatchView[]);
@@ -267,6 +280,7 @@ export const getSteamAutoImportStatus = createServerFn({ method: "GET" })
       steamVerified: Boolean(steamId64),
       steamIdSuffix: steamId64 ? steamId64.slice(-4) : null,
       configReady: ready,
+      config,
       authorization: row
         ? {
             status: row["status"] as NonNullable<SteamImportStatus["authorization"]>["status"],

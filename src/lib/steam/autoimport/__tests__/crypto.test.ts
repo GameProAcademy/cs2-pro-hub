@@ -6,6 +6,7 @@ import {
   decryptAuthCode,
   encryptAuthCode,
   encryptionKeyReady,
+  encryptionKeyStatus,
   parseKeyMaterial,
   SteamHistoryCryptoError,
 } from "../crypto.server";
@@ -79,6 +80,13 @@ describe("Steam history crypto (AES-256-GCM, key version, AAD binding)", () => {
     ).toBe(32);
     expect(parseKeyMaterial(btoa("too short"))).toBeNull();
     expect(parseKeyMaterial("")).toBeNull();
+  });
+
+  it("diagnostics say missing / malformed / ok without exposing the key", () => {
+    expect(encryptionKeyStatus(env(undefined))).toBe("missing");
+    expect(encryptionKeyStatus(env("   "))).toBe("missing");
+    expect(encryptionKeyStatus(env("not-a-32-byte-key"))).toBe("malformed");
+    expect(encryptionKeyStatus(env(HEX_KEY))).toBe("ok");
   });
 
   it("the hint reveals only 2 + 2 characters", () => {

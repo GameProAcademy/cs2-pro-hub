@@ -997,4 +997,6 @@ export const vgl5Fr = {
   "steamimp.live.download": "Téléchargement",
   "steamimp.live.decompress": "Décompression",
   "steamimp.live.upload": "Envoi",
+  "steamimp.configDetail":
+    "Clé Steam Web API : {api} · clé de chiffrement : {key} · stockage : {storage}",
 } as const;

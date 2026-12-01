@@ -989,4 +989,6 @@ export const vgl5PtPT = {
   "steamimp.live.download": "A descarregar",
   "steamimp.live.decompress": "A descompactar",
   "steamimp.live.upload": "A enviar",
+  "steamimp.configDetail":
+    "Chave Steam Web API: {api} · chave de cifragem: {key} · armazenamento: {storage}",
 } as const;
