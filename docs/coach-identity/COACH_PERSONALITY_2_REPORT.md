@@ -11,7 +11,8 @@ Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, 
 | #476 | Correções da 1ª rodada real: exemplos nativos nos 5 idiomas, guard para "Seção — conteúdo", âncora do popup | `e5dea8cf` | `3ddd78fc` | `index-Dpt6eq8t` |
 | #477 | Voz do Jab Jabich prevalece no tamanho, orçamento 6144 tokens, galeria no celular, docs | `bbd70d01` | `2a953c8f` | `index-CF3Y269G` |
 | #478 | Um único alvo de tamanho (personagem vs temperamento), bordão opcional, Veterano 50–110 palavras | `b1996c7a` | `0b093c40` | `index-CF3Y269G` (mudança só no servidor) |
-| #479 | Proíbe copiar frases dos exemplos (abertura/encerramento "do mesmo tipo", frase do Jab só como tom) | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+| #479 | Proíbe copiar frases dos exemplos (abertura/encerramento "do mesmo tipo", frase do Jab só como tom) | `fb4ceb63` | `b0701f2b` | (só servidor) |
+| #480 | A linha `VOICE` deixa de citar a abertura com "N" (copiada literalmente) | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
 
 Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
 (`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
@@ -80,6 +81,11 @@ Após o #478: Jab Jabich respondeu sem truncar, mas **copiou literalmente** a fr
 precisava inventar um clutch…") como abertura de uma resposta sobre outra pergunta, com 209 palavras. O Resenha também
 reaproveitava a abertura do exemplo. #479: a linha `VOICE` não repete mais a frase do Jab, o bloco a marca como "tom,
 nunca copiar", e as aberturas/encerramentos pedem uma frase nova "do mesmo tipo".
+
+Após o #479: Jab Jabich não copiou mais a frase, encerrou com "RUSH B." e marcou o resultado como reconstruído, mas
+escreveu 221 palavras (o personagem estoico/curto **não** se manteve numa pergunta sobre uma partida, com muitos dados).
+B1ad3 + Resenha abriu com "**N** opening deaths? Você tá dando ingresso VIP…" — o "N" da abertura citada na linha `VOICE`
+vazou literalmente. #480: a linha `VOICE` não cita nenhuma frase do exemplo e proíbe placeholders.
 
 ## 5. Outros testes reais
 
