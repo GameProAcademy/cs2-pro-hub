@@ -53,8 +53,10 @@ export const COACH_MAX_PLAYER_MESSAGES_PER_HOUR = 20;
  * Output budget per reply. Reasoning models spend part of it on hidden thinking, so
  * it is well above the ~250-word answer the prompt asks for (900 truncated replies
  * in production on 2026-10-28; a truncated reply is rejected, see the provider).
+ * 6144 since Coach Personality 2.0: hidden reasoning reached 3 418 of 4 096 tokens and one
+ * Veteran reply was truncated on 2026-12-01 (only the tokens actually generated are billed).
  */
-export const COACH_MAX_REPLY_TOKENS = 4096;
+export const COACH_MAX_REPLY_TOKENS = 6144;
 
 /** Section names the reply uses, in the answer language (production replies drifted to English). */
 const SECTIONS: Record<Locale, [string, string, string]> = {

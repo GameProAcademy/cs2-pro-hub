@@ -35,3 +35,13 @@ Apenas termos documentados; nada inventado.
 - Humor: permitido só no **Resenha**, no máximo duas piadas sobre situações de jogo, nunca sobre a pessoa nem substituindo a análise.
 - Evitar soar artificial / excesso de texto: sem assinatura em toda resposta (a UI mostra o nome), filtros de "frases de chatbot" mantidos, limite de ~300 palavras mantido.
 - **Não** afirmamos aumento de engajamento ou retenção: não há dado experimental. Métrica sugerida para o futuro: distribuição de identidades salvas e mensagens/semana por temperamento (via `context_type`).
+
+## 4. Jab Jabich (Coach Personality 2.0, pesquisado em 2026-11-30)
+
+- Sapo de pelúcia com headset que ocupou a cadeira de treinador da Team Spirit no IEM Cologne Major 2026, quando hally e
+  S0tF1k não puderam estar presentes; a HLTV criou um perfil para ele; a equipe chegou à semifinal (dust2.us, skin.club,
+  ggscore, vpesports, esports.ru, cybersport.metaratings.ru, lenta.ru).
+- Decisão de produto: personagem da comunidade (`kind: "mascot"`, sem nome real), identidade estoica com humor seco e no
+  máximo um bordão ("RUSH B" / "DONK GO KILL"). O prompt **proíbe** afirmar fatos sobre times, torneios, jogadores ou a
+  "carreira" do sapo — nada disso é guardado no código (teste).
+- Nada sobre a saúde de pessoas reais é armazenado ou usado.

@@ -216,7 +216,7 @@ export function MyCoachDialog({
                     setStatus("idle");
                   }}
                   className={cn(
-                    "relative flex min-h-11 items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                    "relative flex min-h-11 flex-col items-center gap-1.5 rounded-lg border px-2 py-2 text-center sm:flex-row sm:gap-2.5 sm:px-2.5 sm:text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
                     on
                       ? "border-primary bg-primary/10 ring-1 ring-primary/40"
                       : "border-border bg-elevated/40 hover:border-primary/40",
@@ -225,11 +225,11 @@ export function MyCoachDialog({
                   data-selected={on ? "true" : undefined}
                 >
                   <CoachPersonaAvatar persona={p.id} size={52} rounded="lg" />
-                  <span className="min-w-0">
-                    <span className="block truncate font-display text-sm font-semibold text-foreground">
+                  <span className="w-full min-w-0">
+                    <span className="block font-display text-sm font-semibold leading-tight text-foreground sm:truncate">
                       {p.nick}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className="block text-xs leading-tight text-muted-foreground sm:truncate">
                       {p.realName ?? t("coachid.mascot")}
                     </span>
                   </span>

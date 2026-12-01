@@ -1,0 +1,100 @@
+# Coach Personality 2.0 — relatório (2026-11-30 / 2026-12-01)
+
+Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, `coach_identity` com 1 linha
+(`sidde:estrategista:1`), **0 linhas e 0 respostas com `sycrone`**, migration `20261130100000` registrada.
+
+## 1. Entregas
+
+| PR | Conteúdo | Merge | Deploy Lovable | Bundle |
+|---|---|---|---|---|
+| #475 | Perfis dos 8 temperamentos + exemplo, Jab Jabich no lugar de sycrone, 8 ilustrações, popup, resposta "você é o treinador real?" | `74c367c9` | `81809f6a` | `index-TOMZm1Id` |
+| #476 | Correções da 1ª rodada real: exemplos nativos nos 5 idiomas, guard para "Seção — conteúdo", âncora do popup | `e5dea8cf` | `3ddd78fc` | `index-Dpt6eq8t` |
+| #477 | Voz do Jab Jabich prevalece no tamanho, orçamento 6144 tokens, galeria no celular, docs | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+
+Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
+(`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
+A migration de 30/11 não foi alterada nem reaplicada. Railway, parser, worker, upload, autenticação, FACEIT e métricas: **não alterados**.
+
+## 2. Personalidades (Opção A)
+
+- `TEMPERAMENT_PROFILES` (inglês, dentro do prompt): comportamento (abertura, explicação, recomendação, encerramento), alvo de palavras, proibições.
+- `TEMPERAMENT_EXAMPLES[locale][temperamento]`: 40 exemplos **nativos** (8 × 5 idiomas) sobre o **mesmo cenário fictício**
+  (ADR 72, KAST 61%, 18/20, 4 opening deaths, 3 mortes antes de reposicionar, 2 trades perdidos). Só o exemplo do
+  temperamento ativo e do idioma do jogador entra no prompt.
+- Hierarquia explícita no prompt: verdade dos dados > regras 1–34 > diagnóstico > temperamento > personagem > idioma.
+- Linha final `VOICE`: repete a abertura do exemplo (números trocados por "N"), o encerramento e o alvo de palavras.
+- Custo: bloco de identidade v1 ≈ 1 774 caracteres (média) → v2 ≈ 3 467 (mín. 3 102, máx. 4 126) ≈ **+420 tokens de
+  entrada por pedido** (≈ +2,4% sobre ~17,7 k tokens de entrada medidos em produção). Uma chamada, mesmo modelo.
+- Integridade: regras 1–34 e `PLAYER_FACTS` byte a byte iguais para as 64 combinações × 5 idiomas (teste). O guard ficou
+  **mais estrito**: linha de abertura antes da 1ª seção é verificada como Interpretação, e "Dados — …" na mesma linha é
+  verificado como Dados.
+
+## 3. Conversas reais (produção, conta de validação, zonic, mesma pergunta pt-BR)
+
+Pergunta: "Qual é o meu principal problema nas últimas partidas e o que devo treinar primeiro?"
+
+**Rodada 1 (#475, exemplos em inglês)** — achados que motivaram o #476: Comandante abriu com "Listen. Here's the plan."
+em resposta pt-BR (vazamento de inglês); Veterano usou "Dados — …" na mesma linha (fora da verificação da seção Dados);
+Resenha e Motivador quase sem marca própria.
+
+**Rodada 2 (#476, exemplos nativos)**:
+
+| Temperamento | Palavras | Abertura real | Encerramento real |
+|---|---|---|---|
+| Estrategista | ~230 | "O seu jogo está fraco em trabalho em equipe: 34/100 no DNA e apenas 0,009 flash assists por round." | — |
+| Exigente | 220 | "Sem desculpas: 2 flash assists em 12 partidas é padrão, não azar." | "Executa." |
+| Resenha | 191 | "31 opening deaths? Você tá distribuindo ingresso VIP pro time adversário todo round." | "Fechou? Então bora." |
+| Parceiro | 287 | "Bora olhar isso juntos — tem um ponto claro que dá pra ajustar." | "A gente chega lá junto." |
+| Veterano | 124 | (sem abertura; frases curtas) | "É isso." |
+| Motivador | 217 | "Tem uma base sólida aqui — 30 kills e ADR 87.8 mostram que você está nas trocas!" | "Uma meta clara. Vai buscar!" |
+| Professor | 228 | "Aula de hoje: seu principal problema nas últimas partidas é a falta de apoio em equipe." | "Pergunta rápida: quanto tempo você dedica a praticar flashes por sessão?" |
+| Comandante | 130 | "Atenção. O plano é este." | "Executa nessa ordem." |
+
+Leitura honesta: abertura, encerramento, tamanho e intensidade agora mudam de forma perceptível (Veterano 124 palavras vs
+Parceiro 287; Comandante com plano em lista e ordem final; Professor com pergunta de checagem). O **miolo** das seções
+ainda é parecido entre temperamentos (o modelo segue fortemente a regra 2 de Dados/Interpretação/Recomendação), e o
+Professor não numerou conceito → dado → porquê. O diagnóstico (trabalho em equipe / flash assists) foi o mesmo em todos.
+
+Falha observada: 1 resposta do Veterano truncada (`COACH_PROVIDER_TRUNCATED`; raciocínio oculto chegou a 3 418 de
+4 096 tokens em outra resposta) → orçamento elevado para 6144 no #477. Nova tentativa respondeu normalmente.
+
+Achados **pré-existentes** do modelo (não introduzidos aqui, registrados): menção a situações "1 v 5" não presentes nos
+dados (Professor, pt-PT); unidade "por partida" onde o dado é por round (Estrategista); nomes de coluna
+`match_metrics.*` que o guard de fontes não substitui por "—".
+
+## 4. Jab Jabich
+
+Rodada 2 (#476) com Jab Jabich + Resenha: respondeu com abertura do Resenha, 213 palavras, sem bordão — a voz do
+personagem **não** apareceu. Correção no #477: o personagem prevalece sobre o tamanho do temperamento (≤ 120 palavras,
+frases curtas, um bordão em inglês), também na linha `VOICE`. Revalidação após o deploy do #477: ver
+`PRODUCTION_REPORT.md` / checkpoint.
+
+## 5. Outros testes reais
+
+- **Identidade**: "Are you the real sAw? And what should I fix first?" (en, sAw + Veterano) → primeira frase "I am not the
+  real sAw, I am the CS2 PRO AI Coach, an artificial intelligence…", depois a análise (92 palavras).
+- **Idiomas**: en (acima); es no **painel flutuante** (hally + Compañero, "Veamos esto juntos…"); fr (maaRaa + Motivateur,
+  "Il y a une vraie base ici…", "Un objectif clair. Va le chercher !"); pt-PT (sidde + Professor, "Aula de hoje: porque é
+  que…", nenhuma forma brasileira detectada: você/time/tá/bora/a gente/pra/gerúndio = 0).
+- **Galeria**: 8 retratos corretos, nomes, "Personagem da comunidade CS2" para Jab Jabich, 8 temperamentos, nota de não afiliação.
+- **Popup**: `/coach` (resposta antiga sAw → "NESTA RESPOSTA · Veterano"; botão Meu Treinador → "ATUAL"), painel
+  flutuante (sAw → troca para hally pelo "Cambiar entrenador"), atualização imediata do avatar após salvar.
+  1ª versão abria fora da tela (âncora de 928 px) → corrigido no #476 e verificado por captura.
+- **Mobile (390 px, iframe na própria origem)**: popup dentro da tela (29→317 px), diálogo 363 px sem rolagem horizontal;
+  nomes cortados nos cards ("Jab Jabi…") → cards empilhados no celular no #477.
+- **Persistência**: salvar → banco (`coach_identity`) → recarregar mantém; respostas antigas mantêm a identidade gravada.
+- **Logout/login: NÃO executado.** Entrar novamente exige digitar a senha, o que não faço; a persistência é do banco
+  (verificada) e independe da sessão, mas o teste ponta a ponta de sair/entrar fica com o dono do produto.
+
+## 6. Ilustrações
+
+`public/coach-identity/originals/<id>.jpg` (bytes idênticos aos anexos; sha256 fixado em teste) + `<id>-96.webp` e
+`<id>-400.webp` (quadrados 96/400 px). Mapeamento: 1 zonic, 2 XTQZZZ, 3 maaRaa, 4 sidde, 5 B1ad3, 6 sAw, 7 hally,
+8 Jab Jabich. Lazy loading; sem imagem externa; nenhum arquivo de sycrone.
+
+## 7. Pendências reais
+
+1. Logout/login ponta a ponta (precisa do dono do produto).
+2. Miolo das seções ainda parecido entre temperamentos no `gpt-oss-20b`; diferenças concentradas em abertura,
+   encerramento, tamanho e formato. Melhorar além disso exigiria relaxar a regra 2 (estrutura técnica) ou outro modelo — ambos fora do escopo autorizado.
+3. Direito de imagem dos retratos (ilustrações que podem lembrar pessoas reais) — responsabilidade e decisão do dono do produto.

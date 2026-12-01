@@ -25,13 +25,14 @@ import {
   TEMPERAMENT_EXAMPLE_FACTS,
   TEMPERAMENT_PROFILES,
   coachIdentityBlock,
+  coachVoiceReminder,
   ensureIdentityAnswer,
   identityFrom,
   identityFromTag,
   isIdentityQuestion,
   type CoachTemperamentId,
 } from "@/lib/coach/identity/coachIdentity";
-import { TEMPERAMENT_EXAMPLES } from "@/lib/coach/identity/temperamentExamples";
+import { JAB_STYLE, TEMPERAMENT_EXAMPLES } from "@/lib/coach/identity/temperamentExamples";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const LOCALES = COACH_LOCALES as Locale[];
@@ -279,6 +280,22 @@ describe("Jab Jabich replaces sycrone", () => {
     );
   });
 
+  it("its character overrides the temperament's length in the closing VOICE line (stoic, ≤ 120 words, one catchphrase)", () => {
+    for (const l of LOCALES) {
+      const v = coachVoiceReminder(
+        { persona: "jab_jabich", temperament: "professor", version: 2 },
+        l,
+      );
+      expect(v).toMatch(/stoic, dry, at most 120 words/);
+      expect(v).toMatch(/ONE of 'RUSH B' or 'DONK GO KILL' once/);
+      expect(v).toContain(JAB_STYLE[l]);
+    }
+    // Human coaches keep the temperament's own example and length.
+    expect(
+      coachVoiceReminder({ persona: "zonic", temperament: "professor", version: 2 }, "pt-BR"),
+    ).toMatch(/180–300 words/);
+  });
+
   it("works in the five languages (prompt and UI)", () => {
     for (const l of LOCALES) {
       const block = coachIdentityBlock(
@@ -345,6 +362,19 @@ describe("the eight supplied illustrations", () => {
     const files = COACH_PERSONAS.map((p) => p.avatar.file);
     expect(new Set(files).size).toBe(8);
     expect(new Set(Object.values(ORIGINALS)).size).toBe(8);
+  });
+});
+
+describe("reply budget and mobile gallery", () => {
+  it("the reply token budget leaves room for hidden reasoning (one Veteran reply was truncated at 4096)", () => {
+    expect(read("src/lib/coach/coachContext.ts")).toMatch(
+      /export const COACH_MAX_REPLY_TOKENS = 6144;/,
+    );
+  });
+  it("gallery cards stack portrait over the nick on phones so 'Jab Jabich' is not cut", () => {
+    const dialog = read("src/components/coach/identity/MyCoachDialog.tsx");
+    expect(dialog).toMatch(/flex-col items-center[^"]*sm:flex-row/);
+    expect(dialog).toMatch(/text-foreground sm:truncate/);
   });
 });
 
