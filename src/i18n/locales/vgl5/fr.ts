@@ -827,4 +827,19 @@ export const vgl5Fr = {
   "coachid.temperamentLabel": "Personnalité",
   "coachid.portraitAlt": "Illustration du coach IA inspiré de {nick}",
   "coachid.openIdentity": "Voir l’identité du coach {nick}",
+  "steamprobe.nav": "Steam : preuve de l’historique",
+  "steamprobe.title": "Preuve de la Steam Match History API",
+  "steamprobe.subtitle":
+    "Phase 1 de Steam Auto-Import : interroge GetNextMatchSharingCode avec TON compte Steam vérifié. Rien n’est enregistré ; aucune démo n’est téléchargée.",
+  "steamprobe.authCode": "Game Authentication Code (secret)",
+  "steamprobe.authHelp":
+    "Format AAAA-AAAAA-AAAA. Créé sur help.steampowered.com → Counter-Strike 2 → « Accès à ton historique de matchs ». Ce n’est ni ton mot de passe ni Steam Guard. Utilisé seulement pour cette requête, jamais enregistré.",
+  "steamprobe.knownCode": "Match Sharing Code récent (CSGO-…)",
+  "steamprobe.knownHelp":
+    "Code d’un de tes matchs, d’un mois maximum (règle de Valve). Il identifie le match ; ce n’est pas un mot de passe.",
+  "steamprobe.pages": "Requêtes (1–5)",
+  "steamprobe.run": "Lancer la preuve",
+  "steamprobe.running": "Interrogation de Steam…",
+  "steamprobe.blocked": "Preuve non lancée : {reason}",
+  "steamprobe.result": "Résultat",
 } as const;
