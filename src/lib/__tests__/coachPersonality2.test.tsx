@@ -76,6 +76,14 @@ describe("eight temperament profiles", () => {
     }
   });
 
+  it("the English behaviour profiles quote no phrase the model could paste into another language", () => {
+    for (const t of COACH_TEMPERAMENT_IDS) {
+      const p = TEMPERAMENT_PROFILES[t];
+      // A quoted English phrase ("Listen. Here's the plan.") was pasted into pt-BR replies.
+      expect(`${p.behaviour} ${p.never}`, t).not.toMatch(/\('[^']+'\)|"[^"]+"/);
+    }
+  });
+
   it("examples are written in their own language (no English phrase leaking into the others)", () => {
     const english = /\b(?:the|you|your|with|before|after|next match|here's|listen)\b/i;
     for (const l of ["pt-BR", "pt-PT", "es", "fr"] as Locale[])

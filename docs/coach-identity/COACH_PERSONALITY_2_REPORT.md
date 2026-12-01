@@ -13,7 +13,8 @@ Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, 
 | #478 | Um único alvo de tamanho (personagem vs temperamento), bordão opcional, Veterano 50–110 palavras | `b1996c7a` | `0b093c40` | `index-CF3Y269G` (mudança só no servidor) |
 | #479 | Proíbe copiar frases dos exemplos (abertura/encerramento "do mesmo tipo", frase do Jab só como tom) | `fb4ceb63` | `b0701f2b` | (só servidor) |
 | #480 | A linha `VOICE` deixa de citar a abertura com "N" (copiada literalmente) | `fc131251` | `0349e67a` | (só servidor) |
-| #481 | Com identidade de treinador, resposta truncada é repetida 1 vez (mesmas mensagens) | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+| #481 | Com identidade de treinador, resposta truncada é repetida 1 vez (mesmas mensagens) | `349760a3` | `32365f1e` | (só servidor) |
+| #482 | Perfis (em inglês) sem frases entre aspas que o modelo colava em outro idioma | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
 
 Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
 (`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
@@ -74,6 +75,15 @@ Todas resolvidas no "Tentar novamente" do jogador (mesma reserva). O provedor, p
 ter sido cobradas. #481 repete **uma vez**, só quando há identidade de treinador e só para truncagem, com as mesmas
 mensagens — o mesmo custo do clique manual, sem o erro na tela. Monitorar a taxa (`[ai-coach] truncated with coach
 identity, one retry` nos logs).
+
+## 3.2 Últimas verificações
+
+- Após #480: B1ad3 + Resenha abriu com frase **nova** ("3 opening deaths? Você tá dando entrada de primeira em cada
+  round.") e encerrou com frase nova ("Bora melhorar a sua sobrevivência e virar o jogo!"); sem "N".
+- Após #481: XTQZZZ + Comandante abriu com **"Listen. Aqui vai o foco."** — o "Listen" vinha do perfil em inglês
+  ("Open with … ('Listen. Here's the plan.')"). #482 remove todas as frases entre aspas dos perfis (teste impede voltar).
+  A mesma resposta trouxe "30 % das mortes… 15 %" na Interpretação, porcentagens que não estão nos dados mas que o guard
+  aceitou por coincidirem com outros valores dos fatos — fragilidade **pré-existente** do guard (casamento só por valor).
 
 ## 4. Jab Jabich
 
