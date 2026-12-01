@@ -14,7 +14,8 @@ Estado de partida conferido: `main` `3dfebbe2` (#474), bundle `index-D5tFfGJZ`, 
 | #479 | Proíbe copiar frases dos exemplos (abertura/encerramento "do mesmo tipo", frase do Jab só como tom) | `fb4ceb63` | `b0701f2b` | (só servidor) |
 | #480 | A linha `VOICE` deixa de citar a abertura com "N" (copiada literalmente) | `fc131251` | `0349e67a` | (só servidor) |
 | #481 | Com identidade de treinador, resposta truncada é repetida 1 vez (mesmas mensagens) | `349760a3` | `32365f1e` | (só servidor) |
-| #482 | Perfis (em inglês) sem frases entre aspas que o modelo colava em outro idioma | (ver checkpoint) | (ver checkpoint) | (ver checkpoint) |
+| #482 | Perfis (em inglês) sem frases entre aspas que o modelo colava em outro idioma | `6ef7727a` | `f5a969c6` | `index-CF3Y269G` (cliente inalterado desde #477) |
+| #483 | Este relatório final e o checkpoint | — | — | — |
 
 Migration nova `20261201100000_coach_identity_jab_jabich` aplicada a partir de `main` `74c367c9` e registrada
 (`direct-main-74c367c9-20261201100000`). CHECK atual: `zonic, b1ad3, xtqzzz, hally, saw, jab_jabich, maaraa, sidde`.
@@ -85,6 +86,12 @@ identity, one retry` nos logs).
   A mesma resposta trouxe "30 % das mortes… 15 %" na Interpretação, porcentagens que não estão nos dados mas que o guard
   aceitou por coincidirem com outros valores dos fatos — fragilidade **pré-existente** do guard (casamento só por valor).
 
+- Após #482: XTQZZZ + Comandante abriu com "Atenção. O foco inicial é a sua performance em clutch." e fechou com
+  "Executa nessa ordem." — sem inglês; 164 palavras; nenhuma falha de pedido na última hora.
+- **Voltar ao padrão**: "Usar o Treinador CS2 PRO predefinido" → `coach_identity` com 0 linhas, botão volta ao ícone
+  padrão e abre direto a seleção; a resposta anterior continua "RESPOSTA DO XTQZZZ" (identidade histórica preservada).
+  A conta de validação ficou no Coach padrão.
+
 ## 4. Jab Jabich
 
 Rodada 2 (#476) com Jab Jabich + Resenha: respondeu com abertura do Resenha, 213 palavras, sem bordão — a voz do
@@ -131,6 +138,9 @@ vazou literalmente. #480: a linha `VOICE` não cita nenhuma frase do exemplo e p
 8 Jab Jabich. Lazy loading; sem imagem externa; nenhum arquivo de sycrone.
 
 ## 7. Pendências reais
+
+0. **Jab Jabich nem sempre mantém o personagem curto/estoico**: com a pergunta sobre a última partida (muitos dados), fez
+   221 palavras, embora sem copiar frases e fechando com "RUSH B.". Numa pergunta geral fez 117 palavras.
 
 1. Logout/login ponta a ponta (precisa do dono do produto).
 2. Miolo das seções ainda parecido entre temperamentos no `gpt-oss-20b`; diferenças concentradas em abertura,
