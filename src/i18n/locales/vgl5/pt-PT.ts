@@ -991,4 +991,6 @@ export const vgl5PtPT = {
   "steamimp.live.upload": "A enviar",
   "steamimp.configDetail":
     "Chave Steam Web API: {api} · chave de cifragem: {key} · armazenamento: {storage}",
+  "steamimp.diagnostics.title":
+    "Diagnóstico do servidor (só administrador; nenhum valor é mostrado)",
 } as const;

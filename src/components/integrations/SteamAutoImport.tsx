@@ -36,6 +36,7 @@ import { detectCompanion, type Companion } from "@/lib/steam/autoimport/companio
 import { decompressReplay } from "@/lib/steam/autoimport/decompress";
 import { isShareCode } from "@/lib/steam/autoimport/shareCode";
 import type { SteamMatchState } from "@/lib/steam/autoimport/state";
+import { getSteamDiagnostics } from "@/lib/steam.functions";
 import {
   connectSteamMatchHistory,
   getSteamAutoImportStatus,
@@ -406,6 +407,39 @@ function useAcquisition(onChanged: () => void) {
   return { companion, running, live, last, run };
 }
 
+/** Master-admin only: which Steam server settings the runtime sees (booleans, never values). */
+function SteamServerDiagnostics() {
+  const t = useT();
+  const diag = useQuery({
+    queryKey: ["steam-import", "diagnostics"],
+    queryFn: () => getSteamDiagnostics(),
+    staleTime: 30_000,
+  });
+  const d = diag.data;
+  if (!d) return null;
+  const items: Array<[string, boolean]> = [
+    ["STEAM_INTEGRATION_ENABLED", d.enabled],
+    ["STEAM_OPENID_REALM (https)", d.realm && d.transportSecure],
+    ["STEAM_OPENID_RETURN_URL (in realm)", d.returnUrl && d.returnUrlInsideRealm],
+    ["STEAM_OPENID_ENDPOINT", d.endpoint],
+    ["STEAM_WEB_API_KEY", d.webApiKey],
+    ["OpenID ready", d.openidReady],
+    ["Web API ready", d.webApiReady],
+  ];
+  return (
+    <div className="mt-2 space-y-1" data-steam-diagnostics={d.openidReady ? "ready" : "not_ready"}>
+      <p className="font-medium">{t("steamimp.diagnostics.title")}</p>
+      <ul className="grid gap-x-4 gap-y-0.5 font-mono sm:grid-cols-2">
+        {items.map(([name, ok]) => (
+          <li key={name} data-diag={name} data-ok={ok ? "1" : "0"}>
+            {ok ? "✓" : "✗"} {name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /* ----------------------------------------------------------------- page */
 
 export function SteamAutoImport() {
@@ -507,6 +541,11 @@ export function SteamAutoImport() {
         >
           {t("steamimp.adminPreview")}
         </p>
+      ) : null}
+      {s.adminPreview || !s.configReady ? (
+        <div className="rounded-lg border border-border bg-background/40 px-3 py-2 text-xs text-muted-foreground">
+          <SteamServerDiagnostics />
+        </div>
       ) : null}
       {!s.configReady ? (
         <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
