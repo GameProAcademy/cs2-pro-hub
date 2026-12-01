@@ -1,5 +1,7 @@
 # Coach Identity — relatório de produção (2026-11-29/30)
 
+> Histórico da v1. Estado atual (v2, Jab Jabich, ilustrações, popup): `COACH_PERSONALITY_2_REPORT.md`.
+
 ## Entregas
 | PR | Conteúdo | Merge |
 |---|---|---|
