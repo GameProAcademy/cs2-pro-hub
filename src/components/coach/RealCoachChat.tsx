@@ -319,7 +319,7 @@ function Bubble({
         <CoachIdentityPopover identity={message.identity!} source="message">
           <button
             type="button"
-            className="mt-1 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-1 h-8 w-8 shrink-0 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={t("coachid.openIdentity").replace("{nick}", persona.nick)}
             aria-haspopup="dialog"
             data-coach-avatar="persona"

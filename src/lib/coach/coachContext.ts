@@ -1079,7 +1079,7 @@ export function buildCoachMessages(
   return [
     {
       role: "system",
-      content: `${coachSystemPrompt(locale)}${identity ? `\n\n${coachIdentityBlock(identity, locale)}` : ""}\n\nPLAYER_FACTS = ${JSON.stringify(facts)}\n\nPLAYER_ADDRESS = ${JSON.stringify(addressing)}${identity ? `\n\n${coachVoiceReminder(identity)}` : ""}`,
+      content: `${coachSystemPrompt(locale)}${identity ? `\n\n${coachIdentityBlock(identity, locale)}` : ""}\n\nPLAYER_FACTS = ${JSON.stringify(facts)}\n\nPLAYER_ADDRESS = ${JSON.stringify(addressing)}${identity ? `\n\n${coachVoiceReminder(identity, locale)}` : ""}`,
     },
     ...history.slice(-COACH_MAX_HISTORY).map((turn) => ({
       role: turn.role === "coach" ? ("assistant" as const) : ("user" as const),

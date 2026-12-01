@@ -31,26 +31,58 @@ import {
   isIdentityQuestion,
   type CoachTemperamentId,
 } from "@/lib/coach/identity/coachIdentity";
+import { TEMPERAMENT_EXAMPLES } from "@/lib/coach/identity/temperamentExamples";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const LOCALES = COACH_LOCALES as Locale[];
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
-const ex = (t: CoachTemperamentId) => TEMPERAMENT_PROFILES[t].example;
-const section = (t: CoachTemperamentId, name: "Data" | "Interpretation" | "Recommendation") => {
-  const m = new RegExp(`\\*\\*${name}\\*\\* — ([^\\n]*)`).exec(ex(t));
-  return m ? m[1]! : "";
+const HEADINGS: Record<Locale, [string, string, string]> = {
+  "pt-BR": ["Dados", "Interpretação", "Recomendação"],
+  "pt-PT": ["Dados", "Interpretação", "Recomendação"],
+  en: ["Data", "Interpretation", "Recommendation"],
+  es: ["Datos", "Interpretación", "Recomendación"],
+  fr: ["Données", "Interprétation", "Recommandation"],
 };
+const exL = (l: Locale, t: CoachTemperamentId) => TEMPERAMENT_EXAMPLES[l][t];
+const ex = (t: CoachTemperamentId) => exL("en", t);
+/** Lines under a section heading (own line), up to the next heading; "" when absent. */
+const sectionL = (l: Locale, t: CoachTemperamentId, i: 0 | 1 | 2) => {
+  const lines = exL(l, t).split("\n");
+  const start = lines.indexOf(`**${HEADINGS[l][i]}**`);
+  if (start < 0) return "";
+  const out: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^\*\*.+\*\*$/.test(line)) break;
+    out.push(line);
+  }
+  // The recommendation's last line is the closing line, not part of the section.
+  if (i === 2) out.pop();
+  return out.join("\n");
+};
+const NAMES = { Data: 0, Interpretation: 1, Recommendation: 2 } as const;
+const section = (t: CoachTemperamentId, name: keyof typeof NAMES) => sectionL("en", t, NAMES[name]);
 
 describe("eight temperament profiles", () => {
-  it("each has behaviour, prohibitions, a length target and a style example with the 3 sections", () => {
+  it("each has behaviour, prohibitions, a length target and, in EVERY language, a native style example with the 3 section names on their own lines", () => {
     for (const t of COACH_TEMPERAMENT_IDS) {
       const p = TEMPERAMENT_PROFILES[t];
       expect(p.behaviour.length, t).toBeGreaterThan(120);
       expect(p.never.length, t).toBeGreaterThan(20);
       expect(p.words[0]).toBeLessThan(p.words[1]);
-      for (const s of ["Data", "Interpretation", "Recommendation"] as const)
-        expect(section(t, s), `${t} ${s}`).not.toBe("");
+      for (const l of LOCALES)
+        for (const i of [0, 1, 2] as const)
+          expect(sectionL(l, t, i), `${l} ${t} ${i}`).not.toBe("");
     }
+  });
+
+  it("examples are written in their own language (no English phrase leaking into the others)", () => {
+    const english = /\b(?:the|you|your|with|before|after|next match|here's|listen)\b/i;
+    for (const l of ["pt-BR", "pt-PT", "es", "fr"] as Locale[])
+      for (const t of COACH_TEMPERAMENT_IDS) expect(exL(l, t), `${l} ${t}`).not.toMatch(english);
+    for (const t of COACH_TEMPERAMENT_IDS)
+      expect(exL("pt-PT", t), t).not.toMatch(
+        /\bvocê\b|\btime\b|\btá\b|\bbora\b|\ba gente\b|\bpra\b/i,
+      );
   });
 
   it("all examples use the SAME fake scenario: no number outside it in Data / Interpretation", () => {
@@ -65,10 +97,12 @@ describe("eight temperament profiles", () => {
   });
 
   it("Veteran is clearly the shortest and Teacher the longest", () => {
-    const len = Object.fromEntries(COACH_TEMPERAMENT_IDS.map((t) => [t, words(ex(t))]));
-    for (const t of COACH_TEMPERAMENT_IDS) {
-      if (t !== "veterano") expect(len["veterano"]!, t).toBeLessThan(len[t]! * 0.6);
-      if (t !== "professor") expect(len["professor"]!, t).toBeGreaterThan(len[t]!);
+    for (const l of LOCALES) {
+      const len = Object.fromEntries(COACH_TEMPERAMENT_IDS.map((t) => [t, words(exL(l, t))]));
+      for (const t of COACH_TEMPERAMENT_IDS) {
+        if (t !== "veterano") expect(len["veterano"]!, `${l} ${t}`).toBeLessThan(len[t]! * 0.6);
+        if (t !== "professor") expect(len["professor"]!, `${l} ${t}`).toBeGreaterThan(len[t]!);
+      }
     }
     expect(TEMPERAMENT_PROFILES.veterano.words[1]).toBeLessThan(
       TEMPERAMENT_PROFILES.professor.words[0],
@@ -91,38 +125,43 @@ describe("eight temperament profiles", () => {
     expect(ex("parceiro")).toMatch(/together/);
     expect(ex("parceiro")).toMatch(/\bOur plan\b|\bwe aim\b/);
     // Veteran: no opening line, short declaratives, no exclamation.
-    expect(ex("veterano").startsWith("**Data**")).toBe(true);
+    for (const l of LOCALES)
+      expect(exL(l, "veterano").startsWith(`**${HEADINGS[l][0]}**`)).toBe(true);
     expect(ex("veterano")).not.toContain("!");
     for (const s of section("veterano", "Interpretation").split(/(?<=\.)\s+/))
       expect(words(s)).toBeLessThanOrEqual(10);
     // Motivator: recognises a measured strength and sets a measurable goal.
     expect(ex("motivador")).toMatch(/Goal for the next match: at most 2/);
     // Teacher: numbered concept → data → why, steps, a check question.
-    expect(ex("professor")).toMatch(/\(1\) Concept:.*\(2\).*\(3\)/);
-    expect(ex("professor")).toMatch(/Step 1:.*Step 2:.*Step 3:/);
-    expect(ex("professor").trim().endsWith("?")).toBe(true);
+    expect(ex("professor")).toMatch(/1\. Concept:[\s\S]*2\.[\s\S]*3\. Why:/);
+    expect(ex("professor")).toMatch(/Step 1:[\s\S]*Step 2:[\s\S]*Step 3:/);
+    for (const l of LOCALES) expect(exL(l, "professor").trim().endsWith("?"), l).toBe(true);
     // Commander: ordered priorities and an order to execute.
-    expect(section("comandante", "Recommendation")).toMatch(/1\. First:.*2\. Second:.*3\. Third:/);
+    for (const l of LOCALES)
+      expect(sectionL(l, "comandante", 2), l).toMatch(/^1\. [\s\S]*\n2\. [\s\S]*\n3\. /);
     expect(ex("comandante")).toMatch(/Execute in that order\.$/);
   });
 
   it("the eight examples are structurally different, not synonyms of one reply", () => {
-    const set = (t: CoachTemperamentId) =>
-      new Set(
-        ex(t)
-          .replace(/\*\*(Data|Interpretation|Recommendation)\*\*/g, "")
-          .toLowerCase()
-          .match(/[a-z']+/g),
-      );
-    for (const a of COACH_TEMPERAMENT_IDS)
-      for (const b of COACH_TEMPERAMENT_IDS) {
-        if (a >= b) continue;
-        const A = set(a);
-        const B = set(b);
-        const inter = [...A].filter((w) => B.has(w)).length;
-        const jaccard = inter / (A.size + B.size - inter);
-        expect(jaccard, `${a} vs ${b}`).toBeLessThan(0.5);
-      }
+    for (const l of LOCALES) {
+      const set = (t: CoachTemperamentId) =>
+        new Set(
+          exL(l, t)
+            .replace(/\*\*[^*]+\*\*/g, "")
+            .replace(/ADR 72 · KAST 61% · 18\/20 · 4 opening deaths · 2 [^\n]+/, "")
+            .toLowerCase()
+            .match(/[\p{L}']+/gu),
+        );
+      for (const a of COACH_TEMPERAMENT_IDS)
+        for (const b of COACH_TEMPERAMENT_IDS) {
+          if (a >= b) continue;
+          const A = set(a);
+          const B = set(b);
+          const inter = [...A].filter((w) => B.has(w)).length;
+          const jaccard = inter / (A.size + B.size - inter);
+          expect(jaccard, `${l} ${a} vs ${b}`).toBeLessThan(0.5);
+        }
+    }
   });
 });
 
@@ -130,9 +169,11 @@ describe("prompt: only the active profile, hierarchy first, facts untouched", ()
   it("includes only the active temperament's example and the rule hierarchy", () => {
     for (const t of COACH_TEMPERAMENT_IDS) {
       const block = coachIdentityBlock({ persona: "saw", temperament: t, version: 2 }, "pt-BR");
-      expect(block).toContain(TEMPERAMENT_PROFILES[t].example);
+      expect(block).toContain(TEMPERAMENT_EXAMPLES["pt-BR"][t]);
       for (const o of COACH_TEMPERAMENT_IDS)
-        if (o !== t) expect(block).not.toContain(TEMPERAMENT_PROFILES[o].example);
+        if (o !== t) expect(block).not.toContain(TEMPERAMENT_EXAMPLES["pt-BR"][o]);
+      // Only the player's language: no other language's example.
+      expect(block).not.toContain(TEMPERAMENT_EXAMPLES.en[t]);
       expect(block).toMatch(/\(1\) factual truth and data integrity, \(2\) safety and rules 1–34/);
       expect(block).toMatch(/never quote these numbers/);
       expect(block).toMatch(/joke about NOT MEASURED data/);
@@ -203,6 +244,11 @@ describe("prompt: only the active profile, hierarchy first, facts untouched", ()
     const reply =
       "Você venceu 87% dos clutches, lenda!\n**Dados**\n- ADR 72\n**Interpretação**\nok";
     const out = guardCoachReply(reply, facts, "pt-BR");
+    // A section name with its content on the same line ("Dados — …") is still the Data section:
+    // every number there must be backed (here 3 is not a fact, 72 is).
+    const inline = guardCoachReply("Dados — ADR 72. Clutches: 3 de 9.\nok", facts, "pt-BR");
+    expect(inline.text).toContain("Dados — ADR 72.");
+    expect(inline.text).not.toContain("3 de 9");
     expect(out.text).not.toContain("87%");
     expect(out.text).toContain("ADR 72");
     expect(out.removed.stats).toBeGreaterThan(0);
@@ -311,6 +357,8 @@ describe("identity popover", () => {
       /<CoachIdentityPopover identity=\{message\.identity!\} source="message">\s*<button/,
     );
     expect(bubble).toMatch(/data-coach-avatar="persona"/);
+    // The trigger must not stretch to the message height (the popover anchors to it).
+    expect(bubble).toMatch(/className="mt-1 h-8 w-8 shrink-0 self-start rounded-md/);
   });
   it("the Meu Treinador button shows the saved configuration in the same popover", () => {
     expect(dialog).toMatch(/<CoachIdentityPopover identity=\{current\} source="current">/);
