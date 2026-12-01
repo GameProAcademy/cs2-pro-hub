@@ -14,17 +14,17 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 
 | Item                               | Valor                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fase atual                         | **VGL 5.2 — 17 ajustes visuais publicados e validados** — `docs/vgl52/VGL52_CHECKPOINT.md`                                                                               |
-| Etapa atual                        | Encerramento da VGL 5.2 (#458: correções pós-produção + docs)                                                                                                            |
-| Última etapa concluída             | VGL 5.2: #456–#457, migrations `20261129120000` e `20261129120100`, deploy `d882f5ae` (bundle `index-Dc-NRQGq`)                                                          |
+| Fase atual                         | **Steam Auto-Import 2.0** — `docs/steam-auto-import/CHECKPOINT.md` (ADR: `ACQUISITION.md`)                                                                               |
+| Etapa atual                        | Fases 3–6 (persistência cifrada, descoberta, aquisição via extensão, UI) em PR; flag `STEAM_AUTOIMPORT_ENABLED` OFF                                                      |
+| Última etapa concluída             | Steam Auto-Import fases 0–1: #484 (main `a300d472`), deploy `90f2aff9` (bundle `index-Ch4jMlg-`)                                                                         |
 | Operações em andamento             | Nenhuma                                                                                                                                                                  |
 | Processos em execução              | Nenhum                                                                                                                                                                   |
-| Branch ativa                       | `vgl51/z-docs`                                                                                                                                                           |
-| Último commit confirmado em `main` | `ac0ed668` (merge do #454)                                                                                                                                               |
-| Build validado em produção         | App: deploy `730d8151` de `ac0ed668` (bundle `index-CeYbIuH3`). Worker: inalterado                                                                                       |
+| Branch ativa                       | `feature/steam-autoimport-phase3-6`                                                                                                                                      |
+| Último commit confirmado em `main` | `a300d472` (merge do #484)                                                                                                                                               |
+| Build validado em produção         | App: deploy `90f2aff9` de `a300d472` (bundle `index-Ch4jMlg-`). Worker/Railway: inalterado                                                                               |
 | Gates mais recentes                | CI verde em todos os PRs #445–#454 antes do merge                                                                                                                        |
-| Problemas abertos                  | FACEIT sem conta com partidas CS2; PWA sem teste em iOS/macOS Safari/Edge/Android reais; perfil público com foto não testado                                             |
-| **Próxima ação exata**             | Dono: conectar uma conta FACEIT com histórico de CS2 e testar a instalação do PWA em iPhone/Android                                                                      |
+| Problemas abertos                  | Prova real Steam sem partida Valve elegível do dono; secret `STEAM_HISTORY_ENC_KEY_V1` a criar pelo dono; FACEIT sem conta com partidas CS2                              |
+| **Próxima ação exata**             | Dono: criar `STEAM_HISTORY_ENC_KEY_V1`; quando tiver partida Valve ≤ 1 mês, conectar em `/steam-import` e rodar a extensão (E2E)                                         |
 | Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migrations `20261128190000`, `20261129120000`, `20261129120100`; merges #445–#457; deploys `9958c379`, `daae8381`, `730d8151`, `d882f5ae` |
 | Ações manuais necessárias          | As do item "Próxima ação exata"                                                                                                                                          |
 

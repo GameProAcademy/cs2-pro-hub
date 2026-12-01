@@ -24,6 +24,7 @@ import { useState } from "react";
 
 import { SteamIcon } from "@/components/brand/BrandIcons";
 import { AccountShell } from "@/components/integrations/AccountShell";
+import { SteamAutoImportEntry } from "@/components/integrations/SteamAutoImport";
 import { LinkStateBadge } from "@/components/identity/LinkStateBadge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
@@ -262,6 +263,7 @@ export function SteamPanel({ callback }: SteamPanelProps) {
                 )}
                 {t("steam.action.unlink")}
               </Button>
+              <SteamAutoImportEntry />
             </>
           ) : null}
         </div>
