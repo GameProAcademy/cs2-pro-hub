@@ -60,7 +60,7 @@ the `/upload` intake were not changed.
 
 - Admin master account in production (`ia@gamepro.academy`): `/steam-import` opens in admin preview;
   **no Steam identity is linked to it** — no account in production has an OpenID-verified Steam
-  (only `thiago1010@msn.com` has a _correlated_, unverified one). Step 2 stays locked until the owner
+  (only one test account had a _correlated_, unverified one). Step 2 stays locked until the owner
   links Steam (OpenID) on the admin account.
 - Status reported "server configuration incomplete" right after the owner created
   `STEAM_HISTORY_ENC_KEY_V1`; a safe diagnostic (`webApiKey`/`encryptionKey: missing|malformed|ok`/
@@ -83,3 +83,11 @@ Replay = a real 112,183,291-byte CS2 demo, bzip2-compressed (71,257,260 bytes).
 
 Not covered by this harness (needs production + a real match): real Steam markup, real Valve replay
 hosts, the real `submitDemo()` upload and server-side de-duplication by SHA-256 (`reserve_demo_upload`).
+
+- Owner could not link his Steam on the admin account after unlinking it from a test account:
+  `steam_link_commit` treats ANY row of another player carrying the SteamID (even `disconnected` /
+  non-verified) as a takeover. With the owner's request, the SteamID was released on the test
+  account's 2 rows (`external_id` → NULL, rows kept, no match data touched), audited as
+  `steam_id_released`. Product defect recorded: an unlinked Steam can never be linked elsewhere; a
+  permanent fix in `steam_link_commit` (ignore disconnected / non-verified rows, release them inside
+  the link transaction) needs owner approval because it touches the OpenID flow.
