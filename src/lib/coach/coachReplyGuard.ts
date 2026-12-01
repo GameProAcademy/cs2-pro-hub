@@ -209,6 +209,19 @@ function sectionOf(line: string, names: [string, string, string], current: numbe
   return idx >= 0 ? idx : current;
 }
 
+/** "**Dados** — texto" / "Data: text" → the section index, the heading part and the content. */
+function inlineHeading(
+  line: string,
+  names: [string, string, string],
+): { idx: number; head: string; body: string } | null {
+  for (let idx = 0; idx < names.length; idx++) {
+    const n = names[idx]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = new RegExp(`^(\\s*[#>*_]*\\s*${n}[*_]*\\s*[—–:-]\\s*)(\\S.*)$`, "i").exec(line);
+    if (m) return { idx, head: m[1]!, body: m[2]! };
+  }
+  return null;
+}
+
 /** Splits a prose line into sentences, keeping the bullet / table prefix intact. */
 function sentences(line: string): string[] {
   // Split only on sentence punctuation followed by a space, so "13.9" stays one number.
@@ -252,7 +265,29 @@ export function guardCoachReply(
 
   const out: string[] = [];
   let section = -1;
+  const keepSentence = (s: string) => {
+    if (BENCHMARK.some((re) => re.test(s))) {
+      removed.comparisons++;
+      return false;
+    }
+    if (
+      numbersIn(s).some((n) => needsBacking(n, section, s) && !backed(n.value, n.decimals, numbers))
+    ) {
+      removed.stats++;
+      return false;
+    }
+    return true;
+  };
   for (const line of text.split("\n")) {
+    // "Dados — ADR 72 …": a section name followed by its content on the same line opens that
+    // section AND its content is checked like any other line of it (Coach Personality 2.0).
+    const inline = inlineHeading(line, names);
+    if (inline) {
+      section = inline.idx;
+      const body = sentences(inline.body).filter(keepSentence).join(" ").trim();
+      out.push(body ? inline.head + body : inline.head.replace(/[\s—–:-]+$/, ""));
+      continue;
+    }
     const next = sectionOf(line, names, section);
     if (next !== section) {
       section = next;
@@ -286,21 +321,7 @@ export function guardCoachReply(
       continue;
     }
     const prefix = line.match(/^\s*(?:[-*•]\s+|\d+\.\s+)?/)![0];
-    const kept = sentences(line.slice(prefix.length)).filter((s) => {
-      if (BENCHMARK.some((re) => re.test(s))) {
-        removed.comparisons++;
-        return false;
-      }
-      if (
-        numbersIn(s).some(
-          (n) => needsBacking(n, section, s) && !backed(n.value, n.decimals, numbers),
-        )
-      ) {
-        removed.stats++;
-        return false;
-      }
-      return true;
-    });
+    const kept = sentences(line.slice(prefix.length)).filter(keepSentence);
     const body = kept.join(" ").trim();
     if (body || !line.trim()) out.push(body ? prefix + body : line);
   }

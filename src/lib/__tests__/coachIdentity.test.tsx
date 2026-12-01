@@ -165,7 +165,7 @@ describe("layered prompt (A technical · B coach · C temperament · D language 
         // Facts and address byte-identical; only the ids-only VOICE line may follow them.
         const tail = sys.slice(sys.indexOf("PLAYER_FACTS = "));
         expect(tail.startsWith(factsPart)).toBe(true);
-        expect(tail.slice(factsPart.length)).toBe(`\n\n${coachVoiceReminder(c)}`);
+        expect(tail.slice(factsPart.length)).toBe(`\n\n${coachVoiceReminder(c, locale)}`);
         expect(sys).toContain(coachIdentityBlock(c, locale));
       }
     }
