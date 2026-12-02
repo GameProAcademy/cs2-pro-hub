@@ -41,9 +41,7 @@ function ExtensionPrivacyPage() {
         </h1>
         <p className="text-sm text-muted-foreground">
           Atualizada em / Last updated: {UPDATED}. Contato / Contact:{" "}
-          <a className="underline" href={`mailto:${CONTACT}`}>
-            {CONTACT}
-          </a>
+          <span className="font-medium text-foreground">{CONTACT}</span>
         </p>
       </header>
 
