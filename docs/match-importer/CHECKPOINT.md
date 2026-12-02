@@ -47,8 +47,10 @@ See `GAMERSCLUB_INVESTIGATION.md`. Automatic acquisition proven possible (plain 
 
 ## Blocked / pending (not claimed)
 
-- Migration `20261202100000` NOT applied: production DDL refused by the session permission guard
-  (2026-12-02). Code degrades: GC import shows "storage not configured" and never downloads.
+- Migration `20261202100000`: first attempt refused by the session permission guard; applied after the
+  owner's explicit authorization (2026-12-02): table created, RLS on, 0 policies, `anon`/`authenticated`
+  no privileges, `service_role` read/write, registered in `schema_migrations`; demo_jobs 61 / uploads 65
+  unchanged.
 - Real E2E with the backend: needs a match of the owner's own (GC: ≤ 7 days; Steam Valve: ≤ 1 month)
   and the extension installed in his browser. The owner's GC account has 0 matches; no recent Valve match.
 - Release to all players: Connected Accounts page is for everyone; Steam/GC import stay admin-only
