@@ -34,7 +34,7 @@ import { decompressReplay } from "@/lib/steam/autoimport/decompress";
 import type { SteamMatchState } from "@/lib/steam/autoimport/state";
 
 /** Served by the app (scripts/package-match-importer.sh → public/downloads). */
-export const MATCH_IMPORTER_VERSION = "0.2.0";
+export const MATCH_IMPORTER_VERSION = "1.0.0";
 export const MATCH_IMPORTER_ZIP = `/downloads/cs2pro-match-importer-${MATCH_IMPORTER_VERSION}.zip`;
 export const GC_MATCHES_URL = "https://gamersclub.com.br/my-matches";
 

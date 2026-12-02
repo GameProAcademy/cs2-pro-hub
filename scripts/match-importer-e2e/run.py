@@ -34,7 +34,12 @@ import fake_steam  # noqa: E402
 fake_steam.start()
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-ext = os.path.join(REPO, "extensions", "match-importer")
+# The published manifest never runs on localhost; the harness patches its own copy to do so.
+ext = os.path.join(work, "ext")
+shutil.copytree(os.path.join(REPO, "extensions", "match-importer"), ext)
+_mf = json.load(open(os.path.join(ext, "manifest.json")))
+_mf["content_scripts"][0]["matches"].append("http://localhost/*")
+json.dump(_mf, open(os.path.join(ext, "manifest.json"), "w"))
 rules = ", ".join(f"MAP {h} 127.0.0.1" for h in ["steamcommunity.com", "login.steampowered.com", "replay183.valve.net", "replay12.valve.net", "evil.example", "gamersclub.com.br", "demos.gamersclub.com.br"])
 with sync_playwright() as p:
     ctx = p.chromium.launch_persistent_context(os.path.join(work, "profile"), headless=True, channel="chromium", args=[
