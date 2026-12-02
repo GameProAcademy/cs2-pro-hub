@@ -9,9 +9,12 @@ const css = readFileSync("src/styles.css", "utf8");
 
 describe("ConnectionSuccessOverlay", () => {
   it("is shown only for a successful Steam or FACEIT callback", () => {
+    // The callbacks still land on /profile, which forwards to /connected-accounts (where it renders).
     const profile = readFileSync("src/routes/_authenticated/profile.tsx", "utf8");
-    expect(profile).toContain('search.connection === "steam_success"');
-    expect(profile).toContain('search.connection === "faceit_success"');
+    expect(profile).toMatch(/to: "\/connected-accounts"[\s\S]{0,120}connection: search\.connection/);
+    const page = readFileSync("src/routes/_authenticated/connected-accounts.tsx", "utf8");
+    expect(page).toContain('search.connection === "steam_success"');
+    expect(page).toContain('search.connection === "faceit_success"');
     const analysis = readFileSync("src/routes/_authenticated/analysis.tsx", "utf8");
     expect(analysis).toContain(
       'provider={search.connection === "faceit_success" ? "faceit" : null}',

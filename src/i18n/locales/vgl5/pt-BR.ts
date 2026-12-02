@@ -936,15 +936,15 @@ export const vgl5PtBR = {
   "steamimp.stop.DECRYPT_FAILED": "configuração do servidor",
   "steamimp.stop.NO_API_KEY": "configuração do servidor",
   "steamimp.step3.title": "Baixar as demos automaticamente",
-  "steamimp.step3.detecting": "Procurando a extensão CS2 PRO Steam Companion…",
+  "steamimp.step3.detecting": "Procurando a extensão CS2 PRO — Match Importer…",
   "steamimp.step3.detected":
-    "Extensão CS2 PRO Steam Companion ativa (v{version}). Ela usa a sua sessão Steam deste navegador para baixar os replays das suas partidas — nada da sessão sai do navegador.",
+    "Extensão CS2 PRO — Match Importer ativa (v{version}). Ela usa a sua sessão Steam deste navegador para baixar os replays das suas partidas — nada da sessão sai do navegador.",
   "steamimp.step3.run": "Buscar demos agora",
   "steamimp.step3.running": "Buscando, baixando e enviando…",
   "steamimp.step3.result":
     "{found} partida(s) com replay na Steam · {submitted} enviada(s) para análise · {failed} com erro",
   "steamimp.step3.missing":
-    "A extensão CS2 PRO Steam Companion não foi encontrada neste navegador. Sem ela, as partidas continuam sendo descobertas, mas a demo precisa ser enviada por você.",
+    "A extensão CS2 PRO — Match Importer não foi encontrada neste navegador. Sem ela, as partidas continuam sendo descobertas, mas a demo precisa ser enviada por você.",
   "steamimp.step3.assisted":
     "Modo assistido: abra suas partidas na Steam, clique em “Baixar replay GOTV”, extraia o .dem do arquivo .bz2 e envie em Analisar meu jogo.",
   "steamimp.step3.openGcpd": "Abrir minhas partidas na Steam",
@@ -1009,4 +1009,72 @@ export const vgl5PtBR = {
   "conn.gc.removedTitle": "Link da Gamers Club removido",
   "conn.gc.removedBody": "O link do perfil foi removido da sua conta.",
   "conn.gc.errorTitle": "Não foi possível salvar o link",
+  "conacc.nav": "Conectar Contas",
+  "conacc.navCount": "{n} de {total} plataformas conectadas",
+  "conacc.eyebrow": "Contas Conectadas",
+  "conacc.title": "Central de Integrações",
+  "conacc.description":
+    "Conecte suas plataformas competitivas e mantenha suas partidas sincronizadas com o CS2 PRO.",
+  "conacc.state.connected": "conectada",
+  "conacc.state.notConnected": "não conectada",
+  "conacc.state.declared": "link informado",
+  "conacc.summary.connected": "Plataformas conectadas",
+  "conacc.summary.overall": "Estado geral",
+  "conacc.summary.lastSync": "Última sincronização",
+  "conacc.summary.noSync": "Nenhuma registrada",
+  "conacc.summary.extension": "Extensão Match Importer",
+  "conacc.summary.platforms": "Estado por plataforma",
+  "conacc.overall.all": "Todas as plataformas conectadas",
+  "conacc.overall.partial": "Parcialmente conectado",
+  "conacc.overall.none": "Nenhuma plataforma conectada",
+  "conacc.shortcut":
+    "Steam, Gamers Club e FACEIT agora ficam numa página própria, com a importação de partidas.",
+  "conacc.manage": "Gerenciar contas",
+  "importer.card.title": "CS2 PRO — Match Importer",
+  "importer.card.subtitle":
+    "Extensão única para importar as demos das suas partidas da Steam e da Gamers Club.",
+  "importer.card.privacy":
+    "A extensão usa as suas próprias sessões neste navegador, não guarda nada e nunca lê senhas ou cookies. As demos entram pelo mesmo envio do upload manual.",
+  "importer.state.detecting": "Procurando extensão…",
+  "importer.state.active": "Ativa · v{version}",
+  "importer.state.outdated": "Desatualizada · v{version}",
+  "importer.state.missing": "Não instalada",
+  "importer.install.step1": "Baixe o pacote da extensão abaixo e descompacte o arquivo .zip.",
+  "importer.install.step2":
+    "No Chrome abra chrome://extensions (no Edge: edge://extensions) e ative o Modo do desenvolvedor.",
+  "importer.install.step3": "Clique em “Carregar sem compactação” e escolha a pasta descompactada.",
+  "importer.install.step4": "Volte a esta página: a extensão aparece como ativa.",
+  "importer.download": "Baixar extensão v{version}",
+  "gcimp.title": "Importar demos da Gamers Club",
+  "gcimp.disabled":
+    "A importação de demos da Gamers Club ainda não está disponível para a sua conta.",
+  "gcimp.adminPreview":
+    "Pré-visualização de administrador: desligada para os jogadores até a validação terminar.",
+  "gcimp.how":
+    "Com a extensão instalada e logado na Gamers Club neste navegador, o CS2 PRO encontra suas partidas recentes e importa as demos disponíveis (a GC mantém cada demo por 7 dias). Só importamos se a Steam da sua conta GC for a mesma Steam verificada no CS2 PRO.",
+  "gcimp.run": "Importar demos da GC agora",
+  "gcimp.running": "Buscando, baixando e enviando…",
+  "gcimp.openGc": "Abrir minhas partidas na GC",
+  "gcimp.needSteam": "Vincule e verifique sua Steam (acima) para importar da Gamers Club.",
+  "gcimp.needExtension":
+    "Instale a extensão CS2 PRO — Match Importer para importar automaticamente.",
+  "gcimp.result":
+    "{found} partida(s) recente(s) na GC · {submitted} enviada(s) para análise · {failed} com erro",
+  "gcimp.empty": "Nenhuma partida da Gamers Club importada ainda.",
+  "gcimp.mapUnknown": "Mapa desconhecido",
+  "gcimp.live.download": "Baixando",
+  "gcimp.live.prepare": "Validando",
+  "gcimp.live.upload": "Enviando",
+  "gcimp.error.GC_LOGIN_REQUIRED": "Entre na Gamers Club neste navegador e tente de novo.",
+  "gcimp.error.GC_ACCOUNT_MISMATCH":
+    "A conta Gamers Club logada neste navegador está ligada a outra Steam. Nada foi importado.",
+  "gcimp.error.GC_STEAM_NOT_LINKED":
+    "Sua conta Gamers Club não informa uma Steam; não é possível confirmar que é sua.",
+  "gcimp.error.NO_VERIFIED_STEAM": "Vincule e verifique sua Steam primeiro.",
+  "gcimp.error.DISABLED": "Funcionalidade indisponível para a sua conta.",
+  "gcimp.error.TIMEOUT": "A extensão não respondeu a tempo. Tente de novo.",
+  "gcimp.error.generic":
+    "Não foi possível concluir a importação ({code}). Nada foi marcado como processado.",
+  "gcimp.error.NOT_CONFIGURED":
+    "O armazenamento da importação da Gamers Club ainda não foi configurado no servidor. Nada é baixado até isso ser resolvido.",
 } as const;

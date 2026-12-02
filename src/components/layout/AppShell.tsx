@@ -10,6 +10,7 @@ import { LanguageSelector } from "@/components/common/LanguageSelector";
 import { Brand } from "@/components/layout/Brand";
 import { PendingActionsBadge } from "@/components/pipeline/PendingActionsBanner";
 import { UserAvatar } from "@/components/common/UserAvatar";
+import { ConnectedAccountsButton } from "@/components/integrations/ConnectedAccountsSummary";
 import { Button } from "@/components/ui/button";
 import { DEMO_DATA } from "@/config/app";
 import { NotificationBell } from "@/components/notifications/NotificationComponents";
@@ -238,6 +239,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined 
             {t("vgl52.nav.viewProfile")}
           </Link>
         </Button>
+        {/* Contas Conectadas: integrations hub, between "Ver perfil" and "Sair". */}
+        <ConnectedAccountsButton
+          onNavigate={onNavigate}
+          active={isOnPath(pathname, "/connected-accounts")}
+        />
         <Button
           variant="ghost"
           size="sm"

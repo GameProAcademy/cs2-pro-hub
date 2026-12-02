@@ -38,6 +38,9 @@ function companion(
       replays.push(url);
       return opts.replay ? opts.replay(url) : new Uint8Array([0x42, 0x5a, 0x68]);
     },
+    async fetchFile(url) {
+      return this.fetchReplay(url);
+    },
   };
 }
 

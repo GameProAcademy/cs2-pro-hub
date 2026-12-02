@@ -91,12 +91,14 @@ describe("PM5 FACEIT configuration", () => {
 });
 
 describe("PM5 — FACEIT card placement", () => {
-  it("returns the OAuth callback to /profile, where the card is mounted in real mode", () => {
+  it("returns the OAuth callback to /profile, which forwards it to Contas Conectadas (card there)", () => {
     const callback = readFileSync("src/lib/faceit/faceit.callback.server.ts", "utf8");
     expect(callback).toContain('"/profile?connection=faceit_success"');
     expect(callback).toContain("`/profile?connection=faceit_error&reason=");
     const profile = readFileSync("src/routes/_authenticated/profile.tsx", "utf8");
-    expect(profile).toMatch(/<FaceitPanel callback=\{faceitCallback\} \/>/);
+    expect(profile).toMatch(/to: "\/connected-accounts"[\s\S]{0,120}connection: search\.connection/);
+    const hub = readFileSync("src/routes/_authenticated/connected-accounts.tsx", "utf8");
+    expect(hub).toMatch(/<FaceitPanel callback=\{faceitCallback\} \/>/);
   });
 });
 

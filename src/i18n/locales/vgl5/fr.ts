@@ -941,15 +941,15 @@ export const vgl5Fr = {
   "steamimp.stop.DECRYPT_FAILED": "configuration du serveur",
   "steamimp.stop.NO_API_KEY": "configuration du serveur",
   "steamimp.step3.title": "Télécharger les démos automatiquement",
-  "steamimp.step3.detecting": "Recherche de l'extension CS2 PRO Steam Companion…",
+  "steamimp.step3.detecting": "Recherche de l'extension CS2 PRO — Match Importer…",
   "steamimp.step3.detected":
-    "Extension CS2 PRO Steam Companion active (v{version}). Elle utilise la session Steam de ce navigateur pour télécharger les replays de vos matchs — rien de la session ne quitte le navigateur.",
+    "Extension CS2 PRO — Match Importer active (v{version}). Elle utilise la session Steam de ce navigateur pour télécharger les replays de vos matchs — rien de la session ne quitte le navigateur.",
   "steamimp.step3.run": "Récupérer les démos",
   "steamimp.step3.running": "Recherche, téléchargement et envoi…",
   "steamimp.step3.result":
     "{found} match(s) avec replay sur Steam · {submitted} envoyé(s) pour analyse · {failed} en erreur",
   "steamimp.step3.missing":
-    "L'extension CS2 PRO Steam Companion est introuvable dans ce navigateur. Sans elle, les matchs sont toujours découverts, mais vous devez envoyer la démo vous-même.",
+    "L'extension CS2 PRO — Match Importer est introuvable dans ce navigateur. Sans elle, les matchs sont toujours découverts, mais vous devez envoyer la démo vous-même.",
   "steamimp.step3.assisted":
     "Mode assisté : ouvrez vos matchs sur Steam, cliquez sur « Télécharger le replay GOTV », extrayez le .dem du fichier .bz2 et envoyez-le dans Analyser mon jeu.",
   "steamimp.step3.openGcpd": "Ouvrir mes matchs sur Steam",
@@ -1014,4 +1014,72 @@ export const vgl5Fr = {
   "conn.gc.removedTitle": "Lien Gamers Club supprimé",
   "conn.gc.removedBody": "Le lien du profil a été supprimé de votre compte.",
   "conn.gc.errorTitle": "Impossible d'enregistrer le lien",
+  "conacc.nav": "Connecter des comptes",
+  "conacc.navCount": "{n} sur {total} plateformes connectées",
+  "conacc.eyebrow": "Comptes connectés",
+  "conacc.title": "Centre d'intégrations",
+  "conacc.description":
+    "Connectez vos plateformes compétitives et gardez vos matchs synchronisés avec CS2 PRO.",
+  "conacc.state.connected": "connecté",
+  "conacc.state.notConnected": "non connecté",
+  "conacc.state.declared": "lien enregistré",
+  "conacc.summary.connected": "Plateformes connectées",
+  "conacc.summary.overall": "État général",
+  "conacc.summary.lastSync": "Dernière synchronisation",
+  "conacc.summary.noSync": "Aucune enregistrée",
+  "conacc.summary.extension": "Extension Match Importer",
+  "conacc.summary.platforms": "État par plateforme",
+  "conacc.overall.all": "Toutes les plateformes connectées",
+  "conacc.overall.partial": "Partiellement connecté",
+  "conacc.overall.none": "Aucune plateforme connectée",
+  "conacc.shortcut":
+    "Steam, Gamers Club et FACEIT ont maintenant leur propre page, avec l'import des matchs.",
+  "conacc.manage": "Gérer les comptes",
+  "importer.card.title": "CS2 PRO — Match Importer",
+  "importer.card.subtitle":
+    "Une seule extension pour importer les démos de vos matchs Steam et Gamers Club.",
+  "importer.card.privacy":
+    "L'extension utilise vos propres sessions dans ce navigateur, ne stocke rien et ne lit jamais mots de passe ni cookies. Les démos passent par le même flux que l'envoi manuel.",
+  "importer.state.detecting": "Recherche de l'extension…",
+  "importer.state.active": "Active · v{version}",
+  "importer.state.outdated": "Obsolète · v{version}",
+  "importer.state.missing": "Non installée",
+  "importer.install.step1":
+    "Téléchargez le paquet de l'extension ci-dessous et décompressez le .zip.",
+  "importer.install.step2":
+    "Dans Chrome ouvrez chrome://extensions (Edge : edge://extensions) et activez le Mode développeur.",
+  "importer.install.step3":
+    "Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier décompressé.",
+  "importer.install.step4": "Revenez sur cette page : l'extension apparaît comme active.",
+  "importer.download": "Télécharger l'extension v{version}",
+  "gcimp.title": "Importer les démos Gamers Club",
+  "gcimp.disabled": "L'import des démos Gamers Club n'est pas encore disponible pour votre compte.",
+  "gcimp.adminPreview":
+    "Aperçu administrateur : désactivé pour les joueurs jusqu'à la fin de la validation.",
+  "gcimp.how":
+    "Avec l'extension installée et connecté à Gamers Club dans ce navigateur, CS2 PRO trouve vos matchs récents et importe les démos disponibles (GC garde chaque démo 7 jours). Nous n'importons que si le Steam de votre compte GC est le même Steam vérifié sur CS2 PRO.",
+  "gcimp.run": "Importer les démos GC",
+  "gcimp.running": "Recherche, téléchargement et envoi…",
+  "gcimp.openGc": "Ouvrir mes matchs GC",
+  "gcimp.needSteam": "Liez et vérifiez votre Steam (ci-dessus) pour importer depuis Gamers Club.",
+  "gcimp.needExtension":
+    "Installez l'extension CS2 PRO — Match Importer pour importer automatiquement.",
+  "gcimp.result":
+    "{found} match(s) GC récent(s) · {submitted} envoyé(s) pour analyse · {failed} en erreur",
+  "gcimp.empty": "Aucun match Gamers Club importé pour l'instant.",
+  "gcimp.mapUnknown": "Carte inconnue",
+  "gcimp.live.download": "Téléchargement",
+  "gcimp.live.prepare": "Validation",
+  "gcimp.live.upload": "Envoi",
+  "gcimp.error.GC_LOGIN_REQUIRED": "Connectez-vous à Gamers Club dans ce navigateur et réessayez.",
+  "gcimp.error.GC_ACCOUNT_MISMATCH":
+    "Le compte Gamers Club connecté ici est lié à un autre Steam. Rien n'a été importé.",
+  "gcimp.error.GC_STEAM_NOT_LINKED":
+    "Votre compte Gamers Club n'indique aucun Steam ; impossible de confirmer qu'il est à vous.",
+  "gcimp.error.NO_VERIFIED_STEAM": "Liez et vérifiez d'abord votre Steam.",
+  "gcimp.error.DISABLED": "Fonctionnalité indisponible pour votre compte.",
+  "gcimp.error.TIMEOUT": "L'extension n'a pas répondu à temps. Réessayez.",
+  "gcimp.error.generic": "L'import n'a pas pu aboutir ({code}). Rien n'a été marqué comme traité.",
+  "gcimp.error.NOT_CONFIGURED":
+    "Le stockage de l'import Gamers Club n'est pas encore configuré sur le serveur. Rien n'est téléchargé tant que ce n'est pas corrigé.",
 } as const;

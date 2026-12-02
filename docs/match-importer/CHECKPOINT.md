@@ -1,0 +1,56 @@
+# Match Importer (Steam + Gamers Club + FACEIT) — checkpoint
+
+Mission: "Extensão única de importação de partidas" (owner prompt 2026-12-02 03:40 BRT).
+
+## Audit at start (2026-12-02 ~03:45 BRT)
+
+| Item           | State                                                                                                          | Evidence                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| GitHub `main`  | `52767431` (#490), CI green (H.3-E activation gate duplicate push run = known)                                 | check-runs API                  |
+| Lovable        | synced `52767431`, published                                                                                   | `get_project.latest_commit_sha` |
+| Railway parser | `/health` ok; `/version` demoparser2 0.42.2, build_revision `git:4f7466ec…`, `declared_revision_matches: true` | owner Chrome                    |
+| DB             | 61 demo_jobs, 21 matches, 65 uploads; Steam auto-import tables RLS on, 0 policies, empty                       | query_database                  |
+
+## Gamers Club investigation
+
+See `GAMERSCLUB_INVESTIGATION.md`. Automatic acquisition proven possible (plain `.dem`, extension-only).
+
+## Implemented (branch `feature/match-importer-gc`)
+
+- Extension renamed and modularised: `extensions/match-importer` v0.2.0 — adapters (steam, gamersclub),
+  core allowlist + shared streaming download (interrupted / incomplete / size cap), popup, icons; package
+  `public/downloads/cs2pro-match-importer-0.2.0.zip` (served to players) via `scripts/package-match-importer.sh`.
+- App: `src/lib/importer/demoFile.ts` (shared dem/bzip2/gzip + CS2 header), `src/lib/importer/gamersclub.ts`
+  (GC adapter: parsers, scan, acquire), `companion.fetchFile`.
+- Server: `src/lib/gcImport.functions.ts` (flag `GC_IMPORT_ENABLED`, default OFF → admin only; identity =
+  GC session SteamID equals OpenID SteamID; job link; origin `gamers_club`), migration
+  `20261202100000_match_importer_gc.sql` (gc_match_imports, RLS, server-only).
+- UI: `/connected-accounts` (Central de Integrações: summary, extension card, Steam / Gamers Club (+ GC
+  import) / FACEIT cards reused), sidebar "Conectar Contas" (logos colored/gray + text state), Profile keeps
+  a shortcut and forwards Steam/FACEIT callbacks; popups (8 s, latched) on the new page.
+
+## Tests
+
+- Unit/integration (CI): `src/lib/importer/__tests__/*`, `src/components/integrations/__tests__/connectedAccounts.test.ts`,
+  GC allowlist + e-mail stripping in `steam/autoimport/__tests__/guarantees.test.ts`; full suite: only the
+  disposable-PostgreSQL test fails locally (same on `main`).
+- Real extension, simulated platforms (`scripts/match-importer-e2e`, Chrome for Testing):
+
+| Mode                                       | Result                                                                                                                                                                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gc_ok                                      | v0.2.0 detected; `/me` reaches the page as `{id, steamid}` only; 6 forbidden URLs refused; expired match not downloaded; submitted `gamersclub_28390000.dem` 148,653,731 B, SHA-256 `1742c5fc…4015` = the real GC file |
+| gc_mismatch                                | `GC_ACCOUNT_MISMATCH`, nothing downloaded                                                                                                                                                                              |
+| gc_expired                                 | redirect off demo host → `GC_DEMO_EXPIRED`, nothing submitted                                                                                                                                                          |
+| gc_interrupted                             | connection cut after 5 MB → `DOWNLOAD_INTERRUPTED`, nothing submitted                                                                                                                                                  |
+| gc_login                                   | `GC_LOGIN_REQUIRED`                                                                                                                                                                                                    |
+| steam ok / corrupt / mismatch (regression) | identical SHA `985f5b78…`; `CRC_MISMATCH`; `STEAM_ACCOUNT_MISMATCH`                                                                                                                                                    |
+
+## Blocked / pending (not claimed)
+
+- Migration `20261202100000` NOT applied: production DDL refused by the session permission guard
+  (2026-12-02). Code degrades: GC import shows "storage not configured" and never downloads.
+- Real E2E with the backend: needs a match of the owner's own (GC: ≤ 7 days; Steam Valve: ≤ 1 month)
+  and the extension installed in his browser. The owner's GC account has 0 matches; no recent Valve match.
+- Release to all players: Connected Accounts page is for everyone; Steam/GC import stay admin-only
+  (`STEAM_AUTOIMPORT_ENABLED` / `GC_IMPORT_ENABLED` unset) until real E2E + common-user validation.
+- Chrome Web Store: not published (owner decision).

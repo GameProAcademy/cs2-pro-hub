@@ -3,13 +3,17 @@ import { describe, expect, it } from "vitest";
 
 const root = new URL("../../../../../", import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, root), "utf8");
-// The extension file is a classic script (no module system): evaluate it against a sandbox `self`.
+// The extension files are classic scripts (no module system): evaluate them against a sandbox `self`.
 const sandbox: Record<string, unknown> = {};
-new Function("self", read("extensions/steam-companion/allowlist.js"))(sandbox);
+for (const f of ["adapters/steam.js", "adapters/gamersclub.js", "core/allowlist.js"]) {
+  new Function("self", read(`extensions/match-importer/${f}`))(sandbox);
+}
 const allow = sandbox["CS2PRO_ALLOWLIST"] as {
   isAllowedTextUrl: (u: string) => boolean;
   isAllowedReplayUrl: (u: string) => boolean;
+  isAllowedFileUrl: (u: string) => boolean;
   isAllowedFinalUrl: (u: string) => boolean;
+  platformOfPage: (u: string) => string | null;
 };
 
 describe("companion extension allowlist", () => {
@@ -56,15 +60,16 @@ describe("companion extension allowlist", () => {
   });
 
   it("the extension stores nothing and never reads cookies", () => {
-    const manifest = JSON.parse(read("extensions/steam-companion/manifest.json")) as {
+    const manifest = JSON.parse(read("extensions/match-importer/manifest.json")) as {
       permissions: string[];
       host_permissions: string[];
       content_scripts: Array<{ matches: string[] }>;
     };
-    expect(manifest.permissions).toEqual([]);
+    // activeTab only (popup reads the current tab's URL on click); no storage/cookies/tabs/history.
+    expect(manifest.permissions).toEqual(["activeTab"]);
     expect(
       manifest.host_permissions.every((h) =>
-        /steamcommunity\.com|steampowered\.com|valve\.net/.test(h),
+        /steamcommunity\.com|steampowered\.com|valve\.net|gamersclub\.com\.br/.test(h),
       ),
     ).toBe(true);
     expect(
@@ -72,9 +77,17 @@ describe("companion extension allowlist", () => {
         /gamepro\.network|gameprohub\.lovable\.app|localhost/.test(m),
       ),
     ).toBe(true);
-    const code =
-      read("extensions/steam-companion/background.js") +
-      read("extensions/steam-companion/content.js");
+    const code = [
+      "background.js",
+      "content.js",
+      "core/allowlist.js",
+      "core/download.js",
+      "adapters/steam.js",
+      "adapters/gamersclub.js",
+      "popup/popup.js",
+    ]
+      .map((f) => read(`extensions/match-importer/${f}`))
+      .join("\n");
     expect(code).not.toMatch(
       /chrome\.cookies|chrome\.storage|localStorage|indexedDB|document\.cookie/,
     );
@@ -143,5 +156,60 @@ describe("server guarantees (source)", () => {
     expect(fns).not.toMatch(/valve\.net|\.dem\.bz2/);
     expect(sync).not.toMatch(/valve\.net|\.dem\.bz2/);
     expect(fns).not.toMatch(/faceit/i);
+  });
+});
+
+describe("Match Importer — Gamers Club adapter allowlist", () => {
+  it("allows only the observed Gamers Club endpoints and demo host", () => {
+    for (const ok of [
+      "https://gamersclub.com.br/api/v1/user/me",
+      "https://gamersclub.com.br/api/box/init/2846216",
+      "https://gamersclub.com.br/players/get_playerLobbyResults/2026-12/1",
+      "https://gamersclub.com.br/lobby/match/28390000/1",
+      "https://gamersclub.com.br/lobby/demoDownload/28390000",
+    ]) {
+      expect(allow.isAllowedTextUrl(ok), ok).toBe(true);
+    }
+    for (const bad of [
+      "https://gamersclub.com.br/api/v1/user/token?service=coins",
+      "https://gamersclub.com.br/api/v1/user/me?x=1",
+      "https://gamersclub.com.br/players/get_playerLobbyResults/2026-12/99",
+      "https://gamersclub.com.br/lobby/match/28390000/2",
+      "https://gamersclub.com.br/carteira",
+      "http://gamersclub.com.br/api/v1/user/me",
+      "https://gamersclub.com.br.evil.com/api/v1/user/me",
+      "https://coins-api.gamersclub.com.br/v1/wallet/balance",
+    ]) {
+      expect(allow.isAllowedTextUrl(bad), bad).toBe(false);
+    }
+    expect(
+      allow.isAllowedFileUrl(
+        "https://demos.gamersclub.com.br/2026-11-29__2106__1__28390000__de_dust2__team-a__vs__team-b.dem",
+      ),
+    ).toBe(true);
+    expect(allow.isAllowedFileUrl("http://demos.gamersclub.com.br/abcdefgh.dem")).toBe(false);
+    expect(allow.isAllowedFileUrl("https://demos.gamersclub.com.br/../x.dem")).toBe(false);
+    expect(allow.isAllowedFileUrl("https://demos.gamersclub.com.br/abcdefgh.exe")).toBe(false);
+    expect(allow.platformOfPage("https://gamersclub.com.br/my-matches")).toBe("gamersclub");
+    expect(allow.platformOfPage("https://steamcommunity.com/id/x")).toBe("steam");
+    expect(allow.platformOfPage("https://gamepro.network/")).toBeNull();
+  });
+
+  it("strips e-mail and name from the Gamers Club account answer before it leaves the extension", () => {
+    const gc = (
+      sandbox["CS2PRO_ADAPTERS"] as Record<string, { sanitize: (u: string, t: string) => string }>
+    )["gamersclub"]!;
+    const out = gc.sanitize(
+      "https://gamersclub.com.br/api/v1/user/me",
+      JSON.stringify({
+        id: 1,
+        steamid: "76561198000000001",
+        email: "a@b.c",
+        name: "N",
+        country: "BR",
+      }),
+    );
+    expect(JSON.parse(out)).toEqual({ id: 1, steamid: "76561198000000001" });
+    expect(gc.sanitize("https://gamersclub.com.br/lobby/match/1/1", '{"a":1}')).toBe('{"a":1}');
   });
 });

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>CS2 PRO — Match Importer</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon48.png" alt="" width="32" height="32" />
+      <div>
+        <p class="eyebrow">CS2 PRO</p>
+        <h1>Match Importer</h1>
+      </div>
+      <span id="version" class="badge"></span>
+    </header>
+
+    <section class="panel">
+      <p class="label">Aba atual</p>
+      <p id="current" class="value">—</p>
+      <p id="hint" class="hint"></p>
+    </section>
+
+    <section class="panel">
+      <p class="label">Plataformas</p>
+      <ul id="platforms"></ul>
+    </section>
+
+    <a
+      id="open"
+      class="cta"
+      href="https://gamepro.network/connected-accounts"
+      target="_blank"
+      rel="noopener"
+    >
+      Abrir Contas Conectadas
+    </a>
+    <p class="foot">
+      As demos são buscadas com as suas próprias sessões neste navegador e enviadas pelo upload
+      normal do CS2 PRO. A extensão não guarda nada e nunca lê senhas ou cookies.
+    </p>
+    <script src="../adapters/steam.js"></script>
+    <script src="../adapters/gamersclub.js"></script>
+    <script src="../core/allowlist.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
