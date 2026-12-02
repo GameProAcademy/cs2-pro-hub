@@ -71,6 +71,10 @@ See `GAMERSCLUB_INVESTIGATION.md`. Automatic acquisition proven possible (plain 
   `CRC_MISMATCH`. Tests: 235/235 in steam/importer/integrations.
 - Chrome Web Store: Chrome refuses automation on the developer console ("The extensions gallery cannot be
   scripted"); submission is done by the owner with the prepared package and listing material.
+- PR #493 merged (`e31d36ab`), deploy `8d9ba48d` (bundle `index-D2s1wKNu`). Production: GC panel without the
+  admin-preview notice (flag on), "Baixar extensão v1.0.0", `/downloads/cs2pro-match-importer-1.0.0.zip` → 200
+  `application/zip`, `/extension-privacy` served without login. Railway `/health` ok, `/version` demoparser2 0.42.2
+  build `4f7466ec` (unchanged). Store assets: `docs/match-importer/store/`.
 - Still not proven: a real E2E with a fresh match of a common user (Steam or GC) through upload → Railway parser →
   persistence. Accepted by the owner as a known gap.
 
