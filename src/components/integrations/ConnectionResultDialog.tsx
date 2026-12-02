@@ -6,6 +6,9 @@
  * outcome the server already decided (success or a public reason code); it never retries or links.
  */
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { useEffect, useRef } from "react";
+
+import { SUCCESS_OVERLAY_MS } from "@/components/feedback/ConnectionSuccessOverlay";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -65,6 +68,15 @@ export function ConnectionResultDialog({
   onClose: () => void;
 }) {
   const t = useT();
+  // Same on-screen time as the success overlay (8 s), then it closes by itself. The timer is
+  // tied to the popup being shown, not to `onClose` identity, so parent re-renders don't extend it.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!result) return;
+    const timer = window.setTimeout(() => closeRef.current(), SUCCESS_OVERLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [result]);
   if (!result) return null;
   const text = connectionResultText(result);
   const ok = result.status === "success";

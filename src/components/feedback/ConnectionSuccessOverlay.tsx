@@ -3,7 +3,7 @@
  * Steam or FACEIT link (the callback redirects with `connection=<provider>_success`).
  *
  * Frosted-glass backdrop, a large animated check, "Connected successfully" in the
- * player's language and the provider's mark; it fades out by itself after a few seconds
+ * player's language and the provider's mark; it fades out by itself after 8 seconds
  * or on click / Escape. Purely visual: it never decides whether the link worked — the
  * server's redirect does. Honours `prefers-reduced-motion` (no drawing animation).
  */
@@ -12,7 +12,8 @@ import { useEffect, useState } from "react";
 import { FaceitIcon, SteamIcon } from "@/components/brand/BrandIcons";
 import { useT } from "@/i18n";
 
-export const SUCCESS_OVERLAY_MS = 6000;
+/** Owner decision (2026-12-02): every connection popup stays 8 s before closing by itself. */
+export const SUCCESS_OVERLAY_MS = 8000;
 const FADE_MS = 350;
 
 export function ConnectionSuccessOverlay({ provider }: { provider: "steam" | "faceit" | null }) {

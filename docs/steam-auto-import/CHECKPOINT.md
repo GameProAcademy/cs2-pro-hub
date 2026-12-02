@@ -105,3 +105,11 @@ hosts, the real `submitDemo()` upload and server-side de-duplication by SHA-256 
 | `/upload`                         | PASS     | `input[type=file][accept=.dem]`; admin sees the Steam import entry                                                                                                                                                                                 |
 | Owner decision                    | recorded | end users can NOT change a linked Steam (SteamID = most trusted identity); the SteamID release above was a one-off test exception                                                                                                                  |
 | Next (owner)                      | pending  | link Steam via OpenID on the admin account; then, with an eligible Valve match, connect history + extension → real E2E                                                                                                                             |
+
+## 2026-12-02
+
+- Owner linked his Steam on the admin account via OpenID: `player_identities` STEAM `verified` /
+  `openid` (verified 2026-12-02 03:57 UTC), `player_connections` `connected`, SteamID suffix 8385.
+  Step 1 of `/steam-import` is now satisfied; step 2 waits for an eligible Valve match.
+- Owner decision: connection popups stay **8 s** before closing by themselves (success overlay was
+  6 s; the error / Gamers Club dialog had no auto-close).

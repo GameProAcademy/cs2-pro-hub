@@ -19,8 +19,8 @@ describe("ConnectionSuccessOverlay", () => {
   });
 
   it("dismisses itself, on click and on Escape, and only celebrates once", () => {
-    // The owner asked for 6 seconds on screen.
-    expect(overlay).toContain("export const SUCCESS_OVERLAY_MS = 6000;");
+    // The owner asked for 8 seconds on screen (2026-12-02; was 6 s).
+    expect(overlay).toContain("export const SUCCESS_OVERLAY_MS = 8000;");
     expect(overlay).toContain('e.key === "Escape"');
     expect(overlay).toContain('onClick={() => setPhase("out")}');
     expect(overlay).toContain('url.searchParams.delete("connection")');
