@@ -273,19 +273,25 @@ describe("CT vs TR face-off — every indicator of the former card, same sources
     expect(src).not.toContain("function SideRoundContext");
   });
 
-  it("plays once, respects reduced motion and draws lines only where they cannot cross text", () => {
+  it("plays once and respects reduced motion", () => {
     const src = read("src/components/xray/SidesFaceoff.tsx");
     expect(src).toContain("prefers-reduced-motion: reduce");
     expect(src).toContain("io.disconnect(); // plays once");
-    expect(src).toContain("const wide = columns >= 3;");
     expect(src).not.toMatch(/min-\[900px\]/);
-    expect(src).toMatch(/if \(wide \|\| medium\)/);
   });
 
-  it("uses only original silhouettes and the project's own side emblems (no external art)", () => {
-    const art = read("src/components/xray/AgentSilhouette.tsx");
-    expect(art).not.toMatch(/https?:\/\//);
-    expect(art).not.toMatch(/<image/);
+  it("operators: one local asset, CT left facing left and TR right facing right, never mirrored", () => {
+    const src = read("src/components/xray/SidesFaceoff.tsx");
+    expect(src).not.toMatch(/https?:\/\//);
+    expect(src).toContain("AGENT_ART.operators");
+    expect(src).not.toMatch(/-scale-x-100|scaleX\(-1\)/);
+    // no centre title or "vs" chip over the art: the card title already says CT vs TR
+    expect(
+      src.slice(src.indexOf("function Stage"), src.indexOf("export function SidesFaceoff")),
+    ).not.toMatch(/>\s*vs\s*</);
+    const html = render(xray());
+    expect(html).toContain('src="/cs2/agents/operators.webp"');
+    expect(html.match(/data-faceoff-operators/g)?.length).toBe(1);
   });
 
   for (const l of LOCALES)

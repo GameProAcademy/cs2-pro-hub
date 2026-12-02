@@ -309,6 +309,10 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> Atualização 2026-12-02 (Meu Raio-X, card CT vs TR):
+>
+> - Operadores táticos (CT à esquerda virado para a esquerda, TR à direita virado para a direita) no lugar das silhuetas; mesmos dados e fontes. Ver `docs/ux1/XRAY_CT_TR_OPERATORS.md`.
+>
 > Atualização 2026-11-28 (VGL 5.1):
 >
 > - `main` `ac0ed668` + o PR documental. 12 frentes publicadas (deploy `730d8151`, bundle `index-CeYbIuH3`) e validadas em produção (#445–#454).
