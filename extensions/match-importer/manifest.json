@@ -3,7 +3,7 @@
   "name": "CS2 PRO — Match Importer",
   "short_name": "CS2 PRO Importer",
   "version": "1.0.0",
-  "description": "Imports the demos of your own CS2 matches from Steam and Gamers Club into CS2 PRO, using your own sessions in this browser. Stores nothing.",
+  "description": "Imports the demos of your own CS2 matches from Steam and Gamers Club into CS2 PRO, using your own browser sessions.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
