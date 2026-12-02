@@ -51,4 +51,13 @@ describe("connection result popup", () => {
       );
     }
   });
+
+  it("closes by itself after the same 8 s as the success overlay", () => {
+    const dialog = read("src/components/integrations/ConnectionResultDialog.tsx");
+    expect(dialog).toMatch(/setTimeout\(\(\) => closeRef\.current\(\), SUCCESS_OVERLAY_MS\)/);
+    expect(dialog).toMatch(/\}, \[result\]\);/);
+    expect(read("src/components/feedback/ConnectionSuccessOverlay.tsx")).toContain(
+      "export const SUCCESS_OVERLAY_MS = 8000;",
+    );
+  });
 });
