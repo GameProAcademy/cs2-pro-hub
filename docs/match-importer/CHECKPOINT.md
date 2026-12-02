@@ -45,6 +45,17 @@ See `GAMERSCLUB_INVESTIGATION.md`. Automatic acquisition proven possible (plain 
 | gc_login                                   | `GC_LOGIN_REQUIRED`                                                                                                                                                                                                    |
 | steam ok / corrupt / mismatch (regression) | identical SHA `985f5b78…`; `CRC_MISMATCH`; `STEAM_ACCOUNT_MISMATCH`                                                                                                                                                    |
 
+## Merged and published (2026-12-02)
+
+- PR #491 merged → `main` `88a5e3a8`; Lovable synced `88a5e3a8`, deploy `f82e5bdc`, public bundle `index-CIPZZ5FT`.
+- Production checks (admin session): `/connected-accounts` renders title, summary (1/3, Steam connected), extension
+  card, Steam/GC/FACEIT cards, GC panel in admin preview; zip `/downloads/cs2pro-match-importer-0.2.0.zip` → 200
+  `application/zip`; sidebar order Ver perfil → Conectar Contas → Sair, aria-label states per platform, Steam logo
+  colored, GC/FACEIT grayscale; `/profile` shows only the "Gerenciar contas" shortcut; `/profile?connection=faceit_error`
+  forwards to `/connected-accounts` and the result dialog closes ≈ 8 s after navigation (8711 ms incl. load);
+  `/upload` unchanged (`input[type=file]` accept `.dem`).
+- Railway `/version`: demoparser2 0.42.2, build `4f7466ec`, `declared_revision_matches: true` (unchanged).
+
 ## Blocked / pending (not claimed)
 
 - Migration `20261202100000`: first attempt refused by the session permission guard; applied after the
