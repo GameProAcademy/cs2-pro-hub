@@ -27,6 +27,17 @@ describe("ConnectionSuccessOverlay", () => {
     expect(overlay).toContain('role="status"');
   });
 
+  it("stays on screen after the URL is cleaned (regression: it vanished after ~1 s in production)", () => {
+    // Cleaning `?connection=` makes the page pass provider=null; the overlay must keep what it shows
+    // and its 8 s timer must not be cancelled by that change.
+    expect(overlay).toMatch(/const \[shown, setShown\] = useState/);
+    expect(overlay).toMatch(/if \(!shown \|\| phase === "gone"\) return null;/);
+    expect(overlay).toMatch(
+      /setTimeout\(\(\) => setPhase\("out"\), SUCCESS_OVERLAY_MS\);[\s\S]{0,120}\}, \[shown, phase\]\);/,
+    );
+    expect(overlay).not.toMatch(/SUCCESS_OVERLAY_MS\);[\s\S]{0,120}\}, \[provider\]\);/);
+  });
+
   it("has a frosted backdrop and respects reduced motion", () => {
     expect(overlay).toContain("backdrop-blur");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");

@@ -113,3 +113,8 @@ hosts, the real `submitDemo()` upload and server-side de-duplication by SHA-256 
   Step 1 of `/steam-import` is now satisfied; step 2 waits for an eligible Valve match.
 - Owner decision: connection popups stay **8 s** before closing by themselves (success overlay was
   6 s; the error / Gamers Club dialog had no auto-close).
+
+* Production measurement after #489 (bundle `index-CsP55ljy`): error dialog visible 8.16 s ✓;
+  success overlay disappeared after ~1.06 s ✗ — pre-existing defect: cleaning `?connection=` made the
+  page pass `provider=null`, which unmounted it. Fixed by latching the provider and decoupling the 8 s
+  timer from `provider` (PR after #489).
