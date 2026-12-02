@@ -1,4 +1,7 @@
-"""Fake Steam / Valve replay hosts for the companion E2E (local only, never production)."""
+"""Fake Steam / Valve replay / Gamers Club hosts for the Match Importer E2E (local only, never production).
+
+Gamers Club answers reproduce the shapes observed on gamersclub.com.br on 2026-12-02; the demo served is a
+real Gamers Club demo passed by run.py (GC_DEMO)."""
 import http.server, ssl, threading, json, urllib.parse, sys, os
 MODE = os.environ.get("MODE", "ok")
 WORK = os.environ["E2E_WORK"]
@@ -18,9 +21,56 @@ PAGES = {
   ("matchhistorywingman", None): {"success": True, "html": ""},
 }
 hits = []
+GC_ME = 2846216
+GC_OK, GC_OLD = 28390000, 28291656
+GC_FILE = "2026-11-29__2106__1__28390000__de_dust2__team-mohamed__vs__team-dgp.dem"
+
+def send_json(h, obj, status=200):
+    body = json.dumps(obj).encode()
+    h.send_response(status); h.send_header("Content-Type", "application/json"); h.send_header("Content-Length", str(len(body))); h.end_headers(); h.wfile.write(body)
+
+def gamersclub(h, u):
+    p = u.path
+    if p == "/api/v1/user/me":
+        if MODE == "gc_login": return send_json(h, {"message": "Unauthorized"}, 401)
+        return send_json(h, {"id": GC_ME, "nick": "THG", "email": "private@example.com", "name": "Private Name", "country": "BR",
+                             "steamid": "76561198000009999" if MODE == "gc_mismatch" else STEAM})
+    if p == f"/api/box/init/{GC_ME}":
+        return send_json(h, {"loggedUser": {"id": GC_ME}, "lastMatches": [{"id": GC_OK, "map": "de_dust2", "type": "lobby"}, {"id": GC_OLD, "map": "de_cache", "type": "lobby"}]})
+    if p.startswith("/players/get_playerLobbyResults/"):
+        return send_json(h, {"success": True, "lista": [{"idlobby_game": GC_OK}], "pagination": {"current_page": "1", "pages_total": 1, "total": "1"}})
+    if p == f"/lobby/match/{GC_OK}/1":
+        return send_json(h, {"success": True, "data": "29/11/2026 18:01", "demoAvailable": True, "jogos": {"map_name": "de_dust2", "demo": GC_FILE}})
+    if p == f"/lobby/match/{GC_OLD}/1":
+        return send_json(h, {"success": True, "data": "13/11/2026 01:39", "demoAvailable": False, "jogos": {"map_name": "de_cache", "demo": "old.dem"}})
+    if p.startswith("/lobby/demoDownload/"):
+        return send_json(h, {"success": True, "message": None, "demo": f"https://demos.gamersclub.com.br/{GC_FILE}"})
+    if p == "/404":
+        body = b"<html>404</html>"; h.send_response(200); h.send_header("Content-Length", str(len(body))); h.end_headers(); h.wfile.write(body); return
+    h.send_response(404); h.end_headers()
+
+def gc_demo(h, u):
+    if u.path != f"/{GC_FILE}":
+        h.send_response(302); h.send_header("Location", "https://gamersclub.com.br/404"); h.end_headers(); return
+    if MODE == "gc_expired":
+        h.send_response(302); h.send_header("Location", "https://gamersclub.com.br/404"); h.end_headers(); return
+    data = open(os.environ["GC_DEMO"], "rb").read()
+    h.send_response(200); h.send_header("Content-Type", "application/octet-stream"); h.send_header("Content-Length", str(len(data))); h.end_headers()
+    if MODE == "gc_interrupted":
+        h.wfile.write(data[:5_000_000]); h.wfile.flush(); h.close_connection = True
+        try: h.connection.shutdown(2)
+        except Exception: pass
+        return
+    h.wfile.write(data)
+
 class Steam(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        host = self.headers.get("Host", "").split(":")[0]
+        if host == "gamersclub.com.br":
+            hits.append(host + self.path); return gamersclub(self, urllib.parse.urlparse(self.path))
+        if host == "demos.gamersclub.com.br":
+            hits.append(host + self.path); return gc_demo(self, urllib.parse.urlparse(self.path))
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
         hits.append(self.headers.get("Host","")+self.path)
         if u.path.startswith("/my/gcpd/730"):

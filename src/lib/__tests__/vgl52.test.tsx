@@ -156,10 +156,14 @@ describe("wiring", () => {
     expect(h.indexOf("<BestMapIdentity")).toBeLessThan(h.indexOf("<MapGallery"));
   });
 
-  it("profile: three account cards side by side; FACEIT matches card gone", () => {
+  it("profile: account cards moved to Contas Conectadas (owner decision 2026-12-02); FACEIT matches card gone", () => {
     const p = read("src/routes/_authenticated/profile.tsx");
-    expect(p).toContain("<GamersClubAccountCard />");
-    expect(p).toContain("data-profile-accounts-list");
+    // The three cards live on /connected-accounts; the profile keeps a shortcut to it.
+    expect(p).toContain("<ConnectedAccountsShortcut />");
+    expect(p).not.toContain("<GamersClubAccountCard />");
+    const hub = read("src/routes/_authenticated/connected-accounts.tsx");
+    expect(hub).toContain("<GamersClubAccountCard />");
+    expect(hub).toContain("<SteamPanel callback={steamCallback} />");
     expect(p).not.toContain("<FaceitMatchesCard");
     expect(p).toContain("extraActions={<PublicProfileShortcut />}");
     expect(read("src/components/profile/IdentitiesCard.tsx")).not.toContain(

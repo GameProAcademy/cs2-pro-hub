@@ -40,11 +40,11 @@ describe("connection result popup", () => {
   });
 
   it("is wired where results happen and keeps the existing success overlay", () => {
-    const profile = read("src/routes/_authenticated/profile.tsx");
-    expect(profile).toMatch(/steam_error[\s\S]{0,40}faceit_error/);
-    expect(profile).toMatch(/<ConnectionResultDialog result=\{callbackError\}/);
-    expect(profile).toMatch(/<ConnectionSuccessOverlay/);
-    expect(profile).toMatch(/searchParams\.delete\("reason"\)/);
+    const page = read("src/routes/_authenticated/connected-accounts.tsx");
+    expect(page).toMatch(/steam_error[\s\S]{0,40}faceit_error/);
+    expect(page).toMatch(/<ConnectionResultDialog result=\{callbackError\}/);
+    expect(page).toMatch(/<ConnectionSuccessOverlay/);
+    expect(page).toMatch(/searchParams\.delete\("reason"\)/);
     for (const f of ["SteamPanel", "FaceitPanel", "GamersClubAccountCard"]) {
       expect(read(`src/components/integrations/${f}.tsx`)).toMatch(
         /<ConnectionResultDialog result=\{popup\}/,

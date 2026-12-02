@@ -14,17 +14,17 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 
 | Item                               | Valor                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fase atual                         | **Steam Auto-Import 2.0** — `docs/steam-auto-import/CHECKPOINT.md` (ADR: `ACQUISITION.md`)                                                                               |
-| Etapa atual                        | Steam Auto-Import: migration aplicada, config validada em produção (flag OFF); aguardando dono vincular Steam (OpenID) na conta admin e partida Valve elegível           |
+| Fase atual                         | **Match Importer (Steam + Gamers Club + FACEIT)** — `docs/match-importer/CHECKPOINT.md`                                                                                  |
+| Etapa atual                        | Extensão única v0.2.0, adaptador GC, Contas Conectadas em PR; migration GC pendente de autorização                                                                       |
 | Última etapa concluída             | #487 merged (`17e34208`), deploy `4be33562` (bundle `index-BLr4aiUG`): diagnósticos, harness E2E da extensão, popups de resultado de conexão                             |
 | Operações em andamento             | Nenhuma                                                                                                                                                                  |
 | Processos em execução              | Nenhum                                                                                                                                                                   |
-| Branch ativa                       | `docs/steam-autoimport-session2`                                                                                                                                         |
+| Branch ativa                       | `feature/match-importer-gc`                                                                                                                                              |
 | Último commit confirmado em `main` | `17e34208` (merge do #487)                                                                                                                                               |
 | Build validado em produção         | App: deploy `4be33562` de `17e34208` (bundle `index-BLr4aiUG`). Worker/Railway: inalterado                                                                               |
 | Gates mais recentes                | CI verde em todos os PRs #445–#454 antes do merge                                                                                                                        |
 | Problemas abertos                  | E2E Steam real pendente (partida Valve elegível do dono); extensão só em modo desenvolvedor; FACEIT sem conta com partidas CS2                                           |
-| **Próxima ação exata**             | Dono: vincular Steam via OpenID na conta admin; com partida Valve ≤ 1 mês, conectar histórico em `/steam-import` e rodar a extensão (E2E real)                           |
+| **Próxima ação exata**             | Dono: autorizar migration `20261202100000`; jogar partida GC (≤ 7 dias) ou Valve (≤ 1 mês) e instalar a extensão para o E2E real                                         |
 | Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migrations `20261128190000`, `20261129120000`, `20261129120100`; merges #445–#457; deploys `9958c379`, `daae8381`, `730d8151`, `d882f5ae` |
 | Ações manuais necessárias          | As do item "Próxima ação exata"                                                                                                                                          |
 

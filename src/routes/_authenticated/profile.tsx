@@ -1,9 +1,4 @@
-import { ConnectionSuccessOverlay } from "@/components/feedback/ConnectionSuccessOverlay";
-import {
-  ConnectionResultDialog,
-  type ConnectionResult,
-} from "@/components/integrations/ConnectionResultDialog";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
@@ -19,12 +14,10 @@ import { useAccount } from "@/hooks/useAccount";
 import type { PlayerProfilePayload } from "@/lib/profile.functions";
 import { CodeMultiSelect } from "@/components/profile/CodeMultiSelect";
 import { CountrySelect } from "@/components/profile/CountrySelect";
-import { FaceitPanel } from "@/components/integrations/FaceitPanel";
-import { SteamPanel } from "@/components/integrations/SteamPanel";
+import { ConnectedAccountsShortcut } from "@/components/integrations/ConnectedAccountsSummary";
 import { IdentitiesCard } from "@/components/profile/IdentitiesCard";
 import { PasswordCard } from "@/components/profile/PasswordCard";
 import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
-import { GamersClubAccountCard } from "@/components/integrations/GamersClubAccountCard";
 import { GameIcon } from "@/components/common/GameIcon";
 import { VerificationCard } from "@/components/profile/VerificationCard";
 import { NicknameHistoryCard } from "@/components/profile/NicknameHistoryCard";
@@ -98,41 +91,21 @@ export const Route = createFileRoute("/_authenticated/profile")({
 function ProfilePage() {
   const t = useT();
   const search = Route.useSearch();
-  const steamCallback = search.connection?.startsWith("steam_")
-    ? {
-        status: search.connection === "steam_success" ? ("success" as const) : ("error" as const),
+  // Integrations moved to /connected-accounts. The Steam OpenID and FACEIT OAuth callbacks still
+  // return here (`?connection=…`, untouched server code): forward them, so the result popups and the
+  // account cards show on the integrations page.
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!search.connection) return;
+    void navigate({
+      to: "/connected-accounts",
+      search: {
+        connection: search.connection,
         ...(search.reason ? { reason: search.reason } : {}),
-      }
-    : undefined;
-  // PM5: the FACEIT OAuth callback returns here (the card lives next to Steam in real mode).
-  const faceitCallback = search.connection?.startsWith("faceit_")
-    ? {
-        status: search.connection === "faceit_success" ? ("success" as const) : ("error" as const),
-        ...(search.reason ? { reason: search.reason } : {}),
-      }
-    : undefined;
-  // Failed Steam/FACEIT callbacks get a popup too (success has its own full-screen overlay).
-  const [callbackError, setCallbackError] = useState<ConnectionResult | null>(() =>
-    search.connection === "steam_error" || search.connection === "faceit_error"
-      ? {
-          platform: search.connection === "steam_error" ? "steam" : "faceit",
-          status: "error",
-          ...(search.reason ? { reason: search.reason } : {}),
-        }
-      : null,
-  );
-  const closeCallbackError = () => {
-    setCallbackError(null);
-    // Shown once: a reload must not show it again (the inline card message stays meanwhile).
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("connection");
-      url.searchParams.delete("reason");
-      window.history.replaceState(window.history.state, "", url.toString());
-    } catch {
-      /* ignore */
-    }
-  };
+      },
+      replace: true,
+    });
+  }, [navigate, search.connection, search.reason]);
   const { locale } = useI18n();
   const { data: profile, isLoading, isError } = usePlayerProfile();
   const save = useSavePlayerProfile();
@@ -206,16 +179,6 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <ConnectionResultDialog result={callbackError} onClose={closeCallbackError} />
-      <ConnectionSuccessOverlay
-        provider={
-          search.connection === "steam_success"
-            ? "steam"
-            : search.connection === "faceit_success"
-              ? "faceit"
-              : null
-        }
-      />
       <div className="space-y-8">
         <PageHeader
           eyebrow={t("profile.eyebrow")}
@@ -440,28 +403,10 @@ function ProfilePage() {
               <PasswordCard />
             </div>
 
-            {/* VGL 5.2 (12, 13): the three accounts with the same weight, side by side. */}
-            <section
-              className="lg:col-span-3"
-              aria-labelledby="profile-accounts-title"
-              data-profile-accounts
-            >
-              <h2
-                id="profile-accounts-title"
-                className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-primary"
-              >
-                <span aria-hidden className="h-3 w-1 -skew-x-12 rounded-sm bg-primary" />
-                {t("vgl52.profile.accounts")}
-              </h2>
-              {/* VGL 5.3 (6): one account per row — the three have very different heights. */}
-              <div className="grid gap-5" data-profile-accounts-list>
-                <SteamPanel callback={steamCallback} />
-                <div id="faceit" className="min-w-0">
-                  <FaceitPanel callback={faceitCallback} />
-                </div>
-                <GamersClubAccountCard />
-              </div>
-            </section>
+            {/* Integrations are managed on /connected-accounts; the profile keeps a shortcut. */}
+            <div className="lg:col-span-3" data-profile-accounts>
+              <ConnectedAccountsShortcut />
+            </div>
 
             {/* VGL 5.3 (6): maps and nicknames side by side, same height. */}
             <div

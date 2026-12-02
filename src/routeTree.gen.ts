@@ -19,6 +19,7 @@ import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedArsenalRouteImport } from './routes/_authenticated/arsenal'
 import { Route as AuthenticatedClientParserPocRouteImport } from './routes/_authenticated/client-parser-poc'
 import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
+import { Route as AuthenticatedConnectedAccountsRouteImport } from './routes/_authenticated/connected-accounts'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDeathsRouteImport } from './routes/_authenticated/deaths'
 import { Route as AuthenticatedDuelsRouteImport } from './routes/_authenticated/duels'
@@ -116,6 +117,12 @@ const AuthenticatedCoachRoute = AuthenticatedCoachRouteImport.update({
   path: '/coach',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedConnectedAccountsRoute =
+  AuthenticatedConnectedAccountsRouteImport.update({
+    id: '/connected-accounts',
+    path: '/connected-accounts',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -380,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/client-parser-poc': typeof AuthenticatedClientParserPocRoute
   '/coach': typeof AuthenticatedCoachRoute
+  '/connected-accounts': typeof AuthenticatedConnectedAccountsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/deaths': typeof AuthenticatedDeathsRoute
   '/duels': typeof AuthenticatedDuelsRoute
@@ -436,6 +444,7 @@ export interface FileRoutesByTo {
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/client-parser-poc': typeof AuthenticatedClientParserPocRoute
   '/coach': typeof AuthenticatedCoachRoute
+  '/connected-accounts': typeof AuthenticatedConnectedAccountsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/deaths': typeof AuthenticatedDeathsRoute
   '/duels': typeof AuthenticatedDuelsRoute
@@ -495,6 +504,7 @@ export interface FileRoutesById {
   '/_authenticated/arsenal': typeof AuthenticatedArsenalRoute
   '/_authenticated/client-parser-poc': typeof AuthenticatedClientParserPocRoute
   '/_authenticated/coach': typeof AuthenticatedCoachRoute
+  '/_authenticated/connected-accounts': typeof AuthenticatedConnectedAccountsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/deaths': typeof AuthenticatedDeathsRoute
   '/_authenticated/duels': typeof AuthenticatedDuelsRoute
@@ -554,6 +564,7 @@ export interface FileRouteTypes {
     | '/arsenal'
     | '/client-parser-poc'
     | '/coach'
+    | '/connected-accounts'
     | '/dashboard'
     | '/deaths'
     | '/duels'
@@ -610,6 +621,7 @@ export interface FileRouteTypes {
     | '/arsenal'
     | '/client-parser-poc'
     | '/coach'
+    | '/connected-accounts'
     | '/dashboard'
     | '/deaths'
     | '/duels'
@@ -668,6 +680,7 @@ export interface FileRouteTypes {
     | '/_authenticated/arsenal'
     | '/_authenticated/client-parser-poc'
     | '/_authenticated/coach'
+    | '/_authenticated/connected-accounts'
     | '/_authenticated/dashboard'
     | '/_authenticated/deaths'
     | '/_authenticated/duels'
@@ -811,6 +824,13 @@ declare module '@tanstack/react-router' {
       path: '/coach'
       fullPath: '/coach'
       preLoaderRoute: typeof AuthenticatedCoachRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/connected-accounts': {
+      id: '/_authenticated/connected-accounts'
+      path: '/connected-accounts'
+      fullPath: '/connected-accounts'
+      preLoaderRoute: typeof AuthenticatedConnectedAccountsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -1177,6 +1197,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedArsenalRoute: typeof AuthenticatedArsenalRoute
   AuthenticatedClientParserPocRoute: typeof AuthenticatedClientParserPocRoute
   AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
+  AuthenticatedConnectedAccountsRoute: typeof AuthenticatedConnectedAccountsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDeathsRoute: typeof AuthenticatedDeathsRoute
   AuthenticatedDuelsRoute: typeof AuthenticatedDuelsRoute
@@ -1204,6 +1225,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArsenalRoute: AuthenticatedArsenalRoute,
   AuthenticatedClientParserPocRoute: AuthenticatedClientParserPocRoute,
   AuthenticatedCoachRoute: AuthenticatedCoachRoute,
+  AuthenticatedConnectedAccountsRoute: AuthenticatedConnectedAccountsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDeathsRoute: AuthenticatedDeathsRoute,
   AuthenticatedDuelsRoute: AuthenticatedDuelsRoute,

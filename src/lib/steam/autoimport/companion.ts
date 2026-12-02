@@ -1,6 +1,6 @@
 /**
- * Page-side client of the "CS2 PRO Steam Companion" browser extension
- * (`extensions/steam-companion`). Same-window postMessage only, same origin only.
+ * Page-side client of the "CS2 PRO — Match Importer" browser extension
+ * (`extensions/match-importer`; formerly "Steam Companion"). Same-window postMessage only, same origin only.
  *
  * The extension fetches allow-listed Steam/Valve URLs with the player's own Steam session in this
  * browser. Nothing secret crosses this channel: no cookie, no token, no CS2 PRO credential.
@@ -35,6 +35,12 @@ export interface CompanionTextResponse {
 export interface Companion {
   version: string;
   fetchText(url: string): Promise<CompanionTextResponse>;
+  /** Allow-listed demo file (Valve replay or Gamers Club demo), streamed by the extension. */
+  fetchFile(
+    url: string,
+    onProgress?: (p: { received: number; total: number }) => void,
+  ): Promise<Uint8Array>;
+  /** @deprecated alias of fetchFile (Steam-only name kept for compatibility). */
   fetchReplay(
     url: string,
     onProgress?: (p: { received: number; total: number }) => void,
@@ -106,6 +112,18 @@ export async function detectCompanion(
     return null;
   }
   if (!hello.ok) return null;
+  async function fetchFile(
+    url: string,
+    onProgress?: (p: { received: number; total: number }) => void,
+  ): Promise<Uint8Array> {
+    const r = await request(win, "fetchFile", { url }, 60_000, (m) =>
+      onProgress?.({ received: m.received ?? 0, total: m.total ?? 0 }),
+    );
+    if (!r.ok || !(r.data instanceof ArrayBuffer)) {
+      throw new CompanionError(r.code ?? "EXTENSION_ERROR");
+    }
+    return new Uint8Array(r.data);
+  }
   return {
     version: hello.version ?? "?",
     async fetchText(url) {
@@ -115,14 +133,7 @@ export async function detectCompanion(
       }
       return { status: r.status ?? 0, finalUrl: r.finalUrl ?? "", text: r.text };
     },
-    async fetchReplay(url, onProgress) {
-      const r = await request(win, "fetchReplay", { url }, 60_000, (m) =>
-        onProgress?.({ received: m.received ?? 0, total: m.total ?? 0 }),
-      );
-      if (!r.ok || !(r.data instanceof ArrayBuffer)) {
-        throw new CompanionError(r.code ?? "EXTENSION_ERROR");
-      }
-      return new Uint8Array(r.data);
-    },
+    fetchFile: fetchFile,
+    fetchReplay: fetchFile,
   };
 }

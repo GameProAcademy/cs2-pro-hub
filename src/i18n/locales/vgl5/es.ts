@@ -936,15 +936,15 @@ export const vgl5Es = {
   "steamimp.stop.DECRYPT_FAILED": "configuración del servidor",
   "steamimp.stop.NO_API_KEY": "configuración del servidor",
   "steamimp.step3.title": "Descargar las demos automáticamente",
-  "steamimp.step3.detecting": "Buscando la extensión CS2 PRO Steam Companion…",
+  "steamimp.step3.detecting": "Buscando la extensión CS2 PRO — Match Importer…",
   "steamimp.step3.detected":
-    "Extensión CS2 PRO Steam Companion activa (v{version}). Usa la sesión Steam de este navegador para descargar los replays de tus partidas; nada de la sesión sale del navegador.",
+    "Extensión CS2 PRO — Match Importer activa (v{version}). Usa la sesión Steam de este navegador para descargar los replays de tus partidas; nada de la sesión sale del navegador.",
   "steamimp.step3.run": "Buscar demos ahora",
   "steamimp.step3.running": "Buscando, descargando y enviando…",
   "steamimp.step3.result":
     "{found} partida(s) con replay en Steam · {submitted} enviada(s) para análisis · {failed} con error",
   "steamimp.step3.missing":
-    "No se encontró la extensión CS2 PRO Steam Companion en este navegador. Sin ella las partidas se siguen descubriendo, pero tienes que enviar la demo tú.",
+    "No se encontró la extensión CS2 PRO — Match Importer en este navegador. Sin ella las partidas se siguen descubriendo, pero tienes que enviar la demo tú.",
   "steamimp.step3.assisted":
     "Modo asistido: abre tus partidas en Steam, haz clic en «Descargar replay GOTV», extrae el .dem del archivo .bz2 y súbelo en Analizar mi juego.",
   "steamimp.step3.openGcpd": "Abrir mis partidas en Steam",
@@ -1009,4 +1009,72 @@ export const vgl5Es = {
   "conn.gc.removedTitle": "Enlace de Gamers Club eliminado",
   "conn.gc.removedBody": "El enlace del perfil se eliminó de tu cuenta.",
   "conn.gc.errorTitle": "No se pudo guardar el enlace",
+  "conacc.nav": "Conectar cuentas",
+  "conacc.navCount": "{n} de {total} plataformas conectadas",
+  "conacc.eyebrow": "Cuentas conectadas",
+  "conacc.title": "Central de integraciones",
+  "conacc.description":
+    "Conecta tus plataformas competitivas y mantén tus partidas sincronizadas con CS2 PRO.",
+  "conacc.state.connected": "conectada",
+  "conacc.state.notConnected": "no conectada",
+  "conacc.state.declared": "enlace guardado",
+  "conacc.summary.connected": "Plataformas conectadas",
+  "conacc.summary.overall": "Estado general",
+  "conacc.summary.lastSync": "Última sincronización",
+  "conacc.summary.noSync": "Ninguna registrada",
+  "conacc.summary.extension": "Extensión Match Importer",
+  "conacc.summary.platforms": "Estado por plataforma",
+  "conacc.overall.all": "Todas las plataformas conectadas",
+  "conacc.overall.partial": "Parcialmente conectado",
+  "conacc.overall.none": "Ninguna plataforma conectada",
+  "conacc.shortcut":
+    "Steam, Gamers Club y FACEIT ahora están en una página propia, junto con la importación de partidas.",
+  "conacc.manage": "Gestionar cuentas",
+  "importer.card.title": "CS2 PRO — Match Importer",
+  "importer.card.subtitle":
+    "Una sola extensión para importar las demos de tus partidas de Steam y Gamers Club.",
+  "importer.card.privacy":
+    "La extensión usa tus propias sesiones en este navegador, no guarda nada y nunca lee contraseñas ni cookies. Las demos entran por el mismo flujo que el envío manual.",
+  "importer.state.detecting": "Buscando extensión…",
+  "importer.state.active": "Activa · v{version}",
+  "importer.state.outdated": "Desactualizada · v{version}",
+  "importer.state.missing": "No instalada",
+  "importer.install.step1": "Descarga el paquete de la extensión abajo y descomprime el .zip.",
+  "importer.install.step2":
+    "En Chrome abre chrome://extensions (en Edge: edge://extensions) y activa el Modo desarrollador.",
+  "importer.install.step3": "Haz clic en «Cargar descomprimida» y elige la carpeta descomprimida.",
+  "importer.install.step4": "Vuelve a esta página: la extensión aparece como activa.",
+  "importer.download": "Descargar extensión v{version}",
+  "gcimp.title": "Importar demos de Gamers Club",
+  "gcimp.disabled": "La importación de demos de Gamers Club aún no está disponible para tu cuenta.",
+  "gcimp.adminPreview":
+    "Vista previa de administrador: desactivada para los jugadores hasta terminar la validación.",
+  "gcimp.how":
+    "Con la extensión instalada y la sesión de Gamers Club abierta en este navegador, CS2 PRO encuentra tus partidas recientes e importa las demos disponibles (GC guarda cada demo 7 días). Solo importamos si la Steam de tu cuenta GC es la misma Steam verificada en CS2 PRO.",
+  "gcimp.run": "Importar demos de GC ahora",
+  "gcimp.running": "Buscando, descargando y enviando…",
+  "gcimp.openGc": "Abrir mis partidas en GC",
+  "gcimp.needSteam": "Vincula y verifica tu Steam (arriba) para importar de Gamers Club.",
+  "gcimp.needExtension":
+    "Instala la extensión CS2 PRO — Match Importer para importar automáticamente.",
+  "gcimp.result":
+    "{found} partida(s) reciente(s) en GC · {submitted} enviada(s) para análisis · {failed} con error",
+  "gcimp.empty": "Aún no se importó ninguna partida de Gamers Club.",
+  "gcimp.mapUnknown": "Mapa desconocido",
+  "gcimp.live.download": "Descargando",
+  "gcimp.live.prepare": "Validando",
+  "gcimp.live.upload": "Enviando",
+  "gcimp.error.GC_LOGIN_REQUIRED":
+    "Inicia sesión en Gamers Club en este navegador e inténtalo de nuevo.",
+  "gcimp.error.GC_ACCOUNT_MISMATCH":
+    "La cuenta de Gamers Club abierta aquí está vinculada a otra Steam. No se importó nada.",
+  "gcimp.error.GC_STEAM_NOT_LINKED":
+    "Tu cuenta de Gamers Club no indica una Steam; no podemos confirmar que es tuya.",
+  "gcimp.error.NO_VERIFIED_STEAM": "Vincula y verifica primero tu Steam.",
+  "gcimp.error.DISABLED": "Función no disponible para tu cuenta.",
+  "gcimp.error.TIMEOUT": "La extensión no respondió a tiempo. Inténtalo de nuevo.",
+  "gcimp.error.generic":
+    "No se pudo completar la importación ({code}). Nada se marcó como procesado.",
+  "gcimp.error.NOT_CONFIGURED":
+    "El almacenamiento de la importación de Gamers Club aún no está configurado en el servidor. No se descarga nada hasta resolverlo.",
 } as const;

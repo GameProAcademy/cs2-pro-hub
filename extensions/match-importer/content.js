@@ -1,10 +1,10 @@
 /*
- * CS2 PRO Steam Companion — content script on CS2 PRO pages only.
+ * CS2 PRO — Match Importer · content script on CS2 PRO pages only.
  * Relays allow-listed requests from the page (same window, same origin) to the service worker and
  * returns the answers. It reads nothing from the page and injects nothing into it.
  */
 (function () {
-  var NS = "cs2pro-steam-companion";
+  var NS = "cs2pro-steam-companion"; // protocol name kept for compatibility with CS2 PRO pages
   var VERSION = chrome.runtime.getManifest().version;
 
   function reply(payload, transfer) {
@@ -29,7 +29,12 @@
 
     if (msg.op === "hello") {
       chrome.runtime.sendMessage({ op: "hello" }, function (r) {
-        reply({ id: msg.id, ok: Boolean(r && r.ok), version: VERSION });
+        reply({
+          id: msg.id,
+          ok: Boolean(r && r.ok),
+          version: VERSION,
+          platforms: (r && r.platforms) || [],
+        });
       });
       return;
     }
@@ -52,11 +57,15 @@
       return;
     }
 
-    if (msg.op === "fetchReplay") {
-      var port = chrome.runtime.connect({ name: "replay" });
+    if (msg.op === "fetchFile" || msg.op === "fetchReplay") {
+      var port = chrome.runtime.connect({ name: "file" });
       var parts = [];
       var received = 0;
       var total = 0;
+      var settled = false;
+      port.onDisconnect.addListener(function () {
+        if (!settled) reply({ id: msg.id, ok: false, code: "EXTENSION_ERROR" });
+      });
       port.onMessage.addListener(function (m) {
         if (m.type === "meta") {
           total = m.total || 0;
@@ -73,6 +82,7 @@
           return;
         }
         if (m.type === "end") {
+          settled = true;
           var all = new Uint8Array(received);
           var off = 0;
           parts.forEach(function (p) {
@@ -85,12 +95,13 @@
           return;
         }
         if (m.type === "error") {
+          settled = true;
+          parts = [];
           reply({ id: msg.id, ok: false, code: m.code });
           port.disconnect();
         }
       });
       port.postMessage({ url: msg.url });
-      return;
     }
   });
 
