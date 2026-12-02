@@ -18,10 +18,14 @@ const FADE_MS = 350;
 
 export function ConnectionSuccessOverlay({ provider }: { provider: "steam" | "faceit" | null }) {
   const t = useT();
+  // Latched: removing `connection` from the URL (below) makes the page pass `provider = null` on the
+  // next render; without the latch the overlay vanished after ~1 s instead of staying 8 s.
+  const [shown, setShown] = useState<"steam" | "faceit" | null>(provider);
   const [phase, setPhase] = useState<"in" | "out" | "gone">(provider ? "in" : "gone");
 
   useEffect(() => {
     if (!provider) return;
+    setShown(provider);
     setPhase("in");
     // Shown once: a reload or "back" must not celebrate again.
     try {
@@ -33,9 +37,15 @@ export function ConnectionSuccessOverlay({ provider }: { provider: "steam" | "fa
     } catch {
       /* ignore */
     }
+  }, [provider]);
+
+  // The 8 s run from when the overlay is shown and do NOT depend on `provider` (which goes null
+  // as soon as the URL is cleaned): cancelling on that change kept it from ever timing out.
+  useEffect(() => {
+    if (!shown || phase !== "in") return;
     const out = window.setTimeout(() => setPhase("out"), SUCCESS_OVERLAY_MS);
     return () => window.clearTimeout(out);
-  }, [provider]);
+  }, [shown, phase]);
 
   useEffect(() => {
     if (phase !== "out") return;
@@ -52,14 +62,14 @@ export function ConnectionSuccessOverlay({ provider }: { provider: "steam" | "fa
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
 
-  if (!provider || phase === "gone") return null;
-  const Mark = provider === "steam" ? SteamIcon : FaceitIcon;
+  if (!shown || phase === "gone") return null;
+  const Mark = shown === "steam" ? SteamIcon : FaceitIcon;
 
   return (
     <div
       role="status"
       aria-live="polite"
-      data-connection-success={provider}
+      data-connection-success={shown}
       onClick={() => setPhase("out")}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-background/40 backdrop-blur-md transition-opacity duration-300 data-[phase=out]:opacity-0"
       data-phase={phase}
@@ -95,7 +105,7 @@ export function ConnectionSuccessOverlay({ provider }: { provider: "steam" | "fa
         </p>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Mark className="size-4" />
-          {t(provider === "steam" ? "identity.source.steam" : "identity.source.faceit")}
+          {t(shown === "steam" ? "identity.source.steam" : "identity.source.faceit")}
         </p>
       </div>
     </div>
