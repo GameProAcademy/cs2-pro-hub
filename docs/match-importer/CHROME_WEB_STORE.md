@@ -10,8 +10,8 @@ be scripted"), so the owner submits it by hand with the values below. Everything
 | ------------------------ | ----------------------------------------------------------------------------------------- |
 | Package (upload)         | `cs2pro-match-importer-1.0.0-webstore.zip` (built by `scripts/package-match-importer.sh`) |
 | Store icon 128×128       | `icon128.png` (same as `extensions/match-importer/icons/icon128.png`)                     |
-| Screenshot(s) 1280×800   | `screenshot-1.png`, `screenshot-2.png`                                                    |
-| Small promo tile 440×280 | `promo-small-440x280.png`                                                                 |
+| Screenshot(s) 1280×800   | `store/screenshot-1.png`, `store/screenshot-2.png`                                        |
+| Small promo tile 440×280 | `store/promo-small-440x280.png`                                                           |
 
 ## 1. Store listing (Ficha da loja)
 
