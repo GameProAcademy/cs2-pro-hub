@@ -42,7 +42,11 @@ async function main() {
       refusals[url] = (e as CompanionError).code;
     }
   }
-  for (const url of ["https://demos.gamersclub.com.br/../../etc/passwd.dem", "https://demos.gamersclub.com.br/x.exe", "https://evil.example/abcdefgh.dem"]) {
+  for (const url of [
+    "https://demos.gamersclub.com.br/../../etc/passwd.dem",
+    "https://demos.gamersclub.com.br/x.exe",
+    "https://evil.example/abcdefgh.dem",
+  ]) {
     try {
       await companion.fetchFile(url);
       refusals[url] = "ALLOWED?!";
@@ -60,10 +64,18 @@ async function main() {
     companion,
     now: new Date("2026-12-02T06:00:00Z"),
     report: async (input) => {
-      reports.push({ gcPlayerId: input.gcPlayerId, gcSteamId64: input.gcSteamId64, matches: input.matches });
+      reports.push({
+        gcPlayerId: input.gcPlayerId,
+        gcSteamId64: input.gcSteamId64,
+        matches: input.matches,
+      });
       if (!input.gcSteamId64) return { ok: false as const, reason: "GC_STEAM_NOT_LINKED" };
-      if (input.gcSteamId64 !== VERIFIED) return { ok: false as const, reason: "GC_ACCOUNT_MISMATCH" };
-      return { ok: true as const, acquire: input.matches.filter((m) => m.demoAvailable).map((m) => m.gcMatchId) };
+      if (input.gcSteamId64 !== VERIFIED)
+        return { ok: false as const, reason: "GC_ACCOUNT_MISMATCH" };
+      return {
+        ok: true as const,
+        acquire: input.matches.filter((m) => m.demoAvailable).map((m) => m.gcMatchId),
+      };
     },
     bunzip: (bytes) => bunzip2(bytes, { maxOutputBytes: 1_500 * 1024 * 1024 }),
     submit: async (file) => {
@@ -78,7 +90,14 @@ async function main() {
       fails.push(x);
     },
   });
-  Object.assign(out, { summary, reports, submitted, links, fails, ms: Math.round(performance.now() - t0) });
+  Object.assign(out, {
+    summary,
+    reports,
+    submitted,
+    links,
+    fails,
+    ms: Math.round(performance.now() - t0),
+  });
 }
 main()
   .catch((e) => {

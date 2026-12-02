@@ -96,7 +96,9 @@ describe("PM5 — FACEIT card placement", () => {
     expect(callback).toContain('"/profile?connection=faceit_success"');
     expect(callback).toContain("`/profile?connection=faceit_error&reason=");
     const profile = readFileSync("src/routes/_authenticated/profile.tsx", "utf8");
-    expect(profile).toMatch(/to: "\/connected-accounts"[\s\S]{0,120}connection: search\.connection/);
+    expect(profile).toMatch(
+      /to: "\/connected-accounts"[\s\S]{0,120}connection: search\.connection/,
+    );
     const hub = readFileSync("src/routes/_authenticated/connected-accounts.tsx", "utf8");
     expect(hub).toMatch(/<FaceitPanel callback=\{faceitCallback\} \/>/);
   });
