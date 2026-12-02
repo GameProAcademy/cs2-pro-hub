@@ -26,6 +26,16 @@ export const MAP_ASSETS: Readonly<Record<string, { emblem: string; art: string }
   de_vertigo: { emblem: "/cs2/maps/emblem/de_vertigo.webp", art: "/cs2/maps/art/de_vertigo.webp" },
 };
 
+/**
+ * Tactical operators for the Raio-X CT vs TR card (2026-12-02): cut out of the reference
+ * composition supplied by the owner (CT left facing left, TR right facing right, back to back);
+ * no game file. Kept apart from the scene so either can be replaced. See CS2_ASSETS.md.
+ */
+export const AGENT_ART = {
+  operators: "/cs2/agents/operators.webp",
+  operatorsSmall: "/cs2/agents/operators-sm.webp",
+} as const;
+
 const WEAPONS = new Set<string>([
   "ak47",
   "aug",

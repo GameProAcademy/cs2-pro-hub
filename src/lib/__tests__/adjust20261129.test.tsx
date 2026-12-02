@@ -28,10 +28,7 @@ describe("Gamers Club official logo", () => {
     ];
     for (const f of uses) expect(read(f)).toContain("<GamersClubMark");
     expect(read("src/components/pipeline/DataSourcesBoard.tsx")).not.toContain("#f2c94c");
-    for (const f of [
-      "src/components/xray/SidesFaceoff.tsx",
-      "src/components/xray/AgentSilhouette.tsx",
-    ])
+    for (const f of ["src/components/xray/SidesFaceoff.tsx"])
       expect(read(f)).not.toMatch(/GamersClub|gamersclub/);
   });
 
