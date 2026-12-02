@@ -1,0 +1,170 @@
+/**
+ * Public privacy policy of the "CS2 PRO — Match Importer" browser extension (Chrome Web Store listing
+ * links here). Bilingual (pt-BR / en) legal text; it must stay true to extensions/match-importer and to
+ * the server functions that receive its data (src/lib/gcImport.functions.ts, steamAutoImport.functions.ts).
+ */
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/extension-privacy")({
+  head: () => ({
+    meta: [
+      { title: "Política de privacidade — CS2 PRO Match Importer" },
+      {
+        name: "description",
+        content:
+          "Como a extensão CS2 PRO — Match Importer trata os dados das suas partidas de Steam e Gamers Club.",
+      },
+    ],
+  }),
+  component: ExtensionPrivacyPage,
+});
+
+const UPDATED = "2026-12-02";
+const CONTACT = "support@gamepro.academy";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+      <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">{children}</div>
+    </section>
+  );
+}
+
+function ExtensionPrivacyPage() {
+  return (
+    <main className="mx-auto max-w-3xl space-y-10 px-5 py-12">
+      <header className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">CS2 PRO</p>
+        <h1 className="text-2xl font-bold text-foreground">
+          CS2 PRO — Match Importer: Política de privacidade / Privacy policy
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Atualizada em / Last updated: {UPDATED}. Contato / Contact:{" "}
+          <span className="font-medium text-foreground">{CONTACT}</span>
+        </p>
+      </header>
+
+      <article lang="pt-BR" className="space-y-6">
+        <h2 className="text-lg font-bold text-foreground">Português</h2>
+        <Section title="O que a extensão faz">
+          <p>
+            A extensão CS2 PRO — Match Importer tem uma única finalidade: importar para a sua conta
+            no CS2 PRO (gamepro.network) as demos das suas próprias partidas de Counter-Strike 2 na
+            Steam e na Gamers Club. Ela só age quando você pede a importação em uma página do CS2
+            PRO.
+          </p>
+        </Section>
+        <Section title="Quais dados ela acessa">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              Steam: as páginas da sua própria lista de partidas de CS2 (“Dados pessoais do jogo”) e
+              o seu perfil público em XML em steamcommunity.com, para obter os links das replays e o
+              seu SteamID64; e os arquivos de replay da Valve (replay*.valve.net).
+            </li>
+            <li>
+              Gamers Club: a identificação da sua conta (número de jogador e SteamID64 vinculada), a
+              lista das suas partidas recentes, os detalhes de cada partida (data, mapa,
+              disponibilidade da demo) e o arquivo da demo (demos.gamersclub.com.br). Os demais
+              campos devolvidos pela Gamers Club, como e-mail, são descartados dentro da extensão
+              antes de qualquer envio.
+            </li>
+            <li>
+              Ao clicar no ícone, a extensão lê apenas o endereço da aba atual para mostrar se você
+              está na Steam, na Gamers Club ou no CS2 PRO (permissão activeTab).
+            </li>
+          </ul>
+          <p>
+            Esses acessos usam a sessão que você já tem aberta neste navegador. A extensão nunca
+            pede, lê, guarda ou envia senhas, cookies, códigos do Steam Guard ou tokens de login.
+          </p>
+        </Section>
+        <Section title="Para onde os dados vão">
+          <p>
+            Somente para o CS2 PRO, pela página do CS2 PRO aberta por você: as demos seguem o mesmo
+            envio do upload manual e são analisadas para gerar suas estatísticas, histórico, Player
+            DNA e recomendações do coach. A lista de partidas (identificador, data, mapa e
+            disponibilidade) e os identificadores de conta são usados para não importar duas vezes a
+            mesma partida e para confirmar que a conta da Steam ou da Gamers Club é a mesma Steam
+            verificada na sua conta CS2 PRO; se não for, nada é importado.
+          </p>
+          <p>
+            A extensão não guarda nada no navegador, não coleta histórico de navegação, não usa
+            dados para publicidade, não vende nem transfere dados a terceiros e não os usa para
+            nenhuma finalidade além da importação descrita aqui.
+          </p>
+        </Section>
+        <Section title="Armazenamento, exclusão e segurança">
+          <p>
+            No CS2 PRO, as demos e os registros de importação ficam associados apenas à sua conta,
+            protegidos por regras de acesso por usuário. Você pode pedir a exclusão das suas demos e
+            dos registros de importação a qualquer momento pelo contato acima. Toda a comunicação
+            com o CS2 PRO usa HTTPS.
+          </p>
+        </Section>
+      </article>
+
+      <article lang="en" className="space-y-6">
+        <h2 className="text-lg font-bold text-foreground">English</h2>
+        <Section title="What the extension does">
+          <p>
+            CS2 PRO — Match Importer has a single purpose: importing the demos of your own Counter-
+            Strike 2 matches on Steam and Gamers Club into your CS2 PRO account (gamepro.network).
+            It only acts when you start an import on a CS2 PRO page.
+          </p>
+        </Section>
+        <Section title="Data it accesses">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              Steam: the pages of your own CS2 match list (“Personal Game Data”) and your public
+              profile XML on steamcommunity.com, to obtain replay links and your SteamID64; and
+              Valve replay files (replay*.valve.net).
+            </li>
+            <li>
+              Gamers Club: your account identifiers (player number and linked SteamID64), your
+              recent match list, each match&apos;s details (date, map, demo availability) and the
+              demo file (demos.gamersclub.com.br). Any other field Gamers Club returns, such as
+              e-mail, is discarded inside the extension before anything is sent.
+            </li>
+            <li>
+              When you click its icon, it reads only the current tab&apos;s address to show whether
+              you are on Steam, Gamers Club or CS2 PRO (activeTab permission).
+            </li>
+          </ul>
+          <p>
+            These requests use the sessions you already have in this browser. The extension never
+            asks for, reads, stores or sends passwords, cookies, Steam Guard codes or login tokens.
+          </p>
+        </Section>
+        <Section title="Where the data goes">
+          <p>
+            Only to CS2 PRO, through the CS2 PRO page you opened: demos go through the same upload
+            as a manual upload and are analysed to produce your statistics, history, Player DNA and
+            coaching. The match list (identifier, date, map, availability) and account identifiers
+            are used to avoid importing a match twice and to confirm that the Steam or Gamers Club
+            account matches the Steam account verified on your CS2 PRO account; otherwise nothing is
+            imported.
+          </p>
+          <p>
+            The extension stores nothing in the browser, does not collect browsing history, does not
+            use data for advertising, does not sell or transfer data to third parties and does not
+            use it for any purpose other than the import described here.
+          </p>
+        </Section>
+        <Section title="Storage, deletion and security">
+          <p>
+            On CS2 PRO, demos and import records are tied to your account only, protected by
+            per-user access rules. You can request deletion of your demos and import records at any
+            time through the contact above. All communication with CS2 PRO uses HTTPS.
+          </p>
+        </Section>
+      </article>
+
+      <footer className="text-sm">
+        <Link to="/" className="underline">
+          CS2 PRO
+        </Link>
+      </footer>
+    </main>
+  );
+}

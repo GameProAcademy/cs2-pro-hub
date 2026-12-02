@@ -74,9 +74,15 @@ describe("companion extension allowlist", () => {
     ).toBe(true);
     expect(
       manifest.content_scripts[0]!.matches.every((m) =>
-        /gamepro\.network|gameprohub\.lovable\.app|localhost/.test(m),
+        /^https:\/\/(www\.)?gamepro\.network\/\*$|^https:\/\/gameprohub\.lovable\.app\/\*$/.test(m),
       ),
     ).toBe(true);
+    // Chrome Web Store limit for the manifest description.
+    expect((manifest as unknown as { description: string }).description.length).toBeLessThanOrEqual(
+      132,
+    );
+    // The published manifest never injects into localhost; only the local harness patches its copy.
+    expect(JSON.stringify(manifest)).not.toMatch(/localhost/);
     const code = [
       "background.js",
       "content.js",

@@ -24,6 +24,12 @@ var CS2PRO_ORIGINS = [
   "https://gameprohub.lovable.app",
 ];
 
+var DEV_LOCALHOST = (chrome.runtime.getManifest().content_scripts || []).some(function (cs) {
+  return (cs.matches || []).some(function (m) {
+    return m.indexOf("http://localhost/") === 0;
+  });
+});
+
 function senderAllowed(sender) {
   if (!sender || sender.id !== chrome.runtime.id) return false;
   // The popup (extension page) may ask for status only; pages must be CS2 PRO origins.
@@ -35,7 +41,9 @@ function senderAllowed(sender) {
     return false;
   }
   if (CS2PRO_ORIGINS.indexOf(origin) >= 0) return true;
-  return /^http:\/\/localhost(:\d+)?$/.test(origin);
+  // Local test harness only: honoured only when the loaded manifest itself injects the content script
+  // on localhost (the harness patches its own copy). The published manifest never does.
+  return DEV_LOCALHOST && /^http:\/\/localhost(:\d+)?$/.test(origin);
 }
 
 async function fetchText(url, adapter) {

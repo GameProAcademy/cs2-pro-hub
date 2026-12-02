@@ -56,6 +56,24 @@ See `GAMERSCLUB_INVESTIGATION.md`. Automatic acquisition proven possible (plain 
   `/upload` unchanged (`input[type=file]` accept `.dem`).
 - Railway `/version`: demoparser2 0.42.2, build `4f7466ec`, `declared_revision_matches: true` (unchanged).
 
+## Global release (2026-12-02, owner decision)
+
+- Owner decision (2026-12-02 06:21 BRT): release Steam and Gamers Club import to every user without waiting for a
+  real E2E with his account (no recent own matches available). Owner recreated `GC_IMPORT_ENABLED=true` and
+  `STEAM_AUTOIMPORT_ENABLED=true` in Lovable Secrets; app republished (deploy `db328604`).
+- Extension 1.0.0 (store release): published manifest no longer injects on `localhost`; the background only honours
+  localhost when the loaded manifest itself does (the harness patches its own copy). `homepage_url` added.
+  Packages: `public/downloads/cs2pro-match-importer-1.0.0.zip` (unpacked install) and
+  `dist/cs2pro-match-importer-1.0.0-webstore.zip` (manifest at root, for the Chrome Web Store).
+- Public privacy policy for the store listing: `/extension-privacy` (pt-BR + en).
+- Real extension harness re-run on 1.0.0 with a real GC demo: gc_ok (identical SHA `985f5b78…`, `/me` → `{id, steamid}`,
+  6 forbidden URLs refused), ok, gc_mismatch → `GC_ACCOUNT_MISMATCH`, gc_expired → `GC_DEMO_EXPIRED`, corrupt →
+  `CRC_MISMATCH`. Tests: 235/235 in steam/importer/integrations.
+- Chrome Web Store: Chrome refuses automation on the developer console ("The extensions gallery cannot be
+  scripted"); submission is done by the owner with the prepared package and listing material.
+- Still not proven: a real E2E with a fresh match of a common user (Steam or GC) through upload → Railway parser →
+  persistence. Accepted by the owner as a known gap.
+
 ## Blocked / pending (not claimed)
 
 - Migration `20261202100000`: first attempt refused by the session permission guard; applied after the
