@@ -10,7 +10,7 @@ replaceable. Registry: `src/lib/cs2/assets.ts`. Files: `public/cs2/` (972 KB). N
 | Map art               | `public/cs2/maps/art/<map>.webp` (10, 960×540)   | same repo, `images/thumbs/<map>_1_png.png`     | idem                                                      |
 | Weapon icons          | `public/cs2/weapons/*.svg` (48)                  | `lexogrine/cs2-react-hud` `src/assets/weapons` | MIT code; icons are CS2 HUD artwork                       |
 | HUD icons, CT/T logos | `public/cs2/hud/*` (18)                          | `lexogrine/cs2-react-hud` `src/assets/images`  | idem                                                      |
-| Operators (Raio-X)    | `public/cs2/agents/operators{,-sm}.webp` (2)     | owner's reference image (2026-12-02), cut out  | see "Operadores do Raio-X" below                          |
+| Operators (Raio-X)    | `public/cs2/agents/operators-v2{,-sm}.webp` (2)  | owner's reference image (2026-12-02), cut out  | see "Operadores do Raio-X" below                          |
 
 Rules:
 
@@ -29,7 +29,7 @@ Rules:
 
 ## Operadores do Raio-X (2026-12-02)
 
-- **Arquivos:** `public/cs2/agents/operators.webp` (1010×672, 136 KB) e `operators-sm.webp` (505×336, 48 KB), registrados em `AGENT_ART` (`src/lib/cs2/assets.ts`). Usados só no card CT vs TR do Meu Raio-X (`SidesFaceoff`), `aria-hidden`.
+- **Arquivos:** `public/cs2/agents/operators-v2.webp` (1010×672, 131 KB) e `operators-v2-sm.webp` (505×336, 47 KB), registrados em `AGENT_ART` (`src/lib/cs2/assets.ts`). Usados só no card CT vs TR do Meu Raio-X (`SidesFaceoff`), `aria-hidden`.
 - **Origem:** a imagem de referência que o dono anexou ao pedido ("Painel_de_Estat_sticas_CT_e_TR.png", 1585×992). Os dois operadores foram recortados da faixa central (rembg/isnet, local), sem o cenário e sem os painéis; a marca "VS" que vinha pintada entre eles foi removida (inpainting). A versão grande é a pequena ampliada 2× (Lanczos + nitidez leve). As pontas dos dois fuzis (bordas esquerda e direita do arquivo, onde a fonte foi cortada junto aos painéis) têm um degradê de transparência embutido, para não aparecer um corte reto quando a cena é mais larga que os operadores (`md`–`lg`). Nenhum arquivo do jogo foi usado.
 - **Orientação:** CT à esquerda virado para a esquerda, TR à direita virado para a direita, de costas um para o outro. O arquivo nunca é espelhado (teste em `vgl6Finishing.test.tsx`).
 - **Cenário:** não faz parte do arquivo. É a arte de mapa já registrada (`maps/art/de_inferno.webp`) em escala de cinza, com luz azul (CT) e âmbar (TR) aplicada por CSS. Pode ser trocado sem mexer nos operadores.

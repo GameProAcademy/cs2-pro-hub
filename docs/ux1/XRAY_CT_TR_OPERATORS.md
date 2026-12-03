@@ -14,7 +14,7 @@ Trocar as silhuetas abstratas do primeiro card de `/analysis` por operadores tá
   - animação: os operadores sobem e os valores aparecem uma vez; com `prefers-reduced-motion`, tudo estático. O fallback de visibilidade continua.
 - `src/components/xray/AgentSilhouette.tsx`: removido (sem outros usos).
 - `src/lib/cs2/assets.ts`: `AGENT_ART`.
-- `public/cs2/agents/operators.webp` e `operators-sm.webp`: origem e direitos em `docs/reference/CS2_ASSETS.md`.
+- `public/cs2/agents/operators-v2.webp` e `operators-v2-sm.webp` (o nome leva a versão: `/cs2/*` fica em cache na borda pelo caminho, e a troca do arquivo com o mesmo nome continuou servindo a versão antiga em produção): origem e direitos em `docs/reference/CS2_ASSETS.md`.
 - Testes: `vgl6Finishing.test.tsx` (asset local, sem espelhamento, sem "vs" na cena, um único `<img>` de operadores) e `adjust20261129.test.tsx` (lista de arquivos).
 
 ## O que não mudou
@@ -25,7 +25,7 @@ Dados e regras: `useSideRows` é o mesmo (rounds e rating de `x.sides`, o resto 
 
 - PR #495 (merge `2e02504e`), deploy Lovable `fc205174` com `latest_commit_sha = 2e02504e`.
 - `/analysis` no Chrome (conta `teste@gamepro.academy`): os 18 valores dos painéis são idênticos aos de antes da mudança; nota round-context-v2 e aviso de dano parcial presentes; sem "vs" na cena; sem overflow horizontal em 1920, 1024 e 390 px; erros de console só da extensão do navegador.
-- Corte reto na ponta do fuzil do TR visível em 1024 px → corrigido no PR seguinte (degradê embutido no asset).
+- Corte reto na ponta do fuzil do TR visível em 1024 px → corrigido no #496 (degradê embutido no asset). O arquivo com o mesmo nome continuou saindo do cache da borda com a versão antiga (ETag antigo sem query, novo com `?x=`), então o #497 versiona o nome do arquivo.
 
 - VGL smoke `46998640297` em `2e02504e`: `/analysis` com 0 overflow e 0 texto < 12 px nas 7 larguras (360–1440); 811 requisições de asset, 0 falhas; 0 erros de página. O run falhou por `/dashboard` (6 textos < 12 px) e `/upload` (4), ambos preexistentes (abaixo).
 
