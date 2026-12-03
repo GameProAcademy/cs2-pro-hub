@@ -9,7 +9,8 @@ const report = read("../memoryMeasurementReport.ts");
 const ui = read("../../../components/pipeline/BrowserMemoryLab.tsx");
 const parserPoc = read("../../../components/pipeline/ClientParserPoc.tsx");
 const adminRoute = read("../../../routes/_authenticated/admin/memory-lab.tsx");
-const adminShell = read("../../../components/admin/AdminShell.tsx");
+// VGL Admin 1.0: the admin menu (and its feature-flagged lab entry) lives in adminNav.ts.
+const adminShell = read("../../../components/admin/adminNav.ts");
 const config = read("../../../config/app.ts");
 const executionSurface = `${contract}\n${worker}\n${runner}\n${report}`;
 const all = `${executionSurface}\n${ui}`;

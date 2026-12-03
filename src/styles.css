@@ -535,3 +535,11 @@
     display: none;
   }
 }
+
+/* VGL Admin 1.0: job ribbon bars rise once (disabled with reduced motion via motion-safe:). */
+@keyframes vgl-rise-bar {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0.4;
+  }
+}

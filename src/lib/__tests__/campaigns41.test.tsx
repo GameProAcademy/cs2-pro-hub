@@ -318,7 +318,9 @@ describe("UI and wiring", () => {
   it("route and navigation are registered; nothing auto-sends", () => {
     expect(read("src/routeTree.gen.ts")).toContain("/_authenticated/admin/notifications");
     expect(read("src/routeTree.gen.ts")).toContain("declare module '@tanstack/react-start'");
-    expect(read("src/components/admin/AdminShell.tsx")).toContain('"/admin/notifications"');
+    // VGL Admin 1.0: the navigation model lives in adminNav.ts (read by the sidebar and palette).
+    expect(read("src/components/admin/adminNav.ts")).toContain('"/admin/notifications"');
+    expect(read("src/components/admin/AdminShell.tsx")).toContain("ADMIN_NAV");
     expect(SQL).toContain("cron.schedule('notification-campaigns'");
     expect(SQL).toContain("NOTIFICATION_CAMPAIGN_CONFIRMATION_MISMATCH");
   });

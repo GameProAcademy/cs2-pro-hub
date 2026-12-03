@@ -8,6 +8,7 @@ import { xrayFr } from "./xray/fr";
 import { coach2Fr } from "./coach2/fr";
 import { notifyFr } from "./notify/fr";
 import { adminNotifyFr } from "./adminNotify/fr";
+import { adminxFr } from "./adminx/fr";
 import { scoreFr } from "./score/fr";
 import { profileFr } from "./profile/fr";
 import { spatialFr } from "./spatial/fr";
@@ -46,6 +47,7 @@ export const fr: Dictionary = {
   ...coach2Fr,
   ...notifyFr,
   ...adminNotifyFr,
+  ...adminxFr,
   ...scoreFr,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",
