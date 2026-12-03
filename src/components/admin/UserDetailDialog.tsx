@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+
+import { RoleBadge, StatusBadge } from "./UserBadges";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1111,6 +1113,18 @@ export function UserDetailDialog({
               </span>
             </span>
           </h1>
+          {profile ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2" data-user-hero-facts>
+              <StatusBadge status={profile.status as "active" | "inactive"} />
+              <RoleBadge role={profile.role as AdminRole} />
+              <span className="rounded-sm border border-border bg-background/60 px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                {`${t("admin.table.createdAt")}: ${dayFormat.format(new Date(profile.created_at))}`}
+              </span>
+              <span className="rounded-sm border border-border bg-background/60 px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                {`${t("admin.table.lastLogin")}: ${profile.last_login_at ? dateFormat.format(new Date(profile.last_login_at)) : t("admin.value.never")}`}
+              </span>
+            </div>
+          ) : null}
         </section>
         {body}
       </div>
