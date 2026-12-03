@@ -118,7 +118,7 @@ export function DataSourcesBoard() {
                 {d.implemented ? t("sources.state.active") : t("sources.state.prepared")}
               </ToneBadge>
               <div className="mt-auto space-y-1.5 border-t border-border pt-3">
-                <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                   {t("identity.title")}
                 </p>
                 <div className="flex flex-wrap items-center gap-2" data-source-identity={tile}>

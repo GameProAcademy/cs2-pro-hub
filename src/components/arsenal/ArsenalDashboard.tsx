@@ -67,7 +67,7 @@ function Tile({
           )}
         />
       ) : null}
-      <p className="flex items-center justify-between gap-2 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
         {title}
         <ChevronRight
           className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -199,7 +199,7 @@ export function ArsenalDashboardStrip() {
         </Tile>
         {feat ? (
           <div className="flex flex-col gap-1" data-dash-arsenal="feat">
-            <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
               {t("vgl6.dash.feat")}
             </p>
             <FeatCard f={feat} compact />
