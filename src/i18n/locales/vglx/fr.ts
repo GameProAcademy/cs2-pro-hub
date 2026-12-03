@@ -1,0 +1,30 @@
+/** VGLX — UX/UI evolution (fr). */
+export const vglxFr = {
+  "vglx.limited.plain":
+    "Certaines statistiques peuvent manquer dans certaines parties ; dans ce cas le champ reste vide, jamais à zéro.",
+  "vglx.duel.won": "gagnés",
+  "vglx.duel.lost": "perdus",
+  "vglx.duel.unresolved": "sans élimination entre vous",
+  "vglx.duel.kills": "éliminations",
+  "vglx.duel.deaths": "morts",
+  "vglx.evo.cv": "Variation de {cv}% entre les matchs",
+  "vglx.evo.details": "Voir les statistiques techniques",
+  "vglx.room.resultHow": "Comment le résultat a été établi",
+  "vglx.room.resultHow.subtitle": "Score par équipe, origine de la donnée et fin du match.",
+  "vglx.map.view": "Affichage",
+  "vglx.map.view.heat": "Chaleur",
+  "vglx.map.view.points": "Points",
+  "vglx.map.round": "Mettre en évidence un round",
+  "vglx.map.round.all": "Tous les rounds",
+  "vglx.map.less": "Moins",
+  "vglx.map.more": "Plus ({n} dans le secteur le plus actif)",
+  "vglx.map.zones": "Zones les plus actives",
+  "vglx.map.zones.subtitle":
+    "Secteurs de la carte en grille (colonne + ligne). Touchez pour voir les événements.",
+  "vglx.map.sector": "Secteur {zone}",
+  "vglx.map.sectorAria": "Secteur {zone} : {n} événement(s)",
+  "vglx.map.density.high": "Élevée",
+  "vglx.map.density.mid": "Moyenne",
+  "vglx.map.density.low": "Faible",
+  "vglx.map.focus": "Surligner",
+};

@@ -9,6 +9,7 @@ import { coach2En } from "./coach2/en";
 import { notifyEn } from "./notify/en";
 import { adminNotifyEn } from "./adminNotify/en";
 import { adminxEn } from "./adminx/en";
+import { vglxEn } from "./vglx/en";
 import { scoreEn } from "./score/en";
 import { profileEn } from "./profile/en";
 import { spatialEn } from "./spatial/en";
@@ -48,6 +49,7 @@ export const en: Dictionary = {
   ...notifyEn,
   ...adminNotifyEn,
   ...adminxEn,
+  ...vglxEn,
   ...scoreEn,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",

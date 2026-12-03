@@ -64,7 +64,8 @@ describe("Contas Conectadas — wiring", () => {
   it("the profile no longer manages integrations; it forwards OAuth/OpenID results", () => {
     const profile = read("src/routes/_authenticated/profile.tsx");
     expect(profile).not.toMatch(/<SteamPanel|<FaceitPanel|<GamersClubAccountCard/);
-    expect(profile).toContain("<ConnectedAccountsShortcut />");
+    // VGLX: no shortcut card; "Gerenciar contas" lives in the identities card.
+    expect(profile).not.toContain("ConnectedAccountsShortcut");
     expect(profile).toMatch(/replace: true/);
   });
 

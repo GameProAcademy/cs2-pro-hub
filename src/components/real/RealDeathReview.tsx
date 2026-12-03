@@ -775,6 +775,7 @@ function DeathPatterns() {
   const p = query.data;
   return (
     <ChartCard
+      icon="skull"
       title={t("diagnosis.patterns.title")}
       subtitle={
         p.period

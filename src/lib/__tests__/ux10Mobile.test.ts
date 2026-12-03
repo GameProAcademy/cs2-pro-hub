@@ -30,7 +30,8 @@ describe("M-1 duel list: no clipped control below 640 px", () => {
 
 describe("M-6 tables never overflow the page", () => {
   it.each([
-    ["src/components/real/RealCombat.tsx", 5],
+    // VGLX: weapon-class and distance became split-bar lists (no table left to scroll).
+    ["src/components/real/RealCombat.tsx", 3],
     ["src/components/real/RealUtility.tsx", 2],
     ["src/components/real/RealDna.tsx", 1],
   ])("%s wraps its raw tables in a scroll container", (file, n) => {

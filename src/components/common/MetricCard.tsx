@@ -1,10 +1,11 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { DemoTag } from "@/components/common/DemoDataNotice";
 import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
-import { useT } from "@/i18n";
+import { useI18n, useT } from "@/i18n";
+import { CountUpText, useReveal } from "@/lib/ui/motion";
 import { NOT_AVAILABLE_MARK, isNotAvailable } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -67,11 +68,15 @@ export function MetricCard({
   size?: "md" | "lg" | undefined;
   showDemoTag?: boolean | undefined;
 }) {
-  const t = useT();
+  const { t, intlTag } = useI18n();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reveal = useReveal(ref);
   const missing = isNotAvailable(value);
   const shownHint = hint ?? (missing ? t("common.notAvailableHint") : undefined);
   return (
     <div
+      ref={ref}
+      data-reveal={reveal}
       className={cn(
         "surface-panel group relative overflow-hidden rounded-lg border border-border p-4 transition-colors hover:border-primary/35",
         missing && "border-dashed",
@@ -114,6 +119,9 @@ export function MetricCard({
               <span aria-hidden>{NOT_AVAILABLE_MARK}</span>
               <span className="sr-only">{t("common.notAvailable")}</span>
             </>
+          ) : typeof value === "string" || typeof value === "number" ? (
+            // VGLX: counts up to the exact formatted value once the card is visible.
+            <CountUpText text={String(value)} intlTag={intlTag} />
           ) : (
             value
           )}

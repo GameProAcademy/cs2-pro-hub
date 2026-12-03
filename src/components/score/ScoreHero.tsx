@@ -5,12 +5,13 @@
  * proportion of 0–100 in one colour — no bands, tiers or colours that would read as a rank or
  * percentile. No evolution arrow: the Score is not persisted over time (no history to compare).
  */
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { GameIcon } from "@/components/common/GameIcon";
 import { useI18n, type TranslationKey } from "@/i18n";
 import { NOT_AVAILABLE_MARK, fill } from "@/lib/format";
 import { PRO_SCORE_MIN_COVERAGE, type ProScore } from "@/lib/proScore";
+import { useCountUp, useInViewOnce } from "@/lib/ui/motion";
 import { cn } from "@/lib/utils";
 
 export const SCORE_METER_TICKS = 20;
@@ -41,8 +42,14 @@ export function scoreStateText(score: ProScore, t: (k: TranslationKey) => string
   return t("score.state.EMPTY");
 }
 
-function Meter({ value }: { value: number | null }) {
+/**
+ * `live` is the value currently shown by the count-up (VGLX): the ticks light up with the number
+ * and stop on the real proportion. `data-score-meter` always reports the FINAL tick count.
+ */
+function Meter({ value, live }: { value: number | null; live?: number | null | undefined }) {
   const filled = value === null ? 0 : Math.round((value / 100) * SCORE_METER_TICKS);
+  const lit =
+    value === null ? 0 : live == null ? filled : Math.round((live / 100) * SCORE_METER_TICKS);
   return (
     <div
       aria-hidden
@@ -53,10 +60,10 @@ function Meter({ value }: { value: number | null }) {
         <span
           key={i}
           className={cn(
-            "h-full flex-1 -skew-x-12 rounded-[2px]",
+            "vglx-tick h-full flex-1 -skew-x-12 rounded-[2px]",
             value === null
               ? "border border-dashed border-border-strong"
-              : i < filled
+              : i < lit
                 ? "bg-primary shadow-[0_0_8px_-2px_var(--primary)]"
                 : "bg-muted",
           )}
@@ -89,8 +96,13 @@ export function ScoreHero({
 }) {
   const { t, intlTag } = useI18n();
   const ready = score.state === "READY" && score.score !== null;
+  // VGLX: the Score counts up from 0 to the real value (same one-decimal format) once visible.
+  const ref = useRef<HTMLDivElement | null>(null);
+  const inView = useInViewOnce(ref);
+  const live = useCountUp(ready ? score.score : null, inView);
+  const running = ready && live !== null && live !== score.score;
   return (
-    <div className="space-y-3" data-pro-score-state={score.state} data-score-hero>
+    <div ref={ref} className="space-y-3" data-pro-score-state={score.state} data-score-hero>
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
           <GameIcon name="target" className="size-3.5" />
@@ -111,7 +123,10 @@ export function ScoreHero({
               size === "xl" ? "text-7xl sm:text-8xl" : "text-6xl sm:text-7xl",
             )}
           >
-            {formatScore(score.score!, intlTag)}
+            <span aria-hidden data-count-up={running ? "running" : "done"}>
+              {formatScore(running ? live! : score.score!, intlTag)}
+            </span>
+            <span className="sr-only">{formatScore(score.score!, intlTag)}</span>
           </span>
           <span className="font-mono text-base text-muted-foreground sm:text-lg">/100</span>
         </p>
@@ -128,7 +143,7 @@ export function ScoreHero({
           </p>
         </div>
       )}
-      <Meter value={ready ? score.score : null} />
+      <Meter value={ready ? score.score : null} live={ready ? live : null} />
       {ready ? (
         <div className="flex flex-wrap gap-1.5" data-score-coverage>
           <Chip>

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { MapTile } from "@/components/common/GameVisuals";
 import { ToneBadge, type BadgeTone } from "@/components/common/VisualBadges";
 import { useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
   Ban,
@@ -204,14 +205,14 @@ export function RealAggregates({ overview }: { overview: PlayerOverview }) {
         }
       />
       {a.limited > 0 ? (
+        // VGLX: the admission contract is internal; the player only needs to know that a
+        // value can be missing in some matches (empty, never zero). Same condition as before.
         <p
-          className="col-span-2 flex flex-col items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center xl:col-span-5"
+          className="col-span-2 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground xl:col-span-5"
           data-limited-note
         >
-          <ToneBadge tone="attention" icon="alert" className="font-mono">
-            {t("real.metric.limited")}: {a.limited}/{a.matches}
-          </ToneBadge>
-          <span className="min-w-0 flex-1">{t("real.admission.limitedNote")}</span>
+          <Info className="mt-0.5 size-3.5 shrink-0 text-context" aria-hidden />
+          <span className="min-w-0 flex-1">{t("vglx.limited.plain")}</span>
         </p>
       ) : null}
     </div>
@@ -329,7 +330,6 @@ export function RealMatchesTable({ rows }: { rows: OverviewMatch[] }) {
     <MetricTerm key="adr" id="adr" />,
     <MetricTerm key="kast" id="kast" />,
     <MetricTerm key="rating" id="rating" />,
-    "real.admission.column",
   ];
   return (
     <div className="overflow-x-auto">
@@ -362,14 +362,13 @@ export function RealMatchesTable({ rows }: { rows: OverviewMatch[] }) {
                 {row.dateSource === "processed" ? (
                   <span className="sr-only">{t("real.date.processed")} </span>
                 ) : null}
-                <time dateTime={row.playedAt} data-date-source={row.dateSource}>
+                <time
+                  dateTime={row.playedAt}
+                  data-date-source={row.dateSource}
+                  title={row.dateSource === "processed" ? t("real.date.processedNote") : undefined}
+                >
                   {formatDate(row.playedAt, intlTag)}
                 </time>
-                {row.dateSource === "processed" ? (
-                  <span aria-hidden className="text-muted-foreground">
-                    *
-                  </span>
-                ) : null}
               </TableCell>
               <TableCell>
                 <Link
@@ -433,9 +432,6 @@ export function RealMatchesTable({ rows }: { rows: OverviewMatch[] }) {
               </TableCell>
               <TableCell className="font-mono">
                 <NumberCell value={row.rating} digits={2} />
-              </TableCell>
-              <TableCell>
-                <AdmissionBadge row={row} />
               </TableCell>
             </TableRow>
           ))}

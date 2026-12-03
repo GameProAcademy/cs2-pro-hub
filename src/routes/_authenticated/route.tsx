@@ -1,8 +1,9 @@
-import { Navigate, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Navigate, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 
 import { InitialAppLoader } from "@/components/common/AppLoaders";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAccountStatus } from "@/lib/auth";
+import { safeReturnTo } from "@/lib/postLogin";
 
 /**
  * Authenticated gate. The session can only be read in the browser, so the
@@ -39,7 +40,12 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
+  const location = useLocation();
 
-  if (!user) return <Navigate to="/login" replace />;
+  // VGLX: keep where the visitor was going, so the login can bring them back.
+  if (!user) {
+    const returnTo = safeReturnTo(location.href);
+    return <Navigate to="/login" search={returnTo ? { returnTo } : {}} replace />;
+  }
   return <Outlet />;
 }

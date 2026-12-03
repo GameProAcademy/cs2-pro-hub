@@ -1,0 +1,30 @@
+/** VGLX — UX/UI evolution (es). */
+export const vglxEs = {
+  "vglx.limited.plain":
+    "Algunas estadísticas pueden no estar disponibles en todas las partidas; cuando faltan, el campo queda vacío, nunca en cero.",
+  "vglx.duel.won": "ganados",
+  "vglx.duel.lost": "perdidos",
+  "vglx.duel.unresolved": "sin baja entre ustedes",
+  "vglx.duel.kills": "bajas",
+  "vglx.duel.deaths": "muertes",
+  "vglx.evo.cv": "Variación {cv}% entre partidas",
+  "vglx.evo.details": "Ver estadísticas técnicas",
+  "vglx.room.resultHow": "Cómo se determinó el resultado",
+  "vglx.room.resultHow.subtitle": "Marcador por equipo, origen del dato y cómo terminó la partida.",
+  "vglx.map.view": "Vista",
+  "vglx.map.view.heat": "Calor",
+  "vglx.map.view.points": "Puntos",
+  "vglx.map.round": "Destacar ronda",
+  "vglx.map.round.all": "Todas las rondas",
+  "vglx.map.less": "Menos",
+  "vglx.map.more": "Más ({n} en el sector más activo)",
+  "vglx.map.zones": "Zonas con más eventos",
+  "vglx.map.zones.subtitle":
+    "Sectores del mapa en cuadrícula (columna + fila). Toca para ver los eventos.",
+  "vglx.map.sector": "Sector {zone}",
+  "vglx.map.sectorAria": "Sector {zone}: {n} evento(s)",
+  "vglx.map.density.high": "Alta",
+  "vglx.map.density.mid": "Media",
+  "vglx.map.density.low": "Baja",
+  "vglx.map.focus": "Destacar",
+};

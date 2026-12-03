@@ -44,6 +44,7 @@ import { getPlayerOverview } from "@/lib/playerData.functions";
 import type { OverviewMatch } from "@/lib/playerOverview";
 import { getMatchRounds } from "@/lib/rounds.functions";
 import { cn } from "@/lib/utils";
+import { LimitsDisclosure } from "@/components/common/LimitsDisclosure";
 import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
 import { ArsenalMatchBody } from "@/components/arsenal/ArsenalPage";
 import { getMatchArsenal } from "@/lib/arsenal.functions";
@@ -332,9 +333,10 @@ function RoomSummary({ m }: { m: OverviewMatch }) {
   const num = (v: number | null, d: number) => (v === null ? null : formatNumber(v, intlTag, d));
   const kd = m.kills !== null && m.deaths ? m.kills / m.deaths : null;
   return (
+    // VGLX: the header already states result and score, so the summary opens on the player's
+    // numbers, then how the match flowed (overview, rounds), then the coach's reading. How the
+    // result was determined stays available, last and closed.
     <div className="space-y-6" data-room-summary>
-      <CoachWordCard section="match" match={m} />
-      <MatchResultPanel m={m} />
       <section aria-label={t("room.kpis")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
           showDemoTag={false}
@@ -366,6 +368,7 @@ function RoomSummary({ m }: { m: OverviewMatch }) {
       </section>
       <MatchOverview m={m} />
       <RoundStrip matchId={m.matchId} />
+      <CoachWordCard section="match" match={m} />
       <Link
         to="/matches/$matchId"
         params={{ matchId: m.matchId }}
@@ -375,6 +378,15 @@ function RoomSummary({ m }: { m: OverviewMatch }) {
         <Film className="size-4 text-primary" aria-hidden />
         {t("room.openReplay")}
       </Link>
+      {m.matchResult ? (
+        <LimitsDisclosure
+          title={t("vglx.room.resultHow")}
+          subtitle={t("vglx.room.resultHow.subtitle")}
+          data={{ "data-room-result-details": "" }}
+        >
+          <MatchResultPanel m={m} />
+        </LimitsDisclosure>
+      ) : null}
     </div>
   );
 }
@@ -462,6 +474,7 @@ function RoundStrip({ matchId }: { matchId: string }) {
   const rounds = q.data.rounds;
   return (
     <ChartCard
+      icon="rounds"
       title={t("room.strip.title")}
       subtitle={t("room.strip.subtitle")}
       showDemoTag={false}

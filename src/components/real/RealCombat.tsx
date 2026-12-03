@@ -6,9 +6,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CircleDashed, Info, UserX } from "lucide-react";
+import type { ReactNode } from "react";
 
+import { LimitsDisclosure } from "@/components/common/LimitsDisclosure";
 import { ChartCard } from "@/components/common/ChartCard";
-import { GameIcon } from "@/components/common/GameIcon";
+import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
 import { WeaponLabel, weaponClassIcon } from "@/components/common/GameVisuals";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
@@ -20,6 +22,7 @@ import { DUEL_GAP_SECONDS, BURST_GAP_SECONDS, type Duel } from "@/lib/combat/due
 import { NOT_AVAILABLE_MARK, fill, formatDate, formatNumber } from "@/lib/format";
 import type { MetricEnvelope } from "@/lib/metrics/metricContract";
 import { DataStateText } from "@/components/common/DataState";
+import { cn } from "@/lib/utils";
 
 export interface CombatSearch {
   matchId?: string | undefined;
@@ -76,21 +79,48 @@ export function RealCombatPage({
 }
 
 /** Ratio envelope as a percentage; anything without a value is a state, never 0. */
-export function MetricTile({ m, label }: { m: MetricEnvelope; label: string }) {
+export function MetricTile({
+  m,
+  label,
+  icon,
+}: {
+  m: MetricEnvelope;
+  label: string;
+  /** VGLX: decorative icon beside the label. */
+  icon?: GameIconName | undefined;
+}) {
   const t = useT();
   const { intlTag } = useI18n();
   const valued = VALUED.has(m.status) && m.value !== null;
   return (
     <div
-      className="surface-panel rounded-lg border border-border p-4"
+      className="surface-panel relative overflow-hidden rounded-lg border border-border p-4"
       data-metric={m.metric_key}
       data-metric-status={m.status}
       data-provenance-method={m.provenance_method}
     >
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {icon ? <GameIcon name={icon} className="size-4 shrink-0 text-primary" /> : null}
+        {label}
+      </p>
       <p className="mt-2 font-mono text-2xl font-semibold text-foreground">
         {valued ? `${formatNumber(m.value! * 100, intlTag, 1)}%` : NOT_AVAILABLE_MARK}
       </p>
+      {/* VGLX: the rate as a meter (same value); absent values get a dashed empty track. */}
+      <span
+        aria-hidden
+        className={cn(
+          "mt-2 block h-1.5 overflow-hidden rounded-full",
+          valued ? "bg-muted" : "border border-dashed border-border-strong",
+        )}
+      >
+        {valued ? (
+          <span
+            className="vgl-grow block h-full rounded-full bg-primary shadow-[0_0_8px_-2px_var(--primary)]"
+            style={{ width: `${Math.max(0, Math.min(1, m.value!)) * 100}%` }}
+          />
+        ) : null}
+      </span>
       <p className="mt-1 text-xs text-muted-foreground">
         <DataStateText status={m.status} coverage={m.coverage} />
         {m.sample_size
@@ -208,13 +238,27 @@ function CombatReportView({ r }: { r: Extract<CombatResponse, { status: "OK" }> 
         subtitle={fill(t("combat.section.duels.subtitle"), { gap: DUEL_GAP_SECONDS })}
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <MetricTile m={m["duel_win_rate"]!} label={t("combat.metric.duel_win_rate")} />
           <MetricTile
+            icon="crosshair"
+            m={m["duel_win_rate"]!}
+            label={t("combat.metric.duel_win_rate")}
+          />
+          <MetricTile
+            icon="opening"
             m={m["opening_duel_win_rate"]!}
             label={t("combat.metric.opening_duel_win_rate")}
           />
-          <MetricTile m={m["headshot_kill_rate"]!} label={t("combat.metric.headshot_kill_rate")} />
+          <MetricTile
+            icon="headshot"
+            m={m["headshot_kill_rate"]!}
+            label={t("combat.metric.headshot_kill_rate")}
+          />
         </div>
+        <DuelBalance
+          won={rep.duels.filter((d) => d.outcome === "WON").length}
+          lost={rep.duels.filter((d) => d.outcome === "LOST").length}
+          unresolved={rep.duels.filter((d) => d.outcome === "UNRESOLVED").length}
+        />
         <p className="mt-3 text-xs text-muted-foreground" data-duel-counts>
           {fill(t("combat.duelCounts"), {
             total: rep.duels.length,
@@ -231,76 +275,45 @@ function CombatReportView({ r }: { r: Extract<CombatResponse, { status: "OK" }> 
           icon="rifle"
           subtitle={t("combat.section.weaponClass.subtitle")}
         >
-          <div className="overflow-x-auto" data-table-scroll>
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1 font-medium">{t("combat.col.class")}</th>
-                  <th className="py-1 font-medium">{t("combat.col.wonLost")}</th>
-                  <th className="py-1 font-medium">{t("combat.col.rate")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rep.byWeaponClass.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="py-2 text-muted-foreground">
-                      {t("combat.none")}
-                    </td>
-                  </tr>
-                ) : (
-                  rep.byWeaponClass.map((c) => (
-                    <tr key={c.cls} className="border-t border-border">
-                      <td className="py-1">
-                        <span
-                          className="inline-flex items-center gap-1.5"
-                          data-weapon-class={c.cls}
-                        >
-                          {weaponClassIcon(c.cls) ? (
-                            <GameIcon
-                              name={weaponClassIcon(c.cls)!}
-                              className="size-4 shrink-0 text-muted-foreground"
-                            />
-                          ) : null}
-                          {t(`combat.class.${c.cls}` as TranslationKey)}
-                        </span>
-                      </td>
-                      <td className="py-1 font-mono">{`${c.won} / ${c.lost}`}</td>
-                      <td className="py-1 font-mono">
-                        <Rate m={c.metric} />
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          {rep.byWeaponClass.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("combat.none")}</p>
+          ) : (
+            <ul className="space-y-3" data-weapon-class-list>
+              {rep.byWeaponClass.map((c) => (
+                <SplitRow
+                  key={c.cls}
+                  data={{ "data-weapon-class": c.cls }}
+                  icon={weaponClassIcon(c.cls)}
+                  label={t(`combat.class.${c.cls}` as TranslationKey)}
+                  good={c.won}
+                  bad={c.lost}
+                  goodLabel={t("vglx.duel.won")}
+                  badLabel={t("vglx.duel.lost")}
+                  rate={<Rate m={c.metric} />}
+                />
+              ))}
+            </ul>
+          )}
         </ChartCard>
         <ChartCard
           title={t("combat.section.distance")}
+          icon="sniper"
           subtitle={t("combat.section.distance.subtitle")}
         >
-          <div className="overflow-x-auto" data-table-scroll>
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="py-1 font-medium">{t("combat.col.band")}</th>
-                  <th className="py-1 font-medium">{t("combat.col.killsDeaths")}</th>
-                  <th className="py-1 font-medium">{t("combat.col.killShare")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rep.byDistance.map((b) => (
-                  <tr key={b.band} className="border-t border-border">
-                    <td className="py-1">{t(`combat.band.${b.band}` as TranslationKey)}</td>
-                    <td className="py-1 font-mono">{`${b.kills} / ${b.deaths}`}</td>
-                    <td className="py-1 font-mono">
-                      <Rate m={b.metric} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="space-y-3" data-distance-list>
+            {rep.byDistance.map((b) => (
+              <SplitRow
+                key={b.band}
+                data={{ "data-distance-band": b.band }}
+                label={t(`combat.band.${b.band}` as TranslationKey)}
+                good={b.kills}
+                bad={b.deaths}
+                goodLabel={t("vglx.duel.kills")}
+                badLabel={t("vglx.duel.deaths")}
+                rate={<Rate m={b.metric} />}
+              />
+            ))}
+          </ul>
         </ChartCard>
       </div>
 
@@ -310,12 +323,21 @@ function CombatReportView({ r }: { r: Extract<CombatResponse, { status: "OK" }> 
         subtitle={fill(t("combat.section.shooting.subtitle"), { gap: BURST_GAP_SECONDS })}
       >
         <div className="grid gap-3 sm:grid-cols-3" data-shooting-status={rep.shooting.status}>
-          <MetricTile m={m["shot_hit_rate"]!} label={t("combat.metric.shot_hit_rate")} />
           <MetricTile
+            icon="target"
+            m={m["shot_hit_rate"]!}
+            label={t("combat.metric.shot_hit_rate")}
+          />
+          <MetricTile
+            icon="crosshair"
             m={m["first_shot_hit_rate"]!}
             label={t("combat.metric.first_shot_hit_rate")}
           />
-          <MetricTile m={m["head_hit_share"]!} label={t("combat.metric.head_hit_share")} />
+          <MetricTile
+            icon="headshot"
+            m={m["head_hit_share"]!}
+            label={t("combat.metric.head_hit_share")}
+          />
         </div>
         {rep.shooting.status === "MEASURED" ? (
           <div className="mt-4 grid gap-6 lg:grid-cols-3">
@@ -383,25 +405,6 @@ function CombatReportView({ r }: { r: Extract<CombatResponse, { status: "OK" }> 
       </ChartCard>
 
       <ChartCard
-        title={t("combat.section.notMeasured")}
-        subtitle={t("combat.section.notMeasured.subtitle")}
-      >
-        <ul className="space-y-2 text-sm" data-not-measured>
-          {rep.notMeasured.map((n) => (
-            <li key={n.metric_key} data-metric={n.metric_key} data-metric-status="NOT_MEASURED">
-              <span className="font-medium text-foreground">
-                {t(`combat.metric.${n.metric_key}` as TranslationKey)}
-              </span>
-              <span className="text-muted-foreground">
-                {" "}
-                — {t(`combat.needs.${n.metric_key}` as TranslationKey)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </ChartCard>
-
-      <ChartCard
         title={t("combat.section.list")}
         subtitle={t("combat.section.list.subtitle")}
         icon="kill"
@@ -437,6 +440,113 @@ function CombatReportView({ r }: { r: Extract<CombatResponse, { status: "OK" }> 
           </table>
         )}
       </ChartCard>
+
+      {/* VGLX: technical limits last and closed; the player opens it only if curious. */}
+      <LimitsDisclosure
+        title={t("combat.section.notMeasured")}
+        subtitle={t("combat.section.notMeasured.subtitle")}
+        data={{ "data-not-measured-panel": "" }}
+      >
+        <ul className="space-y-2 text-sm" data-not-measured>
+          {rep.notMeasured.map((n) => (
+            <li key={n.metric_key} data-metric={n.metric_key} data-metric-status="NOT_MEASURED">
+              <span className="font-medium text-foreground">
+                {t(`combat.metric.${n.metric_key}` as TranslationKey)}
+              </span>
+              <span className="text-muted-foreground">
+                {" "}
+                — {t(`combat.needs.${n.metric_key}` as TranslationKey)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </LimitsDisclosure>
+    </div>
+  );
+}
+
+/**
+ * VGLX: won/lost (or kills/deaths) as one split bar — lime for the player's side, red for the
+ * opponent's — with both counts and the rate printed. The bar is the same two counts, nothing
+ * derived; with no event at all the track is dashed.
+ */
+function SplitRow({
+  label,
+  icon,
+  good,
+  bad,
+  goodLabel,
+  badLabel,
+  rate,
+  data,
+}: {
+  label: string;
+  icon?: GameIconName | null | undefined;
+  good: number;
+  bad: number;
+  goodLabel: string;
+  badLabel: string;
+  rate: ReactNode;
+  data?: Record<string, string> | undefined;
+}) {
+  const total = good + bad;
+  return (
+    <li className="rounded-lg border border-border bg-background/40 px-3 py-2.5" {...data}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium text-foreground">
+          {icon ? <GameIcon name={icon} className="size-4 shrink-0 text-primary" /> : null}
+          {label}
+        </span>
+        <span className="font-mono text-sm font-semibold tabular-nums text-foreground">{rate}</span>
+      </div>
+      <span
+        aria-hidden
+        className={cn(
+          "mt-2 flex h-2 overflow-hidden rounded-full",
+          total ? "bg-muted" : "border border-dashed border-border-strong",
+        )}
+      >
+        {total ? (
+          <>
+            <span
+              className="vgl-grow block h-full bg-primary"
+              style={{ width: `${(good / total) * 100}%` }}
+            />
+            <span className="block h-full flex-1 bg-destructive/70" />
+          </>
+        ) : null}
+      </span>
+      <p className="mt-1.5 flex justify-between gap-2 font-mono text-xs text-muted-foreground">
+        <span>
+          <span className="text-primary">{good}</span> {goodLabel}
+        </span>
+        <span>
+          <span className="text-destructive">{bad}</span> {badLabel}
+        </span>
+      </p>
+    </li>
+  );
+}
+
+/** VGLX: the duel balance of the match — won vs lost, unresolved shown apart, never mixed in. */
+function DuelBalance({ won, lost, unresolved }: { won: number; lost: number; unresolved: number }) {
+  const t = useT();
+  const decided = won + lost;
+  if (!decided) return null;
+  return (
+    <div className="mt-4" data-duel-balance>
+      <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider">
+        <span className="text-primary">{`${won} ${t("vglx.duel.won")}`}</span>
+        <span className="text-muted-foreground">{`${unresolved} ${t("vglx.duel.unresolved")}`}</span>
+        <span className="text-destructive">{`${lost} ${t("vglx.duel.lost")}`}</span>
+      </div>
+      <span aria-hidden className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-muted">
+        <span
+          className="vgl-grow block h-full bg-primary shadow-[0_0_10px_-2px_var(--primary)]"
+          style={{ width: `${(won / decided) * 100}%` }}
+        />
+        <span className="block h-full flex-1 bg-destructive/70" />
+      </span>
     </div>
   );
 }

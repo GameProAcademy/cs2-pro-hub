@@ -198,11 +198,8 @@ export function ArsenalDashboardStrip() {
           )}
         </Tile>
         {feat ? (
-          <div className="flex flex-col gap-1" data-dash-arsenal="feat">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              {t("vgl6.dash.feat")}
-            </p>
-            <FeatCard f={feat} compact />
+          <div className="flex flex-col" data-dash-arsenal="feat">
+            <FeatCard f={feat} compact eyebrow={t("vgl6.dash.feat")} />
           </div>
         ) : null}
         <Tile id="advanced" title={t("vgl6.dash.advanced")} to="/arsenal" hash="arsenal-advanced">

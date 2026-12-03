@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { LimitsDisclosure } from "@/components/common/LimitsDisclosure";
 import { ChartCard } from "@/components/common/ChartCard";
 import { Cs2Mask } from "@/components/cs2/Cs2Art";
 import { HUD } from "@/lib/cs2/assets";
@@ -349,13 +350,14 @@ export function XRayBody({
         )}
       </Layer>
 
-      <ChartCard showDemoTag={false} icon="alert" title={t("xray.unsupported.title")}>
+      {/* VGLX: technical limits last and closed. */}
+      <LimitsDisclosure title={t("xray.unsupported.title")} data={{ "data-xray-unsupported": "" }}>
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           {x.unsupported.map((u) => (
             <li key={u}>{t(`xray.unsupported.${u}` as TranslationKey)}</li>
           ))}
         </ul>
-      </ChartCard>
+      </LimitsDisclosure>
     </div>
   );
 }

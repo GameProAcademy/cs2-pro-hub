@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { authErrorKey, fetchAccountStatus, isValidEmail, touchLastLogin } from "@/lib/auth";
 import { SafeForm } from "@/components/common/SafeForm";
 import { FACEIT_LOGIN_REASONS, type FaceitLoginReason } from "@/lib/faceit/faceitLogin";
+import { getAdminSessionProbe } from "@/lib/admin.functions";
+import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -30,11 +32,19 @@ export const Route = createFileRoute("/login")({
     ],
   }),
   // PM5: result of a "Continue with FACEIT" attempt (a fixed reason code, never a token).
-  validateSearch: (search: Record<string, unknown>): { faceit?: FaceitLoginReason } => {
+  // VGLX: `returnTo` — the in-app page the visitor was sent away from (validated, never an
+  // auth page or another origin).
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { faceit?: FaceitLoginReason; returnTo?: string } => {
     const raw = search["faceit"];
-    return typeof raw === "string" && (FACEIT_LOGIN_REASONS as readonly string[]).includes(raw)
-      ? { faceit: raw as FaceitLoginReason }
-      : {};
+    const returnTo = safeReturnTo(search["returnTo"]);
+    return {
+      ...(typeof raw === "string" && (FACEIT_LOGIN_REASONS as readonly string[]).includes(raw)
+        ? { faceit: raw as FaceitLoginReason }
+        : {}),
+      ...(returnTo ? { returnTo } : {}),
+    };
   },
   component: LoginPage,
 });
@@ -42,7 +52,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const t = useT();
   const navigate = useNavigate();
-  const { faceit } = Route.useSearch();
+  const { faceit, returnTo } = Route.useSearch();
   const [mode, setMode] = useState<"signIn" | "forgot">("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -83,8 +93,18 @@ function LoginPage() {
     }
 
     await touchLastLogin();
+    // VGLX: the Master Admin lands on the Command Center. The role is resolved server-side;
+    // a failed probe is treated as "not admin" (the dashboard), never as access.
+    let isAdmin = false;
+    if (!safeReturnTo(returnTo)) {
+      try {
+        isAdmin = !!(await getAdminSessionProbe())?.isMaster;
+      } catch {
+        isAdmin = false;
+      }
+    }
     setLoading(false);
-    navigate({ to: "/dashboard", replace: true });
+    navigate({ to: postLoginTarget({ returnTo, isAdmin }), replace: true });
   }
 
   async function handleForgot(event: React.FormEvent) {
