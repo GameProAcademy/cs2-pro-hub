@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
+import { TacticalDrawing } from "@/components/real/TacticalDrawing";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { MatchSelectSlot, MaybePageHeader, MaybeShell } from "@/components/real/MatchScope";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
@@ -681,7 +682,13 @@ export function ReplayPlayer({
         }}
       >
         <div className="min-w-0 space-y-3">
-          {mapSvg}
+          {moment ? (
+            <TacticalDrawing matchId={moment.matchId} map={map} round={moment.round} tick={tick}>
+              {mapSvg}
+            </TacticalDrawing>
+          ) : (
+            mapSvg
+          )}
           {controls}
           {timeline}
           {jumpButtons.length ? (
@@ -962,10 +969,10 @@ function eventText(
 
 /** Seconds shown before / after the reference event in a mini replay (when the rate is proven). */
 const MINI_BEFORE_S = 6;
-const MINI_AFTER_S = 2;
+const MINI_AFTER_S = 4;
 /** Fallback in SAMPLES when the round does not prove its tick rate (no seconds are assumed). */
 const MINI_BEFORE_SAMPLES = 12;
-const MINI_AFTER_SAMPLES = 4;
+const MINI_AFTER_SAMPLES = 8;
 
 /** Pure: the mini-replay window around `tick`, in ticks, clamped to the round. */
 export function miniWindow(

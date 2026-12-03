@@ -6,6 +6,7 @@
  */
 import { MapEmblem } from "@/components/cs2/Cs2Art";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { MiniReplayToggle } from "@/components/real/MiniReplayToggle";
 import { Link } from "@tanstack/react-router";
 import { CircleDashed, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -507,6 +508,14 @@ function MomentItem({ m, collections }: { m: Moment; collections: MomentCollecti
           </span>
         )}
       </div>
+      {m.availability === "AVAILABLE" && m.matchId && m.roundNumber !== null ? (
+        <MiniReplayToggle
+          className="mt-2"
+          matchId={m.matchId}
+          round={m.roundNumber}
+          tick={m.tickStart}
+        />
+      ) : null}
       {editing ? (
         <form
           className="mt-3 space-y-2"

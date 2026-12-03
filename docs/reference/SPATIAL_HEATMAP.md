@@ -30,6 +30,21 @@ Nunca aparece o rótulo genérico "local da kill".
 - presença, rotas e tempo de exposição: L02, sem fonte contínua permitida;
 - utilitários: sem posição de lançamento ou detonação no contrato.
 
+> **Atualização VGL 7.0 (2026-12-03):** as duas notas acima valem só para o `spatial-heatmap-v1`.
+> Este contrato continua sem mudança.
+>
+> As notas são anteriores a duas fontes:
+>
+> - as trajetórias do PM2 (`cs2.round-trajectory.v1`);
+> - a `detonation_position` do parser R5.8.30.
+>
+> Duas leituras novas e separadas usam essas fontes, cada uma com semântica própria
+> (`docs/vgl7/VGL7_DATA_GOVERNANCE.md`):
+>
+> - `cs2.match-movement.v1`: rotas observadas e **presença amostrada**, que é uma contagem de
+>   amostras e não tempo de permanência nem exposição;
+> - `cs2.utility-detonations.v1`: **ponto** de detonação, nunca trajetória de voo.
+
 ## Lado CT/T
 
 - O lado é o do próprio jogador **naquele round**, vindo de `round-context-v1` (`round_players.side`). É a mesma fonte do Marco 1, sem cópia.

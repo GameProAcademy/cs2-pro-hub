@@ -198,6 +198,7 @@ function RoundsReportView({ r }: { r: Extract<RoundsResponse, { status: "OK" }> 
         map={r.map}
         describe={(e, side) => eventText(t, e, side)}
       />
+      <EconomyFlow rounds={r.rounds} />
 
       <Note id="COVERAGE">
         {fill(t("rounds.coverage"), { used: m.playedRounds, total: s.rounds })}
@@ -603,6 +604,7 @@ function RoundItem({ round, matchId }: { round: RoundReport; matchId: string }) 
             : "border-l-border-strong",
         round.won === true && "bg-primary/[0.04]",
       )}
+      id={`round-${round.roundNumber}`}
       data-round={round.roundNumber}
       data-round-valid={round.valid ? "true" : "false"}
       data-round-won={round.won === null ? "UNKNOWN" : String(round.won)}
@@ -749,4 +751,128 @@ function eventText(
     victim: who(e.victimSide, e.onMe),
     weapon: e.weapon ?? NOT_AVAILABLE_MARK,
   });
+}
+
+/**
+ * VGL 7.0 — Economy flow: per round, the equipment value at round start of the caller's team and
+ * of the opponents (both from `cs2.economy.v1`, by REAL side of the round), with the existing buy
+ * classification. UNKNOWN stays a gap. Clicking a round opens its row below.
+ */
+function EconomyFlow({ rounds }: { rounds: RoundReport[] }) {
+  const t = useT();
+  const { intlTag } = useI18n();
+  const rows = rounds.map((r) => {
+    const own = r.side ? r.economy.teams[r.side] : undefined;
+    const enemy = r.side ? r.economy.teams[r.side === "T" ? "CT" : "T"] : undefined;
+    return { r, own, enemy };
+  });
+  const max = Math.max(
+    1,
+    ...rows.flatMap(({ own, enemy }) => [own?.equipmentStart ?? 0, enemy?.equipmentStart ?? 0]),
+  );
+  if (!rows.some(({ own, enemy }) => own?.equipmentStart != null || enemy?.equipmentStart != null))
+    return null;
+  const money = (v: number | null | undefined) =>
+    v == null ? NOT_AVAILABLE_MARK : `$${formatNumber(v, intlTag)}`;
+  const open = (n: number) => {
+    const el = document.getElementById(`round-${n}`);
+    const details = el?.querySelector("details");
+    if (details) details.open = true;
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  return (
+    <section
+      className="surface-panel rounded-xl border border-border p-4 sm:p-5"
+      aria-labelledby="eco-flow-title"
+      data-economy-flow
+    >
+      <h3 id="eco-flow-title" className="font-display text-base font-semibold text-foreground">
+        {t("eco.title")}
+      </h3>
+      <p className="mt-1 text-xs text-muted-foreground">{t("eco.subtitle")}</p>
+      <div className="mt-3 overflow-x-auto">
+        <ol className="flex min-w-max items-end gap-1 pb-1" style={{ height: 140 }}>
+          {rows.map(({ r, own, enemy }) => {
+            const h = (v: number | null | undefined) =>
+              v == null ? 0 : Math.max(3, Math.round((v / max) * 110));
+            const sideCls =
+              r.side === "CT" ? "bg-side-ct" : r.side === "T" ? "bg-side-t" : "bg-muted";
+            const enemyCls =
+              r.side === "CT" ? "bg-side-t" : r.side === "T" ? "bg-side-ct" : "bg-muted";
+            const label = fill(t("eco.round"), {
+              n: r.roundNumber,
+              side: r.side ? t(`tr.side.${r.side}` as TranslationKey) : NOT_AVAILABLE_MARK,
+              own: money(own?.equipmentStart),
+              ownBuy: buyText(t, own?.label),
+              enemy: money(enemy?.equipmentStart),
+              enemyBuy: buyText(t, enemy?.label),
+            });
+            return (
+              <li key={r.roundNumber} className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => open(r.roundNumber)}
+                  title={label}
+                  aria-label={label}
+                  className="flex h-[112px] items-end gap-0.5 rounded px-0.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-eco-round={r.roundNumber}
+                >
+                  {own?.equipmentStart == null ? (
+                    <span
+                      className="h-[112px] w-2.5 rounded-sm border border-dashed border-border"
+                      aria-hidden
+                    />
+                  ) : (
+                    <span
+                      className={cn("w-2.5 rounded-sm", sideCls)}
+                      style={{ height: h(own.equipmentStart) }}
+                      aria-hidden
+                    />
+                  )}
+                  {enemy?.equipmentStart == null ? (
+                    <span
+                      className="h-[112px] w-2.5 rounded-sm border border-dashed border-border"
+                      aria-hidden
+                    />
+                  ) : (
+                    <span
+                      className={cn("w-2.5 rounded-sm opacity-60", enemyCls)}
+                      style={{ height: h(enemy.equipmentStart) }}
+                      aria-hidden
+                    />
+                  )}
+                </button>
+                <span
+                  className={cn(
+                    "font-mono text-xs",
+                    r.won === true ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  {r.roundNumber}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <li className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-2.5 rounded-sm bg-side-ct" aria-hidden />
+          <span className="inline-block h-3 w-2.5 rounded-sm bg-side-t" aria-hidden />
+          {t("eco.you")}
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-2.5 rounded-sm bg-side-t opacity-60" aria-hidden />
+          {t("eco.enemy")}
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span
+            className="inline-block h-3 w-2.5 rounded-sm border border-dashed border-border"
+            aria-hidden
+          />
+          {t("eco.unknown")}
+        </li>
+      </ul>
+    </section>
+  );
 }
