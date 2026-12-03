@@ -1,0 +1,34 @@
+# VGL 7.0 — Inventory and implementation (Tactical Intelligence)
+
+Starting point: `main` `2297de75` (PR #503 already merged on 2026-12-03, `effb2f3d`; no concurrent
+open PR touching the Match Room). Audit read directly from the code and the production database.
+
+## Inventory (before → after)
+
+| Feature          | Component                         | Data source                                       | Contract                                     | Gap found                                                                          | VGL 7.0                                                                                                                                         |
+| ---------------- | --------------------------------- | ------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Replay           | `RealReplayPage` / `ReplayPlayer` | `round_trajectories` + `round_events` (per round) | `cs2.replay-segment.v1`                      | basic layout; no timeline markers; no jumps; focus = highlight only; no grenades   | map-dominant layout, players/focus/events panels, timeline markers, round jumps, focus trail, grenade detonations (additive optional `utility`) |
+| Trajectories     | `trajectory.ts`, `segment.ts`     | `match_trajectories`, `round_trajectories`        | `cs2.round-trajectory.v1`                    | only used by the replay                                                            | reused read-only by `cs2.match-movement.v1`                                                                                                     |
+| Heatmap          | `RealHeatmapPage`                 | `round_events.kill` positions                     | `spatial-heatmap-v1`, `radar-transform-v1`   | no movement view (L02 note predates PM2 trajectories)                              | unchanged; new movement panel under it in the Match Room                                                                                        |
+| Deaths           | `RealDeathReviewPage`             | death review                                      | `cs2.death-context.v1`, `cs2.death-rules.v1` | link to replay only                                                                | mini replay in the death sheet                                                                                                                  |
+| Duels            | `RealCombatPage`                  | combat read                                       | `cs2.duels.v1`                               | link to replay only                                                                | inline mini replay per duel                                                                                                                     |
+| Utility          | `RealUtilityPage`                 | `round_events` grenades                           | `cs2.utility.v1`                             | positions declared unavailable (doc predates parser R5.8.30 `detonation_position`) | unchanged; new detonation map (`cs2.utility-detonations.v1`)                                                                                    |
+| Economy          | `RealRoundsPage`                  | `cs2.economy.v1`                                  | —                                            | no per-round flow view                                                             | economy flow strip (same classification)                                                                                                        |
+| Moments          | `RealMoments`                     | `moment_bookmarks`                                | `cs2.moments.v1`                             | open replay only                                                                   | inline mini replay                                                                                                                              |
+| CS2 PRO Score    | —                                 | snapshots                                         | `pro-score-v1`                               | —                                                                                  | **not touched**                                                                                                                                 |
+| Player DNA       | `RealDna`                         | snapshots                                         | `dna-weighted-v2` / v3                       | no route to evidence                                                               | evidence links under the focused dimension (navigation only)                                                                                    |
+| Arsenal          | —                                 | —                                                 | `arsenal-v1`                                 | —                                                                                  | **not touched** (linked from DNA aim)                                                                                                           |
+| AI Coach         | —                                 | coach context                                     | —                                            | —                                                                                  | **not touched** (see pending)                                                                                                                   |
+| Tactical drawing | —                                 | —                                                 | —                                            | none existed                                                                       | `tactical_annotations` (own rows, RLS) + overlay on the replay radar                                                                            |
+
+## Not implemented (with reason)
+
+- **Lineup library in Training**: requires curated, verified lineup content (positions, aim
+  points per map/side). Shipping an empty or invented catalogue would contradict "never present a
+  lineup as real"; left for a content task.
+- **AI Coach evidence of the new views**: the Coach prompt/context was not changed (the mission
+  forbids changing the main prompt without specific authorization).
+- **Grenade flight arcs**: not in any contract (only detonation positions); never drawn.
+- **HP / armour / inventory in the replay**: not in `cs2.round-trajectory.v1`; not shown.
+- **Per-player economy of other players in the flow view**: the flow uses team aggregates already
+  computed by `cs2.economy.v1`; the caller's own row stays in the round detail.

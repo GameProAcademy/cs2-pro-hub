@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
+import { TacticalDrawing } from "@/components/real/TacticalDrawing";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { MatchSelectSlot, MaybePageHeader, MaybeShell } from "@/components/real/MatchScope";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
@@ -681,7 +682,13 @@ export function ReplayPlayer({
         }}
       >
         <div className="min-w-0 space-y-3">
-          {mapSvg}
+          {moment ? (
+            <TacticalDrawing matchId={moment.matchId} map={map} round={moment.round} tick={tick}>
+              {mapSvg}
+            </TacticalDrawing>
+          ) : (
+            mapSvg
+          )}
           {controls}
           {timeline}
           {jumpButtons.length ? (
