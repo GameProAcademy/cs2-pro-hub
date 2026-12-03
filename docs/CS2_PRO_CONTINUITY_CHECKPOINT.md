@@ -4,7 +4,7 @@
 > da fase ativa. Protocolo: `docs/checkpoints/README.md`. Este arquivo não é verdade
 > absoluta: confira o estado real do GitHub (seção 24) e corrija-o se divergir.
 
-Atualizado em: 2026-11-30 (America/Sao_Paulo) — COACH PERSONALITY 2.0 PUBLICADO (validação em produção registrada em docs/coach-identity/COACH_PERSONALITY_2_REPORT.md) · por: sessão Claude
+Atualizado em: 2026-12-03 (America/Sao_Paulo) — VGLX em andamento (PR #501) · por: sessão Claude
 `session_012aG79D5h8yCsYxNjWpDaHG`
 
 Estados usados: CONFIRMADO · IMPLEMENTADO, NÃO VALIDADO · VALIDADO EM TESTE · VALIDADO EM
@@ -14,17 +14,17 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 
 | Item                               | Valor                                                                                                                                                                                                                                     |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fase atual                         | **Match Importer (Steam + Gamers Club + FACEIT)** — `docs/match-importer/CHECKPOINT.md`                                                                                                                                                   |
-| Etapa atual                        | Match Importer 1.0.0 liberado para todos (flags ON em produção); submissão à Chrome Web Store feita pelo dono com o kit `docs/match-importer/CHROME_WEB_STORE.md`                                                                         |
+| Fase atual                         | **VGLX — UX/UI evolution** — `docs/vglx/VGLX_CHECKPOINT.md`                                                                                                                                                                               |
+| Etapa atual                        | PR #501 aberto (gates), depois merge, deploy, smokes e validação em produção                                                                                                                                                              |
 | Última etapa concluída             | #493 merged (`e31d36ab`), deploy `8d9ba48d` (bundle `index-D2s1wKNu`); `GC_IMPORT_ENABLED`/`STEAM_AUTOIMPORT_ENABLED`=true recriados pelo dono                                                                                            |
 | Operações em andamento             | Nenhuma                                                                                                                                                                                                                                   |
 | Processos em execução              | Nenhum                                                                                                                                                                                                                                    |
-| Branch ativa                       | `main`                                                                                                                                                                                                                                    |
-| Último commit confirmado em `main` | `e31d36ab` (merge do #493)                                                                                                                                                                                                                |
+| Branch ativa                       | `vglx/ux-ui-evolution`                                                                                                                                                                                                                    |
+| Último commit confirmado em `main` | `e097d8ff`                                                                                                                                                                                                                                |
 | Build validado em produção         | App: deploy `8d9ba48d` de `e31d36ab` (bundle `index-D2s1wKNu`, 2026-12-02). Worker/Railway: inalterado (`4f7466ec`, /health ok)                                                                                                           |
 | Gates mais recentes                | #493: 5/5 checks success em `129d72b4` antes do merge                                                                                                                                                                                     |
 | Problemas abertos                  | Sem E2E real com partida nova de usuário comum (aceito pelo dono); extensão ainda não publicada na Chrome Web Store (submissão manual do dono, revisão Google)                                                                            |
-| **Próxima ação exata**             | Dono: enviar o item na Chrome Web Store com o kit; depois de aprovado, trocar as instruções de instalação do app pelo link da loja                                                                                                        |
+| **Próxima ação exata**             | Aguardar "Main required gates" do #501; merge; deploy Lovable; smokes sequenciais; validação Chrome. Dono: remover os secrets temporários do admin após o smoke                                                                           |
 | Ações que NÃO devem ser repetidas  | Tudo da tabela anterior, mais: migrations `20261128190000`, `20261129120000`, `20261129120100`, `20261202100000`; merges #445–#457, #485–#493; deploys `9958c379`, `daae8381`, `730d8151`, `d882f5ae`, `f82e5bdc`, `db328604`, `8d9ba48d` |
 | Ações manuais necessárias          | As do item "Próxima ação exata"                                                                                                                                                                                                           |
 
