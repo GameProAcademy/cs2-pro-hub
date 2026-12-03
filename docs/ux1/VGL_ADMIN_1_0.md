@@ -121,3 +121,31 @@ Usa só funções que já existiam: nenhuma consulta nova e nenhuma escrita.
   - ações em massa e confirmações preservadas;
   - chaves nos 5 idiomas.
 - Ajustes: `campaigns41`, `vgl3Density` e `vgl4Rest` (o KPI agora é o `KpiTile` compartilhado).
+
+## 9. Publicação e validação em produção (2026-12-03)
+
+- **Publicação:** PR #498, merge `cc9aa241`. "Main required gates" verde (F553, parser, contract-sensitive, web). Lovable `latest_commit_sha = cc9aa241`, deploy `0701ca82`.
+- **Chrome em `gamepro.network/admin`** (sessão Master Admin existente; nenhum dado alterado):
+  - **Shell:** 6 grupos e 13 itens; selo "Produção"; breadcrumbs; sidebar recolhida e expandida; drawer no celular.
+  - **Command Center:**
+    - situação "Todos os serviços verificados": worker `HTTP 200 · demoparser2@0.42.2`, fila 0/0, e-mail `support@gamepro.academy`;
+    - usuários 4 / 3 / 0 / 0 / 1;
+    - jobs: 31 processados, 18 falhas, 63,3% de 49 finalizados;
+    - faixa de 50 jobs, falhas recentes com código, últimos acessos e eventos do audit;
+    - durante o carregamento aparece "Sem evidência", nunca verde.
+  - **Usuários:**
+    - busca "loja" → 1 de 1;
+    - ordenação por último acesso feita no servidor (há 1 minuto → há 4 dias);
+    - visão rápida "Administradores" → 1 linha, com o checkbox desabilitado;
+    - filtros na URL; atalho da sidebar ativo.
+  - **Perfil `/admin/users/<id>`:** 11 seções; breadcrumb com o nome; ações Editar e Resetar senha. O admin não pode se desativar (regra anterior preservada).
+  - **Command palette:** Ctrl+K, busca "staging" → R5 com o selo Staging e Steam com o selo Diagnóstico.
+  - **Demais páginas sem regressão:** Pipeline (31/18, parser disponível), E2E (preflight `ok (200)`), R5 (READY_FOR_EXECUTION, bloqueios preservados), Catálogo, Notificações, Audit, Steam e E-mail e suporte.
+  - **Console:** sem erros da aplicação.
+  - **390 px e 820 px:** sem rolagem horizontal; lista em cartões.
+- **Smokes em `cc9aa241`:**
+  - VGL smoke `47023504002`: 14 rotas × 7 larguras com 0 overflow; 813 assets, 0 falhas; 0 erros de página.
+  - O VGL smoke e o upload smoke `47023506940` continuam vermelhos só pelos textos < 12 px preexistentes: `/dashboard` (faixa do Arsenal, `1e504f0c`) e `/upload` (`DataSourcesBoard`, `7a7c9d08`). Estão registrados em `XRAY_CT_TR_OPERATORS.md` e não têm relação com esta entrega.
+  - O smoke VGL não cobre `/admin`.
+- **Fechamento:** o bloco "Em andamento" só fica laranja quando há demo na fila ou processando (antes era laranja também com 0).
+- **Não validado com ação real:** ativar ou desativar, resetar senha, criar usuário, ações em massa e o envio do e-mail de teste. A lógica e as confirmações são as mesmas de antes; não as executei em contas reais.
