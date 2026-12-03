@@ -10,6 +10,7 @@ import { notifyFr } from "./notify/fr";
 import { adminNotifyFr } from "./adminNotify/fr";
 import { adminxFr } from "./adminx/fr";
 import { vglxFr } from "./vglx/fr";
+import { msiFr } from "./msi/fr";
 import { scoreFr } from "./score/fr";
 import { profileFr } from "./profile/fr";
 import { spatialFr } from "./spatial/fr";
@@ -50,6 +51,7 @@ export const fr: Dictionary = {
   ...adminNotifyFr,
   ...adminxFr,
   ...vglxFr,
+  ...msiFr,
   ...scoreFr,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",

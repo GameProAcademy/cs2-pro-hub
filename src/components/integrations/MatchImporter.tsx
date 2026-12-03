@@ -10,10 +10,15 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, ExternalLink, Loader2, Puzzle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Download, ExternalLink, Loader2, Puzzle, RefreshCw } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 
 import { ToneBadge, type BadgeTone } from "@/components/common/VisualBadges";
+import {
+  ImporterEnvironmentHint,
+  ImporterEnvironmentNotice,
+  extensionBlocked,
+} from "@/components/integrations/ImporterEnvironment";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/config";
@@ -27,9 +32,12 @@ import {
   type GcImportView,
 } from "@/lib/gcImport.functions";
 import { fill } from "@/lib/format";
+import {
+  useImportEnvironment,
+  type ImportEnvironmentState,
+} from "@/lib/environment/useImportEnvironment";
 import { acquireGamersClubDemos, type GcAcquireEvent } from "@/lib/importer/gamersclub";
 import { submitDemo } from "@/lib/pipeline/client";
-import { detectCompanion, type Companion } from "@/lib/steam/autoimport/companion";
 import { decompressReplay } from "@/lib/steam/autoimport/decompress";
 import type { SteamMatchState } from "@/lib/steam/autoimport/state";
 
@@ -38,27 +46,29 @@ export const MATCH_IMPORTER_VERSION = "1.0.0";
 export const MATCH_IMPORTER_ZIP = `/downloads/cs2pro-match-importer-${MATCH_IMPORTER_VERSION}.zip`;
 export const GC_MATCHES_URL = "https://gamersclub.com.br/my-matches";
 
-export function useMatchImporter() {
-  const [companion, setCompanion] = useState<Companion | null | undefined>(undefined);
-  useEffect(() => {
-    let cancelled = false;
-    void detectCompanion().then((c) => {
-      if (!cancelled) setCompanion(c);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return companion;
+/** Shared environment + extension handshake (see `useImportEnvironment`). */
+export function useMatchImporter(): ImportEnvironmentState {
+  return useImportEnvironment();
 }
 
-export function MatchImporterCard({ companion }: { companion: Companion | null | undefined }) {
+export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
   const t = useT();
+  const companion = env.companion;
+  const blocked = extensionBlocked(env);
   const outdated = companion && companion.version !== MATCH_IMPORTER_VERSION;
   return (
     <section
       className="surface-panel vgl-grid relative isolate overflow-hidden rounded-xl border border-border p-5"
-      data-match-importer={companion === undefined ? "detecting" : companion ? "active" : "missing"}
+      data-match-importer={
+        blocked
+          ? "unavailable"
+          : companion === undefined
+            ? "detecting"
+            : companion
+              ? "active"
+              : "missing"
+      }
+      data-env-action={env.recommendedAction}
     >
       <span aria-hidden className="absolute left-0 top-0 h-0.5 w-14 bg-context" />
       <div className="flex flex-wrap items-center gap-3">
@@ -75,16 +85,19 @@ export function MatchImporterCard({ companion }: { companion: Companion | null |
           tone={companion ? (outdated ? "attention" : "brand") : "neutral"}
           className="font-mono uppercase tracking-wider"
         >
-          {companion === undefined
-            ? t("importer.state.detecting")
-            : companion
-              ? outdated
-                ? fill(t("importer.state.outdated"), { version: companion.version })
-                : fill(t("importer.state.active"), { version: companion.version })
-              : t("importer.state.missing")}
+          {blocked
+            ? t("env.badge.desktopOnly")
+            : companion === undefined
+              ? t("importer.state.detecting")
+              : companion
+                ? outdated
+                  ? fill(t("importer.state.outdated"), { version: companion.version })
+                  : fill(t("importer.state.active"), { version: companion.version })
+                : t("importer.state.missing")}
         </ToneBadge>
       </div>
-      {!companion ? (
+      <ImporterEnvironmentNotice env={env} />
+      {!blocked && companion === null ? (
         <ol
           className="mt-4 list-decimal space-y-1 pl-5 text-sm text-muted-foreground"
           data-importer-install
@@ -95,14 +108,21 @@ export function MatchImporterCard({ companion }: { companion: Companion | null |
           <li>{t("importer.install.step4")}</li>
         </ol>
       ) : null}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button asChild size="sm" variant={companion ? "outline" : "default"}>
-          <a href={MATCH_IMPORTER_ZIP} download data-importer-download>
-            <Download className="size-4" aria-hidden />
-            {fill(t("importer.download"), { version: MATCH_IMPORTER_VERSION })}
-          </a>
-        </Button>
-      </div>
+      {!blocked ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button asChild size="sm" variant={companion ? "outline" : "default"}>
+            <a href={MATCH_IMPORTER_ZIP} download data-importer-download>
+              <Download className="size-4" aria-hidden />
+              {fill(t("importer.download"), { version: MATCH_IMPORTER_VERSION })}
+            </a>
+          </Button>
+          {companion === null ? (
+            <Button size="sm" variant="ghost" onClick={env.recheck} data-importer-recheck>
+              <RefreshCw className="size-4" aria-hidden /> {t("env.recheck")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <p className="mt-3 text-xs text-muted-foreground">{t("importer.card.privacy")}</p>
     </section>
   );
@@ -135,8 +155,9 @@ interface Live {
   percent: number | null;
 }
 
-export function GamersClubImportPanel({ companion }: { companion: Companion | null | undefined }) {
+export function GamersClubImportPanel({ env }: { env: ImportEnvironmentState }) {
   const t = useT();
+  const companion = env.companion;
   const queryClient = useQueryClient();
   const status = useQuery<GcImportStatus>({
     queryKey: ["gc-import", "status"],
@@ -253,19 +274,21 @@ export function GamersClubImportPanel({ companion }: { companion: Companion | nu
       ) : null}
       <p className="text-sm text-muted-foreground">{t("gcimp.how")}</p>
       <div className="flex flex-wrap gap-2">
-        <Button
-          size="sm"
-          onClick={() => run.mutate()}
-          disabled={!companion || run.isPending || !s.steamVerified || !s.storageReady}
-          data-gc-import-run
-        >
-          {run.isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <Download className="size-4" aria-hidden />
-          )}
-          {run.isPending ? t("gcimp.running") : t("gcimp.run")}
-        </Button>
+        {!extensionBlocked(env) ? (
+          <Button
+            size="sm"
+            onClick={() => run.mutate()}
+            disabled={!companion || run.isPending || !s.steamVerified || !s.storageReady}
+            data-gc-import-run
+          >
+            {run.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Download className="size-4" aria-hidden />
+            )}
+            {run.isPending ? t("gcimp.running") : t("gcimp.run")}
+          </Button>
+        ) : null}
         <Button asChild size="sm" variant="outline">
           <a href={GC_MATCHES_URL} target="_blank" rel="noopener noreferrer">
             {t("gcimp.openGc")} <ExternalLink className="size-4" aria-hidden />
@@ -273,7 +296,8 @@ export function GamersClubImportPanel({ companion }: { companion: Companion | nu
         </Button>
       </div>
       {!s.steamVerified ? <p className="text-xs text-warning">{t("gcimp.needSteam")}</p> : null}
-      {!companion && companion !== undefined ? (
+      <ImporterEnvironmentHint env={env} />
+      {!extensionBlocked(env) && companion === null ? (
         <p className="text-xs text-muted-foreground">{t("gcimp.needExtension")}</p>
       ) : null}
       {last ? (

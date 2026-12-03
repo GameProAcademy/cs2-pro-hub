@@ -13,6 +13,7 @@ import {
   ResultPendingTag,
 } from "@/components/matchResult/MatchResultUi";
 import { FaceitMatchRoom } from "@/components/integrations/FaceitMatchRoom";
+import { MatchDemoIntelligence } from "@/components/integrations/MatchDemoIntelligence";
 import { isImportedSource } from "@/lib/metrics/canonicalAggregate";
 import { MapTile } from "@/components/common/GameVisuals";
 import { MapArt, SideLogo } from "@/components/cs2/Cs2Art";
@@ -144,7 +145,10 @@ export function RealMatchRoomPage({
                   {tab !== "summary" ? <TabIntro tab={tab} /> : null}
                   <EmbeddedScope>
                     {tab === "summary" ? (
-                      <RoomSummary m={match} />
+                      <div className="space-y-5">
+                        <MatchDemoIntelligence matchId={matchId} />
+                        <RoomSummary m={match} />
+                      </div>
                     ) : tab === "rounds" ? (
                       <RealRoundsPage search={{ matchId }} onSearch={noop} />
                     ) : tab === "duels" ? (

@@ -648,6 +648,36 @@ export async function runFaceitSync(
         .select("id, data_source")
         .in("id", persisted.matchIds);
       const { writable, linkedToDemo } = faceitWritableMatchIds(owners ?? []);
+
+      // FACEIT Match Intelligence — keep what FACEIT said on FACEIT's own observation row, for
+      // every match this observation landed on (also when a demo owns the match), so a demo
+      // never erases the FACEIT values (field provenance) and an explicit "send this match's
+      // demo" can be validated against FACEIT's roster accounts. Best-effort: never fails sync.
+      try {
+        const { faceitRosterGameIds, mergeFaceitSnapshot } =
+          await import("@/lib/matchIntelligence/faceitSnapshot");
+        const rosterGameIds = faceitRosterGameIds(details);
+        const { data: sourceRows } = await db
+          .from("match_sources")
+          .select("id, metadata")
+          .in("match_id", persisted.matchIds)
+          .eq("source", "faceit");
+        for (const row of (sourceRows ?? []) as Array<{ id: string; metadata: unknown }>) {
+          await db
+            .from("match_sources")
+            .update({
+              metadata: mergeFaceitSnapshot(
+                row.metadata,
+                playerId,
+                metrics as Record<string, number | null> | null,
+                rosterGameIds,
+              ) as never,
+            })
+            .eq("id", row.id);
+        }
+      } catch {
+        console.warn("[faceit] snapshot_skipped");
+      }
       counters.matchesLinkedToDemo += linkedToDemo.length;
       if (writable.length === 0) continue;
 

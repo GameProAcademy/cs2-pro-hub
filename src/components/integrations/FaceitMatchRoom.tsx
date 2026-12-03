@@ -10,6 +10,7 @@ import { ExternalLink, Upload } from "lucide-react";
 
 import { ErrorState, LoadingState } from "@/components/common/States";
 import { GameIcon } from "@/components/common/GameIcon";
+import { MatchDemoIntelligence } from "@/components/integrations/MatchDemoIntelligence";
 import { MatchSourceTag } from "@/components/real/RealData";
 import { Button } from "@/components/ui/button";
 import { useI18n, type TranslationKey } from "@/i18n";
@@ -51,6 +52,7 @@ export function FaceitMatchRoom({ matchId }: { matchId: string }) {
   ];
   return (
     <div className="space-y-5" data-faceit-room data-source="faceit">
+      <MatchDemoIntelligence matchId={matchId} />
       <section
         className="surface-panel vgl-grid rounded-xl border border-border p-4 sm:p-5"
         aria-labelledby="faceit-room-source"

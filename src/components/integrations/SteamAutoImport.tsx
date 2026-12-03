@@ -28,12 +28,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
+import {
+  MATCH_IMPORTER_VERSION,
+  MATCH_IMPORTER_ZIP,
+} from "@/components/integrations/MatchImporter";
 import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/config";
+import {
+  ImporterEnvironmentHint,
+  extensionBlocked,
+} from "@/components/integrations/ImporterEnvironment";
+import { useImportEnvironment } from "@/lib/environment/useImportEnvironment";
 import { submitDemo } from "@/lib/pipeline/client";
 import { acquireSteamDemos, type AcquireEvent } from "@/lib/steam/autoimport/acquire";
-import { detectCompanion, type Companion } from "@/lib/steam/autoimport/companion";
+import type { Companion } from "@/lib/steam/autoimport/companion";
 import { decompressReplay } from "@/lib/steam/autoimport/decompress";
+import {
+  steamCodesState,
+  steamExtensionState,
+  type SteamCodesState,
+  type SteamExtensionState,
+} from "@/lib/steam/autoimport/methods";
 import { isShareCode } from "@/lib/steam/autoimport/shareCode";
 import type { SteamMatchState } from "@/lib/steam/autoimport/state";
 import { getSteamDiagnostics } from "@/lib/steam.functions";
@@ -322,8 +337,7 @@ interface LiveProgress {
   percent: number | null;
 }
 
-function useAcquisition(onChanged: () => void) {
-  const [companion, setCompanion] = useState<Companion | null | undefined>(undefined);
+function useAcquisition(onChanged: () => void, companion: Companion | null | undefined) {
   const [running, setRunning] = useState(false);
   const [live, setLive] = useState<Record<string, LiveProgress>>({});
   const [last, setLast] = useState<
@@ -332,16 +346,6 @@ function useAcquisition(onChanged: () => void) {
     | { ok: true; found: number; attempted: number; submitted: number; failed: number }
   >(null);
   const busy = useRef(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void detectCompanion().then((c) => {
-      if (!cancelled) setCompanion(c);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const run = useCallback(async () => {
     if (!companion || busy.current) return;
@@ -465,7 +469,8 @@ export function SteamAutoImport() {
   const refresh = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ["steam-import"] });
   }, [queryClient]);
-  const acq = useAcquisition(refresh);
+  const env = useImportEnvironment();
+  const acq = useAcquisition(refresh, env.companion);
 
   const sync = useMutation({
     mutationFn: () => syncSteamMatchHistoryNow(),
@@ -500,7 +505,8 @@ export function SteamAutoImport() {
   // Automatic acquisition on visit (at most every 15 min), only when everything is in place.
   const autoTried = useRef(false);
   useEffect(() => {
-    if (autoTried.current || !acq.companion || !connected || !matches.isSuccess) return;
+    // Method 2 stands alone: the extension needs the verified Steam identity, not the codes.
+    if (autoTried.current || !acq.companion || !s?.steamVerified || !matches.isSuccess) return;
     autoTried.current = true;
     let lastRun = 0;
     try {
@@ -509,7 +515,7 @@ export function SteamAutoImport() {
       lastRun = 0;
     }
     if (Date.now() - lastRun > AUTO_ACQUIRE_EVERY_MS) void acq.run();
-  }, [acq, connected, matches.isSuccess]);
+  }, [acq, s?.steamVerified, matches.isSuccess]);
 
   if (status.isLoading) {
     return (
@@ -527,8 +533,13 @@ export function SteamAutoImport() {
   }
 
   const step1Done = s.steamVerified;
-  const step2Done = connected;
-  const step3Done = Boolean(acq.companion);
+  const codesState: SteamCodesState = steamCodesState(auth?.status ?? null);
+  const extState: SteamExtensionState = steamExtensionState({
+    blocked: extensionBlocked(env),
+    companion: acq.companion,
+    running: acq.running,
+    last: acq.last,
+  });
   const counts = s.counts;
   const list = matches.data ?? [];
 
@@ -562,7 +573,7 @@ export function SteamAutoImport() {
         </p>
       ) : null}
 
-      {/* -------- connection: three guided steps */}
+      {/* -------- STEAM — two independent methods over the same verified identity */}
       <Panel className="space-y-6" data-steam-connection>
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex size-11 items-center justify-center rounded-lg border border-[#66c0f4]/35 bg-[#66c0f4]/10 text-[#66c0f4]">
@@ -570,17 +581,10 @@ export function SteamAutoImport() {
           </span>
           <div className="min-w-0">
             <h2 className="font-display text-lg font-semibold text-foreground">
-              {t("steamimp.connection.title")}
+              {t("steamdual.title")}
             </h2>
-            <p className="text-sm text-muted-foreground">{t("steamimp.connection.subtitle")}</p>
+            <p className="text-sm text-muted-foreground">{t("steamdual.subtitle")}</p>
           </div>
-          <ToneBadge
-            tone={connected ? "brand" : "neutral"}
-            className="ml-auto font-mono uppercase tracking-wider"
-            data-steam-connection-state={auth?.status ?? "none"}
-          >
-            {t(`steamimp.authState.${auth?.status ?? "none"}` as TranslationKey)}
-          </ToneBadge>
         </div>
 
         <div className="space-y-3 border-t border-border pt-5" data-step="1">
@@ -598,20 +602,40 @@ export function SteamAutoImport() {
             <div className="space-y-2 pl-11">
               <p className="text-sm text-muted-foreground">{t("steamimp.step1.todo")}</p>
               <Button asChild size="sm" variant="outline">
-                <Link to="/profile">{t("steamimp.step1.cta")}</Link>
+                <Link to="/connected-accounts">{t("steamimp.step1.cta")}</Link>
               </Button>
             </div>
           )}
         </div>
 
-        <div className="space-y-3 border-t border-border pt-5" data-step="2">
-          <StepHeader
-            n={2}
-            title={t("steamimp.step2.title")}
-            done={step2Done}
-            current={step1Done && !step2Done}
-          />
-          <div className="pl-0 sm:pl-11">
+        <p className="border-t border-border pt-5 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          {t("steamdual.choose")}
+        </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Method 1 — Steam codes (server-side discovery) */}
+          <section
+            className="min-w-0 space-y-4 rounded-xl border border-border bg-background/40 p-4"
+            data-steam-method="codes"
+            data-method-state={codesState}
+          >
+            <div className="flex flex-wrap items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                  {t("steamdual.m1.eyebrow")}
+                </p>
+                <h3 className="font-display text-base font-semibold text-foreground">
+                  {t("steamdual.m1.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">{t("steamdual.m1.text")}</p>
+              </div>
+              <ToneBadge
+                tone={connected ? "brand" : codesState === "needs_auth" ? "attention" : "neutral"}
+                className="font-mono uppercase tracking-wider"
+                data-steam-connection-state={auth?.status ?? "none"}
+              >
+                {t(`steamdual.state.${codesState}` as TranslationKey)}
+              </ToneBadge>
+            </div>
             {!step1Done ? (
               <p className="text-sm text-muted-foreground">{t("steamimp.step2.locked")}</p>
             ) : connected ? (
@@ -693,75 +717,122 @@ export function SteamAutoImport() {
                 <ConnectForm onDone={refresh} reconnect={Boolean(auth)} />
               </div>
             )}
-          </div>
-        </div>
+          </section>
 
-        <div className="space-y-3 border-t border-border pt-5" data-step="3">
-          <StepHeader
-            n={3}
-            title={t("steamimp.step3.title")}
-            done={step3Done}
-            current={step2Done && !step3Done}
-          />
-          <div className="space-y-3 pl-0 sm:pl-11">
-            {acq.companion === undefined ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden />{" "}
-                {t("steamimp.step3.detecting")}
-              </p>
-            ) : acq.companion ? (
-              <>
-                <p className="text-sm text-muted-foreground" data-companion="detected">
-                  {fill(t("steamimp.step3.detected"), { version: acq.companion.version })}
+          {/* Method 2 — CS2 PRO Match Importer (the player's browser, no codes) */}
+          <section
+            className="min-w-0 space-y-4 rounded-xl border border-border bg-background/40 p-4"
+            data-steam-method="extension"
+            data-method-state={extState}
+          >
+            <div className="flex flex-wrap items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-context">
+                  {t("steamdual.m2.eyebrow")}
                 </p>
-                <Button
-                  size="sm"
-                  onClick={() => void acq.run()}
-                  disabled={acq.running || !connected}
-                  data-acquire-now
-                >
-                  {acq.running ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                  ) : (
-                    <Download className="size-4" aria-hidden />
-                  )}
-                  {acq.running ? t("steamimp.step3.running") : t("steamimp.step3.run")}
-                </Button>
-                {acq.last ? (
-                  <p className="text-xs text-muted-foreground" data-acquire-result>
-                    {acq.last.ok
-                      ? fill(t("steamimp.step3.result"), {
-                          found: String(acq.last.found),
-                          submitted: String(acq.last.submitted),
-                          failed: String(acq.last.failed),
-                        })
-                      : fill(
-                          t(`steamimp.acqError.${acqErrorKey(acq.last.code)}` as TranslationKey),
-                          {
-                            code: acq.last.code,
-                          },
-                        )}
-                  </p>
-                ) : null}
-              </>
+                <h3 className="font-display text-base font-semibold text-foreground">
+                  {t("steamdual.m2.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">{t("steamdual.m2.text")}</p>
+              </div>
+              <ToneBadge
+                tone={
+                  extState === "done" || extState === "installed"
+                    ? "brand"
+                    : extState === "session_unavailable" || extState === "error"
+                      ? "attention"
+                      : "neutral"
+                }
+                className="font-mono uppercase tracking-wider"
+              >
+                {t(`steamdual.state.${extState}` as TranslationKey)}
+              </ToneBadge>
+            </div>
+            <ImporterEnvironmentHint env={env} />
+            {extensionBlocked(env) ? null : !step1Done ? (
+              <p className="text-sm text-muted-foreground">{t("steamimp.step2.locked")}</p>
             ) : (
-              <div className="space-y-2" data-companion="missing">
-                <p className="text-sm text-muted-foreground">{t("steamimp.step3.missing")}</p>
-                <p className="text-xs text-muted-foreground">{t("steamimp.step3.assisted")}</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button asChild size="sm" variant="outline">
-                    <a href={GCPD_URL} target="_blank" rel="noopener noreferrer">
-                      {t("steamimp.step3.openGcpd")} <ExternalLink className="size-4" aria-hidden />
-                    </a>
-                  </Button>
-                  <Button asChild size="sm" variant="outline">
-                    <Link to="/upload">{t("steamimp.step3.upload")}</Link>
-                  </Button>
-                </div>
+              <div className="space-y-3">
+                {acq.companion === undefined ? (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" aria-hidden />{" "}
+                    {t("steamimp.step3.detecting")}
+                  </p>
+                ) : acq.companion ? (
+                  <>
+                    <p className="text-sm text-muted-foreground" data-companion="detected">
+                      {fill(t("steamimp.step3.detected"), { version: acq.companion.version })}
+                    </p>
+                    <Button
+                      size="sm"
+                      onClick={() => void acq.run()}
+                      disabled={acq.running}
+                      data-acquire-now
+                    >
+                      {acq.running ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden />
+                      ) : (
+                        <Download className="size-4" aria-hidden />
+                      )}
+                      {acq.running ? t("steamimp.step3.running") : t("steamimp.step3.run")}
+                    </Button>
+                    {acq.last ? (
+                      <p className="text-xs text-muted-foreground" data-acquire-result>
+                        {acq.last.ok
+                          ? fill(t("steamimp.step3.result"), {
+                              found: String(acq.last.found),
+                              submitted: String(acq.last.submitted),
+                              failed: String(acq.last.failed),
+                            })
+                          : fill(
+                              t(
+                                `steamimp.acqError.${acqErrorKey(acq.last.code)}` as TranslationKey,
+                              ),
+                              {
+                                code: acq.last.code,
+                              },
+                            )}
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <div className="space-y-2" data-companion="missing">
+                    <p className="text-sm text-muted-foreground">{t("steamimp.step3.missing")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button asChild size="sm">
+                        <a href={MATCH_IMPORTER_ZIP} download data-steam-install-extension>
+                          <Download className="size-4" aria-hidden />
+                          {fill(t("importer.download"), { version: MATCH_IMPORTER_VERSION })}
+                        </a>
+                      </Button>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to="/connected-accounts">{t("steamdual.m2.howto")}</Link>
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={env.recheck}>
+                        <RefreshCw className="size-4" aria-hidden /> {t("env.recheck")}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{t("steamimp.step3.assisted")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button asChild size="sm" variant="outline">
+                        <a href={GCPD_URL} target="_blank" rel="noopener noreferrer">
+                          {t("steamimp.step3.openGcpd")}{" "}
+                          <ExternalLink className="size-4" aria-hidden />
+                        </a>
+                      </Button>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to="/upload">{t("steamimp.step3.upload")}</Link>
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-          </div>
+          </section>
         </div>
+        <p className="text-xs text-muted-foreground" data-steam-dual-note>
+          {t("steamdual.together")}
+        </p>
       </Panel>
 
       {notice ? (
