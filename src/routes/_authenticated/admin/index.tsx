@@ -414,7 +414,7 @@ function AdminOverviewPage() {
                 />
                 <KpiTile
                   icon={Activity}
-                  tone="warning"
+                  tone={p && p.counts.processing + p.counts.pending > 0 ? "warning" : "neutral"}
                   label={t("adminx.cc.inFlight")}
                   value={p ? p.counts.processing + p.counts.pending : "—"}
                   hint={
