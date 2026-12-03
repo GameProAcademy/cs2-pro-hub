@@ -47,7 +47,7 @@ describe("Match Importer card by environment", () => {
     expect(html).toContain('data-import-env="use_computer"');
     expect(html).toContain("Importe suas demos pelo computador");
     expect(html).toContain("data-env-copy");
-    expect(html).not.toContain("data-importer-download");
+    expect(html).not.toContain("data-importer-store");
     expect(html).not.toContain("data-importer-install");
   });
   it("installed app on a phone: app-specific wording", () => {
@@ -56,25 +56,30 @@ describe("Match Importer card by environment", () => {
     );
     expect(html).toContain('data-import-env="use_computer_app"');
     expect(html).toContain("Você está no CS2 PRO mobile");
-    expect(html).not.toContain("data-importer-download");
+    expect(html).not.toContain("data-importer-store");
   });
   it("desktop app window without a bridge: open in the browser", () => {
     const html = render(envOf({ displayMode: "standalone" }, null));
     expect(html).toContain('data-import-env="open_in_browser"');
     expect(html).toContain("data-env-open");
-    expect(html).not.toContain("data-importer-download");
+    expect(html).not.toContain("data-importer-store");
   });
   it("desktop app window WITH a bridge: normal flow, no warning", () => {
     const html = render(envOf({ displayMode: "standalone" }, { version: "1.0.0" }));
     expect(html).toContain('data-match-importer="active"');
     expect(html).not.toContain("data-import-env=");
   });
-  it("desktop browser without the extension: install steps + download + re-check", () => {
+  it("desktop browser without the extension: Chrome Web Store install + re-check (no ZIP)", () => {
     const html = render(envOf({}, null));
     expect(html).toContain('data-match-importer="missing"');
     expect(html).toContain("data-importer-install");
-    expect(html).toContain("data-importer-download");
+    expect(html).toContain("data-importer-store");
     expect(html).toContain("data-importer-recheck");
+    expect(html).toContain(
+      "https://chromewebstore.google.com/detail/ofmepknbbknjckefipocnmgecalcdegg",
+    );
+    expect(html).not.toContain(".zip");
+    expect(html).toContain("data-importer-edge");
   });
   it("detecting never claims installed", () => {
     const html = render(envOf({}, undefined));

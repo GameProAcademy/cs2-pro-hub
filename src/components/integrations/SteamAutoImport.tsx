@@ -28,10 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
-import {
-  MATCH_IMPORTER_VERSION,
-  MATCH_IMPORTER_ZIP,
-} from "@/components/integrations/MatchImporter";
+import { MATCH_IMPORTER_STORE_URL } from "@/components/integrations/MatchImporter";
 import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/config";
 import {
@@ -800,9 +797,14 @@ export function SteamAutoImport() {
                     <p className="text-sm text-muted-foreground">{t("steamimp.step3.missing")}</p>
                     <div className="flex flex-wrap gap-2">
                       <Button asChild size="sm">
-                        <a href={MATCH_IMPORTER_ZIP} download data-steam-install-extension>
-                          <Download className="size-4" aria-hidden />
-                          {fill(t("importer.download"), { version: MATCH_IMPORTER_VERSION })}
+                        <a
+                          href={MATCH_IMPORTER_STORE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-steam-install-extension
+                        >
+                          <ExternalLink className="size-4" aria-hidden />
+                          {t("importer.store.cta")}
                         </a>
                       </Button>
                       <Button asChild size="sm" variant="outline">

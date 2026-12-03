@@ -63,9 +63,23 @@ All items below are implemented and tested. Their production status is in the "P
   invite cannot appear for anyone yet. That is the correct behaviour: there is no FACEIT match
   to complete.
 
+## Owner confirmations (2026-12-03, 09:52 BRT)
+
+- **Desktop PWA + extension: works.** In the owner's installed "CS2 PRO AI Coach" app window on
+  Windows, the extension list shows "CS2 PRO — Match Importer" with full access, and `/steam-import`
+  shows Method 2 as "EXTENSÃO INSTALADA", with "Extensão CS2 PRO — Match Importer ativa (v1.0.0)"
+  and "Buscar demos agora". The bridge answers inside the installed app window, so the normal flow
+  is shown there, as designed. Evidence: the owner's screenshots.
+- **Chrome Web Store: approved and public.** Developer console: "CS2 PRO — Match Importer",
+  version 1.0.0, status "Publicada - público", item id `ofmepknbbknjckefipocnmgecalcdegg`,
+  https://chromewebstore.google.com/detail/ofmepknbbknjckefipocnmgecalcdegg. The app's install
+  instructions now point to the store (`MATCH_IMPORTER_STORE_URL`). The developer-mode ZIP is no
+  longer offered in the UI; the file is still served so old links keep working.
+
 ## Pending (real, not hidden)
 
-1. **Desktop PWA + extension on a real installed app window.**
+1. ~~Desktop PWA + extension on a real installed app window~~ — confirmed by the owner (see above).
+   Kept for history:
    - What was not achieved: the automated test could not open a true standalone window.
    - How the code behaves: it decides by the handshake, so it is correct either way.
    - What the owner can do to confirm: open the installed CS2 PRO app on the PC and go to Contas

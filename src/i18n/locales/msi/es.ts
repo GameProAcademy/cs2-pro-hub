@@ -114,4 +114,15 @@ export const msiEs = {
   "msi.field.damage_taken": "Daño recibido",
   "msi.field.round_timeline": "Línea de tiempo por ronda",
   "msi.field.round_events": "Eventos por ronda",
+  "importer.store.cta": "Instalar desde Chrome Web Store",
+  "importer.store.update": "Abrir en Chrome Web Store",
+  "importer.store.step1": "Haz clic en “Instalar desde Chrome Web Store”.",
+  "importer.store.step2":
+    "En la página de la tienda, haz clic en “Agregar a Chrome” y confirma “Agregar extensión”.",
+  "importer.store.step3":
+    "Vuelve a esta página y haz clic en “Ya la instalé — comprobar de nuevo”: la extensión aparece como activa. También funciona en la app de CS2 PRO instalada en el ordenador.",
+  "importer.store.edge":
+    "En Microsoft Edge: en la página de la tienda, acepta “Permitir extensiones de otras tiendas” y luego haz clic en “Obtener”.",
+  "importer.store.privacy":
+    "Extensión oficial publicada en Chrome Web Store. Usa tus propias sesiones en este navegador, no guarda nada y nunca lee contraseñas ni cookies. Las demos entran por el mismo envío de la subida manual.",
 } as const;

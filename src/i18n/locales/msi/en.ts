@@ -114,4 +114,14 @@ export const msiEn = {
   "msi.field.damage_taken": "Damage taken",
   "msi.field.round_timeline": "Round timeline",
   "msi.field.round_events": "Round events",
+  "importer.store.cta": "Install from the Chrome Web Store",
+  "importer.store.update": "Open in the Chrome Web Store",
+  "importer.store.step1": "Click “Install from the Chrome Web Store”.",
+  "importer.store.step2": "On the store page, click “Add to Chrome” and confirm “Add extension”.",
+  "importer.store.step3":
+    "Come back to this page and click “I installed it — check again”: the extension shows as active. It also works in the CS2 PRO app installed on your computer.",
+  "importer.store.edge":
+    "In Microsoft Edge: on the store page, accept “Allow extensions from other stores”, then click “Get”.",
+  "importer.store.privacy":
+    "Official extension published on the Chrome Web Store. It uses your own sessions in this browser, stores nothing and never reads passwords or cookies. Demos go through the same upload as a manual upload.",
 } as const;
