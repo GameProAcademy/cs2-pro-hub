@@ -18,6 +18,12 @@ import {
   type StoredTrajectoryPlayer,
 } from "@/lib/replay/segment";
 import { mapSupport } from "@/lib/spatial/maps";
+import {
+  buildDetonations,
+  buildMatchMovement,
+  type MatchMovement,
+  type UtilityDetonations,
+} from "@/lib/spatial/movement";
 import { ownParticipantKeys } from "@/lib/xray.functions";
 
 /** Events read for one round; a round never has this many kills/objectives. */
@@ -171,7 +177,7 @@ export async function replaySegment(
   };
   if (availability !== "AVAILABLE") return { status: "ROUND_UNAVAILABLE", ...base, segment: null };
 
-  const [traj, events, roster] = await Promise.all([
+  const [traj, events, roster, utilityRead] = await Promise.all([
     supabase
       .from("round_trajectories")
       .select("round_number, first_tick, end_tick, step_ticks, sample_count, players")
@@ -193,9 +199,17 @@ export async function replaySegment(
       .from("round_players")
       .select("participant_key, round_number, side")
       .eq("match_id", match.matchId),
+    // VGL 7.0: grenade detonations of this round only (positions are world units, never arcs).
+    supabase
+      .from("round_events")
+      .select("id, tick, event_type, actor_steam_id, data")
+      .eq("match_id", match.matchId)
+      .eq("round_number", roundNumber)
+      .in("event_type", ["flash", "smoke", "he", "incendiary"])
+      .limit(REPLAY_EVENTS_PER_ROUND_LIMIT),
   ]);
   timer.mark("segment_reads");
-  const readError = traj.error ?? events.error ?? roster.error;
+  const readError = traj.error ?? events.error ?? roster.error ?? utilityRead.error;
   if (readError) throw new Error(`REPLAY_READ_FAILED:${readError.code ?? "unknown"}`);
   if (!traj.data)
     return { status: "ROUND_UNAVAILABLE", ...base, availability: "NOT_SAMPLED", segment: null };
@@ -227,6 +241,17 @@ export async function replaySegment(
       weapon: e.weapon,
       headshot: e.headshot,
     })),
+    utilityEvents: (utilityRead.data ?? []).map((e) => {
+      const data = (e.data ?? null) as Record<string, unknown> | null;
+      const det = data?.["detonation_position"];
+      return {
+        id: e.id,
+        tick: e.tick,
+        type: e.event_type,
+        actor: e.actor_steam_id,
+        detonation: det && typeof det === "object" ? (det as Record<string, unknown>) : null,
+      };
+    }),
   });
   timer.mark("build");
   console.info(
@@ -250,4 +275,140 @@ export const getReplayMatches = createServerFn({ method: "GET" })
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt))
       .slice(0, 50)
       .map((m) => ({ matchId: m.matchId, map: m.map, playedAt: m.playedAt }));
+  });
+
+export type MovementResponse =
+  | { status: "NOT_FOUND" | "NO_PARTICIPANT" }
+  | { status: "NOT_RECORDED" | "UNAVAILABLE"; map: string | null }
+  | { status: "MAP_NOT_VALIDATED" | "UNKNOWN_MAP"; map: string | null }
+  | { status: "OK"; movement: MatchMovement };
+
+/**
+ * VGL 7.0 — `cs2.match-movement.v1`: the caller's own observed routes and sampled presence in one
+ * of HIS matches (same ownership chain as the replay). Only his own trajectory leaves the server.
+ */
+export const getMatchMovement = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ matchId: z.string().uuid() }).strict().parse(input),
+  )
+  .handler(async ({ context, data }): Promise<MovementResponse> => {
+    const { supabase, userId } = context;
+    const [overview, playerIds] = await Promise.all([
+      loadPlayerOverview(supabase, userId),
+      ownPlayerIds(supabase, userId, "REPLAY"),
+    ]);
+    const match = overview.matches.find((m) => m.matchId === data.matchId);
+    if (!match) return { status: "NOT_FOUND" };
+    const keys = playerIds.length
+      ? await ownParticipantKeys(supabase, playerIds, [match.matchId])
+      : new Map<string, string>();
+    const ownKey = keys.get(match.matchId);
+    if (!ownKey) return { status: "NO_PARTICIPANT" };
+    const { data: status, error: statusError } = await supabase
+      .from("match_trajectories")
+      .select("status")
+      .eq("match_id", match.matchId)
+      .maybeSingle();
+    if (statusError) throw new Error(`MOVEMENT_READ_FAILED:${statusError.code ?? "unknown"}`);
+    if (!status) return { status: "NOT_RECORDED", map: match.map };
+    if (status.status === "UNAVAILABLE") return { status: "UNAVAILABLE", map: match.map };
+    const support = mapSupport(match.map).status;
+    if (support !== "SUPPORTED")
+      return {
+        status: support === "NOT_VALIDATED" ? "MAP_NOT_VALIDATED" : "UNKNOWN_MAP",
+        map: match.map,
+      };
+    const { data: rows, error } = await supabase
+      .from("round_trajectories")
+      .select("round_number, step_ticks, sample_count, players")
+      .eq("match_id", match.matchId)
+      .order("round_number")
+      .limit(64);
+    if (error) throw new Error(`MOVEMENT_READ_FAILED:${error.code ?? "unknown"}`);
+    const movement = buildMatchMovement(
+      match.map,
+      (rows ?? []).map((r) => {
+        const players = (Array.isArray(r.players)
+          ? r.players
+          : []) as unknown as StoredTrajectoryPlayer[];
+        const own = players.find((p) => p.participant_key === ownKey) ?? null;
+        return {
+          round_number: r.round_number,
+          step_ticks: r.step_ticks,
+          sample_count: r.sample_count,
+          own: own ? { side: own.side, xyz: own.xyz, alive: own.alive } : null,
+        };
+      }),
+    );
+    return movement ? { status: "OK", movement } : { status: "UNKNOWN_MAP", map: match.map };
+  });
+
+export type DetonationsResponse =
+  | { status: "NOT_FOUND" | "NO_PARTICIPANT" }
+  | { status: "MAP_NOT_VALIDATED" | "UNKNOWN_MAP"; map: string | null }
+  | { status: "OK"; detonations: UtilityDetonations };
+
+/** VGL 7.0 — the caller's own grenade detonation points in one of his matches. */
+export const getMatchDetonations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ matchId: z.string().uuid() }).strict().parse(input),
+  )
+  .handler(async ({ context, data }): Promise<DetonationsResponse> => {
+    const { supabase, userId } = context;
+    const [overview, playerIds] = await Promise.all([
+      loadPlayerOverview(supabase, userId),
+      ownPlayerIds(supabase, userId, "REPLAY"),
+    ]);
+    const match = overview.matches.find((m) => m.matchId === data.matchId);
+    if (!match) return { status: "NOT_FOUND" };
+    const keys = playerIds.length
+      ? await ownParticipantKeys(supabase, playerIds, [match.matchId])
+      : new Map<string, string>();
+    const ownKey = keys.get(match.matchId);
+    if (!ownKey) return { status: "NO_PARTICIPANT" };
+    const support = mapSupport(match.map).status;
+    if (support !== "SUPPORTED")
+      return {
+        status: support === "NOT_VALIDATED" ? "MAP_NOT_VALIDATED" : "UNKNOWN_MAP",
+        map: match.map,
+      };
+    const [events, sides] = await Promise.all([
+      supabase
+        .from("round_events")
+        .select("id, round_number, tick, event_type, data")
+        .eq("match_id", match.matchId)
+        .eq("actor_steam_id", ownKey)
+        .in("event_type", ["flash", "smoke", "he", "incendiary"])
+        .limit(REPLAY_EVENTS_PER_ROUND_LIMIT * 2),
+      supabase
+        .from("round_players")
+        .select("round_number, side")
+        .eq("match_id", match.matchId)
+        .eq("participant_key", ownKey),
+    ]);
+    const err = events.error ?? sides.error;
+    if (err) throw new Error(`DETONATIONS_READ_FAILED:${err.code ?? "unknown"}`);
+    const sideByRound = new Map<number, "T" | "CT">();
+    for (const s of sides.data ?? []) {
+      const v = typeof s.side === "string" ? s.side.toUpperCase() : null;
+      if (v === "T" || v === "CT") sideByRound.set(s.round_number, v);
+    }
+    const detonations = buildDetonations(
+      match.map,
+      (events.data ?? []).map((e) => {
+        const d = (e.data ?? null) as Record<string, unknown> | null;
+        const pos = d?.["detonation_position"];
+        return {
+          id: e.id,
+          round: e.round_number ?? 0,
+          tick: e.tick,
+          type: e.event_type,
+          position: pos && typeof pos === "object" ? (pos as Record<string, unknown>) : null,
+          side: sideByRound.get(e.round_number ?? -1) ?? null,
+        };
+      }),
+    );
+    return detonations ? { status: "OK", detonations } : { status: "UNKNOWN_MAP", map: match.map };
   });

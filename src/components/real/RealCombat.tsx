@@ -6,7 +6,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CircleDashed, Info, UserX } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { LimitsDisclosure } from "@/components/common/LimitsDisclosure";
 import { ChartCard } from "@/components/common/ChartCard";
@@ -15,6 +15,7 @@ import { WeaponLabel, weaponClassIcon } from "@/components/common/GameVisuals";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { MatchSelectSlot, MaybePageHeader, MaybeShell } from "@/components/real/MatchScope";
+import { MiniReplay } from "@/components/real/RealReplay";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { mapDisplayName } from "@/lib/cs2/maps";
 import { getMatchCombat, type CombatResponse } from "@/lib/combat.functions";
@@ -553,58 +554,77 @@ function DuelBalance({ won, lost, unresolved }: { won: number; lost: number; unr
 
 function DuelRow({ d, matchId, intlTag }: { d: Duel; matchId: string; intlTag: string }) {
   const t = useT();
+  const [mini, setMini] = useState(false);
   // Mobile-only inline label (the header row is visually hidden below 640 px).
   const label = (key: TranslationKey) => (
     <span className="text-xs text-muted-foreground sm:hidden">{`${t(key)}: `}</span>
   );
   return (
-    <tr
-      className="border-t border-border max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2"
-      data-duel-outcome={d.outcome}
-      data-duel-opening={d.opening ? "true" : "false"}
-    >
-      <td className="py-1 font-mono max-sm:py-0">
-        <span className="sm:hidden">{`${fill(t("rounds.roundN"), { n: d.ref.round })}`}</span>
-        <span className="max-sm:hidden">{d.ref.round}</span>
-      </td>
-      <td className="py-1 max-sm:py-0">
-        {t(`combat.outcome.${d.outcome}` as TranslationKey)}
-        {d.opening ? ` · ${t("combat.opening")}` : ""}
-      </td>
-      <td className="py-1 max-sm:py-0">
-        {label("combat.col.weapon")}
-        {d.weapon ? <WeaponLabel weapon={d.weapon} /> : NOT_AVAILABLE_MARK}
-      </td>
-      <td className="py-1 font-mono max-sm:py-0">
-        {label("combat.col.distance")}
-        {d.distanceMeters === null
-          ? NOT_AVAILABLE_MARK
-          : `${formatNumber(d.distanceMeters, intlTag, 1)} m`}
-      </td>
-      <td className="py-1 font-mono max-sm:col-span-2 max-sm:py-0">
-        {label("combat.col.damage")}
-        {`${formatNumber(d.damageDealt, intlTag)} / ${formatNumber(d.damageTaken, intlTag)}`}
-      </td>
-      <td className="py-1 text-right max-sm:col-span-2 max-sm:flex max-sm:items-center max-sm:gap-2 max-sm:py-0 max-sm:text-left">
-        <Link
-          to="/replay"
-          search={{ matchId, round: d.ref.round, tick: d.ref.tick }}
-          // UX-1.0 M-1/M-5: a real touch target (≥ 44 px tall on mobile, ≥ 28 px on desktop).
-          className="inline-flex min-h-7 items-center rounded-md px-2 text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11 max-sm:border max-sm:border-primary/40 max-sm:px-3"
-          data-replay-link
-        >
-          {t("combat.openReplay")}
-        </Link>
-        <SaveMomentButton
-          compact
-          matchId={matchId}
-          round={d.ref.round}
-          tick={d.ref.tick}
-          kind={d.opening ? "OPENING" : d.outcome === "WON" ? "KILL" : "DEATH"}
-          source="DUELS"
-          defaultTitle={`${fill(t("rounds.roundN"), { n: d.ref.round })} · ${t(`combat.outcome.${d.outcome}` as TranslationKey)}`}
-        />
-      </td>
-    </tr>
+    <>
+      <tr
+        className="border-t border-border max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2"
+        data-duel-outcome={d.outcome}
+        data-duel-opening={d.opening ? "true" : "false"}
+      >
+        <td className="py-1 font-mono max-sm:py-0">
+          <span className="sm:hidden">{`${fill(t("rounds.roundN"), { n: d.ref.round })}`}</span>
+          <span className="max-sm:hidden">{d.ref.round}</span>
+        </td>
+        <td className="py-1 max-sm:py-0">
+          {t(`combat.outcome.${d.outcome}` as TranslationKey)}
+          {d.opening ? ` · ${t("combat.opening")}` : ""}
+        </td>
+        <td className="py-1 max-sm:py-0">
+          {label("combat.col.weapon")}
+          {d.weapon ? <WeaponLabel weapon={d.weapon} /> : NOT_AVAILABLE_MARK}
+        </td>
+        <td className="py-1 font-mono max-sm:py-0">
+          {label("combat.col.distance")}
+          {d.distanceMeters === null
+            ? NOT_AVAILABLE_MARK
+            : `${formatNumber(d.distanceMeters, intlTag, 1)} m`}
+        </td>
+        <td className="py-1 font-mono max-sm:col-span-2 max-sm:py-0">
+          {label("combat.col.damage")}
+          {`${formatNumber(d.damageDealt, intlTag)} / ${formatNumber(d.damageTaken, intlTag)}`}
+        </td>
+        <td className="py-1 text-right max-sm:col-span-2 max-sm:flex max-sm:items-center max-sm:gap-2 max-sm:py-0 max-sm:text-left">
+          <Link
+            to="/replay"
+            search={{ matchId, round: d.ref.round, tick: d.ref.tick }}
+            // UX-1.0 M-1/M-5: a real touch target (≥ 44 px tall on mobile, ≥ 28 px on desktop).
+            className="inline-flex min-h-7 items-center rounded-md px-2 text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11 max-sm:border max-sm:border-primary/40 max-sm:px-3"
+            data-replay-link
+          >
+            {t("combat.openReplay")}
+          </Link>
+          <button
+            type="button"
+            aria-expanded={mini}
+            onClick={() => setMini((o) => !o)}
+            className="inline-flex min-h-7 items-center rounded-md px-2 text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11"
+            data-duel-mini
+          >
+            {mini ? t("tr.mini.hide") : t("tr.mini.show")}
+          </button>
+          <SaveMomentButton
+            compact
+            matchId={matchId}
+            round={d.ref.round}
+            tick={d.ref.tick}
+            kind={d.opening ? "OPENING" : d.outcome === "WON" ? "KILL" : "DEATH"}
+            source="DUELS"
+            defaultTitle={`${fill(t("rounds.roundN"), { n: d.ref.round })} · ${t(`combat.outcome.${d.outcome}` as TranslationKey)}`}
+          />
+        </td>
+      </tr>
+      {mini ? (
+        <tr className="border-t border-border/40 max-sm:block">
+          <td colSpan={6} className="py-3 max-sm:block">
+            <MiniReplay matchId={matchId} round={d.ref.round} tick={d.ref.tick} />
+          </td>
+        </tr>
+      ) : null}
+    </>
   );
 }

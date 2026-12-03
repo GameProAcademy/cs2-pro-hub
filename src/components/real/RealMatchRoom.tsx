@@ -36,6 +36,8 @@ import { PLAYER_OVERVIEW_QUERY_KEY } from "@/components/real/RealData";
 import { RealDeathReviewPage } from "@/components/real/RealDeathReview";
 import { RealHeatmapPage, type HeatmapSearch } from "@/components/real/RealHeatmap";
 import { RealReplayPage } from "@/components/real/RealReplay";
+import { MatchMovementPanel } from "@/components/real/MatchMovement";
+import { UtilityDetonationsPanel } from "@/components/real/UtilityDetonations";
 import { RealRoundsPage, roundsQueryKey } from "@/components/real/RealRounds";
 import { RealUtilityPage } from "@/components/real/RealUtility";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
@@ -161,21 +163,27 @@ export function RealMatchRoomPage({
                         onSearch={noop}
                       />
                     ) : tab === "utility" ? (
-                      <RealUtilityPage search={{ matchId }} onSearch={noop} />
+                      <div className="space-y-6">
+                        <RealUtilityPage search={{ matchId }} onSearch={noop} />
+                        <UtilityDetonationsPanel matchId={matchId} />
+                      </div>
                     ) : tab === "map" ? (
-                      <RealHeatmapPage
-                        search={{
-                          matchId,
-                          ...(match.map ? { map: match.map } : {}),
-                          layer: search.layer,
-                          side: search.side,
-                          level: search.level,
-                          weapon: search.weapon,
-                        }}
-                        onSearch={(s) =>
-                          go({ layer: s.layer, side: s.side, level: s.level, weapon: s.weapon })
-                        }
-                      />
+                      <div className="space-y-6">
+                        <RealHeatmapPage
+                          search={{
+                            matchId,
+                            ...(match.map ? { map: match.map } : {}),
+                            layer: search.layer,
+                            side: search.side,
+                            level: search.level,
+                            weapon: search.weapon,
+                          }}
+                          onSearch={(s) =>
+                            go({ layer: s.layer, side: s.side, level: s.level, weapon: s.weapon })
+                          }
+                        />
+                        <MatchMovementPanel matchId={matchId} />
+                      </div>
                     ) : (
                       <RealReplayPage
                         search={{ matchId, round: search.round, tick: search.tick }}
