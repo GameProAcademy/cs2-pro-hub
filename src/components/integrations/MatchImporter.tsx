@@ -43,7 +43,11 @@ import type { SteamMatchState } from "@/lib/steam/autoimport/state";
 
 /** Served by the app (scripts/package-match-importer.sh → public/downloads). */
 export const MATCH_IMPORTER_VERSION = "1.0.0";
+/** Developer-mode package; kept served for old links, no longer offered in the UI. */
 export const MATCH_IMPORTER_ZIP = `/downloads/cs2pro-match-importer-${MATCH_IMPORTER_VERSION}.zip`;
+/** Official listing (published 2026-12-03, item id ofmepknbbknjckefipocnmgecalcdegg). */
+export const MATCH_IMPORTER_STORE_URL =
+  "https://chromewebstore.google.com/detail/ofmepknbbknjckefipocnmgecalcdegg";
 export const GC_MATCHES_URL = "https://gamersclub.com.br/my-matches";
 
 /** Shared environment + extension handshake (see `useImportEnvironment`). */
@@ -102,20 +106,31 @@ export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
           className="mt-4 list-decimal space-y-1 pl-5 text-sm text-muted-foreground"
           data-importer-install
         >
-          <li>{t("importer.install.step1")}</li>
-          <li>{t("importer.install.step2")}</li>
-          <li>{t("importer.install.step3")}</li>
-          <li>{t("importer.install.step4")}</li>
+          <li>{t("importer.store.step1")}</li>
+          <li>{t("importer.store.step2")}</li>
+          <li>{t("importer.store.step3")}</li>
         </ol>
+      ) : null}
+      {!blocked && companion === null ? (
+        <p className="mt-2 text-xs text-muted-foreground" data-importer-edge>
+          {t("importer.store.edge")}
+        </p>
       ) : null}
       {!blocked ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button asChild size="sm" variant={companion ? "outline" : "default"}>
-            <a href={MATCH_IMPORTER_ZIP} download data-importer-download>
-              <Download className="size-4" aria-hidden />
-              {fill(t("importer.download"), { version: MATCH_IMPORTER_VERSION })}
-            </a>
-          </Button>
+          {!companion || outdated ? (
+            <Button asChild size="sm" variant={companion ? "outline" : "default"}>
+              <a
+                href={MATCH_IMPORTER_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-importer-store
+              >
+                <ExternalLink className="size-4" aria-hidden />
+                {companion ? t("importer.store.update") : t("importer.store.cta")}
+              </a>
+            </Button>
+          ) : null}
           {companion === null ? (
             <Button size="sm" variant="ghost" onClick={env.recheck} data-importer-recheck>
               <RefreshCw className="size-4" aria-hidden /> {t("env.recheck")}
@@ -123,7 +138,7 @@ export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
           ) : null}
         </div>
       ) : null}
-      <p className="mt-3 text-xs text-muted-foreground">{t("importer.card.privacy")}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{t("importer.store.privacy")}</p>
     </section>
   );
 }

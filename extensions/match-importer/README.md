@@ -37,18 +37,25 @@ Decompression, validation (CS2 header), SHA-256 and upload run in the CS2 PRO pa
 - forward your Gamers Club e-mail or name (only account id and SteamID leave the extension);
 - store anything (`permissions: ["activeTab"]` only: no storage, cookies, tabs or history API).
 
-## Install (developer mode — not published in the Chrome Web Store yet)
+## Install
 
-1. Download `cs2pro-match-importer-<version>.zip` and unzip it (or use this folder).
-2. Chrome: open `chrome://extensions` · Edge: open `edge://extensions`.
-3. Turn on **Developer mode** and click **Load unpacked**; select the unzipped folder.
-4. Be logged into Steam (steamcommunity.com) and/or Gamers Club in the same browser.
-5. In CS2 PRO open **Contas Conectadas**: the extension shows as active.
+Official listing (published, public):
+https://chromewebstore.google.com/detail/ofmepknbbknjckefipocnmgecalcdegg
+
+1. Chrome: open the link and click **Add to Chrome**. Edge: open the same link, accept
+   **Allow extensions from other stores**, then click **Get**.
+2. Be logged into Steam (steamcommunity.com) and/or Gamers Club in the same browser.
+3. In CS2 PRO open **Contas Conectadas**: the extension shows as active. It also works in the
+   CS2 PRO app installed on the computer (PWA window), as the owner confirmed on 2026-12-03.
+
+Developer mode (testing an unpublished build only): unzip `cs2pro-match-importer-<version>.zip`,
+open `chrome://extensions` / `edge://extensions`, turn on **Developer mode** → **Load unpacked**.
 
 ## Update
 
-Replace the folder with the new version and click the reload icon on the extension card
-(`chrome://extensions` / `edge://extensions`). The version is shown in the popup.
+Installed from the Chrome Web Store, the browser updates the extension automatically after each
+new version is approved. A developer-mode install is updated by replacing the folder and clicking
+the reload icon on the extension card. The version is shown in the popup.
 
 ## Package
 
