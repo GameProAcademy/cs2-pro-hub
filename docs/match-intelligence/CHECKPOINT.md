@@ -44,9 +44,24 @@ All items below are implemented and tested. Their production status is in the "P
 | Browser (real extension 1.0.0, Chromium for Testing, Xvfb) | Normal tab: handshake ok, version 1.0.0, disallowed URL → `URL_NOT_ALLOWED`. Without the extension: no answer. `PWA.install` + `PWA.launch` through CDP succeeded, **but the launched window reported `display-mode: browser`** in this Linux test browser | Tab: proven. **Standalone desktop app: NOT proven here** (see Pending). |
 | Full suite                                                 | `vitest run`: all pass except `uploadLifecycleConcurrency` (needs a disposable PostgreSQL; fails on `main` locally too)                                                                                                                                    | as noted                                                                |
 
-## Production
+## Production (2026-12-03)
 
-Filled after merge and deploy. See the continuity checkpoint.
+- PR #503 merged with 7/7 checks green on `main` `effb2f3d`. Lovable synced `effb2f3d`;
+  deploy `73caa56f`; public bundle `index-DYIS13NQ`.
+- Railway: `/health` ok; `/version` demoparser2 0.42.2, build `git:4f7466ec`,
+  `declared_revision_matches: true`. Unchanged and not redeployed.
+- Checked in production with the session open in the owner's Chrome. That session has **no**
+  "Administração" link; Steam is not connected, FACEIT is connected and 12 matches are visible.
+
+  | Page                  | What was seen                                                                                                                                                                                                                                                                                        |
+  | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `/steam-import`       | Title "Steam — conectar sua conta". Two methods: `codes:not_configured` and `extension:not_installed`. Method 2 shows "Disponível depois do passo 1", since Steam is not verified on this account. The coexistence note is present. No admin-preview notice.                                         |
+  | `/connected-accounts` | Desktop Chrome without the extension: install steps, download `/downloads/cs2pro-match-importer-1.0.0.zip` and "Já instalei — verificar de novo" are shown. No environment notice, which is correct on desktop. The Gamers Club "import" button is visible. Summary shows extension "Não instalada". |
+  | A demo Match Room     | Renders. All server functions return 200. The intelligence card is not shown, because that match has no FACEIT source.                                                                                                                                                                               |
+
+- Database: `match_demo_requests` holds 0 rows. FACEIT has 0 matches in production, so the demo
+  invite cannot appear for anyone yet. That is the correct behaviour: there is no FACEIT match
+  to complete.
 
 ## Pending (real, not hidden)
 
