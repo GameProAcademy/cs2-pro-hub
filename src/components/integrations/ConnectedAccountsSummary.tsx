@@ -149,8 +149,11 @@ export function ConnectedAccountsButton({
 /** Page status panel: connected / available / overall / last real sync / extension. */
 export function ConnectedAccountsSummary({
   companion,
+  desktopOnly = false,
 }: {
   companion: Companion | null | undefined;
+  /** This window cannot use the extension (phone, tablet, app window without a bridge…). */
+  desktopOnly?: boolean;
 }) {
   const t = useT();
   const { platforms } = usePlatformConnections();
@@ -206,11 +209,13 @@ export function ConnectedAccountsSummary({
             {t("conacc.summary.extension")}
           </p>
           <p className="mt-1 text-sm text-foreground">
-            {companion === undefined
-              ? t("importer.state.detecting")
-              : companion
-                ? fill(t("importer.state.active"), { version: companion.version })
-                : t("importer.state.missing")}
+            {desktopOnly
+              ? t("env.badge.desktopOnly")
+              : companion === undefined
+                ? t("importer.state.detecting")
+                : companion
+                  ? fill(t("importer.state.active"), { version: companion.version })
+                  : t("importer.state.missing")}
           </p>
         </div>
       </div>

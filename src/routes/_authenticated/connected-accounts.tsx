@@ -22,6 +22,7 @@ import {
 } from "@/components/integrations/ConnectionResultDialog";
 import { FaceitPanel } from "@/components/integrations/FaceitPanel";
 import { GamersClubAccountCard } from "@/components/integrations/GamersClubAccountCard";
+import { extensionBlocked } from "@/components/integrations/ImporterEnvironment";
 import {
   GamersClubImportPanel,
   MatchImporterCard,
@@ -85,7 +86,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function ConnectedAccountsPage() {
   const t = useT();
   const search = Route.useSearch();
-  const companion = useMatchImporter();
+  const env = useMatchImporter();
 
   const steamCallback = search.connection?.startsWith("steam_")
     ? {
@@ -138,8 +139,8 @@ function ConnectedAccountsPage() {
           title={t("conacc.title")}
           description={t("conacc.description")}
         />
-        <ConnectedAccountsSummary companion={companion} />
-        <MatchImporterCard companion={companion} />
+        <ConnectedAccountsSummary companion={env.companion} desktopOnly={extensionBlocked(env)} />
+        <MatchImporterCard env={env} />
 
         <Section id="steam" title="Steam">
           <SteamPanel callback={steamCallback} />
@@ -152,7 +153,7 @@ function ConnectedAccountsPage() {
               <Download className="size-4 text-primary" aria-hidden />
               {t("gcimp.title")}
             </h3>
-            <GamersClubImportPanel companion={companion} />
+            <GamersClubImportPanel env={env} />
           </GamersClubAccountCard>
         </Section>
 

@@ -916,6 +916,41 @@ export async function processJob(
       );
     }
 
+    // FACEIT MATCH INTELLIGENCE — the player sent this demo from a FACEIT Match Room. The claim is
+    // VALIDATED (map, start, score, uploader's verified SteamID, FACEIT roster accounts) before the
+    // demo may join that canonical match; anything else leaves the demo as its own match. Never
+    // fails the job: an evaluation problem simply means "no explicit attach".
+    let explicitRequest:
+      import("@/lib/matchIntelligence/requests.server").ExplicitRequestOutcome | null = null;
+    try {
+      const { evaluateDemoMatchRequest } = await import("@/lib/matchIntelligence/requests.server");
+      explicitRequest = await evaluateDemoMatchRequest({
+        db,
+        userId: job.user_id,
+        demoSha256: job.demo_sha256,
+        jobId,
+        bundle,
+        verifiedSteamId64: verifiedSteamId ?? null,
+        resolverAttachMatchId: attachMatchId,
+      });
+      if (explicitRequest?.attachMatchId && !attachMatchId) {
+        attachMatchId = explicitRequest.attachMatchId;
+      }
+      if (explicitRequest) {
+        console.info("[pipeline] explicit_demo_request", {
+          jobId,
+          decision: explicitRequest.result.decision,
+          signals: explicitRequest.result.signals.join(","),
+        });
+      }
+    } catch (error) {
+      explicitRequest = null;
+      console.warn("[pipeline] explicit_demo_request_skipped", {
+        jobId,
+        error: error instanceof Error ? error.message.slice(0, 120) : "unknown",
+      });
+    }
+
     let canonical;
     try {
       assertDeadline();
@@ -931,6 +966,20 @@ export async function processJob(
       // failure must be reconciled/retried, not converted into a fresh failed
       // ingestion attempt that can fork the same evidence.
       canonicalPersisted = true;
+      if (explicitRequest) {
+        try {
+          const { recordDemoMatchRequestOutcome } =
+            await import("@/lib/matchIntelligence/requests.server");
+          await recordDemoMatchRequestOutcome({
+            db,
+            outcome: explicitRequest,
+            jobId,
+            persistedMatchId: canonical.matchId,
+          });
+        } catch {
+          console.warn("[pipeline] explicit_demo_request_record_failed", { jobId });
+        }
+      }
     } catch (error) {
       const detail = error instanceof Error ? error.message : undefined;
       throw new PipelineError(

@@ -1,0 +1,18 @@
+{
+  "_note": "Derived from a real FACEIT CS2 demo (de_dust2) parsed locally with demoparser2 0.42.2. SteamID64s are pseudonymised (one-way hash) \u2014 the roster SHAPE is real, the identities are not.",
+  "map": "de_dust2",
+  "server_header": "FACEIT.com",
+  "players": [
+    "76561199000443119",
+    "76561198339893024",
+    "76561194282577189",
+    "76561194320416686",
+    "76561197238061590",
+    "76561190692666957",
+    "76561195395670520",
+    "76561193234425268",
+    "76561199032120801",
+    "76561193059257592"
+  ],
+  "final_score": [13, 3]
+}
