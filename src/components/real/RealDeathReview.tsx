@@ -14,6 +14,7 @@ import { useState } from "react";
 import { ChartCard } from "@/components/common/ChartCard";
 import { WeaponLabel } from "@/components/common/GameVisuals";
 import { HudIcon, WeaponArt } from "@/components/cs2/Cs2Art";
+import { MiniReplayToggle } from "@/components/real/MiniReplayToggle";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { MatchSelectSlot, MaybePageHeader, MaybeShell } from "@/components/real/MatchScope";
@@ -619,6 +620,11 @@ export function DeathSheet({
             <DeathRadar d={d} map={map} />
           )}
         </section>
+        {c.ref.roundNumber !== null && c.ref.tick !== null && support === "SUPPORTED" ? (
+          <div className="lg:col-span-2">
+            <MiniReplayToggle matchId={matchId} round={c.ref.roundNumber} tick={c.ref.tick} />
+          </div>
+        ) : null}
         <div className="lg:col-span-2">
           <FeedbackControl
             matchId={matchId}

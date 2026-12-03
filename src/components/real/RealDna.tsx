@@ -15,6 +15,7 @@ import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
 import { Cs2Mask, RadialGauge } from "@/components/cs2/Cs2Art";
 import { DNA_ICON, DnaSignature, DnaTrend } from "@/components/cs2/DnaVisuals";
 import { DimensionRank, dimensionRanks } from "@/components/cs2/IdentityKit";
+import { DnaEvidenceLinks } from "@/components/real/DnaEvidenceLinks";
 import { DIMENSION_ART } from "@/lib/cs2/assets";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
@@ -155,6 +156,7 @@ export function DnaBody({
                     clutchAttempts={clutchAttempts}
                     focus
                   />
+                  <DnaEvidenceLinks dimension={focusDim.dimension} />
                 </div>
               ) : null}
               <div>

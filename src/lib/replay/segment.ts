@@ -72,6 +72,26 @@ export interface ReplayEvent {
   involvesYou: boolean;
 }
 
+/** VGL 7.0 — a grenade DETONATION point (never a flight arc: the contract has no trajectory). */
+export interface ReplayUtility {
+  id: string;
+  tick: number;
+  type: "flash" | "smoke" | "he" | "incendiary";
+  actorSlot: string | null;
+  involvesYou: boolean;
+  /** Radar pixels on a validated map; null = no detonation position or off-frame (never guessed). */
+  point: [number, number, MapLevel] | null;
+}
+
+export interface ReplayUtilityRow {
+  id: string;
+  tick: number | null;
+  type: string;
+  actor: string | null;
+  /** round_events.data.detonation_position (world units), when the parser recorded it. */
+  detonation: { x?: unknown; y?: unknown; z?: unknown } | null;
+}
+
 export interface ReplaySegment {
   version: typeof REPLAY_SEGMENT_VERSION;
   round: number;
@@ -82,6 +102,12 @@ export interface ReplaySegment {
   ticksPerSecond: number | null;
   players: ReplayPlayer[];
   events: ReplayEvent[];
+  /**
+   * VGL 7.0, additive and optional: grenade detonation points of the round (flash, smoke, HE,
+   * incendiary) from `round_events.data.detonation_position` (parser R5.8.30). Absent when the
+   * caller did not ask for them; an event without a position keeps `point: null`.
+   */
+  utility?: ReplayUtility[];
   coverage: { players: number; observedSamples: number; possibleSamples: number };
 }
 
@@ -172,6 +198,8 @@ export function buildReplaySegment(args: {
   events: ReplayEventRow[];
   /** The match's `round_players` rows: makes every label stable for the whole match. */
   roster?: readonly RosterRow[];
+  /** VGL 7.0: grenade events of the round, for detonation markers. */
+  utilityEvents?: readonly ReplayUtilityRow[];
 }): ReplaySegment | null {
   const support = mapSupport(args.map);
   if (support.status !== "SUPPORTED") return null;
@@ -242,6 +270,41 @@ export function buildReplaySegment(args: {
       headshot: e.headshot,
       involvesYou: e.actor === args.ownKey || e.victim === args.ownKey,
     }));
+  const UTILITY_TYPES = new Set(["flash", "smoke", "he", "incendiary"]);
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const utility: ReplayUtility[] | undefined = args.utilityEvents
+    ? args.utilityEvents
+        .filter(
+          (e): e is ReplayUtilityRow & { tick: number } =>
+            UTILITY_TYPES.has(e.type) && Number.isFinite(e.tick),
+        )
+        .filter((e) => e.tick >= r.first_tick - r.step_ticks && e.tick <= r.end_tick)
+        .sort((a, b) => a.tick - b.tick || a.id.localeCompare(b.id))
+        .map((e) => {
+          const d = e.detonation;
+          const x = num(d?.x);
+          const y = num(d?.y);
+          const z = num(d?.z);
+          let point: [number, number, MapLevel] | null = null;
+          if (x !== null && y !== null && z !== null) {
+            const radar = worldToRadar(support.overview, { x, y, z });
+            if (radar.ok)
+              point = [
+                Math.round(radar.point.x * 10) / 10,
+                Math.round(radar.point.y * 10) / 10,
+                radar.point.level,
+              ];
+          }
+          return {
+            id: e.id,
+            tick: e.tick,
+            type: e.type as ReplayUtility["type"],
+            actorSlot: e.actor ? (slots.get(e.actor) ?? null) : null,
+            involvesYou: e.actor === args.ownKey,
+            point,
+          };
+        })
+    : undefined;
   return {
     version: REPLAY_SEGMENT_VERSION,
     round: r.round_number,
@@ -252,6 +315,7 @@ export function buildReplaySegment(args: {
     ticksPerSecond: ticksPerSecond(args.events),
     players,
     events,
+    ...(utility ? { utility } : {}),
     coverage: {
       players: players.length,
       observedSamples: observed,
