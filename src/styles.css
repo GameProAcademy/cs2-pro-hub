@@ -120,8 +120,9 @@
      (hue 70) to gold (hue 90) so it no longer collides with the attention orange. */
   --side-ct: oklch(0.71 0.14 245);
   --side-t: oklch(0.83 0.14 92);
-  /* Purple only for the Utility (grenades) category. */
-  --category-utility: oklch(0.72 0.14 295);
+  /* Utility (grenades) category. VGLX: a lime-teal in the VGL family (was purple, which read as
+     foreign to the identity); distinct from the brand lime, CT blue and TR gold. */
+  --category-utility: oklch(0.82 0.13 165);
   /* No sample / not measured / not confirmed: a neutral, never zero. */
   --neutral: oklch(0.45 0.02 252);
 
@@ -541,5 +542,50 @@
   from {
     transform: scaleY(0.15);
     opacity: 0.4;
+  }
+}
+
+/* ── VGLX motion system ─────────────────────────────────────────────────────────────────────
+   Cards below the fold fade/rise in once (useReveal); page sections enter with a light stagger.
+   transform/opacity only; everything is off with prefers-reduced-motion. */
+[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+[data-reveal="run"] {
+  animation: vgl-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Page entrance: the page's top-level blocks rise in with a light stagger on each navigation. */
+.vglx-page > * > * {
+  animation: vgl-rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.vglx-page > * > *:nth-child(2) { animation-delay: 45ms; }
+.vglx-page > * > *:nth-child(3) { animation-delay: 90ms; }
+.vglx-page > * > *:nth-child(4) { animation-delay: 135ms; }
+.vglx-page > * > *:nth-child(5) { animation-delay: 180ms; }
+.vglx-page > * > *:nth-child(n + 6) { animation-delay: 220ms; }
+/* Bars and rings inside a card that waits below the fold start when the card is revealed. */
+[data-reveal="wait"] :is(.vgl-grow, .vgl-ring, .vgl-rise) {
+  animation-play-state: paused;
+}
+/* Score meter ticks light up one after the other while the number counts up. */
+.vglx-tick {
+  transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
+}
+/* Recharts: lime glow on the plotted line (Performance / Evolution / Dashboard trends). */
+.vglx-glow .recharts-area-curve,
+.vglx-glow .recharts-line-curve {
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--primary) 55%, transparent));
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="wait"],
+  [data-reveal="run"],
+  .vglx-page > * > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .vglx-tick {
+    transition: none;
   }
 }

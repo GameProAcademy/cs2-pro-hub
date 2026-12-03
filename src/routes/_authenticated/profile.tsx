@@ -8,13 +8,13 @@ import { MapPoolCard, mapPool } from "@/components/real/MapPool";
 import { usePlayerOverview } from "@/components/real/RealData";
 import { AppShell } from "@/components/layout/AppShell";
 import { AvatarCard } from "@/components/profile/AvatarCard";
+import { useOverviewMapRanking } from "@/components/cs2/BestMap";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { SpecialtyStrip } from "@/components/cs2/IdentityKit";
 import { useAccount } from "@/hooks/useAccount";
 import type { PlayerProfilePayload } from "@/lib/profile.functions";
 import { CodeMultiSelect } from "@/components/profile/CodeMultiSelect";
 import { CountrySelect } from "@/components/profile/CountrySelect";
-import { ConnectedAccountsShortcut } from "@/components/integrations/ConnectedAccountsSummary";
 import { IdentitiesCard } from "@/components/profile/IdentitiesCard";
 import { PasswordCard } from "@/components/profile/PasswordCard";
 import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
@@ -403,11 +403,6 @@ function ProfilePage() {
               <PasswordCard />
             </div>
 
-            {/* Integrations are managed on /connected-accounts; the profile keeps a shortcut. */}
-            <div className="lg:col-span-3" data-profile-accounts>
-              <ConnectedAccountsShortcut />
-            </div>
-
             {/* VGL 5.3 (6): maps and nicknames side by side, same height. */}
             <div
               className="grid items-stretch gap-5 lg:col-span-3 lg:grid-cols-2"
@@ -442,9 +437,11 @@ function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null
   const t = useT();
   const q = usePlayerOverview();
   const { data: account } = useAccount();
+  const ranking = useOverviewMapRanking();
   if (!profile) return null;
   return (
     <ProfileHero
+      backgroundMap={ranking?.best?.map ?? null}
       avatarSource={account?.avatar_url ?? null}
       displayName={profile.displayName}
       nickname={profile.nickname}

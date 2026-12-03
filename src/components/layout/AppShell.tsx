@@ -348,7 +348,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </header>
 
-          <main className="mx-auto w-full min-w-0 max-w-[1400px] px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:pb-12">
+          <main className="vglx-page mx-auto w-full min-w-0 max-w-[1400px] px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:pb-12">
             {children}
           </main>
         </div>

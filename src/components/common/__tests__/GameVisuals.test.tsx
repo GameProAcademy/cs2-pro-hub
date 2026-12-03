@@ -48,13 +48,21 @@ describe("WeaponLabel", () => {
 });
 
 describe("GrenadeLabel", () => {
-  it("names every grenade type in the five locales with the utility tone", () => {
+  it("names every grenade type in the five locales with its meaning tint", () => {
+    // VGLX: no purple; each grenade carries a VGL semantic tint and its name.
+    const TINT = {
+      flash: "text-foreground",
+      he: "text-destructive",
+      smoke: "text-muted-foreground",
+      fire: "text-warning",
+      decoy: "text-neutral",
+    } as const;
     for (const l of LOCALES)
       for (const g of GRENADES) {
         const out = html(<GrenadeLabel grenade={g} />, l);
         const label = (dictionaries[l] as Record<string, string>)[`nade.grenade.${g}`];
         expect(label, `${l} ${g}`).toBeTruthy();
-        expect(out).toContain("text-category-utility");
+        expect(out).toContain(TINT[g]);
         expect(out).toContain("data-cs2-mask");
       }
   });

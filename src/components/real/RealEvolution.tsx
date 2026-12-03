@@ -8,22 +8,20 @@
 import { MapTile } from "@/components/common/GameVisuals";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CircleDashed, Info } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  CircleDashed,
+  Info,
+} from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { MonthlyReviewCard } from "@/components/review/MonthlyReviewCard";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { ChartCard } from "@/components/common/ChartCard";
 import { SnapshotTimeline } from "@/components/cs2/IdentityKit";
-import { cn } from "@/lib/utils";
-import {
-  STACK_BODY,
-  STACK_CELL,
-  STACK_HEAD,
-  STACK_ROW,
-  STACK_TABLE,
-  STACK_WIDE,
-} from "@/lib/ui/stackedTable";
 import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
@@ -258,28 +256,16 @@ function EvolutionReportView({ rep }: { rep: EvolutionReport }) {
       {blocked ? null : <PeriodCompare metrics={rep.metrics} intlTag={intlTag} />}
       {blocked ? null : (
         <ChartCard
+          icon="trend"
           title={t("evolution.section.metrics")}
           subtitle={t("evolution.section.metrics.subtitle")}
         >
-          <div className="overflow-x-auto">
-            <table
-              className={cn("w-full text-sm md:min-w-[720px]", STACK_TABLE)}
-              data-evolution-table
-            >
-              <thead className={cn("text-left text-xs text-muted-foreground", STACK_HEAD)}>
-                <tr>
-                  <th className="py-1.5 pr-3 font-medium">{t("evolution.col.metric")}</th>
-                  <th className="py-1.5 pr-3 font-medium">{t("evolution.col.window")}</th>
-                  <th className="py-1.5 pr-3 font-medium">{t("evolution.col.consistency")}</th>
-                  <th className="py-1.5 font-medium">{t("evolution.col.comparison")}</th>
-                </tr>
-              </thead>
-              <tbody className={STACK_BODY}>
-                {rep.metrics.map((m) => (
-                  <MetricRow key={m.key} m={m} intlTag={intlTag} />
-                ))}
-              </tbody>
-            </table>
+          {/* VGLX: one card per metric — value, trend and sample up front; the statistics
+              (median, quartiles, deviation, formula) live in each card's closed details. */}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-evolution-table>
+            {rep.metrics.map((m) => (
+              <MetricCardEvo key={m.key} m={m} intlTag={intlTag} />
+            ))}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             {fill(t("evolution.method"), {
@@ -466,104 +452,132 @@ function PeriodCompare({ metrics, intlTag }: { metrics: MetricReport[]; intlTag:
   );
 }
 
-function MetricRow({ m, intlTag }: { m: MetricReport; intlTag: string }) {
+function MetricCardEvo({ m, intlTag }: { m: MetricReport; intlTag: string }) {
   const t = useT();
   const unit = m.definition.unit;
   const w = m.window;
   const c = m.consistency;
   const cmp = m.comparison;
+  const dir =
+    cmp.status === "OK" && cmp.delta !== null
+      ? cmp.delta > 0
+        ? "UP"
+        : cmp.delta < 0
+          ? "DOWN"
+          : "FLAT"
+      : null;
+  // The arrow only orients (up = the direction the metric is read as "more"); colour stays
+  // neutral so the card describes, never judges.
+  const Arrow = dir === "UP" ? ArrowUpRight : dir === "DOWN" ? ArrowDownRight : ArrowRight;
   return (
-    <tr
-      className={cn("border-t border-border align-top", STACK_ROW)}
+    <article
+      className="surface-panel flex flex-col rounded-lg border border-border p-4"
       data-metric={m.key}
       data-metric-status={w.status}
     >
-      <td className={cn("py-2 pr-3", STACK_WIDE, "max-md:p-0")}>
-        <div className="max-md:font-medium">{t(`evolution.metric.${m.key}` as TranslationKey)}</div>
-        <div className="text-xs text-muted-foreground">
-          {t(`evolution.aggregation.${m.definition.aggregation}` as TranslationKey)} ·{" "}
-          {m.definition.formula}
-        </div>
-      </td>
-      <td className={cn("py-2 pr-3", STACK_CELL)} data-label={t("evolution.col.window")}>
+      <header className="flex items-start justify-between gap-2">
+        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {t(`evolution.metric.${m.key}` as TranslationKey)}
+        </h3>
         {w.status === "OK" ? (
-          <>
-            <div className="font-mono">{formatMetric(w.value, unit, intlTag)}</div>
-            <div className="text-xs text-muted-foreground">
-              {fill(t("evolution.coverage"), { n: w.matches, total: w.windowMatches })}
-            </div>
-          </>
-        ) : (
-          <span className="text-muted-foreground">
-            {t(`evolution.status.${w.status}` as TranslationKey)}
+          <span className="shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+            {fill(t("evolution.coverage"), { n: w.matches, total: w.windowMatches })}
           </span>
-        )}
-      </td>
-      <td
-        className={cn("py-2 pr-3", STACK_CELL)}
-        data-label={t("evolution.col.consistency")}
-        data-consistency-status={c.status}
-      >
-        {c.status === "OK" ? (
-          <div className="space-y-0.5 font-mono text-xs">
-            <div>
-              {fill(t("evolution.consistency.median"), {
-                v: formatMetric(c.median, unit, intlTag),
-                q1: formatMetric(c.q1, unit, intlTag),
-                q3: formatMetric(c.q3, unit, intlTag),
+        ) : null}
+      </header>
+
+      {w.status === "OK" ? (
+        <p className="mt-2 font-mono text-2xl font-semibold text-foreground">
+          {formatMetric(w.value, unit, intlTag)}
+        </p>
+      ) : (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t(`evolution.status.${w.status}` as TranslationKey)}
+        </p>
+      )}
+
+      <div className="mt-3 border-t border-border pt-3 text-xs" data-comparison-status={cmp.status}>
+        <p className="mb-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          {t("evolution.col.comparison")}
+        </p>
+        {dir && cmp.delta !== null ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/60 px-1.5 py-0.5 font-mono font-semibold text-foreground"
+              data-delta={dir}
+            >
+              <Arrow className="size-3.5 text-primary" aria-hidden />
+              {signed(cmp.delta, unit, intlTag)}
+              {cmp.deltaPercent === null
+                ? ""
+                : ` (${cmp.deltaPercent > 0 ? "+" : cmp.deltaPercent < 0 ? "−" : ""}${formatNumber(Math.abs(cmp.deltaPercent), intlTag, 0)}%)`}
+            </span>
+            <span className="font-mono text-muted-foreground">
+              {`${formatMetric(cmp.previous.value, unit, intlTag)} → ${formatMetric(cmp.recent.value, unit, intlTag)}`}
+            </span>
+            <span className="w-full text-muted-foreground">
+              {fill(t("evolution.comparison.n"), {
+                recent: cmp.recent.matches,
+                previous: cmp.previous.matches,
               })}
-            </div>
-            <div>
-              {fill(t("evolution.consistency.sd"), {
-                sd: formatMetric(c.sd, unit, intlTag),
-                cv: c.cv === null ? NOT_AVAILABLE_MARK : `${formatNumber(c.cv * 100, intlTag, 0)}%`,
-              })}
-            </div>
+            </span>
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-muted-foreground">
+            {fill(t(`evolution.comparison.${cmp.status}` as TranslationKey), {
+              min: COMPARE_MIN_MATCHES,
+            })}
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 text-xs" data-consistency-status={c.status}>
+        <p className="mb-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          {t("evolution.col.consistency")}
+        </p>
+        {c.status === "OK" ? (
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 font-mono text-foreground [&::-webkit-details-marker]:hidden">
+              {c.cv === null
+                ? NOT_AVAILABLE_MARK
+                : fill(t("vglx.evo.cv"), { cv: formatNumber(c.cv * 100, intlTag, 0) })}
+              <ChevronDown
+                className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180"
+                aria-hidden
+              />
+              <span className="sr-only">{t("vglx.evo.details")}</span>
+            </summary>
+            <div className="mt-2 space-y-0.5 rounded-md border border-border bg-background/40 p-2 font-mono text-muted-foreground">
+              <div>
+                {fill(t("evolution.consistency.median"), {
+                  v: formatMetric(c.median, unit, intlTag),
+                  q1: formatMetric(c.q1, unit, intlTag),
+                  q3: formatMetric(c.q3, unit, intlTag),
+                })}
+              </div>
+              <div>
+                {fill(t("evolution.consistency.sd"), {
+                  sd: formatMetric(c.sd, unit, intlTag),
+                  cv:
+                    c.cv === null ? NOT_AVAILABLE_MARK : `${formatNumber(c.cv * 100, intlTag, 0)}%`,
+                })}
+              </div>
+              <div className="pt-1 font-sans">
+                {t(`evolution.aggregation.${m.definition.aggregation}` as TranslationKey)} ·{" "}
+                {m.definition.formula}
+              </div>
+            </div>
+          </details>
+        ) : (
+          <span className="text-muted-foreground">
             {fill(t("evolution.consistency.insufficient"), {
               n: c.n,
               min: CONSISTENCY_MIN_MATCHES,
             })}
           </span>
         )}
-      </td>
-      <td
-        className={cn("py-2", STACK_CELL, STACK_WIDE)}
-        data-label={t("evolution.col.comparison")}
-        data-comparison-status={cmp.status}
-      >
-        {cmp.status === "OK" && cmp.delta !== null ? (
-          <div className="space-y-0.5 text-xs">
-            <div className="font-mono">
-              {`${formatMetric(cmp.previous.value, unit, intlTag)} → ${formatMetric(cmp.recent.value, unit, intlTag)}`}
-            </div>
-            <div
-              className="font-mono"
-              data-delta={cmp.delta > 0 ? "UP" : cmp.delta < 0 ? "DOWN" : "FLAT"}
-            >
-              {signed(cmp.delta, unit, intlTag)}
-              {cmp.deltaPercent === null
-                ? ""
-                : ` (${cmp.deltaPercent > 0 ? "+" : cmp.deltaPercent < 0 ? "−" : ""}${formatNumber(Math.abs(cmp.deltaPercent), intlTag, 0)}%)`}
-            </div>
-            <div className="text-muted-foreground">
-              {fill(t("evolution.comparison.n"), {
-                recent: cmp.recent.matches,
-                previous: cmp.previous.matches,
-              })}
-            </div>
-          </div>
-        ) : (
-          <span className="text-xs text-muted-foreground">
-            {fill(t(`evolution.comparison.${cmp.status}` as TranslationKey), {
-              min: COMPARE_MIN_MATCHES,
-            })}
-          </span>
-        )}
-      </td>
-    </tr>
+      </div>
+    </article>
   );
 }
 

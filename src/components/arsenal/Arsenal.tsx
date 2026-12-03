@@ -515,7 +515,7 @@ function WeaponRow({
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 left-0 -z-0 bg-gradient-to-r from-primary/12 to-transparent transition-all duration-500"
+        className="vgl-grow absolute inset-y-0 left-0 -z-0 bg-gradient-to-r from-primary/12 to-transparent transition-all duration-500"
         style={{ width: `${bar}%` }}
       />
       <button
@@ -819,7 +819,7 @@ export function DeathsSection({ r, showLink = true }: { r: ArsenalReport; showLi
                 >
                   <span
                     aria-hidden
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-destructive/15 to-transparent"
+                    className="vgl-grow absolute inset-y-0 left-0 bg-gradient-to-r from-destructive/15 to-transparent"
                     style={{ width: `${max ? (d.deaths / max) * 100 : 0}%` }}
                   />
                   <div className="relative flex flex-wrap items-center gap-3">
@@ -921,7 +921,16 @@ export function featValue(f: ArsenalFeat, t: (k: TranslationKey) => string, intl
     : formatNumber(f.value, intl, 0);
 }
 
-export function FeatCard({ f, compact = false }: { f: ArsenalFeat; compact?: boolean }) {
+export function FeatCard({
+  f,
+  compact = false,
+  eyebrow,
+}: {
+  f: ArsenalFeat;
+  compact?: boolean;
+  /** VGLX: the card's own title inside it (Dashboard strip), like the other Arsenal tiles. */
+  eyebrow?: string | undefined;
+}) {
   const t = useT();
   const { intlTag } = useI18n();
   const name = useWeaponName();
@@ -935,6 +944,14 @@ export function FeatCard({ f, compact = false }: { f: ArsenalFeat; compact?: boo
     .join(" · ");
   const body = (
     <>
+      {eyebrow ? (
+        <span
+          className="mb-1 block font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground"
+          data-feat-eyebrow
+        >
+          {eyebrow}
+        </span>
+      ) : null}
       <span className="flex items-center gap-2 text-xs text-muted-foreground">
         <GameIcon name={FEAT_ICON[f.key]} className="size-4 text-primary" />
         {t(`vgl6.feat.${f.key}` as TranslationKey)}
@@ -953,8 +970,11 @@ export function FeatCard({ f, compact = false }: { f: ArsenalFeat; compact?: boo
       ) : null}
     </>
   );
-  const cls =
-    "vgl-lift relative flex min-h-32 flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-background/55 p-4";
+  const cls = cn(
+    "vgl-lift relative flex min-h-32 flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-background/55 p-4",
+    eyebrow &&
+      "h-full min-h-36 border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card",
+  );
   return f.matchId ? (
     <Link
       to="/matches/$matchId"

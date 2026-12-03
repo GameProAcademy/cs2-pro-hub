@@ -217,14 +217,6 @@ function RoundsReportView({ r }: { r: Extract<RoundsResponse, { status: "OK" }> 
         <Note id="DISCONNECT">{fill(t("rounds.note.disconnect"), { n: s.disconnectRounds })}</Note>
       ) : null}
 
-      <ChartCard title={t("rounds.section.list")} subtitle={t("rounds.section.list.subtitle")}>
-        <ol className="flex flex-col gap-2" data-round-list>
-          {r.rounds.map((round) => (
-            <RoundItem key={round.roundNumber} round={round} matchId={r.matchId} />
-          ))}
-        </ol>
-      </ChartCard>
-
       {/* VGL 5.2 (4): the two summary cards as a CS2 HUD — tiles with icon, big number and a
           segmented meter. Same numbers and the same rate rules (n of d, "no eligible rounds"). */}
       <HudSection
@@ -422,6 +414,19 @@ function RoundsReportView({ r }: { r: Extract<RoundsResponse, { status: "OK" }> 
           </div>
         </div>
       </HudSection>
+
+      {/* VGLX: the per-round list is the last card of the tab (details after the summaries). */}
+      <ChartCard
+        icon="rounds"
+        title={t("rounds.section.list")}
+        subtitle={t("rounds.section.list.subtitle")}
+      >
+        <ol className="flex flex-col gap-2" data-round-list>
+          {r.rounds.map((round) => (
+            <RoundItem key={round.roundNumber} round={round} matchId={r.matchId} />
+          ))}
+        </ol>
+      </ChartCard>
     </div>
   );
 }

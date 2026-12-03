@@ -158,11 +158,16 @@ describe("wiring", () => {
 
   it("profile: account cards moved to Contas Conectadas (owner decision 2026-12-02); FACEIT matches card gone", () => {
     const p = read("src/routes/_authenticated/profile.tsx");
-    // The three cards live on /connected-accounts; the profile keeps a shortcut to it.
-    expect(p).toContain("<ConnectedAccountsShortcut />");
-    expect(p).not.toContain("<GamersClubAccountCard />");
+    // The three cards live on /connected-accounts. VGLX: the "Central de Integrações" card is
+    // gone; the identities card carries the "Gerenciar contas" button instead.
+    expect(p).not.toContain("ConnectedAccountsShortcut");
+    expect(read("src/components/profile/IdentitiesCard.tsx")).toContain('to="/connected-accounts"');
+    expect(p).not.toContain("<GamersClubAccountCard");
     const hub = read("src/routes/_authenticated/connected-accounts.tsx");
-    expect(hub).toContain("<GamersClubAccountCard />");
+    // VGLX: account and import in one card.
+    expect(hub).toMatch(
+      /<GamersClubAccountCard>[\s\S]*<GamersClubImportPanel[\s\S]*<\/GamersClubAccountCard>/,
+    );
     expect(hub).toContain("<SteamPanel callback={steamCallback} />");
     expect(p).not.toContain("<FaceitMatchesCard");
     expect(p).toContain("extraActions={<PublicProfileShortcut />}");

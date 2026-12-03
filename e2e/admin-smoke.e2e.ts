@@ -51,6 +51,8 @@ async function login(
   await form.locator('input[type="password"]').fill(who.password ?? "");
   await form.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 60_000 });
+  // VGLX: where the sign-in landed (role-based: Master Admin → /admin, player → /dashboard).
+  return new URL(page.url()).pathname;
 }
 
 async function audit(page: Page) {
@@ -77,7 +79,9 @@ function writeSummary() {
 
 test("gate — a player never reaches the administration", async ({ page }) => {
   test.skip(!player.email || !player.password, "MANUAL_REQUIRED: E2E_A_EMAIL / E2E_A_PASSWORD");
-  await login(page, player);
+  const landed = await login(page, player);
+  summary["playerLanding"] = landed;
+  expect(landed, "player lands on the dashboard").toBe("/dashboard");
   const gate: Record<string, string> = {};
   for (const path of ["/admin", "/admin/users", "/admin/pipeline", "/admin/support"]) {
     await page.goto(path);
@@ -98,7 +102,9 @@ test("admin — every admin screen, seven widths, read-only", async ({ page }) =
   }
   const pageErrors: string[] = [];
   page.on("pageerror", (e) => pageErrors.push(e.message.slice(0, 120)));
-  await login(page, admin);
+  const landed = await login(page, admin);
+  summary["adminLanding"] = landed;
+  expect(landed, "Master Admin lands on the Command Center").toBe("/admin");
 
   const routes: Record<string, Record<number, { overflow: number; smallText: number }>> = {};
   const failures: string[] = [];
@@ -139,6 +145,10 @@ test("admin — every admin screen, seven widths, read-only", async ({ page }) =
   const rows = await page.locator("table [data-user-row]").count();
   await page.locator("table [data-user-row] a").first().click();
   await expect(page.locator("[data-user-detail-page]")).toBeVisible({ timeout: 60_000 });
+  // The tab bar renders after the detail query resolves: wait for it before counting.
+  await expect(page.locator("[data-user-tabs] [role='tab']").first()).toBeVisible({
+    timeout: 60_000,
+  });
   summary["users"] = {
     rows,
     profileTabs: await page.locator("[data-user-tabs] [role='tab']").count(),

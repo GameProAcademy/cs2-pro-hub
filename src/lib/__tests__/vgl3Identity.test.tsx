@@ -80,7 +80,9 @@ describe("Home and matches layout contracts", () => {
   it("KPI grid: two columns on phones, five on wide screens; limited note stacks on phones", () => {
     const d = src("src/components/real/RealData.tsx");
     expect(d).toContain('"grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-5"');
-    expect(d).toContain("col-span-2 flex flex-col items-start gap-2");
+    // VGLX: the limited note is one plain-language line spanning the grid.
+    expect(d).toContain("col-span-2 flex items-start gap-2");
+    expect(d).toContain("data-limited-note");
   });
   it("match card shows an unknown score as — : — with a label, never 0", () => {
     const m = src("src/components/cs2/MatchVisuals.tsx");

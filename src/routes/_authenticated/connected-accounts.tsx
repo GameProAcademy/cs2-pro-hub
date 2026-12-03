@@ -10,6 +10,7 @@
  * the result popups (8 s, latched — #489/#490) are shown on this page.
  */
 import { createFileRoute } from "@tanstack/react-router";
+import { Download } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { PageHeader } from "@/components/common/PageHeader";
@@ -145,14 +146,14 @@ function ConnectedAccountsPage() {
         </Section>
 
         <Section id="gamersclub" title="Gamers Club">
-          <GamersClubAccountCard />
-          <div className="surface-panel vgl-grid relative isolate overflow-hidden rounded-xl border border-border p-5">
-            <span aria-hidden className="absolute left-0 top-0 h-0.5 w-14 bg-primary" />
-            <h3 className="mb-3 font-display text-base font-semibold text-foreground">
+          {/* VGLX: one Gamers Club card — account link and demo import together. */}
+          <GamersClubAccountCard>
+            <h3 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-foreground">
+              <Download className="size-4 text-primary" aria-hidden />
               {t("gcimp.title")}
             </h3>
             <GamersClubImportPanel companion={companion} />
-          </div>
+          </GamersClubAccountCard>
         </Section>
 
         <Section id="faceit" title="FACEIT">

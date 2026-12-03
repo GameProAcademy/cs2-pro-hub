@@ -36,10 +36,12 @@ describe("stacked tables", () => {
     expect(STACK_CELL).toContain("content-[attr(data-label)]");
   });
   it("evolution and score tables label every value cell", () => {
+    // VGLX: the evolution window is a card grid now (no table to stack); each card names its
+    // comparison and consistency blocks, and the technical statistics sit in closed details.
     const e = src("src/components/real/RealEvolution.tsx");
-    for (const k of ["window", "consistency", "comparison"])
-      expect(e).toContain(`data-label={t("evolution.col.${k}")}`);
-    expect(e).toContain('"w-full text-sm md:min-w-[720px]"');
+    expect(e).toContain("sm:grid-cols-2 xl:grid-cols-3");
+    for (const k of ["consistency", "comparison"]) expect(e).toContain(`t("evolution.col.${k}")`);
+    expect(e).toContain("evolution.consistency.median");
     const p = src("src/components/real/RealProScore.tsx");
     for (const k of ["value", "sample", "weight", "points"])
       expect(p).toContain(`data-label={t("score.col.${k}")}`);

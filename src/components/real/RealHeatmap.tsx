@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MapTierBadge, useOverviewMapRanking } from "@/components/cs2/BestMap";
 import { MapIdentityPanel } from "@/components/cs2/MapIdentity";
 import { CircleDashed, MapPinned } from "lucide-react";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useId, useMemo, useState, type CSSProperties } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
 import { GameIcon } from "@/components/common/GameIcon";
@@ -404,23 +404,27 @@ function Filters({
           onChange={(matchId) => set({ matchId: matchId || undefined })}
         />
       </MatchSelectSlot>
-      <Select<HeatmapLayer>
+      <Segmented<HeatmapLayer>
+        className="col-span-2"
         name="layer"
         label={t("spatial.filter.layer")}
         value={h.layer}
         options={(["DEATHS", "KILLS"] as const).map((l) => ({
           value: l,
           label: t(`spatial.layer.${l}`),
+          tone: l === "DEATHS" ? "bg-destructive" : "bg-primary",
         }))}
         onChange={(layer) => set({ layer })}
       />
-      <Select<SideFilter>
+      <Segmented<SideFilter>
+        className="col-span-2 md:col-span-1"
         name="side"
         label={t("spatial.filter.side")}
         value={h.filters.side}
         options={(["ALL", "CT", "T"] as const).map((s) => ({
           value: s,
           label: t(`spatial.side.${s}`),
+          tone: s === "CT" ? "bg-side-ct" : s === "T" ? "bg-side-t" : undefined,
         }))}
         onChange={(side) => set({ side })}
       />
@@ -450,12 +454,44 @@ function Filters({
   );
 }
 
+/**
+ * VGLX — Tactical Map Intelligence. Same `spatial-heatmap-v1` data, read the way players read
+ * maps in established tools (zones shaded by how much happens there, a 2D view to inspect each
+ * event, a jump to the round): a heat view (blurred density per cell) or a points view (each
+ * plotted event), a legend on the map, sectors named on a chess-style grid instead of raw cell
+ * coordinates, density said in words, and — when the events come from one match — a round
+ * focus that lights only that round's events. Nothing spatial is computed or calibrated here:
+ * cells, points and coordinates are the engine's, untouched.
+ */
+type MapView = "heat" | "points";
+
+/** Chess-style sector name for a grid cell: column letter + row number ("C4"). */
+export function sectorName(col: number, row: number) {
+  return `${String.fromCharCode(65 + (col % 26))}${row + 1}`;
+}
+
+/** Density in words, relative to the busiest cell of the same view (never an absolute claim). */
+export function densityBand(count: number, max: number): "high" | "mid" | "low" {
+  if (!max) return "low";
+  const r = count / max;
+  return r >= 2 / 3 ? "high" : r >= 1 / 3 ? "mid" : "low";
+}
+
 function SupportedHeatmap({ h, matches }: { h: HeatmapResult; matches: SpatialMatchOption[] }) {
   const t = useT();
   const { intlTag } = useI18n();
   const [selected, setSelected] = useState<number | null>(null);
+  const [view, setView] = useState<MapView>("heat");
+  const [focusRound, setFocusRound] = useState<number | null>(null);
   const plotted = h.events.value ?? 0;
   const max = useMemo(() => h.cells.reduce((m, c) => Math.max(m, c.count), 0), [h.cells]);
+  // Round focus only makes sense when every plotted event is from the same match (round
+  // numbers repeat across matches).
+  const singleMatch = useMemo(() => new Set(h.points.map((p) => p.matchId)).size === 1, [h.points]);
+  const rounds = useMemo(
+    () => [...new Set(h.points.map((p) => p.round))].sort((x, y) => x - y),
+    [h.points],
+  );
   // UX-1.9a: every map cell is also reachable from this list (WCAG 2.5.8 "equivalent"
   // control): the map's cells are smaller than 24 px on phones.
   const [showAll, setShowAll] = useState(false);
@@ -468,10 +504,10 @@ function SupportedHeatmap({ h, matches }: { h: HeatmapResult; matches: SpatialMa
   );
   const showShare =
     h.perRound.status !== "INSUFFICIENT_SAMPLE" && h.perRound.status !== "UNAVAILABLE";
+  const tone = h.layer === "DEATHS" ? "bg-destructive" : "bg-primary";
   return (
     // VGL 5.1 (Frente 11): map | "cells with most events" side by side, the selected cell's
-    // events right below across both columns. (The previous column class carried a stray
-    // ", showAll" that made Tailwind drop it, so everything stacked.)
+    // events right below across both columns.
     <div
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start"
       data-map-main
@@ -484,7 +520,70 @@ function SupportedHeatmap({ h, matches }: { h: HeatmapResult; matches: SpatialMa
       >
         <StatusNote h={h} />
         {h.cells.length ? (
-          <HeatmapSvg h={h} max={max} selected={selected} onSelect={setSelected} />
+          <>
+            <div className="mb-3 flex flex-wrap items-end gap-3" data-map-toolbar>
+              <Segmented<MapView>
+                name="view"
+                label={t("vglx.map.view")}
+                value={view}
+                options={[
+                  { value: "heat", label: t("vglx.map.view.heat") },
+                  { value: "points", label: t("vglx.map.view.points") },
+                ]}
+                onChange={setView}
+              />
+              {singleMatch && rounds.length > 1 ? (
+                <Select<string>
+                  name="round"
+                  label={t("vglx.map.round")}
+                  value={focusRound === null ? "" : String(focusRound)}
+                  options={[
+                    { value: "", label: t("vglx.map.round.all") },
+                    ...rounds.map((r) => ({
+                      value: String(r),
+                      label: fill(t("rounds.roundN"), { n: r }),
+                    })),
+                  ]}
+                  onChange={(v) => setFocusRound(v ? Number(v) : null)}
+                />
+              ) : null}
+            </div>
+            <HeatmapSvg
+              h={h}
+              max={max}
+              selected={selected}
+              onSelect={setSelected}
+              view={view}
+              focusRound={focusRound}
+            />
+            {/* Legend on the map: what colour means, and the scale's top. */}
+            <div
+              className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground"
+              data-map-inline-legend
+            >
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className={cn("size-2.5 rounded-full", tone)} />
+                {t(`spatial.layer.${h.layer}`)}
+              </span>
+              <span className="flex items-center gap-2">
+                {t("vglx.map.less")}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-2 w-24 rounded-full bg-gradient-to-r from-transparent",
+                    h.layer === "DEATHS" ? "to-destructive" : "to-primary",
+                  )}
+                  style={{ boxShadow: "inset 0 0 0 1px var(--border)" }}
+                />
+                {fill(t("vglx.map.more"), { n: max })}
+              </span>
+              {focusRound !== null ? (
+                <span className="font-mono text-foreground" data-map-round-focus={focusRound}>
+                  {fill(t("rounds.roundN"), { n: focusRound })}
+                </span>
+              ) : null}
+            </div>
+          </>
         ) : null}
         <p className="mt-3 text-xs text-muted-foreground">
           {t(
@@ -496,26 +595,63 @@ function SupportedHeatmap({ h, matches }: { h: HeatmapResult; matches: SpatialMa
         </p>
       </ChartCard>
       {h.cells.length ? (
-        <ChartCard title={t("spatial.cells.title")} className="lg:sticky lg:top-4">
-          <ol className="space-y-1 text-sm" data-cells-list>
-            {top.map((c) => (
-              <li key={c.cell}>
-                <button
-                  type="button"
-                  className="flex w-full justify-between gap-3 rounded px-2 py-1 text-left hover:bg-secondary aria-pressed:bg-secondary"
-                  aria-pressed={selected === c.cell}
-                  onClick={() => setSelected(c.cell)}
-                >
-                  <span>{fill(t("spatial.cells.cell"), { col: c.col + 1, row: c.row + 1 })}</span>
-                  <span className="font-mono text-muted-foreground">
-                    {c.count}
-                    {showShare
-                      ? ` · ${fill(t("spatial.cells.share"), { share: formatNumber((c.count / plotted) * 100, intlTag, 1) })}`
-                      : ""}
-                  </span>
-                </button>
-              </li>
-            ))}
+        <ChartCard
+          title={t("vglx.map.zones")}
+          subtitle={t("vglx.map.zones.subtitle")}
+          icon="target"
+          className="lg:sticky lg:top-4"
+        >
+          <ol className="space-y-1.5 text-sm" data-cells-list>
+            {top.map((c) => {
+              const band = densityBand(c.count, max);
+              return (
+                <li key={c.cell}>
+                  <button
+                    type="button"
+                    className="w-full rounded-md border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-secondary aria-pressed:border-primary/50 aria-pressed:bg-secondary"
+                    aria-pressed={selected === c.cell}
+                    onClick={() => setSelected(c.cell)}
+                    data-zone={sectorName(c.col, c.row)}
+                    data-density={band}
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-foreground">
+                          {fill(t("vglx.map.sector"), { zone: sectorName(c.col, c.row) })}
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded px-1.5 py-px font-mono text-xs uppercase tracking-wider",
+                            band === "high"
+                              ? h.layer === "DEATHS"
+                                ? "bg-destructive/15 text-destructive"
+                                : "bg-primary/15 text-primary"
+                              : "bg-secondary text-muted-foreground",
+                          )}
+                        >
+                          {t(`vglx.map.density.${band}` as TranslationKey)}
+                        </span>
+                      </span>
+                      <span className="font-mono text-muted-foreground">
+                        {c.count}
+                        {showShare
+                          ? ` · ${fill(t("spatial.cells.share"), { share: formatNumber((c.count / plotted) * 100, intlTag, 1) })}`
+                          : ""}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden
+                      className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted"
+                    >
+                      <span
+                        className={cn("vgl-grow block h-full rounded-full", tone)}
+                        style={{ width: `${max ? (c.count / max) * 100 : 0}%` }}
+                      />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
           {h.cells.length > 10 ? (
             <Button
@@ -533,7 +669,57 @@ function SupportedHeatmap({ h, matches }: { h: HeatmapResult; matches: SpatialMa
           ) : null}
         </ChartCard>
       ) : null}
-      {h.cells.length ? <DrillDown h={h} cell={selected} matches={matches} /> : null}
+      {h.cells.length ? (
+        <DrillDown
+          h={h}
+          cell={selected}
+          matches={matches}
+          onFocusRound={singleMatch ? setFocusRound : undefined}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** VGLX: a compact pill toggle (aria-pressed buttons) for 2–3 options. */
+function Segmented<T extends string>({
+  name,
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  name: string;
+  label: string;
+  value: T;
+  options: Array<{ value: T; label: string; tone?: string | undefined }>;
+  onChange: (v: T) => void;
+  className?: string | undefined;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      data-segmented={name}
+      className={cn("flex min-w-0 flex-col gap-1 text-xs text-muted-foreground", className)}
+    >
+      <span className="font-mono uppercase tracking-[0.12em]">{label}</span>
+      <div className="flex h-9 rounded-md border border-border bg-background p-0.5">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            data-value={o.value}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground"
+          >
+            {o.tone ? <span aria-hidden className={cn("size-2 rounded-full", o.tone)} /> : null}
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -562,13 +748,18 @@ function HeatmapSvg({
   max,
   selected,
   onSelect,
+  view = "heat",
+  focusRound = null,
 }: {
   h: HeatmapResult;
   max: number;
   selected: number | null;
   onSelect: (cell: number) => void;
+  view?: MapView | undefined;
+  focusRound?: number | null | undefined;
 }) {
   const t = useT();
+  const blurId = `vglx-heat-${useId().replace(/:/g, "")}`;
   const px = h.grid.cellPx;
   const gridLines = Array.from({ length: 9 }, (_, i) => i * (RADAR_SIZE / 8));
   // The background comes from the radar asset registry; the engine only knows radar coordinates.
@@ -583,7 +774,13 @@ function HeatmapSvg({
         map: mapDisplayName(h.map),
       })}
       data-heatmap-svg
+      data-map-view={view}
     >
+      <defs>
+        <filter id={blurId} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={px * 0.45} />
+        </filter>
+      </defs>
       {background ? (
         <image
           href={background.src}
@@ -601,6 +798,21 @@ function HeatmapSvg({
           <line x1={0} y1={v} x2={RADAR_SIZE} y2={v} />
         </g>
       ))}
+      {view === "heat" ? (
+        // Density blobs: one soft disc per cell, opacity by its share of the busiest cell.
+        <g filter={`url(#${blurId})`} pointerEvents="none" data-heat-layer>
+          {h.cells.map((c) => (
+            <circle
+              key={c.cell}
+              cx={(c.col + 0.5) * px}
+              cy={(c.row + 0.5) * px}
+              r={px * 0.75}
+              className={h.layer === "DEATHS" ? "fill-destructive" : "fill-primary"}
+              fillOpacity={0.25 + 0.65 * (c.count / max)}
+            />
+          ))}
+        </g>
+      ) : null}
       {h.cells.map((c) => (
         <rect
           key={c.cell}
@@ -608,16 +820,19 @@ function HeatmapSvg({
           y={c.row * px}
           width={px}
           height={px}
-          className={h.layer === "DEATHS" ? "fill-destructive" : "fill-primary"}
-          fillOpacity={0.15 + 0.5 * (c.count / max)}
+          className={cn(
+            h.layer === "DEATHS" ? "fill-destructive" : "fill-primary",
+            "cursor-pointer text-foreground outline-none focus-visible:stroke-current",
+          )}
+          // The hit target is always the cell; it is drawn only in the points view, faintly.
+          fillOpacity={view === "points" ? 0.08 + 0.2 * (c.count / max) : 0}
           stroke={selected === c.cell ? "currentColor" : "none"}
           strokeWidth={selected === c.cell ? 4 : 0}
           tabIndex={0}
           role="button"
           aria-pressed={selected === c.cell}
-          aria-label={fill(t("spatial.map.cellAria"), {
-            col: c.col + 1,
-            row: c.row + 1,
+          aria-label={fill(t("vglx.map.sectorAria"), {
+            zone: sectorName(c.col, c.row),
             n: c.count,
           })}
           onClick={() => onSelect(c.cell)}
@@ -631,19 +846,25 @@ function HeatmapSvg({
           data-count={c.count}
         />
       ))}
-      {h.points.map((p) => (
-        <circle
-          key={p.id}
-          cx={p.x}
-          cy={p.y}
-          r={6}
-          className={h.layer === "DEATHS" ? "fill-destructive" : "fill-primary"}
-          stroke="black"
-          strokeWidth={1.5}
-          pointerEvents="none"
-          data-point={p.id}
-        />
-      ))}
+      {h.points.map((p) => {
+        const dim = focusRound !== null && p.round !== focusRound;
+        return (
+          <circle
+            key={p.id}
+            cx={p.x}
+            cy={p.y}
+            r={view === "points" ? 9 : 5}
+            className={h.layer === "DEATHS" ? "fill-destructive" : "fill-primary"}
+            fillOpacity={dim ? 0.15 : 1}
+            stroke="black"
+            strokeOpacity={dim ? 0.2 : 1}
+            strokeWidth={1.5}
+            pointerEvents="none"
+            data-point={p.id}
+            data-point-round={p.round}
+          />
+        );
+      })}
     </svg>
   );
 }
@@ -753,23 +974,30 @@ export function DrillDown({
   h,
   cell,
   matches,
+  onFocusRound,
 }: {
   h: HeatmapResult;
   cell: number | null;
   matches: SpatialMatchOption[];
+  /** VGLX: when set (single-match view), a round can be lit on the map from its row. */
+  onFocusRound?: ((round: number) => void) | undefined;
 }) {
   const t = useT();
   const { intlTag } = useI18n();
   const dateOf = new Map(matches.map((m) => [m.matchId, formatDate(m.playedAt, intlTag)]));
   const events = cell === null ? [] : h.points.filter((p) => p.cell === cell);
+  const cellInfo = cell === null ? null : (h.cells.find((c) => c.cell === cell) ?? null);
   return (
-    <ChartCard title={t("spatial.drill.title")} className="lg:col-span-2">
+    <ChartCard title={t("spatial.drill.title")} icon="crosshair" className="lg:col-span-2">
       {cell === null ? (
         <p className="text-sm text-muted-foreground">{t("spatial.drill.hint")}</p>
       ) : (
         <div className="space-y-2" data-drill-cell={cell}>
           <p className="text-sm text-muted-foreground">
             {fill(t("spatial.drill.count"), { n: events.length })}
+            {cellInfo
+              ? ` · ${fill(t("vglx.map.sector"), { zone: sectorName(cellInfo.col, cellInfo.row) })}`
+              : ""}
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[480px] text-sm">
@@ -788,7 +1016,29 @@ export function DrillDown({
                 {events.map((e) => (
                   <tr key={e.id} className="border-t border-border" data-event-round={e.round}>
                     <td className="py-1 pr-3">{dateOf.get(e.matchId) ?? NOT_AVAILABLE_MARK}</td>
-                    <td className="py-1 pr-3 font-mono">{e.round}</td>
+                    <td className="py-1 pr-3 font-mono">
+                      <span className="inline-flex items-center gap-2">
+                        <Link
+                          to="/matches/$matchId"
+                          params={{ matchId: e.matchId }}
+                          search={{ tab: "replay", round: e.round }}
+                          className="text-primary underline-offset-2 hover:underline"
+                          data-round-link
+                        >
+                          {e.round}
+                        </Link>
+                        {onFocusRound ? (
+                          <button
+                            type="button"
+                            className="rounded border border-border px-1.5 text-xs uppercase tracking-wider text-muted-foreground hover:border-primary/60 hover:text-foreground"
+                            onClick={() => onFocusRound(e.round)}
+                            data-focus-round={e.round}
+                          >
+                            {t("vglx.map.focus")}
+                          </button>
+                        ) : null}
+                      </span>
+                    </td>
                     <td className="py-1 pr-3 font-mono">{e.tick ?? NOT_AVAILABLE_MARK}</td>
                     <td className="py-1 pr-3">{t(`spatial.side.${e.side}`)}</td>
                     <td className="py-1 pr-3">{e.weapon ?? NOT_AVAILABLE_MARK}</td>

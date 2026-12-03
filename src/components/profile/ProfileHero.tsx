@@ -25,6 +25,9 @@ export function leadingMap(
   return first;
 }
 
+/** Local asset used when the player has no map yet (`public/cs2/maps`). */
+const HERO_FALLBACK_MAP = "de_mirage";
+
 export function ProfileHero({
   avatarSource,
   displayName,
@@ -35,6 +38,7 @@ export function ProfileHero({
   roles,
   matches,
   extraActions,
+  backgroundMap,
 }: {
   avatarSource: string | null;
   displayName: string | null;
@@ -46,12 +50,22 @@ export function ProfileHero({
   matches: ReadonlyArray<{ map: string | null }> | null;
   /** VGL 5.2 (12): e.g. the public profile shortcut, after the two existing links. */
   extraActions?: ReactNode;
+  /**
+   * VGLX: the card always has a map behind it — the best map (map-rank-v1) when there is one,
+   * else the most played map (stable order), else a fixed local default. Never a random image.
+   */
+  backgroundMap?: string | null | undefined;
 }) {
   const t = useT();
   const lead = matches ? leadingMap(matches) : null;
   const name = displayName || nickname;
+  const scene =
+    backgroundMap ??
+    lead?.map ??
+    (matches ? (mapPool(matches).entries[0]?.map ?? null) : null) ??
+    HERO_FALLBACK_MAP;
   return (
-    <MapArt map={lead?.map ?? null} className="vgl-rise rounded-xl border border-border">
+    <MapArt map={scene} className="vgl-rise rounded-xl border border-border">
       <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7" data-profile-hero>
         <span
           className="vgl-ring relative flex size-[104px] aspect-square shrink-0 self-start items-center justify-center overflow-hidden rounded-full border-2 border-primary/60 p-1"

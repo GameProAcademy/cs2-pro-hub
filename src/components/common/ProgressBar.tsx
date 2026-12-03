@@ -47,7 +47,7 @@ export function ProgressBar({
         className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
       >
         <div
-          className={cn("h-full rounded-full transition-[width] duration-500", toneClass)}
+          className={cn("vgl-grow h-full rounded-full transition-[width] duration-500", toneClass)}
           style={{ width: `${pct}%` }}
         />
       </div>

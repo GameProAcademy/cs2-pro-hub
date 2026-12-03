@@ -6,11 +6,13 @@
  * from `getMyExternalLinks` — the same derivation the FACEIT and Steam cards use — so
  * a disconnected account can never be shown as linked here (or the reverse).
  */
-import { Fingerprint } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Link2 } from "lucide-react";
 
 import { useGamersClubLink } from "@/components/integrations/GamersClubAccountCard";
 
-import { FaceitIcon, SteamIcon } from "@/components/brand/BrandIcons";
+import { FaceitIcon, GamersClubMark, SteamIcon } from "@/components/brand/BrandIcons";
+import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/common/ChartCard";
 import { LinkStateBadge } from "@/components/identity/LinkStateBadge";
 import { useT } from "@/i18n";
@@ -24,10 +26,26 @@ const PLATFORM_SOURCE: Record<ExternalPlatform, string> = {
   STEAM: "steam",
 };
 
+/** VGLX: the three providers share one framed mark (same size, frame and contrast). */
 function PlatformIcon({ platform }: { platform: ExternalPlatform }) {
-  if (platform === "STEAM") return <SteamIcon className="size-4 shrink-0 text-primary" />;
-  if (platform === "FACEIT") return <FaceitIcon className="size-4 shrink-0 text-primary" />;
-  return <Fingerprint className="size-4 shrink-0 text-primary" aria-hidden />;
+  const Mark =
+    platform === "STEAM" ? SteamIcon : platform === "FACEIT" ? FaceitIcon : GamersClubMark;
+  return (
+    <span
+      className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/70"
+      data-platform-icon={platform}
+    >
+      <Mark
+        className={
+          platform === "STEAM"
+            ? "size-5 text-[#66c0f4]"
+            : platform === "FACEIT"
+              ? "size-5 text-[#ff5500]"
+              : "size-5" /* official white mark, unaltered */
+        }
+      />
+    </span>
+  );
 }
 
 /**
@@ -69,6 +87,7 @@ export function IdentitiesCard({ embedded = false }: { embedded?: boolean } = {}
             </div>
             <div className="flex items-center gap-2">
               {link.platform === "GAMERS_CLUB" && gcUrl ? (
+                // A declared link is not a verified account: say "link informed", nothing more.
                 <span
                   className="rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-xs uppercase tracking-wider text-primary"
                   data-gc-link-state="declared"
@@ -76,9 +95,8 @@ export function IdentitiesCard({ embedded = false }: { embedded?: boolean } = {}
                   {t("vgl52.gc.state.declared")}
                 </span>
               ) : link.platform === "GAMERS_CLUB" ? (
-                <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1 font-mono text-xs uppercase tracking-wider text-warning">
-                  {t("profile.identities.blocked")}
-                </span>
+                // VGLX: no technical "blocked by source" tag; just whether it is linked.
+                <LinkStateBadge state="NOT_LINKED" />
               ) : (
                 <LinkStateBadge state={link.state} />
               )}
@@ -87,7 +105,15 @@ export function IdentitiesCard({ embedded = false }: { embedded?: boolean } = {}
         ))}
       </ul>
 
-      {/* VGL 5.2 (12): no "managed by the server" line and no "connect accounts above" link. */}
+      {/* VGLX: the one entry point to manage the accounts (replaces the profile shortcut card). */}
+      <div className="mt-4">
+        <Button asChild className="gap-2" data-manage-accounts>
+          <Link to="/connected-accounts">
+            <Link2 className="size-4" aria-hidden />
+            {t("conacc.manage")}
+          </Link>
+        </Button>
+      </div>
     </>
   );
   if (embedded)

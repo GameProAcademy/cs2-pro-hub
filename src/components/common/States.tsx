@@ -37,26 +37,66 @@ export function EmptyState({
   );
 }
 
+/**
+ * VGLX: loading is a skeleton shaped like the content (heading, three tiles, a wide panel), so
+ * the page does not jump when the data lands. `compact` keeps the small spinner for inline spots.
+ * It never shows numbers and never stays up after an error (callers render ErrorState then).
+ */
 export function LoadingState({
   label,
   className,
+  variant = "skeleton",
 }: {
   label?: string | undefined;
   className?: string | undefined;
+  variant?: "skeleton" | "compact";
 }) {
   const t = useT();
+  const text = label ?? t("common.loading");
+  if (variant === "compact")
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={cn(
+          "flex flex-col items-center justify-center gap-3 rounded-lg border border-border px-6 py-12",
+          className,
+        )}
+      >
+        <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+        <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+          {text}
+        </p>
+      </div>
+    );
+  const block = "animate-pulse rounded-md bg-secondary/70 motion-reduce:animate-none";
   return (
     <div
       role="status"
       aria-live="polite"
-      className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-lg border border-border px-6 py-12",
-        className,
-      )}
+      aria-busy="true"
+      className={cn("space-y-3 rounded-lg border border-border p-4 sm:p-5", className)}
+      data-skeleton
     >
-      <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
-      <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-        {label ?? t("common.loading")}
+      <span className="sr-only">{text}</span>
+      <div aria-hidden className="flex items-center gap-3">
+        <span className={cn(block, "size-8 shrink-0")} />
+        <span className={cn(block, "h-4 w-40 max-w-[50%]")} />
+      </div>
+      <div aria-hidden className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="space-y-2 rounded-md border border-border/60 p-3">
+            <span className={cn(block, "block h-3 w-1/2")} />
+            <span className={cn(block, "block h-7 w-2/3")} />
+          </div>
+        ))}
+      </div>
+      <span aria-hidden className={cn(block, "block h-24 w-full")} />
+      <p
+        className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground"
+        aria-hidden
+      >
+        {text}
       </p>
     </div>
   );

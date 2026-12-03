@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { DemoTag } from "@/components/common/DemoDataNotice";
 import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
+import { useReveal } from "@/lib/ui/motion";
 import { cn } from "@/lib/utils";
 
 export function ChartCard({
@@ -22,8 +23,12 @@ export function ChartCard({
   className?: string | undefined;
   showDemoTag?: boolean | undefined;
 }) {
+  const ref = useRef<HTMLElement | null>(null);
+  const reveal = useReveal(ref);
   return (
     <section
+      ref={ref}
+      data-reveal={reveal}
       className={cn(
         "surface-panel flex flex-col overflow-hidden rounded-lg border border-border",
         className,

@@ -142,7 +142,20 @@ export function WeaponLabel({
   );
 }
 
-/** A grenade type with its pictogram in the utility tone (the only use of purple). */
+/**
+ * VGLX: each grenade keeps a meaning-bearing tint, as players read them in-game — flash bright,
+ * HE red (damage), smoke grey, molotov/incendiary amber (fire), decoy neutral. The name is
+ * always printed next to it, so colour is never the only cue.
+ */
+const GRENADE_TINT: Record<Grenade, string> = {
+  flash: "text-foreground",
+  he: "text-destructive",
+  smoke: "text-muted-foreground",
+  fire: "text-warning",
+  decoy: "text-neutral",
+};
+
+/** A grenade type with its pictogram. */
 export function GrenadeLabel({
   grenade,
   className,
@@ -153,7 +166,7 @@ export function GrenadeLabel({
   const t = useT();
   return (
     <span className={cn("inline-flex items-center gap-1.5", className)} data-grenade={grenade}>
-      <WeaponArt weapon={GRENADE_ART[grenade]} className="h-4 w-5 text-category-utility" />
+      <WeaponArt weapon={GRENADE_ART[grenade]} className={cn("h-4 w-5", GRENADE_TINT[grenade])} />
       <span>{t(`nade.grenade.${grenade}` as TranslationKey)}</span>
     </span>
   );
