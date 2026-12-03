@@ -174,7 +174,7 @@ export function ConnectedAccountsSummary({
       <span aria-hidden className="absolute left-0 top-0 h-0.5 w-14 bg-primary" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div>
-          <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
             {t("conacc.summary.connected")}
           </p>
           <p className="font-display text-3xl font-semibold text-foreground" data-summary-connected>
@@ -183,13 +183,13 @@ export function ConnectedAccountsSummary({
           </p>
         </div>
         <div>
-          <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
             {t("conacc.summary.overall")}
           </p>
           <p className="mt-1 text-sm font-semibold text-foreground">{t(overall)}</p>
         </div>
         <div>
-          <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
             {t("conacc.summary.lastSync")}
           </p>
           <p className="mt-1 text-sm text-foreground">
@@ -202,7 +202,7 @@ export function ConnectedAccountsSummary({
           </p>
         </div>
         <div>
-          <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
             {t("conacc.summary.extension")}
           </p>
           <p className="mt-1 text-sm text-foreground">

@@ -157,7 +157,7 @@ function CodesSchematic() {
       aria-label={t("steamimp.schematic.aria")}
       data-steam-codes-schematic
     >
-      <p className="mb-2 text-[0.7rem] uppercase tracking-[0.18em] text-context">
+      <p className="mb-2 text-xs uppercase tracking-[0.18em] text-context">
         {t("steamimp.schematic.section")}
       </p>
       <div className="space-y-2">
@@ -618,25 +618,25 @@ export function SteamAutoImport() {
               <div className="space-y-4" data-steam-authorized>
                 <dl className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
                   <div>
-                    <dt className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    <dt className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       {t("steamimp.auth.code")}
                     </dt>
                     <dd className="font-mono text-foreground">{auth?.codeHint ?? DASH}</dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    <dt className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       {t("steamimp.auth.lastAttempt")}
                     </dt>
                     <dd className="text-foreground">{fmt(auth?.lastAttemptAt ?? null)}</dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    <dt className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       {t("steamimp.auth.lastSuccess")}
                     </dt>
                     <dd className="text-foreground">{fmt(auth?.lastSuccessAt ?? null)}</dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    <dt className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       {t("steamimp.auth.nextSync")}
                     </dt>
                     <dd className="text-foreground">
@@ -787,7 +787,7 @@ export function SteamAutoImport() {
             ] as const
           ).map(([key, value]) => (
             <li key={key} className="rounded-lg border border-border bg-background/40 p-3">
-              <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
                 {t(`steamimp.counts.${key}` as TranslationKey)}
               </p>
               <p className="font-display text-2xl font-semibold text-foreground" data-count={key}>

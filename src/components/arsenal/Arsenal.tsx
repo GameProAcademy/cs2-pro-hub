@@ -254,9 +254,7 @@ function HighlightCard({
       )}
       data-arsenal-highlight={id}
     >
-      <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
-        {label}
-      </p>
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
       {weapon ? (
         <>
           <WeaponArt
@@ -291,7 +289,7 @@ function HighlightCard({
           {empty}
         </p>
       )}
-      {hint ? <p className="mt-2 text-[0.7rem] text-muted-foreground/80">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-xs text-muted-foreground/80">{hint}</p> : null}
     </article>
   );
 }
@@ -411,7 +409,7 @@ export function ArsenalHighlights({ r }: { r: ArsenalReport }) {
         className="flex min-h-40 flex-col rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4"
         data-arsenal-highlight="totalKills"
       >
-        <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
           {t("vgl6.hl.totalKills")}
         </p>
         <p className="mt-2 font-display text-4xl font-semibold tabular-nums text-primary">
@@ -432,7 +430,7 @@ export function ArsenalHighlights({ r }: { r: ArsenalReport }) {
         className="flex min-h-40 flex-col rounded-xl border border-destructive/30 bg-gradient-to-br from-destructive/10 via-card to-card p-4"
         data-arsenal-highlight="totalDeaths"
       >
-        <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
           {t("vgl6.hl.totalDeaths")}
         </p>
         <p className="mt-2 font-display text-4xl font-semibold tabular-nums text-destructive">
@@ -539,12 +537,12 @@ function WeaponRow({
             <span className="font-display text-lg font-semibold uppercase leading-none">
               {name(w.weapon)}
             </span>
-            <span className="rounded border border-border px-1.5 py-0.5 text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+            <span className="rounded border border-border px-1.5 py-0.5 text-xs uppercase tracking-wider text-muted-foreground">
               {t(`vgl6.cat.${w.category}` as TranslationKey)}
             </span>
             <span
               className={cn(
-                "rounded px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider",
+                "rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider",
                 w.efficiency === "RANKED"
                   ? "bg-primary/15 text-primary"
                   : "bg-muted text-muted-foreground",
@@ -572,7 +570,7 @@ function WeaponRow({
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {stats.map(([l, v]) => (
               <div key={l} className="rounded-md border border-border bg-card/60 px-2.5 py-2">
-                <dt className="text-[0.7rem] text-muted-foreground">{l}</dt>
+                <dt className="text-xs text-muted-foreground">{l}</dt>
                 <dd className="font-mono text-sm tabular-nums">{v}</dd>
               </div>
             ))}
@@ -753,14 +751,14 @@ export function PistolHighlights({ r }: { r: ArsenalReport }) {
             className="h-8 w-12 shrink-0 text-primary"
           />
           <span className="min-w-0">
-            <span className="block text-[0.7rem] uppercase tracking-wider text-muted-foreground">
+            <span className="block text-xs uppercase tracking-wider text-muted-foreground">
               {it.label}
             </span>
             <span className="block truncate font-display text-sm font-semibold uppercase">
               {it.weapon ? name(it.weapon) : NOT_AVAILABLE_MARK}
             </span>
             {it.value ? (
-              <span className="block truncate font-mono text-[0.7rem] text-muted-foreground">
+              <span className="block truncate font-mono text-xs text-muted-foreground">
                 {it.value}
               </span>
             ) : null}
@@ -1086,7 +1084,7 @@ export function AdvancedSection({
             ) : (
               <p className="text-sm text-muted-foreground">{NOT_AVAILABLE_MARK}</p>
             )}
-            <p className="mt-1.5 text-[0.7rem] text-muted-foreground" data-hitgroup-coverage>
+            <p className="mt-1.5 text-xs text-muted-foreground" data-hitgroup-coverage>
               {fill(t("vgl6.adv.coverage"), { n: a.hitgroupCoverage, total: a.kills })}
             </p>
           </div>
@@ -1118,7 +1116,7 @@ export function AdvancedSection({
                 ] as const
               ).map(([l, v]) => (
                 <div key={l} className="rounded-md border border-border bg-card/60 p-2.5">
-                  <dt className="text-[0.7rem] text-muted-foreground">{l}</dt>
+                  <dt className="text-xs text-muted-foreground">{l}</dt>
                   <dd className="font-mono text-sm tabular-nums">
                     {v === null ? NOT_AVAILABLE_MARK : fill(t("vgl6.feat.meters"), { v: n(v, 1) })}
                   </dd>
@@ -1148,7 +1146,7 @@ export function AdvancedSection({
                   <span className="font-display text-2xl font-semibold tabular-nums">
                     {s.covered ? n(s.value) : NOT_AVAILABLE_MARK}
                   </span>
-                  <span className="block text-[0.7rem] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {fill(t("vgl6.sp.covered"), { n: s.covered })}
                   </span>
                 </li>
@@ -1177,15 +1175,11 @@ export function AdvancedSection({
             </ul>
             <dl className="mb-3 grid grid-cols-2 gap-2">
               <div className="rounded-md border border-border bg-card/60 p-2.5">
-                <dt className="text-[0.7rem] text-muted-foreground">
-                  {t("vgl6.adv.roundsWithKill")}
-                </dt>
+                <dt className="text-xs text-muted-foreground">{t("vgl6.adv.roundsWithKill")}</dt>
                 <dd className="font-mono text-sm tabular-nums">{n(c.roundsWithKill)}</dd>
               </div>
               <div className="rounded-md border border-border bg-card/60 p-2.5">
-                <dt className="text-[0.7rem] text-muted-foreground">
-                  {t("vgl6.adv.roundsWithoutKill")}
-                </dt>
+                <dt className="text-xs text-muted-foreground">{t("vgl6.adv.roundsWithoutKill")}</dt>
                 <dd className="font-mono text-sm tabular-nums">{n(c.roundsWithoutKill)}</dd>
               </div>
             </dl>

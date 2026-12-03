@@ -84,7 +84,7 @@ export function WeaponIdentityPanel({ p }: { p: PublicProfile }) {
                   weapon={r.weapon}
                   className="pointer-events-none absolute -right-3 bottom-1 -z-10 h-12 w-28 text-primary opacity-25 transition-opacity group-hover:opacity-45"
                 />
-                <span className="text-[0.7rem] uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs uppercase tracking-wider text-muted-foreground">
                   {r.label}
                 </span>
                 <span className="mt-1 font-display text-lg font-semibold uppercase">
@@ -132,7 +132,7 @@ export function DuelWeaponIdentity({ a, b }: { a: PublicProfile; b: PublicProfil
       >
         {r?.weapon ? name(r.weapon) : NOT_AVAILABLE_MARK}
       </span>
-      <span className="block font-mono text-[0.7rem] text-muted-foreground">{r?.value ?? ""}</span>
+      <span className="block font-mono text-xs text-muted-foreground">{r?.value ?? ""}</span>
     </div>
   );
   return (
@@ -151,7 +151,7 @@ export function DuelWeaponIdentity({ a, b }: { a: PublicProfile; b: PublicProfil
               ra?.find((r) => r.key === key),
               "A",
             )}
-            <span className="w-24 text-center text-[0.7rem] uppercase tracking-wider text-muted-foreground sm:w-32">
+            <span className="w-24 text-center text-xs uppercase tracking-wider text-muted-foreground sm:w-32">
               {label}
             </span>
             {cell(

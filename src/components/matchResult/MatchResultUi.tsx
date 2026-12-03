@@ -194,11 +194,11 @@ export function MatchResultPanel({ m }: { m: OverviewMatch }) {
             className="ml-auto grid grid-cols-[auto_auto_auto] items-end gap-x-3 text-center"
             data-mr-score
           >
-            <span className="text-[0.7rem] uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs uppercase tracking-wider text-muted-foreground">
               {t("mr.team")}
             </span>
             <span />
-            <span className="text-[0.7rem] uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs uppercase tracking-wider text-muted-foreground">
               {t("mr.opponent")}
             </span>
             <span className={cn("font-mono text-4xl font-semibold tabular-nums", tone)}>

@@ -79,7 +79,7 @@ function Fighter({ p, side, wins }: { p: PublicProfile; side: "A" | "B"; wins: n
       </div>
       {/* VGL 5.3 (1): each player's best map in the duel. */}
       <div className="w-full" data-duel-best-map={side}>
-        <p className="mb-1.5 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="mb-1.5 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
           {t("vgl5.pub.bestMap")}
         </p>
         {p.maps.best ? (
@@ -166,7 +166,7 @@ function DuelRow({ r, a, b }: { r: CompareRow; a: string; b: string }) {
         <span className="text-xs font-semibold uppercase tracking-wide text-foreground sm:text-sm">
           {label}
         </span>
-        <span className="text-[0.7rem] leading-tight text-muted-foreground">{verdictText}</span>
+        <span className="text-xs leading-tight text-muted-foreground">{verdictText}</span>
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <span className="relative hidden h-2.5 w-full max-w-56 overflow-hidden rounded-full bg-muted sm:block">
