@@ -31,6 +31,9 @@ Dados e regras: `useSideRows` é o mesmo (rounds e rating de `x.sides`, o resto 
 
 ## Problemas preexistentes encontrados (não corrigidos aqui)
 
-`text-[0.68rem]` (≈ 10,9 px) em rótulos fora deste card: `ConnectedAccountsSummary.tsx:177/186/192` (de `74698ee8`, 2026-12-02, provável origem dos 6 em `/dashboard`) e o caso do /upload abaixo.
+`text-[0.68rem]` (≈ 10,9 px) em rótulos fora deste card, medidos no Chrome em produção:
+
+- `/dashboard`: 6 rótulos da faixa do Arsenal ("Meu Arsenal", "Minha arma mais eficiente", "Pistola principal", "O que mais me mata", "Estatística em destaque", "Estatísticas avançadas"), em `src/components/arsenal/ArsenalDashboard.tsx` (linha 70 e vizinhas), de `1e504f0c` (VGL 6.0, 2026-11-29).
+- `/upload`: o caso abaixo.
 
 O upload smoke (`46998644315`) falhou em 360 px com 4 textos < 12 px. Não vem desta mudança: é o rótulo "Identidade do jogador" em `src/components/pipeline/DataSourcesBoard.tsx:121` (`text-[0.68rem]` ≈ 10,9 px), introduzido em `7a7c9d08` (VGL 5.2, 2026-11-28). O último upload smoke verde é de 2026-11-27 (`46048807329`). Correção sugerida: `text-xs`. Não aplicada porque a área do /upload está congelada e fora do escopo deste card.
