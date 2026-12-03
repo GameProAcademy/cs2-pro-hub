@@ -4,7 +4,7 @@
  * INSUFFICIENT_SAMPLE never show a number; each duel links to the 2D replay on its first tick.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleDashed, Info, UserX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -555,6 +555,7 @@ function DuelBalance({ won, lost, unresolved }: { won: number; lost: number; unr
 function DuelRow({ d, matchId, intlTag }: { d: Duel; matchId: string; intlTag: string }) {
   const t = useT();
   const [mini, setMini] = useState(false);
+  const navigate = useNavigate();
   // Mobile-only inline label (the header row is visually hidden below 640 px).
   const label = (key: TranslationKey) => (
     <span className="text-xs text-muted-foreground sm:hidden">{`${t(key)}: `}</span>
@@ -621,7 +622,17 @@ function DuelRow({ d, matchId, intlTag }: { d: Duel; matchId: string; intlTag: s
       {mini ? (
         <tr className="border-t border-border/40 max-sm:block">
           <td colSpan={6} className="py-3 max-sm:block">
-            <MiniReplay matchId={matchId} round={d.ref.round} tick={d.ref.tick} />
+            <MiniReplay
+              matchId={matchId}
+              round={d.ref.round}
+              tick={d.ref.tick}
+              onOpenFull={() =>
+                void navigate({
+                  to: "/replay",
+                  search: { matchId, round: d.ref.round, tick: d.ref.tick },
+                })
+              }
+            />
           </td>
         </tr>
       ) : null}
