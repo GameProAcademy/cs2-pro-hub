@@ -364,6 +364,9 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     };
   });
 
+export const ADMIN_USER_SORTS = ["created_at", "last_login_at", "display_name", "email"] as const;
+export type AdminUserSort = (typeof ADMIN_USER_SORTS)[number];
+
 export const listAdminUsers = createServerFn({ method: "GET" })
   .inputValidator(
     (input: {
@@ -372,6 +375,14 @@ export const listAdminUsers = createServerFn({ method: "GET" })
       status?: AccountStatus | "all";
       page?: number;
       pageSize?: number;
+      /**
+       * VGL Admin 1.0 (additive, optional): server-side ordering and a sign-up window, so the
+       * list sorts and filters the WHOLE set, not just the visible page. Omitted = the original
+       * behaviour (newest sign-ups first, no window). Only whitelisted columns are accepted.
+       */
+      sort?: AdminUserSort;
+      dir?: "asc" | "desc";
+      createdSinceDays?: number;
     }) => input,
   )
   .middleware([requireSupabaseAuth])
@@ -382,6 +393,10 @@ export const listAdminUsers = createServerFn({ method: "GET" })
     const page = Math.max(1, data.page ?? 1);
     const pageSize = Math.min(50, Math.max(5, data.pageSize ?? 20));
     const from = (page - 1) * pageSize;
+    const sort: AdminUserSort = ADMIN_USER_SORTS.includes(data.sort as AdminUserSort)
+      ? (data.sort as AdminUserSort)
+      : "created_at";
+    const ascending = data.dir === "asc";
 
     let query = supabase
       .from("profiles")
@@ -389,8 +404,15 @@ export const listAdminUsers = createServerFn({ method: "GET" })
         "id, display_name, nickname, email, role, status, country, locale, created_at, last_login_at, avatar_url",
         { count: "exact" },
       )
-      .order("created_at", { ascending: false })
+      .order(sort, { ascending, nullsFirst: false })
       .range(from, from + pageSize - 1);
+    // Stable tie-break so pagination never repeats or skips a row.
+    if (sort !== "created_at") query = query.order("created_at", { ascending: false });
+
+    const days = Number(data.createdSinceDays);
+    if (Number.isFinite(days) && days > 0 && days <= 3650) {
+      query = query.gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString());
+    }
 
     const search = (data.search ?? "").trim();
     if (search) {

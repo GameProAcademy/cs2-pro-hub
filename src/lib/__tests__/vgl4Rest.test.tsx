@@ -138,7 +138,7 @@ describe("home and admin", () => {
   });
   it("admin indicators keep their values and gain an icon", () => {
     const a = readFileSync(resolve("src/routes/_authenticated/admin/index.tsx"), "utf8");
-    expect(a).toMatch(/<StatCard\s+icon={Users}/);
-    expect(a).toContain("{value}</p>");
+    expect(a).toMatch(/<KpiTile\s+icon={Users}/);
+    expect(readFileSync(resolve("src/components/admin/AdminKit.tsx"), "utf8")).toContain("{value}");
   });
 });

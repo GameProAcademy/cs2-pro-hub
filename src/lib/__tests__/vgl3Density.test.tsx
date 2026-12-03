@@ -59,8 +59,10 @@ describe("maps, moments, training, admin", () => {
     );
   });
   it("admin indicator keeps the value and gains only the rule", () => {
-    const a = src("src/routes/_authenticated/admin/index.tsx");
+    // VGL Admin 1.0: the indicator is the shared KpiTile (same rule + value).
+    const a = src("src/components/admin/AdminKit.tsx");
     expect(a).toContain("data-admin-stat");
-    expect(a).toContain("{value}</p>");
+    expect(a).toContain("{value}");
+    expect(src("src/routes/_authenticated/admin/index.tsx")).toContain("<KpiTile");
   });
 });

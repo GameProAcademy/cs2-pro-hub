@@ -8,6 +8,7 @@ import { xrayPtPT } from "./xray/pt-PT";
 import { coach2PtPT } from "./coach2/pt-PT";
 import { notifyPtPT } from "./notify/pt-PT";
 import { adminNotifyPtPT } from "./adminNotify/pt-PT";
+import { adminxPtPT } from "./adminx/pt-PT";
 import { scorePtPT } from "./score/pt-PT";
 import { profilePtPT } from "./profile/pt-PT";
 import { spatialPtPT } from "./spatial/pt-PT";
@@ -46,6 +47,7 @@ export const ptPT: Dictionary = {
   ...coach2PtPT,
   ...notifyPtPT,
   ...adminNotifyPtPT,
+  ...adminxPtPT,
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",

@@ -8,6 +8,7 @@ import { xrayEs } from "./xray/es";
 import { coach2Es } from "./coach2/es";
 import { notifyEs } from "./notify/es";
 import { adminNotifyEs } from "./adminNotify/es";
+import { adminxEs } from "./adminx/es";
 import { scoreEs } from "./score/es";
 import { profileEs } from "./profile/es";
 import { spatialEs } from "./spatial/es";
@@ -46,6 +47,7 @@ export const es: Dictionary = {
   ...coach2Es,
   ...notifyEs,
   ...adminNotifyEs,
+  ...adminxEs,
   ...scoreEs,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",

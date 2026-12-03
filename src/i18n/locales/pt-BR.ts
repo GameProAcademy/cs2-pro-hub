@@ -12,6 +12,7 @@ import { xrayPtBR } from "./xray/pt-BR";
 import { coach2PtBR } from "./coach2/pt-BR";
 import { notifyPtBR } from "./notify/pt-BR";
 import { adminNotifyPtBR } from "./adminNotify/pt-BR";
+import { adminxPtBR } from "./adminx/pt-BR";
 import { scorePtBR } from "./score/pt-BR";
 import { profilePtBR } from "./profile/pt-BR";
 import { spatialPtBR } from "./spatial/pt-BR";
@@ -50,6 +51,7 @@ export const ptBR = {
   ...coach2PtBR,
   ...notifyPtBR,
   ...adminNotifyPtBR,
+  ...adminxPtBR,
   ...scorePtBR,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",

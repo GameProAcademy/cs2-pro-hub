@@ -309,6 +309,10 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> Atualização 2026-12-02 (VGL Admin 1.0):
+>
+> - Administração reconstruída como "Command Center" (sidebar agrupada, command palette, Command Center com dados reais, gestão de usuários com filtros/ordenação no servidor e perfil em página). Ver `docs/ux1/VGL_ADMIN_1_0.md`.
+>
 > Atualização 2026-12-02 (Meu Raio-X, card CT vs TR):
 >
 > - Operadores táticos (CT à esquerda virado para a esquerda, TR à direita virado para a direita) no lugar das silhuetas; mesmos dados e fontes. Ver `docs/ux1/XRAY_CT_TR_OPERATORS.md`.
