@@ -21,6 +21,19 @@ Trocar as silhuetas abstratas do primeiro card de `/analysis` por operadores tá
 
 Dados e regras: `useSideRows` é o mesmo (rounds e rating de `x.sides`, o resto de `x.roundContext` / round-context-v2, taxas só com `rateStatus` DERIVED, mensagem de amostra insuficiente, aviso de dano parcial, nota de versão). Nenhum arquivo de parser, pipeline, métricas, banco ou rating foi tocado.
 
-## Validação
+## Validação em produção (2026-12-02)
 
-Ver o PR e o relatório da sessão (gates, publicação, capturas em produção).
+- PR #495 (merge `2e02504e`), deploy Lovable `fc205174` com `latest_commit_sha = 2e02504e`.
+- `/analysis` no Chrome (conta `teste@gamepro.academy`): os 18 valores dos painéis são idênticos aos de antes da mudança; nota round-context-v2 e aviso de dano parcial presentes; sem "vs" na cena; sem overflow horizontal em 1920, 1024 e 390 px; erros de console só da extensão do navegador.
+- Corte reto na ponta do fuzil do TR visível em 1024 px → corrigido no PR seguinte (degradê embutido no asset).
+
+- VGL smoke `46998640297` em `2e02504e`: `/analysis` com 0 overflow e 0 texto < 12 px nas 7 larguras (360–1440); 811 requisições de asset, 0 falhas; 0 erros de página. O run falhou por `/dashboard` (6 textos < 12 px) e `/upload` (4), ambos preexistentes (abaixo).
+
+## Problemas preexistentes encontrados (não corrigidos aqui)
+
+`text-[0.68rem]` (≈ 10,9 px) em rótulos fora deste card, medidos no Chrome em produção:
+
+- `/dashboard`: 6 rótulos da faixa do Arsenal ("Meu Arsenal", "Minha arma mais eficiente", "Pistola principal", "O que mais me mata", "Estatística em destaque", "Estatísticas avançadas"), em `src/components/arsenal/ArsenalDashboard.tsx` (linha 70 e vizinhas), de `1e504f0c` (VGL 6.0, 2026-11-29).
+- `/upload`: o caso abaixo.
+
+O upload smoke (`46998644315`) falhou em 360 px com 4 textos < 12 px. Não vem desta mudança: é o rótulo "Identidade do jogador" em `src/components/pipeline/DataSourcesBoard.tsx:121` (`text-[0.68rem]` ≈ 10,9 px), introduzido em `7a7c9d08` (VGL 5.2, 2026-11-28). O último upload smoke verde é de 2026-11-27 (`46048807329`). Correção sugerida: `text-xs`. Não aplicada porque a área do /upload está congelada e fora do escopo deste card.
