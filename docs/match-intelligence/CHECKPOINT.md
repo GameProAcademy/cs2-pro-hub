@@ -76,6 +76,10 @@ All items below are implemented and tested. Their production status is in the "P
   instructions now point to the store (`MATCH_IMPORTER_STORE_URL`). The developer-mode ZIP is no
   longer offered in the UI; the file is still served so old links keep working.
 
+- Published: #505 merged (`3158ff59`), deploy `955929c5`, bundle `index-C2XVlzJd`. In production
+  the store id is in the shipped chunk. In the owner's Chrome, where the extension is now
+  installed, the card shows "Ativa · v1.0.0" and no `.zip` link is offered.
+
 ## Pending (real, not hidden)
 
 1. ~~Desktop PWA + extension on a real installed app window~~ — confirmed by the owner (see above).
