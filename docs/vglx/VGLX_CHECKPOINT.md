@@ -1,6 +1,6 @@
 # VGLX — VGL UX/UI Evolution, Visual Polish & Production Release
 
-Estado: **IMPLEMENTADO, NÃO VALIDADO** (PR #501 aberto; validação em produção pendente).
+Estado: **VALIDADO EM PRODUÇÃO** (2026-12-03). PR #501 merged → `main` `dd12a0c8`; deploy Lovable `db249864`.
 
 ## Escopo entregue (PR #501, branch `vglx/ux-ui-evolution`, base `main` `e097d8ff`)
 
@@ -21,6 +21,15 @@ i18n: módulo `src/i18n/locales/vglx/*` (5 idiomas).
 
 tsc 0 erros · eslint 0 erros · build OK · vitest 3805 passaram; 1 falha só de ambiente (`uploadLifecycleConcurrency.integration`, exige Postgres descartável).
 
-## Pendente
+## Produção (2026-12-03)
 
-Gates do #501 → merge → deploy Lovable → smokes (VGL, upload, admin; um de cada vez) → validação em Chrome → registrar aqui.
+- Gates #501: 5/5 success em `c09cb62e` (incl. F553 e "Main required gates"); merge `dd12a0c8`; deploy `db249864`.
+- VGL smoke (run 47063806495): 1ª tentativa falhou por timeout de carregamento (`main` não visível em 30 s, rota não identificada no log); rerun isolado **success**, `layoutFailures=[]` em 14 rotas × 7 larguras.
+- Upload smoke (run 47065814965): 1ª tentativa falhou no login (60 s em `/login`, mesmo caminho que acabara de passar no VGL smoke); rerun **success**, sem escritas.
+- Admin smoke (run 47066565704): **success** — `adminLanding=/admin`, `playerLanding=/dashboard`, gate do jogador intacto, `profileTabs=11`, `layoutFailures=[]`, `pageErrors=[]`.
+- Chrome (conta de teste): dashboard (count-up termina no valor real, nota simples, sem LIMITADO/asterisco), Resumo (resultado detalhado por último e fechado), Duelos (balanço, 4 classes, 4 distâncias, limites por último e fechados), Mapa (calor, radar, setores com densidade, foco de rodada), Perfil (Gerenciar contas, 3 ícones, sem "bloqueado"/Central), Contas conectadas (GC + importação juntos), Raio-X (limites por último e fechados), Evolução (10 cards). Auditoria própria 14 rotas × 375/1440: sem overflow, sem texto < 12 px.
+
+## Pendências
+
+- Dono: remover os secrets temporários do Master Admin (Lovable e GitHub Actions) — não removidos pela sessão.
+- As duas falhas transitórias de smoke não deixaram artefato com a rota/tela; se repetirem, coletar `error-context.md`.
