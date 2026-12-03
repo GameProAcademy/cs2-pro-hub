@@ -405,6 +405,7 @@ function Filters({
         />
       </MatchSelectSlot>
       <Segmented<HeatmapLayer>
+        className="col-span-2"
         name="layer"
         label={t("spatial.filter.layer")}
         value={h.layer}
@@ -416,6 +417,7 @@ function Filters({
         onChange={(layer) => set({ layer })}
       />
       <Segmented<SideFilter>
+        className="col-span-2 md:col-span-1"
         name="side"
         label={t("spatial.filter.side")}
         value={h.filters.side}
@@ -686,17 +688,24 @@ function Segmented<T extends string>({
   value,
   options,
   onChange,
+  className,
 }: {
   name: string;
   label: string;
   value: T;
   options: Array<{ value: T; label: string; tone?: string | undefined }>;
   onChange: (v: T) => void;
+  className?: string | undefined;
 }) {
   return (
-    <div role="group" aria-label={label} data-segmented={name}>
-      <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
-      <div className="inline-flex rounded-md border border-border bg-background/60 p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      data-segmented={name}
+      className={cn("flex min-w-0 flex-col gap-1 text-xs text-muted-foreground", className)}
+    >
+      <span className="font-mono uppercase tracking-[0.12em]">{label}</span>
+      <div className="flex h-9 rounded-md border border-border bg-background p-0.5">
         {options.map((o) => (
           <button
             key={o.value}
@@ -704,7 +713,7 @@ function Segmented<T extends string>({
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
             data-value={o.value}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded px-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground"
           >
             {o.tone ? <span aria-hidden className={cn("size-2 rounded-full", o.tone)} /> : null}
             {o.label}
