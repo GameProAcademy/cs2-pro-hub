@@ -54,7 +54,9 @@ export function layoutLabels(
   opts: { fontSize: number; size: number; gap?: number; charWidth?: number },
 ): LabelPlacement[] {
   const gap = opts.gap ?? 6;
-  const h = opts.fontSize * 1.15;
+  // Measured in production (Chrome, 22 px bold label with a 4 px stroke): the glyph box is 28 px
+  // tall; 1.15 × size (25.3 px) let stacked labels touch by 2 px. 1.35 × size = 29.7 px.
+  const h = opts.fontSize * 1.35;
   const cw = opts.charWidth ?? opts.fontSize * 0.6;
   const order = [...items].sort((a, b) => b.priority - a.priority || a.id.localeCompare(b.id));
   // Markers are obstacles for every label but their own.

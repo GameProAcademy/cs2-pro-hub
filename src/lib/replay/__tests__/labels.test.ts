@@ -5,7 +5,7 @@ import { layoutLabels, type LabelInput } from "@/lib/replay/labels";
 const opts = { fontSize: 22, size: 1024 };
 const box = (p: { lx: number; ly: number }, text: string) => {
   const w = Math.max(22 * 0.6 * text.length, 22 * 0.6 * 2);
-  const h = 22 * 1.15;
+  const h = 22 * 1.35;
   return { x0: p.lx - w / 2, x1: p.lx + w / 2, y0: p.ly - h / 2, y1: p.ly + h / 2 };
 };
 const overlap = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) =>
@@ -48,6 +48,22 @@ describe("replay label layout", () => {
     const out = Object.fromEntries(layoutLabels(items, opts).map((p) => [p.id, p]));
     expect(out["focus"]!.lx).toBe(301); // natural spot: straight above
     expect(out["focus"]!.ly).toBeLessThan(299);
+  });
+
+  it("stacked labels clear the real 28 px glyph box (production measurement)", () => {
+    const items: LabelInput[] = [
+      { id: "a", x: 600, y: 600, r: 12, text: "Aliado 4", priority: 0 },
+      { id: "b", x: 610, y: 640, r: 12, text: "Adversário 1", priority: 0 },
+      { id: "c", x: 590, y: 620, r: 12, text: "Aliado 2", priority: 0 },
+    ];
+    const out = layoutLabels(items, opts);
+    const real = (p: { lx: number; ly: number }, text: string) => {
+      const w = 22 * 0.6 * text.length;
+      return { x0: p.lx - w / 2, x1: p.lx + w / 2, y0: p.ly - 14, y1: p.ly + 14 };
+    };
+    for (let i = 0; i < out.length; i++)
+      for (let j = i + 1; j < out.length; j++)
+        expect(overlap(real(out[i]!, items[i]!.text), real(out[j]!, items[j]!.text))).toBe(false);
   });
 
   it("stays inside the radar near its edges", () => {
