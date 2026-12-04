@@ -22,7 +22,14 @@ import type { CoachFacts } from "./coachContext";
 
 export interface ReplyGuardResult {
   text: string;
-  removed: { stats: number; comparisons: number; sources: number; flashWording: number };
+  removed: {
+    stats: number;
+    comparisons: number;
+    sources: number;
+    flashWording: number;
+    /** VGL 7.0.1: sentences that turned a grid sector into a place or a quality (rule 35). */
+    positions?: number;
+  };
 }
 
 const SECTION_NAMES: Record<Locale, [string, string, string]> = {
@@ -38,8 +45,13 @@ const SECTION_NAMES: Record<Locale, [string, string, string]> = {
  * language, saying WHY (own observed data only, no unverified outside averages) without
  * exposing the guard's rules or the removed text.
  */
-export const NOTICE: Record<Locale, { comparisons: string; stats: string; sources: string }> = {
+export const NOTICE: Record<
+  Locale,
+  { comparisons: string; stats: string; sources: string; positions: string }
+> = {
   "pt-BR": {
+    positions:
+      "Removemos uma frase que dava um nome de lugar ou uma qualidade a um setor da grade: os setores dizem apenas onde os eventos aconteceram.",
     comparisons:
       "Removemos uma comparação com outros jogadores ou com médias externas: o Coach usa apenas dados observados nas suas próprias partidas e não usa médias externas não verificadas.",
     stats:
@@ -47,6 +59,8 @@ export const NOTICE: Record<Locale, { comparisons: string; stats: string; source
     sources: "Fontes que não correspondem aos seus dados aparecem como “—”.",
   },
   "pt-PT": {
+    positions:
+      "Removemos uma frase que dava um nome de local ou uma qualidade a um setor da grelha: os setores dizem apenas onde os eventos aconteceram.",
     comparisons:
       "Removemos uma comparação com outros jogadores ou com médias externas: o Coach usa apenas dados observados nas suas próprias partidas e não usa médias externas não verificadas.",
     stats:
@@ -54,6 +68,8 @@ export const NOTICE: Record<Locale, { comparisons: string; stats: string; source
     sources: "As fontes que não correspondem aos seus dados aparecem como “—”.",
   },
   en: {
+    positions:
+      "We removed a sentence that gave a grid sector a place name or a quality: sectors only say where events happened.",
     comparisons:
       "We removed a comparison with other players or outside averages: the Coach only uses data observed in your own matches and does not use unverified outside averages.",
     stats:
@@ -61,6 +77,8 @@ export const NOTICE: Record<Locale, { comparisons: string; stats: string; source
     sources: "Sources that do not match your data are shown as “—”.",
   },
   es: {
+    positions:
+      "Eliminamos una frase que daba a un sector de la cuadrícula un nombre de lugar o una cualidad: los sectores solo dicen dónde ocurrieron los eventos.",
     comparisons:
       "Eliminamos una comparación con otros jugadores o con promedios externos: el Coach solo usa datos observados en tus propias partidas y no usa promedios externos no verificados.",
     stats:
@@ -68,6 +86,8 @@ export const NOTICE: Record<Locale, { comparisons: string; stats: string; source
     sources: "Las fuentes que no corresponden a tus datos aparecen como “—”.",
   },
   fr: {
+    positions:
+      "Nous avons retiré une phrase qui donnait à un secteur de la grille un nom de lieu ou une qualité : les secteurs indiquent seulement où les événements ont eu lieu.",
     comparisons:
       "Nous avons retiré une comparaison avec d'autres joueurs ou des moyennes externes : le Coach n'utilise que les données observées dans vos propres matchs et aucune moyenne externe non vérifiée.",
     stats:
@@ -222,6 +242,30 @@ function inlineHeading(
   return null;
 }
 
+/**
+ * VGL 7.0.1 (rule 35, deterministic): a grid sector ("Q19", "AB7") is where events happened —
+ * never a callout and never a quality. A sentence that names one of the facts' sectors together
+ * with a callout (mid, A site, banana…) or a quality word (dominates, controls, exposed, cover,
+ * angle…) is a translation the facts cannot support, and is removed. Level names (upper/lower)
+ * are legitimate and not matched.
+ */
+const CALLOUT_OR_QUALITY =
+  /(?<![\p{L}\d])(mid|meio|bomb ?site|site ?[AB]|[AB][ -]?site|bomb ?[AB]|[áa]rea ?[AB]|banana|ramp|rampa|connector|conector|apartments?|apartamentos?|jungle|palace|pal[áa]cio|heaven|hell|outside|lobby|tetris|squeaky|vents?|secret|catwalk|underpass|t[úu]neis|t[úu]nel|tunnels?|ponte|bridge|caverna|cave|ruins|alley|domin\p{L}*|control\p{L}*|expos\p{L}*|cobertura|cover\p{L}*|couvert\p{L}*|[âáa]ngulos?|angles?|esquinas?|corners?)(?![\p{L}\d])/iu;
+
+function factSectors(facts: CoachFacts): Set<string> {
+  const out = new Set<string>();
+  const t = facts.tactical;
+  if (!t) return out;
+  const add = (rows: Array<{ sector: string }> | undefined) =>
+    rows?.forEach((r) => out.add(r.sector));
+  add(t.mapFocus?.kills?.topSectors);
+  add(t.mapFocus?.deaths?.topSectors);
+  add(t.matchFocus?.kills?.topSectors);
+  add(t.matchFocus?.deaths?.topSectors);
+  add(t.matchFocus?.movement?.presence.topSectors);
+  return out;
+}
+
 /** Splits a prose line into sentences, keeping the bullet / table prefix intact. */
 function sentences(line: string): string[] {
   // Split only on sentence punctuation followed by a space, so "13.9" stays one number.
@@ -241,7 +285,19 @@ export function guardCoachReply(
     numbersInText(playerName ? text.split(playerName).join(" ") : text);
   const numbers = factNumbers(facts);
   const sources = new Set([...factSources(facts)].map(normalizePath));
-  const removed = { stats: 0, comparisons: 0, sources: 0, flashWording: 0 };
+  const removed: ReplyGuardResult["removed"] = {
+    stats: 0,
+    comparisons: 0,
+    sources: 0,
+    flashWording: 0,
+  };
+  let positions = 0;
+  const sectors = factSectors(facts);
+  const namesSector = (s: string) =>
+    sectors.size > 0 &&
+    [...s.matchAll(/(?<![\p{L}\d])([A-Z]{1,2}\d{1,2})(?![\p{L}\d])/gu)].some((m) =>
+      sectors.has(m[1]!),
+    );
 
   const [flashRe, flashFix] = FLASH_WORDING[locale];
   let text = content.replace(flashRe, () => {
@@ -266,6 +322,10 @@ export function guardCoachReply(
   const out: string[] = [];
   let section = -1;
   const keepSentence = (s: string) => {
+    if (namesSector(s) && CALLOUT_OR_QUALITY.test(s)) {
+      positions++;
+      return false;
+    }
     if (BENCHMARK.some((re) => re.test(s))) {
       removed.comparisons++;
       return false;
@@ -348,8 +408,10 @@ export function guardCoachReply(
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  const notice = (["comparisons", "stats", "sources"] as const)
-    .filter((k) => removed[k] > 0)
+  // `positions` is reported only when the rule fired (earlier results keep their exact shape).
+  if (positions > 0) removed.positions = positions;
+  const notice = (["positions", "comparisons", "stats", "sources"] as const)
+    .filter((k) => (removed[k] ?? 0) > 0)
     .map((k) => NOTICE[locale][k]);
   if (notice.length) result = `${result}\n\n_${notice.join(" ")}_`;
   return { text: result, removed };
@@ -357,5 +419,6 @@ export function guardCoachReply(
 
 /** Compact provenance fragment: g=stats.comparisons.sources.flashWording */
 export function guardTag(r: ReplyGuardResult["removed"]): string {
-  return `guard=${r.stats}.${r.comparisons}.${r.sources}.${r.flashWording}`;
+  // ".pN" only when the VGL 7.0.1 sector rule removed something (older tags unchanged).
+  return `guard=${r.stats}.${r.comparisons}.${r.sources}.${r.flashWording}${r.positions ? `.p${r.positions}` : ""}`;
 }
