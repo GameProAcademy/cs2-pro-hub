@@ -21,12 +21,20 @@ export function CoachFab() {
   const t = useT();
   const [open, setOpen] = useState(false);
   // VGL 5.0: a Palavra do Treinador card opens the drawer with a suggested question.
-  const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
+  const [draft, setDraft] = useState<{
+    text: string;
+    n: number;
+    focus: OpenCoachDetail["focus"] | null;
+  } | null>(null);
   const onCoachPage = useRouterState({ select: (s) => s.location.pathname === "/coach" });
   useEffect(() => {
     const onOpen = (e: Event) => {
       const detail = (e as CustomEvent<OpenCoachDetail>).detail;
-      setDraft((prev) => ({ text: detail?.draft ?? "", n: (prev?.n ?? 0) + 1 }));
+      setDraft((prev) => ({
+        text: detail?.draft ?? "",
+        n: (prev?.n ?? 0) + 1,
+        focus: detail?.focus ?? null,
+      }));
       setOpen(true);
     };
     window.addEventListener(OPEN_COACH_EVENT, onOpen);
@@ -94,6 +102,7 @@ export function CoachFab() {
               key={draft?.n ?? 0}
               className="min-h-0 flex-1"
               initialDraft={draft?.text}
+              focusHint={draft?.focus ?? null}
             />
           )}
         </DialogPrimitive.Content>

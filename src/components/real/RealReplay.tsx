@@ -20,12 +20,17 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
 import { TacticalDrawing } from "@/components/real/TacticalDrawing";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { MatchSelectSlot, MaybePageHeader, MaybeShell } from "@/components/real/MatchScope";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
+import { layoutLabels } from "@/lib/replay/labels";
 import { replaySlotLabel } from "@/lib/replay/slotLabel";
+
+/** Replay name label size, in radar pixels. */
+const LABEL_FONT = 22;
 import { mapDisplayName } from "@/lib/cs2/maps";
 import { NOT_AVAILABLE_MARK, fill, formatDate, formatNumber } from "@/lib/format";
 import { getReplayMatches, getReplaySegment, type ReplayResponse } from "@/lib/replay.functions";
@@ -359,6 +364,33 @@ export function ReplayPlayer({
   };
   const step = (d: number) => go(Math.round(pos) + d);
   const slotLabel = (slot: string | null) => replaySlotLabel(slot, t);
+  // VGL 7.0.1: name labels laid out without overlap; the markers keep their recorded positions.
+  const labelItems = segment.players.flatMap((p) => {
+    const at = positionAt(p, pos);
+    if (!at) return [];
+    const hl = focus === p.slot;
+    if (!(layers.labels || hl || p.isYou)) return [];
+    return [
+      {
+        id: p.slot,
+        x: at.x,
+        y: at.y,
+        r: hl ? 18 : 12,
+        text: slotLabel(p.slot),
+        priority: hl ? 2 : p.isYou ? 1 : 0,
+        strong: hl || p.isYou,
+      },
+    ];
+  });
+  const labels = layoutLabels(labelItems, { fontSize: LABEL_FONT, size: RADAR_SIZE }).map(
+    (l, i) => ({
+      ...l,
+      mx: labelItems[i]!.x,
+      my: labelItems[i]!.y,
+      text: labelItems[i]!.text,
+      strong: labelItems[i]!.strong,
+    }),
+  );
   const background = useMemo(() => radarAsset(map, "default"), [map]);
   const markers = useMemo(
     () => timelineMarkers(segment, focus || null).filter((m) => inWindow(m.index)),
@@ -435,6 +467,7 @@ export function ReplayPlayer({
         if (!at) return null;
         const highlighted = focus === p.slot;
         const r = highlighted ? 18 : 12;
+        const toggle = () => setFocus(highlighted ? "" : p.slot);
         return (
           <g
             key={p.slot}
@@ -442,9 +475,21 @@ export function ReplayPlayer({
             data-interpolated={at.interpolated}
             data-dead={at.dead}
             data-focus={highlighted || undefined}
-            className="cursor-pointer"
-            onClick={() => setFocus(highlighted ? "" : p.slot)}
+            className="cursor-pointer outline-none [&:focus-visible>circle:last-of-type]:stroke-primary"
+            onClick={toggle}
+            // VGL 7.0.1: every marker is reachable by keyboard and names its player on hover.
+            role="button"
+            tabIndex={0}
+            aria-pressed={highlighted}
+            aria-label={`${slotLabel(p.slot)} · ${t(`tr.side.${p.side}` as TranslationKey)}`}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggle();
+              }
+            }}
           >
+            <title>{`${slotLabel(p.slot)} · ${t(`tr.side.${p.side}` as TranslationKey)}`}</title>
             {at.dead ? (
               <g className={sideClass(p.side)} strokeWidth={5} opacity={0.7}>
                 <line x1={at.x - r} y1={at.y - r} x2={at.x + r} y2={at.y + r} />
@@ -474,24 +519,41 @@ export function ReplayPlayer({
                 />
               </>
             )}
-            {layers.labels || highlighted || p.isYou ? (
-              <text
-                x={at.x}
-                y={at.y - r - 6}
-                textAnchor="middle"
-                className="fill-foreground"
-                fontSize={22}
-                fontWeight={p.isYou || highlighted ? 700 : 400}
-                paintOrder="stroke"
-                stroke="black"
-                strokeWidth={4}
-              >
-                {slotLabel(p.slot)}
-              </text>
-            ) : null}
           </g>
         );
       })}
+      {/* VGL 7.0.1: labels in their own layer, placed without overlap (markers never move). */}
+      <g pointerEvents="none" data-replay-labels>
+        {labels.map((l) => (
+          <g key={l.id} data-label-for={l.id} data-label-leader={l.leader || undefined}>
+            {l.leader ? (
+              <line
+                x1={l.mx}
+                y1={l.my}
+                x2={l.lx}
+                y2={l.ly}
+                className="stroke-foreground"
+                strokeOpacity={0.55}
+                strokeWidth={2}
+              />
+            ) : null}
+            <text
+              x={l.lx}
+              y={l.ly}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="fill-foreground"
+              fontSize={LABEL_FONT}
+              fontWeight={l.strong ? 700 : 400}
+              paintOrder="stroke"
+              stroke="black"
+              strokeWidth={4}
+            >
+              {l.text}
+            </text>
+          </g>
+        ))}
+      </g>
     </svg>
   );
 
@@ -562,6 +624,13 @@ export function ReplayPlayer({
       <span className="ml-auto font-mono text-xs text-foreground" aria-live="off" data-replay-time>
         {timeLabel}
       </span>
+      {moment && !compact ? (
+        <AskCoachButton
+          label={t("vgl71.ask.round")}
+          draft={fill(t("vgl71.ask.round.draft"), { n: moment.round })}
+          focus={{ matchId: moment.matchId, round: moment.round }}
+        />
+      ) : null}
       {moment && !compact ? (
         <SaveMomentButton
           compact

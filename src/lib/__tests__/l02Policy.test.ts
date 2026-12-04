@@ -27,10 +27,39 @@ const ANALYTICAL = [
   "src/lib/trainingPriority.functions.ts",
 ];
 
+/**
+ * L02-A (VGL 7.0.1, owner mission 2026-12-03, docs/ux1/L02_DECISAO.md §8): the Coach's tactical
+ * context may DESCRIBE observed movement (sample counts, labelled as such) and one replay round's
+ * EVENTS. It is the only exception, and it is pinned below: no sample, alive flag, interpolation
+ * or position from a trajectory ever reaches it, and no metric / diagnosis / training reads it.
+ */
+const L02A = new Set(["src/lib/coach/tacticalContext.ts"]);
+
 describe("L02: no metric, diagnosis, training or Coach input comes from trajectories", () => {
-  it.each(ANALYTICAL)("%s does not read trajectory samples", (file) => {
+  it.each(ANALYTICAL.filter((f) => !L02A.has(f)))("%s does not read trajectory samples", (file) => {
     const src = readFileSync(file, "utf8");
     expect(src).not.toMatch(/replay\/(trajectory|segment)|round_trajectories|roundTrajectories/);
+  });
+
+  it("L02-A: the Coach tactical context reads replay EVENTS and movement COUNTS only", () => {
+    const src = readFileSync("src/lib/coach/tacticalContext.ts", "utf8");
+    expect(src).toContain("L02-A");
+    // Never a sample, alive flag, interpolation, trail or player state from a trajectory.
+    expect(src).not.toMatch(
+      /\.alive\b|interpolable|positionAt|trailUpTo|clutchStart|playerStateAt|round_trajectories|replay\/trajectory/,
+    );
+    // Only these segment fields are read: events, players' side / isYou, ticks, coverage counts.
+    expect(src).not.toMatch(/seg\.players\.[a-z]+\([^)]*\.points/);
+    // Nothing analytical imports it (it is presentation context for the Coach only).
+    for (const f of ANALYTICAL.filter((x) => !x.startsWith("src/lib/coach")))
+      expect(readFileSync(f, "utf8"), f).not.toContain("coach/tacticalContext");
+  });
+
+  it("L02-A: the Coach is told movement is never a measure", () => {
+    const src = readFileSync("src/lib/coach/coachContext.ts", "utf8");
+    expect(src).toMatch(/never time spent, exposure, area control or occupancy probability/);
+    expect(src).toMatch(/never describe continuous movement, speed, or a path between two runs/);
+    expect(src).toMatch(/where anyone \(teammates or enemies\) was/);
   });
 
   it("the four not-evaluated death rules give a reason valid for every match type", () => {

@@ -22,6 +22,7 @@ import {
   type ArsenalSort,
 } from "@/components/arsenal/Arsenal";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
@@ -116,6 +117,9 @@ export function RealArsenalPage() {
           eyebrow={t("vgl6.eyebrow")}
           title={t("vgl6.title")}
           description={t("vgl6.description")}
+          actions={
+            <AskCoachButton label={t("vgl71.ask.arsenal")} draft={t("vgl71.ask.arsenal.draft")} />
+          }
         />
         {q.isPending ? (
           <LoadingState />

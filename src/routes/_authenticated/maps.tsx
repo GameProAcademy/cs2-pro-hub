@@ -47,7 +47,11 @@ function MapsPage() {
   return (
     <RealHeatmapPage
       search={search}
-      onSearch={(next) => void navigate({ search: next, replace: true })}
+      // VGL 7.0.1: picking another map is a history step (back/forward move between maps);
+      // a filter change on the same map replaces the entry.
+      onSearch={(next) =>
+        void navigate({ search: next, replace: (next.map ?? null) === (search.map ?? null) })
+      }
     />
   );
 }

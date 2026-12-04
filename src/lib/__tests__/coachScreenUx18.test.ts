@@ -10,22 +10,43 @@ const OTHER = "99999999-9999-4999-8999-999999999999";
 
 describe("UX-1.8 Coach screen context (R-11)", () => {
   it("client: area, room match and tab from the URL; nothing else leaves the browser", () => {
+    // VGL 7.0.1 (screen v2): plus the page and the (validated) map / round / moment focus.
     expect(coachScreenFrom(`/matches/${A}`, {})).toEqual({
       area: "matches",
       matchId: A,
       tab: "summary",
+      page: "match",
+      map: null,
+      round: null,
+      momentId: null,
     });
     expect(coachScreenFrom(`/matches/${A}`, { tab: "deaths", event: B })).toEqual({
       area: "matches",
       matchId: A,
       tab: "deaths",
+      page: "match",
+      map: null,
+      round: null,
+      momentId: null,
     });
-    expect(coachScreenFrom("/analysis", {})).toEqual({ area: "game", matchId: null, tab: null });
+    expect(coachScreenFrom("/analysis", {})).toEqual({
+      area: "game",
+      matchId: null,
+      tab: null,
+      page: "xray",
+      map: null,
+      round: null,
+      momentId: null,
+    });
     expect(coachScreenFrom("/profile", {})).toBeNull();
     expect(coachScreenFrom("/rounds", { matchId: "not-a-uuid" })).toEqual({
       area: "matches",
       matchId: null,
       tab: null,
+      page: "matches",
+      map: null,
+      round: null,
+      momentId: null,
     });
   });
 
@@ -36,18 +57,34 @@ describe("UX-1.8 Coach screen context (R-11)", () => {
       area: "matches",
       matchId: null,
       tab: null,
+      page: null,
+      map: null,
+      round: null,
+      momentId: null,
     });
     expect(parseCoachScreen({ area: "matches", matchId: A, tab: "<script>" })).toEqual({
       area: "matches",
       matchId: A,
       tab: null,
+      page: null,
+      map: null,
+      round: null,
+      momentId: null,
     });
     const v = validateCoachInput({
       message: "e esta partida?",
       locale: "pt-BR",
       screen: { area: "matches", matchId: A, tab: "rounds", extra: "x" },
     });
-    expect(v.ok && v.screen).toEqual({ area: "matches", matchId: A, tab: "rounds" });
+    expect(v.ok && v.screen).toEqual({
+      area: "matches",
+      matchId: A,
+      tab: "rounds",
+      page: null,
+      map: null,
+      round: null,
+      momentId: null,
+    });
   });
 
   it("server: a match id that is not the caller's own is ignored (most recent instead)", () => {

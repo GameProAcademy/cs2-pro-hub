@@ -32,6 +32,7 @@ import {
   COACH_VERSION,
   validateCoachInput,
   contextChars,
+  mapsNamedIn,
   fitHistory,
   type CoachFacts,
   type CoachScreenFact,
@@ -52,6 +53,7 @@ import { buildXRay } from "@/lib/diagnostics/xray";
 import { asRealPlayerDna } from "@/lib/playerDnaV3";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
 import { loadCoachArsenal } from "@/lib/coach/coachArsenal.server";
+import { loadCoachTactical } from "@/lib/coach/tacticalContext.server";
 import { loadCoachPreferences } from "@/lib/coachSession.functions";
 import { loadCoachIdentity } from "@/lib/coachIdentity.functions";
 import {
@@ -441,12 +443,30 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           const focus = input.screen?.matchId
             ? (overview.matches.find((m) => m.matchId === input.screen!.matchId) ?? null)
             : null;
+          // VGL 7.0.1: map ranking + tactical evidence for THIS screen / question (coach-tactical-v1),
+          // through the same read paths as the screens; each piece fails closed.
+          const tacticalLoad = await loadCoachTactical(
+            db,
+            context.userId,
+            overview,
+            input.screen,
+            focus,
+            input.message,
+            mapsNamedIn(
+              input.message,
+              overview.matches.map((m) => m.map),
+            ),
+          ).catch(() => null);
           const screenFact: CoachScreenFact | null = input.screen
             ? {
                 area: input.screen.area,
                 tab: focus ? input.screen.tab : null,
                 matchInFocus: Boolean(focus),
                 match: focus ? coachMatchLabel(focus) : null,
+                page: tacticalLoad?.screen.page ?? input.screen.page ?? null,
+                mapInFocus: tacticalLoad?.screen.mapInFocus ?? null,
+                roundInFocus: tacticalLoad?.screen.roundInFocus ?? null,
+                momentInFocus: tacticalLoad?.screen.momentInFocus ?? false,
               }
             : null;
           // The same X-ray contract the /analysis page renders: the Coach never recomputes it.
@@ -510,6 +530,8 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
                 )
               : null,
           });
+          facts.mapRanking = tacticalLoad?.mapRanking ?? null;
+          facts.tactical = tacticalLoad?.tactical ?? null;
           // Catalog: a few items relevant to THIS message (never the catalog itself). A
           // catalog read failure only means no suggestions; the Coach still answers.
           stage = "catalog";

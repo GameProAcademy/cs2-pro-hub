@@ -36,7 +36,8 @@ import { PLAYER_OVERVIEW_QUERY_KEY } from "@/components/real/RealData";
 import { RealDeathReviewPage } from "@/components/real/RealDeathReview";
 import { RealHeatmapPage, type HeatmapSearch } from "@/components/real/RealHeatmap";
 import { RealReplayPage } from "@/components/real/RealReplay";
-import { MatchMovementPanel } from "@/components/real/MatchMovement";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
+import { TacticalMapExplorer } from "@/components/real/TacticalMapExplorer";
 import { UtilityDetonationsPanel } from "@/components/real/UtilityDetonations";
 import { RealRoundsPage, roundsQueryKey } from "@/components/real/RealRounds";
 import { RealUtilityPage } from "@/components/real/RealUtility";
@@ -87,6 +88,8 @@ export interface MatchRoomSearch {
   side?: HeatmapSearch["side"];
   level?: HeatmapSearch["level"];
   weapon?: string | undefined;
+  /** VGL 7.0.1: the movement modes of the Tactical Map Explorer (kills/deaths use `layer`). */
+  mode?: "routes" | "presence" | undefined;
 }
 
 const noop = () => {};
@@ -168,22 +171,12 @@ export function RealMatchRoomPage({
                         <UtilityDetonationsPanel matchId={matchId} />
                       </div>
                     ) : tab === "map" ? (
-                      <div className="space-y-6">
-                        <RealHeatmapPage
-                          search={{
-                            matchId,
-                            ...(match.map ? { map: match.map } : {}),
-                            layer: search.layer,
-                            side: search.side,
-                            level: search.level,
-                            weapon: search.weapon,
-                          }}
-                          onSearch={(s) =>
-                            go({ layer: s.layer, side: s.side, level: s.level, weapon: s.weapon })
-                          }
-                        />
-                        <MatchMovementPanel matchId={matchId} />
-                      </div>
+                      <TacticalMapExplorer
+                        matchId={matchId}
+                        map={match.map}
+                        search={search}
+                        onSearch={(patch) => go(patch)}
+                      />
                     ) : (
                       <RealReplayPage
                         search={{ matchId, round: search.round, tick: search.tick }}
@@ -284,6 +277,11 @@ function RoomHeader({ m }: { m: OverviewMatch }) {
                 <span data-room-result={m.resultStatus}>{result}</span>
               )}
             </p>
+            <AskCoachButton
+              className="mt-3"
+              label={t("vgl71.ask.match")}
+              draft={t("vgl71.ask.match.draft")}
+            />
           </div>
           {/* The line above already says when the result is not determined: the score block
               only appears with a resolved score. */}

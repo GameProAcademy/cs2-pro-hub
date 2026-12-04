@@ -72,53 +72,68 @@ export interface SpatialHeatmapResponse {
 export const getSpatialHeatmap = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => spatialHeatmapInput.parse(input ?? {}))
-  .handler(async ({ context, data }): Promise<SpatialHeatmapResponse> => {
-    const overview = await loadPlayerOverview(context.supabase, context.userId);
-    const own = overview.matches;
-    const maps = mapOptions(own);
-    if (!own.length) return { maps, matches: [], heatmap: null };
-    const map = data.map ?? defaultMap(maps);
-    const onMap = own
-      .filter((m) => normalizeMapName(m.map) === map)
-      .sort((a, b) => b.playedAt.localeCompare(a.playedAt))
-      .slice(0, SPATIAL_MAX_MATCHES);
-    const matches = onMap.map((m) => ({
-      matchId: m.matchId,
-      playedAt: m.playedAt,
-      dateSource: m.dateSource,
-    }));
-    // A match id outside the caller's own matches on this map is never queried.
-    const selected = data.matchId ? onMap.filter((m) => m.matchId === data.matchId) : onMap;
-    const inputs =
-      mapSupport(map).status === "SUPPORTED" && selected.length
-        ? await loadHeatmapInputs(context.supabase, context.userId, selected)
-        : [];
-    const heatmap = buildHeatmap(inputs, {
+  .handler(async ({ context, data }): Promise<SpatialHeatmapResponse> =>
+    readSpatialHeatmap(context.supabase, context.userId, data),
+  );
+
+/**
+ * The heatmap read itself, shared by the Maps page / Match Room (server function above) and the
+ * AI Coach context (VGL 7.0.1) — one read path, one ownership rule: only the caller's own
+ * matches (from his overview) are ever queried, with his own session (RLS). `overview` may be
+ * passed when the caller already loaded it.
+ */
+export async function readSpatialHeatmap(
+  db: Parameters<typeof loadPlayerOverview>[0],
+  userId: string,
+  data: z.output<typeof spatialHeatmapInput>,
+  preloaded?: Awaited<ReturnType<typeof loadPlayerOverview>>,
+): Promise<SpatialHeatmapResponse> {
+  const overview = preloaded ?? (await loadPlayerOverview(db, userId));
+  const own = overview.matches;
+  const maps = mapOptions(own);
+  if (!own.length) return { maps, matches: [], heatmap: null };
+  const map = data.map ?? defaultMap(maps);
+  const onMap = own
+    .filter((m) => normalizeMapName(m.map) === map)
+    .sort((a, b) => b.playedAt.localeCompare(a.playedAt))
+    .slice(0, SPATIAL_MAX_MATCHES);
+  const matches = onMap.map((m) => ({
+    matchId: m.matchId,
+    playedAt: m.playedAt,
+    dateSource: m.dateSource,
+  }));
+  // A match id outside the caller's own matches on this map is never queried.
+  const selected = data.matchId ? onMap.filter((m) => m.matchId === data.matchId) : onMap;
+  const inputs =
+    mapSupport(map).status === "SUPPORTED" && selected.length
+      ? await loadHeatmapInputs(db, userId, selected)
+      : [];
+  const heatmap = buildHeatmap(inputs, {
+    map,
+    layer: data.layer,
+    side: data.side,
+    level: data.level,
+    matchIds: selected.map((m) => m.matchId),
+    ...(data.weapon ? { weapon: data.weapon } : {}),
+  });
+  // Structured, technical only: no user id, match id or coordinates.
+  console.info(
+    JSON.stringify({
+      event: "spatial_heatmap",
+      version: heatmap.version,
       map,
+      support: heatmap.support,
       layer: data.layer,
       side: data.side,
-      level: data.level,
-      matchIds: selected.map((m) => m.matchId),
-      ...(data.weapon ? { weapon: data.weapon } : {}),
-    });
-    // Structured, technical only: no user id, match id or coordinates.
-    console.info(
-      JSON.stringify({
-        event: "spatial_heatmap",
-        version: heatmap.version,
-        map,
-        support: heatmap.support,
-        layer: data.layer,
-        side: data.side,
-        matches: selected.length,
-        status: heatmap.events.status,
-        eligible: heatmap.events.coverage?.eligible ?? heatmap.events.sample_size?.n ?? 0,
-        plotted: heatmap.events.value,
-        excluded: heatmap.excluded,
-      }),
-    );
-    return { maps, matches, heatmap };
-  });
+      matches: selected.length,
+      status: heatmap.events.status,
+      eligible: heatmap.events.coverage?.eligible ?? heatmap.events.sample_size?.n ?? 0,
+      plotted: heatmap.events.value,
+      excluded: heatmap.excluded,
+    }),
+  );
+  return { maps, matches, heatmap };
+}
 
 /** Pure: maps of the caller's matches, supported first, then by number of matches. */
 export function mapOptions(matches: Array<{ map: string | null }>): SpatialMapOption[] {

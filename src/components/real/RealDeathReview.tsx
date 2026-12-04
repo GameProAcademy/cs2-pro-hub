@@ -14,6 +14,7 @@ import { useState } from "react";
 import { ChartCard } from "@/components/common/ChartCard";
 import { WeaponLabel } from "@/components/common/GameVisuals";
 import { HudIcon, WeaponArt } from "@/components/cs2/Cs2Art";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { MiniReplayToggle } from "@/components/real/MiniReplayToggle";
 import { SaveMomentButton } from "@/components/moments/SaveMoment";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
@@ -623,6 +624,15 @@ export function DeathSheet({
         {c.ref.roundNumber !== null && c.ref.tick !== null && support === "SUPPORTED" ? (
           <div className="lg:col-span-2">
             <MiniReplayToggle matchId={matchId} round={c.ref.roundNumber} tick={c.ref.tick} />
+          </div>
+        ) : null}
+        {c.ref.roundNumber !== null ? (
+          <div className="lg:col-span-2">
+            <AskCoachButton
+              label={t("vgl71.ask.death")}
+              draft={fill(t("vgl71.ask.death.draft"), { n: c.ref.roundNumber })}
+              focus={{ matchId, round: c.ref.roundNumber }}
+            />
           </div>
         ) : null}
         <div className="lg:col-span-2">
