@@ -123,13 +123,61 @@ Metrics, diagnosis, training, Score and DNA are unchanged under L02.
   - provider unchanged;
   - context budget.
 
-## 5. Release and production
+## 5. Release
 
-See `VGL7_CHECKPOINT.md` (PR, gates, merge, deploy, bundle, production checks and Coach Q&A).
+| PR   | Content                                                                     | Gates (before merge) | Merge      | Production                     |
+| ---- | --------------------------------------------------------------------------- | -------------------- | ---------- | ------------------------------ |
+| #510 | Explorer, /maps, gallery, replay labels, Coach context v2, prompt v4, L02-A | 5/5 success          | `ddaef6af` | bundle `index-Rn5wdVvL`        |
+| #511 | Label height (production measurement) + Coach facts/rules hardening         | 5/5 success          | `410597c1` | bundle `index-ohKD9Zpi`        |
+| #512 | Deterministic sector guard in Coach replies                                 | 5/5 success          | `c86c6298` | server-side only (same bundle) |
 
-## 6. Pending
+Every merge was followed by a Lovable deploy (`deploy_project`). Lovable's `latest_commit_sha` matched `main` before each deploy, and no prompt was sent to the Lovable agent. Railway, secrets and the provider configuration were not touched.
+
+## 6. Production validation (Claude in Chrome, common account "Teste Cron", https://gamepro.network)
+
+- **/maps (1536 px):**
+  - Arrival opens on the best map (Nuke), the same map that is selected in the gallery.
+  - The gallery is 7 maps in 1 row, all 163 px tall.
+  - The radar is 811 px inside an 852 px card, and the zones column is beside it at the same top.
+  - Picking Mirage shows "Seu segundo melhor mapa" with 3 matches; picking Ancient shows "Amostra insuficiente" with 1 match.
+  - The URL updates (`?map=…&layer=KILLS`), back and forward step between maps, and refreshing a direct link (`?map=de_mirage`) shows that map.
+- **Match Room → Mapa (Nuke, two levels):** exactly one radar at 811 px in every mode, with the side panel beside it.
+
+  | Mode               | What it shows                                                                                          | Controls                             |
+  | ------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+  | Eliminações        | 23 points, 18 cells                                                                                    | side / level / weapon / view / round |
+  | Mortes             | 15 points, 12 cells                                                                                    | side / level / weapon / view / round |
+  | Rotas observadas   | 34 polylines (same count as the VGL 7.0 record); focusing a route shows its coverage and a replay link | round / side / level                 |
+  | Presença amostrada | 127 cells (same count as the VGL 7.0 record)                                                           | side / level                         |
+
+- **Replay labels (Nuke, round 1):** before the #511 fix, 1 overlap in 6 frames (2 px, caused by the glyph box height). After the fix: 21 frames across the round, 0 overlaps and 10 of 10 labels in every frame. Markers are focusable (`tabindex=0`).
+- **Responsive audit:** 13 routes × 9 widths (375, 390, 768, 1024, 1280, 1366, 1440, 1536 and 1920) = 117 combinations. All have `main`, with 0 horizontal overflow, 0 functional text under 12 px and 0 raw i18n keys. Routes: /maps, /matches, Match Room map (kills), map (routes), replay, rounds, utility, /moments, /player-dna, /arsenal, /dashboard, /training, /coach.
+- **Integrity:** the md5 fingerprints are identical before and after the three deploys: `player_dna_snapshots` 35 (`1be4a89f…`), `matches` 21 (`c8a82afb…`), `match_metrics` 20 (`3df3b06f…`), and 0 `tactical_annotations` rows.
+- **Provider (`coach_messages.context_type`):** every reply after the deploy carries `ai-coach-v4|provider=openrouter|model=openai/gpt-oss-20b|fallback=none`. Input is about 17–19k tokens per reply, at about US$0.003 each.
+
+## 7. AI Coach in production — real questions and answers
+
+Each question was opened from its screen's own entry point, and every answer used that screen's context:
+
+| Screen / question                                                           | Context the answer used                                                                              | Quality finding → action                                                                                                                                                                                       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Match Room "Analisar esta partida"                                          | that match (30 kills, ADR 104.2, 8 opening kills)                                                    | OK                                                                                                                                                                                                             |
+| Replay round 1 "Por que morri nesse round? onde estavam meus companheiros?" | round 1 events: opening kill at 19.2 s, death at 23.3 s (Glock, headshot), teammate kills afterwards | Before: invented "companheiros ao seu redor" and confused the trade flags → #511. After: it states that the round summary has no positions; one hypothesis about the enemy's area remains (model limitation).  |
+| /maps Nuke                                                                  | `map-rank-v1` row plus the kill/death sectors over 3 matches                                         | Before: "domina esses ângulos" and translated sectors into callouts (mid / A-site) → #511 rules and the #512 guard. After: it explains sectors as grid cells, and the guard removed 4 sentences (`guard=…p4`). |
+| Dashboard "melhor e pior mapa"                                              | `mapRanking`                                                                                         | Before: called Dust II (1 match) the worst → #511. After: best = Nuke, worst = Mirage (`worstRanked`), and the provisional maps are named as such.                                                             |
+| Player DNA "qual dimensão priorizar"                                        | playerDna: Trabalho em equipe 34/100, with its signals                                               | OK                                                                                                                                                                                                             |
+| Arsenal "comparar armas"                                                    | arsenal-v1 rows, with small samples flagged                                                          | OK                                                                                                                                                                                                             |
+| Training "foco desta semana"                                                | trainingPlan priorities and sessions                                                                 | OK                                                                                                                                                                                                             |
+| Moments "Analisar este momento"                                             | the moment's round, as a timed event sequence                                                        | Same pattern as the replay row (positions guessed from events) → fixed by #511                                                                                                                                 |
+| Not measured: "granadas HE acertadas, precisão AWP"                         | —                                                                                                    | OK: says both are not measured and invents no number                                                                                                                                                           |
+
+**Residual limitation (honest):** `openai/gpt-oss-20b` sometimes still writes a hypothesis about cover or position without naming a sector ("nessas áreas sem cobertura"). The prompt forbids it, and the deterministic guard deliberately removes only explicit sector-to-place or sector-to-quality sentences, to avoid deleting legitimate advice. A stronger model would follow rules 35–37 more reliably. Changing the model is the owner's decision and was not made here.
+
+## 8. Pending
 
 - **Lineup library:** still not implemented. It needs curated, verified content with a licence. Demos contain no throw intent, and no lineup is invented.
 - **Real devices:** mobile and tablet, an installed mobile PWA and Edge are not validated on real hardware. Only emulated widths in Chrome were tested.
 - **Raio-X, Performance and Evolution deep links:** not added in this phase. The Coach entry points cover the main pages.
 - **Positions between events:** "where was my team" in a round is answered as not available, because of L02-A.
+- **Coach model:** see the residual limitation in §7. This is an owner decision.
+- **Five locales:** covered by the completeness test (`vgl71.test.tsx`: same keys and placeholders in pt-BR, en, es, fr and pt-PT). The production checks were done in pt-BR; the locale was not switched on the account.
