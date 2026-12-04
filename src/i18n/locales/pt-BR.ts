@@ -15,6 +15,11 @@ import { adminNotifyPtBR } from "./adminNotify/pt-BR";
 import { adminxPtBR } from "./adminx/pt-BR";
 import { vglxPtBR } from "./vglx/pt-BR";
 import { vgl71PtBR } from "./vgl71/pt-BR";
+import { tutorialStepsPtBR } from "./tutorialSteps/pt-BR";
+import { guidedAcademyPtBR } from "./guidedAcademy/pt-BR";
+import { importExperiencePtBR } from "./importExperience/pt-BR";
+import { activationPtBR } from "./activation/pt-BR";
+import { onboardingPtBR } from "./onboarding/pt-BR";
 import { msiPtBR } from "./msi/pt-BR";
 import { vgl7PtBR } from "./vgl7/pt-BR";
 import { scorePtBR } from "./score/pt-BR";
@@ -58,6 +63,11 @@ export const ptBR = {
   ...adminxPtBR,
   ...vglxPtBR,
   ...vgl71PtBR,
+  ...tutorialStepsPtBR,
+  ...guidedAcademyPtBR,
+  ...importExperiencePtBR,
+  ...activationPtBR,
+  ...onboardingPtBR,
   ...msiPtBR,
   ...vgl7PtBR,
   ...scorePtBR,

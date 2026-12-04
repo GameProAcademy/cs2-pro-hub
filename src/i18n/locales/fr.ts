@@ -11,6 +11,11 @@ import { adminNotifyFr } from "./adminNotify/fr";
 import { adminxFr } from "./adminx/fr";
 import { vglxFr } from "./vglx/fr";
 import { vgl71Fr } from "./vgl71/fr";
+import { tutorialStepsFr } from "./tutorialSteps/fr";
+import { guidedAcademyFr } from "./guidedAcademy/fr";
+import { importExperienceFr } from "./importExperience/fr";
+import { activationFr } from "./activation/fr";
+import { onboardingFr } from "./onboarding/fr";
 import { msiFr } from "./msi/fr";
 import { vgl7Fr } from "./vgl7/fr";
 import { scoreFr } from "./score/fr";
@@ -54,6 +59,11 @@ export const fr: Dictionary = {
   ...adminxFr,
   ...vglxFr,
   ...vgl71Fr,
+  ...tutorialStepsFr,
+  ...guidedAcademyFr,
+  ...importExperienceFr,
+  ...activationFr,
+  ...onboardingFr,
   ...msiFr,
   ...vgl7Fr,
   ...scoreFr,

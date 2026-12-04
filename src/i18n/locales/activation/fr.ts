@@ -1,0 +1,30 @@
+/** ONBOARDING 1.0 — activation (fr). Generated: keep the 5 locales in step. */
+export const activationFr = {
+  "act.progress": "{n}/{total} matchs valides",
+  "act.validMatches": "matchs valides",
+  "act.dock.label": "Progression de la configuration",
+  "act.dock.eyebrow": "Configuration en cours",
+  "act.dock.cta": "Continuer la configuration",
+  "act.error.title": "Impossible de vérifier votre compte",
+  "act.error.body": "Vérifiez votre connexion et réessayez. Vos données sont en sécurité.",
+  "act.error.retry": "Réessayer",
+  "act.stage.WAITING_FOR_MATCHES": "En attente de vos matchs",
+  "act.stage.PROCESSING_MATCHES": "Analyse de vos matchs…",
+  "act.stage.READY_TO_ACTIVATE": "Prêt à activer",
+  "act.stage.COMPLETED": "PLAYER DATA READY",
+  "act.state.UPLOAD_PENDING": "En attente d'envoi",
+  "act.state.QUEUED": "En file d'attente",
+  "act.state.PROCESSING": "Traitement",
+  "act.state.PROCESSED_VALID": "Valide",
+  "act.state.IDENTITY_PENDING": "Confirmez quel joueur vous êtes",
+  "act.state.INVALID": "Démo invalide",
+  "act.state.REJECTED": "En révision",
+  "act.state.FAILED": "Échec",
+  "act.ready.title": "PLAYER DATA READY",
+  "act.ready.body":
+    "Vos matchs ont été analysés. CS2 PRO est débloqué — faisons un tour rapide de l'app.",
+  "act.goDashboard": "Aller au Dashboard",
+  "act.active.title": "Configuration terminée",
+  "act.active.body":
+    "Votre compte est déjà actif. Vous pouvez connecter des comptes et envoyer des démos à tout moment.",
+};

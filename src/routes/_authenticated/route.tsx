@@ -1,6 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { Navigate, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 
+import { AcademyProvider } from "@/components/academy/AcademyProvider";
 import { InitialAppLoader } from "@/components/common/AppLoaders";
+import { ActivationError, SetupDock } from "@/components/onboarding/SetupDock";
+import { isSetupAllowedPath } from "@/config/onboarding";
+import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAccountStatus } from "@/lib/auth";
 import { safeReturnTo } from "@/lib/postLogin";
@@ -47,5 +52,38 @@ function AuthenticatedLayout() {
     const returnTo = safeReturnTo(location.href);
     return <Navigate to="/login" search={returnTo ? { returnTo } : {}} replace />;
   }
-  return <Outlet />;
+  return <ActivationGate pathname={location.pathname} />;
+}
+
+/**
+ * ONBOARDING 1.0 — the ONE activation gate of the authenticated area. The decision is the
+ * server's (`getActivationState`: account age, admin role, own valid demo matches); the client
+ * only routes on it. Not activated: setup pages render (with the setup dock), every other page
+ * goes to /setup. Activated: everything renders, /setup included (it shows the completed state).
+ * A failed read never unlocks: it shows an error with retry and sign-out.
+ */
+function ActivationGate({ pathname }: { pathname: string }) {
+  const activation = useQuery({
+    queryKey: ACTIVATION_QUERY_KEY,
+    queryFn: () => getActivationState(),
+    staleTime: 60_000,
+    // While setting up, follow the real processing (jobs finish while the player waits).
+    refetchInterval: (q) => (q.state.data && !q.state.data.activated ? 15_000 : false),
+  });
+  if (activation.isPending) return <InitialAppLoader />;
+  if (activation.isError || !activation.data)
+    return <ActivationError onRetry={() => void activation.refetch()} />;
+  if (activation.data.activated)
+    return (
+      <AcademyProvider>
+        <Outlet />
+      </AcademyProvider>
+    );
+  if (!isSetupAllowedPath(pathname)) return <Navigate to="/setup" replace />;
+  return (
+    <AcademyProvider>
+      <Outlet />
+      {pathname.startsWith("/setup") ? null : <SetupDock state={activation.data} />}
+    </AcademyProvider>
+  );
 }

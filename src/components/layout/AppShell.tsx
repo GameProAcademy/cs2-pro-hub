@@ -1,7 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Menu, Shield, Upload, UserRound, X } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { GraduationCap, LogOut, Menu, Shield, Upload, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { CoachFab } from "@/components/coach/CoachFab";
@@ -27,6 +27,7 @@ import { useAdminSession } from "@/hooks/useAdminSession";
 import { useAccount } from "@/hooks/useAccount";
 import { signOutEverywhere } from "@/lib/auth";
 import { fill } from "@/lib/format";
+import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.functions";
 import { cn } from "@/lib/utils";
 import { InstallAppButton, InstallInvite } from "@/components/pwa/InstallApp";
 
@@ -49,6 +50,7 @@ function NavLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
           <div key={area.id} data-nav-area={area.id} data-nav-active={isActive || undefined}>
             <Link
               to={area.to}
+              data-tutorial-id={`nav-${area.id}`}
               onClick={onNavigate}
               aria-current={areaCurrent}
               className={cn(
@@ -70,6 +72,7 @@ function NavLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
                         onClick={onNavigate}
                         aria-current={on ? "page" : undefined}
                         data-nav-section={sec.to}
+                        data-tutorial-id={`nav-section-${sec.to.slice(1)}`}
                         data-nav-section-active={on || undefined}
                         className={cn(
                           "relative flex min-h-9 items-center gap-2 rounded px-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -123,6 +126,7 @@ function AreaSections() {
                 to={sec.to}
                 aria-current={on ? "page" : undefined}
                 data-nav-section-active={on || undefined}
+                data-tutorial-id={`area-section-${sec.to.slice(1)}`}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-muted-foreground",
                   on && "border-primary/50 bg-primary/10 font-semibold text-foreground",
@@ -163,6 +167,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined 
         <Link
           to={uploadNavItem.to}
           onClick={onNavigate}
+          data-tutorial-id="nav-upload"
           aria-current={isOnPath(pathname, uploadNavItem.to) ? "page" : undefined}
         >
           <Upload className="size-4" aria-hidden />
@@ -176,6 +181,23 @@ function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined 
         </p>
         <NavLinks onNavigate={onNavigate} />
       </div>
+      {/* ONBOARDING 1.0: the Guided Academy is always one tap away. */}
+      <Button
+        asChild
+        variant="ghost"
+        className={cn("w-full justify-start gap-2", isOnPath(pathname, "/academy") && ACTIVE_ITEM)}
+      >
+        <Link
+          to="/academy"
+          onClick={onNavigate}
+          aria-current={isOnPath(pathname, "/academy") ? "page" : undefined}
+          data-tutorial-id="nav-academy"
+          data-nav-academy
+        >
+          <GraduationCap className="size-4" aria-hidden />
+          {t("acad.nav")}
+        </Link>
+      </Button>
       {/* VGL 5.1 (Frente 1): discreet, only while the app is not installed. */}
       <InstallAppButton />
       {adminSession ? (
@@ -269,6 +291,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigating = useRouterState({ select: (s) => s.status === "pending" });
+  // Same cached query as the activation gate (no extra request once it has loaded).
+  const activation = useQuery({
+    queryKey: ACTIVATION_QUERY_KEY,
+    queryFn: () => getActivationState(),
+    enabled: !DEMO_DATA,
+    staleTime: 60_000,
+  });
+  const activated = DEMO_DATA || activation.data?.activated === true;
   const currentItem = [...navItems, uploadNavItem].find((i) => i.to === pathname);
   const currentArea = areaOf(pathname);
   const current = currentItem
@@ -323,6 +353,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className="size-11 shrink-0 text-muted-foreground hover:text-foreground lg:hidden"
                 aria-label={t("nav.openMenu")}
                 aria-expanded={mobileOpen}
+                data-tutorial-id="header-menu"
               >
                 <Menu className="size-5" aria-hidden />
               </Button>
@@ -340,7 +371,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {DEMO_DATA ? null : <NotificationBell />}
             <LanguageSelector compact />
             <Button asChild size="sm" variant="outline" className="gap-2">
-              <Link to="/upload">
+              <Link to="/upload" data-tutorial-id="header-upload">
                 <Upload className="size-3.5" aria-hidden />
                 <span className="hidden sm:inline">{t("nav.analyze")}</span>
                 <PendingActionsBadge />
@@ -369,6 +400,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   to={area.to}
                   aria-current={isActive ? "page" : undefined}
                   data-bottom-area={area.id}
+                  data-tutorial-id={`bottom-${area.id}`}
                   className={cn(
                     "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2 text-center text-xs font-medium leading-tight text-muted-foreground transition-colors",
                     isActive &&
@@ -382,8 +414,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
         </nav>
 
-        {/* Floating Coach access at every width (UX-1 R-12 / M-10). */}
-        <CoachFab />
+        {/* Floating Coach access at every width (UX-1 R-12 / M-10) — only once the account is
+            activated (ONBOARDING 1.0: the Coach needs the player's matches). */}
+        {activated ? <CoachFab /> : null}
       </div>
     </DialogPrimitive.Root>
   );

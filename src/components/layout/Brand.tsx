@@ -16,7 +16,7 @@ export function Brand({
   className?: string | undefined;
   compact?: boolean | undefined;
   /** Where the brand links to. It is itself a link: never wrap it in another <a> (React #418). */
-  to?: "/dashboard" | "/";
+  to?: "/dashboard" | "/" | "/setup";
 }) {
   const t = useT();
   return (

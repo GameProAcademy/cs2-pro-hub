@@ -559,18 +559,30 @@
 .vglx-page > * > * {
   animation: vgl-rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.vglx-page > * > *:nth-child(2) { animation-delay: 45ms; }
-.vglx-page > * > *:nth-child(3) { animation-delay: 90ms; }
-.vglx-page > * > *:nth-child(4) { animation-delay: 135ms; }
-.vglx-page > * > *:nth-child(5) { animation-delay: 180ms; }
-.vglx-page > * > *:nth-child(n + 6) { animation-delay: 220ms; }
+.vglx-page > * > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+.vglx-page > * > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+.vglx-page > * > *:nth-child(4) {
+  animation-delay: 135ms;
+}
+.vglx-page > * > *:nth-child(5) {
+  animation-delay: 180ms;
+}
+.vglx-page > * > *:nth-child(n + 6) {
+  animation-delay: 220ms;
+}
 /* Bars and rings inside a card that waits below the fold start when the card is revealed. */
 [data-reveal="wait"] :is(.vgl-grow, .vgl-ring, .vgl-rise) {
   animation-play-state: paused;
 }
 /* Score meter ticks light up one after the other while the number counts up. */
 .vglx-tick {
-  transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
+  transition:
+    background-color 0.18s ease-out,
+    box-shadow 0.18s ease-out;
 }
 /* Recharts: lime glow on the plotted line (Performance / Evolution / Dashboard trends). */
 .vglx-glow .recharts-area-curve,
@@ -587,5 +599,55 @@
   }
   .vglx-tick {
     transition: none;
+  }
+}
+
+/* ONBOARDING 1.0 — profile initialization radar sweep, activation reveal, tutorial pulse. */
+@keyframes onb-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.onb-sweep {
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in oklab, var(--primary) 28%, transparent),
+    transparent 22%
+  );
+  border-radius: 9999px;
+  animation: onb-sweep 3.2s linear infinite;
+}
+@keyframes onb-ready {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.onb-ready {
+  animation: onb-ready 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes tut-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+}
+.tut-ring {
+  animation: tut-ring 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onb-sweep,
+  .onb-ready,
+  .tut-ring {
+    animation: none !important;
   }
 }

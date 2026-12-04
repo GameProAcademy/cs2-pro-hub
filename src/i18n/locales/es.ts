@@ -11,6 +11,11 @@ import { adminNotifyEs } from "./adminNotify/es";
 import { adminxEs } from "./adminx/es";
 import { vglxEs } from "./vglx/es";
 import { vgl71Es } from "./vgl71/es";
+import { tutorialStepsEs } from "./tutorialSteps/es";
+import { guidedAcademyEs } from "./guidedAcademy/es";
+import { importExperienceEs } from "./importExperience/es";
+import { activationEs } from "./activation/es";
+import { onboardingEs } from "./onboarding/es";
 import { msiEs } from "./msi/es";
 import { vgl7Es } from "./vgl7/es";
 import { scoreEs } from "./score/es";
@@ -54,6 +59,11 @@ export const es: Dictionary = {
   ...adminxEs,
   ...vglxEs,
   ...vgl71Es,
+  ...tutorialStepsEs,
+  ...guidedAcademyEs,
+  ...importExperienceEs,
+  ...activationEs,
+  ...onboardingEs,
   ...msiEs,
   ...vgl7Es,
   ...scoreEs,
