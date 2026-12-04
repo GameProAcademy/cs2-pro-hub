@@ -94,6 +94,16 @@ export function TutorialOverlay({
     const measure = () => {
       raf = 0;
       setNarrow(window.innerWidth < 640);
+      if ((!target || !target.isConnected) && step.target.length) {
+        // Every page renders its own AppShell: after a navigation the anchored element is
+        // replaced by an identical one (and late data can add it). Follow it, don't report it
+        // missing.
+        const again = findTarget(step.target);
+        if (again) {
+          setTarget(again);
+          return;
+        }
+      }
       if (!target || !target.isConnected) {
         setBox(null);
         return;
@@ -119,7 +129,7 @@ export function TutorialOverlay({
       window.clearInterval(id);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [target]);
+  }, [target, step.target]);
 
   useLayoutEffect(() => {
     if (narrow || !card.current) return setPos(null);
