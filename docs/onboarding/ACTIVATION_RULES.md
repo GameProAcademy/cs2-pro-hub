@@ -24,6 +24,6 @@ the `matchId` set); FACEIT-listed matches without a processed demo (`source !== 
 
 ## Known trade-offs
 
-* The decision is derived, not stored: if the player later deletes matches below 3, the account
+- The decision is derived, not stored: if the player later deletes matches below 3, the account
   is gated again until it has 3. (Grandfathered and admin accounts are unaffected.)
-* `required_valid_matches` is one constant; changing it applies at the next query.
+- `required_valid_matches` is one constant; changing it applies at the next query.
