@@ -292,57 +292,71 @@ export const getMatchMovement = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
     z.object({ matchId: z.string().uuid() }).strict().parse(input),
   )
-  .handler(async ({ context, data }): Promise<MovementResponse> => {
-    const { supabase, userId } = context;
-    const [overview, playerIds] = await Promise.all([
-      loadPlayerOverview(supabase, userId),
-      ownPlayerIds(supabase, userId, "REPLAY"),
-    ]);
-    const match = overview.matches.find((m) => m.matchId === data.matchId);
-    if (!match) return { status: "NOT_FOUND" };
-    const keys = playerIds.length
-      ? await ownParticipantKeys(supabase, playerIds, [match.matchId])
-      : new Map<string, string>();
-    const ownKey = keys.get(match.matchId);
-    if (!ownKey) return { status: "NO_PARTICIPANT" };
-    const { data: status, error: statusError } = await supabase
-      .from("match_trajectories")
-      .select("status")
-      .eq("match_id", match.matchId)
-      .maybeSingle();
-    if (statusError) throw new Error(`MOVEMENT_READ_FAILED:${statusError.code ?? "unknown"}`);
-    if (!status) return { status: "NOT_RECORDED", map: match.map };
-    if (status.status === "UNAVAILABLE") return { status: "UNAVAILABLE", map: match.map };
-    const support = mapSupport(match.map).status;
-    if (support !== "SUPPORTED")
+  .handler(async ({ context, data }): Promise<MovementResponse> =>
+    readMatchMovement(context.supabase, context.userId, data.matchId),
+  );
+
+/**
+ * The movement read itself, shared by the Match Room (server function above) and the AI Coach
+ * context (VGL 7.0.1): the match must be in the caller's own overview (IDOR → NOT_FOUND) and only
+ * his own trajectory row is used.
+ */
+export async function readMatchMovement(
+  supabase: Parameters<typeof loadPlayerOverview>[0],
+  userId: string,
+  matchId: string,
+  preloaded?: Awaited<ReturnType<typeof loadPlayerOverview>>,
+): Promise<MovementResponse> {
+  const data = { matchId };
+  const [overview, playerIds] = await Promise.all([
+    preloaded ? Promise.resolve(preloaded) : loadPlayerOverview(supabase, userId),
+    ownPlayerIds(supabase, userId, "REPLAY"),
+  ]);
+  const match = overview.matches.find((m) => m.matchId === data.matchId);
+  if (!match) return { status: "NOT_FOUND" };
+  const keys = playerIds.length
+    ? await ownParticipantKeys(supabase, playerIds, [match.matchId])
+    : new Map<string, string>();
+  const ownKey = keys.get(match.matchId);
+  if (!ownKey) return { status: "NO_PARTICIPANT" };
+  const { data: status, error: statusError } = await supabase
+    .from("match_trajectories")
+    .select("status")
+    .eq("match_id", match.matchId)
+    .maybeSingle();
+  if (statusError) throw new Error(`MOVEMENT_READ_FAILED:${statusError.code ?? "unknown"}`);
+  if (!status) return { status: "NOT_RECORDED", map: match.map };
+  if (status.status === "UNAVAILABLE") return { status: "UNAVAILABLE", map: match.map };
+  const support = mapSupport(match.map).status;
+  if (support !== "SUPPORTED")
+    return {
+      status: support === "NOT_VALIDATED" ? "MAP_NOT_VALIDATED" : "UNKNOWN_MAP",
+      map: match.map,
+    };
+  const { data: rows, error } = await supabase
+    .from("round_trajectories")
+    .select("round_number, step_ticks, sample_count, players")
+    .eq("match_id", match.matchId)
+    .order("round_number")
+    .limit(64);
+  if (error) throw new Error(`MOVEMENT_READ_FAILED:${error.code ?? "unknown"}`);
+  const movement = buildMatchMovement(
+    match.map,
+    (rows ?? []).map((r) => {
+      const players = (Array.isArray(r.players)
+        ? r.players
+        : []) as unknown as StoredTrajectoryPlayer[];
+      const own = players.find((p) => p.participant_key === ownKey) ?? null;
       return {
-        status: support === "NOT_VALIDATED" ? "MAP_NOT_VALIDATED" : "UNKNOWN_MAP",
-        map: match.map,
+        round_number: r.round_number,
+        step_ticks: r.step_ticks,
+        sample_count: r.sample_count,
+        own: own ? { side: own.side, xyz: own.xyz, alive: own.alive } : null,
       };
-    const { data: rows, error } = await supabase
-      .from("round_trajectories")
-      .select("round_number, step_ticks, sample_count, players")
-      .eq("match_id", match.matchId)
-      .order("round_number")
-      .limit(64);
-    if (error) throw new Error(`MOVEMENT_READ_FAILED:${error.code ?? "unknown"}`);
-    const movement = buildMatchMovement(
-      match.map,
-      (rows ?? []).map((r) => {
-        const players = (Array.isArray(r.players)
-          ? r.players
-          : []) as unknown as StoredTrajectoryPlayer[];
-        const own = players.find((p) => p.participant_key === ownKey) ?? null;
-        return {
-          round_number: r.round_number,
-          step_ticks: r.step_ticks,
-          sample_count: r.sample_count,
-          own: own ? { side: own.side, xyz: own.xyz, alive: own.alive } : null,
-        };
-      }),
-    );
-    return movement ? { status: "OK", movement } : { status: "UNKNOWN_MAP", map: match.map };
-  });
+    }),
+  );
+  return movement ? { status: "OK", movement } : { status: "UNKNOWN_MAP", map: match.map };
+}
 
 export type DetonationsResponse =
   | { status: "NOT_FOUND" | "NO_PARTICIPANT" }

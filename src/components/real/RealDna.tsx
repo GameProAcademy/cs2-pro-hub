@@ -17,6 +17,7 @@ import { DNA_ICON, DnaSignature, DnaTrend } from "@/components/cs2/DnaVisuals";
 import { DimensionRank, dimensionRanks } from "@/components/cs2/IdentityKit";
 import { DnaEvidenceLinks } from "@/components/real/DnaEvidenceLinks";
 import { DIMENSION_ART } from "@/lib/cs2/assets";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { AppShell } from "@/components/layout/AppShell";
@@ -564,6 +565,7 @@ export function RealPlayerDnaPage() {
           eyebrow={t("dna.eyebrow")}
           title={t("dna.title")}
           description={t("real.dna.description")}
+          actions={<AskCoachButton label={t("vgl71.ask.dna")} draft={t("vgl71.ask.dna.draft")} />}
         />
         {/* VGL 5.4: with data the radar comes first and the Palavra do Treinador right after
             it (inside DnaBody); in every other state it stays here. */}

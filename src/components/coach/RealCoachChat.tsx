@@ -44,7 +44,7 @@ import {
   type CoachState,
 } from "@/lib/coach.functions";
 import { COACH_MAX_MESSAGE_CHARS } from "@/lib/coach/coachContext";
-import { coachScreenFrom } from "@/lib/coach/coachScreen";
+import { coachScreenFrom, type CoachFocusHint } from "@/lib/coach/coachScreen";
 import { getCoachConversation, getCoachPreferences } from "@/lib/coachSession.functions";
 import { coachBlocks, inlineParts } from "@/lib/coach/coachText";
 import { cn } from "@/lib/utils";
@@ -412,6 +412,7 @@ export function RealCoachChat({
   layout = "drawer",
   initialConversationId,
   initialDraft,
+  focusHint,
 }: {
   className?: string | undefined;
   /**
@@ -424,6 +425,8 @@ export function RealCoachChat({
   initialConversationId?: string | undefined;
   /** A suggested question placed in the composer (never sent automatically). */
   initialDraft?: string | undefined;
+  /** VGL 7.0.1: what a contextual action asked about (moment, round, map), merged into the screen. */
+  focusHint?: CoachFocusHint | null | undefined;
 }) {
   const { t, intlTag, locale } = useI18n();
   const queryClient = useQueryClient();
@@ -433,7 +436,11 @@ export function RealCoachChat({
   const [draft, setDraft] = useState(() => (initialDraft ?? "").slice(0, COACH_MAX_MESSAGE_CHARS));
   // UX-1.8: the page behind the drawer (or /coach itself) goes with each question.
   const location = useRouterState({ select: (st) => st.location });
-  const screen = coachScreenFrom(location.pathname, location.search as Record<string, unknown>);
+  const screen = coachScreenFrom(
+    location.pathname,
+    location.search as Record<string, unknown>,
+    focusHint ?? null,
+  );
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<CoachErrorCode | null>(null);
   /** undefined: the latest conversation; null: a new one; string: one picked from the list. */

@@ -6,6 +6,7 @@
  */
 import { MapEmblem } from "@/components/cs2/Cs2Art";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { MiniReplayToggle } from "@/components/real/MiniReplayToggle";
 import { Link } from "@tanstack/react-router";
 import { CircleDashed, Trash2 } from "lucide-react";
@@ -516,6 +517,16 @@ function MomentItem({ m, collections }: { m: Moment; collections: MomentCollecti
           tick={m.tickStart}
         />
       ) : null}
+      <AskCoachButton
+        className="mt-2"
+        label={t("vgl71.ask.moment")}
+        draft={t("vgl71.ask.moment.draft")}
+        focus={{
+          momentId: m.id,
+          ...(m.matchId ? { matchId: m.matchId } : {}),
+          ...(m.roundNumber !== null ? { round: m.roundNumber } : {}),
+        }}
+      />
       {editing ? (
         <form
           className="mt-3 space-y-2"

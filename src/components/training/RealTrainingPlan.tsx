@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { ToneBadge } from "@/components/common/VisualBadges";
 import { GameIcon } from "@/components/common/GameIcon";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AdaptiveTraining } from "@/components/training/AdaptiveTraining";
 import { TrainingPrioritiesV2 } from "@/components/training/TrainingPrioritiesV2";
@@ -54,6 +55,9 @@ export function RealTrainingPlan() {
           eyebrow={t("training.eyebrow")}
           title={t("training.title")}
           description={t("training.description")}
+          actions={
+            <AskCoachButton label={t("vgl71.ask.training")} draft={t("vgl71.ask.training.draft")} />
+          }
         />
         {/* UX-1.7 / R-13: one list, one engine (cs2.training-priority.v2); the adaptive plan
             below is built from it. The catalogue plan (trainingPlan.ts) is no longer a second

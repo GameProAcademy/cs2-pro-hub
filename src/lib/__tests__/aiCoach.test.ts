@@ -508,7 +508,8 @@ describe("AI Coach server wiring", () => {
     // Demo build → demonstration chat; real mode → the real Coach (no fixed replies).
     expect(fab.replace(/\s+/g, " ")).toMatch(
       // VGL 5.0: the real chat may start with a suggested question (never sent automatically).
-      /DEMO_DATA \? \( <CoachChat className="[^"]*" \/> \) : \( <RealCoachChat key=\{draft\?\.n \?\? 0\} className="[^"]*" initialDraft=\{draft\?\.text\} \/> \)/,
+      // VGL 7.0.1: plus the focus a contextual action asked about (moment, round, map).
+      /DEMO_DATA \? \( <CoachChat className="[^"]*" \/> \) : \( <RealCoachChat key=\{draft\?\.n \?\? 0\} className="[^"]*" initialDraft=\{draft\?\.text\} focusHint=\{draft\?\.focus \?\? null\} \/> \)/,
     );
   });
 });
