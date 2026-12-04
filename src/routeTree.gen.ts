@@ -15,6 +15,7 @@ import { Route as ExtensionPrivacyRouteImport } from './routes/extension-privacy
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticated/analysis'
 import { Route as AuthenticatedArsenalRouteImport } from './routes/_authenticated/arsenal'
@@ -35,6 +36,7 @@ import { Route as AuthenticatedPlayerDnaRouteImport } from './routes/_authentica
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReplayRouteImport } from './routes/_authenticated/replay'
 import { Route as AuthenticatedRoundsRouteImport } from './routes/_authenticated/rounds'
+import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
 import { Route as AuthenticatedSteamImportRouteImport } from './routes/_authenticated/steam-import'
 import { Route as AuthenticatedTrainingRouteImport } from './routes/_authenticated/training'
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
@@ -98,6 +100,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
+  id: '/academy',
+  path: '/academy',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
@@ -201,6 +208,11 @@ const AuthenticatedReplayRoute = AuthenticatedReplayRouteImport.update({
 const AuthenticatedRoundsRoute = AuthenticatedRoundsRouteImport.update({
   id: '/rounds',
   path: '/rounds',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSteamImportRoute =
@@ -404,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/academy': typeof AuthenticatedAcademyRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/client-parser-poc': typeof AuthenticatedClientParserPocRoute
@@ -423,6 +436,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/replay': typeof AuthenticatedReplayRoute
   '/rounds': typeof AuthenticatedRoundsRoute
+  '/setup': typeof AuthenticatedSetupRoute
   '/steam-import': typeof AuthenticatedSteamImportRoute
   '/training': typeof AuthenticatedTrainingRoute
   '/upload': typeof AuthenticatedUploadRoute
@@ -464,6 +478,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/academy': typeof AuthenticatedAcademyRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/client-parser-poc': typeof AuthenticatedClientParserPocRoute
@@ -483,6 +498,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/replay': typeof AuthenticatedReplayRoute
   '/rounds': typeof AuthenticatedRoundsRoute
+  '/setup': typeof AuthenticatedSetupRoute
   '/steam-import': typeof AuthenticatedSteamImportRoute
   '/training': typeof AuthenticatedTrainingRoute
   '/upload': typeof AuthenticatedUploadRoute
@@ -527,6 +543,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/analysis': typeof AuthenticatedAnalysisRoute
   '/_authenticated/arsenal': typeof AuthenticatedArsenalRoute
   '/_authenticated/client-parser-poc': typeof AuthenticatedClientParserPocRoute
@@ -546,6 +563,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/replay': typeof AuthenticatedReplayRoute
   '/_authenticated/rounds': typeof AuthenticatedRoundsRoute
+  '/_authenticated/setup': typeof AuthenticatedSetupRoute
   '/_authenticated/steam-import': typeof AuthenticatedSteamImportRoute
   '/_authenticated/training': typeof AuthenticatedTrainingRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
@@ -590,6 +608,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/admin'
+    | '/academy'
     | '/analysis'
     | '/arsenal'
     | '/client-parser-poc'
@@ -609,6 +628,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/replay'
     | '/rounds'
+    | '/setup'
     | '/steam-import'
     | '/training'
     | '/upload'
@@ -650,6 +670,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/academy'
     | '/analysis'
     | '/arsenal'
     | '/client-parser-poc'
@@ -669,6 +690,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/replay'
     | '/rounds'
+    | '/setup'
     | '/steam-import'
     | '/training'
     | '/upload'
@@ -712,6 +734,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/_authenticated/academy'
     | '/_authenticated/analysis'
     | '/_authenticated/arsenal'
     | '/_authenticated/client-parser-poc'
@@ -731,6 +754,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/replay'
     | '/_authenticated/rounds'
+    | '/_authenticated/setup'
     | '/_authenticated/steam-import'
     | '/_authenticated/training'
     | '/_authenticated/upload'
@@ -836,6 +860,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/academy': {
+      id: '/_authenticated/academy'
+      path: '/academy'
+      fullPath: '/academy'
+      preLoaderRoute: typeof AuthenticatedAcademyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -975,6 +1006,13 @@ declare module '@tanstack/react-router' {
       path: '/rounds'
       fullPath: '/rounds'
       preLoaderRoute: typeof AuthenticatedRoundsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/setup': {
+      id: '/_authenticated/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof AuthenticatedSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/steam-import': {
@@ -1257,6 +1295,7 @@ const AuthenticatedAdminRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
+  AuthenticatedAcademyRoute: typeof AuthenticatedAcademyRoute
   AuthenticatedAnalysisRoute: typeof AuthenticatedAnalysisRoute
   AuthenticatedArsenalRoute: typeof AuthenticatedArsenalRoute
   AuthenticatedClientParserPocRoute: typeof AuthenticatedClientParserPocRoute
@@ -1276,6 +1315,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReplayRoute: typeof AuthenticatedReplayRoute
   AuthenticatedRoundsRoute: typeof AuthenticatedRoundsRoute
+  AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
   AuthenticatedSteamImportRoute: typeof AuthenticatedSteamImportRoute
   AuthenticatedTrainingRoute: typeof AuthenticatedTrainingRoute
   AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
@@ -1285,6 +1325,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
+  AuthenticatedAcademyRoute: AuthenticatedAcademyRoute,
   AuthenticatedAnalysisRoute: AuthenticatedAnalysisRoute,
   AuthenticatedArsenalRoute: AuthenticatedArsenalRoute,
   AuthenticatedClientParserPocRoute: AuthenticatedClientParserPocRoute,
@@ -1304,6 +1345,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReplayRoute: AuthenticatedReplayRoute,
   AuthenticatedRoundsRoute: AuthenticatedRoundsRoute,
+  AuthenticatedSetupRoute: AuthenticatedSetupRoute,
   AuthenticatedSteamImportRoute: AuthenticatedSteamImportRoute,
   AuthenticatedTrainingRoute: AuthenticatedTrainingRoute,
   AuthenticatedUploadRoute: AuthenticatedUploadRoute,

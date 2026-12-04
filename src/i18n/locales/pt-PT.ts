@@ -11,6 +11,11 @@ import { adminNotifyPtPT } from "./adminNotify/pt-PT";
 import { adminxPtPT } from "./adminx/pt-PT";
 import { vglxPtPT } from "./vglx/pt-PT";
 import { vgl71PtPT } from "./vgl71/pt-PT";
+import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
+import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
+import { importExperiencePtPT } from "./importExperience/pt-PT";
+import { activationPtPT } from "./activation/pt-PT";
+import { onboardingPtPT } from "./onboarding/pt-PT";
 import { msiPtPT } from "./msi/pt-PT";
 import { vgl7PtPT } from "./vgl7/pt-PT";
 import { scorePtPT } from "./score/pt-PT";
@@ -54,6 +59,11 @@ export const ptPT: Dictionary = {
   ...adminxPtPT,
   ...vglxPtPT,
   ...vgl71PtPT,
+  ...tutorialStepsPtPT,
+  ...guidedAcademyPtPT,
+  ...importExperiencePtPT,
+  ...activationPtPT,
+  ...onboardingPtPT,
   ...msiPtPT,
   ...vgl7PtPT,
   ...scorePtPT,

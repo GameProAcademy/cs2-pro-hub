@@ -1,0 +1,30 @@
+/** ONBOARDING 1.0 — activation (en). Generated: keep the 5 locales in step. */
+export const activationEn = {
+  "act.progress": "{n}/{total} valid matches",
+  "act.validMatches": "valid matches",
+  "act.dock.label": "Setup progress",
+  "act.dock.eyebrow": "Setup in progress",
+  "act.dock.cta": "Continue setup",
+  "act.error.title": "Could not check your account",
+  "act.error.body": "Check your connection and try again. Your data is safe.",
+  "act.error.retry": "Try again",
+  "act.stage.WAITING_FOR_MATCHES": "Waiting for your matches",
+  "act.stage.PROCESSING_MATCHES": "Analyzing your matches…",
+  "act.stage.READY_TO_ACTIVATE": "Ready to activate",
+  "act.stage.COMPLETED": "PLAYER DATA READY",
+  "act.state.UPLOAD_PENDING": "Waiting for upload",
+  "act.state.QUEUED": "Queued",
+  "act.state.PROCESSING": "Processing",
+  "act.state.PROCESSED_VALID": "Valid",
+  "act.state.IDENTITY_PENDING": "Confirm which player you are",
+  "act.state.INVALID": "Invalid demo",
+  "act.state.REJECTED": "Under review",
+  "act.state.FAILED": "Failed",
+  "act.ready.title": "PLAYER DATA READY",
+  "act.ready.body":
+    "Your matches have been analyzed. CS2 PRO is unlocked — let's take a quick tour of the app.",
+  "act.goDashboard": "Go to the Dashboard",
+  "act.active.title": "Setup complete",
+  "act.active.body":
+    "Your account is already active. You can connect accounts and upload demos any time.",
+};
