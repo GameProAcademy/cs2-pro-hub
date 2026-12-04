@@ -7,7 +7,9 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { AskCoachButton } from "@/components/coach/AskCoachButton";
 import { MapTierBadge, useOverviewMapRanking } from "@/components/cs2/BestMap";
+import { usePlayerOverview } from "@/components/real/RealData";
 import { MapIdentityPanel } from "@/components/cs2/MapIdentity";
 import { CircleDashed, MapPinned } from "lucide-react";
 import { useId, useMemo, useState, type CSSProperties } from "react";
@@ -40,6 +42,7 @@ import { MapTile } from "@/components/common/GameVisuals";
 import { MapArt, MapEmblem } from "@/components/cs2/Cs2Art";
 import { cn } from "@/lib/utils";
 import { MAP_OVERVIEWS, RADAR_SIZE, mapSupport, type MapLevel } from "@/lib/spatial/maps";
+import { sectorName } from "@/lib/spatial/sectors";
 import { radarAsset } from "@/lib/spatial/radarAssets";
 import {
   getSpatialHeatmap,
@@ -74,16 +77,32 @@ export const clean = (s: HeatmapSearch) =>
 export function RealHeatmapPage({
   search,
   onSearch,
+  explorer = false,
 }: {
   search: HeatmapSearch;
   onSearch: (next: HeatmapSearch) => void;
+  /** VGL 7.0.1: inside the Tactical Map Explorer the mode bar owns the layer control. */
+  explorer?: boolean | undefined;
 }) {
   const t = useT();
+  // VGL 7.0.1: on /maps with no map in the URL, open the player's BEST map (map-rank-v1), the
+  // same one the identity panel presents — never a different default under it.
+  const overview = usePlayerOverview();
+  const ranking = useOverviewMapRanking();
+  const arriving = !search.matchId && !search.map;
+  const overviewMatches = overview.data?.state === "READY" ? overview.data.matches : [];
+  const bestMap = arriving ? initialMapFor(ranking, overviewMatches) : null;
+  const waitingForBest = arriving && overview.isPending;
   // Default map view is the player's eliminations; an explicit URL/filter choice always wins.
-  const effectiveSearch: HeatmapSearch = { ...clean(search), layer: search.layer ?? "KILLS" };
+  const effectiveSearch: HeatmapSearch = {
+    ...clean(search),
+    layer: search.layer ?? "KILLS",
+    ...(bestMap ? { map: bestMap } : {}),
+  };
   const query = useQuery({
     queryKey: spatialQueryKey(effectiveSearch),
     queryFn: () => getSpatialHeatmap({ data: clean(effectiveSearch) }),
+    enabled: !waitingForBest,
   });
   return (
     <MaybeShell>
@@ -101,7 +120,7 @@ export function RealHeatmapPage({
             <CoachWordCard section="maps" />
           </MatchSelectSlot>
         )}
-        {query.isPending ? (
+        {waitingForBest || query.isPending ? (
           <LoadingState />
         ) : query.isError || !query.data ? (
           <ErrorState
@@ -110,7 +129,12 @@ export function RealHeatmapPage({
             onRetry={() => void query.refetch()}
           />
         ) : (
-          <HeatmapBody r={query.data} search={search} onSearch={onSearch} />
+          <HeatmapBody
+            r={query.data}
+            search={effectiveSearch}
+            onSearch={onSearch}
+            explorer={explorer}
+          />
         )}
       </div>
     </MaybeShell>
@@ -121,10 +145,12 @@ export function HeatmapBody({
   r,
   search,
   onSearch,
+  explorer = false,
 }: {
   r: SpatialHeatmapResponse;
   search: HeatmapSearch;
   onSearch: (next: HeatmapSearch) => void;
+  explorer?: boolean | undefined;
 }) {
   const t = useT();
   // VGL 5.0: one ranking (map-rank-v1) for the identity panel and the gallery labels.
@@ -142,16 +168,24 @@ export function HeatmapBody({
     <div className="space-y-6" data-heatmap-status={h.events.status} data-map-support={h.support}>
       <MatchSelectSlot>
         {/* VGL 5.2 (9): "Seu melhor mapa" is the first card of the page. */}
-        <BestMapIdentity ranking={ranking} maps={r.maps} fallback={h} />
+        <SelectedMapIdentity ranking={ranking} h={h} />
+        <div className="flex justify-end" data-map-coach>
+          <AskCoachButton
+            label={t("vgl71.ask.map")}
+            draft={fill(t("vgl71.ask.map.draft"), { map: mapDisplayName(h.map) })}
+            focus={{ map: normalizeMapCode(h.map) ?? undefined }}
+          />
+        </div>
         <CoachWordCard section="maps" />
         <MapGallery
           maps={r.maps}
           current={h.map}
-          onPick={(map) => onSearch({ map })}
+          // Compatible filters (layer, side, weapon) are kept; the level belongs to one map.
+          onPick={(map) => onSearch({ ...search, map, level: undefined })}
           ranking={ranking}
         />
       </MatchSelectSlot>
-      <Filters r={r} h={h} search={search} onSearch={onSearch} />
+      <Filters r={r} h={h} search={search} onSearch={onSearch} hideLayer={explorer} />
       {h.support !== "SUPPORTED" ? (
         <EmptyState
           icon={<MapPinned className="size-5" aria-hidden />}
@@ -270,25 +304,37 @@ function Select<T extends string>({
  * each card shows the real number of matches and the support state the server returned.
  */
 /**
- * VGL 5.0: the "selected map" panel now presents the player's BEST map (map-rank-v1). Before a
- * map can be ranked, it keeps showing the selected map with the honest "waiting" state.
+ * VGL 7.0.1 — the identity panel follows the map being VIEWED (the URL's `map`, or the best map
+ * on arrival): its place in map-rank-v1 (first, second, third, other, provisional), metrics,
+ * matches and radar all belong to that map. VGL 5.0 always showed `ranking.best` here, so picking
+ * another map left a stale card above a different heatmap.
  */
-function BestMapIdentity({
-  ranking,
-  maps,
-  fallback,
-}: {
-  ranking: MapRanking | null;
-  maps: SpatialMapOption[];
-  fallback: HeatmapResult;
-}) {
-  const best = ranking?.best ?? null;
-  const raw = best ? (maps.find((m) => normalizeMapCode(m.map) === best.map)?.map ?? null) : null;
-  if (best && raw)
-    return <MapIdentityPanel map={raw} support={mapSupport(raw).status} rank={best} />;
+function SelectedMapIdentity({ ranking, h }: { ranking: MapRanking | null; h: HeatmapResult }) {
+  const rank = ranking ? tierOf(ranking, h.map) : null;
+  // A ranked tier presents the rank; otherwise the honest "waiting" state of the ranking.
+  if (rank && rank.tier !== "NO_DATA")
+    return <MapIdentityPanel key={h.map} map={h.map} support={h.support} rank={rank} />;
   return (
-    <MapIdentityPanel map={fallback.map} support={fallback.support} rankingState={ranking?.state} />
+    <MapIdentityPanel
+      key={h.map}
+      map={h.map}
+      support={h.support}
+      rankingState={ranking?.state === "READY" ? undefined : ranking?.state}
+    />
   );
+}
+
+/**
+ * The map to open when the URL names none: the best ranked map (map-rank-v1) among the player's
+ * maps; null = let the server pick its default (supported first, then most matches).
+ */
+export function initialMapFor(
+  ranking: MapRanking | null,
+  maps: ReadonlyArray<{ map: string | null }>,
+): string | null {
+  const best = ranking?.best ?? null;
+  if (!best) return null;
+  return maps.find((m) => normalizeMapCode(m.map) === best.map)?.map ?? null;
 }
 
 function MapGallery({
@@ -304,15 +350,26 @@ function MapGallery({
 }) {
   const t = useT();
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-map-gallery>
+    // VGL 7.0.1: ONE row, whatever the number of maps — equal columns on desktop, an internal
+    // horizontal scroll (snap) when they do not fit. The page itself never scrolls sideways.
+    <ul
+      className="grid min-w-0 snap-x snap-mandatory auto-cols-[minmax(8.5rem,1fr)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin]"
+      data-map-gallery
+      aria-label={t("vgl71.maps.gallery")}
+    >
       {maps.map((m, i) => (
-        <li key={m.map} className="vgl-rise" style={{ "--vgl-i": i } as CSSProperties}>
+        <li
+          key={m.map}
+          className="vgl-rise min-w-0 snap-start"
+          style={{ "--vgl-i": i } as CSSProperties}
+        >
           <button
             type="button"
             onClick={() => onPick(m.map)}
             aria-pressed={m.map === current}
             className={cn(
-              "vgl-lift block w-full overflow-hidden rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              // VGL 7.0.1: every card the same height (the row stretches; the label area grows).
+              "vgl-lift flex h-full w-full flex-col overflow-hidden rounded-xl border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               m.map === current
                 ? "border-primary shadow-[0_0_0_1px_var(--primary),0_12px_32px_-14px_var(--primary)]"
                 : "border-border hover:border-primary/50",
@@ -337,7 +394,7 @@ function MapGallery({
                 {m.matches}
               </span>
             </MapArt>
-            <span className="block truncate bg-card px-3 py-2 font-display text-sm font-semibold uppercase tracking-wide text-foreground">
+            <span className="block flex-1 truncate bg-card px-3 py-2 font-display text-sm font-semibold uppercase tracking-wide text-foreground">
               {mapDisplayName(m.map)}
               {(() => {
                 const rank = ranking ? tierOf(ranking, m.map) : null;
@@ -363,11 +420,13 @@ function Filters({
   h,
   search,
   onSearch,
+  hideLayer = false,
 }: {
   r: SpatialHeatmapResponse;
   h: HeatmapResult;
   search: HeatmapSearch;
   onSearch: (next: HeatmapSearch) => void;
+  hideLayer?: boolean | undefined;
 }) {
   const t = useT();
   const { intlTag } = useI18n();
@@ -388,7 +447,7 @@ function Filters({
                 ? `${mapDisplayName(m.map)} (${m.matches})`
                 : `${mapDisplayName(m.map)} (${m.matches}) · ${t(`spatial.support.${m.support}` as TranslationKey)}`,
           }))}
-          onChange={(map) => onSearch({ map })}
+          onChange={(map) => onSearch({ ...search, map, level: undefined, matchId: undefined })}
         />
         <Select<string>
           name="match"
@@ -404,18 +463,20 @@ function Filters({
           onChange={(matchId) => set({ matchId: matchId || undefined })}
         />
       </MatchSelectSlot>
-      <Segmented<HeatmapLayer>
-        className="col-span-2"
-        name="layer"
-        label={t("spatial.filter.layer")}
-        value={h.layer}
-        options={(["DEATHS", "KILLS"] as const).map((l) => ({
-          value: l,
-          label: t(`spatial.layer.${l}`),
-          tone: l === "DEATHS" ? "bg-destructive" : "bg-primary",
-        }))}
-        onChange={(layer) => set({ layer })}
-      />
+      {hideLayer ? null : (
+        <Segmented<HeatmapLayer>
+          className="col-span-2"
+          name="layer"
+          label={t("spatial.filter.layer")}
+          value={h.layer}
+          options={(["DEATHS", "KILLS"] as const).map((l) => ({
+            value: l,
+            label: t(`spatial.layer.${l}`),
+            tone: l === "DEATHS" ? "bg-destructive" : "bg-primary",
+          }))}
+          onChange={(layer) => set({ layer })}
+        />
+      )}
       <Segmented<SideFilter>
         className="col-span-2 md:col-span-1"
         name="side"
@@ -465,10 +526,15 @@ function Filters({
  */
 type MapView = "heat" | "points";
 
-/** Chess-style sector name for a grid cell: column letter + row number ("C4"). */
-export function sectorName(col: number, row: number) {
-  return `${String.fromCharCode(65 + (col % 26))}${row + 1}`;
-}
+/**
+ * VGL 7.0.1 — map | side panel. The side column is fluid (28 % of the row, between 16 rem and
+ * 22 rem) so a 1024 px desktop keeps a usable radar, and the radar column always takes the rest.
+ * `min-w-0` on the tracks (minmax(0, …)) stops the radar's intrinsic size from pushing the panel
+ * out of the row. Exported: the Match Room explorer uses the same columns.
+ */
+export const MAP_MAIN_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_clamp(16rem,28%,22rem)]";
+
+export { sectorName } from "@/lib/spatial/sectors";
 
 /** Density in words, relative to the busiest cell of the same view (never an absolute claim). */
 export function densityBand(count: number, max: number): "high" | "mid" | "low" {
@@ -508,10 +574,7 @@ function SupportedHeatmap({ h, matches }: { h: HeatmapResult; matches: SpatialMa
   return (
     // VGL 5.1 (Frente 11): map | "cells with most events" side by side, the selected cell's
     // events right below across both columns.
-    <div
-      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start"
-      data-map-main
-    >
+    <div className={cn("grid gap-6 lg:items-start", MAP_MAIN_COLUMNS)} data-map-main>
       <ChartCard
         title={t(`spatial.layer.${h.layer}`)}
         subtitle={t(`spatial.layer.${h.layer}.semantics`)}
@@ -767,7 +830,7 @@ function HeatmapSvg({
   return (
     <svg
       viewBox={`0 0 ${RADAR_SIZE} ${RADAR_SIZE}`}
-      className="aspect-square w-full max-w-[640px] rounded-md border border-border bg-secondary/40"
+      className="aspect-square w-full min-w-0 max-w-none rounded-md border border-border bg-secondary/40"
       role="group"
       aria-label={fill(t("spatial.map.aria"), {
         layer: t(`spatial.layer.${h.layer}`),

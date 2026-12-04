@@ -18,11 +18,12 @@ const searchShape = z.object({
   round: z.coerce.number().int().min(0).max(256).optional(),
   tick: z.coerce.number().int().min(0).optional(),
   event: z.string().uuid().optional(),
+  mode: z.enum(["routes", "presence"]).optional(),
 });
 
 export function parseRoomSearch(raw: Record<string, unknown>): MatchRoomSearch {
   const out: Record<string, unknown> = {};
-  for (const key of ["tab", "round", "tick", "event"] as const) {
+  for (const key of ["tab", "round", "tick", "event", "mode"] as const) {
     const parsed = searchShape.shape[key].safeParse(raw[key]);
     if (parsed.success && parsed.data !== undefined) out[key] = parsed.data;
   }

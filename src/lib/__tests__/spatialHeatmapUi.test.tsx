@@ -212,8 +212,10 @@ describe("VGL 5.1 — Frente 11: map first, secondary info in three closed accor
   it("the main grid class is valid (no stray token)", () => {
     const src = readFileSync("src/components/real/RealHeatmap.tsx", "utf8");
     expect(src).not.toContain("22rem), showAll]");
-    expect(src).toMatch(
-      /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(0,22rem\)\] lg:items-start"\s+data-map-main/,
+    // VGL 7.0.1: one exported column rule (map | fluid side panel), used by every map view.
+    expect(src).toContain(
+      'export const MAP_MAIN_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_clamp(16rem,28%,22rem)]";',
     );
+    expect(src).toMatch(/cn\("grid gap-6 lg:items-start", MAP_MAIN_COLUMNS\)\}\s+data-map-main/);
   });
 });

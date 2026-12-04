@@ -10,6 +10,7 @@ import { notifyFr } from "./notify/fr";
 import { adminNotifyFr } from "./adminNotify/fr";
 import { adminxFr } from "./adminx/fr";
 import { vglxFr } from "./vglx/fr";
+import { vgl71Fr } from "./vgl71/fr";
 import { msiFr } from "./msi/fr";
 import { vgl7Fr } from "./vgl7/fr";
 import { scoreFr } from "./score/fr";
@@ -52,6 +53,7 @@ export const fr: Dictionary = {
   ...adminNotifyFr,
   ...adminxFr,
   ...vglxFr,
+  ...vgl71Fr,
   ...msiFr,
   ...vgl7Fr,
   ...scoreFr,
