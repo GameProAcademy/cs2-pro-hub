@@ -26,6 +26,21 @@ export const COACH_MAX_ROUND_EVENTS = 30;
 export const COACH_MOMENT_NOTE_CHARS = 500;
 export const COACH_MOMENT_TITLE_CHARS = 80;
 export const COACH_MAX_DRAWINGS = 3;
+/** A sector with fewer events than this is anecdotal for the Coach (describe, never conclude). */
+export const COACH_SMALL_SECTOR_COUNT = 5;
+/**
+ * What a round summary does NOT contain (L02-A), sent with it so the model can say so instead of
+ * guessing: positions of anyone, cover / angles / exposure, who was alive between events, what
+ * anyone saw or heard, health, armour, utility in hand, intent.
+ */
+export const ROUND_NOT_IN_DATA = [
+  "positions of any player (you, teammates or enemies), at any time",
+  "cover, angles, exposure, distance or line of sight",
+  "who was alive between two events",
+  "what anyone saw, heard or communicated",
+  "health, armour, utility in hand, money",
+  "anyone's intent or decision",
+] as const;
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -42,6 +57,8 @@ const clean = (s: string, n: number) =>
 
 export interface CoachMapRankRow {
   map: string;
+  /** true = has a rank (position); false = too few matches (PROVISIONAL / NO_DATA). */
+  ranked: boolean;
   tier: string;
   position: number | null;
   matches: number;
@@ -62,6 +79,12 @@ export interface CoachMapRanking {
   state: MapRanking["state"];
   eligibleMatches: number;
   best: string | null;
+  /** The last RANKED map, only when the ranking is READY and ≥ 2 maps are ranked; else null. */
+  worstRanked: string | null;
+  /** Maps with a rank (enough matches). Only these may be called best / worst / better. */
+  rankedMaps: string[];
+  /** Maps played too few times to rank: never best or worst, never a tendency. */
+  provisionalMaps: string[];
   /** Maps the player has played (ranked first, then provisional); unplayed pool maps omitted. */
   maps: CoachMapRankRow[];
 }
@@ -72,6 +95,7 @@ export function compactMapRanking(r: MapRanking | null): CoachMapRanking | null 
     .filter((m) => m.matches > 0)
     .map((m) => ({
       map: m.map,
+      ranked: m.position !== null,
       tier: m.tier,
       position: m.position,
       matches: m.matches,
@@ -85,11 +109,15 @@ export function compactMapRanking(r: MapRanking | null): CoachMapRanking | null 
       winRate: m.winRate === null ? null : round1(m.winRate * 100),
       lastPlayedAt: m.lastPlayedAt,
     }));
+  const ranked = maps.filter((m) => m.ranked).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   return {
     version: r.version,
     state: r.state,
     eligibleMatches: r.eligibleMatches,
     best: r.best?.map ?? null,
+    worstRanked: r.state === "READY" && ranked.length >= 2 ? ranked[ranked.length - 1]!.map : null,
+    rankedMaps: ranked.map((m) => m.map),
+    provisionalMaps: maps.filter((m) => !m.ranked).map((m) => m.map),
     maps,
   };
 }
@@ -118,6 +146,10 @@ export interface CoachHeatLayer {
   perRound: { status: string; value: number | null };
   bySide: { ct: number; t: number; unknown: number };
   topSectors: CoachSector[];
+  /** A sector says WHERE events happened — never how well the player plays there. */
+  sectorMeaning: "WHERE_EVENTS_HAPPENED_NOT_QUALITY";
+  /** true when the busiest sector has fewer than 5 events: describe only, no conclusion. */
+  smallCounts: boolean;
   /** true when only part of the points reached the server's point list (sectors are complete). */
   pointsTruncated: boolean;
 }
@@ -161,6 +193,8 @@ export function compactHeatLayer(h: HeatmapResult | null): CoachHeatLayer | null
     },
     bySide,
     topSectors,
+    sectorMeaning: "WHERE_EVENTS_HAPPENED_NOT_QUALITY",
+    smallCounts: (topSectors[0]?.events ?? 0) < COACH_SMALL_SECTOR_COUNT,
     pointsTruncated: h.pointsTruncated,
   };
 }
@@ -233,13 +267,20 @@ export interface CoachRoundEvent {
   weapon: string | null;
   headshot: boolean | null;
   opening: boolean;
-  /** The replay's trade rule (TRADE_WINDOW_SECONDS, only when the tick rate is proven). */
-  tradeKill: boolean;
+  /**
+   * true = this kill avenged a teammate killed shortly before (the replay's trade rule,
+   * TRADE_WINDOW_SECONDS, only when the tick rate is proven). It says nothing about YOUR death.
+   */
+  avengesTeammateDeath: boolean;
 }
 
 export interface CoachRoundFocus {
   version: string;
   round: number;
+  /** atSeconds / diedAtSeconds are seconds since the round's first sample. */
+  timeBase: "SECONDS_FROM_ROUND_START";
+  /** L02-A: things this summary never contains — say so when asked, never guess them. */
+  notInThisData: readonly string[];
   yourSide: "CT" | "T" | null;
   durationSeconds: number | null;
   tickRateProven: boolean;
@@ -248,8 +289,11 @@ export interface CoachRoundFocus {
     died: boolean;
     diedAtSeconds: number | null;
     killedByWeapon: string | null;
-    /** Your killer was killed by a teammate within the trade window; null = cannot be proven. */
-    deathTraded: boolean | null;
+    /**
+     * true = a teammate killed YOUR killer within the trade window; false = nobody did;
+     * null = cannot be proven (tick rate not proven) or you did not die.
+     */
+    yourDeathWasTraded: boolean | null;
   };
   /**
    * L02-A: only EVENTS (round_events: kills, bomb) reach the Coach — never trajectory samples,
@@ -283,15 +327,15 @@ export function compactRound(seg: ReplaySegment | null): CoachRoundFocus | null 
     weapon: e.weapon,
     headshot: e.headshot,
     opening: opening?.id === e.id,
-    tradeKill: trades.has(e.id),
+    avengesTeammateDeath: trades.has(e.id),
   }));
   const myDeath = me
     ? (seg.events.find((e) => e.type === "kill" && e.victimSlot === me.slot) ?? null)
     : null;
-  let deathTraded: boolean | null = null;
+  let yourDeathWasTraded: boolean | null = null;
   if (myDeath && tps) {
     // Same rule as the replay: a later kill of your killer by a teammate, inside the window.
-    deathTraded = seg.events.some(
+    yourDeathWasTraded = seg.events.some(
       (e) =>
         e.type === "kill" &&
         e.id !== myDeath.id &&
@@ -302,6 +346,8 @@ export function compactRound(seg: ReplaySegment | null): CoachRoundFocus | null 
   return {
     version: REPLAY_SEGMENT_VERSION,
     round: seg.round,
+    timeBase: "SECONDS_FROM_ROUND_START",
+    notInThisData: ROUND_NOT_IN_DATA,
     yourSide: me?.side ?? null,
     durationSeconds: tps ? round1((seg.endTick - seg.firstTick) / tps) : null,
     tickRateProven: tps !== null,
@@ -314,7 +360,7 @@ export function compactRound(seg: ReplaySegment | null): CoachRoundFocus | null 
       died: myDeath !== null,
       diedAtSeconds: myDeath ? at(myDeath.tick) : null,
       killedByWeapon: myDeath?.weapon ?? null,
-      deathTraded,
+      yourDeathWasTraded,
     },
     events: events.slice(0, COACH_MAX_ROUND_EVENTS),
     eventsTruncated: events.length > COACH_MAX_ROUND_EVENTS,
