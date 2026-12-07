@@ -16,6 +16,7 @@ import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
 import { importExperiencePtPT } from "./importExperience/pt-PT";
 import { activationPtPT } from "./activation/pt-PT";
 import { onboardingPtPT } from "./onboarding/pt-PT";
+import { m2coachPtPT } from "./m2coach/pt-PT";
 import { msiPtPT } from "./msi/pt-PT";
 import { vgl7PtPT } from "./vgl7/pt-PT";
 import { scorePtPT } from "./score/pt-PT";
@@ -64,6 +65,7 @@ export const ptPT: Dictionary = {
   ...importExperiencePtPT,
   ...activationPtPT,
   ...onboardingPtPT,
+  ...m2coachPtPT,
   ...msiPtPT,
   ...vgl7PtPT,
   ...scorePtPT,
@@ -368,7 +370,7 @@ export const ptPT: Dictionary = {
   "coach.historyTitle": "Histórico da conversa",
   "coach.emptyTitle": "Ainda não existe conversa",
   "coach.emptyDescription": "Faça uma pergunta para ver como o coach responde.",
-  "coach.thinking": "O coach está a escrever…",
+  "coach.thinking": "A pensar...",
   "coach.errorTitle": "Não foi possível responder",
   "coach.fab": "AI Coach",
   "coach.fabAria": "Abrir o AI Coach",
