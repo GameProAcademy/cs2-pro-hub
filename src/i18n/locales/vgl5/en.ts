@@ -241,7 +241,7 @@ export const vgl5En = {
   "vgl5.pub.settings.error": "Could not save. Try again.",
   "vgl5.faceit.title": "FACEIT matches",
   "vgl5.faceit.description":
-    "Data reported by FACEIT itself. These matches also appear in My Matches with a FACEIT tag, and enter the overall numbers only where the metric is comparable (K/D, ADR, HS%, win rate). CS2 PRO Score, Player DNA and Best Map still come from analysed demos only.",
+    "These matches also appear in My Matches with a FACEIT tag, and enter the overall numbers only where the metric is comparable (K/D, ADR, HS%, win rate). CS2 PRO Score, Player DNA and Best Map still come from analysed demos only.",
   "vgl5.faceit.loading": "Loading FACEIT matches…",
   "vgl5.faceit.error": "FACEIT matches could not be loaded right now.",
   "vgl5.faceit.empty": "No CS2 match found on FACEIT for this account as of the last sync.",
@@ -369,7 +369,7 @@ export const vgl5En = {
   "vgl52.gc.saveError": "The link could not be saved right now. Try again.",
   "vgl52.gc.noPlayer": "Save your competitive profile first to add the link.",
   "vgl52.gc.notice":
-    "The link is kept as provided by you: it does not prove the account is yours and imports no matches. Your demos remain the source of the analysis.",
+    "The link is saved as you entered it and contributes to verifying your profile.",
   "vgl52.nick.showAll": "See all ({n})",
   "vgl52.nick.showLess": "Show only the current one",
   "vgl52.pub.shortcut": "View my public profile",

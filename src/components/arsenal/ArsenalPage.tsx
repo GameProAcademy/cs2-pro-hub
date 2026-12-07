@@ -307,6 +307,7 @@ function ArsenalContent({ payload }: { payload: ArsenalPayload }) {
         rows={r.weapons}
         sort={sort}
         onSort={setSort}
+        initialVisible={7}
       />
       <WeaponRanking
         id="pistols"

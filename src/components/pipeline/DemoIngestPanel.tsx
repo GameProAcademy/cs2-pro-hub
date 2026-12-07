@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { UploadBox } from "@/components/common/UploadBox";
 import { HistorySkeleton } from "@/components/common/AppLoaders";
 import { EmptyState } from "@/components/common/States";
+import { ShowMoreButton, useShowMore } from "@/components/common/ShowMore";
 import { DemoFlowModal, type FlowDismissReason } from "@/components/pipeline/DemoFlowModal";
 import { DemoProcessingStatus } from "@/components/pipeline/DemoProcessingStatus";
 import { DemoPlayerIdentity } from "@/components/pipeline/DemoPlayerIdentity";
@@ -130,6 +131,9 @@ function writeFlowMemory(update: (memory: FlowMemory) => FlowMemory): void {
  * The active submission is polled by its attempt-scoped job id. A replacement
  * therefore moves polling to the new job without mutating the old history row.
  */
+/** Processing history: cards shown before "See more". */
+export const HISTORY_INITIAL = 4;
+
 export function DemoIngestPanel({
   identifyJobId,
 }: {
@@ -211,6 +215,8 @@ export function DemoIngestPanel({
     if (index < 0) return [current, ...base];
     return base.map((job, i) => (i === index ? current : job));
   }, [jobs.data, activeSubmission.data]);
+  // Mission 2: the four most recent cards first; the rest behind "See more" (order unchanged).
+  const historyMore = useShowMore(visibleJobs, HISTORY_INITIAL);
 
   const upload = useMutation({
     mutationFn: (file: File) =>
@@ -461,8 +467,8 @@ export function DemoIngestPanel({
             description={t("pipeline.history.emptyBody")}
           />
         ) : (
-          <ul className="space-y-3">
-            {visibleJobs.map((job) => (
+          <ul className="space-y-3" id="demo-history-list" data-demo-history>
+            {historyMore.visible.map((job) => (
               <li
                 key={job.jobId}
                 className="min-w-0 rounded-lg border border-border bg-card/40 p-4 sm:p-5"
@@ -667,6 +673,13 @@ export function DemoIngestPanel({
             ))}
           </ul>
         )}
+        <ShowMoreButton
+          hidden={historyMore.hidden}
+          expanded={historyMore.expanded}
+          onToggle={historyMore.toggle}
+          controls="demo-history-list"
+          id="demo-history"
+        />
       </div>
 
       <DemoFlowModal

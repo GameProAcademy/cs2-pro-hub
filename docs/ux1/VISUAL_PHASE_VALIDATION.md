@@ -101,3 +101,12 @@ A estrutura responsiva não mudou.
 - A asserção do selo limitado em `uxPhase1.test.tsx` agora prova o caminho completo até `text-warning`.
 - Os testes existentes de Treino (46) e Coach (106) passam.
 - "Main required gates" verde em cada PR.
+
+## Regeneração da proteção do upload — 2026-12-07 (Missão 2, item 10)
+
+Autorização do dono: o prompt "Execução total — final hardening" (item 10) pede, na rota `/upload`, que o **Histórico de processamento** mostre só os 4 cards mais recentes com **Ver mais** e que a faixa "Não vinculada — Confiança" saia da tela.
+
+- Único hash alterado: `src/components/pipeline/DemoIngestPanel.tsx`. A mudança limita a lista visível (`useShowMore(visibleJobs, 4)`) e adiciona o botão; ordem, dados, polling e fluxo de envio não mudaram.
+- As chaves de tradução protegidas e o SSR da caixa de envio, do modal e das etapas ficaram idênticos (`keys` e `ssr` do fixture sem diferença).
+- A faixa de identidade estava em `DataSourcesBoard.tsx`, que não é protegido. Só o bloco visual saiu; o grafo de identidade e a classificação continuam calculados.
+- Comando: `UPDATE_UPLOAD_PROTECTION=1 npx vitest run src/lib/__tests__/uploadProtectedFlows.test.tsx`.

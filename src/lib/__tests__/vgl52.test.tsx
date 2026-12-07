@@ -146,7 +146,7 @@ describe("wiring", () => {
   it("Player DNA: basis after the signature; radar animated", () => {
     const d = read("src/components/real/RealDna.tsx");
     expect(d.indexOf("<DnaSignature")).toBeLessThan(d.indexOf("data-dna-basis"));
-    expect(d).toContain("onSelect={setSelected} animate />");
+    expect(d).toContain("onSelect={setSelected} animate fill />");
     expect(read("src/styles.css")).toContain("@keyframes dna-ra-sweep");
   });
 

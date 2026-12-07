@@ -41,6 +41,7 @@ import {
 } from "@/lib/steam.functions";
 import type { SteamConnectionView } from "@/lib/steam/steam.types";
 import { callbackReason, type SteamErrorCode } from "@/lib/steam/steam.errors";
+import { CapabilityList } from "@/components/integrations/CapabilityList";
 
 const DASH = "—";
 
@@ -133,6 +134,7 @@ export function SteamPanel({ callback }: SteamPanelProps) {
         subtitle={t("steam.subtitle")}
       >
         <div className="space-y-4">
+          <CapabilityList kind="steam" />
           {/* State line */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card/40 px-3 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -192,9 +194,6 @@ export function SteamPanel({ callback }: SteamPanelProps) {
               </div>
             </dl>
           ) : null}
-
-          {/* Honest capability note: identity, not match data. */}
-          <p className="text-xs text-muted-foreground">{t("steam.note.identityOnly")}</p>
 
           {!configured ? (
             <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">

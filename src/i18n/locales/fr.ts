@@ -12,6 +12,7 @@ import { adminxFr } from "./adminx/fr";
 import { vglxFr } from "./vglx/fr";
 import { vgl71Fr } from "./vgl71/fr";
 import { tutorialStepsFr } from "./tutorialSteps/fr";
+import { m2Fr } from "./m2/fr";
 import { guidedAcademyFr } from "./guidedAcademy/fr";
 import { importExperienceFr } from "./importExperience/fr";
 import { activationFr } from "./activation/fr";
@@ -60,6 +61,7 @@ export const fr: Dictionary = {
   ...vglxFr,
   ...vgl71Fr,
   ...tutorialStepsFr,
+  ...m2Fr,
   ...guidedAcademyFr,
   ...importExperienceFr,
   ...activationFr,
@@ -1064,7 +1066,7 @@ export const fr: Dictionary = {
   "faceit.title": "Compte FACEIT",
   "faceit.subtitle": "Connexion officielle via OAuth",
   "faceit.notice":
-    "Connectez votre compte FACEIT pour importer vos matchs CS2. Nous ne demandons jamais votre mot de passe et ne téléchargeons jamais de demos FACEIT.",
+    "Connectez votre compte FACEIT pour importer vos matchs CS2. Nous ne demandons jamais votre mot de passe. Si vous le souhaitez, nous importerons automatiquement les données toutes prêtes de vos matchs.",
   "faceit.state.disconnected": "Non connecté",
   "faceit.state.connected": "Connecté",
   "faceit.state.syncing": "Synchronisation",
@@ -1165,8 +1167,6 @@ export const fr: Dictionary = {
   "steam.field.profileVisibility": "Profil Steam",
   "steam.visibility.public": "Public",
   "steam.visibility.private": "Privé",
-  "steam.note.identityOnly":
-    "La connexion Steam prouve QUI vous êtes. Elle n’apporte ni matchs ni statistiques : les données de performance viennent toujours des demos et de FACEIT.",
   "steam.note.unlinkKeepsHistory":
     "Délier ne supprime rien : matchs, analyses et historique restent en place.",
   "steam.unavailable": "La liaison Steam n’est pas encore configurée dans cet environnement.",

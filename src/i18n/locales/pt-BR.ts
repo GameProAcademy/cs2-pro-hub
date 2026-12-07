@@ -16,6 +16,7 @@ import { adminxPtBR } from "./adminx/pt-BR";
 import { vglxPtBR } from "./vglx/pt-BR";
 import { vgl71PtBR } from "./vgl71/pt-BR";
 import { tutorialStepsPtBR } from "./tutorialSteps/pt-BR";
+import { m2PtBR } from "./m2/pt-BR";
 import { guidedAcademyPtBR } from "./guidedAcademy/pt-BR";
 import { importExperiencePtBR } from "./importExperience/pt-BR";
 import { activationPtBR } from "./activation/pt-BR";
@@ -64,6 +65,7 @@ export const ptBR = {
   ...vglxPtBR,
   ...vgl71PtBR,
   ...tutorialStepsPtBR,
+  ...m2PtBR,
   ...guidedAcademyPtBR,
   ...importExperiencePtBR,
   ...activationPtBR,
@@ -1062,7 +1064,7 @@ export const ptBR = {
   "faceit.title": "Conta FACEIT",
   "faceit.subtitle": "Conexão oficial via OAuth",
   "faceit.notice":
-    "Conecte sua conta FACEIT para importar suas partidas de CS2. Nunca pedimos sua senha e nunca baixamos demos da FACEIT.",
+    "Conecte sua conta FACEIT para importar suas partidas de CS2. Nunca pedimos sua senha. Caso queira, importaremos os dados prontos das suas partidas automaticamente.",
   "faceit.state.disconnected": "Não conectada",
   "faceit.state.connected": "Conectada",
   "faceit.state.syncing": "Sincronizando",
@@ -1163,8 +1165,6 @@ export const ptBR = {
   "steam.field.profileVisibility": "Perfil Steam",
   "steam.visibility.public": "Público",
   "steam.visibility.private": "Privado",
-  "steam.note.identityOnly":
-    "O login da Steam prova QUEM você é. Ele não traz partidas nem estatísticas: dados de desempenho continuam vindo das demos e da FACEIT.",
   "steam.note.unlinkKeepsHistory":
     "Desvincular não apaga nada: partidas, análises e histórico continuam no lugar.",
   "steam.unavailable": "A vinculação com a Steam ainda não está configurada neste ambiente.",
