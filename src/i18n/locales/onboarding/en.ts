@@ -48,7 +48,6 @@ export const onboardingEn = {
   "onb.faceit.skipNote": "You can connect FACEIT later, in Connected accounts.",
   "onb.ext.title": "Install the CS2 PRO Match Importer",
   "onb.ext.body": "The desktop browser extension helps find and send your demos automatically.",
-  "onb.ext.i3": 'Click "I\'ve installed it — check".',
   "onb.ext.install": "Install extension",
   "onb.ext.recheck": "I've installed it — check",
   "onb.ext.desktopOnly":

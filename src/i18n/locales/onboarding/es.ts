@@ -49,7 +49,6 @@ export const onboardingEs = {
   "onb.ext.title": "Instala el CS2 PRO Match Importer",
   "onb.ext.body":
     "La extensión para navegador de escritorio ayuda a encontrar y enviar las demos de forma automática.",
-  "onb.ext.i3": 'Haz clic en "Ya la instalé — verificar".',
   "onb.ext.install": "Instalar extensión",
   "onb.ext.recheck": "Ya la instalé — verificar",
   "onb.ext.desktopOnly":

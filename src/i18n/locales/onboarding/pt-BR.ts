@@ -50,7 +50,6 @@ export const onboardingPtBR = {
   "onb.ext.title": "Instale o CS2 PRO Match Importer",
   "onb.ext.body":
     "A extensão para navegador de computador ajuda a encontrar e enviar as demos de forma automática.",
-  "onb.ext.i3": 'Clique em "Já instalei — verificar".',
   "onb.ext.install": "Instalar extensão",
   "onb.ext.recheck": "Já instalei — verificar",
   "onb.ext.desktopOnly":
