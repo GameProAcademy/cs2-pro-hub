@@ -95,7 +95,7 @@ function ListingEditor({
         <span className="font-medium text-foreground">{t("team.finder.rolesWanted")}</span>
         <RoleChips
           selected={l.roles}
-          onToggle={(r) => setL({ ...l, roles: toggle(l.roles, r as FinderRole) })}
+          onToggle={(r) => setL((l) => ({ ...l, roles: toggle(l.roles, r as FinderRole) }))}
         />
       </div>
       <div className="grid gap-3 sm:grid-cols-4">
@@ -154,11 +154,14 @@ function ListingEditor({
       </label>
       <div className="space-y-1 text-sm">
         <span className="font-medium text-foreground">{t("team.lft.days")}</span>
-        <DayChips days={l.days} onToggle={(d) => setL({ ...l, days: toggle(l.days, d) })} />
+        <DayChips
+          days={l.days}
+          onToggle={(d) => setL((l) => ({ ...l, days: toggle(l.days, d) }))}
+        />
         <PeriodChips
           periods={l.periods}
           onToggle={(p) =>
-            setL({ ...l, periods: toggle(l.periods, p as Listing["periods"][number]) })
+            setL((l) => ({ ...l, periods: toggle(l.periods, p as Listing["periods"][number]) }))
           }
         />
       </div>
@@ -168,7 +171,7 @@ function ListingEditor({
             key={m}
             type="button"
             aria-pressed={l.maps.includes(m)}
-            onClick={() => setL({ ...l, maps: toggle(l.maps, m) })}
+            onClick={() => setL((l) => ({ ...l, maps: toggle(l.maps, m) }))}
             className={cn(
               "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
               l.maps.includes(m)
@@ -186,7 +189,7 @@ function ListingEditor({
             key={x}
             type="button"
             aria-pressed={l.languages.includes(x)}
-            onClick={() => setL({ ...l, languages: toggle(l.languages, x) })}
+            onClick={() => setL((l) => ({ ...l, languages: toggle(l.languages, x) }))}
             className={cn(
               "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
               l.languages.includes(x)

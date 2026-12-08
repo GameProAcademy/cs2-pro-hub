@@ -65,6 +65,7 @@ import { Route as AuthenticatedTeamIndexRouteImport } from './routes/_authentica
 import { Route as AuthenticatedTeamActivateRouteImport } from './routes/_authenticated/team.activate'
 import { Route as AuthenticatedTeamInvitesRouteImport } from './routes/_authenticated/team.invites'
 import { Route as AuthenticatedTeamRecruitRouteImport } from './routes/_authenticated/team.recruit'
+import { Route as AuthenticatedTeamScoutRouteImport } from './routes/_authenticated/team.scout'
 import { Route as AuthenticatedTeamSettingsRouteImport } from './routes/_authenticated/team.settings'
 import { Route as AuthenticatedTeamsIndexRouteImport } from './routes/_authenticated/teams.index'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
@@ -379,6 +380,11 @@ const AuthenticatedTeamRecruitRoute =
     path: '/team/recruit',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamScoutRoute = AuthenticatedTeamScoutRouteImport.update({
+  id: '/team/scout',
+  path: '/team/scout',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamSettingsRoute =
   AuthenticatedTeamSettingsRouteImport.update({
     id: '/team/settings',
@@ -533,6 +539,7 @@ export interface FileRoutesByFullPath {
   '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/team/recruit': typeof AuthenticatedTeamRecruitRoute
+  '/team/scout': typeof AuthenticatedTeamScoutRoute
   '/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
@@ -606,6 +613,7 @@ export interface FileRoutesByTo {
   '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/team/recruit': typeof AuthenticatedTeamRecruitRoute
+  '/team/scout': typeof AuthenticatedTeamScoutRoute
   '/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
@@ -682,6 +690,7 @@ export interface FileRoutesById {
   '/_authenticated/team/activate': typeof AuthenticatedTeamActivateRoute
   '/_authenticated/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/_authenticated/team/recruit': typeof AuthenticatedTeamRecruitRoute
+  '/_authenticated/team/scout': typeof AuthenticatedTeamScoutRoute
   '/_authenticated/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
@@ -758,6 +767,7 @@ export interface FileRouteTypes {
     | '/team/activate'
     | '/team/invites'
     | '/team/recruit'
+    | '/team/scout'
     | '/team/settings'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
@@ -831,6 +841,7 @@ export interface FileRouteTypes {
     | '/team/activate'
     | '/team/invites'
     | '/team/recruit'
+    | '/team/scout'
     | '/team/settings'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
@@ -906,6 +917,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team/activate'
     | '/_authenticated/team/invites'
     | '/_authenticated/team/recruit'
+    | '/_authenticated/team/scout'
     | '/_authenticated/team/settings'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
@@ -1350,6 +1362,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamRecruitRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team/scout': {
+      id: '/_authenticated/team/scout'
+      path: '/team/scout'
+      fullPath: '/team/scout'
+      preLoaderRoute: typeof AuthenticatedTeamScoutRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/team/settings': {
       id: '/_authenticated/team/settings'
       path: '/team/settings'
@@ -1543,6 +1562,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTeamActivateRoute: typeof AuthenticatedTeamActivateRoute
   AuthenticatedTeamInvitesRoute: typeof AuthenticatedTeamInvitesRoute
   AuthenticatedTeamRecruitRoute: typeof AuthenticatedTeamRecruitRoute
+  AuthenticatedTeamScoutRoute: typeof AuthenticatedTeamScoutRoute
   AuthenticatedTeamSettingsRoute: typeof AuthenticatedTeamSettingsRoute
   AuthenticatedTeamIndexRoute: typeof AuthenticatedTeamIndexRoute
   AuthenticatedTeamsIndexRoute: typeof AuthenticatedTeamsIndexRoute
@@ -1580,6 +1600,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTeamActivateRoute: AuthenticatedTeamActivateRoute,
   AuthenticatedTeamInvitesRoute: AuthenticatedTeamInvitesRoute,
   AuthenticatedTeamRecruitRoute: AuthenticatedTeamRecruitRoute,
+  AuthenticatedTeamScoutRoute: AuthenticatedTeamScoutRoute,
   AuthenticatedTeamSettingsRoute: AuthenticatedTeamSettingsRoute,
   AuthenticatedTeamIndexRoute: AuthenticatedTeamIndexRoute,
   AuthenticatedTeamsIndexRoute: AuthenticatedTeamsIndexRoute,

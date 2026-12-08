@@ -9,16 +9,16 @@
 
 ## 0. Veredito
 
-| Parte pedida | Viável? | Mexe no motor/parser? | Observação |
-| --- | --- | --- | --- |
-| Menu e área "Time", criar o time, nome bloqueado pelo criador | Sim | Não | Tabelas novas e RLS; o nome aparece no perfil de todos por leitura, sem copiar o nome para o perfil de cada um |
-| Adicionar pelo ID público, convidar por e-mail ou WhatsApp | Sim | Não | O ID público de 6 caracteres e o e-mail transacional (5 idiomas) já existem; o WhatsApp é um link `wa.me`, sem API paga |
-| 5 jogadores + técnico (6º membro ou um dos jogadores) | Sim | Não | Papel no time separado do `user_roles` da plataforma |
-| Comparar estatísticas, métricas, DNA e PRO Score dos membros | Sim | Não | Leitura no servidor, condicionada à associação ao time, com o mesmo padrão do perfil público (`publicProfile.functions.ts`) |
-| Estatísticas **de time** (mapas, pistol, conversão, trade, plant/retake, onde errou e onde acertou) a partir das demos já enviadas | Sim | Não | Os fatos canônicos já trazem os 10 jogadores de cada partida. Cálculo novo de nível de time, que não concorre com nenhuma métrica individual |
-| Prancheta 2D do time (todos desenham, inclusive o técnico) | Sim | Não | Reaproveita o desenho tático do VGL 7.0 (`shapes.ts`, `TacticalDrawing`), em uma tabela própria do time |
-| **Uma demo alimentar os 5 perfis individuais de uma vez** | Sim, tecnicamente | **Sim: precisa de uma mudança aditiva no estágio de projeção da ingestão** | É a única parte que esbarra na regra "não modificar o motor/pipeline". Exige autorização específica sua (Gate G3, §9) |
-| Casar jogadores da demo "pelos nicks" | Parcial | Não | **[DECISÃO]** O casamento automático usa só o SteamID64 verificado por OpenID (regra que já existe). O nick serve apenas como sugestão que o próprio membro confirma. Nicks mudam e colidem |
+| Parte pedida                                                                                                                       | Viável?           | Mexe no motor/parser?                                                      | Observação                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu e área "Time", criar o time, nome bloqueado pelo criador                                                                      | Sim               | Não                                                                        | Tabelas novas e RLS; o nome aparece no perfil de todos por leitura, sem copiar o nome para o perfil de cada um                                                                              |
+| Adicionar pelo ID público, convidar por e-mail ou WhatsApp                                                                         | Sim               | Não                                                                        | O ID público de 6 caracteres e o e-mail transacional (5 idiomas) já existem; o WhatsApp é um link `wa.me`, sem API paga                                                                     |
+| 5 jogadores + técnico (6º membro ou um dos jogadores)                                                                              | Sim               | Não                                                                        | Papel no time separado do `user_roles` da plataforma                                                                                                                                        |
+| Comparar estatísticas, métricas, DNA e PRO Score dos membros                                                                       | Sim               | Não                                                                        | Leitura no servidor, condicionada à associação ao time, com o mesmo padrão do perfil público (`publicProfile.functions.ts`)                                                                 |
+| Estatísticas **de time** (mapas, pistol, conversão, trade, plant/retake, onde errou e onde acertou) a partir das demos já enviadas | Sim               | Não                                                                        | Os fatos canônicos já trazem os 10 jogadores de cada partida. Cálculo novo de nível de time, que não concorre com nenhuma métrica individual                                                |
+| Prancheta 2D do time (todos desenham, inclusive o técnico)                                                                         | Sim               | Não                                                                        | Reaproveita o desenho tático do VGL 7.0 (`shapes.ts`, `TacticalDrawing`), em uma tabela própria do time                                                                                     |
+| **Uma demo alimentar os 5 perfis individuais de uma vez**                                                                          | Sim, tecnicamente | **Sim: precisa de uma mudança aditiva no estágio de projeção da ingestão** | É a única parte que esbarra na regra "não modificar o motor/pipeline". Exige autorização específica sua (Gate G3, §9)                                                                       |
+| Casar jogadores da demo "pelos nicks"                                                                                              | Parcial           | Não                                                                        | **[DECISÃO]** O casamento automático usa só o SteamID64 verificado por OpenID (regra que já existe). O nick serve apenas como sugestão que o próprio membro confirma. Nicks mudam e colidem |
 
 **Consigo fazer?** Sim, tudo, desde que você aprove antes os gates da §16: migrations, a mudança aditiva na projeção (se quiser o "1 demo → 5 perfis"), o texto dos e-mails de convite, e contas de teste com 2 a 6 usuários para validar em produção. Sem o Gate G3, entrego a função Time completa, mas a demo enviada pelo time alimenta a área do time e o perfil de quem enviou, e não os perfis individuais dos outros 4.
 
@@ -60,17 +60,17 @@
 
 ### 1.3 Peças reaproveitáveis
 
-| Peça | Onde | Uso no Time |
-| --- | --- | --- |
-| Desenho tático (formas, validação zod, desfazer/refazer, limites) | `src/lib/annotations/shapes.ts`, `src/components/real/TacticalDrawing.tsx`, tabela `tactical_annotations` (migration `20261203140000`) | Base da prancheta do time (schema v2 com tokens de jogador e utilitária) |
-| Radar 2D (1024 px, níveis, `mapSupport`) | `src/lib/spatial/maps.ts`, `radarAssets.ts` — mapas: ancient, anubis, cache, dust2, inferno, mirage, nuke, overpass, train, vertigo | Fundo da prancheta e dos mapas do time |
-| Movimento, presença, detonações, economia | `src/lib/spatial/movement.ts`, `UtilityDetonations.tsx`, `RealRounds.tsx` (`EconomyFlow`) | Visões de time com os mesmos contratos |
-| E-mail transacional (Hostinger Mail API, templates, 5 idiomas, retry sem duplicar) | `src/lib/email/*` (`email.transport.server.ts`, `email.templates.ts`, `email.dispatch.server.ts`) | Convite por e-mail |
-| Notificações | tabela `notifications` (`category, type, params, link, read_at`) | Convite recebido, aceito, demo do time processada |
-| Navegação em 5 áreas | `src/config/navigation.ts` (`navAreas`: home, matches, game, training, coach) | Nova área `team`, condicional |
-| i18n por módulo | `src/i18n/locales/<módulo>/<locale>.ts` (38 módulos) + teste de paridade (padrão `vgl7I18n.test.ts`) | Módulo `team` |
-| Radar oficial do DNA | `src/components/charts/DnaRadarChart.tsx`, `DnaRadarA.tsx` | Comparação por membro, sem criar um segundo radar |
-| `pro-score-v1`, DNA, `arsenal-v1` | já em produção | Exibidos por membro, sem alteração |
+| Peça                                                                               | Onde                                                                                                                                   | Uso no Time                                                              |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Desenho tático (formas, validação zod, desfazer/refazer, limites)                  | `src/lib/annotations/shapes.ts`, `src/components/real/TacticalDrawing.tsx`, tabela `tactical_annotations` (migration `20261203140000`) | Base da prancheta do time (schema v2 com tokens de jogador e utilitária) |
+| Radar 2D (1024 px, níveis, `mapSupport`)                                           | `src/lib/spatial/maps.ts`, `radarAssets.ts` — mapas: ancient, anubis, cache, dust2, inferno, mirage, nuke, overpass, train, vertigo    | Fundo da prancheta e dos mapas do time                                   |
+| Movimento, presença, detonações, economia                                          | `src/lib/spatial/movement.ts`, `UtilityDetonations.tsx`, `RealRounds.tsx` (`EconomyFlow`)                                              | Visões de time com os mesmos contratos                                   |
+| E-mail transacional (Hostinger Mail API, templates, 5 idiomas, retry sem duplicar) | `src/lib/email/*` (`email.transport.server.ts`, `email.templates.ts`, `email.dispatch.server.ts`)                                      | Convite por e-mail                                                       |
+| Notificações                                                                       | tabela `notifications` (`category, type, params, link, read_at`)                                                                       | Convite recebido, aceito, demo do time processada                        |
+| Navegação em 5 áreas                                                               | `src/config/navigation.ts` (`navAreas`: home, matches, game, training, coach)                                                          | Nova área `team`, condicional                                            |
+| i18n por módulo                                                                    | `src/i18n/locales/<módulo>/<locale>.ts` (38 módulos) + teste de paridade (padrão `vgl7I18n.test.ts`)                                   | Módulo `team`                                                            |
+| Radar oficial do DNA                                                               | `src/components/charts/DnaRadarChart.tsx`, `DnaRadarA.tsx`                                                                             | Comparação por membro, sem criar um segundo radar                        |
+| `pro-score-v1`, DNA, `arsenal-v1`                                                  | já em produção                                                                                                                         | Exibidos por membro, sem alteração                                       |
 
 ### 1.4 O que não existe
 
@@ -109,14 +109,14 @@
 
 ### 2.3 Produtos de referência (padrões de UX)
 
-| Produto | Padrão útil |
-| --- | --- |
-| RoundIQ | Fluxo Importar → Revisar → Preparar; anotar no mapa; "mover a chamada para o Strat Builder"; workspace pessoal ou de time |
-| ValoPlant (Valorant) | "Replay → estratégia em um clique": qualquer momento do replay vira uma prancheta editável |
-| csdb.gg Tactical Board | 5 TR + 5 CT, utilitária e setas no radar real; compartilhar por link |
-| ProStack CS2 | "Química do stack" e builder por mapa e lado (defaults, execs, anti-eco, retakes) |
-| Vodon (r/LearnCSGO) | Várias visões sincronizadas e anotação em quadro salva como bookmark para o técnico apresentar ao time |
-| Leetify / Skybox / Noesis / Refrag | Estatísticas pesadas e replay 2D; o Skybox é usado por times profissionais |
+| Produto                            | Padrão útil                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| RoundIQ                            | Fluxo Importar → Revisar → Preparar; anotar no mapa; "mover a chamada para o Strat Builder"; workspace pessoal ou de time |
+| ValoPlant (Valorant)               | "Replay → estratégia em um clique": qualquer momento do replay vira uma prancheta editável                                |
+| csdb.gg Tactical Board             | 5 TR + 5 CT, utilitária e setas no radar real; compartilhar por link                                                      |
+| ProStack CS2                       | "Química do stack" e builder por mapa e lado (defaults, execs, anti-eco, retakes)                                         |
+| Vodon (r/LearnCSGO)                | Várias visões sincronizadas e anotação em quadro salva como bookmark para o técnico apresentar ao time                    |
+| Leetify / Skybox / Noesis / Refrag | Estatísticas pesadas e replay 2D; o Skybox é usado por times profissionais                                                |
 
 ### 2.4 Referências de UI (Dribbble/Behance)
 
@@ -146,6 +146,7 @@ Fontes ao final (§19).
    - `player`: um dos 5 jogadores acumula o papel de técnico.
 
    Mudar o modo é possível nas Configurações (só o dono).
+
 3. **Um time ativo por usuário como jogador** (MVP). O técnico dedicado também participa de 1 time no MVP. Vários times por técnico fica para a v2.
 4. **Papéis no time:**
    - `owner` (criador): único que renomeia, dissolve, transfere a posse e muda o `coach_mode`;
@@ -157,22 +158,25 @@ Fontes ao final (§19).
    - `can_upload_team_demo`;
    - `can_edit_board` (padrão: todos podem desenhar);
    - `can_manage_reviews`.
+
 5. **Nome do time:**
    - 3–32 caracteres, único entre os times ativos (sem distinguir maiúsculas), com filtro de palavras proibidas;
    - TAG opcional de 2–5 caracteres;
    - só o `owner` edita.
 
    No perfil e no perfil público de cada membro, o nome vem **da associação ao time, por leitura**. Nada é copiado para `player_profiles.team`. Enquanto o usuário estiver em um time, o campo livre `team` fica oculto ou somente leitura no formulário do perfil; ao sair, o campo antigo volta.
+
 6. **Consentimento (LGPD):** ao aceitar um convite, o membro vê o que os colegas e o técnico vão ver:
    - as métricas oficiais, o PRO Score, o DNA e o Arsenal dele;
    - as partidas em que jogou com o time.
 
    Isso vale **mesmo que o perfil público dele esteja desligado**. Sair do time revoga o acesso na hora. O SteamID nunca é mostrado a colegas.
+
 7. **Saída, posse e dissolução:**
    - um membro sai quando quiser;
    - o dono precisa transferir a posse antes de sair ou dissolver o time;
    - ao dissolver, o time é arquivado: a prancheta e as revisões ficam só para leitura do ex-dono por 30 dias e depois são apagadas.
-   - *Pendência de decisão:* a retenção de 30 dias.
+   - _Pendência de decisão:_ a retenção de 30 dias.
 8. **Partida do time** = partida canônica em que **pelo menos 3 membros ativos** estão no **mesmo time da partida**, identificados pelo SteamID64 verificado. Partidas com os 5 recebem o selo "Line-up completa". **[DECISÃO]** O limite de 3 é ajustável.
 
 ---
@@ -282,11 +286,11 @@ Todas registram eventos em `notifications`.
 
 ### 5.2 Convidar
 
-| Canal | Como | Segurança |
-| --- | --- | --- |
-| **ID público (6 caracteres)** | O dono digita o ID e vê só o avatar e o nick (lookup mínimo). Envia; o convidado recebe uma notificação e aceita na área Time | Lookup com limite de taxa; não revela se o perfil é público; recusa quem já está em um time sem dizer de qual |
-| **E-mail** | Template `team_invite` nos 5 idiomas, via `sendTransactionalEmail`. O link `/team/invite/<token>` leva ao login ou cadastro e depois à tela de aceite | O token tem 32 bytes aleatórios e só o hash é guardado; expira em 7 dias e vale uma vez; limite de 10 convites/dia por time; a resposta é idêntica exista ou não a conta (sem enumeração de e-mails) |
-| **WhatsApp** | Botão "Convidar pelo WhatsApp" que gera um token de link e abre `https://wa.me/?text=<mensagem + link>` | Mesmo token do link; nenhum número de telefone é guardado |
+| Canal                         | Como                                                                                                                                                  | Segurança                                                                                                                                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ID público (6 caracteres)** | O dono digita o ID e vê só o avatar e o nick (lookup mínimo). Envia; o convidado recebe uma notificação e aceita na área Time                         | Lookup com limite de taxa; não revela se o perfil é público; recusa quem já está em um time sem dizer de qual                                                                                        |
+| **E-mail**                    | Template `team_invite` nos 5 idiomas, via `sendTransactionalEmail`. O link `/team/invite/<token>` leva ao login ou cadastro e depois à tela de aceite | O token tem 32 bytes aleatórios e só o hash é guardado; expira em 7 dias e vale uma vez; limite de 10 convites/dia por time; a resposta é idêntica exista ou não a conta (sem enumeração de e-mails) |
+| **WhatsApp**                  | Botão "Convidar pelo WhatsApp" que gera um token de link e abre `https://wa.me/?text=<mensagem + link>`                                               | Mesmo token do link; nenhum número de telefone é guardado                                                                                                                                            |
 
 **Convidado sem conta:**
 
@@ -330,16 +334,16 @@ Rota `src/routes/_authenticated/team.tsx`, com sub-rotas:
 
 **Navegação:** nova `NavArea` `team` em `src/config/navigation.ts`, **visível só quando `my_active_team()` não é nulo ou há convite pendente**. É o "menu que surge". No celular, a barra inferior hoje tem as áreas principais; o Time entra como 6º ícone só para quem tem time. **[DECISÃO]** A alternativa é agrupar Time dentro de "Coach", mas não recomendo.
 
-| Seção | Conteúdo | Fonte dos dados |
-| --- | --- | --- |
-| **Visão geral** | Cabeçalho do time (nome, TAG, técnico, forma recente V/D); 5 cards de line-up (avatar, função, PRO Score, 3 métricas-chave, estado do dado); últimas partidas do time; 3 destaques (melhor mapa, pior conversão, próxima ação da última revisão) | Overview de cada membro (lista branca) + `cs2.team-analytics.v1` |
-| **Elenco e comparação** | Tabela de comparação em faixas (ADR, KAST, rating, HS%, opening, trade, clutch, utilitária, flash assist), com melhor e pior marcados e filtro por mapa e lado; radar oficial do DNA **por membro, lado a lado** (mesmo componente, sem um radar novo); Arsenal resumido | `loadPlayerOverview` + snapshots do DNA + `pro-score-v1` + `arsenal-v1`, sem recálculo |
-| **Partidas do time** | Lista das partidas do time (§3.8) com placar, mapa, selo "line-up completa", quem enviou; ao abrir, mostra o placar dos 10 com o time destacado | Canônico (leitura no servidor, condicionada ao time) |
-| **Mapas** | Pool de mapas: win rate, CT × TR, pistolas, rounds jogados, amostra; mapa de calor de presença e detonações do time (contratos do VGL 7.0 aplicados aos 5) | `cs2.team-analytics.v1` + `movement`/`detonations` |
-| **Rounds e situações** | Pistol, conversão de eco/force/anti-eco, taxa de plant, vitória pós-plant, retake, conversão de vantagem numérica (5v4 e 4v5), trade do time, opening → round ganho, clutches por situação | `cs2.team-analytics.v1` |
-| **Prancheta** | Radar com níveis; tokens T1–T5/CT1–CT5 com o nick dos membros; utilitária (smoke, flash, molotov, HE); setas, linhas, texto; **passos** (timeline da execução); notas estruturadas (quem inicia, utilitária obrigatória, abortar, plano B); biblioteca por mapa, lado e tipo; "abrir do replay" (o round vira prancheta) | `team_strats` |
-| **Revisão** | "Onde o time errou e onde acertou": achados por regra (§8.3) com link para o replay no tick; o técnico cria a sessão (pergunta + rounds) e registra 1–2 ações que aparecem na Visão geral até a próxima revisão | `team_reviews` + `cs2.team-analytics.v1` |
-| **Configurações** | Nome e TAG (só o dono), modo do técnico, permissões por membro, convites pendentes, transferir posse, sair, dissolver | RPCs da §4 |
+| Seção                   | Conteúdo                                                                                                                                                                                                                                                                                                                 | Fonte dos dados                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **Visão geral**         | Cabeçalho do time (nome, TAG, técnico, forma recente V/D); 5 cards de line-up (avatar, função, PRO Score, 3 métricas-chave, estado do dado); últimas partidas do time; 3 destaques (melhor mapa, pior conversão, próxima ação da última revisão)                                                                         | Overview de cada membro (lista branca) + `cs2.team-analytics.v1`                       |
+| **Elenco e comparação** | Tabela de comparação em faixas (ADR, KAST, rating, HS%, opening, trade, clutch, utilitária, flash assist), com melhor e pior marcados e filtro por mapa e lado; radar oficial do DNA **por membro, lado a lado** (mesmo componente, sem um radar novo); Arsenal resumido                                                 | `loadPlayerOverview` + snapshots do DNA + `pro-score-v1` + `arsenal-v1`, sem recálculo |
+| **Partidas do time**    | Lista das partidas do time (§3.8) com placar, mapa, selo "line-up completa", quem enviou; ao abrir, mostra o placar dos 10 com o time destacado                                                                                                                                                                          | Canônico (leitura no servidor, condicionada ao time)                                   |
+| **Mapas**               | Pool de mapas: win rate, CT × TR, pistolas, rounds jogados, amostra; mapa de calor de presença e detonações do time (contratos do VGL 7.0 aplicados aos 5)                                                                                                                                                               | `cs2.team-analytics.v1` + `movement`/`detonations`                                     |
+| **Rounds e situações**  | Pistol, conversão de eco/force/anti-eco, taxa de plant, vitória pós-plant, retake, conversão de vantagem numérica (5v4 e 4v5), trade do time, opening → round ganho, clutches por situação                                                                                                                               | `cs2.team-analytics.v1`                                                                |
+| **Prancheta**           | Radar com níveis; tokens T1–T5/CT1–CT5 com o nick dos membros; utilitária (smoke, flash, molotov, HE); setas, linhas, texto; **passos** (timeline da execução); notas estruturadas (quem inicia, utilitária obrigatória, abortar, plano B); biblioteca por mapa, lado e tipo; "abrir do replay" (o round vira prancheta) | `team_strats`                                                                          |
+| **Revisão**             | "Onde o time errou e onde acertou": achados por regra (§8.3) com link para o replay no tick; o técnico cria a sessão (pergunta + rounds) e registra 1–2 ações que aparecem na Visão geral até a próxima revisão                                                                                                          | `team_reviews` + `cs2.team-analytics.v1`                                               |
+| **Configurações**       | Nome e TAG (só o dono), modo do técnico, permissões por membro, convites pendentes, transferir posse, sair, dissolver                                                                                                                                                                                                    | RPCs da §4                                                                             |
 
 Estados obrigatórios em todas as seções: carregando, vazio ("o time ainda não tem partidas juntas"), parcial, amostra insuficiente, erro. Estados de dado: OBSERVED / PARTIAL / NOT_OBSERVED / NOT_MEASURED / UNAVAILABLE / INSUFFICIENT_SAMPLE / UNKNOWN. **NULL ≠ ZERO.**
 
@@ -358,6 +362,7 @@ Estados obrigatórios em todas as seções: carregando, vazio ("o time ainda nã
   - **e** pelo menos um membro ativo tem acesso a elas (`owns_canonical_match` do ponto de vista de algum membro: ele enviou ou está vinculado).
 
   Assim o time nunca vê uma partida que nenhum membro trouxe para a plataforma.
+
 - **Cache:** React Query no cliente; o agregado do time pode ser recalculado sob demanda. Nenhuma tabela de cache no MVP.
 
 ---
@@ -369,22 +374,24 @@ Módulo puro `src/lib/team/teamAnalytics.ts`, com testes, a partir de `match_rou
 **Não altera nem substitui nenhuma métrica individual.** É uma camada nova de nível de time, rotulada como tal. A partir de ~20 rounds por situação, o número aparece; abaixo disso, `INSUFFICIENT_SAMPLE`.
 
 ### 8.1 Por mapa e lado
+
 - Rounds ganhos e jogados por lado (o lado do time vem de `round_players.side` dos membros).
 - Pistolas: rounds 1 e 13 em MR12. **[HIPÓTESE]** Validar com `match_rounds` em partidas com prorrogação.
 
 ### 8.2 Situações
-| Métrica | Definição | Dados |
-| --- | --- | --- |
-| Opening do time | % de rounds em que o primeiro kill foi do time | `round_players.opening_kill/opening_death` |
-| Opening → round | % de rounds ganhos dado o opening do time / dado o opening sofrido | idem + `match_rounds.winner_team` |
-| Mortes de abertura sem trade | % de opening deaths do time sem trade na janela de 5 s (`TRADE_WINDOW_SECONDS`) | `round_players.traded` |
-| Trade do time | trades feitos ÷ mortes de membros passíveis de trade | `round_players.trade_kill/traded` |
-| Taxa de plant (TR) | rounds TR com plant ÷ rounds TR | `match_rounds.bomb_planted` |
-| Pós-plant (TR) | vitórias ÷ plants | idem + vencedor |
-| Retake/hold (CT) | rounds CT com plant adversário vencidos ÷ rounds CT com plant | idem |
-| Conversão 5v4 / 4v5 | vitória após o primeiro kill a favor / contra | sequência de kills de `round_events` |
-| Economia | conversão por tipo de compra do time (eco/force/full) | `cs2.economy.v1` existente + `round_players.equipment_value` |
-| Clutch | situações 1vN dos membros e vitórias | sequência de kills + sobreviventes |
+
+| Métrica                      | Definição                                                                       | Dados                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Opening do time              | % de rounds em que o primeiro kill foi do time                                  | `round_players.opening_kill/opening_death`                   |
+| Opening → round              | % de rounds ganhos dado o opening do time / dado o opening sofrido              | idem + `match_rounds.winner_team`                            |
+| Mortes de abertura sem trade | % de opening deaths do time sem trade na janela de 5 s (`TRADE_WINDOW_SECONDS`) | `round_players.traded`                                       |
+| Trade do time                | trades feitos ÷ mortes de membros passíveis de trade                            | `round_players.trade_kill/traded`                            |
+| Taxa de plant (TR)           | rounds TR com plant ÷ rounds TR                                                 | `match_rounds.bomb_planted`                                  |
+| Pós-plant (TR)               | vitórias ÷ plants                                                               | idem + vencedor                                              |
+| Retake/hold (CT)             | rounds CT com plant adversário vencidos ÷ rounds CT com plant                   | idem                                                         |
+| Conversão 5v4 / 4v5          | vitória após o primeiro kill a favor / contra                                   | sequência de kills de `round_events`                         |
+| Economia                     | conversão por tipo de compra do time (eco/force/full)                           | `cs2.economy.v1` existente + `round_players.equipment_value` |
+| Clutch                       | situações 1vN dos membros e vitórias                                            | sequência de kills + sobreviventes                           |
 
 ### 8.3 "Onde errou / onde acertou" (regras determinísticas, nunca IA livre)
 
@@ -410,12 +417,12 @@ Ordenados por impacto (rounds afetados).
 
 **Situação atual [FATO]:** a demo enviada por A gera o canônico (10 jogadores) e a projeção só de A. Os outros 4 só ganham `match_metrics`, DNA e o lugar na lista de partidas deles se eles mesmos enviarem a mesma demo (o canônico deduplica e projeta para cada um). Isso já funciona hoje e não precisa de mudança: é a opção D, abaixo.
 
-| Opção | O que muda | Custo e risco | Perfis individuais alimentados? |
-| --- | --- | --- | --- |
-| **A — Distribuição dentro do job (recomendada se autorizada)** | Bloco aditivo em `processJob` (`jobs.server.ts`, depois da projeção de quem enviou), só quando o upload está em `team_demo_uploads`. Para cada membro ativo com Steam verificado presente na demo e no mesmo time da partida: `computeMetrics` + `extractFeatures` + `persist_demo_projection(player_id=membro, _job_result=null)` + vínculo do participante (`internal_player_id`) por uma RPC nova e estreita `link_team_participant`, que grava só esse campo e só por SteamID verificado + snapshot do DNA do membro. | Parser roda 1 vez. Toca a etapa de projeção da ingestão e um fato de identidade canônico: **viola a regra atual sem autorização específica**. Precisa repetir os testes de fila e recuperação (R11) e de contrato | Sim |
-| **B — Jobs derivados por membro** | Para cada membro, um `demo_jobs` derivado sobre o mesmo arquivo, com `declared_participant_key` resolvido pelo SteamID; o pipeline roda normalmente para cada um | Parser roda até 5×; mexe na fila e na retenção (o arquivo precisa existir até o último job); também precisa de autorização | Sim |
-| **C — Só área do time** | Nada no pipeline. A demo do time alimenta a área do time (§7–8) e o perfil de quem enviou | Zero risco no motor | Não (só quem enviou) |
-| **D — Cada membro "reivindica"** | Botão na Partida do time: "Adicionar esta partida ao meu perfil", que reusa o envio do mesmo arquivo pelo próprio membro (o caminho atual de dedupe) | Sem mudança no motor; precisa do arquivo da demo ainda retido, ou que o membro tenha o arquivo | Sim, um a um |
+| Opção                                                          | O que muda                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Custo e risco                                                                                                                                                                                                     | Perfis individuais alimentados? |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| **A — Distribuição dentro do job (recomendada se autorizada)** | Bloco aditivo em `processJob` (`jobs.server.ts`, depois da projeção de quem enviou), só quando o upload está em `team_demo_uploads`. Para cada membro ativo com Steam verificado presente na demo e no mesmo time da partida: `computeMetrics` + `extractFeatures` + `persist_demo_projection(player_id=membro, _job_result=null)` + vínculo do participante (`internal_player_id`) por uma RPC nova e estreita `link_team_participant`, que grava só esse campo e só por SteamID verificado + snapshot do DNA do membro. | Parser roda 1 vez. Toca a etapa de projeção da ingestão e um fato de identidade canônico: **viola a regra atual sem autorização específica**. Precisa repetir os testes de fila e recuperação (R11) e de contrato | Sim                             |
+| **B — Jobs derivados por membro**                              | Para cada membro, um `demo_jobs` derivado sobre o mesmo arquivo, com `declared_participant_key` resolvido pelo SteamID; o pipeline roda normalmente para cada um                                                                                                                                                                                                                                                                                                                                                          | Parser roda até 5×; mexe na fila e na retenção (o arquivo precisa existir até o último job); também precisa de autorização                                                                                        | Sim                             |
+| **C — Só área do time**                                        | Nada no pipeline. A demo do time alimenta a área do time (§7–8) e o perfil de quem enviou                                                                                                                                                                                                                                                                                                                                                                                                                                 | Zero risco no motor                                                                                                                                                                                               | Não (só quem enviou)            |
+| **D — Cada membro "reivindica"**                               | Botão na Partida do time: "Adicionar esta partida ao meu perfil", que reusa o envio do mesmo arquivo pelo próprio membro (o caminho atual de dedupe)                                                                                                                                                                                                                                                                                                                                                                      | Sem mudança no motor; precisa do arquivo da demo ainda retido, ou que o membro tenha o arquivo                                                                                                                    | Sim, um a um                    |
 
 **Recomendação:**
 
@@ -495,18 +502,18 @@ Também deve ser verificado na implementação **[HIPÓTESE]**: `loadPlayerOverv
 
 Cada PR passa por CI verde (Main required gates), merge via REST, deploy no Lovable, verificação do bundle e validação em produção.
 
-| Fase | PR | Conteúdo | Critério de aceite |
-| --- | --- | --- | --- |
-| T0 | docs | Este plano em `docs/team/TEAM_IMPLEMENTATION_PLAN.md` + `TEAM_DATA_GOVERNANCE.md` + checkpoint | Docs mergeados |
-| T1 | migration (**Gate G1**) | Tabelas, funções, RLS e RPCs da §4 | RLS ligado; `anon` sem grants; sonda de IDOR em bloco DO (como no VGL 7.0); registro da migration |
-| T2 | backend | `src/lib/team/*.functions.ts` (criar, convidar, aceitar, sair, permissões), template `team_invite` (**Gate G2**: texto), notificações | Testes unitários das regras (limite de 5+1, 1 time por usuário, token expirado, sem enumeração) |
-| T3 | UI base | Área `team` na navegação (condicional), wizard, line-up, convites (ID, e-mail, WhatsApp), aceite com consentimento, Configurações, nome do time no perfil e no perfil público (leitura) | E2E em produção com 2+ contas (**Gate G4**) |
-| T4 | analytics | `cs2.team-analytics.v1` puro + testes com fixtures; Visão geral, Comparação, Partidas, Mapas, Rounds | Números conferidos à mão em 1 partida real; estados de amostra |
-| T5 | prancheta | `shapesSchema v2`, `TeamBoard`, `team_strats`, biblioteca, passos, notas, replay → prancheta | Salvar, abrir, editar e excluir por 2 membros; conflito de versão avisado |
-| T6 | revisão | Achados determinísticos (§8.3), sessões de revisão, ações na Visão geral | Achados com link para o tick certo |
-| T7 | envio do time | Upload marcado "do time" (`team_demo_uploads`), permissão `can_upload_team_demo`, opção D ("adicionar ao meu perfil") | Envio pelo time aparece na área do time; nada muda no pipeline |
-| T8 | distribuição (**Gate G3**, opcional) | Opção A atrás de flag; RPC `link_team_participant`; ajuste de leitura do overview se necessário | 1 demo → métricas, DNA e lista para todos os membros verificados; testes R11 verdes; motor e parser inalterados (versão do Railway igual) |
-| T9 | fechamento | i18n completo, a11y, celular e PWA, validação final em produção, `TEAM_FINAL_VALIDATION.md`, checkpoint central | Relatório A–F + "RESUMO PARA PRÓXIMA SESSÃO" |
+| Fase | PR                                   | Conteúdo                                                                                                                                                                                | Critério de aceite                                                                                                                        |
+| ---- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| T0   | docs                                 | Este plano em `docs/team/TEAM_IMPLEMENTATION_PLAN.md` + `TEAM_DATA_GOVERNANCE.md` + checkpoint                                                                                          | Docs mergeados                                                                                                                            |
+| T1   | migration (**Gate G1**)              | Tabelas, funções, RLS e RPCs da §4                                                                                                                                                      | RLS ligado; `anon` sem grants; sonda de IDOR em bloco DO (como no VGL 7.0); registro da migration                                         |
+| T2   | backend                              | `src/lib/team/*.functions.ts` (criar, convidar, aceitar, sair, permissões), template `team_invite` (**Gate G2**: texto), notificações                                                   | Testes unitários das regras (limite de 5+1, 1 time por usuário, token expirado, sem enumeração)                                           |
+| T3   | UI base                              | Área `team` na navegação (condicional), wizard, line-up, convites (ID, e-mail, WhatsApp), aceite com consentimento, Configurações, nome do time no perfil e no perfil público (leitura) | E2E em produção com 2+ contas (**Gate G4**)                                                                                               |
+| T4   | analytics                            | `cs2.team-analytics.v1` puro + testes com fixtures; Visão geral, Comparação, Partidas, Mapas, Rounds                                                                                    | Números conferidos à mão em 1 partida real; estados de amostra                                                                            |
+| T5   | prancheta                            | `shapesSchema v2`, `TeamBoard`, `team_strats`, biblioteca, passos, notas, replay → prancheta                                                                                            | Salvar, abrir, editar e excluir por 2 membros; conflito de versão avisado                                                                 |
+| T6   | revisão                              | Achados determinísticos (§8.3), sessões de revisão, ações na Visão geral                                                                                                                | Achados com link para o tick certo                                                                                                        |
+| T7   | envio do time                        | Upload marcado "do time" (`team_demo_uploads`), permissão `can_upload_team_demo`, opção D ("adicionar ao meu perfil")                                                                   | Envio pelo time aparece na área do time; nada muda no pipeline                                                                            |
+| T8   | distribuição (**Gate G3**, opcional) | Opção A atrás de flag; RPC `link_team_participant`; ajuste de leitura do overview se necessário                                                                                         | 1 demo → métricas, DNA e lista para todos os membros verificados; testes R11 verdes; motor e parser inalterados (versão do Railway igual) |
+| T9   | fechamento                           | i18n completo, a11y, celular e PWA, validação final em produção, `TEAM_FINAL_VALIDATION.md`, checkpoint central                                                                         | Relatório A–F + "RESUMO PARA PRÓXIMA SESSÃO"                                                                                              |
 
 Estimativa: 9–10 PRs. T1–T7 não dependem de mexer no motor. O T8 é isolado e pode ser pulado.
 
@@ -530,13 +537,13 @@ Estimativa: 9–10 PRs. T1–T7 não dependem de mexer no motor. O T8 é isolado
 
 ## 16. Autorizações necessárias (para eu executar sem parar)
 
-| Gate | O que você autoriza | Quando |
-| --- | --- | --- |
-| **G1** | Aplicar as migrations aditivas da função Time no Lovable Cloud (tabelas novas, funções, RLS) | Antes do T1 |
-| **G2** | Texto do e-mail de convite (eu redijo nos 5 idiomas e você aprova) e o uso do remetente transacional atual | Antes do T2 |
-| **G3** | (Opcional) Mudança **aditiva** na etapa de projeção da ingestão + RPC `link_team_participant` para a opção A | Antes do T8 |
-| **G4** | Contas de teste: 2 a 6 contas para validar convite, aceite e comparação. Eu não crio contas nem digito senhas; preciso que você crie ou indique as contas e faça o login nelas | Antes da validação do T3 |
-| **G5** | Decisões de produto marcadas **[DECISÃO]**: mínimo de 3 membros para "partida do time", 1 time por usuário, retenção de 30 dias após dissolver, Time como 6º ícone no celular | Antes do T1 (podem ser aceitas como estão) |
+| Gate   | O que você autoriza                                                                                                                                                            | Quando                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| **G1** | Aplicar as migrations aditivas da função Time no Lovable Cloud (tabelas novas, funções, RLS)                                                                                   | Antes do T1                                |
+| **G2** | Texto do e-mail de convite (eu redijo nos 5 idiomas e você aprova) e o uso do remetente transacional atual                                                                     | Antes do T2                                |
+| **G3** | (Opcional) Mudança **aditiva** na etapa de projeção da ingestão + RPC `link_team_participant` para a opção A                                                                   | Antes do T8                                |
+| **G4** | Contas de teste: 2 a 6 contas para validar convite, aceite e comparação. Eu não crio contas nem digito senhas; preciso que você crie ou indique as contas e faça o login nelas | Antes da validação do T3                   |
+| **G5** | Decisões de produto marcadas **[DECISÃO]**: mínimo de 3 membros para "partida do time", 1 time por usuário, retenção de 30 dias após dissolver, Time como 6º ícone no celular  | Antes do T1 (podem ser aceitas como estão) |
 
 ---
 

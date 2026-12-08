@@ -143,20 +143,26 @@ function Form({
             <RoleChips
               selected={d.secondaryRoles}
               onToggle={(r) =>
-                setD({
+                setD((d) => ({
                   ...d,
                   secondaryRoles: toggle(d.secondaryRoles, r as FinderRole).slice(0, 4),
-                })
+                }))
               }
             />
           </div>
           <div className="space-y-1 text-sm">
             <span className="font-medium text-foreground">{t("team.lft.days")}</span>
-            <DayChips days={d.days} onToggle={(x) => setD({ ...d, days: toggle(d.days, x) })} />
+            <DayChips
+              days={d.days}
+              onToggle={(x) => setD((d) => ({ ...d, days: toggle(d.days, x) }))}
+            />
             <PeriodChips
               periods={d.periods}
               onToggle={(x) =>
-                setD({ ...d, periods: toggle(d.periods, x as LftProfile["periods"][number]) })
+                setD((d) => ({
+                  ...d,
+                  periods: toggle(d.periods, x as LftProfile["periods"][number]),
+                }))
               }
             />
           </div>
@@ -168,7 +174,7 @@ function Form({
                   key={m}
                   type="button"
                   aria-pressed={d.maps.includes(m)}
-                  onClick={() => setD({ ...d, maps: toggle(d.maps, m) })}
+                  onClick={() => setD((d) => ({ ...d, maps: toggle(d.maps, m) }))}
                   className={cn(
                     "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
                     d.maps.includes(m)
@@ -237,7 +243,7 @@ function Form({
                 key={l}
                 type="button"
                 aria-pressed={d.languages.includes(l)}
-                onClick={() => setD({ ...d, languages: toggle(d.languages, l) })}
+                onClick={() => setD((d) => ({ ...d, languages: toggle(d.languages, l) }))}
                 className={cn(
                   "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
                   d.languages.includes(l)
