@@ -10,13 +10,20 @@ import { useState } from "react";
 
 import { DayChips, PeriodChips, RoleChips } from "@/components/team/FinderChips";
 import { useT, type TranslationKey } from "@/i18n";
-import { TEAM_LANGUAGES, TEAM_REGIONS, type TeamErrorCode } from "@/lib/team/teamCore";
+import type { FitPart } from "@/lib/team/candidateFit";
+import {
+  COMPETITIVE_GOALS,
+  TEAM_LANGUAGES,
+  TEAM_REGIONS,
+  type TeamErrorCode,
+} from "@/lib/team/teamCore";
 import { CS2_MAPS, FINDER_ROLES, PERIODS } from "@/lib/team/teamFinder.functions";
 import { inviteByPublicId } from "@/lib/team/teamInvites.functions";
 import {
   listScoutPlayers,
   listTeamTryouts,
   scheduleTryout,
+  setTryoutResult,
   toggleFavorite,
   updateTryout,
   type ScoutFilters,
@@ -37,6 +44,10 @@ const START: F = {
   map: null,
   day: null,
   period: null,
+  scoreMin: null,
+  scoreMax: null,
+  goal: null,
+  slot: "any",
   favoritesOnly: false,
   sort: "fit",
 };
@@ -51,10 +62,45 @@ function ErrorLine({ code }: { code: TeamErrorCode | null }) {
   );
 }
 
+const MARK = { yes: "✓", partial: "~", no: "✗", unknown: "–" } as const;
+
+/** Factual reason line for one criterion (never an inference about skill). */
+export function useFitReason() {
+  const t = useT();
+  const role = (r: string) =>
+    t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey));
+  return (part: FitPart): string => {
+    const r = part.reason;
+    if (!r) return t("team.scout.unknown");
+    const v = r.values;
+    switch (r.code) {
+      case "role_main":
+      case "role_secondary":
+        return t(`team.scout.why.${r.code}` as TranslationKey).replace(
+          "{x}",
+          v.map(role).join(", "),
+        );
+      case "level_in":
+      case "level_near":
+      case "level_out":
+        return t(`team.scout.why.${r.code}` as TranslationKey).replace("{x}", `${v[0]}–${v[1]}`);
+      case "availability":
+        return t("team.scout.why.availability").replace("{x}", v[0] ?? "0");
+      case "language_common":
+      case "maps_common":
+        return t(`team.scout.why.${r.code}` as TranslationKey).replace("{x}", v.join(", ") || "—");
+      default:
+        return t(`team.scout.why.${r.code}` as TranslationKey);
+    }
+  };
+}
+
 function FitBadge({ p }: { p: ScoutPlayer }) {
   const t = useT();
+  const why = useFitReason();
+  const good = p.fit.parts.filter((x) => x.mark === "yes" || x.mark === "partial");
   return (
-    <details className="group">
+    <details className="group min-w-40">
       <summary
         className="cursor-pointer list-none rounded-md border border-primary/40 bg-primary/10 px-3 py-1 text-center"
         data-fit={p.fit.fit ?? "na"}
@@ -66,17 +112,28 @@ function FitBadge({ p }: { p: ScoutPlayer }) {
           {p.fit.fit === null ? "—" : `${p.fit.fit}%`}
         </span>
       </summary>
-      <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+      <ul className="mt-2 space-y-1 text-xs" data-fit-parts>
         {p.fit.parts.map((part) => (
-          <li key={part.component} className="flex justify-between gap-3">
-            <span>{t(`team.scout.part.${part.component}` as TranslationKey)}</span>
-            <span className="font-semibold text-foreground">
-              {part.value === null ? t("team.scout.unknown") : `${Math.round(part.value * 100)}%`}
+          <li key={part.component} className="flex gap-2" data-mark={part.mark}>
+            <span aria-hidden className="w-3 font-bold text-foreground">
+              {MARK[part.mark]}
+            </span>
+            <span className="text-muted-foreground">
+              <span className="font-semibold text-foreground">
+                {t(`team.scout.part.${part.component}` as TranslationKey)}
+              </span>{" "}
+              {part.points === null ? "" : `${part.points}/${part.max} · `}
+              {why(part)}
             </span>
           </li>
         ))}
-        <li className="pt-1">{t("team.scout.fitNote")}</li>
+        <li className="pt-1 text-muted-foreground">{t("team.scout.fitNote")}</li>
       </ul>
+      {good.length ? (
+        <p className="mt-1 text-xs text-foreground" data-fit-why>
+          {t("team.scout.recommendedBecause")} {good.map(why).join("; ")}
+        </p>
+      ) : null}
     </details>
   );
 }
@@ -85,10 +142,16 @@ function PlayerCard({
   p,
   teamId,
   canTryout,
+  compared,
+  onCompare,
+  compareFull,
 }: {
   p: ScoutPlayer;
   teamId: string;
   canTryout: boolean;
+  compared: boolean;
+  onCompare: () => void;
+  compareFull: boolean;
 }) {
   const t = useT();
   const qc = useQueryClient();
@@ -123,6 +186,7 @@ function PlayerCard({
           applicationId: null,
           at: new Date(when).toISOString(),
           notes: "",
+          role: p.primaryRole as ScoutFilters["role"],
         },
       }),
     onSuccess: (r) => {
@@ -193,6 +257,15 @@ function PlayerCard({
         >
           {t("team.scout.invite")}
         </button>
+        <label className="flex min-h-9 items-center gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={compared}
+            disabled={!compared && compareFull}
+            onChange={onCompare}
+          />
+          {t("team.scout.compare")}
+        </label>
         {canTryout ? (
           <button
             type="button"
@@ -243,11 +316,26 @@ function TryoutRow({ r }: { r: TeamTryoutRow }) {
         ? (setError(null), void qc.invalidateQueries({ queryKey: ["team", "tryouts"] }))
         : setError(x.error),
   });
+  const result = useMutation({
+    mutationFn: (res: "approved" | "rejected") =>
+      setTryoutResult({ data: { tryoutId: r.id, result: res, notes } }),
+    onSuccess: (x) =>
+      x.ok
+        ? (setError(null), void qc.invalidateQueries({ queryKey: ["team", "tryouts"] }))
+        : setError(x.error),
+  });
   return (
     <li className="space-y-2 rounded-lg border border-border p-3" data-tryout={r.status}>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="font-semibold text-foreground">{r.nickname}</span>
         <span className="text-muted-foreground">{new Date(r.scheduledAt).toLocaleString()}</span>
+        {r.role ? <RoleChips roles={[r.role]} selected={[r.role]} /> : null}
+        <span
+          className="rounded-full border border-primary/50 px-3 py-1 text-xs font-semibold uppercase text-primary"
+          data-tryout-result={r.result}
+        >
+          {t(`team.tryout.result.${r.result}` as TranslationKey)}
+        </span>
         <span className="ml-auto rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase">
           {t(`team.tryout.status.${r.status}` as TranslationKey)}
         </span>
@@ -260,6 +348,20 @@ function TryoutRow({ r }: { r: TeamTryoutRow }) {
         onChange={(e) => setNotes(e.target.value)}
       />
       <div className="flex flex-wrap gap-2">
+        {(["approved", "rejected"] as const).map((res) => (
+          <button
+            key={res}
+            type="button"
+            className={cn(
+              btn,
+              res === "approved" ? "border-primary text-primary" : "border-border",
+            )}
+            onClick={() => result.mutate(res)}
+            disabled={result.isPending || r.result !== "pending"}
+          >
+            {t(`team.tryout.do.${res}` as TranslationKey)}
+          </button>
+        ))}
         {(["done", "no_show", "cancelled", "scheduled"] as const).map((s) => (
           <button
             key={s}
@@ -277,9 +379,72 @@ function TryoutRow({ r }: { r: TeamTryoutRow }) {
   );
 }
 
+function ScoutCompare({ players }: { players: ScoutPlayer[] }) {
+  const t = useT();
+  const role = (r: string | null) =>
+    r ? t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey)) : "—";
+  const rows: Array<[string, (p: ScoutPlayer) => string]> = [
+    ["CS2 PRO Score", (p) => (p.proScore === null ? "—" : p.proScore.toFixed(1))],
+    [t("team.scout.fit"), (p) => (p.fit.fit === null ? "—" : `${p.fit.fit}%`)],
+    [t("team.lft.primaryRole"), (p) => role(p.primaryRole)],
+    [t("team.lft.secondaryRoles"), (p) => p.secondaryRoles.map(role).join(", ") || "—"],
+    [t("team.pub.row.languages"), (p) => p.languages.join(", ") || "—"],
+    [t("team.lft.maps"), (p) => p.maps.join(", ") || "—"],
+    [
+      t("team.lft.days"),
+      (p) => p.days.map((d) => t(`team.day.${d}` as TranslationKey)).join(" ") || "—",
+    ],
+    [
+      t("team.finder.period"),
+      (p) => p.periods.map((x) => t(`team.period.${x}` as TranslationKey)).join(", ") || "—",
+    ],
+  ];
+  return (
+    <section className="space-y-2" data-scout-compare>
+      <h2 className="text-lg font-semibold text-foreground">{t("team.scout.compareTitle")}</h2>
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-full min-w-[480px] text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="p-2 text-left text-xs uppercase text-muted-foreground" scope="col" />
+              {players.map((p) => (
+                <th
+                  key={p.publicId}
+                  scope="col"
+                  className="p-2 text-left font-semibold text-foreground"
+                >
+                  {p.nickname}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, get]) => (
+              <tr key={label} className="border-b border-border/60 last:border-0">
+                <th
+                  scope="row"
+                  className="p-2 text-left text-xs font-semibold uppercase text-muted-foreground"
+                >
+                  {label}
+                </th>
+                {players.map((p) => (
+                  <td key={p.publicId} className="p-2 text-foreground">
+                    {get(p)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function TeamScout({ teamId }: { teamId: string }) {
   const t = useT();
   const [f, setF] = useState<F>(START);
+  const [cmp, setCmp] = useState<string[]>([]);
   const q = useQuery({
     queryKey: ["team", "scout", teamId, f],
     queryFn: () => listScoutPlayers({ data: { teamId, ...f } }),
@@ -410,12 +575,29 @@ export function TeamScout({ teamId }: { teamId: string }) {
       ) : page?.players.length ? (
         <ul className="space-y-3" data-scout-list>
           {page.players.map((p) => (
-            <PlayerCard key={p.publicId} p={p} teamId={teamId} canTryout={page.canTryout} />
+            <PlayerCard
+              key={p.publicId}
+              p={p}
+              teamId={teamId}
+              canTryout={page.canTryout}
+              compared={cmp.includes(p.publicId)}
+              compareFull={cmp.length >= 4}
+              onCompare={() =>
+                setCmp((c) =>
+                  c.includes(p.publicId)
+                    ? c.filter((x) => x !== p.publicId)
+                    : [...c, p.publicId].slice(0, 4),
+                )
+              }
+            />
           ))}
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">{t("team.scout.empty")}</p>
       )}
+      {page && cmp.length >= 2 ? (
+        <ScoutCompare players={page.players.filter((p) => cmp.includes(p.publicId))} />
+      ) : null}
       {page?.canTryout ? (
         <section className="space-y-3" data-tryouts>
           <h2 className="text-lg font-semibold text-foreground">{t("team.tryout.title")}</h2>

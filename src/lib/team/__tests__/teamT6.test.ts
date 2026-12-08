@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { CANDIDATE_FIT_VERSION, candidateFit, FIT_WEIGHTS } from "@/lib/team/candidateFit";
+import {
+  CANDIDATE_FIT_VERSION,
+  candidateFit,
+  FIT_POINTS,
+  type FitCandidate,
+  type FitListing,
+} from "@/lib/team/candidateFit";
 import {
   matchesScout,
   sortScout,
@@ -10,9 +16,10 @@ import {
 } from "@/lib/team/teamScout.functions";
 
 const MIG = readFileSync("supabase/migrations/20261208180000_team_t6_player_finder.sql", "utf8");
+const MIG_B = readFileSync("supabase/migrations/20261208190000_team_t6b_tryout_result.sql", "utf8");
 const FNS = readFileSync("src/lib/team/teamScout.functions.ts", "utf8");
 
-const listing = {
+const listing: FitListing = {
   roles: ["awp", "entry"],
   languages: ["pt-BR"],
   maps: ["mirage", "inferno"],
@@ -20,56 +27,65 @@ const listing = {
   periods: ["night"],
   scoreMin: 40,
   scoreMax: 80,
-  region: "south_america",
 };
-const cand = {
+const cand: FitCandidate = {
   primaryRole: "awp",
   secondaryRoles: [],
-  languages: ["pt-BR"],
-  maps: ["mirage"],
+  languages: ["pt-BR", "en"],
+  maps: ["mirage", "inferno"],
   days: [1, 3],
   periods: ["night"],
-  region: "south_america",
   proScore: 60,
 };
+const part = (f: ReturnType<typeof candidateFit>, c: string) =>
+  f.parts.find((p) => p.component === c);
 
-describe("cs2.team-candidate-fit.v1", () => {
-  it("is versioned, weights sum to 1 and a perfect match is 100", () => {
+describe("cs2.team-candidate-fit.v1 (plan §6.6)", () => {
+  it("uses the plan's points (35/20/20/15/10) and a perfect match is 100", () => {
     expect(CANDIDATE_FIT_VERSION).toBe("cs2.team-candidate-fit.v1");
-    expect(Object.values(FIT_WEIGHTS).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
-    expect(candidateFit(listing, cand).fit).toBe(100);
-  });
-  it("secondary role counts partially; wrong role scores 0 on that component", () => {
-    const sec = candidateFit(listing, { ...cand, primaryRole: "igl", secondaryRoles: ["entry"] });
-    expect(sec.parts.find((p) => p.component === "role")?.value).toBe(0.6);
-    const none = candidateFit(listing, { ...cand, primaryRole: "igl" });
-    expect(none.parts.find((p) => p.component === "role")?.value).toBe(0);
-  });
-  it("missing data is unknown, never 0 nor a match; too little data gives no fit", () => {
-    const f = candidateFit(listing, { ...cand, proScore: null, maps: [] });
-    expect(f.parts.find((p) => p.component === "score")?.value).toBeNull();
-    expect(f.parts.find((p) => p.component === "maps")?.value).toBeNull();
+    expect(FIT_POINTS).toEqual({ role: 35, level: 20, availability: 20, language: 15, maps: 10 });
+    const f = candidateFit(listing, cand);
     expect(f.fit).toBe(100);
-    const empty = candidateFit(
-      {
-        roles: [],
-        languages: [],
-        maps: [],
-        days: [],
-        periods: [],
-        scoreMin: null,
-        scoreMax: null,
-        region: null,
-      },
-      cand,
-    );
-    expect(empty.fit).toBeNull();
+    expect(f.parts.every((p) => p.mark === "yes")).toBe(true);
   });
-  it("score outside the range degrades smoothly and never changes the score itself", () => {
-    const c = { ...cand, proScore: 90 };
-    const f = candidateFit(listing, c);
-    expect(f.parts.find((p) => p.component === "score")?.value).toBeCloseTo(0.5);
-    expect(c.proScore).toBe(90);
+  it("secondary role is 20/35 (~); no wanted role is ✗ with a factual reason", () => {
+    const sec = candidateFit(listing, { ...cand, primaryRole: "igl", secondaryRoles: ["entry"] });
+    expect(part(sec, "role")).toMatchObject({ points: 20, mark: "partial" });
+    expect(part(sec, "role")?.reason).toEqual({ code: "role_secondary", values: ["entry"] });
+    const none = candidateFit(listing, { ...cand, primaryRole: "igl" });
+    expect(part(none, "role")).toMatchObject({
+      points: 0,
+      mark: "no",
+      reason: { code: "role_none" },
+    });
+  });
+  it("level: inside 20, within one band (10 pts) 10, outside 0 — the score itself is untouched", () => {
+    expect(part(candidateFit(listing, { ...cand, proScore: 85 }), "level")?.points).toBe(10);
+    expect(part(candidateFit(listing, { ...cand, proScore: 95 }), "level")?.points).toBe(0);
+    const c = { ...cand, proScore: 85 };
+    candidateFit(listing, c);
+    expect(c.proScore).toBe(85);
+  });
+  it("availability is the share of overlapping days/periods; maps = overlap ÷ team pool", () => {
+    const f = candidateFit(listing, { ...cand, days: [1], maps: ["mirage"] });
+    expect(part(f, "availability")?.points).toBe(15);
+    expect(part(f, "maps")?.points).toBe(5);
+  });
+  it("criteria without data are 'not informed', never zero; fewer than 2 informed → no fit", () => {
+    const f = candidateFit(listing, { ...cand, proScore: null, maps: [] });
+    expect(part(f, "level")).toMatchObject({ points: null, mark: "unknown", reason: null });
+    expect(part(f, "maps")).toMatchObject({ points: null, mark: "unknown" });
+    expect(f.fit).toBe(100);
+    const bare: FitListing = {
+      roles: [],
+      languages: [],
+      maps: [],
+      days: [],
+      periods: [],
+      scoreMin: null,
+      scoreMax: null,
+    };
+    expect(candidateFit(bare, cand).fit).toBeNull();
   });
 });
 
@@ -89,6 +105,7 @@ describe("Times T6 — Player Finder", () => {
     days: [1],
     periods: ["night"],
     experience: "",
+    goal: "competitive",
     wantsStarter: true,
     wantsSubstitute: false,
     proScore: 50,
@@ -106,13 +123,21 @@ describe("Times T6 — Player Finder", () => {
     map: null,
     day: null,
     period: null,
+    scoreMin: null,
+    scoreMax: null,
+    goal: null,
+    slot: "any",
     favoritesOnly: false,
     sort: "fit",
   };
-  it("filters and sorts", () => {
+  it("filters (role, day, level range, goal, starter/sub, shortlist) and sorts", () => {
     expect(matchesScout(p({}), { ...f, role: "awp", day: 1 })).toBe(true);
     expect(matchesScout(p({}), { ...f, favoritesOnly: true })).toBe(false);
     expect(matchesScout(p({ secondaryRoles: ["igl"] }), { ...f, role: "igl" })).toBe(true);
+    expect(matchesScout(p({}), { ...f, scoreMin: 60 })).toBe(false);
+    expect(matchesScout(p({ proScore: null }), { ...f, scoreMax: 90 })).toBe(false);
+    expect(matchesScout(p({}), { ...f, slot: "substitute" })).toBe(false);
+    expect(matchesScout(p({}), { ...f, goal: "casual" })).toBe(false);
     const list = [
       p({ publicId: "A", proScore: 10 }),
       p({ publicId: "B", proScore: null }),
@@ -123,11 +148,17 @@ describe("Times T6 — Player Finder", () => {
   it("database boundary: RLS, no anon, private shortlist, helper not callable", () => {
     for (const tb of ["team_player_favorites", "team_tryouts"])
       expect(MIG).toContain(`ALTER TABLE public.${tb} ENABLE ROW LEVEL SECURITY`);
-    expect(MIG).not.toMatch(/GRANT[^;]*TO\s+anon/i);
+    expect(MIG + MIG_B).not.toMatch(/GRANT[^;]*TO\s+anon/i);
     expect(MIG).toContain(
       "REVOKE ALL ON FUNCTION public.team_scout_target(uuid, text) FROM PUBLIC, anon, authenticated",
     );
     expect(MIG).toContain("lp.status IN ('looking','open_to_offers','tryout')");
+  });
+  it("tryout approval issues an invite and never touches the roster (plan §6.7)", () => {
+    expect(MIG_B).toContain("result IN ('pending','approved','rejected')");
+    expect(MIG_B).toMatch(/set_team_tryout_result[\s\S]*INSERT INTO public\.team_invites/);
+    expect(MIG_B).not.toMatch(/INSERT INTO public\.team_members/);
+    expect(MIG_B).toContain("link it instead of losing the link");
   });
   it("lists only public LFT profiles, uses pro-score-v1 untouched and hides team notes from players", () => {
     expect(FNS).toContain('.eq("public_profile", true)');

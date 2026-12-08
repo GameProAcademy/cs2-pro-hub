@@ -41,6 +41,7 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 - Merges #522, #523, #524. Deploys `678b516b`, `f41165de`.
 - Time de teste "Zabumba Test Squad" (`/t/zabumba-test-squad`, dono zabumba10, membro gamepro) já existe e está público: não recriar.
 - Merges #525–#528; deploys `b8d42b0c`, `d2ed4b59`; migration `20261208140000`.
+- Migration `20261208190000` (T6b: resultado do tryout + correção do vínculo de convite pendente no aceite de candidatura) aplicada e registrada: não reaplicar.
 - Migration `20261208180000` (T6) aplicada e registrada antes do merge: não reaplicar.
 - Migration `20261208160000` (T5) aplicada e registrada em produção antes do merge do #529: não reaplicar.
 
@@ -54,3 +55,5 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 - Corrigido no T6: seleções rápidas de chips (funções, dias, mapas) podiam se sobrescrever nos editores; agora usam atualização funcional de estado.
 - Contas de teste: todas com idioma pt-BR e perfil privado no início; cada conta precisa trocar o idioma (en/es/fr/pt-PT) para validar e-mails por idioma.
+- T6 alinhado ao plano §6.6–6.7: pesos da afinidade 35/20/20/15/10 (função, nível, disponibilidade, idioma, mapas), ✓/~/✗ com motivo factual e "não informado"; tryout com função avaliada e resultado (aprovar gera convite, não mexe no elenco); comparação de até 4. A tabela de favoritos se chama `team_player_favorites` (o plano dizia `team_candidate_favorites`; só o nome muda).
+- E-mails de convite por e-mail enviados nos 5 idiomas (en, es, fr, pt-PT, pt-BR) em 2026-12-08 18:25–18:26 UTC: os 5 com status `accepted` no provedor Hostinger e assunto no idioma certo. Falta a confirmação de recebimento nas caixas de entrada (pedida ao dono).

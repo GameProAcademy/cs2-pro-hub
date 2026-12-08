@@ -12,7 +12,12 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { candidateFit, type CandidateFit } from "@/lib/team/candidateFit";
-import { TEAM_LANGUAGES, TEAM_REGIONS, teamErrorCode } from "@/lib/team/teamCore";
+import {
+  COMPETITIVE_GOALS,
+  TEAM_LANGUAGES,
+  TEAM_REGIONS,
+  teamErrorCode,
+} from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 import { CS2_MAPS, FINDER_ROLES, PERIODS, notifyTeamUsers } from "@/lib/team/teamFinder.functions";
 
@@ -30,6 +35,10 @@ export const scoutFiltersSchema = z
     map: z.enum(CS2_MAPS).nullable().default(null),
     day: z.number().int().min(0).max(6).nullable().default(null),
     period: z.enum(PERIODS).nullable().default(null),
+    scoreMin: z.number().int().min(0).max(100).nullable().default(null),
+    scoreMax: z.number().int().min(0).max(100).nullable().default(null),
+    goal: z.enum(COMPETITIVE_GOALS).nullable().default(null),
+    slot: z.enum(["any", "starter", "substitute"]).default("any"),
     favoritesOnly: z.boolean().default(false),
     sort: z.enum(["fit", "score", "recent"]).default("fit"),
   })
@@ -51,6 +60,7 @@ export interface ScoutPlayer {
   days: number[];
   periods: string[];
   experience: string;
+  goal: string | null;
   wantsStarter: boolean;
   wantsSubstitute: boolean;
   proScore: number | null;
@@ -74,6 +84,11 @@ export function matchesScout(p: ScoutPlayer, f: ScoutFilters): boolean {
   if (f.map && !p.maps.includes(f.map)) return false;
   if (f.day !== null && !p.days.includes(f.day)) return false;
   if (f.period && !p.periods.includes(f.period)) return false;
+  if (f.goal && p.goal !== f.goal) return false;
+  if (f.slot === "starter" && !p.wantsStarter) return false;
+  if (f.slot === "substitute" && !p.wantsSubstitute) return false;
+  if (f.scoreMin !== null && (p.proScore === null || p.proScore < f.scoreMin)) return false;
+  if (f.scoreMax !== null && (p.proScore === null || p.proScore > f.scoreMax)) return false;
   return true;
 }
 
@@ -104,9 +119,8 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
     if (!perm.scout) return { ok: false, error: "TEAM_FORBIDDEN" };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as Db;
-    const [{ data: team }, { data: listing }, { data: lft }, { data: favs }, { data: members }] =
-      await Promise.all([
-        admin.from("teams").select("region").eq("id", data.teamId).maybeSingle(),
+    const [{ data: listing }, { data: lft }, { data: favs }, { data: members }] = await Promise.all(
+      [
         admin
           .from("team_recruitment_listings")
           .select("*")
@@ -120,7 +134,8 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
           .limit(300),
         admin.from("team_player_favorites").select("user_id, note").eq("team_id", data.teamId),
         admin.from("team_members").select("user_id").is("left_at", null),
-      ]);
+      ],
+    );
     const inTeam = new Set(((members ?? []) as Array<{ user_id: string }>).map((m) => m.user_id));
     const rows = ((lft ?? []) as Array<Record<string, unknown>>).filter(
       (r) => !inTeam.has(r["user_id"] as string),
@@ -148,7 +163,6 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
       periods: (l?.["periods"] as string[]) ?? [],
       scoreMin: (l?.["score_min"] as number | null) ?? null,
       scoreMax: (l?.["score_max"] as number | null) ?? null,
-      region: (team?.region as string | null) ?? null,
     };
     const visible = rows.filter((r) => prof.has(r["user_id"] as string)).slice(0, SCOUT_LIMIT);
     const [{ loadPlayerDna }, { buildProScore }] = await Promise.all([
@@ -174,7 +188,6 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
           maps: (r["maps"] as string[]) ?? [],
           days: (r["days"] as number[]) ?? [],
           periods: (r["periods"] as string[]) ?? [],
-          region: (r["region"] as string | null) ?? null,
           proScore,
         };
         return {
@@ -184,6 +197,8 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
           title: (r["title"] as string) ?? "",
           bio: ((r["bio"] as string) ?? "").slice(0, 600),
           ...cand,
+          region: (r["region"] as string | null) ?? null,
+          goal: (r["goal"] as string | null) ?? null,
           country: (r["country"] as string | null) ?? null,
           experience: (r["experience"] as string) ?? "",
           wantsStarter: r["wants_starter"] === true,
@@ -241,6 +256,7 @@ export const scheduleTryout = createServerFn({ method: "POST" })
         applicationId: z.string().uuid().nullable(),
         at: z.string().datetime({ offset: true }),
         notes: z.string().trim().max(1000),
+        role: z.enum(FINDER_ROLES).nullable(),
       })
       .strict()
       .refine((v) => v.publicId !== null || v.applicationId !== null)
@@ -253,6 +269,7 @@ export const scheduleTryout = createServerFn({ method: "POST" })
       _at: data.at,
       _application_id: data.applicationId,
       _notes: data.notes,
+      _role: data.role,
     });
     if (error) return { ok: false, error: teamErrorCode(error) };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -293,6 +310,44 @@ export const updateTryout = createServerFn({ method: "POST" })
     return error ? { ok: false, error: teamErrorCode(error) } : { ok: true, data: null };
   });
 
+export const setTryoutResult = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        tryoutId: z.string().uuid(),
+        result: z.enum(["pending", "approved", "rejected"]),
+        notes: z.string().trim().max(1000).nullable(),
+      })
+      .strict()
+      .parse(input),
+  )
+  .handler(async ({ context, data }): Promise<TeamResult<{ invited: boolean }>> => {
+    const { data: row, error } = await (context.supabase as Db).rpc("set_team_tryout_result", {
+      _tryout_id: data.tryoutId,
+      _result: data.result,
+      _notes: data.notes,
+    });
+    if (error) return { ok: false, error: teamErrorCode(error) };
+    const tr = (Array.isArray(row) ? row[0] : row) as Record<string, unknown>;
+    if (data.result === "approved" && tr["invite_id"]) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: team } = await (supabaseAdmin as Db)
+        .from("teams")
+        .select("name")
+        .eq("id", tr["team_id"])
+        .maybeSingle();
+      await notifyTeamUsers(
+        [tr["user_id"] as string],
+        "team_invite_received",
+        "/team/invites",
+        { team: (team?.name as string) ?? "" },
+        `tryout-approved:${data.tryoutId}`,
+      );
+    }
+    return { ok: true, data: { invited: !!tr["invite_id"] } };
+  });
+
 export interface TeamTryoutRow {
   id: string;
   nickname: string;
@@ -300,6 +355,8 @@ export interface TeamTryoutRow {
   scheduledAt: string;
   status: string;
   notes: string;
+  role: string | null;
+  result: string;
 }
 
 export const listTeamTryouts = createServerFn({ method: "GET" })
@@ -309,7 +366,7 @@ export const listTeamTryouts = createServerFn({ method: "GET" })
     const db = context.supabase as Db;
     const { data: rows, error } = await db
       .from("team_tryouts")
-      .select("id, user_id, scheduled_at, status, notes")
+      .select("id, user_id, scheduled_at, status, notes, role, result")
       .eq("team_id", data.teamId)
       .order("scheduled_at", { ascending: false })
       .limit(60);
@@ -337,6 +394,8 @@ export const listTeamTryouts = createServerFn({ method: "GET" })
           scheduledAt: r["scheduled_at"] as string,
           status: r["status"] as string,
           notes: (r["notes"] as string) ?? "",
+          role: (r["role"] as string | null) ?? null,
+          result: (r["result"] as string) ?? "pending",
         };
       }),
     };
