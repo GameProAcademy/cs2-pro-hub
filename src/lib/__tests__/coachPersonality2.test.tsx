@@ -130,9 +130,6 @@ describe("eight temperament profiles", () => {
     expect(ex("resenha")).toMatch(/free entry ticket/);
     expect(ex("resenha")).toMatch(/amnesia/);
     expect(TEMPERAMENT_PROFILES.resenha.never).toMatch(/jokes about the person/);
-    // Teammate: built together.
-    expect(ex("parceiro")).toMatch(/together/);
-    expect(ex("parceiro")).toMatch(/\bOur plan\b|\bwe aim\b/);
     // Veteran: no opening line, short declaratives, no exclamation.
     for (const l of LOCALES)
       expect(exL(l, "veterano").startsWith(`**${HEADINGS[l][0]}**`)).toBe(true);
@@ -145,13 +142,9 @@ describe("eight temperament profiles", () => {
     expect(ex("professor")).toMatch(/1\. Concept:[\s\S]*2\.[\s\S]*3\. Why:/);
     expect(ex("professor")).toMatch(/Step 1:[\s\S]*Step 2:[\s\S]*Step 3:/);
     for (const l of LOCALES) expect(exL(l, "professor").trim().endsWith("?"), l).toBe(true);
-    // Commander: ordered priorities and an order to execute.
-    for (const l of LOCALES)
-      expect(sectionL(l, "comandante", 2), l).toMatch(/^1\. [\s\S]*\n2\. [\s\S]*\n3\. /);
-    expect(ex("comandante")).toMatch(/Execute in that order\.$/);
   });
 
-  it("the eight examples are structurally different, not synonyms of one reply", () => {
+  it("the six examples are structurally different, not synonyms of one reply", () => {
     for (const l of LOCALES) {
       const set = (t: CoachTemperamentId) =>
         new Set(
@@ -412,30 +405,24 @@ describe("reply budget and mobile gallery", () => {
   });
 });
 
-describe("identity popover", () => {
+describe("Mission 2 — coach entry points", () => {
   const bubble = read("src/components/coach/RealCoachChat.tsx");
-  const pop = read("src/components/coach/identity/CoachIdentityPopover.tsx");
   const dialog = read("src/components/coach/identity/MyCoachDialog.tsx");
-  it("a reply's avatar opens the popover with the identity THAT reply was written with", () => {
-    expect(bubble).toMatch(
-      /<CoachIdentityPopover identity=\{message\.identity!\} source="message">\s*<button/,
-    );
+  it("the coach's photo in a reply opens the CURRENT coach's configuration, not the selection", () => {
     expect(bubble).toMatch(/data-coach-avatar="persona"/);
-    // The trigger must not stretch to the message height (the popover anchors to it).
+    expect(bubble).toMatch(
+      /onOpenConfig=\{prefsAvailable \? \(\) => setShowPrefs\(true\) : undefined\}/,
+    );
+    expect(bubble).not.toMatch(/CoachIdentityPopover/);
+    // The trigger must not stretch to the message height.
     expect(bubble).toMatch(/className="mt-1 h-8 w-8 shrink-0 self-start rounded-md/);
   });
-  it("the Meu Treinador button shows the saved configuration in the same popover", () => {
-    expect(dialog).toMatch(/<CoachIdentityPopover identity=\{current\} source="current">/);
+  it("with no coach configured the robot icon opens the configuration", () => {
+    expect(bubble).toMatch(/aria-label=\{t\("m2\.coach\.setup"\)\}\s+data-coach-avatar="coach"/);
   });
-  it("shows large portrait, nick, temperament, the AI label and 'Trocar treinador' → existing dialog", () => {
-    expect(pop).toMatch(/size=\{168\}/);
-    expect(pop).toMatch(/data-popover-nick/);
-    expect(pop).toMatch(/data-popover-temperament/);
-    expect(pop).toMatch(/t\("coachid\.inspired"\)/);
-    expect(pop).toMatch(/t\("coachid\.change"\)/);
-    expect(pop).toMatch(/<MyCoachDialog/);
-    expect(pop).toMatch(/collisionPadding=\{12\}/);
-    expect(pop).toMatch(/w-\[min\(18rem,calc\(100vw-1\.5rem\)\)\]/);
+  it("'Meu Treinador' always opens the selection dialog", () => {
+    expect(dialog).toContain("onClick={() => setOpen(true)}");
+    expect(dialog).not.toMatch(/CoachIdentityPopover/);
     expect(dictionaries["pt-BR"]["coachid.change" as never]).toBe("Trocar treinador");
   });
 });

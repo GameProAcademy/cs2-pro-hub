@@ -1,5 +1,5 @@
 /**
- * Coach Identity — "Meu Treinador" (coach-identity-v1): selection, 64 combinations, layered prompt,
+ * Coach Identity — "Meu Treinador" (coach-identity-v1): selection, 48 combinations, layered prompt,
  * technical truth unchanged, per-message identity, security and localisation.
  */
 import { readFileSync } from "node:fs";
@@ -16,6 +16,8 @@ import {
   COACH_PERSONAS,
   COACH_PERSONA_IDS,
   COACH_TEMPERAMENT_IDS,
+  RETIRED_TEMPERAMENTS,
+  currentTemperament,
   coachIdentityBlock,
   coachVoiceReminder,
   identityFrom,
@@ -41,11 +43,11 @@ const FACTS = {
 } as never;
 
 describe("catalog", () => {
-  it("has 8 coaches and 8 temperaments with stable, unique ids → 64 combinations", () => {
+  it("has 8 coaches and 6 temperaments with stable, unique ids → 48 combinations", () => {
     expect(COACH_PERSONAS).toHaveLength(8);
     expect(new Set(COACH_PERSONA_IDS).size).toBe(8);
-    expect(new Set(COACH_TEMPERAMENT_IDS).size).toBe(8);
-    expect(ALL).toHaveLength(64);
+    expect(new Set(COACH_TEMPERAMENT_IDS).size).toBe(6);
+    expect(ALL).toHaveLength(48);
     expect(COACH_PERSONAS.map((p) => p.nick)).toEqual([
       "zonic",
       "B1ad3",
@@ -80,7 +82,11 @@ describe("catalog", () => {
       .join("\n");
     expect(list(latest, "persona")).toEqual([...COACH_PERSONA_IDS]);
     const list2 = (col: string) => list(sql, col);
-    expect(list2("temperament")).toEqual([...COACH_TEMPERAMENT_IDS]);
+    // Mission 2: the DB keeps the 8 historical ids (old rows and replies stay valid); the app
+    // selects 6 and maps the 2 retired ones to their replacement.
+    expect([...COACH_TEMPERAMENT_IDS, ...Object.keys(RETIRED_TEMPERAMENTS)].sort()).toEqual(
+      [...list2("temperament")].sort(),
+    );
     expect(sql).toMatch(/ENABLE ROW LEVEL SECURITY/);
     expect(sql).toMatch(
       /USING \(public\.owns_player\(player_id\)\)\s+WITH CHECK \(public\.owns_player\(player_id\)\)/,
@@ -91,7 +97,7 @@ describe("catalog", () => {
 });
 
 describe("selection validation (backend)", () => {
-  it("accepts every one of the 64 combinations", () => {
+  it("accepts every one of the 48 combinations", () => {
     for (const c of ALL)
       expect(identityFrom({ persona: c.persona, temperament: c.temperament })).toEqual({
         ok: true,
@@ -133,7 +139,7 @@ describe("selection validation (backend)", () => {
 });
 
 describe("layered prompt (A technical · B coach · C temperament · D language · E player)", () => {
-  it("all 64 combinations × 5 languages build a compact, safe identity block", () => {
+  it("all 48 combinations × 5 languages build a compact, safe identity block", () => {
     for (const locale of LOCALES)
       for (const c of ALL) {
         const block = coachIdentityBlock(c, locale);
@@ -353,5 +359,25 @@ describe("localisation", () => {
     expect(dictionaries["pt-BR"]["coachid.inspired" as never]).toBe(
       "Treinador IA inspirado em {nick}",
     );
+  });
+});
+
+describe("Mission 2 — six temperaments", () => {
+  it("retired ids resolve to their replacement, unknown ids to nothing", () => {
+    expect(currentTemperament("parceiro")).toBe("motivador");
+    expect(currentTemperament("comandante")).toBe("exigente");
+    expect(currentTemperament("professor")).toBe("professor");
+    expect(currentTemperament("toString")).toBeNull();
+    expect(currentTemperament("x")).toBeNull();
+  });
+  it("an old reply tagged with a retired temperament still shows its coach", () => {
+    expect(identityFromTag("ai-coach-v3|coach=zonic:comandante:2|provider=openrouter")).toEqual({
+      persona: "zonic",
+      temperament: "exigente",
+      version: 2,
+    });
+  });
+  it("a retired temperament cannot be chosen again", () => {
+    expect(identityFrom({ persona: "zonic", temperament: "parceiro" })).toEqual({ ok: false });
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Coach Identity — "Meu Treinador" (coach-identity-v1).
  *
- * The player picks ONE of 8 coach characters and ONE of 8 temperaments (64 combinations). Nothing
+ * The player picks ONE of 8 coach characters and ONE of 6 temperaments (48 combinations). Nothing
  * here is a separate chatbot: the same Coach request (one OpenRouter call, same model, same facts,
  * same reply guard) gets a compact block appended to its system prompt:
  *
@@ -48,17 +48,44 @@ export type CoachPersonaId = (typeof COACH_PERSONA_IDS)[number];
  */
 export const RETIRED_PERSONA_IDS = ["sycrone"] as const;
 
+/**
+ * Mission 2: SIX clearly distinct temperaments (was 8). Each differs in opening, structure,
+ * length and pressure, not only in tone:
+ *   estrategista — tactical cause-and-effect, adjustments tied to numbers (analytical/tactical);
+ *   professor    — numbered lesson with a concept, an example and a check question (didactic);
+ *   motivador    — evolution-first, one measurable goal (positive);
+ *   exigente     — accountability, non-negotiable actions, high pressure (demanding/direct);
+ *   veterano     — very short, calm, discipline only (economical);
+ *   resenha      — community banter around complete advice (relaxed/humour).
+ * "parceiro" was a softer motivador and "comandante" a list-shaped exigente: both RETIRED.
+ */
 export const COACH_TEMPERAMENT_IDS = [
   "estrategista",
-  "exigente",
-  "resenha",
-  "parceiro",
-  "veterano",
-  "motivador",
   "professor",
-  "comandante",
+  "motivador",
+  "exigente",
+  "veterano",
+  "resenha",
 ] as const;
 export type CoachTemperamentId = (typeof COACH_TEMPERAMENT_IDS)[number];
+
+/**
+ * Retired temperaments → the selectable one that replaces them. A saved choice or an old reply's
+ * tag with a retired id resolves to its replacement (nothing is deleted; no row had them saved in
+ * production on 2026-12-07, and the DB CHECK still accepts them for history).
+ */
+export const RETIRED_TEMPERAMENTS = {
+  parceiro: "motivador",
+  comandante: "exigente",
+} as const satisfies Record<string, CoachTemperamentId>;
+
+/** Pure: a stored temperament id → the current one (retired ids map to their replacement). */
+export function currentTemperament(v: unknown): CoachTemperamentId | null {
+  if (isTemperamentId(v)) return v;
+  if (typeof v === "string" && Object.hasOwn(RETIRED_TEMPERAMENTS, v))
+    return RETIRED_TEMPERAMENTS[v as keyof typeof RETIRED_TEMPERAMENTS];
+  return null;
+}
 
 export const DEFAULT_TEMPERAMENT: CoachTemperamentId = "estrategista";
 
@@ -197,14 +224,6 @@ export const TEMPERAMENT_PROFILES: Record<CoachTemperamentId, TemperamentProfile
     never:
       "turning everything into a joke, jokes about the person, humour on serious topics or on NOT MEASURED data, replacing advice with jokes, emojis.",
   },
-  parceiro: {
-    label: "Teammate",
-    words: [130, 210],
-    behaviour:
-      "Experienced, close teammate building the solution WITH the player. Open with an inviting line. Speak in the first person plural for the plan; value progress only when the data shows it; explain mistakes as things to adjust together, without pressure. Recommendations are shared goals. Close with a collaborative line.",
-    never:
-      "formal tone, orders, praising results the data does not support, hiding problems to please.",
-  },
   veterano: {
     label: "Veteran",
     words: [50, 110],
@@ -228,13 +247,6 @@ export const TEMPERAMENT_PROFILES: Record<CoachTemperamentId, TemperamentProfile
       "Patient, organised instructor giving a private lesson. Open with what the lesson is about. In the interpretation, number the steps: (1) the concept, defined simply; (2) what the data shows; (3) why the decision was good or bad. Recommendations are numbered steps with one simple CS2 example. Close with ONE short question that checks understanding.",
     never:
       "assuming the player knows the jargon, confusing or rambling explanations, more than three points.",
-  },
-  comandante: {
-    label: "Commander",
-    words: [110, 190],
-    behaviour:
-      "Firm, objective leader who takes command. Open with a one-line call to attention. Keep the interpretation to one or two sentences. The recommendation MUST be a numbered list of orders in priority order, each starting with an imperative verb, with a brief reason only when needed. Close with an order to execute.",
-    never: "humiliation, offence, threats, orders not grounded in the data.",
   },
 };
 
@@ -380,10 +392,11 @@ export function identityFrom(
 export function identityFromRow(
   row: { persona?: unknown; temperament?: unknown; version?: unknown } | null | undefined,
 ): CoachIdentity | null {
-  if (!row || !isPersonaId(row.persona) || !isTemperamentId(row.temperament)) return null;
+  const temperament = row ? currentTemperament(row.temperament) : null;
+  if (!row || !isPersonaId(row.persona) || !temperament) return null;
   return {
     persona: row.persona,
-    temperament: row.temperament,
+    temperament,
     version: typeof row.version === "number" ? row.version : COACH_IDENTITY_VERSION,
   };
 }

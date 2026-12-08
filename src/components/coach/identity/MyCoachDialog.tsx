@@ -7,7 +7,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, UserRoundCog } from "lucide-react";
 import { useState } from "react";
 
-import { CoachIdentityPopover } from "@/components/coach/identity/CoachIdentityPopover";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
 import { COACH_STATE_KEY } from "@/components/coach/coachErrors";
 import { Button } from "@/components/ui/button";
@@ -69,9 +68,9 @@ export const temperamentName = (t: (k: TranslationKey) => string, id: CoachTempe
   t(tk(`coachid.temp.${id}.name`));
 
 /**
- * The "Meu Treinador" entry point (hidden when the feature is off or not migrated). With a saved
- * coach it opens the identity popover of the CURRENT configuration (with "Trocar treinador");
- * without one it opens the selection dialog directly.
+ * The "Meu Treinador" entry point (hidden when the feature is off or not migrated). Mission 2: it
+ * ALWAYS opens the coach selection (characters + temperament); the current coach stays until the
+ * new choice is saved. The coach's photo in the chat opens its configuration instead.
  */
 export function MyCoachButton({
   variant = "inline",
@@ -95,7 +94,7 @@ export function MyCoachButton({
           "mt-1 w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
         className,
       )}
-      onClick={current ? undefined : () => setOpen(true)}
+      onClick={() => setOpen(true)}
       aria-haspopup="dialog"
       data-my-coach-open
     >
@@ -111,13 +110,7 @@ export function MyCoachButton({
   );
   return (
     <>
-      {current ? (
-        <CoachIdentityPopover identity={current} source="current">
-          {button}
-        </CoachIdentityPopover>
-      ) : (
-        button
-      )}
+      {button}
       {open ? (
         <MyCoachDialog
           initial={current}

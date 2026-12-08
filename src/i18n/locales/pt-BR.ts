@@ -21,6 +21,7 @@ import { guidedAcademyPtBR } from "./guidedAcademy/pt-BR";
 import { importExperiencePtBR } from "./importExperience/pt-BR";
 import { activationPtBR } from "./activation/pt-BR";
 import { onboardingPtBR } from "./onboarding/pt-BR";
+import { m2coachPtBR } from "./m2coach/pt-BR";
 import { msiPtBR } from "./msi/pt-BR";
 import { vgl7PtBR } from "./vgl7/pt-BR";
 import { scorePtBR } from "./score/pt-BR";
@@ -70,6 +71,7 @@ export const ptBR = {
   ...importExperiencePtBR,
   ...activationPtBR,
   ...onboardingPtBR,
+  ...m2coachPtBR,
   ...msiPtBR,
   ...vgl7PtBR,
   ...scorePtBR,
@@ -372,7 +374,7 @@ export const ptBR = {
   "coach.historyTitle": "Histórico da conversa",
   "coach.emptyTitle": "Nenhuma conversa ainda",
   "coach.emptyDescription": "Faça uma pergunta para ver como o coach responderá.",
-  "coach.thinking": "O coach está escrevendo…",
+  "coach.thinking": "Pensando...",
   "coach.errorTitle": "Não foi possível responder",
   "coach.fab": "AI Coach",
   "coach.fabAria": "Abrir o AI Coach",

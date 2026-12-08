@@ -17,6 +17,7 @@ import { guidedAcademyEs } from "./guidedAcademy/es";
 import { importExperienceEs } from "./importExperience/es";
 import { activationEs } from "./activation/es";
 import { onboardingEs } from "./onboarding/es";
+import { m2coachEs } from "./m2coach/es";
 import { msiEs } from "./msi/es";
 import { vgl7Es } from "./vgl7/es";
 import { scoreEs } from "./score/es";
@@ -66,6 +67,7 @@ export const es: Dictionary = {
   ...importExperienceEs,
   ...activationEs,
   ...onboardingEs,
+  ...m2coachEs,
   ...msiEs,
   ...vgl7Es,
   ...scoreEs,
@@ -369,7 +371,7 @@ export const es: Dictionary = {
   "coach.historyTitle": "Historial de la conversación",
   "coach.emptyTitle": "Aún no hay conversación",
   "coach.emptyDescription": "Haz una pregunta para ver cómo responde el coach.",
-  "coach.thinking": "El coach está escribiendo…",
+  "coach.thinking": "Pensando...",
   "coach.errorTitle": "No se pudo responder",
   "coach.fab": "AI Coach",
   "coach.fabAria": "Abrir el AI Coach",

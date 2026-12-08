@@ -5,8 +5,8 @@
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bot, CircleHelp, History, Plus, RotateCcw, Send } from "lucide-react";
-import { Fragment, useRef, useState } from "react";
+import { Bot, CircleHelp, History, Loader2, Plus, RotateCcw, Send } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,10 @@ import { useAccount } from "@/hooks/useAccount";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, useT } from "@/i18n";
-import { CoachIdentityPopover } from "@/components/coach/identity/CoachIdentityPopover";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
 import { MyCoachButton, ReplyOf, temperamentName } from "@/components/coach/identity/MyCoachDialog";
 import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
+import { withClientTimeout } from "@/lib/coach/clientTimeout";
 import { COACH_STATE_KEY, coachErrorKey } from "@/components/coach/coachErrors";
 
 const FRESH_ID_AFTER = new Set<string>([
@@ -289,12 +289,15 @@ function Bubble({
   intlTag,
   account,
   youLabel,
+  onOpenConfig,
 }: {
   message: CoachMessageView;
   aiLabel: string;
   intlTag: string;
   account?: { avatar_url?: string | null; nickname?: string | null } | null | undefined;
   youLabel?: string;
+  /** Mission 2: the coach's photo (or the robot when none is set) opens the coach configuration. */
+  onOpenConfig?: (() => void) | undefined;
 }) {
   const t = useT();
   const isCoach = message.role === "coach";
@@ -315,26 +318,31 @@ function Bubble({
     >
       {isCoach && persona ? (
         // Coach Identity: the character the reply was WRITTEN with (its own tag), so old replies
-        // keep their original identity after the player switches coach.
-        <CoachIdentityPopover identity={message.identity!} source="message">
-          <button
-            type="button"
-            className="mt-1 h-8 w-8 shrink-0 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={t("coachid.openIdentity").replace("{nick}", persona.nick)}
-            aria-haspopup="dialog"
-            data-coach-avatar="persona"
-          >
-            <CoachPersonaAvatar persona={persona.id} size={32} />
-          </button>
-        </CoachIdentityPopover>
+        // keep their original identity after the player switches coach. Mission 2: the photo
+        // opens the CURRENT coach's configuration (never the selection).
+        <button
+          type="button"
+          onClick={onOpenConfig}
+          disabled={!onOpenConfig}
+          className="mt-1 h-8 w-8 shrink-0 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          aria-label={t("m2.coach.openConfig").replace("{nick}", persona.nick)}
+          data-coach-avatar="persona"
+        >
+          <CoachPersonaAvatar persona={persona.id} size={32} />
+        </button>
       ) : isCoach ? (
-        // VGL 5.1: the same icon that identifies the Coach in the side menu (lucide Bot).
-        <span
-          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary"
+        // VGL 5.1: the same icon that identifies the Coach in the side menu (lucide Bot). With no
+        // coach configured, it opens the configuration to set one up.
+        <button
+          type="button"
+          onClick={onOpenConfig}
+          disabled={!onOpenConfig}
+          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          aria-label={t("m2.coach.setup")}
           data-coach-avatar="coach"
         >
           <Bot className="size-4" aria-hidden />
-        </span>
+        </button>
       ) : null}
       <div
         className={cn(
@@ -453,6 +461,24 @@ export function RealCoachChat({
     conversationId: string | null;
   } | null>(null);
   const sending = useRef(false);
+  // Mission 2: after an answer, bring ITS start into view (not the input). Only on the player's
+  // own send — reading older messages is never interrupted.
+  const threadRef = useRef<HTMLDivElement | null>(null);
+  const [answeredId, setAnsweredId] = useState<string | null>(null);
+  useEffect(() => {
+    const root = threadRef.current;
+    if (!root) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    if (answeredId) {
+      const el = root.querySelector<HTMLElement>(`[data-coach-msg="${CSS.escape(answeredId)}"]`);
+      el?.scrollIntoView({ block: "start", behavior });
+    } else if (pending !== null) {
+      root
+        .querySelector<HTMLElement>("[data-coach-thinking]")
+        ?.scrollIntoView({ block: "end", behavior });
+    }
+  }, [answeredId, pending]);
   const latestId = state.data?.conversationId ?? null;
   const picked = typeof selected === "string" && selected !== latestId ? selected : null;
   const other = useQuery({
@@ -506,6 +532,7 @@ export function RealCoachChat({
     sending.current = true;
     setPending(message);
     setError(null);
+    setAnsweredId(null);
     try {
       // Idempotency: the same question retried in the same conversation reuses its request
       // id, so a reply that was generated but not received is returned instead of re-billed.
@@ -515,9 +542,15 @@ export function RealCoachChat({
           ? prior.id
           : globalThis.crypto.randomUUID();
       requestRef.current = { id: requestId, message, conversationId };
-      const result = await sendCoachMessage({
-        data: { message, locale, conversationId, requestId, screen },
-      });
+      // Never an endless spinner: past COACH_CLIENT_TIMEOUT_MS the outcome is unknown (the same
+      // request id is kept, so a retry replays a reply that was generated meanwhile).
+      const result = await withClientTimeout(
+        sendCoachMessage({ data: { message, locale, conversationId, requestId, screen } }),
+      );
+      if (result === "TIMEOUT") {
+        setError("COACH_OUTCOME_UNKNOWN");
+        return;
+      }
       if (result.ok) {
         requestRef.current = null;
         setDraft("");
@@ -533,6 +566,7 @@ export function RealCoachChat({
             : prev,
         );
         setSelected(undefined);
+        setAnsweredId(result.coach.id);
         void queryClient.invalidateQueries({ queryKey: COACH_CONVERSATIONS_KEY });
       } else {
         // Fase 3.5: when the outcome is uncertain or the id can no longer be used, the next
@@ -651,7 +685,7 @@ export function RealCoachChat({
           {t("real.aicoach.insufficient")}
         </p>
       ) : null}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6" aria-live="polite">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6" aria-live="polite" ref={threadRef}>
         <div
           className={cn("mx-auto w-full space-y-5", layout === "page" ? "max-w-5xl" : "max-w-4xl")}
           data-coach-thread
@@ -701,14 +735,16 @@ export function RealCoachChat({
             </div>
           ) : null}
           {messages.map((m) => (
-            <Bubble
-              key={m.id}
-              message={m}
-              aiLabel={t("real.aicoach.aiLabel")}
-              intlTag={intlTag}
-              account={account}
-              youLabel={t("vgl51.coach.you")}
-            />
+            <div key={m.id} data-coach-msg={m.id} className="scroll-mt-4">
+              <Bubble
+                message={m}
+                aiLabel={t("real.aicoach.aiLabel")}
+                intlTag={intlTag}
+                account={account}
+                youLabel={t("vgl51.coach.you")}
+                onOpenConfig={prefsAvailable ? () => setShowPrefs(true) : undefined}
+              />
+            </div>
           ))}
           {pending !== null ? (
             <>
@@ -722,6 +758,10 @@ export function RealCoachChat({
                 role="status"
                 data-coach-thinking
               >
+                <Loader2
+                  className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none"
+                  aria-hidden
+                />
                 <RadarSweep />
                 {t("coach.thinking")}
               </p>
