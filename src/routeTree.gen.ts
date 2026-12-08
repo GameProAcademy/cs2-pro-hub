@@ -77,6 +77,7 @@ import { Route as ApiPublicParserAttestationRouteImport } from './routes/api/pub
 import { Route as ApiPublicParserAttestationRuntimeRouteImport } from './routes/api/public/parser-attestation-runtime'
 import { Route as ApiPublicPipelineCronRouteImport } from './routes/api/public/pipeline-cron'
 import { Route as ApiPublicPredemManagedSnapshotRouteImport } from './routes/api/public/predem-managed-snapshot'
+import { Route as ApiPublicTeamRetentionCronRouteImport } from './routes/api/public/team-retention-cron'
 import { Route as TeamInviteTokenRouteImport } from './routes/team.invite.$token'
 import { Route as AuthenticatedAdminUsersUserIdRouteImport } from './routes/_authenticated/admin/users_.$userId'
 import { Route as ApiInternalH3e9PreflightRouteImport } from './routes/api/internal/h3e9/preflight'
@@ -449,6 +450,12 @@ const ApiPublicPredemManagedSnapshotRoute =
     path: '/api/public/predem-managed-snapshot',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTeamRetentionCronRoute =
+  ApiPublicTeamRetentionCronRouteImport.update({
+    id: '/api/public/team-retention-cron',
+    path: '/api/public/team-retention-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TeamInviteTokenRoute = TeamInviteTokenRouteImport.update({
   id: '/team/invite/$token',
   path: '/team/invite/$token',
@@ -550,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
+  '/api/public/team-retention-cron': typeof ApiPublicTeamRetentionCronRoute
   '/team/invite/$token': typeof TeamInviteTokenRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/team/': typeof AuthenticatedTeamIndexRoute
@@ -624,6 +632,7 @@ export interface FileRoutesByTo {
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
+  '/api/public/team-retention-cron': typeof ApiPublicTeamRetentionCronRoute
   '/team/invite/$token': typeof TeamInviteTokenRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/team': typeof AuthenticatedTeamIndexRoute
@@ -701,6 +710,7 @@ export interface FileRoutesById {
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
+  '/api/public/team-retention-cron': typeof ApiPublicTeamRetentionCronRoute
   '/team/invite/$token': typeof TeamInviteTokenRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/team/': typeof AuthenticatedTeamIndexRoute
@@ -778,6 +788,7 @@ export interface FileRouteTypes {
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
+    | '/api/public/team-retention-cron'
     | '/team/invite/$token'
     | '/admin/'
     | '/team/'
@@ -852,6 +863,7 @@ export interface FileRouteTypes {
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
+    | '/api/public/team-retention-cron'
     | '/team/invite/$token'
     | '/admin'
     | '/team'
@@ -928,6 +940,7 @@ export interface FileRouteTypes {
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
+    | '/api/public/team-retention-cron'
     | '/team/invite/$token'
     | '/_authenticated/admin/'
     | '/_authenticated/team/'
@@ -961,6 +974,7 @@ export interface RootRouteChildren {
   ApiPublicParserAttestationRuntimeRoute: typeof ApiPublicParserAttestationRuntimeRoute
   ApiPublicPipelineCronRoute: typeof ApiPublicPipelineCronRoute
   ApiPublicPredemManagedSnapshotRoute: typeof ApiPublicPredemManagedSnapshotRoute
+  ApiPublicTeamRetentionCronRoute: typeof ApiPublicTeamRetentionCronRoute
   TeamInviteTokenRoute: typeof TeamInviteTokenRoute
   ApiInternalH3e9PreflightRoute: typeof ApiInternalH3e9PreflightRoute
   ApiPublicPipelineWorkerActionRoute: typeof ApiPublicPipelineWorkerActionRoute
@@ -1446,6 +1460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPredemManagedSnapshotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/team-retention-cron': {
+      id: '/api/public/team-retention-cron'
+      path: '/api/public/team-retention-cron'
+      fullPath: '/api/public/team-retention-cron'
+      preLoaderRoute: typeof ApiPublicTeamRetentionCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/team/invite/$token': {
       id: '/team/invite/$token'
       path: '/team/invite/$token'
@@ -1632,6 +1653,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicParserAttestationRuntimeRoute,
   ApiPublicPipelineCronRoute: ApiPublicPipelineCronRoute,
   ApiPublicPredemManagedSnapshotRoute: ApiPublicPredemManagedSnapshotRoute,
+  ApiPublicTeamRetentionCronRoute: ApiPublicTeamRetentionCronRoute,
   TeamInviteTokenRoute: TeamInviteTokenRoute,
   ApiInternalH3e9PreflightRoute: ApiInternalH3e9PreflightRoute,
   ApiPublicPipelineWorkerActionRoute: ApiPublicPipelineWorkerActionRoute,

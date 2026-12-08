@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
 import { AdminPanel } from "@/components/admin/AdminKit";
-import { useT, type TranslationKey } from "@/i18n";
+import { useI18n, useT, type TranslationKey } from "@/i18n";
 import type { TeamErrorCode } from "@/lib/team/teamCore";
 import {
   adminDecideTeamRequest,
@@ -59,6 +59,7 @@ function History({ teamId, requestId }: { teamId?: string; requestId?: string })
 
 function RequestRow({ r }: { r: AdminRequestRow }) {
   const t = useT();
+  const { intlTag } = useI18n();
   const qc = useQueryClient();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<TeamErrorCode | null>(null);
@@ -87,7 +88,7 @@ function RequestRow({ r }: { r: AdminRequestRow }) {
           <p className="text-sm text-muted-foreground">
             {r.requester.nickname ?? "—"}{" "}
             {r.requester.publicId ? `· ID ${r.requester.publicId}` : ""} ·{" "}
-            {fmt(r.createdAt, "pt-BR")}
+            {fmt(r.createdAt, intlTag)}
           </p>
         </div>
         <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase">
@@ -168,6 +169,7 @@ function RequestRow({ r }: { r: AdminRequestRow }) {
 
 function TeamRow({ team }: { team: AdminTeamRow }) {
   const t = useT();
+  const { intlTag } = useI18n();
   const qc = useQueryClient();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<TeamErrorCode | null>(null);
@@ -235,13 +237,18 @@ function TeamRow({ team }: { team: AdminTeamRow }) {
             </div>
             <div>
               <dt className="text-muted-foreground">{t("team.admin.created")}</dt>
-              <dd className="text-foreground">{fmt(team.createdAt, "pt-BR")}</dd>
+              <dd className="text-foreground">{fmt(team.createdAt, intlTag)}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t("team.admin.lastActivity")}</dt>
-              <dd className="text-foreground">{fmt(team.lastActivityAt, "pt-BR")}</dd>
+              <dd className="text-foreground">{fmt(team.lastActivityAt, intlTag)}</dd>
             </div>
           </dl>
+          {team.purgeAfter && team.status === "archived" ? (
+            <p className="text-sm text-muted-foreground" data-purge-after>
+              {t("team.admin.purgeAfter")}: {fmt(team.purgeAfter, intlTag)}
+            </p>
+          ) : null}
           {team.suspendedReason ? (
             <p className="text-sm text-destructive">
               {t("team.act.reason")}: {team.suspendedReason}
@@ -321,7 +328,9 @@ export function TeamAdminPanel() {
   const [tab, setTab] = useState<"requests" | "teams">("requests");
   const [filter, setFilter] = useState<"open" | "all">("open");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"all" | "active" | "suspended" | "archived">("all");
+  const [status, setStatus] = useState<"all" | "active" | "suspended" | "archived" | "purged">(
+    "all",
+  );
   const requests = useQuery({
     queryKey: [...REQ_KEY, filter],
     queryFn: () => adminListTeamRequests({ data: { status: filter } }),
@@ -419,6 +428,7 @@ export function TeamAdminPanel() {
               <option value="active">{t("team.status.active")}</option>
               <option value="suspended">{t("team.status.suspended")}</option>
               <option value="archived">{t("team.status.archived")}</option>
+              <option value="purged">{t("team.status.purged")}</option>
             </select>
           </div>
           {teams.isLoading ? (

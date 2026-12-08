@@ -567,4 +567,6 @@ export const teamPtPT = {
   "team.tryout.do.approved": "Aprovar (envia convite)",
   "team.tryout.do.rejected": "Reprovar",
   "team.err.TEAM_TRYOUT_DECIDED": "Este tryout já foi aprovado e o convite enviado.",
+  "team.status.purged": "Expurgado",
+  "team.admin.purgeAfter": "Dados apagados automaticamente em",
 } as const;

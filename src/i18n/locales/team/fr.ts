@@ -581,4 +581,6 @@ export const teamFr = {
   "team.tryout.do.approved": "Approuver (envoie une invitation)",
   "team.tryout.do.rejected": "Ne pas retenir",
   "team.err.TEAM_TRYOUT_DECIDED": "Cet essai a déjà été approuvé et l'invitation envoyée.",
+  "team.status.purged": "Purgé",
+  "team.admin.purgeAfter": "Données supprimées automatiquement le",
 } as const;

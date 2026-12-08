@@ -51,7 +51,7 @@ export const REQUEST_STATUSES = [
   "consumed",
 ] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
-export type TeamStatus = "active" | "suspended" | "archived";
+export type TeamStatus = "active" | "suspended" | "archived" | "purged";
 
 /** Known server error codes (raised by the RPCs as `TEAM_*`). Anything else is `TEAM_UNKNOWN`. */
 export const TEAM_ERROR_CODES = [

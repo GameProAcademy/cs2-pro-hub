@@ -27,3 +27,4 @@ INSERT INTO public.user_roles VALUES ('00000000-0000-0000-0000-0000000000aa','ad
 -- storage stub (T4)
 CREATE SCHEMA IF NOT EXISTS storage;
 CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+CREATE TABLE IF NOT EXISTS storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text);
