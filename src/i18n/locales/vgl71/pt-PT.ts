@@ -29,7 +29,7 @@ export const vgl71PtPT = {
   "vgl71.presence.panel": "Células com mais amostras",
   "vgl71.presence.panel.subtitle": "{n} amostras neste nível e lado.",
   "vgl71.presence.samples": "{n} amostras",
-  "vgl71.ask.map": "Perguntar ao Coach sobre este mapa",
+  "vgl71.ask.map": "Perguntar sobre este mapa",
   "vgl71.ask.map.draft":
     "Como está o meu desempenho na {map}? Onde mais elimino e onde mais morro, e o que devo treinar primeiro?",
   "vgl71.ask.match": "Analisar esta partida",

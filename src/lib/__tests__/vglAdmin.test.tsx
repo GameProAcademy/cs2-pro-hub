@@ -70,8 +70,10 @@ describe("VGL Admin 1.0 — navigation model", () => {
     expect(shell).toContain("ADMIN_NAV");
     expect(shell).toContain("useCommandPaletteHotkey");
     expect(shell).toContain("data-admin-breadcrumb");
-    // the brand words never wrap; the role is a separate chip
-    expect(shell).toContain("whitespace-nowrap");
+    // Mission 2: the console uses the player-area Brand itself (words never wrap there);
+    // the role is a separate chip
+    expect(shell).toContain('<Brand to="/admin"');
+    expect(read("src/components/layout/Brand.tsx")).toContain("whitespace-nowrap");
     expect(shell).toContain("data-admin-role");
   });
 });

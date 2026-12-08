@@ -5,7 +5,7 @@
  * No per-map average is computed: each row is one match's own numbers.
  */
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { GameIcon } from "@/components/common/GameIcon";
 import { ToneBadge } from "@/components/common/VisualBadges";
@@ -44,6 +44,7 @@ export function MapIdentityPanel({
   support,
   rank,
   rankingState,
+  action,
 }: {
   map: string;
   support: MapSupport["status"];
@@ -51,6 +52,8 @@ export function MapIdentityPanel({
   rank?: MapRank | null;
   /** When no map is ranked yet: why (EMPTY / INSUFFICIENT), to show the waiting state. */
   rankingState?: MapRankingState | undefined;
+  /** Placed inside the card, right under the mini map (e.g. "Ask about this map"). */
+  action?: ReactNode;
 }) {
   const t = useT();
   const { intlTag } = useI18n();
@@ -175,27 +178,30 @@ export function MapIdentityPanel({
             </div>
           ) : null}
         </div>
-        <div className="hidden lg:block">
-          {radar ? (
-            <img
-              src={radar.src}
-              alt={fill(t("vgl4.map.radarAlt"), { map: mapDisplayName(map) })}
-              className="aspect-square w-full rounded-xl border border-border bg-background/60 object-contain p-2"
-              loading="lazy"
-              data-map-identity-radar
-            />
-          ) : (
-            <div
-              className={cn(
-                "flex aspect-square w-full items-center justify-center rounded-xl border border-dashed border-border-strong p-4 text-center text-sm text-muted-foreground",
-              )}
-            >
-              <span>
-                <GameIcon name="map" className="mx-auto mb-2 size-6" />
-                {t("vgl4.map.radarNo")}
-              </span>
-            </div>
-          )}
+        <div className="space-y-3">
+          <div className="hidden lg:block">
+            {radar ? (
+              <img
+                src={radar.src}
+                alt={fill(t("vgl4.map.radarAlt"), { map: mapDisplayName(map) })}
+                className="aspect-square w-full rounded-xl border border-border bg-background/60 object-contain p-2"
+                loading="lazy"
+                data-map-identity-radar
+              />
+            ) : (
+              <div
+                className={cn(
+                  "flex aspect-square w-full items-center justify-center rounded-xl border border-dashed border-border-strong p-4 text-center text-sm text-muted-foreground",
+                )}
+              >
+                <span>
+                  <GameIcon name="map" className="mx-auto mb-2 size-6" />
+                  {t("vgl4.map.radarNo")}
+                </span>
+              </div>
+            )}
+          </div>
+          {action ? <div data-map-identity-action>{action}</div> : null}
         </div>
       </section>
     </MapArt>

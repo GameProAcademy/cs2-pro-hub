@@ -8,6 +8,7 @@ import { ChevronDown, Crosshair, ExternalLink, Info } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
+import { ShowMoreButton, useShowMore } from "@/components/common/ShowMore";
 import { MapEmblem } from "@/components/cs2/Cs2Art";
 import { weaponDisplayName } from "@/components/common/GameVisuals";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
@@ -637,6 +638,7 @@ export function WeaponRanking({
   onSort,
   extra,
   note = null,
+  initialVisible,
 }: {
   rows: WeaponStats[];
   id: string;
@@ -649,10 +651,13 @@ export function WeaponRanking({
   extra?: ReactNode;
   /** Shown under the list (e.g. "top 5 of N pistols"). */
   note?: string | null;
+  /** Show only the first N rows behind "See more" (ranking order and data unchanged). */
+  initialVisible?: number | undefined;
 }) {
   const t = useT();
   const sorted = sortWeapons(rows, sort);
   const max = Math.max(0, ...sorted.map((w) => SORT_VALUE[sort](w)));
+  const more = useShowMore(sorted, initialVisible ?? sorted.length);
   return (
     <HudPanel
       id={id}
@@ -679,11 +684,20 @@ export function WeaponRanking({
     >
       {extra}
       {sorted.length ? (
-        <ol className="space-y-2" data-arsenal-ranking={id}>
-          {sorted.map((w, i) => (
-            <WeaponRow key={w.weapon} w={w} rank={i + 1} max={max} sort={sort} />
-          ))}
-        </ol>
+        <>
+          <ol className="space-y-2" data-arsenal-ranking={id} id={`arsenal-list-${id}`}>
+            {more.visible.map((w, i) => (
+              <WeaponRow key={w.weapon} w={w} rank={i + 1} max={max} sort={sort} />
+            ))}
+          </ol>
+          <ShowMoreButton
+            hidden={more.hidden}
+            expanded={more.expanded}
+            onToggle={more.toggle}
+            controls={`arsenal-list-${id}`}
+            id={`arsenal-${id}`}
+          />
+        </>
       ) : (
         <p className="text-sm text-muted-foreground">{empty}</p>
       )}

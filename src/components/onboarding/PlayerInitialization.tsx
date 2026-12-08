@@ -472,14 +472,6 @@ function ConnectStep({
       <p className="mt-1 max-w-2xl text-muted-foreground">
         {t(`onb.${kind}.body` as TranslationKey)}
       </p>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {[1, 2, 3, 4].map((n) => (
-          <li key={n} className="flex items-start gap-2 text-sm text-foreground">
-            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            {t(`onb.${kind}.b${n}` as TranslationKey)}
-          </li>
-        ))}
-      </ul>
       <p
         className={cn(
           "mt-4 inline-flex items-center gap-2 rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
@@ -550,14 +542,6 @@ function ExtensionStep({
         {t("onb.ext.title")}
       </h2>
       <p className="mt-1 max-w-2xl text-muted-foreground">{t("onb.ext.body")}</p>
-      <ol className="mt-4 space-y-1.5 text-sm text-foreground">
-        {[1, 2, 3].map((n) => (
-          <li key={n} className="flex gap-2">
-            <span className="font-mono text-primary">{n}.</span>
-            {t(`onb.ext.i${n}` as TranslationKey)}
-          </li>
-        ))}
-      </ol>
       {/* Device / browser reality first (mobile, PWA, unsupported browser): same notice as the
           connected-accounts page. */}
       <div className="mt-4 space-y-3">

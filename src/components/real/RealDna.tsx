@@ -117,7 +117,7 @@ export function DnaBody({
           >
             <div className="min-w-0">
               {/* UX-1.6 / R-14: radar A — ten axes always, empty axes dashed, one selection. */}
-              <DnaRadarA axes={axes} selected={selected} onSelect={setSelected} animate />
+              <DnaRadarA axes={axes} selected={selected} onSelect={setSelected} animate fill />
               <p className="sr-only" aria-live="polite" data-dna-announce>
                 {selectedDim
                   ? fill(t("real.dna.selected"), {

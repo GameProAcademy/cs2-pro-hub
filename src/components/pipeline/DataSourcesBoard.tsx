@@ -138,15 +138,8 @@ export function DataSourcesBoard() {
           );
         })}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-background/40 px-3 py-2">
-        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          {t(`identity.status.${graph.status}` as TranslationKey)}
-        </span>
-        <span className="font-mono text-xs text-muted-foreground">
-          {t("identity.confidence")}:{" "}
-          {t(`identity.confidence.${confidenceLabel(graph.confidence)}` as TranslationKey)}
-        </span>
-      </div>
+      {/* Mission 2: the identity status / confidence strip is no longer shown here. Display only:
+          the identity graph, its classification and the association rules are unchanged. */}
       <p className="text-xs leading-relaxed text-muted-foreground">{t("sources.privacy")}</p>
       <p className="text-xs leading-relaxed text-muted-foreground" data-brand-trademarks>
         {t("brandx.trademarks")}

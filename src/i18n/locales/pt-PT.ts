@@ -12,6 +12,7 @@ import { adminxPtPT } from "./adminx/pt-PT";
 import { vglxPtPT } from "./vglx/pt-PT";
 import { vgl71PtPT } from "./vgl71/pt-PT";
 import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
+import { m2PtPT } from "./m2/pt-PT";
 import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
 import { importExperiencePtPT } from "./importExperience/pt-PT";
 import { activationPtPT } from "./activation/pt-PT";
@@ -60,6 +61,7 @@ export const ptPT: Dictionary = {
   ...vglxPtPT,
   ...vgl71PtPT,
   ...tutorialStepsPtPT,
+  ...m2PtPT,
   ...guidedAcademyPtPT,
   ...importExperiencePtPT,
   ...activationPtPT,
@@ -1062,7 +1064,7 @@ export const ptPT: Dictionary = {
   "faceit.title": "Conta FACEIT",
   "faceit.subtitle": "Ligação oficial via OAuth",
   "faceit.notice":
-    "Ligue a sua conta FACEIT para importar as suas partidas de CS2. Nunca pedimos a sua palavra-passe e nunca descarregamos demos da FACEIT.",
+    "Ligue a sua conta FACEIT para importar as suas partidas de CS2. Nunca pedimos a sua palavra-passe. Se quiser, importaremos automaticamente os dados prontos das suas partidas.",
   "faceit.state.disconnected": "Não ligada",
   "faceit.state.connected": "Ligada",
   "faceit.state.syncing": "A sincronizar",
@@ -1163,8 +1165,6 @@ export const ptPT: Dictionary = {
   "steam.field.profileVisibility": "Perfil Steam",
   "steam.visibility.public": "Público",
   "steam.visibility.private": "Privado",
-  "steam.note.identityOnly":
-    "O início de sessão da Steam prova QUEM é. Não traz partidas nem estatísticas: os dados de desempenho continuam a vir das demos e da FACEIT.",
   "steam.note.unlinkKeepsHistory":
     "Desligar não apaga nada: partidas, análises e histórico mantêm-se.",
   "steam.unavailable": "A ligação à Steam ainda não está configurada neste ambiente.",

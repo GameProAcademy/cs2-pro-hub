@@ -2,10 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
-import {
-  NotificationCenter,
-  NotificationPreferences,
-} from "@/components/notifications/NotificationComponents";
+import { NotificationCenter } from "@/components/notifications/NotificationComponents";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
@@ -19,10 +16,9 @@ function NotificationsPage() {
     <AppShell>
       <div className="space-y-6">
         <PageHeader title={t("notify.title")} description={t("notify.description")} />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <NotificationCenter />
-          <NotificationPreferences />
-        </div>
+        {/* Mission 2: the notification cards take the full width. The preferences box is not
+            shown (its storage, defaults and consent rules are unchanged on the server). */}
+        <NotificationCenter />
       </div>
     </AppShell>
   );

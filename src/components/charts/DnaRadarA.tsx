@@ -26,12 +26,13 @@ export interface RadarAxis {
 
 // Labels sit at R + 26 with up to ~12 characters on a line: 520 keeps them inside the box.
 // VGL 5.2 (6): a larger web (R 140 → 172) so the radar fills its column instead of floating in
-// empty space; the bottom label still ends inside the 520 box (C + 198 + 2 lines + value).
+// empty space. Mission 2: R 172 → 196 and no width cap — the radar may reach the full column
+// width; the bottom label still ends inside the 520 box (C + 222 + 2 lines + value ≈ 505).
 const SIZE = 520;
 const C = SIZE / 2;
-const R = 172;
+const R = 196;
 /** Side margin so left/right axis labels are never clipped by the viewBox (VGL 5.1). */
-const PAD_X = 64;
+const PAD_X = 72;
 const GRID = [25, 50, 75, 100];
 
 export function axisPoint(i: number, n: number, radius: number): [number, number] {
@@ -85,6 +86,7 @@ export function DnaRadarA({
   selected,
   onSelect,
   animate = false,
+  fill = false,
 }: {
   axes: RadarAxis[];
   selected: DnaDimension | null;
@@ -92,6 +94,8 @@ export function DnaRadarA({
   onSelect?: ((d: DnaDimension) => void) | undefined;
   /** VGL 5.2: play the assemble animation when the radar first comes into view. */
   animate?: boolean;
+  /** Mission 2 (/player-dna): use the whole column width (never beyond it). */
+  fill?: boolean;
 }) {
   const { t } = useI18n();
   const { ref, state } = useAssemble(animate);
@@ -104,7 +108,8 @@ export function DnaRadarA({
       ref={ref}
       viewBox={`${-PAD_X} 0 ${SIZE + 2 * PAD_X} ${SIZE}`}
       className={cn(
-        "mx-auto block h-auto w-full max-w-[760px]",
+        "mx-auto block h-auto w-full",
+        fill ? "max-w-full" : "max-w-[760px]",
         state !== "static" && "dna-radar-anim",
         state === "wait" && "dna-radar-wait",
       )}

@@ -250,7 +250,7 @@ export const vgl5Fr = {
   "vgl5.pub.settings.error": "Enregistrement impossible. Réessaie.",
   "vgl5.faceit.title": "Matchs FACEIT",
   "vgl5.faceit.description":
-    "Données fournies par FACEIT. Ces matchs apparaissent aussi dans Mes matchs avec l’étiquette FACEIT, et n’entrent dans les chiffres globaux que là où la métrique est comparable (K/D, ADR, HS %, taux de victoire). Le CS2 PRO Score, le Player DNA et la Meilleure carte viennent toujours uniquement des démos analysées.",
+    "Ces matchs apparaissent aussi dans Mes matchs avec l’étiquette FACEIT, et n’entrent dans les chiffres globaux que là où la métrique est comparable (K/D, ADR, HS %, taux de victoire). Le CS2 PRO Score, le Player DNA et la Meilleure carte viennent toujours uniquement des démos analysées.",
   "vgl5.faceit.loading": "Chargement des matchs FACEIT…",
   "vgl5.faceit.error": "Impossible de charger les matchs FACEIT pour le moment.",
   "vgl5.faceit.empty":
@@ -384,7 +384,7 @@ export const vgl5Fr = {
   "vgl52.gc.saveError": "Impossible d’enregistrer le lien pour le moment. Réessaie.",
   "vgl52.gc.noPlayer": "Enregistre d’abord ton profil compétitif pour ajouter le lien.",
   "vgl52.gc.notice":
-    "Le lien est conservé tel que tu l’as indiqué : il ne prouve pas que le compte est le tien et n’importe aucun match. Tes démos restent la source de l’analyse.",
+    "Le lien est enregistré tel que vous l’avez indiqué et contribue à la vérification de votre profil.",
   "vgl52.nick.showAll": "Tout voir ({n})",
   "vgl52.nick.showLess": "Afficher seulement l’actuel",
   "vgl52.pub.shortcut": "Voir mon profil public",

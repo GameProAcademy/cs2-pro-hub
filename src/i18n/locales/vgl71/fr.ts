@@ -29,7 +29,7 @@ export const vgl71Fr = {
   "vgl71.presence.panel": "Cellules avec le plus d'échantillons",
   "vgl71.presence.panel.subtitle": "{n} échantillons à ce niveau et ce camp.",
   "vgl71.presence.samples": "{n} échantillons",
-  "vgl71.ask.map": "Demander au Coach à propos de cette carte",
+  "vgl71.ask.map": "Poser une question sur cette carte",
   "vgl71.ask.map.draft":
     "Comment je joue sur {map} ? Où j'élimine et où je meurs le plus, et que dois-je travailler en premier ?",
   "vgl71.ask.match": "Analyser ce match",

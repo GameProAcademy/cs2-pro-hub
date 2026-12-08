@@ -12,6 +12,7 @@ import { adminxEn } from "./adminx/en";
 import { vglxEn } from "./vglx/en";
 import { vgl71En } from "./vgl71/en";
 import { tutorialStepsEn } from "./tutorialSteps/en";
+import { m2En } from "./m2/en";
 import { guidedAcademyEn } from "./guidedAcademy/en";
 import { importExperienceEn } from "./importExperience/en";
 import { activationEn } from "./activation/en";
@@ -60,6 +61,7 @@ export const en: Dictionary = {
   ...vglxEn,
   ...vgl71En,
   ...tutorialStepsEn,
+  ...m2En,
   ...guidedAcademyEn,
   ...importExperienceEn,
   ...activationEn,
@@ -1040,7 +1042,7 @@ export const en: Dictionary = {
   "faceit.title": "FACEIT account",
   "faceit.subtitle": "Official OAuth connection",
   "faceit.notice":
-    "Connect your FACEIT account to import your CS2 matches. We never ask for your password and never download FACEIT demos.",
+    "Connect your FACEIT account to import your CS2 matches. We never ask for your password. If you want, we will import the ready-made data of your matches automatically.",
   "faceit.state.disconnected": "Not connected",
   "faceit.state.connected": "Connected",
   "faceit.state.syncing": "Syncing",
@@ -1139,8 +1141,6 @@ export const en: Dictionary = {
   "steam.field.profileVisibility": "Steam profile",
   "steam.visibility.public": "Public",
   "steam.visibility.private": "Private",
-  "steam.note.identityOnly":
-    "Signing in with Steam proves WHO you are. It brings no matches and no statistics: performance data still comes from demos and FACEIT.",
   "steam.note.unlinkKeepsHistory":
     "Unlinking deletes nothing: matches, analyses and history all stay in place.",
   "steam.unavailable": "Steam linking is not configured in this environment yet.",
