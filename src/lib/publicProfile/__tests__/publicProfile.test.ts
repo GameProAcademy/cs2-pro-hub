@@ -83,10 +83,11 @@ describe("public id", () => {
   });
 
   it("the client regex and the database CHECK are the same alphabet", () => {
-    const sql = read("supabase/migrations/20261128120000_vgl5_public_profile.sql");
-    expect(sql).toContain("CHECK (public_id ~ '^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$')");
+    // Mission 2: 6 characters, no hyphen (the latest migration owns the CHECK).
+    const sql = read("supabase/migrations/20261207170000_m2_public_id_six_chars.sql");
+    expect(sql).toContain("CHECK (public_id ~ '^[2-9A-HJ-NP-Z]{6}$')");
     expect(sql).toContain("'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'");
-    expect(PUBLIC_ID_RE.source).toBe("^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$");
+    expect(PUBLIC_ID_RE.source).toBe("^[2-9A-HJ-NP-Z]{6}$");
   });
 });
 
@@ -164,7 +165,8 @@ describe("server boundary (source guards)", () => {
   );
 
   it("public read selects only whitelisted columns and requires public_profile = true", () => {
-    const select = /\.select\("([^"]+)"\)\s*\.eq\("public_id"/.exec(publicFn)?.[1] ?? "";
+    const select =
+      /\.select\("([^"]+)"\)[\s\S]{0,400}?\.eq\(isLegacyPublicId/.exec(publicFn)?.[1] ?? "";
     expect(select.split(/,\s*/).sort()).toEqual(
       [
         "country",

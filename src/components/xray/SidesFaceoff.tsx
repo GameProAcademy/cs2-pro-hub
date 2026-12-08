@@ -8,7 +8,8 @@
  *     (round-context-v2), rates only when `rateStatus` is DERIVED, otherwise the
  *     insufficient-sample message; the version note below.
  *
- * Composition: two tactical operators back to back in the middle — CT on the left facing LEFT,
+ * Composition (Mission 2: operators-v3, cut out with a real alpha channel and centred on the split):
+ * two tactical operators back to back in the middle — CT on the left facing LEFT,
  * TR on the right facing RIGHT (the asset is drawn that way and is never mirrored) — over a
  * map scene lit blue on the CT side and amber on the TR side, between two neon panels with cut
  * corners. No centre title: "CT vs TR" is already the card title. On wide screens the panels
@@ -266,12 +267,21 @@ function Stage({ entered }: { entered: boolean }) {
           decoding="async"
           className="absolute inset-0 size-full object-cover opacity-70 [filter:grayscale(1)_brightness(.5)_contrast(1.2)]"
         />
-        {/* Side light: CT blue from the left, TR amber from the right. */}
+        {/* Mission 2: two equal halves with a sharp centre split — CT blue on the left, TR
+            amber on the right — plus the top gradient (all widths) and the bottom fade. */}
         <div
-          className="absolute inset-0 opacity-75 mix-blend-color bg-[linear-gradient(90deg,var(--side-ct)_0%,var(--side-ct)_42%,oklch(0.74_0.17_60)_58%,oklch(0.74_0.17_60)_100%)]"
+          className="absolute inset-0 opacity-75 mix-blend-color bg-[linear-gradient(90deg,var(--side-ct)_0%,var(--side-ct)_50%,oklch(0.74_0.17_60)_50%,oklch(0.74_0.17_60)_100%)]"
           data-agent-light="both"
         />
-        <div className="absolute inset-0 bg-[radial-gradient(45%_70%_at_30%_55%,color-mix(in_oklch,var(--side-ct)_42%,transparent),transparent_70%),radial-gradient(45%_70%_at_70%_55%,color-mix(in_oklch,oklch(0.74_0.17_60)_40%,transparent),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(45%_70%_at_25%_55%,color-mix(in_oklch,var(--side-ct)_42%,transparent),transparent_70%),radial-gradient(45%_70%_at_75%_55%,color-mix(in_oklch,oklch(0.74_0.17_60)_40%,transparent),transparent_70%)]" />
+        <div
+          className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[linear-gradient(180deg,transparent,color-mix(in_oklch,var(--foreground)_35%,transparent)_30%,color-mix(in_oklch,var(--foreground)_35%,transparent)_70%,transparent)]"
+          data-faceoff-split
+        />
+        <div
+          className="absolute inset-x-0 top-0 h-2/5 bg-[linear-gradient(180deg,var(--background)_0%,color-mix(in_oklch,var(--background)_55%,transparent)_45%,transparent_100%)]"
+          data-faceoff-top-gradient
+        />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,var(--background)_100%)]" />
         <div className="vgl-grid absolute inset-0 opacity-40" />
       </div>

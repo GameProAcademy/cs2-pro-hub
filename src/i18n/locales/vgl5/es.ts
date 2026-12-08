@@ -197,7 +197,8 @@ export const vgl5Es = {
   "vgl5.pub.notFound.title": "Perfil no encontrado",
   "vgl5.pub.notFound.description": "Este perfil no existe o no es público.",
   "vgl5.pub.invalid.title": "ID no válido",
-  "vgl5.pub.invalid.description": "Un ID público tiene el formato XXXXX-XXXXX.",
+  "vgl5.pub.invalid.description":
+    "Un ID público tiene 6 caracteres (letras y números), por ejemplo A8K2P9.",
   "vgl5.pub.loading": "Cargando perfil…",
   "vgl5.pub.error": "No se pudo cargar este perfil ahora.",
   "vgl5.pub.score": "CS2 PRO Score",
@@ -222,7 +223,7 @@ export const vgl5Es = {
     "Números calculados por CS2 PRO a partir de las partidas analizadas de este jugador. La ausencia de datos aparece como —, nunca como cero.",
   "vgl5.pub.cta": "Crear mi perfil CS2 PRO",
   "vgl5.pub.compare.title": "Comparar con otro jugador",
-  "vgl5.pub.compare.placeholder": "ID público (XXXXX-XXXXX)",
+  "vgl5.pub.compare.placeholder": "ID público (ej.: A8K2P9)",
   "vgl5.pub.compare.submit": "Comparar",
   "vgl5.pub.compare.clear": "Quitar comparación",
   "vgl5.pub.compare.same": "Elige un perfil distinto de este.",

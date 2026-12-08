@@ -190,7 +190,8 @@ export const vgl5En = {
   "vgl5.pub.notFound.title": "Profile not found",
   "vgl5.pub.notFound.description": "This profile does not exist or is not public.",
   "vgl5.pub.invalid.title": "Invalid ID",
-  "vgl5.pub.invalid.description": "A public ID looks like XXXXX-XXXXX.",
+  "vgl5.pub.invalid.description":
+    "A public ID has 6 characters (letters and numbers), for example A8K2P9.",
   "vgl5.pub.loading": "Loading profile…",
   "vgl5.pub.error": "This profile could not be loaded right now.",
   "vgl5.pub.score": "CS2 PRO Score",
@@ -215,7 +216,7 @@ export const vgl5En = {
     "Numbers computed by CS2 PRO from this player's analysed matches. Missing data shows as —, never as zero.",
   "vgl5.pub.cta": "Create my CS2 PRO profile",
   "vgl5.pub.compare.title": "Compare with another player",
-  "vgl5.pub.compare.placeholder": "Public ID (XXXXX-XXXXX)",
+  "vgl5.pub.compare.placeholder": "Public ID (e.g. A8K2P9)",
   "vgl5.pub.compare.submit": "Compare",
   "vgl5.pub.compare.clear": "Remove comparison",
   "vgl5.pub.compare.same": "Pick a profile other than this one.",

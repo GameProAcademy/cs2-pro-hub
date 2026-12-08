@@ -5,7 +5,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import fallbackSymbol from "@/assets/gamepro-symbol.png";
 import { DnaRadarA, type RadarAxis } from "@/components/charts/DnaRadarA";
@@ -654,7 +654,7 @@ function CompareForm({ selfId, vs }: { selfId: string; vs: string | undefined })
         onChange={(e) => setValue(e.target.value)}
         placeholder={t("vgl5.pub.compare.placeholder")}
         aria-label={t("vgl5.pub.compare.placeholder")}
-        maxLength={16}
+        maxLength={12}
         autoComplete="off"
         className="sm:max-w-xs"
       />
@@ -712,6 +712,21 @@ export function PublicProfilePage({ publicId, vs }: { publicId: string; vs?: str
   // VGL 5.2 (17): with a valid second profile the page opens on the 1v1 duel screen.
   const other = usePublicProfile(vs);
   const rival = other.data?.state === "OK" ? other.data.profile : null;
+  // Mission 2: an old XXXXX-XXXXX link resolved to a profile → move the address to its new id.
+  const navigate = useNavigate();
+  const resolvedSelf = q.data?.state === "OK" ? q.data.profile.identity.publicId : null;
+  const resolvedRival = rival?.identity.publicId ?? null;
+  useEffect(() => {
+    const selfMoved = resolvedSelf && resolvedSelf !== publicId;
+    const rivalMoved = vs && resolvedRival && resolvedRival !== vs;
+    if (!selfMoved && !rivalMoved) return;
+    void navigate({
+      to: "/p/$publicId",
+      params: { publicId: resolvedSelf ?? publicId },
+      search: vs ? { vs: resolvedRival ?? vs } : {},
+      replace: true,
+    });
+  }, [resolvedSelf, resolvedRival, publicId, vs, navigate]);
   let body: ReactNode;
   if (q.isPending)
     body = <p className="text-center text-sm text-muted-foreground">{t("vgl5.pub.loading")}</p>;

@@ -15,19 +15,29 @@ import type { ProScore } from "@/lib/proScore";
 import { normalizeMapCode } from "@/lib/cs2/maps";
 
 export const PUBLIC_PROFILE_VERSION = "public-profile-v1";
-/** XXXXX-XXXXX over 2–9 and A–Z without I/O (the database CHECK is the same). */
-export const PUBLIC_ID_RE = /^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/;
+/** Mission 2: 6 characters over 2–9 and A–Z without I/O (the database CHECK is the same). */
+export const PUBLIC_ID_RE = /^[2-9A-HJ-NP-Z]{6}$/;
+/** The previous XXXXX-XXXXX format, still accepted so old links redirect to the new id. */
+export const LEGACY_PUBLIC_ID_RE = /^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/;
 export const PUBLIC_RECENT_MATCHES = 5;
 /** Below this many matches a metric is shown but never declared better or worse. */
 export const COMPARE_MIN_MATCHES = 3;
 
-/** Accepts "abcde-fghjk", " ABCDEFGHJK " … → "ABCDE-FGHJK", or null when not an id. */
+/**
+ * " a8k2p9 " → "A8K2P9" (current format); "abcde-fghjk" / "ABCDEFGHJK" → "ABCDE-FGHJK" (legacy
+ * format, resolved on the server to the new id); anything else → null.
+ */
 export function normalizePublicId(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const compact = raw.trim().toUpperCase().replace(/[\s-]/g, "");
+  if (compact.length === 6) return PUBLIC_ID_RE.test(compact) ? compact : null;
   if (compact.length !== 10) return null;
-  const id = `${compact.slice(0, 5)}-${compact.slice(5)}`;
-  return PUBLIC_ID_RE.test(id) ? id : null;
+  const legacy = `${compact.slice(0, 5)}-${compact.slice(5)}`;
+  return LEGACY_PUBLIC_ID_RE.test(legacy) ? legacy : null;
+}
+
+export function isLegacyPublicId(id: string): boolean {
+  return LEGACY_PUBLIC_ID_RE.test(id);
 }
 
 export interface PublicIdentityInput {

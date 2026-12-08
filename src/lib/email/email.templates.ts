@@ -27,14 +27,14 @@ import type { EmailLocale as EmailLocaleValue } from "./email.locale";
 export type { EmailLocale } from "./email.locale";
 
 /**
- * The AUTH family is delivered by the auth backend from exported HTML files, so
- * it stays on the two locales that were exported and reviewed. Product emails
- * (the ones this app sends itself) cover all five.
+ * Mission 2: the AUTH family covers the five locales too. The auth backend sends ONE template per
+ * kind, so `renderAuthEmailMultilang` wraps the five versions in Go template conditionals on the
+ * user's saved locale (`.Data.locale`, written at sign-up), pt-BR being the default.
  */
-export type AuthLocale = "pt-BR" | "en";
+export type AuthLocale = EmailLocaleValue;
 
 function authLocaleOf(locale: EmailLocaleValue): AuthLocale {
-  return locale === "pt-BR" || locale === "pt-PT" ? "pt-BR" : "en";
+  return locale;
 }
 
 export interface RenderedEmail {
@@ -67,7 +67,7 @@ interface AuthCopy {
   codeIntro?: string;
 }
 
-type AuthTemplateId =
+export type AuthTemplateId =
   "confirm_signup" | "magic_link" | "invite" | "recovery" | "email_change" | "reauthentication";
 
 const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
@@ -211,6 +211,222 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
         "You received this email because a sensitive change was requested on your GamePro account.",
     },
   },
+  es: {
+    confirm_signup: {
+      subject: "Confirma tu correo — GamePro",
+      preheader: "Falta un clic para activar tu cuenta.",
+      title: "Confirma tu correo",
+      intro:
+        "Creaste una cuenta en CS2 PRO AI COACH. Confirma tu correo para empezar a analizar tus partidas.",
+      cta: "Confirmar correo",
+      fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
+      security: "El enlace caduca en poco tiempo y solo se puede usar una vez.",
+      footer:
+        "Recibiste este correo porque alguien usó esta dirección para crear una cuenta en GamePro. Si no fuiste tú, ignora este mensaje.",
+    },
+    magic_link: {
+      subject: "Tu enlace de acceso — GamePro",
+      preheader: "Entra en tu cuenta sin escribir contraseña.",
+      title: "Tu enlace de acceso",
+      intro: "Usa el botón de abajo para entrar en tu cuenta.",
+      cta: "Entrar en la cuenta",
+      fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
+      security:
+        "El enlace caduca en poco tiempo, solo se puede usar una vez y nunca debe compartirse.",
+      footer:
+        "Recibiste este correo porque se solicitó un acceso a esta cuenta. Si no fuiste tú, ignóralo: tu cuenta sigue segura.",
+    },
+    invite: {
+      subject: "Has sido invitado — GamePro",
+      preheader: "Tu acceso a CS2 PRO AI COACH está listo.",
+      title: "Has sido invitado",
+      intro:
+        "Un administrador creó un acceso para ti en CS2 PRO AI COACH. Define tu contraseña para empezar.",
+      cta: "Aceptar invitación",
+      fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
+      security: "La invitación caduca en poco tiempo y solo se puede usar una vez.",
+      footer: "Recibiste este correo porque fuiste invitado a GamePro.",
+    },
+    recovery: {
+      subject: "Restablecer tu contraseña — GamePro",
+      preheader: "Crea una nueva contraseña para tu cuenta.",
+      title: "Restablecer tu contraseña",
+      intro: "Recibimos una solicitud para restablecer la contraseña de esta cuenta.",
+      cta: "Crear nueva contraseña",
+      fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
+      security:
+        "El enlace caduca en poco tiempo y solo se puede usar una vez. Tu contraseña actual sigue válida hasta que crees la nueva.",
+      footer: "Si no lo pediste, ignora este mensaje: nada cambia hasta que completes el proceso.",
+    },
+    email_change: {
+      subject: "Confirma tu nuevo correo — GamePro",
+      preheader: "Confirma el cambio de dirección de tu cuenta.",
+      title: "Confirma tu nuevo correo",
+      intro: "Pediste cambiar el correo de tu cuenta. Confirma la nueva dirección para terminar.",
+      cta: "Confirmar nuevo correo",
+      fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
+      security: "Mientras no confirmes, tu correo anterior sigue activo.",
+      footer: "Si no pediste este cambio, ignora este mensaje y cambia tu contraseña.",
+    },
+    reauthentication: {
+      subject: "Tu código de confirmación — GamePro",
+      preheader: "Usa este código para confirmar el cambio.",
+      title: "Código de confirmación",
+      intro: "Usa el código de abajo para confirmar el cambio solicitado en tu cuenta.",
+      codeIntro: "Tu código de un solo uso:",
+      cta: "",
+      fallbackIntro: "",
+      security: "El código caduca en pocos minutos. Nunca lo compartas con nadie.",
+      footer: "Recibiste este correo porque se solicitó un cambio sensible en tu cuenta GamePro.",
+    },
+  },
+  fr: {
+    confirm_signup: {
+      subject: "Confirmez votre e-mail — GamePro",
+      preheader: "Plus qu’un clic pour activer votre compte.",
+      title: "Confirmez votre e-mail",
+      intro:
+        "Vous avez créé un compte CS2 PRO AI COACH. Confirmez votre e-mail pour commencer à analyser vos matchs.",
+      cta: "Confirmer l’e-mail",
+      fallbackIntro:
+        "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
+      security: "Le lien expire rapidement et ne peut être utilisé qu’une fois.",
+      footer:
+        "Vous recevez cet e-mail car cette adresse a servi à créer un compte GamePro. Si ce n’était pas vous, ignorez ce message.",
+    },
+    magic_link: {
+      subject: "Votre lien de connexion — GamePro",
+      preheader: "Connectez-vous sans saisir de mot de passe.",
+      title: "Votre lien de connexion",
+      intro: "Utilisez le bouton ci-dessous pour vous connecter à votre compte.",
+      cta: "Se connecter",
+      fallbackIntro:
+        "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
+      security: "Le lien expire rapidement, ne sert qu’une fois et ne doit jamais être partagé.",
+      footer:
+        "Vous recevez cet e-mail car une connexion a été demandée pour ce compte. Si ce n’était pas vous, ignorez-le : votre compte reste protégé.",
+    },
+    invite: {
+      subject: "Vous êtes invité — GamePro",
+      preheader: "Votre accès à CS2 PRO AI COACH est prêt.",
+      title: "Vous êtes invité",
+      intro:
+        "Un administrateur vous a créé un accès à CS2 PRO AI COACH. Définissez votre mot de passe pour commencer.",
+      cta: "Accepter l’invitation",
+      fallbackIntro:
+        "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
+      security: "L’invitation expire rapidement et ne peut être utilisée qu’une fois.",
+      footer: "Vous recevez cet e-mail car vous avez été invité sur GamePro.",
+    },
+    recovery: {
+      subject: "Réinitialiser votre mot de passe — GamePro",
+      preheader: "Créez un nouveau mot de passe pour votre compte.",
+      title: "Réinitialiser votre mot de passe",
+      intro: "Nous avons reçu une demande de réinitialisation du mot de passe de ce compte.",
+      cta: "Créer un nouveau mot de passe",
+      fallbackIntro:
+        "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
+      security:
+        "Le lien expire rapidement et ne peut être utilisé qu’une fois. Votre mot de passe actuel reste valable jusqu’à la création du nouveau.",
+      footer:
+        "Si vous n’êtes pas à l’origine de cette demande, ignorez ce message : rien ne change sans votre action.",
+    },
+    email_change: {
+      subject: "Confirmez votre nouvel e-mail — GamePro",
+      preheader: "Confirmez la nouvelle adresse de votre compte.",
+      title: "Confirmez votre nouvel e-mail",
+      intro:
+        "Vous avez demandé à changer l’e-mail de votre compte. Confirmez la nouvelle adresse pour terminer.",
+      cta: "Confirmer le nouvel e-mail",
+      fallbackIntro:
+        "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
+      security: "Tant que vous ne confirmez pas, votre ancien e-mail reste actif.",
+      footer:
+        "Si vous n’avez pas demandé ce changement, ignorez ce message et changez votre mot de passe.",
+    },
+    reauthentication: {
+      subject: "Votre code de confirmation — GamePro",
+      preheader: "Utilisez ce code pour confirmer la modification.",
+      title: "Code de confirmation",
+      intro:
+        "Utilisez le code ci-dessous pour confirmer la modification demandée sur votre compte.",
+      codeIntro: "Votre code à usage unique :",
+      cta: "",
+      fallbackIntro: "",
+      security: "Le code expire en quelques minutes. Ne le partagez jamais.",
+      footer:
+        "Vous recevez cet e-mail car une modification sensible a été demandée sur votre compte GamePro.",
+    },
+  },
+  "pt-PT": {
+    confirm_signup: {
+      subject: "Confirme o seu e-mail — GamePro",
+      preheader: "Falta um clique para ativar a sua conta.",
+      title: "Confirme o seu e-mail",
+      intro:
+        "Criou uma conta no CS2 PRO AI COACH. Confirme o seu e-mail para começar a analisar as suas partidas.",
+      cta: "Confirmar e-mail",
+      fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
+      security: "A ligação expira em pouco tempo e só pode ser usada uma vez.",
+      footer:
+        "Recebeu este e-mail porque alguém usou este endereço para criar uma conta no GamePro. Se não foi você, ignore esta mensagem.",
+    },
+    magic_link: {
+      subject: "A sua ligação de acesso — GamePro",
+      preheader: "Entre na sua conta sem escrever a palavra-passe.",
+      title: "A sua ligação de acesso",
+      intro: "Use o botão abaixo para entrar na sua conta.",
+      cta: "Entrar na conta",
+      fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
+      security:
+        "A ligação expira em pouco tempo, só pode ser usada uma vez e nunca deve ser partilhada.",
+      footer:
+        "Recebeu este e-mail porque foi pedido um acesso a esta conta. Se não foi você, ignore-o: a sua conta continua segura.",
+    },
+    invite: {
+      subject: "Foi convidado — GamePro",
+      preheader: "O seu acesso ao CS2 PRO AI COACH está pronto.",
+      title: "Foi convidado",
+      intro:
+        "Um administrador criou um acesso para si no CS2 PRO AI COACH. Defina a sua palavra-passe para começar.",
+      cta: "Aceitar convite",
+      fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
+      security: "O convite expira em pouco tempo e só pode ser usado uma vez.",
+      footer: "Recebeu este e-mail porque foi convidado para o GamePro.",
+    },
+    recovery: {
+      subject: "Redefinir a sua palavra-passe — GamePro",
+      preheader: "Crie uma nova palavra-passe para a sua conta.",
+      title: "Redefinir a sua palavra-passe",
+      intro: "Recebemos um pedido para redefinir a palavra-passe desta conta.",
+      cta: "Criar nova palavra-passe",
+      fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
+      security:
+        "A ligação expira em pouco tempo e só pode ser usada uma vez. A palavra-passe atual continua válida até criar a nova.",
+      footer: "Se não pediu isto, ignore esta mensagem: nada muda sem concluir o processo.",
+    },
+    email_change: {
+      subject: "Confirme o seu novo e-mail — GamePro",
+      preheader: "Confirme a troca de endereço da sua conta.",
+      title: "Confirme o seu novo e-mail",
+      intro: "Pediu para trocar o e-mail da sua conta. Confirme o novo endereço para concluir.",
+      cta: "Confirmar novo e-mail",
+      fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
+      security: "Enquanto não confirmar, o e-mail antigo continua ativo.",
+      footer: "Se não pediu esta troca, ignore esta mensagem e mude a sua palavra-passe.",
+    },
+    reauthentication: {
+      subject: "O seu código de confirmação — GamePro",
+      preheader: "Use este código para confirmar a alteração.",
+      title: "Código de confirmação",
+      intro: "Use o código abaixo para confirmar a alteração pedida na sua conta.",
+      codeIntro: "O seu código de utilização única:",
+      cta: "",
+      fallbackIntro: "",
+      security: "O código expira em poucos minutos. Nunca o partilhe com ninguém.",
+      footer: "Recebeu este e-mail porque foi pedida uma alteração sensível na sua conta GamePro.",
+    },
+  },
 };
 
 export const AUTH_TEMPLATE_IDS: readonly AuthTemplateId[] = [
@@ -257,6 +473,39 @@ export function renderAuthEmail(
       copy.footer,
     ]),
   };
+}
+
+/** Order of the conditional branches (pt-BR is the {{ else }} default). */
+const MULTILANG_ORDER: EmailLocaleValue[] = ["en", "es", "fr", "pt-PT"];
+
+/** Pure: Go-template switch over `.Data.locale` (Supabase auth templates). */
+export function goLocaleSwitch(parts: Record<EmailLocaleValue, string>): string {
+  return (
+    MULTILANG_ORDER.map(
+      (l, i) => `{{ ${i === 0 ? "if" : "else if"} eq .Data.locale "${l}" }}${parts[l]}`,
+    ).join("") + `{{ else }}${parts["pt-BR"]}{{ end }}`
+  );
+}
+
+/**
+ * One auth template carrying the five languages: the backend renders the branch matching the
+ * user's `locale` metadata. Subject and HTML both switch; placeholders stay untouched.
+ */
+export function renderAuthEmailMultilang(id: AuthTemplateId): { subject: string; html: string } {
+  const each = Object.fromEntries(
+    (["pt-BR", "en", "es", "fr", "pt-PT"] as EmailLocaleValue[]).map((l) => [
+      l,
+      renderAuthEmail(id, l),
+    ]),
+  ) as Record<EmailLocaleValue, RenderedEmail>;
+  const pick = (f: (r: RenderedEmail) => string) =>
+    goLocaleSwitch(
+      Object.fromEntries(Object.entries(each).map(([l, r]) => [l, f(r)])) as Record<
+        EmailLocaleValue,
+        string
+      >,
+    );
+  return { subject: pick((r) => r.subject), html: pick((r) => r.html) };
 }
 
 /* ------------------------------------------------------------------ *

@@ -15,6 +15,7 @@ import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
 import { m2PtPT } from "./m2/pt-PT";
 import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
 import { importExperiencePtPT } from "./importExperience/pt-PT";
+import { m2authPtPT } from "./m2auth/pt-PT";
 import { activationPtPT } from "./activation/pt-PT";
 import { m2setupPtPT } from "./m2setup/pt-PT";
 import { onboardingPtPT } from "./onboarding/pt-PT";
@@ -66,6 +67,7 @@ export const ptPT: Dictionary = {
   ...m2PtPT,
   ...guidedAcademyPtPT,
   ...importExperiencePtPT,
+  ...m2authPtPT,
   ...activationPtPT,
   ...m2setupPtPT,
   ...onboardingPtPT,
