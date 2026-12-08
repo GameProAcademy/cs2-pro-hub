@@ -1,0 +1,38 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+import { PageHeader } from "@/components/common/PageHeader";
+import { AppShell } from "@/components/layout/AppShell";
+import { BoardList } from "@/components/team/TacticalLab";
+import { useT } from "@/i18n";
+import { getMyTeam } from "@/lib/team/teamCore.functions";
+
+export const Route = createFileRoute("/_authenticated/team/lab/")({
+  head: () => ({ meta: [{ title: "Tactical Lab — CS2 PRO AI COACH" }] }),
+  component: TeamLabPage,
+});
+
+function TeamLabPage() {
+  const t = useT();
+  const team = useQuery({ queryKey: ["team", "mine"], queryFn: () => getMyTeam() });
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow={t("team.eyebrow")}
+          title={t("team.lab.pageTitle")}
+          description={t("team.lab.description")}
+        />
+        {team.isLoading ? (
+          <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
+        ) : team.data ? (
+          <BoardList />
+        ) : (
+          <Link to="/team/activate" className="text-sm font-semibold text-primary">
+            {t("team.home.activate")}
+          </Link>
+        )}
+      </div>
+    </AppShell>
+  );
+}
