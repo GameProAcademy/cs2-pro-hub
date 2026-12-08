@@ -14,6 +14,7 @@
  *  - every link/unlink is written to `admin_audit_logs`.
  */
 import { assertSafeConnectionMetadata } from "@/lib/sources/connectionMetadata";
+import type { TablesInsert } from "@/integrations/supabase/types";
 
 import { steamSourceVersion } from "./steam.config.server";
 import { SteamError } from "./steam.errors";
@@ -50,7 +51,8 @@ export async function requireSteamPlayerId(userId: string): Promise<string> {
 
   const created = await db
     .from("player_profiles")
-    .insert({ user_id: userId })
+    // The BEFORE INSERT trigger supplies public_id; do not generate it in application code.
+    .insert({ user_id: userId } as TablesInsert<"player_profiles">)
     .select("id")
     .single();
   if (created.error || !created.data) throw new SteamError("STEAM_INTERNAL_ERROR");

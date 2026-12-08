@@ -779,7 +779,8 @@ export const updateAdminUser = createServerFn({ method: "POST" })
       } else {
         const { error } = await supabase
           .from("player_profiles")
-          .insert({ user_id: data.userId, ...data.player });
+          // The BEFORE INSERT trigger supplies public_id; generated types cannot model it.
+          .insert({ user_id: data.userId, ...data.player } as Database["public"]["Tables"]["player_profiles"]["Insert"]);
         if (error) throw new Error(FAILED);
       }
     }
