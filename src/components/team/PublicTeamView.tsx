@@ -71,7 +71,6 @@ function MemberTile({ m }: { m: PublicTeamMember }) {
   );
 }
 
-
 export function PublicTeamView({ slug }: { slug: string }) {
   const t = useT();
   const q = useQuery({
@@ -220,7 +219,7 @@ export function PublicTeamView({ slug }: { slug: string }) {
                   </a>
                 </li>
               ),
-            ))}
+            )}
           </ul>
         </section>
       ) : null}
