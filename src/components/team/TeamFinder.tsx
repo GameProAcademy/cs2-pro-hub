@@ -35,6 +35,7 @@ import {
   type FinderRole,
   type FinderTeam,
 } from "@/lib/team/teamFinder.functions";
+import { listMyTryouts } from "@/lib/team/teamScout.functions";
 import { cn } from "@/lib/utils";
 
 const field =
@@ -171,8 +172,8 @@ function ApplyDialog({ team, onClose }: { team: FinderTeam; onClose: () => void 
         </label>
         <div className="space-y-1 text-sm">
           <span className="font-medium text-foreground">{t("team.lft.days")}</span>
-          <DayChips days={days} onToggle={(d) => setDays(toggle(days, d))} />
-          <PeriodChips periods={periods} onToggle={(p) => setPeriods(toggle(periods, p))} />
+          <DayChips days={days} onToggle={(d) => setDays((x) => toggle(x, d))} />
+          <PeriodChips periods={periods} onToggle={(p) => setPeriods((x) => toggle(x, p))} />
         </div>
         <div className="space-y-1 text-sm">
           <span className="font-medium text-foreground">{t("team.lft.maps")}</span>
@@ -182,7 +183,7 @@ function ApplyDialog({ team, onClose }: { team: FinderTeam; onClose: () => void 
                 key={m}
                 type="button"
                 aria-pressed={maps.includes(m)}
-                onClick={() => setMaps(toggle(maps, m))}
+                onClick={() => setMaps((x) => toggle(x, m))}
                 className={cn(
                   "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
                   maps.includes(m)
@@ -516,7 +517,7 @@ function Filters({ f, setF }: { f: FinderFilters; setF: (f: FinderFilters) => vo
   );
 }
 
-function MyApplications() {
+function MyApplicationsList() {
   const t = useT();
   const qc = useQueryClient();
   const q = useQuery({
@@ -676,6 +677,45 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
         </aside>
       </div>
       {applyTo ? <ApplyDialog team={applyTo} onClose={() => setApplyTo(null)} /> : null}
+    </div>
+  );
+}
+
+function MyTryouts() {
+  const t = useT();
+  const q = useQuery({ queryKey: ["team", "my-tryouts"], queryFn: () => listMyTryouts() });
+  const rows = q.data ?? [];
+  if (!rows.length) return null;
+  return (
+    <section className="space-y-2 rounded-xl border border-primary/40 bg-card p-4" data-my-tryouts>
+      <h2 className="font-display text-lg font-bold text-foreground">{t("team.tryout.mine")}</h2>
+      <ul className="space-y-1 text-sm">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-3">
+            <a
+              href={`/t/${r.teamSlug}`}
+              className="font-semibold text-foreground hover:text-primary"
+            >
+              {r.teamName}
+            </a>
+            <span className="text-muted-foreground">
+              {new Date(r.scheduledAt).toLocaleString()}
+            </span>
+            <span className="ml-auto rounded-full border border-border px-3 py-0.5 text-xs font-semibold uppercase">
+              {t(`team.tryout.status.${r.status}` as TranslationKey)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MyApplications() {
+  return (
+    <div className="space-y-4">
+      <MyTryouts />
+      <MyApplicationsList />
     </div>
   );
 }

@@ -147,7 +147,7 @@ function listingFromRow(r: Record<string, unknown> | null): Listing | null {
   };
 }
 
-async function notify(
+export async function notifyTeamUsers(
   userIds: string[],
   type: string,
   path: string,
@@ -489,7 +489,7 @@ export const applyToTeam = createServerFn({ method: "POST" })
     )
       .filter((m) => m.admin_role === "owner" || m.permissions?.["manage_applications"] === true)
       .map((m) => m.user_id);
-    await notify(
+    await notifyTeamUsers(
       targets,
       "team_application_received",
       "/team/recruit",
@@ -660,7 +660,7 @@ export const decideApplication = createServerFn({ method: "POST" })
         .select("name")
         .eq("id", a["team_id"])
         .maybeSingle();
-      await notify(
+      await notifyTeamUsers(
         [a["applicant_user_id"] as string],
         data.status === "accepted" ? "team_application_accepted" : "team_application_update",
         data.status === "accepted" ? "/team/invites" : "/teams",

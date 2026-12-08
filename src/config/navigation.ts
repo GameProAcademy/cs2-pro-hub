@@ -56,6 +56,7 @@ export const navItems: NavItem[] = [
   { labelKey: "team.nav.invites", to: "/team/invites", icon: Shield },
   { labelKey: "team.nav.settings", to: "/team/settings", icon: Shield },
   { labelKey: "team.nav.recruit", to: "/team/recruit", icon: Shield },
+  { labelKey: "team.nav.scout", to: "/team/scout", icon: Shield },
   { labelKey: "team.nav.finder", to: "/teams", icon: Shield },
 ];
 
@@ -133,6 +134,7 @@ export const navAreas: NavArea[] = [
       item("/team"),
       item("/teams"),
       item("/team/recruit"),
+      item("/team/scout"),
       item("/team/invites"),
       item("/team/settings"),
     ],

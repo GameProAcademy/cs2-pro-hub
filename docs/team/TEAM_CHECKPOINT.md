@@ -4,43 +4,45 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 ## Estado
 
-| Item                          | Valor                                                                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fase atual                    | T0 — plano e governança                                                                                                                    |
-| Base auditada                 | `main` `2ab0132b`; produção `cb886f30` (`index-Cv7z9xw2`); Railway inalterado                                                              |
-| Próxima ação                  | T1: migration `team_t1_foundation` + RPCs + admin básico de aprovação                                                                      |
-| Migrations de Times aplicadas | `20261208100000` (T1), `20261208120000` (T2), `20261208140000` (T4 + bucket privado `team-media`); todas com RLS, sem anon, harness SQL OK |
-| Flags                         | `TEAM_FANOUT_ENABLED` (ainda não existe; nasce desligada no T10)                                                                           |
+| Item                          | Valor                                                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fase atual                    | T5 Team Finder (PR #529)                                                                                                                                                                                            |
+| Base auditada                 | `main` `2ab0132b`; produção `cb886f30` (`index-Cv7z9xw2`); Railway inalterado                                                                                                                                       |
+| Próxima ação                  | merge/deploy T5 e validação em produção; depois T6 Player Finder                                                                                                                                                    |
+| Migrations de Times aplicadas | `20261208100000` (T1), `20261208120000` (T2), `20261208140000` (T4 + bucket privado `team-media`), `20261208160000` (T5 Finder), `20261208180000` (T6 favoritos e tryouts); todas com RLS, sem anon, harness SQL OK |
+| Flags                         | `TEAM_FANOUT_ENABLED` (ainda não existe; nasce desligada no T10)                                                                                                                                                    |
 
 ## Fases
 
-| Fase                         | Estado   | PRs | Migration | Deploy | Validação em produção |
-| ---------------------------- | -------- | --- | --------- | ------ | --------------------- |
-| T0 plano                     | em PR    | —   | —         | —      | —                     |
-| T1 fundação e ativação       | pendente |     |           |        |                       |
-| T2 convites                  | pendente |     |           |        |                       |
-| T3 interface Times           | pendente |     |           |        |                       |
-| T4 perfil público            | pendente |     |           |        |                       |
-| T5 Team Finder               | pendente |     |           |        |                       |
-| T6 Player Finder             | pendente |     |           |        |                       |
-| T7 administração             | pendente |     |           |        |                       |
-| T9 upload e partidas do time | pendente |     |           |        |                       |
-| T10 G3 distribuição          | pendente |     |           |        |                       |
-| T8 analytics e MVP           | pendente |     |           |        |                       |
-| T11 Tactical Lab             | pendente |     |           |        |                       |
-| T12 revisão e playbook       | pendente |     |           |        |                       |
-| T13 Team Coach               | pendente |     |           |        |                       |
-| T14 adversários              | pendente |     |           |        |                       |
-| T15 calendário               | pendente |     |           |        |                       |
-| T16 tutoriais e acabamento   | pendente |     |           |        |                       |
-| T17 validação final          | pendente |     |           |        |                       |
+| Fase                         | Estado   | PRs  | Migration                 | Deploy   | Validação em produção                                          |
+| ---------------------------- | -------- | ---- | ------------------------- | -------- | -------------------------------------------------------------- |
+| T0 plano                     | validado | #522 | —                         | 678b516b | plano v2 publicado                                             |
+| T1 fundação e ativação       | validado | #523 | 20261208100000            | 678b516b | pedido→aprovação→time criado; e-mail pt-BR aceito              |
+| T2 convites                  | validado | #524 | 20261208120000            | f41165de | convite por ID aceito por gamepro; link pendente               |
+| T3 interface Times           | validado | #526 | —                         | b8d42b0c | nav, mobile 5 ícones, tutorial obrigatório, permissão delegada |
+| T4 perfil público            | validado | #527 | 20261208140000            | d2ed4b59 | /t/zabumba-test-squad público; stats UNAVAILABLE               |
+| T5 Team Finder               | em PR    | #529 | 20261208160000 (aplicada) | —        | pendente                                                       |
+| T6 Player Finder             | pendente |      |                           |          |                                                                |
+| T7 administração             | pendente |      |                           |          |                                                                |
+| T9 upload e partidas do time | pendente |      |                           |          |                                                                |
+| T10 G3 distribuição          | pendente |      |                           |          |                                                                |
+| T8 analytics e MVP           | pendente |      |                           |          |                                                                |
+| T11 Tactical Lab             | pendente |      |                           |          |                                                                |
+| T12 revisão e playbook       | pendente |      |                           |          |                                                                |
+| T13 Team Coach               | pendente |      |                           |          |                                                                |
+| T14 adversários              | pendente |      |                           |          |                                                                |
+| T15 calendário               | pendente |      |                           |          |                                                                |
+| T16 tutoriais e acabamento   | pendente |      |                           |          |                                                                |
+| T17 validação final          | pendente |      |                           |          |                                                                |
 
 ## Ações que NÃO devem ser repetidas
 
 - Migrations `20261208100000` e `20261208120000` (aplicadas e registradas).
 - Merges #522, #523, #524. Deploys `678b516b`, `f41165de`.
 - Time de teste "Zabumba Test Squad" (`/t/zabumba-test-squad`, dono zabumba10, membro gamepro) já existe e está público: não recriar.
-- Merges #525–#527; deploys `b8d42b0c`, `d2ed4b59`; migration `20261208140000`.
+- Merges #525–#528; deploys `b8d42b0c`, `d2ed4b59`; migration `20261208140000`.
+- Migration `20261208180000` (T6) aplicada e registrada antes do merge: não reaplicar.
+- Migration `20261208160000` (T5) aplicada e registrada em produção antes do merge do #529: não reaplicar.
 
 ## Pendências e limitações conhecidas
 
@@ -49,3 +51,6 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 - G3 em produção: depende de contas de teste com Steam verificado (a verificar no T10).
 - Contas de teste por idioma informadas pelo dono (br/en/es/fr/pt @gamepro.gg). Claude não digita senhas: o login em cada uma precisa do cartão de login (o dono digita) ou de sessões já abertas.
 - O navegador embutido não renderiza com a janela do Claude minimizada; o Chrome fica lento em segundo plano.
+
+- Corrigido no T6: seleções rápidas de chips (funções, dias, mapas) podiam se sobrescrever nos editores; agora usam atualização funcional de estado.
+- Contas de teste: todas com idioma pt-BR e perfil privado no início; cada conta precisa trocar o idioma (en/es/fr/pt-PT) para validar e-mails por idioma.

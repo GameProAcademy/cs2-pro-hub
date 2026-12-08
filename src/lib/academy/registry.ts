@@ -171,6 +171,11 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["listing", ["[data-listing-editor]", "main h1"]],
     ["applications", ["[data-team-recruit]"]],
   ]),
+  area("area-team-scout", "team", "/team/scout", [
+    ["list", ["[data-scout-list]", "[data-scout-filters]", "main h1"]],
+    ["fit", ["[data-fit]", "[data-scout-filters]"]],
+    ["tryout", ["[data-tryouts]", "[data-scout-filters]"]],
+  ]),
   area("area-team-settings", "team", "/team/settings", [
     ["mine", ["[data-pref-show-publicly]", "main h1"]],
     ["owner", ["[data-team-settings]"]],
