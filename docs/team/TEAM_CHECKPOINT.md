@@ -14,26 +14,26 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 ## Fases
 
-| Fase                         | Estado             | PRs  | Migration                 | Deploy   | Validação em produção                                                                     |
-| ---------------------------- | ------------------ | ---- | ------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| T0 plano                     | validado           | #522 | —                         | 678b516b | plano v2 publicado                                                                        |
-| T1 fundação e ativação       | validado           | #523 | 20261208100000            | 678b516b | pedido→aprovação→time criado; e-mail pt-BR aceito                                         |
-| T2 convites                  | validado           | #524 | 20261208120000            | f41165de | convite por ID aceito por gamepro; link pendente                                          |
-| T3 interface Times           | validado           | #526 | —                         | b8d42b0c | nav, mobile 5 ícones, tutorial obrigatório, permissão delegada                            |
-| T4 perfil público            | validado           | #527 | 20261208140000            | d2ed4b59 | /t/zabumba-test-squad público; stats UNAVAILABLE                                          |
-| T5 Team Finder               | em PR              | #529 | 20261208160000 (aplicada) | —        | pendente                                                                                  |
-| T6 Player Finder             | pendente           |      |                           |          |                                                                                           |
-| T7 administração             | pendente           |      |                           |          |                                                                                           |
-| T9 upload e partidas do time | validado (desktop) | #532 | 20261208210000            | 30e33b56 | página, tutorial, detecção (0 — nenhum membro com Steam), preferência do dono ida e volta |
-| T10 G3 distribuição          | pendente           |      |                           |          |                                                                                           |
-| T8 analytics e MVP           | pendente           |      |                           |          |                                                                                           |
-| T11 Tactical Lab             | pendente           |      |                           |          |                                                                                           |
-| T12 revisão e playbook       | pendente           |      |                           |          |                                                                                           |
-| T13 Team Coach               | pendente           |      |                           |          |                                                                                           |
-| T14 adversários              | pendente           |      |                           |          |                                                                                           |
-| T15 calendário               | pendente           |      |                           |          |                                                                                           |
-| T16 tutoriais e acabamento   | pendente           |      |                           |          |                                                                                           |
-| T17 validação final          | pendente           |      |                           |          |                                                                                           |
+| Fase                         | Estado               | PRs  | Migration                 | Deploy     | Validação em produção                                                                                                          |
+| ---------------------------- | -------------------- | ---- | ------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| T0 plano                     | validado             | #522 | —                         | 678b516b   | plano v2 publicado                                                                                                             |
+| T1 fundação e ativação       | validado             | #523 | 20261208100000            | 678b516b   | pedido→aprovação→time criado; e-mail pt-BR aceito                                                                              |
+| T2 convites                  | validado             | #524 | 20261208120000            | f41165de   | convite por ID aceito por gamepro; link pendente                                                                               |
+| T3 interface Times           | validado             | #526 | —                         | b8d42b0c   | nav, mobile 5 ícones, tutorial obrigatório, permissão delegada                                                                 |
+| T4 perfil público            | validado             | #527 | 20261208140000            | d2ed4b59   | /t/zabumba-test-squad público; stats UNAVAILABLE                                                                               |
+| T5 Team Finder               | em PR                | #529 | 20261208160000 (aplicada) | —          | pendente                                                                                                                       |
+| T6 Player Finder             | pendente             |      |                           |            |                                                                                                                                |
+| T7 administração             | pendente             |      |                           |            |                                                                                                                                |
+| T9 upload e partidas do time | validado (desktop)   | #532 | 20261208210000            | 30e33b56   | página, tutorial, detecção (0 — nenhum membro com Steam), preferência do dono ida e volta                                      |
+| T10 G3 distribuição          | pendente             |      |                           |            |                                                                                                                                |
+| T8 analytics e MVP           | pendente             |      |                           |            |                                                                                                                                |
+| T11 Tactical Lab             | pendente             |      |                           |            |                                                                                                                                |
+| T12 revisão e playbook       | publicado e validado | #536 | 20261209010000            | 2026-12-08 | prod: sessão aberta, limite de 2 ações, concluir; favoritar e duplicar prancheta (5 formas vivas copiadas, lápide não copiada) |
+| T13 Team Coach               | publicado e validado | #537 | 20261209020000            | 2026-12-08 | prod: resposta via OpenRouter só com dados do time, em pt-BR e fr; cita evidência e marca amostra pequena como hipótese        |
+| T14 adversários              | publicado e validado | #538 | 20261209030000            | 2026-12-08 | prod: cadastro, relatório vazio sem partidas do time (correto), 5 idiomas                                                      |
+| T15 calendário               | publicado e validado | #538 | 20261209030000            | 2026-12-08 | prod: evento criado, horário no fuso e formato de cada idioma                                                                  |
+| T16 tutoriais e acabamento   | em andamento         | —    | —                         | —          | 702 chaves × 5 idiomas sem lacunas; 14 tutoriais de área; Team Coach renderiza markdown seguro; mobile pendente                |
+| T17 validação final          | pendente             |      |                           |            |                                                                                                                                |
 
 ## Ações que NÃO devem ser repetidas
 
