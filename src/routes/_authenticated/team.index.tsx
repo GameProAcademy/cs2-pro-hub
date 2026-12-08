@@ -1,0 +1,68 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ShieldAlert } from "lucide-react";
+
+import { PageHeader } from "@/components/common/PageHeader";
+import { AppShell } from "@/components/layout/AppShell";
+import { TeamRoster } from "@/components/team/TeamRoster";
+import { useT, type TranslationKey } from "@/i18n";
+import { getMyTeam } from "@/lib/team/teamCore.functions";
+
+export const Route = createFileRoute("/_authenticated/team/")({
+  head: () => ({ meta: [{ title: "Meu time — CS2 PRO AI COACH" }] }),
+  component: TeamHomePage,
+});
+
+export const MY_TEAM_KEY = ["team", "mine"] as const;
+
+function TeamHomePage() {
+  const t = useT();
+  const team = useQuery({ queryKey: MY_TEAM_KEY, queryFn: () => getMyTeam() });
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        {team.isLoading ? (
+          <div className="h-64 animate-pulse rounded-xl border border-border bg-card" />
+        ) : !team.data ? (
+          <>
+            <PageHeader
+              eyebrow={t("team.eyebrow")}
+              title={t("team.home.noTeamTitle")}
+              description={t("team.home.noTeamBody")}
+            />
+            <Link
+              to="/team/activate"
+              className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              data-team-activate-cta
+            >
+              {t("team.home.activate")}
+            </Link>
+          </>
+        ) : (
+          <>
+            <PageHeader
+              eyebrow={`${t("team.eyebrow")} · ${t(`team.status.${team.data.status}` as TranslationKey)}`}
+              title={team.data.tag ? `${team.data.name} [${team.data.tag}]` : team.data.name}
+              description={`/t/${team.data.slug}`}
+            />
+            {team.data.status === "suspended" ? (
+              <p
+                role="status"
+                className="flex items-start gap-2 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-foreground"
+              >
+                <ShieldAlert className="mt-0.5 size-4 text-destructive" aria-hidden />
+                <span>
+                  {t("team.home.suspended")}
+                  {team.data.suspendedReason
+                    ? ` ${t("team.act.reason")}: ${team.data.suspendedReason}`
+                    : ""}
+                </span>
+              </p>
+            ) : null}
+            <TeamRoster team={team.data} />
+          </>
+        )}
+      </div>
+    </AppShell>
+  );
+}

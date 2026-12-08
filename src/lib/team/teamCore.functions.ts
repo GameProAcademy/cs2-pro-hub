@@ -410,3 +410,87 @@ export const adminSetTeamState = createServerFn({ method: "POST" })
     }
     return { ok: true, data: { status: t["status"] as TeamStatus } };
   });
+
+// ───────────────────────────────────────────── my team (members only) ──────────────────────────
+
+export interface TeamMemberView {
+  memberId: string;
+  nickname: string | null;
+  isMe: boolean;
+  adminRole: "owner" | "coach" | "player";
+  rosterType: "starter" | "substitute" | "staff";
+  isCoach: boolean;
+  sportRoles: SportRole[];
+  slot: number | null;
+  joinedAt: string;
+}
+
+export interface MyTeamView {
+  id: string;
+  slug: string;
+  name: string;
+  tag: string | null;
+  status: TeamStatus;
+  coachMode: "none" | "dedicated" | "player";
+  suspendedReason: string | null;
+  myRole: "owner" | "coach" | "player";
+  members: TeamMemberView[];
+}
+
+/**
+ * The caller's own team with its roster. Membership is checked with the caller's client (RLS);
+ * only then are the teammates' nicknames read server-side (whitelist: nickname only — no e-mail,
+ * no SteamID, no user/player ids; members are addressed by their team_members id).
+ */
+export const getMyTeam = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<MyTeamView | null> => {
+    const db = context.supabase as Db;
+    const { data: me } = await db
+      .from("team_members")
+      .select("team_id, admin_role")
+      .eq("user_id", context.userId)
+      .is("left_at", null)
+      .maybeSingle();
+    if (!me) return null;
+    const [{ data: team }, { data: members }] = await Promise.all([
+      db
+        .from("teams")
+        .select("id, slug, name, tag, status, coach_mode, suspended_reason")
+        .eq("id", me.team_id)
+        .maybeSingle(),
+      db
+        .from("team_members")
+        .select("id, user_id, admin_role, roster_type, is_coach, sport_roles, slot, joined_at")
+        .eq("team_id", me.team_id)
+        .is("left_at", null)
+        .order("slot", { ascending: true, nullsFirst: false }),
+    ]);
+    if (!team) return null;
+    const rows = (members ?? []) as Array<Record<string, unknown>>;
+    const profiles = await profilesByUser(
+      db,
+      rows.map((m) => m["user_id"] as string),
+    );
+    return {
+      id: team.id,
+      slug: team.slug,
+      name: team.name,
+      tag: team.tag ?? null,
+      status: team.status,
+      coachMode: team.coach_mode,
+      suspendedReason: team.suspended_reason ?? null,
+      myRole: me.admin_role,
+      members: rows.map((m) => ({
+        memberId: m["id"] as string,
+        nickname: profiles.get(m["user_id"] as string)?.nickname ?? null,
+        isMe: m["user_id"] === context.userId,
+        adminRole: m["admin_role"] as TeamMemberView["adminRole"],
+        rosterType: m["roster_type"] as TeamMemberView["rosterType"],
+        isCoach: Boolean(m["is_coach"]),
+        sportRoles: (m["sport_roles"] as SportRole[]) ?? [],
+        slot: (m["slot"] as number | null) ?? null,
+        joinedAt: m["joined_at"] as string,
+      })),
+    };
+  });

@@ -1,0 +1,27 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { PageHeader } from "@/components/common/PageHeader";
+import { AppShell } from "@/components/layout/AppShell";
+import { TeamActivation } from "@/components/team/TeamActivation";
+import { useT } from "@/i18n";
+
+export const Route = createFileRoute("/_authenticated/team/activate")({
+  head: () => ({ meta: [{ title: "Times — CS2 PRO AI COACH" }] }),
+  component: TeamActivatePage,
+});
+
+function TeamActivatePage() {
+  const t = useT();
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow={t("team.eyebrow")}
+          title={t("team.act.title")}
+          description={t("team.act.description")}
+        />
+        <TeamActivation />
+      </div>
+    </AppShell>
+  );
+}
