@@ -8,6 +8,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Bomb,
+  Copy,
+  Archive,
+  Presentation,
+  Star,
   Circle,
   Eraser,
   MapPin,
@@ -18,7 +22,7 @@ import {
   Type,
   Users,
 } from "lucide-react";
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { ShapeView } from "@/components/real/TacticalDrawing";
 import { useBoardSync, type SyncMode } from "@/components/team/useBoardSync";
@@ -38,6 +42,11 @@ import {
   type BoardDetail,
   type BoardStep,
 } from "@/lib/team/teamBoards.functions";
+import {
+  duplicateBoard,
+  listBoardFavorites,
+  toggleBoardFavorite,
+} from "@/lib/team/teamReview.functions";
 import { cn } from "@/lib/utils";
 
 const field =
@@ -99,6 +108,34 @@ export function BoardList() {
   const [side, setSide] = useState<(typeof BOARD_SIDES)[number]>("t");
   const [kind, setKind] = useState<(typeof BOARD_KINDS)[number]>("execute");
   const [error, setError] = useState<TeamErrorCode | null>(null);
+  const qc = useQueryClient();
+  const favs = useQuery({ queryKey: ["team", "board-favs"], queryFn: () => listBoardFavorites() });
+  const [fMap, setFMap] = useState("");
+  const [fSide, setFSide] = useState("");
+  const [fKind, setFKind] = useState("");
+  const [favOnly, setFavOnly] = useState(false);
+  const shown = (q.data ?? []).filter(
+    (b) =>
+      (!fMap || b.map === fMap) &&
+      (!fSide || b.side === fSide) &&
+      (!fKind || b.kind === fKind) &&
+      (!favOnly || (favs.data ?? []).includes(b.id)),
+  );
+  const favM = useMutation({
+    mutationFn: (v: { id: string; on: boolean }) =>
+      toggleBoardFavorite({ data: { boardId: v.id, on: v.on } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["team", "board-favs"] }),
+  });
+  const dupM = useMutation({
+    mutationFn: (id: string) => duplicateBoard({ data: { boardId: id } }),
+    onSuccess: (r) =>
+      r.ok ? void qc.invalidateQueries({ queryKey: ["team", "boards"] }) : setError(r.error),
+  });
+  const archM = useMutation({
+    mutationFn: (id: string) => updateBoard({ data: { boardId: id, meta: { archived: true } } }),
+    onSuccess: (r) =>
+      r.ok ? void qc.invalidateQueries({ queryKey: ["team", "boards"] }) : setError(r.error),
+  });
   const create = useMutation({
     mutationFn: () => createBoard({ data: { title, map, side, kind } }),
     onSuccess: (r) => {
@@ -176,24 +213,111 @@ export function BoardList() {
           </p>
         ) : null}
       </form>
-      {q.data?.length ? (
-        <ul className="grid gap-2 sm:grid-cols-2" data-board-list>
-          {q.data.map((b) => (
-            <li key={b.id}>
-              <Link
-                to="/team/lab/$boardId"
-                params={{ boardId: b.id }}
-                className="block rounded-xl border border-border bg-card p-4 hover:border-primary"
-              >
-                <span className="font-display text-base font-bold text-foreground">{b.title}</span>
-                <span className="block text-xs uppercase tracking-wide text-muted-foreground">
-                  {b.map.replace(/^de_/, "")} · {t(`team.lab.side.${b.side}` as TranslationKey)} ·{" "}
-                  {t(`team.lab.kind.${b.kind}` as TranslationKey)} · v{b.version} ·{" "}
-                  {new Date(b.updatedAt).toLocaleDateString(intlTag)}
-                </span>
-              </Link>
-            </li>
+      <div className="flex flex-wrap gap-2" data-board-filters>
+        <select
+          className={cn(field, "w-auto")}
+          value={fMap}
+          onChange={(e) => setFMap(e.target.value)}
+          aria-label={t("team.stats.map")}
+        >
+          <option value="">{t("team.finder.anyMap")}</option>
+          {[...new Set((q.data ?? []).map((b) => b.map))].map((m) => (
+            <option key={m} value={m}>
+              {m.replace(/^de_/, "")}
+            </option>
           ))}
+        </select>
+        <select
+          className={cn(field, "w-auto")}
+          value={fSide}
+          onChange={(e) => setFSide(e.target.value)}
+          aria-label={t("team.lab.side")}
+        >
+          <option value="">{t("team.lab.anySide")}</option>
+          {BOARD_SIDES.map((s2) => (
+            <option key={s2} value={s2}>
+              {t(`team.lab.side.${s2}` as TranslationKey)}
+            </option>
+          ))}
+        </select>
+        <select
+          className={cn(field, "w-auto")}
+          value={fKind}
+          onChange={(e) => setFKind(e.target.value)}
+          aria-label={t("team.lab.kind")}
+        >
+          <option value="">{t("team.finder.anyType")}</option>
+          {BOARD_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`team.lab.kind.${k}` as TranslationKey)}
+            </option>
+          ))}
+        </select>
+        <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
+          <input type="checkbox" checked={favOnly} onChange={(e) => setFavOnly(e.target.checked)} />
+          {t("team.lab.favoritesOnly")}
+        </label>
+      </div>
+      {shown.length ? (
+        <ul className="grid gap-2 sm:grid-cols-2" data-board-list>
+          {shown.map((b) => {
+            const fav = favs.data?.includes(b.id) ?? false;
+            return (
+              <li
+                key={b.id}
+                className="flex items-stretch gap-2 rounded-xl border border-border bg-card p-2 hover:border-primary"
+              >
+                <Link
+                  to="/team/lab/$boardId"
+                  params={{ boardId: b.id }}
+                  className="min-w-0 flex-1 p-2"
+                >
+                  <span className="font-display text-base font-bold text-foreground">
+                    {b.title}
+                  </span>
+                  <span className="block text-xs uppercase tracking-wide text-muted-foreground">
+                    {b.map.replace(/^de_/, "")} · {t(`team.lab.side.${b.side}` as TranslationKey)} ·{" "}
+                    {t(`team.lab.kind.${b.kind}` as TranslationKey)} · v{b.version} ·{" "}
+                    {new Date(b.updatedAt).toLocaleDateString(intlTag)}
+                  </span>
+                </Link>
+                <div className="flex flex-col gap-1">
+                  <button
+                    type="button"
+                    aria-pressed={fav}
+                    aria-label={t("team.lab.favorite")}
+                    title={t("team.lab.favorite")}
+                    className={cn(
+                      btn,
+                      "min-h-8 px-2",
+                      fav ? "border-primary text-primary" : "border-border",
+                    )}
+                    onClick={() => favM.mutate({ id: b.id, on: !fav })}
+                  >
+                    <Star className={cn("size-4", fav && "fill-current")} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("team.lab.duplicate")}
+                    title={t("team.lab.duplicate")}
+                    className={cn(btn, "min-h-8 px-2 border-border")}
+                    onClick={() => dupM.mutate(b.id)}
+                  >
+                    <Copy className="size-4" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("team.lab.archive")}
+                    title={t("team.lab.archive")}
+                    className={cn(btn, "min-h-8 px-2 border-border")}
+                    onClick={() => archM.mutate(b.id)}
+                  >
+                    <Archive className="size-4" aria-hidden />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">{t("team.lab.empty")}</p>
@@ -552,6 +676,93 @@ function Editor({ board }: { board: BoardDetail }) {
   );
 }
 
+function Presenter({ board, onClose }: { board: BoardDetail; onClose: () => void }) {
+  const t = useT();
+  const [i, setI] = useState(0);
+  const n = Math.max(1, board.steps.length);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight" || e.key === " ") setI((x) => Math.min(n - 1, x + 1));
+      if (e.key === "ArrowLeft") setI((x) => Math.max(0, x - 1));
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [n, onClose]);
+  const step = board.steps[i];
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("team.lab.present")}
+      className="fixed inset-0 z-50 flex flex-col bg-black/95 p-4 text-white"
+      data-board-presenter
+    >
+      <div className="flex items-center gap-3">
+        <h2 className="font-display text-lg font-bold">{board.title}</h2>
+        <span className="text-sm text-white/70">
+          {t("team.lab.stepOf")
+            .replace("{i}", String(i + 1))
+            .replace("{n}", String(n))}
+        </span>
+        <button
+          type="button"
+          className="ml-auto rounded-md border border-white/40 px-3 py-1 text-sm"
+          onClick={onClose}
+        >
+          {t("team.lab.exitPresent")}
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col items-center gap-4 lg:flex-row">
+        <svg
+          viewBox="0 0 1024 1024"
+          className="aspect-square h-full max-h-[80vh] w-auto max-w-full"
+        >
+          <image href={radarSrc(board.map, board.level)} x={0} y={0} width={1024} height={1024} />
+          {board.shapes.map(({ id, shape }) =>
+            TOKEN_TOOLS.includes(shape.t) ? (
+              <TokenView key={id} s={shape} />
+            ) : (
+              <ShapeView key={id} s={shape as unknown as Shape} />
+            ),
+          )}
+        </svg>
+        <div className="w-full max-w-md space-y-2 text-lg">
+          {step ? (
+            <>
+              <p className="text-2xl font-bold">{step.who || "—"}</p>
+              <p>{step.action}</p>
+              {step.utility ? <p className="text-white/80">{step.utility}</p> : null}
+              {step.time ? <p className="text-white/80">{step.time}</p> : null}
+              {step.note ? <p className="text-white/70">{step.note}</p> : null}
+            </>
+          ) : (
+            <p className="text-white/70">{t("team.lab.noSteps")}</p>
+          )}
+          <div className="flex gap-2 pt-2">
+            <button
+              type="button"
+              className="min-h-12 flex-1 rounded-md border border-white/40"
+              disabled={i === 0}
+              onClick={() => setI((x) => Math.max(0, x - 1))}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              className="min-h-12 flex-1 rounded-md border border-white/40"
+              disabled={i >= n - 1}
+              onClick={() => setI((x) => Math.min(n - 1, x + 1))}
+            >
+              →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function BoardScreen({ boardId }: { boardId: string }) {
   const t = useT();
   const q = useQuery({
@@ -559,6 +770,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
     queryFn: () => getBoard({ data: { boardId } }),
     staleTime: Infinity,
   });
+  const [presenting, setPresenting] = useState(false);
   if (q.isLoading)
     return <div className="h-96 animate-pulse rounded-xl border border-border bg-card" />;
   if (!q.data?.ok)
@@ -570,13 +782,25 @@ export function BoardScreen({ boardId }: { boardId: string }) {
   const b = q.data.data;
   return (
     <div className="space-y-3">
+      {presenting ? <Presenter board={b} onClose={() => setPresenting(false)} /> : null}
       <div className="flex flex-wrap items-baseline gap-3">
         <h2 className="font-display text-xl font-bold text-foreground">{b.title}</h2>
         <span className="text-xs uppercase tracking-wide text-muted-foreground">
           {b.map.replace(/^de_/, "")} · {t(`team.lab.side.${b.side}` as TranslationKey)} ·{" "}
           {t(`team.lab.kind.${b.kind}` as TranslationKey)}
         </span>
-        <Link to="/team/lab" className="ml-auto text-sm font-semibold text-primary">
+        <button
+          type="button"
+          className={cn(btn, "ml-auto border-border")}
+          onClick={() => {
+            void q.refetch().then(() => setPresenting(true));
+          }}
+          data-board-present
+        >
+          <Presentation className="size-4" aria-hidden />
+          {t("team.lab.present")}
+        </button>
+        <Link to="/team/lab" className="text-sm font-semibold text-primary">
           {t("team.lab.back")}
         </Link>
       </div>

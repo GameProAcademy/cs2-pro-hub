@@ -80,3 +80,6 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
   - Conflito real: o dono arrastava uma smoke enquanto o jogador1 a apagava. O servidor rejeitou a edição (`DELETED`), o dono viu o aviso e os dois terminaram em seq 7 com 5 formas.
   - Observação: no primeiro carregamento do Chrome o canal demorou mais de 6 s e ficou no modo reserva (sincronizando por polling). Ao recarregar entrou ao vivo.
 - Mídia do expurgo: o agendador chamou a rota às 19:29 UTC e recebeu `200 {"ok":true,...}`, autenticado com o segredo nativo. Ainda não houve arquivo real na fila (o time de teste não tinha logo).
+- T12: achados determinísticos `cs2.team-findings.v1` a partir de `round_events` (ordem dos abates, plant) + lado por rodada. Em produção `round_players` não traz abertura/trade/compra/sobrevivência, e nem kills por rodada, por isso o MVP usa NULL nesse componente (peso redistribuído). Eco/anti-eco aparecem como indisponíveis, nunca estimados. Sessões com no máximo 2 ações abertas (regra no banco). Playbook com favoritas por usuário, duplicar (log novo), arquivar, filtros e modo apresentação (teclado/toque). `link_team_board` só aceita partidas do próprio time (UI de vínculo pendente).
+- T11: o canal ao vivo tenta de novo a cada 20 s enquanto estiver no modo reserva.
+- T6: jogador LFT sem apelido aparece como "Jogador <ID público>".

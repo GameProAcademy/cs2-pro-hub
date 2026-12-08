@@ -31,5 +31,6 @@ describe("Times T11 — Tactical Lab", () => {
     expect(SYNC).not.toMatch(/cursor[\s\S]{0,80}applyBoardOps/);
     expect(SYNC).toContain('setMode("polling")');
     expect(SYNC).toContain("if (gap) void catchUp();");
+    expect(SYNC).toContain("setAttempt((a) => a + 1), 20_000");
   });
 });

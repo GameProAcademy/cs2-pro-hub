@@ -5,7 +5,7 @@
  *   RPC response, so it never depends on its own echo.
  * - Presence (who is on the board) and cursors (transient, never stored) on the same channel.
  * - Fallback: if the channel is not SUBSCRIBED within 6 s (or errors), poll the op log after the last
- *   seq every 1.5 s. In realtime mode a slow safety poll (10 s) and seq-gap detection catch misses.
+ *   seq every 1.5 s, and retry the live channel every 20 s until it subscribes. In realtime mode a slow safety poll (10 s) and seq-gap detection catch misses.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -42,6 +42,8 @@ export function useBoardSync(board: BoardDetail) {
     tombstones: board.tombstones,
   }));
   const [mode, setMode] = useState<SyncMode>("connecting");
+  // while in the fallback, try the live channel again every 20 s (self-healing)
+  const [attempt, setAttempt] = useState(0);
   const [peers, setPeers] = useState<Peer[]>([]);
   const [cursors, setCursors] = useState<Record<string, RemoteCursor>>({});
   const [rejected, setRejected] = useState<string | null>(null);
@@ -132,7 +134,13 @@ export function useBoardSync(board: BoardDetail) {
       channelRef.current = null;
       if (ch) void supabase.removeChannel(ch);
     };
-  }, [board.id, board.me.nickname, catchUp, receive]);
+  }, [board.id, board.me.nickname, catchUp, receive, attempt]);
+
+  useEffect(() => {
+    if (mode !== "polling") return;
+    const id = setTimeout(() => setAttempt((a) => a + 1), 20_000);
+    return () => clearTimeout(id);
+  }, [mode, attempt]);
 
   // polling fallback (1.5 s) or safety poll (10 s) in realtime mode
   useEffect(() => {
