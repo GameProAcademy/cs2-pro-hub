@@ -391,7 +391,7 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
               <input
                 className={cn(field, invalid.includes(k) && "border-destructive")}
                 value={d.contact[k] ?? ""}
-                placeholder={k === "email" ? "contato@time.gg" : "https://"}
+                placeholder={k === "email" ? "team@example.com" : "https://"}
                 maxLength={300}
                 onChange={(e) => setD({ ...d, contact: { ...d.contact, [k]: e.target.value } })}
                 aria-invalid={invalid.includes(k)}
