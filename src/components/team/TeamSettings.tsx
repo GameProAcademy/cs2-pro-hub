@@ -35,6 +35,7 @@ import {
   validContact,
   type ContactField,
 } from "@/lib/team/teamManage.functions";
+import { setMyUploadAsTeam } from "@/lib/team/teamMatches.functions";
 import { cn } from "@/lib/utils";
 import { MEDIA_LIMITS, setTeamPublication, uploadTeamMedia } from "@/lib/team/teamPublic.functions";
 
@@ -107,6 +108,26 @@ function Feedback({ error, saved }: { error: TeamErrorCode | null; saved: boolea
   ) : null;
 }
 
+function UploadAsTeamPref({ initial }: { initial: boolean }) {
+  const t = useT();
+  const pref = useTeamAction((on: boolean) => setMyUploadAsTeam({ data: { on } }));
+  return (
+    <label className="flex items-start gap-3 text-sm">
+      <input
+        type="checkbox"
+        className="mt-1"
+        defaultChecked={initial}
+        onChange={(e) => pref.m.mutate(e.target.checked)}
+        data-pref-upload-as-team
+      />
+      <span>
+        <span className="block font-semibold text-foreground">{t("team.set.uploadAsTeam")}</span>
+        <span className="block text-muted-foreground">{t("team.set.uploadAsTeamHint")}</span>
+      </span>
+    </label>
+  );
+}
+
 function MyPreferences({ team }: { team: MyTeamView }) {
   const t = useT();
   const navigate = useNavigate();
@@ -143,6 +164,7 @@ function MyPreferences({ team }: { team: MyTeamView }) {
           <span className="block text-muted-foreground">{t("team.set.fanoutHint")}</span>
         </span>
       </label>
+      {team.me.canUploadDemo ? <UploadAsTeamPref initial={team.me.uploadAsTeam} /> : null}
       <Feedback error={prefs.error} saved={prefs.saved} />
       {team.myRole !== "owner" ? (
         <div className="border-t border-border pt-4">

@@ -454,7 +454,13 @@ export interface MyTeamView {
   profile: TeamProfileFields;
   isPublic: boolean;
   publishBlocked: boolean;
-  me: { memberId: string; showPublicly: boolean; fanoutOptOut: boolean };
+  me: {
+    memberId: string;
+    showPublicly: boolean;
+    fanoutOptOut: boolean;
+    uploadAsTeam: boolean;
+    canUploadDemo: boolean;
+  };
 }
 
 /**
@@ -468,7 +474,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
     const db = context.supabase as Db;
     const { data: me } = await db
       .from("team_members")
-      .select("id, team_id, admin_role, show_publicly, fanout_opt_out")
+      .select("id, team_id, admin_role, show_publicly, fanout_opt_out, upload_as_team, permissions")
       .eq("user_id", context.userId)
       .is("left_at", null)
       .maybeSingle();
@@ -523,6 +529,10 @@ export const getMyTeam = createServerFn({ method: "GET" })
         memberId: me.id,
         showPublicly: me.show_publicly !== false,
         fanoutOptOut: me.fanout_opt_out === true,
+        uploadAsTeam: me.upload_as_team !== false,
+        canUploadDemo:
+          me.admin_role === "owner" ||
+          (me.permissions as Record<string, unknown> | null)?.["upload_demo"] === true,
       },
       members: rows.map((m) => ({
         memberId: m["id"] as string,

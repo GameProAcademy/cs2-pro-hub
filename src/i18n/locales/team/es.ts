@@ -573,4 +573,31 @@ export const teamEs = {
   "team.err.TEAM_TRYOUT_DECIDED": "Esta prueba ya fue aprobada y la invitación enviada.",
   "team.status.purged": "Purgado",
   "team.admin.purgeAfter": "Datos borrados automáticamente el",
+  "team.nav.matches": "Partidas del equipo",
+  "team.matches.title": "Partidas del equipo",
+  "team.matches.description": "Partidas que el equipo jugó junto, detectadas en las demos.",
+  "team.matches.rule":
+    "Cuenta como partida del equipo cuando al menos 3 miembros con Steam vinculado jugaron del mismo lado estando en el equipo.",
+  "team.matches.detect": "Buscar partidas del equipo",
+  "team.matches.found": "{n} partidas del equipo encontradas.",
+  "team.matches.full": "Alineación completa (5)",
+  "team.matches.partial": "{n} miembros reconocidos",
+  "team.matches.noScore": "Marcador no disponible",
+  "team.matches.empty": "Aún no hay partidas del equipo",
+  "team.matches.emptyBody":
+    "Sube una demo en la que al menos 3 de ustedes jugaron juntos. Cada miembro necesita su cuenta Steam vinculada.",
+  "tut.area-team-matches.title": "Partidas del equipo",
+  "tut.area-team-matches.desc": "Cómo se reconocen las partidas del equipo.",
+  "tut.area-team-matches.rule.title": "La regla",
+  "tut.area-team-matches.rule.body":
+    "Una partida es del equipo cuando 3 o más miembros con Steam vinculado jugaron del mismo lado. Con 5, es alineación completa.",
+  "tut.area-team-matches.detect.title": "Buscar partidas",
+  "tut.area-team-matches.detect.body":
+    "Este botón busca en las partidas que los miembros ya subieron. Las nuevas demos entran solas.",
+  "tut.area-team-matches.upload.title": "Demo del equipo",
+  "tut.area-team-matches.upload.body":
+    "Dueño y miembros con permiso para subir: tus demos subidas en Analizar mi juego cuentan como demos del equipo. Puedes desactivarlo en Configuración del equipo.",
+  "team.set.uploadAsTeam": "Mis demos cuentan como demos del equipo",
+  "team.set.uploadAsTeamHint":
+    "Cuando subes una demo en Analizar mi juego, cuenta para el equipo. Desactívalo para subir solo para ti.",
 } as const;

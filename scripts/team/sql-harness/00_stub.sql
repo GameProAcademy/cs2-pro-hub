@@ -28,3 +28,14 @@ INSERT INTO public.user_roles VALUES ('00000000-0000-0000-0000-0000000000aa','ad
 CREATE SCHEMA IF NOT EXISTS storage;
 CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 CREATE TABLE IF NOT EXISTS storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text);
+-- canonical stubs (T9/T10): only the columns the team functions read
+ALTER TABLE public.player_profiles ADD COLUMN IF NOT EXISTS steam_id text;
+CREATE TABLE IF NOT EXISTS public.uploads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS public.demo_jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), upload_id uuid, user_id uuid, player_id uuid, match_id uuid, status text DEFAULT 'queued', created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS public.matches (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), player_id uuid, played_at timestamptz, match_date timestamptz, created_at timestamptz DEFAULT now(), map text);
+CREATE TABLE IF NOT EXISTS public.match_participants (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), match_id uuid REFERENCES public.matches(id) ON DELETE CASCADE, participant_key text, internal_player_id uuid, steam_id64 text, team text, nickname_snapshot text);
+CREATE TABLE IF NOT EXISTS public.round_players (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), match_id uuid, round_number int, participant_key text, side text);
+GRANT SELECT ON public.matches, public.match_participants, public.demo_jobs, public.uploads, public.round_players TO authenticated;
+CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS
+  $$ SELECT coalesce(nullif(current_setting('request.role', true), ''), 'authenticated') $$;
+GRANT EXECUTE ON FUNCTION auth.role() TO anon, authenticated, service_role;

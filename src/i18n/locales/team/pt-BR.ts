@@ -569,4 +569,31 @@ export const teamPtBR = {
   "team.err.TEAM_TRYOUT_DECIDED": "Este tryout já foi aprovado e o convite enviado.",
   "team.status.purged": "Expurgado",
   "team.admin.purgeAfter": "Dados apagados automaticamente em",
+  "team.nav.matches": "Partidas do time",
+  "team.matches.title": "Partidas do time",
+  "team.matches.description": "Partidas em que o time jogou junto, detectadas pelas demos.",
+  "team.matches.rule":
+    "Conta como partida do time quando pelo menos 3 membros com Steam vinculado jogaram do mesmo lado enquanto estavam no time.",
+  "team.matches.detect": "Procurar partidas do time",
+  "team.matches.found": "{n} partidas do time encontradas.",
+  "team.matches.full": "Lineup completa (5)",
+  "team.matches.partial": "{n} membros reconhecidos",
+  "team.matches.noScore": "Placar indisponível",
+  "team.matches.empty": "Nenhuma partida do time ainda",
+  "team.matches.emptyBody":
+    "Envie uma demo em que pelo menos 3 de vocês jogaram juntos. Cada membro precisa ter a conta Steam vinculada no perfil.",
+  "tut.area-team-matches.title": "Partidas do time",
+  "tut.area-team-matches.desc": "Como as partidas do time são reconhecidas.",
+  "tut.area-team-matches.rule.title": "A regra",
+  "tut.area-team-matches.rule.body":
+    "Uma partida é do time quando 3 ou mais membros, com Steam vinculado, jogaram do mesmo lado. Com 5, é lineup completa.",
+  "tut.area-team-matches.detect.title": "Procurar partidas",
+  "tut.area-team-matches.detect.body":
+    "Este botão procura nas partidas que os membros já enviaram. Novas demos entram sozinhas.",
+  "tut.area-team-matches.upload.title": "Demo do time",
+  "tut.area-team-matches.upload.body":
+    "Dono e membros com permissão de enviar demos: suas demos enviadas em Analisar meu jogo contam como demos do time. Dá para desligar em Configurações do time.",
+  "team.set.uploadAsTeam": "Minhas demos contam como demos do time",
+  "team.set.uploadAsTeamHint":
+    "Quando você envia uma demo em Analisar meu jogo, ela vale para o time. Desligue para enviar só para você.",
 } as const;
