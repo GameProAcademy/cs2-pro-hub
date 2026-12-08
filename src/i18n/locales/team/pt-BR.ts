@@ -799,4 +799,27 @@ export const teamPtBR = {
   "tut.area-team-review.actions.title": "Até 2 ações",
   "tut.area-team-review.actions.body":
     "Cada sessão tem no máximo 2 ações abertas. Elas aparecem em Meu time até serem concluídas ou substituídas.",
+  "team.nav.coach": "Team Coach",
+  "team.coach.title": "Team Coach",
+  "team.coach.description":
+    "Perguntas sobre o seu time, respondidas com os dados do time e a evidência citada.",
+  "team.coach.scope":
+    "O Team Coach usa só os dados do time (partidas do time, estatísticas, achados, ações abertas e playbook). Não usa o histórico privado de cada jogador, não cria score do time e não aponta culpados. Até 20 perguntas por hora por time.",
+  "team.coach.placeholder": "Pergunte sobre o time…",
+  "team.coach.ask": "Perguntar",
+  "team.coach.s1": "Em qual mapa devemos focar o treino?",
+  "team.coach.s2": "O que os achados dizem sobre nossas entradas?",
+  "team.coach.s3": "Como estão nossas ações abertas?",
+  "team.err.TEAM_COACH_LIMIT":
+    "O time atingiu o limite de 20 perguntas por hora. Tente mais tarde.",
+  "team.err.TEAM_COACH_UNAVAILABLE":
+    "O Team Coach não respondeu agora. Tente de novo em instantes.",
+  "tut.area-team-coach.title": "Team Coach",
+  "tut.area-team-coach.desc": "Perguntas sobre o time.",
+  "tut.area-team-coach.scope.title": "Só dados do time",
+  "tut.area-team-coach.scope.body":
+    "O Team Coach lê as estatísticas, os achados, as ações abertas e o playbook do time. O AI Coach individual continua separado.",
+  "tut.area-team-coach.evidence.title": "Com evidência",
+  "tut.area-team-coach.evidence.body":
+    "Cada recomendação cita a métrica, a amostra e a partida ou round. Com amostra pequena, ele avisa que é hipótese.",
 } as const;

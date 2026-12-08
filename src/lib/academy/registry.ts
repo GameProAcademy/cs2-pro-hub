@@ -191,6 +191,10 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["session", ["[data-review-create]", "[data-review-sessions]", "main h1"]],
     ["actions", ["[data-review-sessions]", "main h1"]],
   ]),
+  area("area-team-coach", "team", "/team/coach", [
+    ["scope", ["[data-team-coach]", "main h1"]],
+    ["evidence", ["[data-team-coach-thread]", "[data-team-coach]", "main h1"]],
+  ]),
   area("area-team-scout", "team", "/team/scout", [
     ["list", ["[data-scout-list]", "[data-scout-filters]", "main h1"]],
     ["fit", ["[data-fit]", "[data-scout-filters]"]],
