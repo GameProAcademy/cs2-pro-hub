@@ -796,4 +796,26 @@ export const teamPtPT = {
   "tut.area-team-review.actions.title": "Até 2 ações",
   "tut.area-team-review.actions.body":
     "Cada sessão tem no máximo 2 ações abertas. Aparecem em A minha equipa até serem concluídas.",
+  "team.nav.coach": "Team Coach",
+  "team.coach.title": "Team Coach",
+  "team.coach.description":
+    "Perguntas sobre a sua equipa, respondidas com os dados da equipa e a evidência citada.",
+  "team.coach.scope":
+    "O Team Coach usa só dados da equipa. Não usa o histórico privado de cada jogador, não cria score da equipa e não aponta culpados. Até 20 perguntas por hora por equipa.",
+  "team.coach.placeholder": "Pergunte sobre a equipa…",
+  "team.coach.ask": "Perguntar",
+  "team.coach.s1": "Em que mapa devemos focar o treino?",
+  "team.coach.s2": "O que dizem os achados sobre as nossas entradas?",
+  "team.coach.s3": "Como estão as nossas ações abertas?",
+  "team.err.TEAM_COACH_LIMIT": "A equipa atingiu o limite de 20 perguntas por hora.",
+  "team.err.TEAM_COACH_UNAVAILABLE":
+    "O Team Coach não respondeu agora. Tente de novo dentro de momentos.",
+  "tut.area-team-coach.title": "Team Coach",
+  "tut.area-team-coach.desc": "Perguntas sobre a equipa.",
+  "tut.area-team-coach.scope.title": "Só dados da equipa",
+  "tut.area-team-coach.scope.body":
+    "O Team Coach lê estatísticas, achados, ações abertas e playbook. O AI Coach individual continua separado.",
+  "tut.area-team-coach.evidence.title": "Com evidência",
+  "tut.area-team-coach.evidence.body":
+    "Cada recomendação cita a métrica, a amostra e o jogo ou ronda. Com amostra pequena avisa que é hipótese.",
 } as const;

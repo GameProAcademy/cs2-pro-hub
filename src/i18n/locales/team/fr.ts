@@ -814,4 +814,25 @@ export const teamFr = {
   "tut.area-team-review.actions.title": "Jusqu'à 2 actions",
   "tut.area-team-review.actions.body":
     "Chaque session a au plus 2 actions ouvertes, visibles dans Mon équipe jusqu'à leur fin.",
+  "team.nav.coach": "Team Coach",
+  "team.coach.title": "Team Coach",
+  "team.coach.description":
+    "Questions sur votre équipe, répondues avec les données de l'équipe et la preuve citée.",
+  "team.coach.scope":
+    "Le Team Coach n'utilise que les données de l'équipe. Il n'utilise pas l'historique privé des joueurs, ne crée pas de score d'équipe et ne désigne pas de coupable. Jusqu'à 20 questions par heure.",
+  "team.coach.placeholder": "Posez une question sur l'équipe…",
+  "team.coach.ask": "Demander",
+  "team.coach.s1": "Sur quelle carte concentrer l'entraînement ?",
+  "team.coach.s2": "Que disent les constats sur nos entrées ?",
+  "team.coach.s3": "Où en sont nos actions ouvertes ?",
+  "team.err.TEAM_COACH_LIMIT": "L'équipe a atteint la limite de 20 questions par heure.",
+  "team.err.TEAM_COACH_UNAVAILABLE": "Le Team Coach n'a pas répondu. Réessayez dans un instant.",
+  "tut.area-team-coach.title": "Team Coach",
+  "tut.area-team-coach.desc": "Questions sur l'équipe.",
+  "tut.area-team-coach.scope.title": "Données d'équipe uniquement",
+  "tut.area-team-coach.scope.body":
+    "Le Team Coach lit les stats, constats, actions ouvertes et playbook. L'AI Coach individuel reste séparé.",
+  "tut.area-team-coach.evidence.title": "Avec preuves",
+  "tut.area-team-coach.evidence.body":
+    "Chaque recommandation cite la métrique, l'échantillon et le match ou round. Avec un petit échantillon, il le signale.",
 } as const;

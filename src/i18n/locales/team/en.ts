@@ -789,4 +789,25 @@ export const teamEn = {
   "tut.area-team-review.actions.title": "Up to 2 actions",
   "tut.area-team-review.actions.body":
     "Each session has at most 2 open actions. They show in My team until done or replaced.",
+  "team.nav.coach": "Team Coach",
+  "team.coach.title": "Team Coach",
+  "team.coach.description":
+    "Questions about your team, answered from the team's data with the evidence cited.",
+  "team.coach.scope":
+    "The Team Coach only uses team data (team matches, stats, findings, open actions and playbook). It does not use each player's private history, creates no team score and blames no one. Up to 20 questions per hour per team.",
+  "team.coach.placeholder": "Ask about the team…",
+  "team.coach.ask": "Ask",
+  "team.coach.s1": "Which map should we focus on in practice?",
+  "team.coach.s2": "What do the findings say about our entries?",
+  "team.coach.s3": "How are our open actions going?",
+  "team.err.TEAM_COACH_LIMIT": "The team reached the limit of 20 questions per hour. Try later.",
+  "team.err.TEAM_COACH_UNAVAILABLE": "The Team Coach did not answer now. Try again shortly.",
+  "tut.area-team-coach.title": "Team Coach",
+  "tut.area-team-coach.desc": "Questions about the team.",
+  "tut.area-team-coach.scope.title": "Team data only",
+  "tut.area-team-coach.scope.body":
+    "The Team Coach reads the team's stats, findings, open actions and playbook. The individual AI Coach stays separate.",
+  "tut.area-team-coach.evidence.title": "With evidence",
+  "tut.area-team-coach.evidence.body":
+    "Each recommendation cites the metric, the sample and the match or round. With a small sample it says it is a hypothesis.",
 } as const;
