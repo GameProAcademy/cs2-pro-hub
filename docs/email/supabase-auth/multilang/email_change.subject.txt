@@ -1,0 +1,1 @@
+{{ if eq .Data.locale "en" }}Confirm your new email — GamePro{{ else if eq .Data.locale "es" }}Confirma tu nuevo correo — GamePro{{ else if eq .Data.locale "fr" }}Confirmez votre nouvel e-mail — GamePro{{ else if eq .Data.locale "pt-PT" }}Confirme o seu novo e-mail — GamePro{{ else }}Confirme seu novo e-mail — GamePro{{ end }}

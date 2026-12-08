@@ -290,7 +290,7 @@ describe("CT vs TR face-off — every indicator of the former card, same sources
       src.slice(src.indexOf("function Stage"), src.indexOf("export function SidesFaceoff")),
     ).not.toMatch(/>\s*vs\s*</);
     const html = render(xray());
-    expect(html).toContain('src="/cs2/agents/operators-v2.webp"');
+    expect(html).toContain('src="/cs2/agents/operators-v3.webp"');
     expect(html.match(/data-faceoff-operators/g)?.length).toBe(1);
   });
 

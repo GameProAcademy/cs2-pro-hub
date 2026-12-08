@@ -15,6 +15,7 @@ import { tutorialStepsFr } from "./tutorialSteps/fr";
 import { m2Fr } from "./m2/fr";
 import { guidedAcademyFr } from "./guidedAcademy/fr";
 import { importExperienceFr } from "./importExperience/fr";
+import { m2authFr } from "./m2auth/fr";
 import { activationFr } from "./activation/fr";
 import { onboardingFr } from "./onboarding/fr";
 import { m2coachFr } from "./m2coach/fr";
@@ -65,6 +66,7 @@ export const fr: Dictionary = {
   ...m2Fr,
   ...guidedAcademyFr,
   ...importExperienceFr,
+  ...m2authFr,
   ...activationFr,
   ...onboardingFr,
   ...m2coachFr,

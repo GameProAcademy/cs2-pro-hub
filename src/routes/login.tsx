@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FaceitIcon } from "@/components/brand/BrandIcons";
 import { AuthLayout } from "@/components/layout/AuthLayout";
@@ -59,6 +59,45 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Mission 2 — automatic sign-in: a session already persisted by Supabase Auth (persistSession +
+  // autoRefreshToken) goes straight to the app. getUser() checks it with the Auth server, so a
+  // revoked or expired session is NOT reused: it is cleared locally and the form is shown.
+  const [resuming, setResuming] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { data: local } = await supabase.auth.getSession();
+        if (!local.session || faceit) return;
+        const { data, error: userError } = await supabase.auth.getUser();
+        if (userError || !data.user) {
+          await supabase.auth.signOut({ scope: "local" });
+          return;
+        }
+        if ((await fetchAccountStatus(data.user.id)) !== "active") return;
+        let isAdmin = false;
+        if (!safeReturnTo(returnTo)) {
+          try {
+            isAdmin = !!(await getAdminSessionProbe())?.isMaster;
+          } catch {
+            isAdmin = false;
+          }
+        }
+        if (!cancelled) {
+          navigate({ to: postLoginTarget({ returnTo, isAdmin }), replace: true });
+          return;
+        }
+      } catch {
+        // No usable session: the form is shown.
+      } finally {
+        if (!cancelled) setResuming(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSignIn(event: React.FormEvent) {
     event.preventDefault();
@@ -144,6 +183,11 @@ function LoginPage() {
           className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive-foreground"
         >
           {t(`login.faceit.${faceit}` as TranslationKey)}
+        </p>
+      ) : null}
+      {resuming ? (
+        <p role="status" data-login-resuming className="mb-3 text-xs text-muted-foreground">
+          {t("m2.login.resuming")}
         </p>
       ) : null}
       <SafeForm className="space-y-4" onSubmit={isForgot ? handleForgot : handleSignIn}>

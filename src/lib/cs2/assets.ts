@@ -34,8 +34,8 @@ export const MAP_ASSETS: Readonly<Record<string, { emblem: string; art: string }
  * new name (a same-name replacement kept being served stale in production, 2026-12-03).
  */
 export const AGENT_ART = {
-  operators: "/cs2/agents/operators-v2.webp",
-  operatorsSmall: "/cs2/agents/operators-v2-sm.webp",
+  operators: "/cs2/agents/operators-v3.webp",
+  operatorsSmall: "/cs2/agents/operators-v3-sm.webp",
 } as const;
 
 const WEAPONS = new Set<string>([

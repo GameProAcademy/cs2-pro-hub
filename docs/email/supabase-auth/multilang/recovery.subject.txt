@@ -1,0 +1,1 @@
+{{ if eq .Data.locale "en" }}Reset your password — GamePro{{ else if eq .Data.locale "es" }}Restablecer tu contraseña — GamePro{{ else if eq .Data.locale "fr" }}Réinitialiser votre mot de passe — GamePro{{ else if eq .Data.locale "pt-PT" }}Redefinir a sua palavra-passe — GamePro{{ else }}Redefinir sua senha — GamePro{{ end }}

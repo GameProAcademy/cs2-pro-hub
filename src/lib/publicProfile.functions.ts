@@ -5,7 +5,7 @@
  * owner made the profile public, then builds the whitelisted view (`buildPublicProfile`) from the
  * same loaders and pure functions the owner's own pages use. A private profile and an id that
  * does not exist get the SAME answer ("NOT_FOUND"), so the endpoint cannot be used to learn
- * which ids exist or who is private. Ids are random (~50 bits), so enumeration is impractical.
+ * which ids exist or who is private. Ids are random (6 chars, ~30 bits; Mission 2).
  *
  * getMyPublicProfileSettings / setMyPublicProfile: the signed-in owner reads their own id and
  * toggles visibility under their own session (RLS: player_profiles_rw). The id itself can never
@@ -17,6 +17,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import {
   buildPublicProfile,
+  isLegacyPublicId,
   normalizePublicId,
   publicWeaponIdentity,
   type PublicProfile,
@@ -38,7 +39,9 @@ export const getPublicProfile = createServerFn({ method: "GET" })
     const { data: player, error } = await db
       .from("player_profiles")
       .select("user_id, nickname, country, main_platform, role, team, public_id, public_profile")
-      .eq("public_id", data.publicId)
+      // Mission 2: an old XXXXX-XXXXX link resolves through legacy_public_id; the profile then
+      // carries the NEW id and the page moves the address to it.
+      .eq(isLegacyPublicId(data.publicId) ? "legacy_public_id" : "public_id", data.publicId)
       .eq("public_profile", true)
       .maybeSingle();
     if (error || !player) return { state: "NOT_FOUND" };
