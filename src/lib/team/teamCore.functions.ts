@@ -450,6 +450,8 @@ export interface MyTeamView {
   canInvite: boolean;
   members: TeamMemberView[];
   profile: TeamProfileFields;
+  isPublic: boolean;
+  publishBlocked: boolean;
   me: { memberId: string; showPublicly: boolean; fanoutOptOut: boolean };
 }
 
@@ -473,7 +475,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
       db
         .from("teams")
         .select(
-          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact",
+          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact, is_public, publish_blocked",
         )
         .eq("id", me.team_id)
         .maybeSingle(),
@@ -513,6 +515,8 @@ export const getMyTeam = createServerFn({ method: "GET" })
         teamType: team.team_type ?? null,
         contact: (team.contact as Record<string, string>) ?? {},
       },
+      isPublic: team.is_public === true,
+      publishBlocked: team.publish_blocked === true,
       me: {
         memberId: me.id,
         showPublicly: me.show_publicly !== false,

@@ -324,4 +324,36 @@ export const teamFr = {
   "tut.area-team-settings.owner.title": "Contrôles du propriétaire",
   "tut.area-team-settings.owner.body":
     "Le propriétaire définit le nom officiel, le coach, les rôles (IGL, AWP…) et ce que chaque membre peut faire.",
+  "team.set.public": "Profil public de l'équipe",
+  "team.set.publish": "Publier le profil de l'équipe",
+  "team.set.publishHint":
+    "Toute personne ayant le lien voit le nom, l'effectif, les postes et le contact officiel. Les membres n'apparaissent par pseudo que s'ils l'autorisent.",
+  "team.set.media.logo": "Logo (carré)",
+  "team.set.media.banner": "Bannière",
+  "team.set.media.logoHint": "PNG, JPG ou WebP, 1 Mo maximum.",
+  "team.set.media.bannerHint": "PNG, JPG ou WebP, 3 Mo maximum, format large.",
+  "team.err.TEAM_BAD_MEDIA": "Image invalide : utilisez PNG, JPG ou WebP dans la taille maximale.",
+  "team.err.TEAM_PUBLISH_BLOCKED":
+    "La publication de cette équipe est bloquée par l'administration.",
+  "team.pub.notFound": "Équipe introuvable",
+  "team.pub.notFoundBody": "Cette adresse n'existe pas ou l'équipe n'est pas publique.",
+  "team.pub.recruiting": "Recrute",
+  "team.pub.notRecruiting": "Effectif fermé",
+  "team.pub.stats": "Statistiques de l'équipe",
+  "team.pub.statsUnavailable":
+    "Pas encore disponible : les statistiques d'équipe apparaissent dès que des matchs de l'équipe sont traités.",
+  "team.pub.statsShort": "Indisponible",
+  "team.pub.compare": "Comparer",
+  "team.pub.compareWith": "Comparer avec une autre équipe (adresse publique)",
+  "team.pub.compareTitle": "Comparer des équipes",
+  "team.pub.compareHint":
+    "Seules les équipes publiques sont comparées, sur la même période et avec les mêmes définitions.",
+  "team.pub.compareEmpty": "Indiquez les équipes dans ?teams=a,b.",
+  "team.pub.compareNeedTwo": "Il faut au moins deux équipes publiques pour comparer.",
+  "team.pub.row.region": "Région",
+  "team.pub.row.languages": "Langues",
+  "team.pub.row.type": "Type",
+  "team.pub.row.roster": "Titulaires",
+  "team.pub.row.coach": "Coach",
+  "team.pub.row.recruiting": "Recrute",
 } as const;
