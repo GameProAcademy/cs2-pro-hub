@@ -9,9 +9,15 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
 
+import type { CanonicalMatch } from "@/lib/pipeline/types";
+
 export interface TeamProjectionInput {
   jobId: string;
   uploadId: string | null;
+  /** G3 (T10): the parsed match and the uploader's participant, for the team distribution. */
+  match?: CanonicalMatch;
+  uploaderParticipantKey?: string;
+  excludedByAdmission?: readonly string[];
   uploaderUserId: string;
   matchId: string;
 }
@@ -48,6 +54,30 @@ export async function afterTeamProjection(db: Db, input: TeamProjectionInput): P
   try {
     const target = await teamForJob(db, input);
     if (!target) return;
+    // G3: team demo + flag on → distribute to teammates BEFORE detection (detection only reads)
+    if (target.teamDemo && input.uploadId && input.match && input.uploaderParticipantKey) {
+      const { teamFanoutEnabled, distributeTeamDemo } =
+        await import("@/lib/team/teamFanout.server");
+      if (teamFanoutEnabled()) {
+        try {
+          await distributeTeamDemo(db, {
+            teamId: target.teamId,
+            uploadId: input.uploadId,
+            jobId: input.jobId,
+            matchId: input.matchId,
+            uploaderUserId: input.uploaderUserId,
+            uploaderParticipantKey: input.uploaderParticipantKey,
+            match: input.match,
+            excludedByAdmission: input.excludedByAdmission ?? [],
+          });
+        } catch (error) {
+          console.warn("[team] fanout deferred", {
+            jobId: input.jobId,
+            code: error instanceof Error ? error.name : "unknown",
+          });
+        }
+      }
+    }
     const { error } = await db.rpc("team_detect_match", {
       _team_id: target.teamId,
       _match_id: input.matchId,

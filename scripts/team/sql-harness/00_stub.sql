@@ -39,3 +39,19 @@ GRANT SELECT ON public.matches, public.match_participants, public.demo_jobs, pub
 CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS
   $$ SELECT coalesce(nullif(current_setting('request.role', true), ''), 'authenticated') $$;
 GRANT EXECUTE ON FUNCTION auth.role() TO anon, authenticated, service_role;
+-- T10 stubs: same columns persist_team_member_projection writes
+ALTER TABLE public.match_participants ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
+CREATE TABLE IF NOT EXISTS public.match_metrics (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), match_id uuid, player_id uuid,
+  rounds_played int, kills int, deaths int, assists int, hs_percent numeric, adr numeric,
+  damage_enemy_hp int, damage_enemy_hp_method text, damage_enemy_hp_excluded_hits int,
+  kast numeric, damage_taken numeric, damage_efficiency numeric, first_kills int, first_deaths int,
+  opening_attempts int, opening_success int, opening_success_rate numeric, trade_kills int,
+  trade_deaths int, clutch_attempts int, clutch_wins int, clutches int, multi_kills int,
+  utility_damage numeric, grenade_damage numeric, flash_assists int, ct_rating numeric, t_rating numeric,
+  rating numeric, created_at timestamptz DEFAULT now(), UNIQUE (match_id, player_id));
+CREATE TABLE IF NOT EXISTS public.match_features (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), match_id uuid, player_id uuid, steam_id text,
+  sample_rounds int, sample_opening_duels int, sample_clutches int, extraction_confidence numeric,
+  partial_parse boolean, features jsonb, schema_version int, analysis_version text);
+CREATE TABLE IF NOT EXISTS public.player_dna_snapshots (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), player_id uuid, payload jsonb);
