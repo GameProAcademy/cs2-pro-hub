@@ -195,6 +195,13 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["scope", ["[data-team-coach]", "main h1"]],
     ["evidence", ["[data-team-coach-thread]", "[data-team-coach]", "main h1"]],
   ]),
+  area("area-team-opponents", "team", "/team/opponents", [
+    ["link", ["[data-opponent-create]", "[data-opponent-list]", "main h1"]],
+    ["report", ["[data-opponent-list]", "main h1"]],
+  ]),
+  area("area-team-calendar", "team", "/team/calendar", [
+    ["events", ["[data-event-create]", "[data-event-list]", "main h1"]],
+  ]),
   area("area-team-scout", "team", "/team/scout", [
     ["list", ["[data-scout-list]", "[data-scout-filters]", "main h1"]],
     ["fit", ["[data-fit]", "[data-scout-filters]"]],

@@ -63,9 +63,11 @@ import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authentic
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches_.$matchId'
 import { Route as AuthenticatedTeamIndexRouteImport } from './routes/_authenticated/team.index'
 import { Route as AuthenticatedTeamActivateRouteImport } from './routes/_authenticated/team.activate'
+import { Route as AuthenticatedTeamCalendarRouteImport } from './routes/_authenticated/team.calendar'
 import { Route as AuthenticatedTeamCoachRouteImport } from './routes/_authenticated/team.coach'
 import { Route as AuthenticatedTeamInvitesRouteImport } from './routes/_authenticated/team.invites'
 import { Route as AuthenticatedTeamMatchesRouteImport } from './routes/_authenticated/team.matches'
+import { Route as AuthenticatedTeamOpponentsRouteImport } from './routes/_authenticated/team.opponents'
 import { Route as AuthenticatedTeamRecruitRouteImport } from './routes/_authenticated/team.recruit'
 import { Route as AuthenticatedTeamReviewRouteImport } from './routes/_authenticated/team.review'
 import { Route as AuthenticatedTeamScoutRouteImport } from './routes/_authenticated/team.scout'
@@ -375,6 +377,12 @@ const AuthenticatedTeamActivateRoute =
     path: '/team/activate',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamCalendarRoute =
+  AuthenticatedTeamCalendarRouteImport.update({
+    id: '/team/calendar',
+    path: '/team/calendar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTeamCoachRoute = AuthenticatedTeamCoachRouteImport.update({
   id: '/team/coach',
   path: '/team/coach',
@@ -390,6 +398,12 @@ const AuthenticatedTeamMatchesRoute =
   AuthenticatedTeamMatchesRouteImport.update({
     id: '/team/matches',
     path: '/team/matches',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTeamOpponentsRoute =
+  AuthenticatedTeamOpponentsRouteImport.update({
+    id: '/team/opponents',
+    path: '/team/opponents',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedTeamRecruitRoute =
@@ -583,9 +597,11 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
+  '/team/calendar': typeof AuthenticatedTeamCalendarRoute
   '/team/coach': typeof AuthenticatedTeamCoachRoute
   '/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/team/matches': typeof AuthenticatedTeamMatchesRoute
+  '/team/opponents': typeof AuthenticatedTeamOpponentsRoute
   '/team/recruit': typeof AuthenticatedTeamRecruitRoute
   '/team/review': typeof AuthenticatedTeamReviewRoute
   '/team/scout': typeof AuthenticatedTeamScoutRoute
@@ -664,9 +680,11 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
+  '/team/calendar': typeof AuthenticatedTeamCalendarRoute
   '/team/coach': typeof AuthenticatedTeamCoachRoute
   '/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/team/matches': typeof AuthenticatedTeamMatchesRoute
+  '/team/opponents': typeof AuthenticatedTeamOpponentsRoute
   '/team/recruit': typeof AuthenticatedTeamRecruitRoute
   '/team/review': typeof AuthenticatedTeamReviewRoute
   '/team/scout': typeof AuthenticatedTeamScoutRoute
@@ -748,9 +766,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/matches_/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/_authenticated/team/activate': typeof AuthenticatedTeamActivateRoute
+  '/_authenticated/team/calendar': typeof AuthenticatedTeamCalendarRoute
   '/_authenticated/team/coach': typeof AuthenticatedTeamCoachRoute
   '/_authenticated/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/_authenticated/team/matches': typeof AuthenticatedTeamMatchesRoute
+  '/_authenticated/team/opponents': typeof AuthenticatedTeamOpponentsRoute
   '/_authenticated/team/recruit': typeof AuthenticatedTeamRecruitRoute
   '/_authenticated/team/review': typeof AuthenticatedTeamReviewRoute
   '/_authenticated/team/scout': typeof AuthenticatedTeamScoutRoute
@@ -832,9 +852,11 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/matches/$matchId'
     | '/team/activate'
+    | '/team/calendar'
     | '/team/coach'
     | '/team/invites'
     | '/team/matches'
+    | '/team/opponents'
     | '/team/recruit'
     | '/team/review'
     | '/team/scout'
@@ -913,9 +935,11 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/matches/$matchId'
     | '/team/activate'
+    | '/team/calendar'
     | '/team/coach'
     | '/team/invites'
     | '/team/matches'
+    | '/team/opponents'
     | '/team/recruit'
     | '/team/review'
     | '/team/scout'
@@ -996,9 +1020,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/users'
     | '/_authenticated/matches_/$matchId'
     | '/_authenticated/team/activate'
+    | '/_authenticated/team/calendar'
     | '/_authenticated/team/coach'
     | '/_authenticated/team/invites'
     | '/_authenticated/team/matches'
+    | '/_authenticated/team/opponents'
     | '/_authenticated/team/recruit'
     | '/_authenticated/team/review'
     | '/_authenticated/team/scout'
@@ -1437,6 +1463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamActivateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team/calendar': {
+      id: '/_authenticated/team/calendar'
+      path: '/team/calendar'
+      fullPath: '/team/calendar'
+      preLoaderRoute: typeof AuthenticatedTeamCalendarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/team/coach': {
       id: '/_authenticated/team/coach'
       path: '/team/coach'
@@ -1456,6 +1489,13 @@ declare module '@tanstack/react-router' {
       path: '/team/matches'
       fullPath: '/team/matches'
       preLoaderRoute: typeof AuthenticatedTeamMatchesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/team/opponents': {
+      id: '/_authenticated/team/opponents'
+      path: '/team/opponents'
+      fullPath: '/team/opponents'
+      preLoaderRoute: typeof AuthenticatedTeamOpponentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/team/recruit': {
@@ -1698,9 +1738,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUtilityRoute: typeof AuthenticatedUtilityRoute
   AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
   AuthenticatedTeamActivateRoute: typeof AuthenticatedTeamActivateRoute
+  AuthenticatedTeamCalendarRoute: typeof AuthenticatedTeamCalendarRoute
   AuthenticatedTeamCoachRoute: typeof AuthenticatedTeamCoachRoute
   AuthenticatedTeamInvitesRoute: typeof AuthenticatedTeamInvitesRoute
   AuthenticatedTeamMatchesRoute: typeof AuthenticatedTeamMatchesRoute
+  AuthenticatedTeamOpponentsRoute: typeof AuthenticatedTeamOpponentsRoute
   AuthenticatedTeamRecruitRoute: typeof AuthenticatedTeamRecruitRoute
   AuthenticatedTeamReviewRoute: typeof AuthenticatedTeamReviewRoute
   AuthenticatedTeamScoutRoute: typeof AuthenticatedTeamScoutRoute
@@ -1742,9 +1784,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUtilityRoute: AuthenticatedUtilityRoute,
   AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
   AuthenticatedTeamActivateRoute: AuthenticatedTeamActivateRoute,
+  AuthenticatedTeamCalendarRoute: AuthenticatedTeamCalendarRoute,
   AuthenticatedTeamCoachRoute: AuthenticatedTeamCoachRoute,
   AuthenticatedTeamInvitesRoute: AuthenticatedTeamInvitesRoute,
   AuthenticatedTeamMatchesRoute: AuthenticatedTeamMatchesRoute,
+  AuthenticatedTeamOpponentsRoute: AuthenticatedTeamOpponentsRoute,
   AuthenticatedTeamRecruitRoute: AuthenticatedTeamRecruitRoute,
   AuthenticatedTeamReviewRoute: AuthenticatedTeamReviewRoute,
   AuthenticatedTeamScoutRoute: AuthenticatedTeamScoutRoute,
