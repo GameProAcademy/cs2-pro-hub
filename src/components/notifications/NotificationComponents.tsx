@@ -94,6 +94,14 @@ export function notificationText(n: NotificationView, t: T): { title: string; bo
         }
       );
     default:
+      // CS2 PRO Times notices (`team_<event>`): text from the team module, params filled in.
+      if (/^team_[a-z_]+$/.test(n.type)) {
+        const event = n.type.slice("team_".length);
+        return {
+          title: t(`team.notify.${event}.title` as TranslationKey),
+          body: fill(t(`team.notify.${event}.body` as TranslationKey), vars),
+        };
+      }
       return { title: t(`notify.cat.${n.category}` as TranslationKey), body: "" };
   }
 }
