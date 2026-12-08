@@ -33,6 +33,7 @@ import {
 } from "@/lib/academy/progress.functions";
 import {
   areaTutorialFor,
+  isFirstUseMandatory,
   getTutorial,
   resumeIndex,
   type TutorialDefinition,
@@ -85,7 +86,11 @@ export function mandatoryTutorialFor(input: {
   newAccount: boolean;
   completed: (id: string) => boolean;
 }): TutorialDefinition | null {
-  if (!input.newAccount) return null;
+  if (!input.newAccount) {
+    // CS2 PRO TIMES: team tutorials run on the first use of each team page for every account.
+    const team = areaTutorialFor(input.pathname);
+    return team && isFirstUseMandatory(team) && !input.completed(team.id) ? team : null;
+  }
   const first = getTutorial(FIRST_TUTORIAL);
   if (first && !input.completed(first.id)) {
     const path = input.pathname.replace(/\/+$/, "");
