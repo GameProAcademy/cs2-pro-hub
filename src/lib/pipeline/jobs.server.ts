@@ -1151,6 +1151,9 @@ export async function processJob(
           uploadId: job.upload_id ?? null,
           uploaderUserId: job.user_id,
           matchId: projectedMatchId,
+          match,
+          uploaderParticipantKey: participantKey,
+          excludedByAdmission: admissionV3?.excluded_metrics ?? [],
         });
       }
     }
