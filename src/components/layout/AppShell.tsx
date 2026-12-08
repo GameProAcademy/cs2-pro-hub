@@ -1,7 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { GraduationCap, LogOut, Menu, Shield, Upload, UserRound, X } from "lucide-react";
+import { LifeBuoy, LogOut, Menu, Shield, Upload, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { CoachFab } from "@/components/coach/CoachFab";
@@ -185,16 +185,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined 
       <Button
         asChild
         variant="ghost"
-        className={cn("w-full justify-start gap-2", isOnPath(pathname, "/academy") && ACTIVE_ITEM)}
+        className={cn("w-full justify-start gap-2", isOnPath(pathname, "/support") && ACTIVE_ITEM)}
       >
         <Link
-          to="/academy"
+          to="/support"
           onClick={onNavigate}
-          aria-current={isOnPath(pathname, "/academy") ? "page" : undefined}
-          data-tutorial-id="nav-academy"
+          aria-current={isOnPath(pathname, "/support") ? "page" : undefined}
+          data-tutorial-id="nav-support"
           data-nav-academy
         >
-          <GraduationCap className="size-4" aria-hidden />
+          <LifeBuoy className="size-4" aria-hidden />
           {t("acad.nav")}
         </Link>
       </Button>

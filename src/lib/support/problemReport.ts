@@ -146,3 +146,108 @@ export function buildProblemReportEmail(p: ProblemReportPayload): {
     `<pre style="white-space:pre-wrap;font-size:13px">${escapeHtml(note)}</pre>`;
   return { subject, text, html };
 }
+
+/* ───────────────────────────── Mission 2: platform bug reports (/support) ───────────────────── */
+
+/** Areas a player can report a platform problem about (stored as the report category). */
+export const PLATFORM_AREAS = [
+  "login",
+  "setup",
+  "dashboard",
+  "matches",
+  "match_room",
+  "my_game",
+  "player_dna",
+  "arsenal",
+  "maps",
+  "training",
+  "coach",
+  "upload",
+  "accounts",
+  "notifications",
+  "other",
+] as const;
+export type PlatformArea = (typeof PLATFORM_AREAS)[number];
+
+export const MAX_PLATFORM_FIELD = 1200;
+export const MAX_PLATFORM_DETAILS = 4000;
+
+export interface PlatformReportInput {
+  title: string;
+  description: string;
+  steps?: string | undefined;
+  expected?: string | undefined;
+  actual?: string | undefined;
+}
+
+/** Sanitizes each field (same redaction as the demo report) and joins them, size-limited. */
+export function composePlatformDetails(input: PlatformReportInput): string | null {
+  const clean = (v: unknown, max: number) => {
+    const s = typeof v === "string" ? v.slice(0, max * 2) : null;
+    const out = s === null ? null : sanitizeReportDetailsTo(s, max);
+    return out;
+  };
+  const title = clean(input.title, 160);
+  const description = clean(input.description, MAX_PLATFORM_FIELD);
+  if (!title || !description) return null;
+  const parts: Array<[string, string | null]> = [
+    ["Título", title],
+    ["Descrição", description],
+    ["Passos para reproduzir", clean(input.steps, MAX_PLATFORM_FIELD)],
+    ["Resultado esperado", clean(input.expected, 600)],
+    ["Resultado obtido", clean(input.actual, 600)],
+  ];
+  const text = parts
+    .filter((p): p is [string, string] => !!p[1])
+    .map(([k, v]) => `${k}:\n${v}`)
+    .join("\n\n");
+  return text.slice(0, MAX_PLATFORM_DETAILS);
+}
+
+function sanitizeReportDetailsTo(input: string, max: number): string | null {
+  // sanitizeReportDetails caps at MAX_REPORT_DETAILS; long fields are redacted in chunks.
+  const chunks: string[] = [];
+  for (let i = 0; i < input.length && chunks.join("").length < max; i += MAX_REPORT_DETAILS) {
+    const c = sanitizeReportDetails(input.slice(i, i + MAX_REPORT_DETAILS));
+    if (c) chunks.push(c);
+  }
+  const text = chunks.join(" ").trim();
+  return text ? text.slice(0, max) : null;
+}
+
+export function buildPlatformReportEmail(p: {
+  protocol: string;
+  createdAt: string;
+  userId: string;
+  area: string;
+  locale: string;
+  page: string | null;
+  appVersion: string | null;
+  details: string;
+}): { subject: string; text: string; html: string } {
+  const subject = `[${p.protocol}] Bug na plataforma — ${p.area}`;
+  const rows: Array<[string, string]> = [
+    ["Protocolo", p.protocol],
+    ["Tipo", "Plataforma (Tutorial e Suporte)"],
+    ["Data/hora (UTC)", p.createdAt],
+    ["Usuário (id interno)", p.userId],
+    ["Área", p.area],
+    ["Idioma do usuário", p.locale],
+    ["Página", p.page ?? "—"],
+    ["Versão do app", p.appVersion ?? "—"],
+  ];
+  const text =
+    rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nRelato (sanitizado):\n${p.details}\n`;
+  const html =
+    `<h2 style="font-family:sans-serif">Bug reportado ${escapeHtml(p.protocol)}</h2>` +
+    `<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">` +
+    rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="padding:4px 12px 4px 0;color:#555">${escapeHtml(k)}</td><td style="padding:4px 0">${escapeHtml(v)}</td></tr>`,
+      )
+      .join("") +
+    `</table><h3 style="font-family:sans-serif">Relato (sanitizado)</h3>` +
+    `<pre style="font-family:monospace;white-space:pre-wrap">${escapeHtml(p.details)}</pre>`;
+  return { subject, text, html };
+}

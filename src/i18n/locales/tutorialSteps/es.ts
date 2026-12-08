@@ -1,82 +1,132 @@
-/** ONBOARDING 1.0 — tutorialSteps (es). Generated: keep the 5 locales in step. */
+/** Guided Academy tutorial texts (es) — Mission 2: first steps + one tutorial per area. */
 export const tutorialStepsEs = {
   "tut.first-steps.title": "Primeros pasos",
-  "tut.first-steps.desc": "Un recorrido rápido por las áreas principales de CS2 PRO.",
+  "tut.first-steps.desc": "Un recorrido por las áreas principales de CS2 PRO.",
   "tut.first-steps.welcome.title": "Cuenta activada",
-  "tut.first-steps.welcome.body": "Tus partidas ya están en CS2 PRO. Veamos dónde está cada cosa.",
+  "tut.first-steps.welcome.body":
+    "Tus 3 partidas ya fueron analizadas. En pocos pasos verás dónde está cada área y qué encuentras en ella.",
   "tut.first-steps.home.title": "Inicio",
   "tut.first-steps.home.body":
-    "El Dashboard resume tu momento: score, última partida y próximos pasos.",
+    "Aquí está el Dashboard: CS2 PRO Score, última partida y próximos pasos. Al hacer clic vuelves a este resumen desde cualquier página.",
   "tut.first-steps.matches.title": "Partidas",
   "tut.first-steps.matches.body":
-    "Cada partida por separado. Abre una para entrar en su Match Room.",
-  "tut.first-steps.game.title": "Mi Juego",
+    "Cada partida por separado. Al hacer clic ves la lista; abrir una partida te lleva a su Match Room.",
+  "tut.first-steps.game.title": "Mi juego",
   "tut.first-steps.game.body":
-    "La vista agregada de todas las partidas: Rayos X, DNA, rendimiento, evolución, mapas y arsenal.",
+    "Todas tus partidas juntas: Rayos X, Player DNA, rendimiento, evolución, mapas y arsenal.",
   "tut.first-steps.training.title": "Entrenamiento",
   "tut.first-steps.training.body":
     "Entrenamientos y metas creados a partir de lo que muestran tus partidas.",
   "tut.first-steps.coach.title": "AI Coach",
-  "tut.first-steps.coach.body": "Habla con el Coach sobre tu juego — usa tus partidas como base.",
-  "tut.first-steps.upload.title": "Analizar nueva demo",
-  "tut.first-steps.upload.body": "Envía más partidas aquí para mantener el análisis al día.",
-  "tut.first-steps.academy.title": "Academia guiada",
-  "tut.first-steps.academy.body":
-    "Todos los tutoriales están aquí. Repite cualquiera cuando quieras.",
-  "tut.matches-vs-game.title": "Partidas × Mi Juego",
-  "tut.matches-vs-game.desc": "Entiende la diferencia entre una partida y tu juego en conjunto.",
-  "tut.matches-vs-game.matches.title": "Partidas = una a la vez",
-  "tut.matches-vs-game.matches.body": "Aquí ves cada partida por separado.",
-  "tut.matches-vs-game.list.title": "Abre una partida",
-  "tut.matches-vs-game.list.body":
-    "Al hacer clic en una partida se abre la Match Room: rondas, duelos, muertes, utilidad y replay de ese juego.",
-  "tut.matches-vs-game.game.title": "Mi Juego = todas juntas",
-  "tut.matches-vs-game.game.body":
-    "Mi Juego agrega todas las partidas para mostrar patrones, tendencias y tu estilo.",
-  "tut.matches-vs-game.rule.title": "Regla práctica",
-  "tut.matches-vs-game.rule.body":
-    "¿Quieres entender un juego concreto? Partidas. ¿Quieres entender tu juego? Mi Juego.",
-  "tut.match-room.title": "La Match Room",
-  "tut.match-room.desc": "Cómo explorar una partida en detalle.",
-  "tut.match-room.open.title": "Elige una partida",
-  "tut.match-room.open.body": "Haz clic en una partida de la lista para abrir su Match Room.",
-  "tut.match-room.tabs.title": "Las pestañas de la partida",
-  "tut.match-room.tabs.body":
-    "Cada pestaña muestra un aspecto de ese juego: resumen, rondas, duelos, muertes, utilidad y replay.",
-  "tut.match-room.moments.title": "Momentos",
-  "tut.match-room.moments.body": "Los momentos destacados de tus partidas se reúnen aquí.",
-  "tut.my-game.title": "Mi Juego",
-  "tut.my-game.desc": "Rayos X, Player DNA, rendimiento, evolución, mapas y arsenal.",
-  "tut.my-game.xray.title": "Rayos X",
-  "tut.my-game.xray.body":
-    "El diagnóstico de tu juego en todas las partidas: qué funciona y qué cuesta más rondas.",
-  "tut.my-game.dna.title": "Player DNA",
-  "tut.my-game.dna.body": "Tu estilo de juego, descrito a partir de lo que haces.",
-  "tut.my-game.performance.title": "Rendimiento",
-  "tut.my-game.performance.body": "Tus métricas principales sumadas en todas las partidas.",
-  "tut.my-game.evolution.title": "Evolución",
-  "tut.my-game.evolution.body": "Cómo cambian tus métricas de partida en partida.",
-  "tut.my-game.maps.title": "Mapas",
-  "tut.my-game.maps.body": "Tu rendimiento por mapa y el explorador táctico del radar.",
-  "tut.my-game.arsenal.title": "Arsenal",
-  "tut.my-game.arsenal.body": "Cómo te va con cada arma.",
-  "tut.training-coach.title": "Entrenamiento y AI Coach",
-  "tut.training-coach.desc": "Qué entrenar y cómo hablar con el Coach.",
-  "tut.training-coach.training.title": "Entrenamiento",
-  "tut.training-coach.training.body":
-    "Entrenamientos sugeridos a partir de lo que muestran tus partidas.",
-  "tut.training-coach.goals.title": "Metas",
-  "tut.training-coach.goals.body": "Sigue metas medibles en tus próximas partidas.",
-  "tut.training-coach.coach.title": "AI Coach",
-  "tut.training-coach.coach.body":
-    "Pregunta al Coach sobre una partida o sobre tu juego en general.",
-  "tut.import-matches.title": "Importar partidas",
-  "tut.import-matches.desc": "Cómo mantener tus partidas al día.",
-  "tut.import-matches.upload.title": "Analizar demos",
-  "tut.import-matches.upload.body": "Envía archivos .dem aquí y sigue su procesamiento.",
-  "tut.import-matches.accounts.title": "Cuentas conectadas",
-  "tut.import-matches.accounts.body":
-    "Steam y FACEIT ayudan a identificarte y encontrar partidas; la demo aún debe enviarse para contar.",
-  "tut.import-matches.academy.title": "Vuelve cuando quieras",
-  "tut.import-matches.academy.body": "Los tutoriales siempre están en la Academia guiada.",
+  "tut.first-steps.coach.body":
+    "Habla con el entrenador sobre tu juego. Al hacer clic se abre el chat basado en tus partidas.",
+  "tut.first-steps.upload.title": "Analizar mi juego",
+  "tut.first-steps.upload.body":
+    "Envía más demos aquí para mantener el análisis al día. Cada partida nueva alimenta todas las áreas.",
+  "tut.first-steps.support.title": "Tutorial y Soporte",
+  "tut.first-steps.support.body":
+    "Todos los tutoriales y el formulario para informar un error están aquí. La primera vez que abras cada área, un recorrido rápido te muestra cómo funciona.",
+  "tut.area-matches.title": "Partidas",
+  "tut.area-matches.desc": "Cada partida por separado.",
+  "tut.area-matches.intro.title": "Tus partidas",
+  "tut.area-matches.intro.body":
+    "Esta lista muestra cada partida analizada, de la más reciente a la más antigua.",
+  "tut.area-matches.row.title": "Abre una partida",
+  "tut.area-matches.row.body":
+    "Haz clic en una partida: se abre la Match Room, con rondas, duelos, muertes, utilidad y replay de ese juego.",
+  "tut.area-matches.rule.title": "Partidas × Mi juego",
+  "tut.area-matches.rule.body":
+    "¿Quieres entender un juego concreto? Partidas. ¿Tu juego en conjunto? Mi juego.",
+  "tut.area-match-room.title": "Match Room",
+  "tut.area-match-room.desc": "Una partida en detalle.",
+  "tut.area-match-room.intro.title": "La sala de la partida",
+  "tut.area-match-room.intro.body":
+    "Todo aquí es de esta partida: marcador, lado, rating y lo que decidió las rondas.",
+  "tut.area-match-room.tabs.title": "Las pestañas",
+  "tut.area-match-room.tabs.body":
+    "Cada pestaña abre un tipo de análisis: resumen, rondas, duelos, muertes, utilidad y replay 2D.",
+  "tut.area-match-room.coach.title": "Pregunta al Coach",
+  "tut.area-match-room.coach.body":
+    "Usa el Coach para preguntar sobre esta partida: responde con sus datos.",
+  "tut.area-xray.title": "Mis Rayos X",
+  "tut.area-xray.desc": "El diagnóstico de tu juego.",
+  "tut.area-xray.intro.title": "Mis Rayos X",
+  "tut.area-xray.intro.body":
+    "Dónde ganas rondas, dónde las pierdes y qué atacar primero, sumando todas las partidas.",
+  "tut.area-xray.sections.title": "Las secciones de Mi juego",
+  "tut.area-xray.sections.body":
+    "Desde aquí llegas a Player DNA, rendimiento, evolución, mapas y arsenal. Cada una tiene su recorrido.",
+  "tut.area-xray.coach.title": "Pregunta al Coach",
+  "tut.area-xray.coach.body":
+    "¿Una duda sobre el diagnóstico? El Coach la explica con tus números.",
+  "tut.area-dna.title": "Player DNA",
+  "tut.area-dna.desc": "Tu estilo de juego.",
+  "tut.area-dna.radar.title": "El radar",
+  "tut.area-dna.radar.body":
+    "Cada eje es una dimensión de tu juego, de 0 a 100. Haz clic en un eje para ver las señales de ese valor.",
+  "tut.area-dna.focus.title": "En foco",
+  "tut.area-dna.focus.body":
+    "Esta tarjeta muestra la dimensión elegida y las evidencias que la sostienen.",
+  "tut.area-dna.nodata.title": "Sin muestra ≠ cero",
+  "tut.area-dna.nodata.body":
+    '"Sin muestra" o "No medido" significa que aún faltan datos, no que el valor sea cero.',
+  "tut.area-performance.title": "Rendimiento",
+  "tut.area-performance.desc": "Tus números principales.",
+  "tut.area-performance.intro.title": "Rendimiento",
+  "tut.area-performance.intro.body":
+    "K/D, ADR, KAST, HS% y otras métricas sumadas en todas tus partidas analizadas.",
+  "tut.area-performance.read.title": "Cómo leerlo",
+  "tut.area-performance.read.body":
+    "Cada número indica en cuántas partidas se midió. Un guion (—) significa que aún no hay datos.",
+  "tut.area-evolution.title": "Evolución",
+  "tut.area-evolution.desc": "Cómo cambias con el tiempo.",
+  "tut.area-evolution.intro.title": "Evolución",
+  "tut.area-evolution.intro.body":
+    "Compara tus partidas más recientes con las anteriores, métrica por métrica.",
+  "tut.area-evolution.trend.title": "La tendencia",
+  "tut.area-evolution.trend.body":
+    "Flechas y colores muestran si la métrica subió, bajó o se mantuvo. Más partidas la hacen más fiable.",
+  "tut.area-maps.title": "Mapas",
+  "tut.area-maps.desc": "Tu juego en cada mapa.",
+  "tut.area-maps.card.title": "El mapa elegido",
+  "tut.area-maps.card.body":
+    "Esta tarjeta muestra tu rendimiento en este mapa y las partidas jugadas en él.",
+  "tut.area-maps.gallery.title": "Cambia de mapa",
+  "tut.area-maps.gallery.body":
+    "Haz clic en un mapa de la galería: toda la página pasa a ese mapa.",
+  "tut.area-maps.ask.title": "Preguntar sobre este mapa",
+  "tut.area-maps.ask.body": "Abre el Coach con el mapa ya como contexto de la pregunta.",
+  "tut.area-arsenal.title": "Arsenal",
+  "tut.area-arsenal.desc": "Tus armas.",
+  "tut.area-arsenal.intro.title": "Arsenal",
+  "tut.area-arsenal.intro.body": "Cómo te va con cada arma: bajas, daño, precisión y headshots.",
+  "tut.area-arsenal.ranking.title": "Ranking de armas",
+  "tut.area-arsenal.ranking.body":
+    'Las 7 primeras aparecen de inmediato; "Ver más" muestra el resto. Cambia el orden para comparar por otra métrica.',
+  "tut.area-training.title": "Entrenamiento",
+  "tut.area-training.desc": "Qué entrenar.",
+  "tut.area-training.intro.title": "Tu entrenamiento",
+  "tut.area-training.intro.body":
+    "Los entrenamientos sugeridos vienen de lo que muestran tus partidas, por prioridad.",
+  "tut.area-training.goals.title": "Metas",
+  "tut.area-training.goals.body":
+    "Define metas medibles y sigue si tus próximas partidas las alcanzan.",
+  "tut.area-coach.title": "AI Coach",
+  "tut.area-coach.desc": "Habla con el entrenador.",
+  "tut.area-coach.chat.title": "La conversación",
+  "tut.area-coach.chat.body":
+    "Escribe una pregunta y envíala. Mientras el Coach piensa, el envío queda bloqueado; la respuesta aparece aquí.",
+  "tut.area-coach.coach.title": "Mi Entrenador",
+  "tut.area-coach.coach.body": "Haz clic para elegir otro entrenador y su temperamento.",
+  "tut.area-coach.config.title": "Personalizar",
+  "tut.area-coach.config.body":
+    "Ajusta lo que el entrenador debe priorizar. La foto del entrenador en una respuesta también abre esto.",
+  "tut.area-upload.title": "Analizar mi juego",
+  "tut.area-upload.desc": "Enviar y seguir demos.",
+  "tut.area-upload.intro.title": "Enviar demos",
+  "tut.area-upload.intro.body":
+    "Elige o arrastra archivos .dem. Cada demo se verifica, se envía y entra en la cola de análisis.",
+  "tut.area-upload.history.title": "Historial",
+  "tut.area-upload.history.body":
+    'Tus 4 envíos más recientes aparecen aquí con su estado. "Ver más" muestra los anteriores.',
 };

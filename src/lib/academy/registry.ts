@@ -78,7 +78,7 @@ const meta = (id: string) => ({
 export const TUTORIALS: TutorialDefinition[] = [
   {
     id: "first-steps",
-    version: 1,
+    version: 2,
     ...meta("first-steps"),
     category: "start",
     route: "/dashboard",
@@ -92,91 +92,100 @@ export const TUTORIALS: TutorialDefinition[] = [
       step("first-steps", "training", nav("training")),
       step("first-steps", "coach", [tid("nav-coach"), "[data-coach-fab]"]),
       step("first-steps", "upload", [tid("nav-upload"), tid("header-upload")]),
-      step("first-steps", "academy", [tid("nav-academy"), tid("header-menu")]),
+      step("first-steps", "support", [tid("nav-support"), tid("header-menu")]),
     ],
   },
-  {
-    id: "matches-vs-game",
-    version: 1,
-    ...meta("matches-vs-game"),
-    category: "matches",
-    route: "/matches",
-    requiredForActivation: false,
-    enabled: true,
-    steps: [
-      step("matches-vs-game", "matches", nav("matches"), { route: "/matches" }),
-      step("matches-vs-game", "list", ["[data-match-row]", "[data-match-card]", "main h1"], {
-        route: "/matches",
-      }),
-      step("matches-vs-game", "game", nav("game"), { route: "/analysis" }),
-      step("matches-vs-game", "rule", [], { placement: "center" }),
-    ],
-  },
-  {
-    id: "match-room",
-    version: 1,
-    ...meta("match-room"),
-    category: "matches",
-    route: "/matches",
-    requiredForActivation: false,
-    enabled: true,
-    steps: [
-      step("match-room", "open", ["[data-match-row]", "[data-match-card]"], {
-        route: "/matches",
-        interaction: "click",
-      }),
-      step("match-room", "tabs", [tid("room-tabs"), "main nav", "main h1"]),
-      step("match-room", "moments", section("moments"), { route: "/moments", optional: true }),
-    ],
-  },
-  {
-    id: "my-game",
-    version: 1,
-    ...meta("my-game"),
-    category: "game",
-    route: "/analysis",
-    requiredForActivation: false,
-    enabled: true,
-    steps: [
-      step("my-game", "xray", ["main h1"], { route: "/analysis" }),
-      step("my-game", "dna", section("player-dna"), { route: "/analysis" }),
-      step("my-game", "performance", section("performance"), { route: "/analysis" }),
-      step("my-game", "evolution", section("evolution"), { route: "/analysis" }),
-      step("my-game", "maps", section("maps"), { route: "/analysis" }),
-      step("my-game", "arsenal", section("arsenal"), { route: "/analysis" }),
-    ],
-  },
-  {
-    id: "training-coach",
-    version: 1,
-    ...meta("training-coach"),
-    category: "training",
-    route: "/training",
-    requiredForActivation: false,
-    enabled: true,
-    steps: [
-      step("training-coach", "training", ["main h1"], { route: "/training" }),
-      step("training-coach", "goals", section("goals"), { route: "/training" }),
-      step("training-coach", "coach", [tid("nav-coach"), "[data-coach-fab]"], {
-        route: "/training",
-      }),
-    ],
-  },
-  {
-    id: "import-matches",
-    version: 1,
-    ...meta("import-matches"),
-    category: "import",
-    route: "/upload",
-    requiredForActivation: false,
-    enabled: true,
-    steps: [
-      step("import-matches", "upload", ["main h1"], { route: "/upload" }),
-      step("import-matches", "accounts", [], { placement: "center" }),
-      step("import-matches", "academy", [tid("nav-academy"), tid("header-menu")]),
-    ],
-  },
+  area("area-matches", "matches", "/matches", [
+    ["intro", ["main h1"]],
+    ["row", ["[data-match-row]", "[data-match-card]"]],
+    ["rule", []],
+  ]),
+  area("area-match-room", "matches", "/matches/", [
+    ["intro", ["[data-match-room]", "main h1"]],
+    ["tabs", ["[data-room-tab]", "main nav"]],
+    ["coach", ["[data-ask-coach]", "[data-coach-fab]"]],
+  ]),
+  area("area-xray", "game", "/analysis", [
+    ["intro", ["main h1"]],
+    ["sections", [...section("player-dna"), ...section("analysis")]],
+    ["coach", ["[data-ask-coach]", "[data-coach-fab]"]],
+  ]),
+  area("area-dna", "game", "/player-dna", [
+    ["radar", ["[data-dna-radar-a]"]],
+    ["focus", ["[data-dna-focus-card]", "[data-dna-focus]"]],
+    ["nodata", []],
+  ]),
+  area("area-performance", "game", "/performance", [
+    ["intro", ["main h1"]],
+    ["read", []],
+  ]),
+  area("area-evolution", "game", "/evolution", [
+    ["intro", ["main h1"]],
+    ["trend", ["[data-evolution-status]", "main h1"]],
+  ]),
+  area("area-maps", "game", "/maps", [
+    ["card", ["[data-map-identity]", "main h1"]],
+    ["gallery", ["[data-map-gallery]"]],
+    ["ask", ["[data-map-coach]", "[data-ask-coach]"]],
+  ]),
+  area("area-arsenal", "game", "/arsenal", [
+    ["intro", ["main h1"]],
+    ["ranking", ['[data-arsenal-ranking="ranking"]', "main h1"]],
+  ]),
+  area("area-training", "training", "/training", [
+    ["intro", ["main h1"]],
+    ["goals", [...section("goals"), "[data-goal]"]],
+  ]),
+  area("area-coach", "coach", "/coach", [
+    ["chat", ["[data-coach-thread]", "main h1"]],
+    ["coach", ["[data-my-coach-open]"]],
+    ["config", ["[data-coach-personalize]"]],
+  ]),
+  area("area-upload", "import", "/upload", [
+    ["intro", ["main h1"]],
+    ["history", ["[data-demo-history]", "main h1"]],
+  ]),
 ];
+
+function area(
+  id: string,
+  category: TutorialCategory,
+  route: string,
+  steps: Array<[string, string[]]>,
+): TutorialDefinition {
+  // "/matches/" = any match room: steps stay on the page the player opened.
+  const fixed = route.endsWith("/") ? undefined : route;
+  return {
+    id,
+    version: 1,
+    ...meta(id),
+    category,
+    route,
+    requiredForActivation: false,
+    enabled: true,
+    steps: steps.map(([sid, target], i) =>
+      step(id, sid, target, {
+        ...(i === 0 && fixed ? { route: fixed } : {}),
+        ...(target.length ? {} : { placement: "center" as const }),
+      }),
+    ),
+  };
+}
+
+/**
+ * Mission 2 — the area tutorial of a path (started on the player's first visit). Exact paths,
+ * plus "/matches/<id>" for the Match Room.
+ */
+export function areaTutorialFor(pathname: string): TutorialDefinition | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return (
+    TUTORIALS.find((t) => {
+      if (!t.enabled || !t.id.startsWith("area-")) return false;
+      if (t.route.endsWith("/")) return path.startsWith(t.route) && path.length > t.route.length;
+      return path === t.route;
+    }) ?? null
+  );
+}
 
 export function getTutorial(id: string): TutorialDefinition | null {
   return TUTORIALS.find((t) => t.id === id && t.enabled) ?? null;

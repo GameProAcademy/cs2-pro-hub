@@ -39,6 +39,7 @@ export function TutorialOverlay({
   tutorial,
   index,
   step,
+  mandatory = false,
   onNext,
   onPrev,
   onClose,
@@ -46,6 +47,8 @@ export function TutorialOverlay({
   tutorial: TutorialDefinition;
   index: number;
   step: TutorialStep;
+  /** Mission 2: first run of a new account — no close, no Esc, the page outside is blocked. */
+  mandatory?: boolean;
   onNext: () => void;
   onPrev: () => void;
   onClose: () => void;
@@ -158,14 +161,14 @@ export function TutorialOverlay({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        if (!mandatory) onClose();
       } else if (e.key === "ArrowRight" && !(e.target instanceof HTMLInputElement)) onNext();
       else if (e.key === "ArrowLeft" && !(e.target instanceof HTMLInputElement) && index > 0)
         onPrev();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onNext, onPrev, onClose, index]);
+  }, [onNext, onPrev, onClose, index, mandatory]);
 
   const missing = !searching && step.target.length > 0 && !box;
 
@@ -175,6 +178,7 @@ export function TutorialOverlay({
       data-tutorial-step={step.id}
       className="pointer-events-none fixed inset-0 z-[80]"
     >
+      {mandatory ? <BlockingLayer box={box} /> : null}
       {box ? (
         <>
           <div
@@ -219,15 +223,17 @@ export function TutorialOverlay({
             {fill(t("acad.stepOf"), { n: index + 1, total: tutorial.steps.length })} ·{" "}
             {t(tutorial.titleKey)}
           </p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("acad.close")}
-            className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            data-tutorial-close
-          >
-            <X className="size-4" aria-hidden />
-          </button>
+          {mandatory ? null : (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("acad.close")}
+              className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-tutorial-close
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
         </div>
         <h2
           id="tut-title"
@@ -265,6 +271,28 @@ export function TutorialOverlay({
           </Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Mission 2 — a mandatory tour blocks the page outside the spotlight (four panes around the
+ * target; the whole screen when there is no target). The highlighted element stays usable.
+ */
+function BlockingLayer({ box }: { box: Box | null }) {
+  const cls = "pointer-events-auto fixed";
+  if (!box) return <div aria-hidden className={cn(cls, "inset-0")} data-tutorial-block />;
+  const right = box.left + box.width;
+  const bottom = box.top + box.height;
+  return (
+    <div aria-hidden data-tutorial-block>
+      <div className={cls} style={{ left: 0, top: 0, right: 0, height: Math.max(0, box.top) }} />
+      <div className={cls} style={{ left: 0, top: bottom, right: 0, bottom: 0 }} />
+      <div
+        className={cls}
+        style={{ left: 0, top: box.top, width: Math.max(0, box.left), height: box.height }}
+      />
+      <div className={cls} style={{ left: right, top: box.top, right: 0, height: box.height }} />
     </div>
   );
 }

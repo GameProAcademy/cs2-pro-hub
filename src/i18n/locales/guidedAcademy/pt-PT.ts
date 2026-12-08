@@ -1,10 +1,11 @@
 /** ONBOARDING 1.0 — guidedAcademy (pt-PT). Generated: keep the 5 locales in step. */
 export const guidedAcademyPtPT = {
-  "acad.nav": "Academia guiada",
-  "acad.open": "Abrir a Academia",
-  "acad.eyebrow": "CS2 PRO · ACADEMIA GUIADA",
-  "acad.title": "Aprenda a usar o CS2 PRO",
-  "acad.desc": "Tutoriais interativos que mostram cada área na própria app. Repita quando quiser.",
+  "acad.nav": "Tutorial e Suporte",
+  "acad.open": "Abrir Tutorial e Suporte",
+  "acad.eyebrow": "CS2 PRO · TUTORIAL E SUPORTE",
+  "acad.title": "Tutorial e Suporte",
+  "acad.desc":
+    "Tutoriais interativos de cada área do CS2 PRO e ajuda quando algo não funcionar. Repita qualquer tutorial quando quiser.",
   "acad.locked":
     "Os tutoriais ficam disponíveis quando a conta for ativada ({n}/{total} partidas válidas).",
   "acad.cat.start": "Primeiros passos",

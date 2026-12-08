@@ -15,6 +15,7 @@ import { tutorialStepsEs } from "./tutorialSteps/es";
 import { guidedAcademyEs } from "./guidedAcademy/es";
 import { importExperienceEs } from "./importExperience/es";
 import { activationEs } from "./activation/es";
+import { m2setupEs } from "./m2setup/es";
 import { onboardingEs } from "./onboarding/es";
 import { msiEs } from "./msi/es";
 import { vgl7Es } from "./vgl7/es";
@@ -63,6 +64,7 @@ export const es: Dictionary = {
   ...guidedAcademyEs,
   ...importExperienceEs,
   ...activationEs,
+  ...m2setupEs,
   ...onboardingEs,
   ...msiEs,
   ...vgl7Es,

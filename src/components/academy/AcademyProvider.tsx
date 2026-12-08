@@ -1,8 +1,17 @@
 /**
  * GUIDED ACADEMY — the engine. Holds which tutorial is running and at which step, navigates to
- * the step's route, and renders the overlay. Progress and "done" marks live in localStorage
- * (UX preferences only, never authorization: tutorials unlock nothing).
+ * the step's route and renders the overlay.
+ *
+ * Mission 2:
+ * - Progress lives on the SERVER (`guided_tour_progress`, own rows only) so it follows the player
+ *   across devices, browsers and the PWA; a local copy only makes the UI instant and covers the
+ *   window before the server answers. Tutorials unlock nothing (UX only).
+ * - For accounts activated by their 3 matches (not grandfathered, not admin) the tours are
+ *   MANDATORY on the first run: "Primeiros passos" starts on the first Dashboard visit, then each
+ *   area's tour starts on the first visit of that area. A mandatory run cannot be skipped or
+ *   closed. Any tour can be replayed (and closed) from Tutorial e Suporte.
  */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   createContext,
@@ -10,16 +19,29 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 import { TutorialOverlay } from "@/components/academy/TutorialOverlay";
-import { getTutorial, resumeIndex, type TutorialDefinition } from "@/lib/academy/registry";
+import {
+  TUTORIAL_PROGRESS_KEY,
+  getTutorialProgress,
+  saveTutorialProgress,
+  type TutorialProgressState,
+} from "@/lib/academy/progress.functions";
+import {
+  areaTutorialFor,
+  getTutorial,
+  resumeIndex,
+  type TutorialDefinition,
+} from "@/lib/academy/registry";
+import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.functions";
 import { emitOnboardingEvent } from "@/lib/onboarding/events";
 
 const STORE = "cs2pro.academy.v1";
-const AUTOSTART = "cs2pro.academy.autostart";
+export const FIRST_TUTORIAL = "first-steps";
 
 export interface AcademyStore {
   completed: Record<string, number>;
@@ -39,30 +61,50 @@ function writeAcademyStore(s: AcademyStore) {
   try {
     window.localStorage.setItem(STORE, JSON.stringify(s));
   } catch {
-    // Private mode: tutorials still run, progress is just not remembered.
+    // Private mode: the server copy still keeps the progress.
   }
 }
 
-/** Called by the activation celebration: the next authenticated page starts this tutorial. */
-export function requestAcademyAutostart(id: string) {
-  try {
-    window.sessionStorage.setItem(AUTOSTART, id);
-  } catch {
-    // ignore
+/** Pure: server rows + local copy → one view (the server wins; local fills the gaps). */
+export function mergeProgress(
+  server: TutorialProgressState | undefined,
+  local: AcademyStore,
+): AcademyStore {
+  const out: AcademyStore = { completed: { ...local.completed }, progress: { ...local.progress } };
+  for (const r of server?.rows ?? []) {
+    if (r.completed)
+      out.completed[r.tutorialId] = Math.max(out.completed[r.tutorialId] ?? 0, r.version);
+    else out.progress[r.tutorialId] = { version: r.version, step: r.step };
   }
-  // The provider is usually already mounted (same layout): tell it directly too.
-  window.dispatchEvent(new Event(AUTOSTART_EVENT));
+  return out;
 }
-const AUTOSTART_EVENT = "cs2pro:academy-autostart";
+
+/** Pure: which tutorial (if any) must start now, for a mandatory first run. */
+export function mandatoryTutorialFor(input: {
+  pathname: string;
+  newAccount: boolean;
+  completed: (id: string) => boolean;
+}): TutorialDefinition | null {
+  if (!input.newAccount) return null;
+  const first = getTutorial(FIRST_TUTORIAL);
+  if (first && !input.completed(first.id)) {
+    const path = input.pathname.replace(/\/+$/, "");
+    return path === first.route ? first : null;
+  }
+  const area = areaTutorialFor(input.pathname);
+  return area && !input.completed(area.id) ? area : null;
+}
 
 interface Running {
   tutorial: TutorialDefinition;
   index: number;
+  mandatory: boolean;
 }
 
 interface AcademyApi {
   running: Running | null;
   store: AcademyStore;
+  isCompleted: (id: string) => boolean;
   start: (id: string, opts?: { fromStart?: boolean }) => void;
   next: () => void;
   prev: () => void;
@@ -80,119 +122,152 @@ export function useAcademy(): AcademyApi {
 
 export function AcademyProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [running, setRunning] = useState<Running | null>(null);
-  const [store, setStore] = useState<AcademyStore>(() => readAcademyStore());
+  const [local, setLocal] = useState<AcademyStore>(() => readAcademyStore());
 
-  const save = useCallback((fn: (s: AcademyStore) => AcademyStore) => {
-    setStore((prev) => {
-      const next = fn(prev);
+  const server = useQuery({
+    queryKey: TUTORIAL_PROGRESS_KEY,
+    queryFn: () => getTutorialProgress(),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const activation = useQuery({
+    queryKey: ACTIVATION_QUERY_KEY,
+    queryFn: () => getActivationState(),
+    staleTime: 60_000,
+  });
+  const persist = useMutation({
+    mutationFn: (v: { tutorialId: string; version: number; step: number; completed: boolean }) =>
+      saveTutorialProgress({ data: v }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: TUTORIAL_PROGRESS_KEY }),
+  });
+  const persistRef = useRef(persist.mutate);
+  persistRef.current = persist.mutate;
+
+  const store = useMemo(() => mergeProgress(server.data, local), [server.data, local]);
+  const isCompleted = useCallback(
+    (id: string) => {
+      const t = getTutorial(id);
+      return !!t && (store.completed[id] ?? 0) >= t.version;
+    },
+    [store],
+  );
+
+  const record = useCallback((t: TutorialDefinition, step: number, completed: boolean) => {
+    setLocal((prev) => {
+      const progress = { ...prev.progress };
+      const done = { ...prev.completed };
+      if (completed) {
+        delete progress[t.id];
+        done[t.id] = t.version;
+      } else progress[t.id] = { version: t.version, step };
+      const next = { completed: done, progress };
       writeAcademyStore(next);
       return next;
     });
+    persistRef.current({ tutorialId: t.id, version: t.version, step, completed });
   }, []);
 
-  const start = useCallback((id: string, opts?: { fromStart?: boolean }) => {
-    const tutorial = getTutorial(id);
-    if (!tutorial) return;
-    const index = opts?.fromStart ? 0 : resumeIndex(tutorial, readAcademyStore().progress[id]);
-    setRunning({ tutorial, index });
-    emitOnboardingEvent("tutorial_started", { tutorialId: id, stepIndex: index });
-  }, []);
+  const start = useCallback(
+    (id: string, opts?: { fromStart?: boolean; mandatory?: boolean }) => {
+      const tutorial = getTutorial(id);
+      if (!tutorial) return;
+      const index = opts?.fromStart ? 0 : resumeIndex(tutorial, store.progress[id]);
+      setRunning({ tutorial, index, mandatory: !!opts?.mandatory });
+      emitOnboardingEvent("tutorial_started", { tutorialId: id, stepIndex: index });
+    },
+    [store.progress],
+  );
+
+  const runningRef = useRef<Running | null>(null);
+  runningRef.current = running;
 
   const stop = useCallback(
     (reason: "abandoned" | "completed") => {
-      setRunning((r) => {
-        if (!r) return null;
-        const { tutorial, index } = r;
-        save((s) => {
-          const progress = { ...s.progress };
-          if (reason === "completed") delete progress[tutorial.id];
-          else progress[tutorial.id] = { version: tutorial.version, step: index };
-          return {
-            completed:
-              reason === "completed"
-                ? { ...s.completed, [tutorial.id]: tutorial.version }
-                : s.completed,
-            progress,
-          };
-        });
-        emitOnboardingEvent(reason === "completed" ? "tutorial_completed" : "tutorial_abandoned", {
-          tutorialId: tutorial.id,
-          stepIndex: index,
-        });
-        return null;
+      const r = runningRef.current;
+      if (!r) return;
+      if (reason === "abandoned" && r.mandatory) return; // a mandatory first run cannot be closed
+      record(r.tutorial, r.index, reason === "completed");
+      emitOnboardingEvent(reason === "completed" ? "tutorial_completed" : "tutorial_abandoned", {
+        tutorialId: r.tutorial.id,
+        stepIndex: r.index,
       });
+      setRunning(null);
     },
-    [save],
+    [record],
   );
 
   const move = useCallback(
     (delta: number) => {
-      setRunning((r) => {
-        if (!r) return r;
-        const index = r.index + delta;
-        if (index < 0) return r;
-        if (index >= r.tutorial.steps.length) {
-          queueMicrotask(() => stop("completed"));
-          return r;
-        }
-        save((s) => ({
-          ...s,
-          progress: {
-            ...s.progress,
-            [r.tutorial.id]: { version: r.tutorial.version, step: index },
-          },
-        }));
-        return { ...r, index };
-      });
+      const r = runningRef.current;
+      if (!r) return;
+      const index = r.index + delta;
+      if (index < 0) return;
+      if (index >= r.tutorial.steps.length) {
+        stop("completed");
+        return;
+      }
+      record(r.tutorial, index, false);
+      setRunning({ ...r, index });
     },
-    [save, stop],
+    [record, stop],
   );
 
   const reset = useCallback(
-    (id: string) =>
-      save((s) => {
-        const completed = { ...s.completed };
-        const progress = { ...s.progress };
-        delete completed[id];
+    (id: string) => {
+      const t = getTutorial(id);
+      if (!t) return;
+      setLocal((prev) => {
+        const progress = { ...prev.progress };
         delete progress[id];
-        return { completed, progress };
-      }),
-    [save],
+        const next = { ...prev, progress };
+        writeAcademyStore(next);
+        return next;
+      });
+      if (!isCompleted(id))
+        persistRef.current({ tutorialId: id, version: t.version, step: 0, completed: false });
+    },
+    [isCompleted],
   );
 
-  // Navigate to the current step's route (or the tutorial's start route).
+  // Navigate to the current step's route on step change.
   const step = running ? running.tutorial.steps[running.index] : null;
-  const wantedRoute = running
-    ? (step?.route ?? (running.index === 0 ? running.tutorial.route : null))
-    : null;
+  const wantedRoute = step?.route ?? null;
   useEffect(() => {
     if (wantedRoute && pathname !== wantedRoute) void navigate({ to: wantedRoute });
-    // Only on step change: the player may navigate freely afterwards.
+    // Only on step change: the player may navigate freely afterwards (when not mandatory).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running?.tutorial.id, running?.index]);
 
-  // Autostart requested by the activation celebration (once).
+  // Mandatory first runs: new accounts only (activated by their matches), never grandfathered or
+  // admin accounts; never before the server progress answered (no tour that was already done).
+  const newAccount = activation.data?.reason === "MATCHES";
+  const ready = server.isSuccess || server.isError;
+  const lastAuto = useRef<string | null>(null);
   useEffect(() => {
-    const consume = () => {
-      let id: string | null = null;
-      try {
-        id = window.sessionStorage.getItem(AUTOSTART);
-        if (id) window.sessionStorage.removeItem(AUTOSTART);
-      } catch {
-        id = null;
-      }
-      if (id && !readAcademyStore().completed[id]) start(id, { fromStart: true });
-    };
-    consume();
-    window.addEventListener(AUTOSTART_EVENT, consume);
-    return () => window.removeEventListener(AUTOSTART_EVENT, consume);
-  }, [start]);
+    if (!ready || running) return;
+    const t = mandatoryTutorialFor({ pathname, newAccount, completed: isCompleted });
+    if (!t) return;
+    const key = `${t.id}@${pathname}`;
+    if (lastAuto.current === key) return;
+    lastAuto.current = key;
+    start(t.id, { mandatory: true });
+  }, [ready, running, pathname, newAccount, isCompleted, start]);
 
   const api = useMemo<AcademyApi>(
-    () => ({ running, store, start, next: () => move(1), prev: () => move(-1), stop, reset }),
-    [running, store, start, move, stop, reset],
+    () => ({
+      running,
+      store,
+      isCompleted,
+      start: (id, opts) => start(id, { fromStart: opts?.fromStart === true }),
+      next: () => move(1),
+      prev: () => move(-1),
+      stop,
+      reset,
+    }),
+    [running, store, isCompleted, start, move, stop, reset],
   );
 
   return (
@@ -204,6 +279,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
           tutorial={running.tutorial}
           index={running.index}
           step={step}
+          mandatory={running.mandatory}
           onNext={api.next}
           onPrev={api.prev}
           onClose={() => stop("abandoned")}

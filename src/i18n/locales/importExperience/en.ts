@@ -23,10 +23,11 @@ export const importExperienceEn = {
   "imp.alt.title": "Other ways to bring matches",
   "imp.alt.steam": "Import via Steam (extension)",
   "imp.alt.steam.body":
-    "Steam codes discover matches; the extension downloads and sends the demos.",
+    "The extension finds your Steam matches and sends the demos. Set it up without leaving.",
   "imp.alt.faceit": "FACEIT matches",
   "imp.alt.faceit.body":
-    "Lists the matches; download the demo on FACEIT and upload it here for it to count.",
+    "Connect FACEIT in step 3 to import your match data. To count here, upload the match demo.",
   "imp.alt.gc": "Gamers Club",
-  "imp.alt.gc.body": "Download the demo on Gamers Club and upload it here as a .dem file.",
+  "imp.alt.gc.body":
+    "The extension also imports Gamers Club demos. Set it up in step 4 without leaving.",
 };
