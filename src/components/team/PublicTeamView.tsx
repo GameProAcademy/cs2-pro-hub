@@ -71,9 +71,6 @@ function MemberTile({ m }: { m: PublicTeamMember }) {
   );
 }
 
-function contactHref(k: string, v: string): string {
-  return k === "email" ? `mailto:${v}` : v;
-}
 
 export function PublicTeamView({ slug }: { slug: string }) {
   const t = useT();
@@ -199,22 +196,30 @@ export function PublicTeamView({ slug }: { slug: string }) {
             {t("team.set.contact")}
           </h2>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {contacts.map((k) => (
-              <li key={k}>
-                <a
-                  href={contactHref(k, team.contact[k]!)}
-                  target={k === "email" ? undefined : "_blank"}
-                  rel="noopener noreferrer nofollow"
-                  className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm text-foreground hover:border-primary"
+            {contacts.map((k) =>
+              k === "email" ? (
+                // the team e-mail is shown as selectable text (no mail-client links in the app, R-support)
+                <li
+                  key={k}
+                  className="inline-flex min-h-10 select-all items-center gap-2 rounded-md border border-border px-3 text-sm text-foreground"
+                  data-public-contact-email
                 >
-                  {k === "email" ? (
-                    <Mail className="size-4" aria-hidden />
-                  ) : (
+                  <Mail className="size-4" aria-hidden />
+                  {team.contact[k]}
+                </li>
+              ) : (
+                <li key={k}>
+                  <a
+                    href={team.contact[k]}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm text-foreground hover:border-primary"
+                  >
                     <Globe className="size-4" aria-hidden />
-                  )}
-                  {t(`team.set.contact.${k}` as TranslationKey)}
-                </a>
-              </li>
+                    {t(`team.set.contact.${k}` as TranslationKey)}
+                  </a>
+                </li>
+              ),
             ))}
           </ul>
         </section>
