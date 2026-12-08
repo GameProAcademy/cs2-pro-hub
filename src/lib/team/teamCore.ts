@@ -83,6 +83,8 @@ export const TEAM_ERROR_CODES = [
   "TEAM_INVITE_INVALID",
   "TEAM_COACH_SEAT_TAKEN",
   "TEAM_FULL",
+  "TEAM_BAD_MEDIA",
+  "TEAM_PUBLISH_BLOCKED",
   "TEAM_UNKNOWN",
 ] as const;
 export type TeamErrorCode = (typeof TEAM_ERROR_CODES)[number];

@@ -46,6 +46,8 @@ import { Route as AuthFaceitRouteImport } from './routes/auth/faceit'
 import { Route as FaceitCallbackRouteImport } from './routes/faceit.callback'
 import { Route as FaceitLoginRouteImport } from './routes/faceit.login'
 import { Route as PPublicIdRouteImport } from './routes/p/$publicId'
+import { Route as TSlugRouteImport } from './routes/t.$slug'
+import { Route as TeamsCompareRouteImport } from './routes/teams.compare'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin/audit'
 import { Route as AuthenticatedAdminCatalogRouteImport } from './routes/_authenticated/admin/catalog'
@@ -266,6 +268,16 @@ const FaceitLoginRoute = FaceitLoginRouteImport.update({
 const PPublicIdRoute = PPublicIdRouteImport.update({
   id: '/p/$publicId',
   path: '/p/$publicId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TSlugRoute = TSlugRouteImport.update({
+  id: '/t/$slug',
+  path: '/t/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsCompareRoute = TeamsCompareRouteImport.update({
+  id: '/teams/compare',
+  path: '/teams/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -491,6 +503,8 @@ export interface FileRoutesByFullPath {
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
   '/p/$publicId': typeof PPublicIdRoute
+  '/t/$slug': typeof TSlugRoute
+  '/teams/compare': typeof TeamsCompareRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/admin/catalog': typeof AuthenticatedAdminCatalogRoute
   '/admin/demo-e2e': typeof AuthenticatedAdminDemoE2eRoute
@@ -560,6 +574,8 @@ export interface FileRoutesByTo {
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
   '/p/$publicId': typeof PPublicIdRoute
+  '/t/$slug': typeof TSlugRoute
+  '/teams/compare': typeof TeamsCompareRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/admin/catalog': typeof AuthenticatedAdminCatalogRoute
   '/admin/demo-e2e': typeof AuthenticatedAdminDemoE2eRoute
@@ -632,6 +648,8 @@ export interface FileRoutesById {
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
   '/p/$publicId': typeof PPublicIdRoute
+  '/t/$slug': typeof TSlugRoute
+  '/teams/compare': typeof TeamsCompareRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/_authenticated/admin/catalog': typeof AuthenticatedAdminCatalogRoute
   '/_authenticated/admin/demo-e2e': typeof AuthenticatedAdminDemoE2eRoute
@@ -704,6 +722,8 @@ export interface FileRouteTypes {
     | '/faceit/callback'
     | '/faceit/login'
     | '/p/$publicId'
+    | '/t/$slug'
+    | '/teams/compare'
     | '/admin/audit'
     | '/admin/catalog'
     | '/admin/demo-e2e'
@@ -773,6 +793,8 @@ export interface FileRouteTypes {
     | '/faceit/callback'
     | '/faceit/login'
     | '/p/$publicId'
+    | '/t/$slug'
+    | '/teams/compare'
     | '/admin/audit'
     | '/admin/catalog'
     | '/admin/demo-e2e'
@@ -844,6 +866,8 @@ export interface FileRouteTypes {
     | '/faceit/callback'
     | '/faceit/login'
     | '/p/$publicId'
+    | '/t/$slug'
+    | '/teams/compare'
     | '/_authenticated/admin/audit'
     | '/_authenticated/admin/catalog'
     | '/_authenticated/admin/demo-e2e'
@@ -889,6 +913,8 @@ export interface RootRouteChildren {
   FaceitCallbackRoute: typeof FaceitCallbackRoute
   FaceitLoginRoute: typeof FaceitLoginRoute
   PPublicIdRoute: typeof PPublicIdRoute
+  TSlugRoute: typeof TSlugRoute
+  TeamsCompareRoute: typeof TeamsCompareRoute
   ApiPublicA91ReferenceFixtureRoute: typeof ApiPublicA91ReferenceFixtureRoute
   ApiPublicH3eRawAuditReasonsRoute: typeof ApiPublicH3eRawAuditReasonsRoute
   ApiPublicH3eRetentionOperatorRoute: typeof ApiPublicH3eRetentionOperatorRoute
@@ -1164,6 +1190,20 @@ declare module '@tanstack/react-router' {
       path: '/p/$publicId'
       fullPath: '/p/$publicId'
       preLoaderRoute: typeof PPublicIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/t/$slug': {
+      id: '/t/$slug'
+      path: '/t/$slug'
+      fullPath: '/t/$slug'
+      preLoaderRoute: typeof TSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams/compare': {
+      id: '/teams/compare'
+      path: '/teams/compare'
+      fullPath: '/teams/compare'
+      preLoaderRoute: typeof TeamsCompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -1516,6 +1556,8 @@ const rootRouteChildren: RootRouteChildren = {
   FaceitCallbackRoute: FaceitCallbackRoute,
   FaceitLoginRoute: FaceitLoginRoute,
   PPublicIdRoute: PPublicIdRoute,
+  TSlugRoute: TSlugRoute,
+  TeamsCompareRoute: TeamsCompareRoute,
   ApiPublicA91ReferenceFixtureRoute: ApiPublicA91ReferenceFixtureRoute,
   ApiPublicH3eRawAuditReasonsRoute: ApiPublicH3eRawAuditReasonsRoute,
   ApiPublicH3eRetentionOperatorRoute: ApiPublicH3eRetentionOperatorRoute,

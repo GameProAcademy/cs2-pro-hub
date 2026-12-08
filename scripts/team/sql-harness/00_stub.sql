@@ -24,3 +24,6 @@ INSERT INTO auth.users VALUES
  ('00000000-0000-0000-0000-0000000000aa','m@x'),('00000000-0000-0000-0000-0000000000ee','n@x');
 INSERT INTO public.player_profiles (user_id, nickname, public_id) SELECT id, split_part(email,'@',1), upper(substr(md5(email),1,6)) FROM auth.users WHERE email <> 'n@x';
 INSERT INTO public.user_roles VALUES ('00000000-0000-0000-0000-0000000000aa','admin_master');
+-- storage stub (T4)
+CREATE SCHEMA IF NOT EXISTS storage;
+CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);

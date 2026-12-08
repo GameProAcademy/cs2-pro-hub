@@ -36,6 +36,7 @@ import {
   type ContactField,
 } from "@/lib/team/teamManage.functions";
 import { cn } from "@/lib/utils";
+import { MEDIA_LIMITS, setTeamPublication, uploadTeamMedia } from "@/lib/team/teamPublic.functions";
 
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
@@ -416,6 +417,74 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
   );
 }
 
+function PublicationSection({ team }: { team: MyTeamView }) {
+  const t = useT();
+  const pub = useTeamAction((isPublic: boolean) =>
+    setTeamPublication({ data: { teamId: team.id, isPublic } }),
+  );
+  const media = useTeamAction(async (v: { kind: "logo" | "banner"; file: File }) => {
+    if (v.file.size > MEDIA_LIMITS[v.kind])
+      return { ok: false as const, error: "TEAM_BAD_MEDIA" as const };
+    const buf = new Uint8Array(await v.file.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 0x8000)
+      bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return uploadTeamMedia({ data: { teamId: team.id, kind: v.kind, data: btoa(bin) } });
+  });
+  return (
+    <Section title={t("team.set.public")}>
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1"
+          defaultChecked={team.isPublic}
+          disabled={team.publishBlocked}
+          onChange={(e) => pub.m.mutate(e.target.checked)}
+          data-team-publish
+        />
+        <span>
+          <span className="block font-semibold text-foreground">{t("team.set.publish")}</span>
+          <span className="block text-muted-foreground">
+            {team.publishBlocked ? t("team.err.TEAM_PUBLISH_BLOCKED") : t("team.set.publishHint")}
+          </span>
+        </span>
+      </label>
+      <a
+        href={`/t/${team.slug}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-sm font-semibold text-primary"
+      >
+        gamepro.network/t/{team.slug}
+      </a>
+      <Feedback error={pub.error} saved={pub.saved} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(["logo", "banner"] as const).map((kind) => (
+          <label key={kind} className="space-y-1 text-sm">
+            <span className="font-medium text-foreground">
+              {t(`team.set.media.${kind}` as TranslationKey)}
+            </span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="block w-full text-sm text-muted-foreground file:mr-3 file:min-h-9 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:text-foreground"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) media.m.mutate({ kind, file });
+              }}
+              data-team-media={kind}
+            />
+            <span className="block text-xs text-muted-foreground">
+              {t(`team.set.media.${kind}Hint` as TranslationKey)}
+            </span>
+          </label>
+        ))}
+      </div>
+      <Feedback error={media.error} saved={media.saved} />
+    </Section>
+  );
+}
+
 function MemberEditor({ team, m }: { team: MyTeamView; m: TeamMemberView }) {
   const t = useT();
   const [roster, setRoster] = useState(m.rosterType);
@@ -620,6 +689,7 @@ export function TeamSettings({ team }: { team: MyTeamView }) {
       {owner ? (
         <>
           <Identity team={team} />
+          <PublicationSection team={team} />
           <TeamProfileForm team={team} />
           <Section title={t("team.set.members")}>
             <ul className="space-y-3">
