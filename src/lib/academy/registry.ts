@@ -161,6 +161,16 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["intro", ["main h1"]],
     ["consent", ["[data-team-consent-box]", "main h1"]],
   ]),
+  area("area-teams-finder", "team", "/teams", [
+    ["intro", ["main h1"]],
+    ["filters", ["[data-finder-filters]", "main h1"]],
+    ["apply", ["[data-finder-team]", "[data-finder-count]"]],
+    ["lft", ["[data-lft-panel]"]],
+  ]),
+  area("area-team-recruit", "team", "/team/recruit", [
+    ["listing", ["[data-listing-editor]", "main h1"]],
+    ["applications", ["[data-team-recruit]"]],
+  ]),
   area("area-team-settings", "team", "/team/settings", [
     ["mine", ["[data-pref-show-publicly]", "main h1"]],
     ["owner", ["[data-team-settings]"]],

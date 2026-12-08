@@ -205,16 +205,69 @@ export const setMyTeamPreferences = createServerFn({ method: "POST" })
     }),
   );
 
+/**
+ * A spot opened (someone left or was removed): tell the owner in-app. Recruiting is NOT reopened
+ * automatically — the owner decides (plan §6.2).
+ */
+async function notifyVacancy(teamId: string): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as Db;
+    const { data: team } = await admin
+      .from("teams")
+      .select("name, owner_user_id, status")
+      .eq("id", teamId)
+      .maybeSingle();
+    if (!team || team.status !== "active") return;
+    await admin.rpc("notification_ingest", {
+      p_user_id: team.owner_user_id,
+      p_events: [
+        {
+          type: "team_vacancy_opened",
+          version: 1,
+          category: "operational",
+          occurred_at: new Date().toISOString(),
+          source: "team",
+          source_ref: teamId,
+          payload: {},
+          idempotency_key: `team_vacancy:${teamId}:${Date.now()}`,
+          link: "/team/recruit",
+          params: { team: team.name as string, reason: "" },
+        },
+      ],
+    });
+  } catch {
+    /* best effort */
+  }
+}
+
 export const leaveTeam = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(({ context }) => call(context.supabase, "leave_team", {}));
+  .handler(async ({ context }) => {
+    const { data: me } = await (context.supabase as Db)
+      .from("team_members")
+      .select("team_id")
+      .eq("user_id", context.userId)
+      .is("left_at", null)
+      .maybeSingle();
+    const r = await call(context.supabase, "leave_team", {});
+    if (r.ok && me?.team_id) await notifyVacancy(me.team_id as string);
+    return r;
+  });
 
 export const removeMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ memberId: uuid }).strict().parse(input))
-  .handler(({ context, data }) =>
-    call(context.supabase, "remove_team_member", { _member_id: data.memberId }),
-  );
+  .handler(async ({ context, data }) => {
+    const { data: m } = await (context.supabase as Db)
+      .from("team_members")
+      .select("team_id")
+      .eq("id", data.memberId)
+      .maybeSingle();
+    const r = await call(context.supabase, "remove_team_member", { _member_id: data.memberId });
+    if (r.ok && m?.team_id) await notifyVacancy(m.team_id as string);
+    return r;
+  });
 
 export const transferOwnership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
