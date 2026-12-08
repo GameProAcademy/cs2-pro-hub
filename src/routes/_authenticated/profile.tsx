@@ -10,6 +10,9 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AvatarCard } from "@/components/profile/AvatarCard";
 import { useOverviewMapRanking } from "@/components/cs2/BestMap";
 import { ProfileHero } from "@/components/profile/ProfileHero";
+import { ProfileTeamCard } from "@/components/team/ProfileTeamCard";
+import { getMyTeam } from "@/lib/team/teamCore.functions";
+import { useQuery } from "@tanstack/react-query";
 import { SpecialtyStrip } from "@/components/cs2/IdentityKit";
 import { useAccount } from "@/hooks/useAccount";
 import type { PlayerProfilePayload } from "@/lib/profile.functions";
@@ -113,6 +116,9 @@ function ProfilePage() {
   const [displayName, setDisplayName] = useState("");
   const [nickname, setNickname] = useState("");
   const [team, setTeam] = useState("");
+  // CS2 PRO TIMES: the official association (team_members) replaces the free-text field.
+  const myTeam = useQuery({ queryKey: ["team", "mine"], queryFn: () => getMyTeam() });
+  const officialTeam = myTeam.data ? myTeam.data.name : null;
   const [country, setCountry] = useState<string | null>(null);
   const [mainPlatform, setMainPlatform] = useState<string | null>(null);
   const [currentLevel, setCurrentLevel] = useState<string | null>(null);
@@ -327,15 +333,27 @@ function ProfilePage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor="team">{t("profile.field.team")}</Label>
-                  <Input
-                    id="team"
-                    value={team}
-                    onChange={(e) => setTeam(e.target.value)}
-                    disabled={busy}
-                  />
-                </div>
+                {officialTeam ? (
+                  <div className="space-y-2 sm:col-span-2" data-profile-official-team>
+                    <Label>{t("profile.field.team")}</Label>
+                    <p className="text-sm text-foreground">
+                      {officialTeam}{" "}
+                      <span className="text-muted-foreground">
+                        · {t("team.profile.officialHint")}
+                      </span>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="team">{t("profile.field.team")}</Label>
+                    <Input
+                      id="team"
+                      value={team}
+                      onChange={(e) => setTeam(e.target.value)}
+                      disabled={busy}
+                    />
+                  </div>
+                )}
 
                 <div className="space-y-2 sm:col-span-2">
                   <Label>{t("profile.field.teamRoles")}</Label>
@@ -399,6 +417,7 @@ function ProfilePage() {
                 <AvatarCard embedded />
               </ChartCard>
               <PublicProfileCard />
+              <ProfileTeamCard />
               <VerificationCard result={verification} />
               <PasswordCard />
             </div>
@@ -438,6 +457,9 @@ function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null
   const q = usePlayerOverview();
   const { data: account } = useAccount();
   const ranking = useOverviewMapRanking();
+  const myTeam = useQuery({ queryKey: ["team", "mine"], queryFn: () => getMyTeam() });
+  const officialTeam = myTeam.data ? myTeam.data.name : null;
+  const officialTeamLoaded = !myTeam.isLoading;
   if (!profile) return null;
   return (
     <ProfileHero
@@ -445,7 +467,7 @@ function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null
       avatarSource={account?.avatar_url ?? null}
       displayName={profile.displayName}
       nickname={profile.nickname}
-      team={profile.team}
+      team={officialTeam ?? (officialTeamLoaded ? profile.team : null)}
       level={profile.currentLevel ? t(levelLabelKey(profile.currentLevel as never)) : null}
       platform={profile.mainPlatform ? t(platformLabelKey(profile.mainPlatform as never)) : null}
       roles={profile.roleCodes.map((c) => t(roleLabelKey(c as never)))}

@@ -62,6 +62,7 @@ import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedTeamIndexRouteImport } from './routes/_authenticated/team.index'
 import { Route as AuthenticatedTeamActivateRouteImport } from './routes/_authenticated/team.activate'
 import { Route as AuthenticatedTeamInvitesRouteImport } from './routes/_authenticated/team.invites'
+import { Route as AuthenticatedTeamSettingsRouteImport } from './routes/_authenticated/team.settings'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
@@ -358,6 +359,12 @@ const AuthenticatedTeamInvitesRoute =
     path: '/team/invites',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamSettingsRoute =
+  AuthenticatedTeamSettingsRouteImport.update({
+    id: '/team/settings',
+    path: '/team/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicA91ReferenceFixtureRoute =
   ApiPublicA91ReferenceFixtureRouteImport.update({
     id: '/api/public/a91-reference-fixture',
@@ -498,6 +505,7 @@ export interface FileRoutesByFullPath {
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/team/invites': typeof AuthenticatedTeamInvitesRoute
+  '/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -566,6 +574,7 @@ export interface FileRoutesByTo {
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/team/invites': typeof AuthenticatedTeamInvitesRoute
+  '/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -637,6 +646,7 @@ export interface FileRoutesById {
   '/_authenticated/matches_/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/_authenticated/team/activate': typeof AuthenticatedTeamActivateRoute
   '/_authenticated/team/invites': typeof AuthenticatedTeamInvitesRoute
+  '/_authenticated/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -708,6 +718,7 @@ export interface FileRouteTypes {
     | '/matches/$matchId'
     | '/team/activate'
     | '/team/invites'
+    | '/team/settings'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -776,6 +787,7 @@ export interface FileRouteTypes {
     | '/matches/$matchId'
     | '/team/activate'
     | '/team/invites'
+    | '/team/settings'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -846,6 +858,7 @@ export interface FileRouteTypes {
     | '/_authenticated/matches_/$matchId'
     | '/_authenticated/team/activate'
     | '/_authenticated/team/invites'
+    | '/_authenticated/team/settings'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -1265,6 +1278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamInvitesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team/settings': {
+      id: '/_authenticated/team/settings'
+      path: '/team/settings'
+      fullPath: '/team/settings'
+      preLoaderRoute: typeof AuthenticatedTeamSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/a91-reference-fixture': {
       id: '/api/public/a91-reference-fixture'
       path: '/api/public/a91-reference-fixture'
@@ -1443,6 +1463,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
   AuthenticatedTeamActivateRoute: typeof AuthenticatedTeamActivateRoute
   AuthenticatedTeamInvitesRoute: typeof AuthenticatedTeamInvitesRoute
+  AuthenticatedTeamSettingsRoute: typeof AuthenticatedTeamSettingsRoute
   AuthenticatedTeamIndexRoute: typeof AuthenticatedTeamIndexRoute
 }
 
@@ -1477,6 +1498,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
   AuthenticatedTeamActivateRoute: AuthenticatedTeamActivateRoute,
   AuthenticatedTeamInvitesRoute: AuthenticatedTeamInvitesRoute,
+  AuthenticatedTeamSettingsRoute: AuthenticatedTeamSettingsRoute,
   AuthenticatedTeamIndexRoute: AuthenticatedTeamIndexRoute,
 }
 

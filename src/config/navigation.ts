@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Bookmark,
   Swords,
+  Shield,
 } from "lucide-react";
 
 import type { TranslationKey } from "@/i18n/config";
@@ -50,6 +51,10 @@ export const navItems: NavItem[] = [
   { labelKey: "nav.goals", to: "/goals", icon: Flag },
   { labelKey: "nav.coach", to: "/coach", icon: Bot, primary: true },
   { labelKey: "nav.profile", to: "/profile", icon: User },
+  // CS2 PRO TIMES (T3): the team area (G5: sixth area; an icon of the mobile bottom bar).
+  { labelKey: "team.nav.myTeam", to: "/team", icon: Shield },
+  { labelKey: "team.nav.invites", to: "/team/invites", icon: Shield },
+  { labelKey: "team.nav.settings", to: "/team/settings", icon: Shield },
 ];
 
 export const uploadNavItem: NavItem = { labelKey: "nav.analyze", to: "/upload", icon: Upload };
@@ -61,7 +66,7 @@ export const uploadNavItem: NavItem = { labelKey: "nav.analyze", to: "/upload", 
  * Room (`/matches/$matchId`); their old routes redirect there when a match is given.
  */
 export interface NavArea {
-  id: "home" | "matches" | "game" | "training" | "coach";
+  id: "home" | "matches" | "game" | "training" | "coach" | "team";
   labelKey: TranslationKey;
   to: string;
   icon: typeof LayoutDashboard;
@@ -117,6 +122,14 @@ export const navAreas: NavArea[] = [
     paths: ["/training", "/goals"],
   },
   { id: "coach", labelKey: "nav.area.coach", to: "/coach", icon: Bot, paths: ["/coach"] },
+  {
+    id: "team",
+    labelKey: "team.nav.area",
+    to: "/team",
+    icon: Shield,
+    sections: [item("/team"), item("/team/invites"), item("/team/settings")],
+    paths: ["/team", "/teams"],
+  },
 ];
 
 /** The area a path belongs to (null for account pages such as /profile or /upload). */

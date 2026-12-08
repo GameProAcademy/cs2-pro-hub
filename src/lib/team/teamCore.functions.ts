@@ -423,6 +423,19 @@ export interface TeamMemberView {
   sportRoles: SportRole[];
   slot: number | null;
   joinedAt: string;
+  /** Delegated permissions (only meaningful to the owner's settings). */
+  permissions: Record<string, boolean>;
+}
+
+export interface TeamProfileFields {
+  description: string;
+  history: string;
+  goals: string;
+  region: string | null;
+  country: string | null;
+  languages: string[];
+  teamType: string | null;
+  contact: Record<string, string>;
 }
 
 export interface MyTeamView {
@@ -436,6 +449,8 @@ export interface MyTeamView {
   myRole: "owner" | "coach" | "player";
   canInvite: boolean;
   members: TeamMemberView[];
+  profile: TeamProfileFields;
+  me: { memberId: string; showPublicly: boolean; fanoutOptOut: boolean };
 }
 
 /**
@@ -449,7 +464,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
     const db = context.supabase as Db;
     const { data: me } = await db
       .from("team_members")
-      .select("team_id, admin_role")
+      .select("id, team_id, admin_role, show_publicly, fanout_opt_out")
       .eq("user_id", context.userId)
       .is("left_at", null)
       .maybeSingle();
@@ -457,12 +472,16 @@ export const getMyTeam = createServerFn({ method: "GET" })
     const [{ data: team }, { data: members }, { data: canInvite }] = await Promise.all([
       db
         .from("teams")
-        .select("id, slug, name, tag, status, coach_mode, suspended_reason")
+        .select(
+          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact",
+        )
         .eq("id", me.team_id)
         .maybeSingle(),
       db
         .from("team_members")
-        .select("id, user_id, admin_role, roster_type, is_coach, sport_roles, slot, joined_at")
+        .select(
+          "id, user_id, admin_role, roster_type, is_coach, sport_roles, slot, joined_at, permissions",
+        )
         .eq("team_id", me.team_id)
         .is("left_at", null)
         .order("slot", { ascending: true, nullsFirst: false }),
@@ -484,6 +503,21 @@ export const getMyTeam = createServerFn({ method: "GET" })
       suspendedReason: team.suspended_reason ?? null,
       myRole: me.admin_role,
       canInvite: canInvite === true,
+      profile: {
+        description: team.description ?? "",
+        history: team.history ?? "",
+        goals: team.goals ?? "",
+        region: team.region ?? null,
+        country: team.country ?? null,
+        languages: team.languages ?? [],
+        teamType: team.team_type ?? null,
+        contact: (team.contact as Record<string, string>) ?? {},
+      },
+      me: {
+        memberId: me.id,
+        showPublicly: me.show_publicly !== false,
+        fanoutOptOut: me.fanout_opt_out === true,
+      },
       members: rows.map((m) => ({
         memberId: m["id"] as string,
         nickname: profiles.get(m["user_id"] as string)?.nickname ?? null,
@@ -494,6 +528,8 @@ export const getMyTeam = createServerFn({ method: "GET" })
         sportRoles: (m["sport_roles"] as SportRole[]) ?? [],
         slot: (m["slot"] as number | null) ?? null,
         joinedAt: m["joined_at"] as string,
+        permissions:
+          me.admin_role === "owner" ? ((m["permissions"] as Record<string, boolean>) ?? {}) : {},
       })),
     };
   });

@@ -46,7 +46,9 @@ export function coachScreenFrom(
   hint: CoachFocusHint | null = null,
 ): CoachScreen | null {
   const area = areaOf(pathname);
-  if (!area) return null;
+  // CS2 PRO TIMES: team pages give no screen context to the individual AI Coach (its prompt and
+  // contract stay unchanged; the Team Coach is a separate module).
+  if (!area || area.id === "team") return null;
   const page = coachPageOf(pathname);
   const room = /^\/matches\/([0-9a-f-]{36})\/?$/.exec(pathname);
   const fromSearch = typeof search["matchId"] === "string" ? search["matchId"] : null;

@@ -11,7 +11,8 @@
  */
 import type { TranslationKey } from "@/i18n";
 
-export type TutorialCategory = "start" | "matches" | "game" | "training" | "coach" | "import";
+export type TutorialCategory =
+  "start" | "matches" | "game" | "training" | "coach" | "import" | "team";
 export type Placement = "auto" | "top" | "bottom" | "left" | "right" | "center";
 
 export interface TutorialStep {
@@ -145,7 +146,31 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["intro", ["main h1"]],
     ["history", ["[data-demo-history]", "main h1"]],
   ]),
+  // CS2 PRO TIMES — mandatory on the first use of each team page, for every account (§20).
+  area("area-team-activate", "team", "/team/activate", [
+    ["intro", ["main h1"]],
+    ["request", ["[data-team-request-form]", "[data-team-create-form]", "[data-team-active]"]],
+    ["approval", []],
+  ]),
+  area("area-team", "team", "/team", [
+    ["intro", ["main h1"]],
+    ["roster", ["[data-team-roster]", "[data-team-activate-cta]"]],
+    ["invite", ["[data-team-invite-panel]", "[data-team-activate-cta]"]],
+  ]),
+  area("area-team-invites", "team", "/team/invites", [
+    ["intro", ["main h1"]],
+    ["consent", ["[data-team-consent-box]", "main h1"]],
+  ]),
+  area("area-team-settings", "team", "/team/settings", [
+    ["mine", ["[data-pref-show-publicly]", "main h1"]],
+    ["owner", ["[data-team-settings]"]],
+  ]),
 ];
+
+/** CS2 PRO TIMES: team tutorials are mandatory on first use for every account, not only new ones. */
+export function isFirstUseMandatory(t: TutorialDefinition): boolean {
+  return t.category === "team";
+}
 
 function area(
   id: string,

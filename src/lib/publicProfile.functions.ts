@@ -53,11 +53,26 @@ export const getPublicProfile = createServerFn({ method: "GET" })
         import("@/lib/playerDnaV3"),
       ]);
     // The same loaders as the owner's own pages, scoped explicitly to that player's user id.
-    const [overview, dna, account] = await Promise.all([
+    const [overview, dna, account, membership] = await Promise.all([
       loadPlayerOverview(db, player.user_id),
       loadPlayerDna(db, player.user_id),
       db.from("profiles").select("avatar_url, nickname").eq("id", player.user_id).maybeSingle(),
+      // CS2 PRO TIMES: the official association replaces the free-text team. Shown only when the
+      // member allows it and the team is active; a member who hides it shows no team at all.
+      db
+        .from("team_members")
+        .select("show_publicly, team:teams(name, status)")
+        .eq("user_id", player.user_id)
+        .is("left_at", null)
+        .maybeSingle(),
     ]);
+    const official = membership?.data as
+      { show_publicly: boolean; team: { name: string; status: string } | null } | null | undefined;
+    const publicTeam: string | null = official
+      ? official.show_publicly && official.team?.status === "active"
+        ? official.team.name
+        : null
+      : (player.team ?? null);
     // VGL 6.0: weapon identity from the owner's own demo matches (whitelisted). A failure here
     // never hides the rest of the public profile.
     let weapons: PublicWeaponIdentity | null = null;
@@ -90,7 +105,7 @@ export const getPublicProfile = createServerFn({ method: "GET" })
           country: player.country,
           platform: player.main_platform,
           role: player.role,
-          team: player.team,
+          team: publicTeam,
           avatarUrl,
         },
         matches: overview.matches,

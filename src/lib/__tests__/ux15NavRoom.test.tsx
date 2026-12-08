@@ -14,8 +14,15 @@ const read = (p: string) => readFileSync(resolve(p), "utf8");
 const LOCALES: Locale[] = ["pt-BR", "pt-PT", "en", "es", "fr"];
 
 describe("five areas", () => {
-  it("has exactly the five areas of the spec, in order", () => {
-    expect(navAreas.map((a) => a.id)).toEqual(["home", "matches", "game", "training", "coach"]);
+  it("has the five areas of the spec plus Times (G5, CS2 PRO TIMES), in order", () => {
+    expect(navAreas.map((a) => a.id)).toEqual([
+      "home",
+      "matches",
+      "game",
+      "training",
+      "coach",
+      "team",
+    ]);
   });
 
   it("every current page is an area or a section of one (≤ 2 taps), except the account", () => {
@@ -55,9 +62,9 @@ describe("five areas", () => {
       expect(d[k], k).toBeTruthy();
   });
 
-  it("M-3: the bottom bar shows four primary destinations; Coach remains available via the floating button", () => {
+  it("M-3 + G5: the bottom bar shows five primary destinations (Times added); Coach remains available via the floating button", () => {
     const shell = read("src/components/layout/AppShell.tsx");
-    expect(shell).toContain("grid grid-cols-4");
+    expect(shell).toContain("grid grid-cols-5");
     expect(shell).toContain('.filter((area) => area.id !== "coach")');
     expect(shell).toContain("<CoachFab />");
     expect(shell).not.toContain('.split(" ").at(-1)');

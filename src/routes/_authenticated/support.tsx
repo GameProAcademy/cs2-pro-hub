@@ -30,6 +30,7 @@ const CATEGORY_ICON: Record<TutorialCategory, GameIconName> = {
   training: "target",
   coach: "assist",
   import: "shield",
+  team: "shield",
 };
 
 const GLOSSARY = ["matches", "game", "room", "score", "dna", "xray", "nodata", "identity"] as const;
