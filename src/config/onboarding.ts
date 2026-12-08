@@ -26,6 +26,7 @@ export const ONBOARDING_VERSION = "onboarding-v1";
 export const SETUP_ALLOWED_PATHS = [
   "/setup",
   "/academy",
+  "/support",
   "/profile",
   "/connected-accounts",
   "/upload",

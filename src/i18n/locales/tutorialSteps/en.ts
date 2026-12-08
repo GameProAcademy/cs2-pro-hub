@@ -1,80 +1,128 @@
-/** ONBOARDING 1.0 — tutorialSteps (en). Generated: keep the 5 locales in step. */
+/** Guided Academy tutorial texts (en) — Mission 2: first steps + one tutorial per area. */
 export const tutorialStepsEn = {
   "tut.first-steps.title": "First steps",
-  "tut.first-steps.desc": "A quick tour of CS2 PRO's main areas.",
+  "tut.first-steps.desc": "A tour of CS2 PRO's main areas.",
   "tut.first-steps.welcome.title": "Account activated",
-  "tut.first-steps.welcome.body": "Your matches are in CS2 PRO now. Let's see where everything is.",
+  "tut.first-steps.welcome.body":
+    "Your 3 matches have been analyzed. In a few steps you'll see where each area is and what you'll find there.",
   "tut.first-steps.home.title": "Home",
   "tut.first-steps.home.body":
-    "The Dashboard sums up where you stand: score, last match and next steps.",
+    "This is the Dashboard: CS2 PRO Score, last match and next steps. Clicking it brings you back to this summary from any page.",
   "tut.first-steps.matches.title": "Matches",
   "tut.first-steps.matches.body":
-    "Each match individually. Open one to enter that game's Match Room.",
-  "tut.first-steps.game.title": "My Game",
+    "Each match on its own. Clicking shows the list; opening a match takes you to that game's Match Room.",
+  "tut.first-steps.game.title": "My game",
   "tut.first-steps.game.body":
-    "The aggregated view across all matches: X-ray, DNA, performance, progress, maps and arsenal.",
+    "All your matches together: X-ray, Player DNA, performance, progress, maps and arsenal.",
   "tut.first-steps.training.title": "Training",
   "tut.first-steps.training.body": "Drills and goals built from what your matches show.",
   "tut.first-steps.coach.title": "AI Coach",
   "tut.first-steps.coach.body":
-    "Chat with the Coach about your game — it uses your matches as its basis.",
-  "tut.first-steps.upload.title": "Analyze a new demo",
-  "tut.first-steps.upload.body": "Upload more matches here to keep the analysis current.",
-  "tut.first-steps.academy.title": "Guided Academy",
-  "tut.first-steps.academy.body": "All tutorials live here. Replay any of them whenever you like.",
-  "tut.matches-vs-game.title": "Matches × My Game",
-  "tut.matches-vs-game.desc":
-    "Understand the difference between one match and your game as a whole.",
-  "tut.matches-vs-game.matches.title": "Matches = one at a time",
-  "tut.matches-vs-game.matches.body": "Here you see each match on its own.",
-  "tut.matches-vs-game.list.title": "Open a match",
-  "tut.matches-vs-game.list.body":
-    "Clicking a match opens the Match Room: that game's rounds, duels, deaths, utility and replay.",
-  "tut.matches-vs-game.game.title": "My Game = all together",
-  "tut.matches-vs-game.game.body":
-    "My Game aggregates every match to show patterns, trends and your style.",
-  "tut.matches-vs-game.rule.title": "Rule of thumb",
-  "tut.matches-vs-game.rule.body":
-    "Want to understand one game? Matches. Want to understand your game? My Game.",
-  "tut.match-room.title": "The Match Room",
-  "tut.match-room.desc": "How to explore a match in detail.",
-  "tut.match-room.open.title": "Pick a match",
-  "tut.match-room.open.body": "Click a match in the list to open its Match Room.",
-  "tut.match-room.tabs.title": "The match tabs",
-  "tut.match-room.tabs.body":
-    "Each tab shows one aspect of that game: summary, rounds, duels, deaths, utility and replay.",
-  "tut.match-room.moments.title": "Moments",
-  "tut.match-room.moments.body": "Your matches' standout moments are gathered here.",
-  "tut.my-game.title": "My Game",
-  "tut.my-game.desc": "X-ray, Player DNA, performance, progress, maps and arsenal.",
-  "tut.my-game.xray.title": "X-ray",
-  "tut.my-game.xray.body":
-    "The diagnosis of your game across all matches: what works and what costs the most rounds.",
-  "tut.my-game.dna.title": "Player DNA",
-  "tut.my-game.dna.body": "Your playstyle, described from what you do.",
-  "tut.my-game.performance.title": "Performance",
-  "tut.my-game.performance.body": "Your main metrics summed over all matches.",
-  "tut.my-game.evolution.title": "Progress",
-  "tut.my-game.evolution.body": "How your metrics change from match to match.",
-  "tut.my-game.maps.title": "Maps",
-  "tut.my-game.maps.body": "Your performance per map and the tactical radar explorer.",
-  "tut.my-game.arsenal.title": "Arsenal",
-  "tut.my-game.arsenal.body": "How you do with each weapon.",
-  "tut.training-coach.title": "Training and AI Coach",
-  "tut.training-coach.desc": "What to train and how to talk to the Coach.",
-  "tut.training-coach.training.title": "Training",
-  "tut.training-coach.training.body": "Drills suggested from what your matches show.",
-  "tut.training-coach.goals.title": "Goals",
-  "tut.training-coach.goals.body": "Track measurable goals over your next matches.",
-  "tut.training-coach.coach.title": "AI Coach",
-  "tut.training-coach.coach.body": "Ask the Coach about a match or about your game in general.",
-  "tut.import-matches.title": "Import matches",
-  "tut.import-matches.desc": "How to keep your matches up to date.",
-  "tut.import-matches.upload.title": "Analyze demos",
-  "tut.import-matches.upload.body": "Upload .dem files here and follow their processing.",
-  "tut.import-matches.accounts.title": "Connected accounts",
-  "tut.import-matches.accounts.body":
-    "Steam and FACEIT help identify you and find matches; the demo still has to be uploaded to count.",
-  "tut.import-matches.academy.title": "Come back any time",
-  "tut.import-matches.academy.body": "Tutorials are always in the Guided Academy.",
+    "Talk to the coach about your game. Clicking opens the chat, grounded on your matches.",
+  "tut.first-steps.upload.title": "Analyze my game",
+  "tut.first-steps.upload.body":
+    "Upload more demos here to keep the analysis current. Every new match feeds every area.",
+  "tut.first-steps.support.title": "Tutorial & Support",
+  "tut.first-steps.support.body":
+    "All tutorials and the bug report form are here. The first time you open each area, a quick tour shows how it works.",
+  "tut.area-matches.title": "Matches",
+  "tut.area-matches.desc": "Each match on its own.",
+  "tut.area-matches.intro.title": "Your matches",
+  "tut.area-matches.intro.body": "This list shows every analyzed match, newest first.",
+  "tut.area-matches.row.title": "Open a match",
+  "tut.area-matches.row.body":
+    "Click a match: it opens the Match Room, with that game's rounds, duels, deaths, utility and replay.",
+  "tut.area-matches.rule.title": "Matches × My game",
+  "tut.area-matches.rule.body":
+    "Want to understand one game? Matches. Want to understand your game as a whole? My game.",
+  "tut.area-match-room.title": "Match Room",
+  "tut.area-match-room.desc": "One match in detail.",
+  "tut.area-match-room.intro.title": "The match room",
+  "tut.area-match-room.intro.body":
+    "Everything here is about this match: score, side, rating and what decided the rounds.",
+  "tut.area-match-room.tabs.title": "The tabs",
+  "tut.area-match-room.tabs.body":
+    "Each tab opens one kind of analysis: summary, rounds, duels, deaths, utility and 2D replay.",
+  "tut.area-match-room.coach.title": "Ask the Coach",
+  "tut.area-match-room.coach.body":
+    "Use the Coach to ask about this match: it answers with its data.",
+  "tut.area-xray.title": "My X-ray",
+  "tut.area-xray.desc": "The diagnosis of your game.",
+  "tut.area-xray.intro.title": "My X-ray",
+  "tut.area-xray.intro.body":
+    "Where you win rounds, where you lose them and what to fix first, across all matches.",
+  "tut.area-xray.sections.title": "My game sections",
+  "tut.area-xray.sections.body":
+    "From here you reach Player DNA, performance, progress, maps and arsenal. Each has its own tour.",
+  "tut.area-xray.coach.title": "Ask the Coach",
+  "tut.area-xray.coach.body":
+    "A question about the diagnosis? The Coach explains it with your numbers.",
+  "tut.area-dna.title": "Player DNA",
+  "tut.area-dna.desc": "Your playstyle.",
+  "tut.area-dna.radar.title": "The radar",
+  "tut.area-dna.radar.body":
+    "Each axis is one dimension of your game, from 0 to 100. Click an axis to see the signals behind its value.",
+  "tut.area-dna.focus.title": "In focus",
+  "tut.area-dna.focus.body": "This card shows the chosen dimension and the evidence behind it.",
+  "tut.area-dna.nodata.title": "No sample ≠ zero",
+  "tut.area-dna.nodata.body":
+    '"No sample" or "Not measured" means data is still missing, not that the value is zero.',
+  "tut.area-performance.title": "Performance",
+  "tut.area-performance.desc": "Your main numbers.",
+  "tut.area-performance.intro.title": "Performance",
+  "tut.area-performance.intro.body":
+    "K/D, ADR, KAST, HS% and other metrics summed across all analyzed matches.",
+  "tut.area-performance.read.title": "How to read it",
+  "tut.area-performance.read.body":
+    "Each number says how many matches it was measured on. A dash (—) means there is no data yet.",
+  "tut.area-evolution.title": "Progress",
+  "tut.area-evolution.desc": "How you change over time.",
+  "tut.area-evolution.intro.title": "Progress",
+  "tut.area-evolution.intro.body":
+    "Compares your latest matches with the earlier ones, metric by metric.",
+  "tut.area-evolution.trend.title": "The trend",
+  "tut.area-evolution.trend.body":
+    "Arrows and colours show whether a metric went up, down or held. More matches make it more reliable.",
+  "tut.area-maps.title": "Maps",
+  "tut.area-maps.desc": "Your game on each map.",
+  "tut.area-maps.card.title": "The chosen map",
+  "tut.area-maps.card.body":
+    "This card shows your performance on this map and the matches played on it.",
+  "tut.area-maps.gallery.title": "Switch map",
+  "tut.area-maps.gallery.body": "Click a map in the gallery: the whole page switches to that map.",
+  "tut.area-maps.ask.title": "Ask about this map",
+  "tut.area-maps.ask.body": "Opens the Coach with the map already set as the question's context.",
+  "tut.area-arsenal.title": "Arsenal",
+  "tut.area-arsenal.desc": "Your weapons.",
+  "tut.area-arsenal.intro.title": "Arsenal",
+  "tut.area-arsenal.intro.body":
+    "How you do with each weapon: kills, damage, accuracy and headshots.",
+  "tut.area-arsenal.ranking.title": "Weapon ranking",
+  "tut.area-arsenal.ranking.body":
+    'The first 7 show right away; "See more" shows the rest. Change the sorting to compare by another metric.',
+  "tut.area-training.title": "Training",
+  "tut.area-training.desc": "What to train.",
+  "tut.area-training.intro.title": "Your training",
+  "tut.area-training.intro.body": "Suggested drills come from what your matches show, by priority.",
+  "tut.area-training.goals.title": "Goals",
+  "tut.area-training.goals.body":
+    "Set measurable goals and track whether your next matches reach them.",
+  "tut.area-coach.title": "AI Coach",
+  "tut.area-coach.desc": "Talk to the coach.",
+  "tut.area-coach.chat.title": "The conversation",
+  "tut.area-coach.chat.body":
+    "Write a question and send it. While the Coach is thinking, sending is locked; the answer appears here.",
+  "tut.area-coach.coach.title": "My Coach",
+  "tut.area-coach.coach.body": "Click to pick another coach and its temperament.",
+  "tut.area-coach.config.title": "Personalize",
+  "tut.area-coach.config.body":
+    "Adjust what the coach should prioritise. The coach's photo in a reply opens this too.",
+  "tut.area-upload.title": "Analyze my game",
+  "tut.area-upload.desc": "Upload and follow demos.",
+  "tut.area-upload.intro.title": "Upload demos",
+  "tut.area-upload.intro.body":
+    "Choose or drag .dem files. Each demo is checked, uploaded and queued for analysis.",
+  "tut.area-upload.history.title": "History",
+  "tut.area-upload.history.body":
+    'Your 4 latest uploads show here with their status. "See more" shows earlier ones.',
 };

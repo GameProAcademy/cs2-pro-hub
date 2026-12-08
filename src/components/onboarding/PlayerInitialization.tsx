@@ -52,7 +52,7 @@ import {
 } from "@/lib/onboarding.functions";
 import { listMyDemoJobs } from "@/lib/pipeline.functions";
 import { classifyDemoJob } from "@/lib/pipeline/errorGuidance";
-import { requestAcademyAutostart } from "@/components/academy/AcademyProvider";
+import { ProcessingOverlay } from "@/components/onboarding/ProcessingOverlay";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------ local UX memory (never auth) */
@@ -164,14 +164,14 @@ export function PlayerInitialization() {
     >
       <div aria-hidden className="vgl-grid pointer-events-none absolute inset-0 opacity-40" />
       <SetupHeader />
-      <main className="relative mx-auto w-full max-w-5xl px-3 pb-16 pt-4 sm:px-6 sm:pt-8">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="setup-title"
-          className="surface-panel overflow-hidden rounded-2xl border border-primary/25 bg-card/80 shadow-[0_30px_80px_-30px_var(--primary)] backdrop-blur-xl"
-        >
-          <div className="border-b border-border/70 px-4 py-4 sm:px-7">
+      {/* Mission 2: a full-screen experience (no floating card): the page itself is the setup. */}
+      <main
+        className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col"
+        aria-labelledby="setup-title"
+        data-setup-fullscreen
+      >
+        <div className="flex w-full flex-1 flex-col">
+          <div className="border-b border-border/70 bg-background/40 px-4 py-5 backdrop-blur-sm sm:px-8 lg:px-12">
             <p className="font-mono text-xs uppercase tracking-[0.28em] text-primary">
               {t("onb.eyebrow")}
             </p>
@@ -184,7 +184,7 @@ export function PlayerInitialization() {
             <p className="mt-1 text-sm text-muted-foreground">{t("onb.subtitle")}</p>
             {data && step ? <StepRail step={step} done={done} onGo={go} /> : null}
           </div>
-          <div className="px-4 py-5 sm:px-7 sm:py-7">
+          <div className="w-full flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
             {!data || !step ? (
               <SetupLoading failed={activation.isError} onRetry={() => void activation.refetch()} />
             ) : data.activated && !celebrate ? (
@@ -224,12 +224,17 @@ export function PlayerInitialization() {
                 onSkip={() => skip("extension")}
               />
             ) : (
-              <MatchesStep data={data} onBack={() => go("extension")} />
+              <MatchesStep
+                data={data}
+                onBack={() => go("extension")}
+                onGo={(s) => go(s)}
+                steamLinked={data.steam.linked}
+              />
             )}
           </div>
         </div>
       </main>
-      {celebrate && data ? <ActivationCelebration data={data} /> : null}
+      {data && step ? <ProcessingOverlay data={data} celebrate={celebrate} /> : null}
     </div>
   );
 }
@@ -638,7 +643,18 @@ const STATE_TONE: Record<OnboardingMatchState, string> = {
   FAILED: "border-destructive/50 text-destructive",
 };
 
-function MatchesStep({ data, onBack }: { data: ActivationState; onBack: () => void }) {
+function MatchesStep({
+  data,
+  onBack,
+  onGo,
+  steamLinked,
+}: {
+  data: ActivationState;
+  onBack: () => void;
+  /** Mission 2: the "other ways" cards move inside the setup, never to another page. */
+  onGo: (s: SetupStep) => void;
+  steamLinked: boolean;
+}) {
   const t = useT();
   const { intlTag } = useI18n();
   const jobs = useQuery({
@@ -753,6 +769,21 @@ function MatchesStep({ data, onBack }: { data: ActivationState; onBack: () => vo
           ) : null,
         )}
       </dl>
+      {!data.activated &&
+      (counts.INVALID ?? 0) + (counts.REJECTED ?? 0) + (counts.FAILED ?? 0) > 0 &&
+      data.validMatches +
+        (counts.QUEUED ?? 0) +
+        (counts.PROCESSING ?? 0) +
+        (counts.IDENTITY_PENDING ?? 0) <
+        data.required ? (
+        <p
+          className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
+          role="note"
+          data-setup-short
+        >
+          {t("onb.proc.short")}
+        </p>
+      ) : null}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
         <div className="min-w-0">
@@ -767,22 +798,25 @@ function MatchesStep({ data, onBack }: { data: ActivationState; onBack: () => vo
             {t("imp.alt.title")}
           </h3>
           <Alt
-            to="/steam-import"
+            onClick={() => onGo(steamLinked ? "extension" : "steam")}
             icon="shield"
             title={t("imp.alt.steam")}
             body={t("imp.alt.steam.body")}
+            id="steam"
           />
           <Alt
-            to="/connected-accounts"
+            onClick={() => onGo("faceit")}
             icon="trend"
             title={t("imp.alt.faceit")}
             body={t("imp.alt.faceit.body")}
+            id="faceit"
           />
           <Alt
-            to="/connected-accounts"
+            onClick={() => onGo("extension")}
             icon="rounds"
             title={t("imp.alt.gc")}
             body={t("imp.alt.gc.body")}
+            id="gc"
           />
         </aside>
       </div>
@@ -792,27 +826,36 @@ function MatchesStep({ data, onBack }: { data: ActivationState; onBack: () => vo
 }
 
 function Alt({
-  to,
+  onClick,
   icon,
   title,
   body,
+  id,
 }: {
-  to: "/steam-import" | "/connected-accounts";
+  onClick: () => void;
   icon: GameIconName;
   title: string;
   body: string;
+  id: string;
 }) {
+  const t = useT();
   return (
-    <Link
-      to={to}
-      className="block rounded-lg border border-border bg-background/40 p-3 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <button
+      type="button"
+      onClick={onClick}
+      data-setup-alt={id}
+      className="block w-full rounded-lg border border-border bg-background/40 p-3 text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex items-center gap-2 font-medium text-foreground">
         <GameIcon name={icon} className="size-4 text-primary" />
         {title}
       </span>
       <span className="mt-1 block text-xs text-muted-foreground">{body}</span>
-    </Link>
+      <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+        {t("onb.alt.go")}
+        <ArrowRight className="size-3" aria-hidden />
+      </span>
+    </button>
   );
 }
 
@@ -832,58 +875,9 @@ function AlreadyActive({ data }: { data: ActivationState }) {
           <Link to="/dashboard">{t("act.goDashboard")}</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link to="/academy">{t("acad.open")}</Link>
+          <Link to="/support">{t("acad.open")}</Link>
         </Button>
       </div>
     </section>
-  );
-}
-
-function ActivationCelebration({ data }: { data: ActivationState }) {
-  const t = useT();
-  const navigate = useNavigate();
-  const button = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => button.current?.focus(), []);
-  return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-background/85 p-4 backdrop-blur-md"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="act-ready-title"
-      aria-describedby="act-ready-body"
-      data-activation-celebration
-    >
-      <div className="onb-ready surface-panel relative w-full max-w-lg overflow-hidden rounded-2xl border border-primary/50 p-7 text-center shadow-[0_0_80px_-20px_var(--primary)]">
-        <span aria-hidden className="onb-sweep absolute -inset-1/2 opacity-60" />
-        <p className="relative font-mono text-xs uppercase tracking-[0.3em] text-primary">
-          {fill(t("act.progress"), { n: data.validMatches, total: data.required })}
-        </p>
-        <h2
-          id="act-ready-title"
-          className="relative mt-2 font-display text-3xl font-semibold uppercase tracking-[0.12em] text-foreground"
-        >
-          {t("act.ready.title")}
-        </h2>
-        <p
-          id="act-ready-body"
-          className="relative mx-auto mt-3 max-w-sm text-sm text-muted-foreground"
-        >
-          {t("act.ready.body")}
-        </p>
-        <Button
-          ref={button}
-          size="lg"
-          className="relative mt-6 gap-2 uppercase tracking-wider"
-          onClick={() => {
-            requestAcademyAutostart("first-steps");
-            void navigate({ to: "/dashboard" });
-          }}
-          data-activation-go
-        >
-          {t("act.goDashboard")}
-          <ArrowRight className="size-4" aria-hidden />
-        </Button>
-      </div>
-    </div>
   );
 }

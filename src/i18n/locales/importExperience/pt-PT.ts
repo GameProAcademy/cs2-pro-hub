@@ -23,10 +23,11 @@ export const importExperiencePtPT = {
   "imp.alt.title": "Outras formas de trazer partidas",
   "imp.alt.steam": "Importar pela Steam (extensão)",
   "imp.alt.steam.body":
-    "Os códigos da Steam descobrem partidas; a extensão descarrega e envia as demos.",
+    "A extensão encontra as suas partidas da Steam e envia as demos. Configure sem sair daqui.",
   "imp.alt.faceit": "Partidas da FACEIT",
   "imp.alt.faceit.body":
-    "Lista as partidas; descarregue a demo na FACEIT e envie-a aqui para contar.",
+    "Ligue a FACEIT na etapa 3 para importar os dados das suas partidas. Para contar aqui, envie a demo da partida.",
   "imp.alt.gc": "Gamers Club",
-  "imp.alt.gc.body": "Descarregue a demo na Gamers Club e envie-a aqui como ficheiro .dem.",
+  "imp.alt.gc.body":
+    "A extensão também importa as demos da Gamers Club. Configure na etapa 4, sem sair daqui.",
 };

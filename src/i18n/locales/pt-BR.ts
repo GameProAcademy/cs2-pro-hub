@@ -20,6 +20,7 @@ import { m2PtBR } from "./m2/pt-BR";
 import { guidedAcademyPtBR } from "./guidedAcademy/pt-BR";
 import { importExperiencePtBR } from "./importExperience/pt-BR";
 import { activationPtBR } from "./activation/pt-BR";
+import { m2setupPtBR } from "./m2setup/pt-BR";
 import { onboardingPtBR } from "./onboarding/pt-BR";
 import { m2coachPtBR } from "./m2coach/pt-BR";
 import { msiPtBR } from "./msi/pt-BR";
@@ -70,6 +71,7 @@ export const ptBR = {
   ...guidedAcademyPtBR,
   ...importExperiencePtBR,
   ...activationPtBR,
+  ...m2setupPtBR,
   ...onboardingPtBR,
   ...m2coachPtBR,
   ...msiPtBR,

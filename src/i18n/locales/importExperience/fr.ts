@@ -23,10 +23,11 @@ export const importExperienceFr = {
   "imp.alt.title": "Autres façons d'importer des matchs",
   "imp.alt.steam": "Importer via Steam (extension)",
   "imp.alt.steam.body":
-    "Les codes Steam découvrent les matchs ; l'extension télécharge et envoie les démos.",
+    "L’extension trouve vos matchs Steam et envoie les démos. Configurez-la sans quitter.",
   "imp.alt.faceit": "Matchs FACEIT",
   "imp.alt.faceit.body":
-    "Liste les matchs ; téléchargez la démo sur FACEIT et envoyez-la ici pour qu'elle compte.",
+    "Connectez FACEIT à l’étape 3 pour importer vos données de match. Pour compter ici, envoyez la démo du match.",
   "imp.alt.gc": "Gamers Club",
-  "imp.alt.gc.body": "Téléchargez la démo sur Gamers Club et envoyez-la ici en fichier .dem.",
+  "imp.alt.gc.body":
+    "L’extension importe aussi les démos Gamers Club. Configurez-la à l’étape 4 sans quitter.",
 };

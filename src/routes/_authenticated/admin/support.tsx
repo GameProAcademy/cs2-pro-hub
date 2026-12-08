@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminPanel } from "@/components/admin/AdminKit";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SupportEmailCard } from "@/components/admin/SupportEmailCard";
+import { SupportReportsPanel } from "@/components/admin/SupportReportsPanel";
 import { PageHeader } from "@/components/common/PageHeader";
 import { useT } from "@/i18n";
 
@@ -36,6 +37,9 @@ function AdminSupportPage() {
             <li>{t("adminx.support.how3")}</li>
           </ul>
         </AdminPanel>
+      </div>
+      <div className="mt-6">
+        <SupportReportsPanel />
       </div>
     </AdminShell>
   );
