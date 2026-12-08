@@ -560,4 +560,6 @@ export const teamEn = {
   "team.tryout.do.approved": "Approve (sends invite)",
   "team.tryout.do.rejected": "Don't approve",
   "team.err.TEAM_TRYOUT_DECIDED": "This tryout was already approved and the invite sent.",
+  "team.status.purged": "Purged",
+  "team.admin.purgeAfter": "Data deleted automatically on",
 } as const;

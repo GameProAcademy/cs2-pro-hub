@@ -571,4 +571,6 @@ export const teamEs = {
   "team.tryout.do.approved": "Aprobar (envía invitación)",
   "team.tryout.do.rejected": "No aprobar",
   "team.err.TEAM_TRYOUT_DECIDED": "Esta prueba ya fue aprobada y la invitación enviada.",
+  "team.status.purged": "Purgado",
+  "team.admin.purgeAfter": "Datos borrados automáticamente el",
 } as const;

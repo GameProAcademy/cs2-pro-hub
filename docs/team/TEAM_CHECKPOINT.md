@@ -41,6 +41,9 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 - Merges #522, #523, #524. Deploys `678b516b`, `f41165de`.
 - Time de teste "Zabumba Test Squad" (`/t/zabumba-test-squad`, dono zabumba10, membro gamepro) já existe e está público: não recriar.
 - Merges #525–#528; deploys `b8d42b0c`, `d2ed4b59`; migration `20261208140000`.
+- Migration `20261208200000` (T7 retenção: status `purged`, fila de mídia, `team_retention_run`, jobs `team-retention` :23 e `team-retention-media` :29) aplicada e registrada: não reaplicar.
+- Time descartável `retencao-teste-qa` (dono es@, candidatura de fr@) criado pelos RPCs, dissolvido e com `purge_after` recuado para simular os 30 dias: é o teste do expurgo automático. Não recriar.
+- Impressões digitais antes do expurgo (2026-12-08 18:39 UTC): player_dna_snapshots 47 `13e42869…`, matches 25 `c8601f88…`, match_metrics 26 `f7277a29…`, match_participants 250 `c9938967…`, player_profiles 10 `5bdef33a…`.
 - Migration `20261208190000` (T6b: resultado do tryout + correção do vínculo de convite pendente no aceite de candidatura) aplicada e registrada: não reaplicar.
 - Migration `20261208180000` (T6) aplicada e registrada antes do merge: não reaplicar.
 - Migration `20261208160000` (T5) aplicada e registrada em produção antes do merge do #529: não reaplicar.

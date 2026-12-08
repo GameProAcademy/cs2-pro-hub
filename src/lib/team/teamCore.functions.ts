@@ -198,6 +198,7 @@ export interface AdminTeamRow {
   createdAt: string;
   lastActivityAt: string;
   suspendedReason: string | null;
+  purgeAfter: string | null;
 }
 
 export interface AdminTeamEvent {
@@ -303,7 +304,7 @@ export const adminListTeams = createServerFn({ method: "GET" })
     const { data: teams, error } = await db
       .from("teams")
       .select(
-        "id, slug, name, tag, status, is_public, recruiting, publish_blocked, recruiting_blocked, owner_user_id, created_at, last_activity_at, suspended_reason, coach_mode",
+        "id, slug, name, tag, status, is_public, recruiting, publish_blocked, recruiting_blocked, owner_user_id, created_at, last_activity_at, suspended_reason, coach_mode, purge_after",
       )
       .order("created_at", { ascending: false })
       .limit(500);
@@ -342,6 +343,7 @@ export const adminListTeams = createServerFn({ method: "GET" })
           createdAt: t["created_at"] as string,
           lastActivityAt: t["last_activity_at"] as string,
           suspendedReason: (t["suspended_reason"] as string | null) ?? null,
+          purgeAfter: (t["purge_after"] as string | null) ?? null,
         };
       }),
     };
