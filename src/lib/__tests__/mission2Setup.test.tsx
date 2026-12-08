@@ -56,8 +56,8 @@ describe("Mission 2 — processing overlay (server state only)", () => {
         ...base,
         validMatches: 2,
         counted: [
-          { matchId: "m1", map: null, playedAt: null },
-          { matchId: "m2", map: null, playedAt: null },
+          { matchId: "m1", map: "de_dust2", playedAt: "2026-12-01T00:00:00Z" },
+          { matchId: "m2", map: "de_dust2", playedAt: "2026-12-01T00:00:00Z" },
         ],
       },
       [job({ jobId: "c" })],
@@ -167,10 +167,10 @@ describe("Mission 2 — Tutorial e Suporte", () => {
     expect(fn).toContain("SUPPORT_REPORT_RECIPIENT");
     const d = composePlatformDetails({
       title: "Coach travou",
-      description: "Depois de enviar, token=abcdefghijklmnop e email joao@x.com",
+      description: "Depois de enviar, token=abcdefghijklmnop e email player@example.com",
     })!;
     expect(d).toContain("Título:\nCoach travou");
-    expect(d).not.toContain("joao@x.com");
+    expect(d).not.toContain("player@example.com");
     expect(d).not.toContain("abcdefghijklmnop");
     expect(composePlatformDetails({ title: "", description: "x" })).toBeNull();
     expect(canSendReport({ title: "ab", description: "1234567890" })).toBe(false);
