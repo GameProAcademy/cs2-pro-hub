@@ -68,6 +68,7 @@ import { Route as AuthenticatedTeamMatchesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedTeamRecruitRouteImport } from './routes/_authenticated/team.recruit'
 import { Route as AuthenticatedTeamScoutRouteImport } from './routes/_authenticated/team.scout'
 import { Route as AuthenticatedTeamSettingsRouteImport } from './routes/_authenticated/team.settings'
+import { Route as AuthenticatedTeamStatsRouteImport } from './routes/_authenticated/team.stats'
 import { Route as AuthenticatedTeamsIndexRouteImport } from './routes/_authenticated/teams.index'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
@@ -399,6 +400,11 @@ const AuthenticatedTeamSettingsRoute =
     path: '/team/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamStatsRoute = AuthenticatedTeamStatsRouteImport.update({
+  id: '/team/stats',
+  path: '/team/stats',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamsIndexRoute = AuthenticatedTeamsIndexRouteImport.update({
   id: '/teams/',
   path: '/teams/',
@@ -556,6 +562,7 @@ export interface FileRoutesByFullPath {
   '/team/recruit': typeof AuthenticatedTeamRecruitRoute
   '/team/scout': typeof AuthenticatedTeamScoutRoute
   '/team/settings': typeof AuthenticatedTeamSettingsRoute
+  '/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -632,6 +639,7 @@ export interface FileRoutesByTo {
   '/team/recruit': typeof AuthenticatedTeamRecruitRoute
   '/team/scout': typeof AuthenticatedTeamScoutRoute
   '/team/settings': typeof AuthenticatedTeamSettingsRoute
+  '/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -711,6 +719,7 @@ export interface FileRoutesById {
   '/_authenticated/team/recruit': typeof AuthenticatedTeamRecruitRoute
   '/_authenticated/team/scout': typeof AuthenticatedTeamScoutRoute
   '/_authenticated/team/settings': typeof AuthenticatedTeamSettingsRoute
+  '/_authenticated/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -790,6 +799,7 @@ export interface FileRouteTypes {
     | '/team/recruit'
     | '/team/scout'
     | '/team/settings'
+    | '/team/stats'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -866,6 +876,7 @@ export interface FileRouteTypes {
     | '/team/recruit'
     | '/team/scout'
     | '/team/settings'
+    | '/team/stats'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -944,6 +955,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team/recruit'
     | '/_authenticated/team/scout'
     | '/_authenticated/team/settings'
+    | '/_authenticated/team/stats'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -1410,6 +1422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team/stats': {
+      id: '/_authenticated/team/stats'
+      path: '/team/stats'
+      fullPath: '/team/stats'
+      preLoaderRoute: typeof AuthenticatedTeamStatsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/teams/': {
       id: '/_authenticated/teams/'
       path: '/teams'
@@ -1606,6 +1625,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTeamRecruitRoute: typeof AuthenticatedTeamRecruitRoute
   AuthenticatedTeamScoutRoute: typeof AuthenticatedTeamScoutRoute
   AuthenticatedTeamSettingsRoute: typeof AuthenticatedTeamSettingsRoute
+  AuthenticatedTeamStatsRoute: typeof AuthenticatedTeamStatsRoute
   AuthenticatedTeamIndexRoute: typeof AuthenticatedTeamIndexRoute
   AuthenticatedTeamsIndexRoute: typeof AuthenticatedTeamsIndexRoute
 }
@@ -1645,6 +1665,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTeamRecruitRoute: AuthenticatedTeamRecruitRoute,
   AuthenticatedTeamScoutRoute: AuthenticatedTeamScoutRoute,
   AuthenticatedTeamSettingsRoute: AuthenticatedTeamSettingsRoute,
+  AuthenticatedTeamStatsRoute: AuthenticatedTeamStatsRoute,
   AuthenticatedTeamIndexRoute: AuthenticatedTeamIndexRoute,
   AuthenticatedTeamsIndexRoute: AuthenticatedTeamsIndexRoute,
 }
