@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Shield } from "lucide-react";
 
+import { LftEditor } from "@/components/team/LftEditor";
+
 import { useT, type TranslationKey } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 import { setMyTeamPreferences } from "@/lib/team/teamManage.functions";
@@ -71,6 +73,13 @@ export function ProfileTeamCard() {
             <Link to="/team/invites" className="text-muted-foreground hover:text-foreground">
               {t("team.inv.myTitle")}
             </Link>
+            <Link to="/teams" className="text-muted-foreground hover:text-foreground">
+              {t("team.nav.finder")}
+            </Link>
+          </div>
+          <div className="border-t border-border pt-3" data-profile-lft>
+            <p className="mb-2 font-semibold text-foreground">{t("team.lft.panelTitle")}</p>
+            <LftEditor />
           </div>
         </div>
       )}
