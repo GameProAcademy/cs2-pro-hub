@@ -248,7 +248,7 @@ export const vgl5Es = {
   "vgl5.pub.settings.error": "No se pudo guardar. Inténtalo de nuevo.",
   "vgl5.faceit.title": "Partidas FACEIT",
   "vgl5.faceit.description":
-    "Datos informados por el propio FACEIT. Estas partidas también aparecen en Mis partidas con la etiqueta FACEIT, y entran en los números generales solo donde la métrica es comparable (K/D, ADR, HS%, tasa de victorias). CS2 PRO Score, Player DNA y Mejor mapa siguen viniendo solo de demos analizadas.",
+    "Estas partidas también aparecen en Mis partidas con la etiqueta FACEIT, y entran en los números generales solo donde la métrica es comparable (K/D, ADR, HS%, tasa de victorias). CS2 PRO Score, Player DNA y Mejor mapa siguen viniendo solo de demos analizadas.",
   "vgl5.faceit.loading": "Cargando partidas FACEIT…",
   "vgl5.faceit.error": "No se pudieron cargar las partidas FACEIT ahora.",
   "vgl5.faceit.empty":
@@ -380,7 +380,7 @@ export const vgl5Es = {
   "vgl52.gc.saveError": "No se pudo guardar el enlace ahora. Inténtalo de nuevo.",
   "vgl52.gc.noPlayer": "Guarda primero tu perfil competitivo para poder añadir el enlace.",
   "vgl52.gc.notice":
-    "El enlace queda guardado como informado por ti: no prueba que la cuenta sea tuya ni importa partidas. Tus demos siguen siendo la fuente del análisis.",
+    "El enlace se guarda tal como lo indicaste y contribuye a la verificación de tu perfil.",
   "vgl52.nick.showAll": "Ver todos ({n})",
   "vgl52.nick.showLess": "Mostrar solo el actual",
   "vgl52.pub.shortcut": "Ver mi perfil público",

@@ -12,7 +12,7 @@ import { MapTierBadge, useOverviewMapRanking } from "@/components/cs2/BestMap";
 import { usePlayerOverview } from "@/components/real/RealData";
 import { MapIdentityPanel } from "@/components/cs2/MapIdentity";
 import { CircleDashed, MapPinned } from "lucide-react";
-import { useId, useMemo, useState, type CSSProperties } from "react";
+import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
 import { GameIcon } from "@/components/common/GameIcon";
@@ -168,14 +168,19 @@ export function HeatmapBody({
     <div className="space-y-6" data-heatmap-status={h.events.status} data-map-support={h.support}>
       <MatchSelectSlot>
         {/* VGL 5.2 (9): "Seu melhor mapa" is the first card of the page. */}
-        <SelectedMapIdentity ranking={ranking} h={h} />
-        <div className="flex justify-end" data-map-coach>
-          <AskCoachButton
-            label={t("vgl71.ask.map")}
-            draft={fill(t("vgl71.ask.map.draft"), { map: mapDisplayName(h.map) })}
-            focus={{ map: normalizeMapCode(h.map) ?? undefined }}
-          />
-        </div>
+        <SelectedMapIdentity
+          ranking={ranking}
+          h={h}
+          action={
+            <div className="flex lg:justify-stretch [&>*]:w-full" data-map-coach>
+              <AskCoachButton
+                label={t("vgl71.ask.map")}
+                draft={fill(t("vgl71.ask.map.draft"), { map: mapDisplayName(h.map) })}
+                focus={{ map: normalizeMapCode(h.map) ?? undefined }}
+              />
+            </div>
+          }
+        />
         <CoachWordCard section="maps" />
         <MapGallery
           maps={r.maps}
@@ -309,16 +314,27 @@ function Select<T extends string>({
  * matches and radar all belong to that map. VGL 5.0 always showed `ranking.best` here, so picking
  * another map left a stale card above a different heatmap.
  */
-function SelectedMapIdentity({ ranking, h }: { ranking: MapRanking | null; h: HeatmapResult }) {
+function SelectedMapIdentity({
+  ranking,
+  h,
+  action,
+}: {
+  ranking: MapRanking | null;
+  h: HeatmapResult;
+  action?: ReactNode;
+}) {
   const rank = ranking ? tierOf(ranking, h.map) : null;
   // A ranked tier presents the rank; otherwise the honest "waiting" state of the ranking.
   if (rank && rank.tier !== "NO_DATA")
-    return <MapIdentityPanel key={h.map} map={h.map} support={h.support} rank={rank} />;
+    return (
+      <MapIdentityPanel key={h.map} map={h.map} support={h.support} rank={rank} action={action} />
+    );
   return (
     <MapIdentityPanel
       key={h.map}
       map={h.map}
       support={h.support}
+      action={action}
       rankingState={ranking?.state === "READY" ? undefined : ranking?.state}
     />
   );

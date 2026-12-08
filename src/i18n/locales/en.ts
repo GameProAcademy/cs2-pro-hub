@@ -12,11 +12,13 @@ import { adminxEn } from "./adminx/en";
 import { vglxEn } from "./vglx/en";
 import { vgl71En } from "./vgl71/en";
 import { tutorialStepsEn } from "./tutorialSteps/en";
+import { m2En } from "./m2/en";
 import { guidedAcademyEn } from "./guidedAcademy/en";
 import { importExperienceEn } from "./importExperience/en";
 import { activationEn } from "./activation/en";
 import { m2setupEn } from "./m2setup/en";
 import { onboardingEn } from "./onboarding/en";
+import { m2coachEn } from "./m2coach/en";
 import { msiEn } from "./msi/en";
 import { vgl7En } from "./vgl7/en";
 import { scoreEn } from "./score/en";
@@ -61,11 +63,13 @@ export const en: Dictionary = {
   ...vglxEn,
   ...vgl71En,
   ...tutorialStepsEn,
+  ...m2En,
   ...guidedAcademyEn,
   ...importExperienceEn,
   ...activationEn,
   ...m2setupEn,
   ...onboardingEn,
+  ...m2coachEn,
   ...msiEn,
   ...vgl7En,
   ...scoreEn,
@@ -365,7 +369,7 @@ export const en: Dictionary = {
   "coach.historyTitle": "Conversation history",
   "coach.emptyTitle": "No conversation yet",
   "coach.emptyDescription": "Ask a question to see how the coach replies.",
-  "coach.thinking": "The coach is typing…",
+  "coach.thinking": "Thinking...",
   "coach.errorTitle": "Could not reply",
   "coach.fab": "AI Coach",
   "coach.fabAria": "Open the AI Coach",
@@ -1042,7 +1046,7 @@ export const en: Dictionary = {
   "faceit.title": "FACEIT account",
   "faceit.subtitle": "Official OAuth connection",
   "faceit.notice":
-    "Connect your FACEIT account to import your CS2 matches. We never ask for your password and never download FACEIT demos.",
+    "Connect your FACEIT account to import your CS2 matches. We never ask for your password. If you want, we will import the ready-made data of your matches automatically.",
   "faceit.state.disconnected": "Not connected",
   "faceit.state.connected": "Connected",
   "faceit.state.syncing": "Syncing",
@@ -1141,8 +1145,6 @@ export const en: Dictionary = {
   "steam.field.profileVisibility": "Steam profile",
   "steam.visibility.public": "Public",
   "steam.visibility.private": "Private",
-  "steam.note.identityOnly":
-    "Signing in with Steam proves WHO you are. It brings no matches and no statistics: performance data still comes from demos and FACEIT.",
   "steam.note.unlinkKeepsHistory":
     "Unlinking deletes nothing: matches, analyses and history all stay in place.",
   "steam.unavailable": "Steam linking is not configured in this environment yet.",

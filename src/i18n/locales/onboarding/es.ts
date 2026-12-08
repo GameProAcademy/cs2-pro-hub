@@ -37,22 +37,18 @@ export const onboardingEs = {
   "onb.steam.b1": "Te identifica con seguridad en las partidas",
   "onb.steam.b2": "Asocia automáticamente las demos a tu perfil",
   "onb.steam.b3": "Permite descubrir partidas con los códigos de Steam",
-  "onb.steam.b4": "No trae historial ni descarga demos por sí sola",
+  "onb.steam.b4":
+    "No accedemos a tus datos personales ni a otros juegos: solo a tu perfil público de Steam",
   "onb.steam.skipNote": "Sin Steam, algunas demos pueden pedirte que confirmes qué jugador eres.",
   "onb.faceit.title": "Conecta tu FACEIT",
   "onb.faceit.body":
     "FACEIT muestra tus partidas competitivas recientes. El inicio de sesión se hace en FACEIT.",
   "onb.faceit.b1": "Lista tus partidas recientes de FACEIT",
   "onb.faceit.b2": "Ayuda a confirmar tu identidad",
-  "onb.faceit.b3": "Las partidas listadas solo cuentan después de enviar y procesar la demo",
-  "onb.faceit.b4": "No descarga demos automáticamente",
   "onb.faceit.skipNote": "Puedes conectar FACEIT más tarde, en Cuentas conectadas.",
   "onb.ext.title": "Instala el CS2 PRO Match Importer",
   "onb.ext.body":
-    "La extensión para navegador de escritorio ayuda a encontrar y enviar las demos de tus partidas sin buscar archivos.",
-  "onb.ext.i1": "Abre la página de la extensión e instálala en Chrome o Edge.",
-  "onb.ext.i2": "Vuelve a esta página (puede ser necesario recargar).",
-  "onb.ext.i3": 'Haz clic en "Ya la instalé — verificar".',
+    "La extensión para navegador de escritorio ayuda a encontrar y enviar las demos de forma automática.",
   "onb.ext.install": "Instalar extensión",
   "onb.ext.recheck": "Ya la instalé — verificar",
   "onb.ext.desktopOnly":

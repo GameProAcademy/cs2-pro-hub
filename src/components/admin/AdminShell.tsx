@@ -18,6 +18,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Command as CommandIcon,
+  LogOut,
   Menu,
   Search,
   ShieldCheck,
@@ -25,9 +26,10 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import gameproSymbol from "@/assets/gamepro-symbol.png";
+import { Brand } from "@/components/layout/Brand";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useSignOut } from "@/hooks/useSignOut";
 import { useT } from "@/i18n";
 import type { AdminSession } from "@/lib/admin.functions";
 import { getAdminPipelineOverview } from "@/lib/pipeline-admin.functions";
@@ -53,37 +55,9 @@ const ENV_INK = {
   lab: "text-muted-foreground",
 } as const;
 
-/** Brand lockup: official symbol, "CS2 PRO" + "AI COACH" on fixed lines, never wrapped. */
+/** Brand: the same component (symbol, type, spacing) as the player area. */
 function AdminBrand({ collapsed }: { collapsed: boolean }) {
-  const t = useT();
-  return (
-    <Link
-      to="/admin"
-      aria-label={t("brand.ariaLabel")}
-      className="group flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      data-admin-brand
-    >
-      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-elevated shadow-[var(--shadow-card)] transition-colors group-hover:border-primary/50">
-        <img
-          src={gameproSymbol}
-          alt="GamePro"
-          width={28}
-          height={28}
-          className="size-7 object-contain"
-        />
-      </span>
-      {collapsed ? null : (
-        <span className="min-w-0 whitespace-nowrap leading-none">
-          <span className="block font-display text-base font-bold uppercase tracking-[0.14em] text-foreground">
-            CS2 PRO
-          </span>
-          <span className="mt-1 block font-mono text-xs uppercase tracking-[0.24em] text-primary">
-            AI COACH
-          </span>
-        </span>
-      )}
-    </Link>
-  );
+  return <Brand to="/admin" compact={collapsed} data-admin-brand />;
 }
 
 /** Role chip, apart from the brand: the console and who operates it. */
@@ -334,6 +308,7 @@ function SidebarBody({
             {collapsed ? null : t("admin.nav.backToApp")}
           </Link>
         </Button>
+        <SignOutButton collapsed={collapsed} onNavigate={onNavigate} />
         {onToggle ? (
           <Button
             type="button"
@@ -360,6 +335,41 @@ function SidebarBody({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Mission 2: the administrator signs out from the console (same mechanism as the app). */
+function SignOutButton({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  onNavigate?: (() => void) | undefined;
+}) {
+  const t = useT();
+  const signOut = useSignOut();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        onNavigate?.();
+        await signOut();
+      }}
+      className={cn(
+        "w-full gap-2 text-muted-foreground hover:text-foreground",
+        collapsed ? "justify-center px-0" : "justify-start",
+      )}
+      aria-label={t("nav.logout")}
+      data-admin-logout
+    >
+      <LogOut className="size-3.5" aria-hidden />
+      {collapsed ? null : t("nav.logout")}
+    </Button>
   );
 }
 

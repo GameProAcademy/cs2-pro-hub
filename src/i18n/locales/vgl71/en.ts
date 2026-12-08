@@ -29,7 +29,7 @@ export const vgl71En = {
   "vgl71.presence.panel": "Cells with most samples",
   "vgl71.presence.panel.subtitle": "{n} samples on this level and side.",
   "vgl71.presence.samples": "{n} samples",
-  "vgl71.ask.map": "Ask the Coach about this map",
+  "vgl71.ask.map": "Ask about this map",
   "vgl71.ask.map.draft":
     "How am I doing on {map}? Where do I get most eliminations and deaths, and what should I train first?",
   "vgl71.ask.match": "Analyse this match",

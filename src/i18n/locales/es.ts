@@ -12,11 +12,13 @@ import { adminxEs } from "./adminx/es";
 import { vglxEs } from "./vglx/es";
 import { vgl71Es } from "./vgl71/es";
 import { tutorialStepsEs } from "./tutorialSteps/es";
+import { m2Es } from "./m2/es";
 import { guidedAcademyEs } from "./guidedAcademy/es";
 import { importExperienceEs } from "./importExperience/es";
 import { activationEs } from "./activation/es";
 import { m2setupEs } from "./m2setup/es";
 import { onboardingEs } from "./onboarding/es";
+import { m2coachEs } from "./m2coach/es";
 import { msiEs } from "./msi/es";
 import { vgl7Es } from "./vgl7/es";
 import { scoreEs } from "./score/es";
@@ -61,11 +63,13 @@ export const es: Dictionary = {
   ...vglxEs,
   ...vgl71Es,
   ...tutorialStepsEs,
+  ...m2Es,
   ...guidedAcademyEs,
   ...importExperienceEs,
   ...activationEs,
   ...m2setupEs,
   ...onboardingEs,
+  ...m2coachEs,
   ...msiEs,
   ...vgl7Es,
   ...scoreEs,
@@ -369,7 +373,7 @@ export const es: Dictionary = {
   "coach.historyTitle": "Historial de la conversación",
   "coach.emptyTitle": "Aún no hay conversación",
   "coach.emptyDescription": "Haz una pregunta para ver cómo responde el coach.",
-  "coach.thinking": "El coach está escribiendo…",
+  "coach.thinking": "Pensando...",
   "coach.errorTitle": "No se pudo responder",
   "coach.fab": "AI Coach",
   "coach.fabAria": "Abrir el AI Coach",
@@ -1063,7 +1067,7 @@ export const es: Dictionary = {
   "faceit.title": "Cuenta FACEIT",
   "faceit.subtitle": "Conexión oficial mediante OAuth",
   "faceit.notice":
-    "Conecta tu cuenta FACEIT para importar tus partidas de CS2. Nunca pedimos tu contraseña ni descargamos demos de FACEIT.",
+    "Conecta tu cuenta FACEIT para importar tus partidas de CS2. Nunca pedimos tu contraseña. Si quieres, importaremos automáticamente los datos ya listos de tus partidas.",
   "faceit.state.disconnected": "No conectada",
   "faceit.state.connected": "Conectada",
   "faceit.state.syncing": "Sincronizando",
@@ -1164,8 +1168,6 @@ export const es: Dictionary = {
   "steam.field.profileVisibility": "Perfil de Steam",
   "steam.visibility.public": "Público",
   "steam.visibility.private": "Privado",
-  "steam.note.identityOnly":
-    "Iniciar sesión con Steam prueba QUIÉN eres. No aporta partidas ni estadísticas: los datos de rendimiento siguen viniendo de las demos y de FACEIT.",
   "steam.note.unlinkKeepsHistory":
     "Desvincular no borra nada: partidas, análisis e historial se mantienen.",
   "steam.unavailable": "La vinculación con Steam aún no está configurada en este entorno.",

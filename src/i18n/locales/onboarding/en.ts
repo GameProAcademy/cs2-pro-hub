@@ -37,22 +37,17 @@ export const onboardingEn = {
   "onb.steam.b1": "Identifies you safely in matches",
   "onb.steam.b2": "Attaches demos to your profile automatically",
   "onb.steam.b3": "Lets you discover matches with Steam codes",
-  "onb.steam.b4": "Does not bring history or download demos by itself",
+  "onb.steam.b4":
+    "We don't access your personal data or other games: only your public Steam profile",
   "onb.steam.skipNote": "Without Steam, some demos may ask you to confirm which player you are.",
   "onb.faceit.title": "Connect your FACEIT",
   "onb.faceit.body":
     "FACEIT shows your recent competitive matches. Sign-in happens on FACEIT itself.",
   "onb.faceit.b1": "Lists your recent FACEIT matches",
   "onb.faceit.b2": "Helps confirm your identity",
-  "onb.faceit.b3": "Listed matches only count after the demo is uploaded and processed",
-  "onb.faceit.b4": "Does not download demos automatically",
   "onb.faceit.skipNote": "You can connect FACEIT later, in Connected accounts.",
   "onb.ext.title": "Install the CS2 PRO Match Importer",
-  "onb.ext.body":
-    "The desktop browser extension helps find and send your match demos without hunting for files.",
-  "onb.ext.i1": "Open the extension page and install it in Chrome or Edge.",
-  "onb.ext.i2": "Come back to this page (you may need to reload).",
-  "onb.ext.i3": 'Click "I\'ve installed it — check".',
+  "onb.ext.body": "The desktop browser extension helps find and send your demos automatically.",
   "onb.ext.install": "Install extension",
   "onb.ext.recheck": "I've installed it — check",
   "onb.ext.desktopOnly":

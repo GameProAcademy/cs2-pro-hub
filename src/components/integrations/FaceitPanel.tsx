@@ -28,6 +28,7 @@ import {
   setFaceitAutoSync,
   type FaceitConnectionView,
 } from "@/lib/faceit.functions";
+import { CapabilityList } from "@/components/integrations/CapabilityList";
 
 /** Error code -> translation reason, mirroring the server-side callback reasons. */
 function reasonFor(code: FaceitErrorCode | undefined): string {
@@ -147,6 +148,7 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
       >
         <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted-foreground">{t("faceit.notice")}</p>
+          <CapabilityList kind="faceit" />
           {/* VGL 5.2 (12): the "Partidas FACEIT" explanation lives here now (that card left the
             profile; imported matches are listed in Minhas Partidas with the FACEIT tag). */}
           <p className="text-sm leading-relaxed text-muted-foreground" data-faceit-matches-note>
