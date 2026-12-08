@@ -82,6 +82,8 @@ import { Route as ApiPublicPredemManagedSnapshotRouteImport } from './routes/api
 import { Route as ApiPublicTeamRetentionCronRouteImport } from './routes/api/public/team-retention-cron'
 import { Route as TeamInviteTokenRouteImport } from './routes/team.invite.$token'
 import { Route as AuthenticatedAdminUsersUserIdRouteImport } from './routes/_authenticated/admin/users_.$userId'
+import { Route as AuthenticatedTeamLabIndexRouteImport } from './routes/_authenticated/team.lab.index'
+import { Route as AuthenticatedTeamLabBoardIdRouteImport } from './routes/_authenticated/team.lab.$boardId'
 import { Route as ApiInternalH3e9PreflightRouteImport } from './routes/api/internal/h3e9/preflight'
 import { Route as ApiPublicPipelineWorkerActionRouteImport } from './routes/api/public/pipeline-worker.$action'
 import { Route as ApiPublicIntegrationsFaceitCallbackRouteImport } from './routes/api/public/integrations/faceit/callback'
@@ -480,6 +482,18 @@ const AuthenticatedAdminUsersUserIdRoute =
     path: '/users/$userId',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedTeamLabIndexRoute =
+  AuthenticatedTeamLabIndexRouteImport.update({
+    id: '/team/lab/',
+    path: '/team/lab/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTeamLabBoardIdRoute =
+  AuthenticatedTeamLabBoardIdRouteImport.update({
+    id: '/team/lab/$boardId',
+    path: '/team/lab/$boardId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiInternalH3e9PreflightRoute =
   ApiInternalH3e9PreflightRouteImport.update({
     id: '/api/internal/h3e9/preflight',
@@ -578,8 +592,10 @@ export interface FileRoutesByFullPath {
   '/team/': typeof AuthenticatedTeamIndexRoute
   '/teams/': typeof AuthenticatedTeamsIndexRoute
   '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
+  '/team/lab/$boardId': typeof AuthenticatedTeamLabBoardIdRoute
   '/api/internal/h3e9/preflight': typeof ApiInternalH3e9PreflightRoute
   '/api/public/pipeline-worker/$action': typeof ApiPublicPipelineWorkerActionRoute
+  '/team/lab/': typeof AuthenticatedTeamLabIndexRoute
   '/api/public/integrations/faceit/callback': typeof ApiPublicIntegrationsFaceitCallbackRoute
   '/api/public/integrations/steam/callback': typeof ApiPublicIntegrationsSteamCallbackRoute
 }
@@ -655,8 +671,10 @@ export interface FileRoutesByTo {
   '/team': typeof AuthenticatedTeamIndexRoute
   '/teams': typeof AuthenticatedTeamsIndexRoute
   '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
+  '/team/lab/$boardId': typeof AuthenticatedTeamLabBoardIdRoute
   '/api/internal/h3e9/preflight': typeof ApiInternalH3e9PreflightRoute
   '/api/public/pipeline-worker/$action': typeof ApiPublicPipelineWorkerActionRoute
+  '/team/lab': typeof AuthenticatedTeamLabIndexRoute
   '/api/public/integrations/faceit/callback': typeof ApiPublicIntegrationsFaceitCallbackRoute
   '/api/public/integrations/steam/callback': typeof ApiPublicIntegrationsSteamCallbackRoute
 }
@@ -735,8 +753,10 @@ export interface FileRoutesById {
   '/_authenticated/team/': typeof AuthenticatedTeamIndexRoute
   '/_authenticated/teams/': typeof AuthenticatedTeamsIndexRoute
   '/_authenticated/admin/users_/$userId': typeof AuthenticatedAdminUsersUserIdRoute
+  '/_authenticated/team/lab/$boardId': typeof AuthenticatedTeamLabBoardIdRoute
   '/api/internal/h3e9/preflight': typeof ApiInternalH3e9PreflightRoute
   '/api/public/pipeline-worker/$action': typeof ApiPublicPipelineWorkerActionRoute
+  '/_authenticated/team/lab/': typeof AuthenticatedTeamLabIndexRoute
   '/api/public/integrations/faceit/callback': typeof ApiPublicIntegrationsFaceitCallbackRoute
   '/api/public/integrations/steam/callback': typeof ApiPublicIntegrationsSteamCallbackRoute
 }
@@ -815,8 +835,10 @@ export interface FileRouteTypes {
     | '/team/'
     | '/teams/'
     | '/admin/users/$userId'
+    | '/team/lab/$boardId'
     | '/api/internal/h3e9/preflight'
     | '/api/public/pipeline-worker/$action'
+    | '/team/lab/'
     | '/api/public/integrations/faceit/callback'
     | '/api/public/integrations/steam/callback'
   fileRoutesByTo: FileRoutesByTo
@@ -892,8 +914,10 @@ export interface FileRouteTypes {
     | '/team'
     | '/teams'
     | '/admin/users/$userId'
+    | '/team/lab/$boardId'
     | '/api/internal/h3e9/preflight'
     | '/api/public/pipeline-worker/$action'
+    | '/team/lab'
     | '/api/public/integrations/faceit/callback'
     | '/api/public/integrations/steam/callback'
   id:
@@ -971,8 +995,10 @@ export interface FileRouteTypes {
     | '/_authenticated/team/'
     | '/_authenticated/teams/'
     | '/_authenticated/admin/users_/$userId'
+    | '/_authenticated/team/lab/$boardId'
     | '/api/internal/h3e9/preflight'
     | '/api/public/pipeline-worker/$action'
+    | '/_authenticated/team/lab/'
     | '/api/public/integrations/faceit/callback'
     | '/api/public/integrations/steam/callback'
   fileRoutesById: FileRoutesById
@@ -1520,6 +1546,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersUserIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/team/lab/': {
+      id: '/_authenticated/team/lab/'
+      path: '/team/lab'
+      fullPath: '/team/lab/'
+      preLoaderRoute: typeof AuthenticatedTeamLabIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/team/lab/$boardId': {
+      id: '/_authenticated/team/lab/$boardId'
+      path: '/team/lab/$boardId'
+      fullPath: '/team/lab/$boardId'
+      preLoaderRoute: typeof AuthenticatedTeamLabBoardIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/internal/h3e9/preflight': {
       id: '/api/internal/h3e9/preflight'
       path: '/api/internal/h3e9/preflight'
@@ -1628,6 +1668,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTeamStatsRoute: typeof AuthenticatedTeamStatsRoute
   AuthenticatedTeamIndexRoute: typeof AuthenticatedTeamIndexRoute
   AuthenticatedTeamsIndexRoute: typeof AuthenticatedTeamsIndexRoute
+  AuthenticatedTeamLabBoardIdRoute: typeof AuthenticatedTeamLabBoardIdRoute
+  AuthenticatedTeamLabIndexRoute: typeof AuthenticatedTeamLabIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1668,6 +1710,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTeamStatsRoute: AuthenticatedTeamStatsRoute,
   AuthenticatedTeamIndexRoute: AuthenticatedTeamIndexRoute,
   AuthenticatedTeamsIndexRoute: AuthenticatedTeamsIndexRoute,
+  AuthenticatedTeamLabBoardIdRoute: AuthenticatedTeamLabBoardIdRoute,
+  AuthenticatedTeamLabIndexRoute: AuthenticatedTeamLabIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

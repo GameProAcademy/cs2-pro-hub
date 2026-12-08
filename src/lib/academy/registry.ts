@@ -181,6 +181,11 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["players", ["[data-stats-players]", "[data-team-stats]", "main h1"]],
     ["mvp", ["[data-stats-mvp]", "[data-team-stats]", "main h1"]],
   ]),
+  area("area-team-lab", "team", "/team/lab", [
+    ["boards", ["[data-board-create]", "main h1"]],
+    ["live", ["[data-board-list]", "[data-board-create]", "main h1"]],
+    ["steps", ["[data-board-create]", "main h1"]],
+  ]),
   area("area-team-scout", "team", "/team/scout", [
     ["list", ["[data-scout-list]", "[data-scout-filters]", "main h1"]],
     ["fit", ["[data-fit]", "[data-scout-filters]"]],
