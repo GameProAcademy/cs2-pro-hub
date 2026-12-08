@@ -44,6 +44,7 @@ export type AdminPath =
   | "/admin/memory-lab"
   | "/admin/catalog"
   | "/admin/support"
+  | "/admin/teams"
   | "/admin/audit";
 
 export interface AdminNavItem {
@@ -195,6 +196,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: BookOpen,
         env: "prod",
         keywords: "catálogo catalog cursos aulas lessons courses tutor",
+      },
+      {
+        id: "teams",
+        to: "/admin/teams",
+        labelKey: "team.admin.nav",
+        icon: Users,
+        env: "prod",
+        keywords: "times equipes teams equipas squads aprovação approval suspender",
       },
     ],
   },

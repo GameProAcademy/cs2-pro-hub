@@ -37,7 +37,8 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 ## Ações que NÃO devem ser repetidas
 
-(preencher a cada migration ou deploy)
+- Migration `20261208100000_team_t1_foundation` (já aplicada e registrada).
+- Merge #522.
 
 ## Pendências e limitações conhecidas
 

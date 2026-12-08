@@ -56,8 +56,11 @@ import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminR5ForensicRouteImport } from './routes/_authenticated/admin/r5-forensic'
 import { Route as AuthenticatedAdminSteamHistoryProbeRouteImport } from './routes/_authenticated/admin/steam-history-probe'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin/support'
+import { Route as AuthenticatedAdminTeamsRouteImport } from './routes/_authenticated/admin/teams'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches_.$matchId'
+import { Route as AuthenticatedTeamIndexRouteImport } from './routes/_authenticated/team.index'
+import { Route as AuthenticatedTeamActivateRouteImport } from './routes/_authenticated/team.activate'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
@@ -320,6 +323,11 @@ const AuthenticatedAdminSupportRoute =
     path: '/support',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminTeamsRoute = AuthenticatedAdminTeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -329,6 +337,17 @@ const AuthenticatedMatchesMatchIdRoute =
   AuthenticatedMatchesMatchIdRouteImport.update({
     id: '/matches_/$matchId',
     path: '/matches/$matchId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTeamIndexRoute = AuthenticatedTeamIndexRouteImport.update({
+  id: '/team/',
+  path: '/team/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTeamActivateRoute =
+  AuthenticatedTeamActivateRouteImport.update({
+    id: '/team/activate',
+    path: '/team/activate',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const ApiPublicA91ReferenceFixtureRoute =
@@ -461,8 +480,10 @@ export interface FileRoutesByFullPath {
   '/admin/r5-forensic': typeof AuthenticatedAdminR5ForensicRoute
   '/admin/steam-history-probe': typeof AuthenticatedAdminSteamHistoryProbeRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
+  '/admin/teams': typeof AuthenticatedAdminTeamsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -473,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/team/': typeof AuthenticatedTeamIndexRoute
   '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
   '/api/internal/h3e9/preflight': typeof ApiInternalH3e9PreflightRoute
   '/api/public/pipeline-worker/$action': typeof ApiPublicPipelineWorkerActionRoute
@@ -524,8 +546,10 @@ export interface FileRoutesByTo {
   '/admin/r5-forensic': typeof AuthenticatedAdminR5ForensicRoute
   '/admin/steam-history-probe': typeof AuthenticatedAdminSteamHistoryProbeRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
+  '/admin/teams': typeof AuthenticatedAdminTeamsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -536,6 +560,7 @@ export interface FileRoutesByTo {
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/team': typeof AuthenticatedTeamIndexRoute
   '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
   '/api/internal/h3e9/preflight': typeof ApiInternalH3e9PreflightRoute
   '/api/public/pipeline-worker/$action': typeof ApiPublicPipelineWorkerActionRoute
@@ -590,8 +615,10 @@ export interface FileRoutesById {
   '/_authenticated/admin/r5-forensic': typeof AuthenticatedAdminR5ForensicRoute
   '/_authenticated/admin/steam-history-probe': typeof AuthenticatedAdminSteamHistoryProbeRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
+  '/_authenticated/admin/teams': typeof AuthenticatedAdminTeamsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/matches_/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/_authenticated/team/activate': typeof AuthenticatedTeamActivateRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -602,6 +629,7 @@ export interface FileRoutesById {
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/team/': typeof AuthenticatedTeamIndexRoute
   '/_authenticated/admin/users_/$userId': typeof AuthenticatedAdminUsersUserIdRoute
   '/api/internal/h3e9/preflight': typeof ApiInternalH3e9PreflightRoute
   '/api/public/pipeline-worker/$action': typeof ApiPublicPipelineWorkerActionRoute
@@ -656,8 +684,10 @@ export interface FileRouteTypes {
     | '/admin/r5-forensic'
     | '/admin/steam-history-probe'
     | '/admin/support'
+    | '/admin/teams'
     | '/admin/users'
     | '/matches/$matchId'
+    | '/team/activate'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -668,6 +698,7 @@ export interface FileRouteTypes {
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
     | '/admin/'
+    | '/team/'
     | '/admin/users/$userId'
     | '/api/internal/h3e9/preflight'
     | '/api/public/pipeline-worker/$action'
@@ -719,8 +750,10 @@ export interface FileRouteTypes {
     | '/admin/r5-forensic'
     | '/admin/steam-history-probe'
     | '/admin/support'
+    | '/admin/teams'
     | '/admin/users'
     | '/matches/$matchId'
+    | '/team/activate'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -731,6 +764,7 @@ export interface FileRouteTypes {
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
     | '/admin'
+    | '/team'
     | '/admin/users/$userId'
     | '/api/internal/h3e9/preflight'
     | '/api/public/pipeline-worker/$action'
@@ -784,8 +818,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/r5-forensic'
     | '/_authenticated/admin/steam-history-probe'
     | '/_authenticated/admin/support'
+    | '/_authenticated/admin/teams'
     | '/_authenticated/admin/users'
     | '/_authenticated/matches_/$matchId'
+    | '/_authenticated/team/activate'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -796,6 +832,7 @@ export interface FileRouteTypes {
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
     | '/_authenticated/admin/'
+    | '/_authenticated/team/'
     | '/_authenticated/admin/users_/$userId'
     | '/api/internal/h3e9/preflight'
     | '/api/public/pipeline-worker/$action'
@@ -1160,6 +1197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSupportRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/teams': {
+      id: '/_authenticated/admin/teams'
+      path: '/teams'
+      fullPath: '/admin/teams'
+      preLoaderRoute: typeof AuthenticatedAdminTeamsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/users'
@@ -1172,6 +1216,20 @@ declare module '@tanstack/react-router' {
       path: '/matches/$matchId'
       fullPath: '/matches/$matchId'
       preLoaderRoute: typeof AuthenticatedMatchesMatchIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/team/': {
+      id: '/_authenticated/team/'
+      path: '/team'
+      fullPath: '/team/'
+      preLoaderRoute: typeof AuthenticatedTeamIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/team/activate': {
+      id: '/_authenticated/team/activate'
+      path: '/team/activate'
+      fullPath: '/team/activate'
+      preLoaderRoute: typeof AuthenticatedTeamActivateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/a91-reference-fixture': {
@@ -1285,6 +1343,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminR5ForensicRoute: typeof AuthenticatedAdminR5ForensicRoute
   AuthenticatedAdminSteamHistoryProbeRoute: typeof AuthenticatedAdminSteamHistoryProbeRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
+  AuthenticatedAdminTeamsRoute: typeof AuthenticatedAdminTeamsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminUsersUserIdRoute: typeof AuthenticatedAdminUsersUserIdRoute
@@ -1302,6 +1361,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminSteamHistoryProbeRoute:
       AuthenticatedAdminSteamHistoryProbeRoute,
     AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
+    AuthenticatedAdminTeamsRoute: AuthenticatedAdminTeamsRoute,
     AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminUsersUserIdRoute: AuthenticatedAdminUsersUserIdRoute,
@@ -1341,6 +1401,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
   AuthenticatedUtilityRoute: typeof AuthenticatedUtilityRoute
   AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
+  AuthenticatedTeamActivateRoute: typeof AuthenticatedTeamActivateRoute
+  AuthenticatedTeamIndexRoute: typeof AuthenticatedTeamIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1372,6 +1434,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUploadRoute: AuthenticatedUploadRoute,
   AuthenticatedUtilityRoute: AuthenticatedUtilityRoute,
   AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
+  AuthenticatedTeamActivateRoute: AuthenticatedTeamActivateRoute,
+  AuthenticatedTeamIndexRoute: AuthenticatedTeamIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
