@@ -16,7 +16,8 @@ export const m2setupEn = {
   "sup.area.notifications": "Notifications",
   "sup.area.other": "Other",
   "sup.help.title": "Help & support",
-  "sup.help.body": "Something did not work as expected? Describe it below: the report goes straight to the team with a protocol number.",
+  "sup.help.body":
+    "Something did not work as expected? Describe it below: the report goes straight to the team with a protocol number.",
   "sup.bug.title": "Report a bug",
   "sup.bug.area": "Platform area",
   "sup.bug.titleField": "Problem title",
@@ -28,12 +29,15 @@ export const m2setupEn = {
   "sup.bug.submit": "Send report",
   "sup.bug.sending": "Sending...",
   "sup.bug.done": "We received your report. Protocol {protocol}.",
-  "sup.bug.doneEmail": "Your report was recorded (protocol {protocol}). The e-mail alert to the team did not go out now, but the record is saved.",
+  "sup.bug.doneEmail":
+    "Your report was recorded (protocol {protocol}). The e-mail alert to the team did not go out now, but the record is saved.",
   "sup.bug.another": "Report another problem",
-  "sup.bug.errShort": "Fill in the title (at least 3 characters) and the description (at least 10).",
+  "sup.bug.errShort":
+    "Fill in the title (at least 3 characters) and the description (at least 10).",
   "sup.bug.errRate": "You sent many reports in the last hour. Please try again later.",
   "sup.bug.errGeneric": "Could not send right now. Please try again.",
-  "sup.bug.privacy": "Do not write passwords, tokens or e-mails: they are removed from the report automatically.",
+  "sup.bug.privacy":
+    "Do not write passwords, tokens or e-mails: they are removed from the report automatically.",
   "sup.tutorials": "Interactive tutorials",
   "onb.proc.title": "Analyzing your matches...",
   "onb.proc.count": "{n} / {total} valid matches",
