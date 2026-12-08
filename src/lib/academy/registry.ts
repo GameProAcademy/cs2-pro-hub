@@ -176,6 +176,11 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["detect", ["[data-detect-matches]", "main h1"]],
     ["upload", ["[data-team-matches]", "main h1"]],
   ]),
+  area("area-team-stats", "team", "/team/stats", [
+    ["overview", ["[data-stats-overview]", "[data-team-stats]", "main h1"]],
+    ["players", ["[data-stats-players]", "[data-team-stats]", "main h1"]],
+    ["mvp", ["[data-stats-mvp]", "[data-team-stats]", "main h1"]],
+  ]),
   area("area-team-scout", "team", "/team/scout", [
     ["list", ["[data-scout-list]", "[data-scout-filters]", "main h1"]],
     ["fit", ["[data-fit]", "[data-scout-filters]"]],
