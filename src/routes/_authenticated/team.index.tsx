@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
+import { TeamInvitePanel } from "@/components/team/TeamInvitePanel";
 import { TeamRoster } from "@/components/team/TeamRoster";
 import { useT, type TranslationKey } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
@@ -37,6 +38,9 @@ function TeamHomePage() {
             >
               {t("team.home.activate")}
             </Link>
+            <Link to="/team/invites" className="ml-3 text-sm font-semibold text-primary">
+              {t("team.inv.myTitle")}
+            </Link>
           </>
         ) : (
           <>
@@ -60,6 +64,15 @@ function TeamHomePage() {
               </p>
             ) : null}
             <TeamRoster team={team.data} />
+            {team.data.canInvite && team.data.status === "active" ? (
+              <TeamInvitePanel
+                teamId={team.data.id}
+                dedicatedCoachOpen={
+                  team.data.coachMode === "dedicated" &&
+                  !team.data.members.some((m) => m.adminRole === "coach")
+                }
+              />
+            ) : null}
           </>
         )}
       </div>

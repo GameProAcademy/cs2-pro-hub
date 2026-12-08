@@ -29,6 +29,7 @@ import {
   type MyTeamState,
 } from "@/lib/team/teamCore.functions";
 import { cn } from "@/lib/utils";
+import { TeamConsent } from "@/components/team/TeamConsent";
 
 export const MY_TEAM_STATE_KEY = ["team", "my-state"] as const;
 
@@ -358,25 +359,7 @@ function CreateForm({ request }: { request: ActivationRequestView }) {
         </div>
         <p className="text-xs text-muted-foreground">{t("team.act.rolesHint")}</p>
       </fieldset>
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
-        <p className="font-semibold text-foreground">{t("team.consent.title")}</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
-          <li>{t("team.consent.item1")}</li>
-          <li>{t("team.consent.item2")}</li>
-          <li>{t("team.consent.item3")}</li>
-          <li>{t("team.consent.item4")}</li>
-        </ul>
-        <label className="mt-3 flex items-start gap-2 text-foreground">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            data-team-consent
-          />
-          <span>{t("team.consent.accept")}</span>
-        </label>
-      </div>
+      <TeamConsent checked={consent} onChange={setConsent} />
       <ErrorLine code={error} />
       <button
         type="submit"

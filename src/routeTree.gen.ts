@@ -61,6 +61,7 @@ import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authentic
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches_.$matchId'
 import { Route as AuthenticatedTeamIndexRouteImport } from './routes/_authenticated/team.index'
 import { Route as AuthenticatedTeamActivateRouteImport } from './routes/_authenticated/team.activate'
+import { Route as AuthenticatedTeamInvitesRouteImport } from './routes/_authenticated/team.invites'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
@@ -70,6 +71,7 @@ import { Route as ApiPublicParserAttestationRouteImport } from './routes/api/pub
 import { Route as ApiPublicParserAttestationRuntimeRouteImport } from './routes/api/public/parser-attestation-runtime'
 import { Route as ApiPublicPipelineCronRouteImport } from './routes/api/public/pipeline-cron'
 import { Route as ApiPublicPredemManagedSnapshotRouteImport } from './routes/api/public/predem-managed-snapshot'
+import { Route as TeamInviteTokenRouteImport } from './routes/team.invite.$token'
 import { Route as AuthenticatedAdminUsersUserIdRouteImport } from './routes/_authenticated/admin/users_.$userId'
 import { Route as ApiInternalH3e9PreflightRouteImport } from './routes/api/internal/h3e9/preflight'
 import { Route as ApiPublicPipelineWorkerActionRouteImport } from './routes/api/public/pipeline-worker.$action'
@@ -350,6 +352,12 @@ const AuthenticatedTeamActivateRoute =
     path: '/team/activate',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamInvitesRoute =
+  AuthenticatedTeamInvitesRouteImport.update({
+    id: '/team/invites',
+    path: '/team/invites',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicA91ReferenceFixtureRoute =
   ApiPublicA91ReferenceFixtureRouteImport.update({
     id: '/api/public/a91-reference-fixture',
@@ -403,6 +411,11 @@ const ApiPublicPredemManagedSnapshotRoute =
     path: '/api/public/predem-managed-snapshot',
     getParentRoute: () => rootRouteImport,
   } as any)
+const TeamInviteTokenRoute = TeamInviteTokenRouteImport.update({
+  id: '/team/invite/$token',
+  path: '/team/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminUsersUserIdRoute =
   AuthenticatedAdminUsersUserIdRouteImport.update({
     id: '/users_/$userId',
@@ -484,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
+  '/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -493,6 +507,7 @@ export interface FileRoutesByFullPath {
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
+  '/team/invite/$token': typeof TeamInviteTokenRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/team/': typeof AuthenticatedTeamIndexRoute
   '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
@@ -550,6 +565,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
+  '/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -559,6 +575,7 @@ export interface FileRoutesByTo {
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
+  '/team/invite/$token': typeof TeamInviteTokenRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/team': typeof AuthenticatedTeamIndexRoute
   '/admin/users/$userId': typeof AuthenticatedAdminUsersUserIdRoute
@@ -619,6 +636,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/matches_/$matchId': typeof AuthenticatedMatchesMatchIdRoute
   '/_authenticated/team/activate': typeof AuthenticatedTeamActivateRoute
+  '/_authenticated/team/invites': typeof AuthenticatedTeamInvitesRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
@@ -628,6 +646,7 @@ export interface FileRoutesById {
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
+  '/team/invite/$token': typeof TeamInviteTokenRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/team/': typeof AuthenticatedTeamIndexRoute
   '/_authenticated/admin/users_/$userId': typeof AuthenticatedAdminUsersUserIdRoute
@@ -688,6 +707,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/matches/$matchId'
     | '/team/activate'
+    | '/team/invites'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -697,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
+    | '/team/invite/$token'
     | '/admin/'
     | '/team/'
     | '/admin/users/$userId'
@@ -754,6 +775,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/matches/$matchId'
     | '/team/activate'
+    | '/team/invites'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -763,6 +785,7 @@ export interface FileRouteTypes {
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
+    | '/team/invite/$token'
     | '/admin'
     | '/team'
     | '/admin/users/$userId'
@@ -822,6 +845,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/users'
     | '/_authenticated/matches_/$matchId'
     | '/_authenticated/team/activate'
+    | '/_authenticated/team/invites'
     | '/api/public/a91-reference-fixture'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
@@ -831,6 +855,7 @@ export interface FileRouteTypes {
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
+    | '/team/invite/$token'
     | '/_authenticated/admin/'
     | '/_authenticated/team/'
     | '/_authenticated/admin/users_/$userId'
@@ -860,6 +885,7 @@ export interface RootRouteChildren {
   ApiPublicParserAttestationRuntimeRoute: typeof ApiPublicParserAttestationRuntimeRoute
   ApiPublicPipelineCronRoute: typeof ApiPublicPipelineCronRoute
   ApiPublicPredemManagedSnapshotRoute: typeof ApiPublicPredemManagedSnapshotRoute
+  TeamInviteTokenRoute: typeof TeamInviteTokenRoute
   ApiInternalH3e9PreflightRoute: typeof ApiInternalH3e9PreflightRoute
   ApiPublicPipelineWorkerActionRoute: typeof ApiPublicPipelineWorkerActionRoute
   ApiPublicIntegrationsFaceitCallbackRoute: typeof ApiPublicIntegrationsFaceitCallbackRoute
@@ -1232,6 +1258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamActivateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team/invites': {
+      id: '/_authenticated/team/invites'
+      path: '/team/invites'
+      fullPath: '/team/invites'
+      preLoaderRoute: typeof AuthenticatedTeamInvitesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/a91-reference-fixture': {
       id: '/api/public/a91-reference-fixture'
       path: '/api/public/a91-reference-fixture'
@@ -1293,6 +1326,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/predem-managed-snapshot'
       fullPath: '/api/public/predem-managed-snapshot'
       preLoaderRoute: typeof ApiPublicPredemManagedSnapshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/invite/$token': {
+      id: '/team/invite/$token'
+      path: '/team/invite/$token'
+      fullPath: '/team/invite/$token'
+      preLoaderRoute: typeof TeamInviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/users_/$userId': {
@@ -1402,6 +1442,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUtilityRoute: typeof AuthenticatedUtilityRoute
   AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
   AuthenticatedTeamActivateRoute: typeof AuthenticatedTeamActivateRoute
+  AuthenticatedTeamInvitesRoute: typeof AuthenticatedTeamInvitesRoute
   AuthenticatedTeamIndexRoute: typeof AuthenticatedTeamIndexRoute
 }
 
@@ -1435,6 +1476,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUtilityRoute: AuthenticatedUtilityRoute,
   AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
   AuthenticatedTeamActivateRoute: AuthenticatedTeamActivateRoute,
+  AuthenticatedTeamInvitesRoute: AuthenticatedTeamInvitesRoute,
   AuthenticatedTeamIndexRoute: AuthenticatedTeamIndexRoute,
 }
 
@@ -1462,6 +1504,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicParserAttestationRuntimeRoute,
   ApiPublicPipelineCronRoute: ApiPublicPipelineCronRoute,
   ApiPublicPredemManagedSnapshotRoute: ApiPublicPredemManagedSnapshotRoute,
+  TeamInviteTokenRoute: TeamInviteTokenRoute,
   ApiInternalH3e9PreflightRoute: ApiInternalH3e9PreflightRoute,
   ApiPublicPipelineWorkerActionRoute: ApiPublicPipelineWorkerActionRoute,
   ApiPublicIntegrationsFaceitCallbackRoute:

@@ -320,3 +320,137 @@ export function renderTeamEmail(input: TeamEmailInput): RenderedTeamEmail {
     ].join("\n\n"),
   };
 }
+
+// ───────────────────────────────────────────── T2: invite by e-mail ─────────────────────────────
+
+export interface TeamInviteEmailInput {
+  locale: EmailLocale;
+  teamName: string;
+  inviterName: string | null;
+  role: "player" | "coach";
+  link: string;
+}
+
+interface InviteCopy {
+  subject: string;
+  title: string;
+  body: string;
+  rolePlayer: string;
+  roleCoach: string;
+  labelRole: string;
+  cta: string;
+  expiry: string;
+  noAccount: string;
+  footer: string;
+}
+
+const INVITE_COPY: Record<EmailLocale, InviteCopy> = {
+  "pt-BR": {
+    subject: "Convite para o time {team} — CS2 PRO",
+    title: "Você foi convidado para um time",
+    body: "{inviter} convidou você para entrar no time {team} no CS2 PRO.",
+    rolePlayer: "Jogador",
+    roleCoach: "Técnico",
+    labelRole: "Função",
+    cta: "Ver convite",
+    expiry: "O convite vale por 7 dias e só pode ser usado uma vez.",
+    noAccount:
+      "Ainda não tem conta? Crie seu perfil CS2 PRO pelo mesmo link e depois aceite o convite.",
+    footer: "Se você não conhece este time, ignore este e-mail. Nada acontece sem o seu aceite.",
+  },
+  "pt-PT": {
+    subject: "Convite para a equipa {team} — CS2 PRO",
+    title: "Foi convidado para uma equipa",
+    body: "{inviter} convidou-o para entrar na equipa {team} no CS2 PRO.",
+    rolePlayer: "Jogador",
+    roleCoach: "Treinador",
+    labelRole: "Função",
+    cta: "Ver convite",
+    expiry: "O convite é válido durante 7 dias e só pode ser usado uma vez.",
+    noAccount:
+      "Ainda não tem conta? Crie o seu perfil CS2 PRO pela mesma ligação e depois aceite o convite.",
+    footer: "Se não conhece esta equipa, ignore este e-mail. Nada acontece sem a sua aceitação.",
+  },
+  en: {
+    subject: "Invitation to join {team} — CS2 PRO",
+    title: "You were invited to a team",
+    body: "{inviter} invited you to join the team {team} on CS2 PRO.",
+    rolePlayer: "Player",
+    roleCoach: "Coach",
+    labelRole: "Role",
+    cta: "View invitation",
+    expiry: "The invitation is valid for 7 days and can be used only once.",
+    noAccount:
+      "No account yet? Create your CS2 PRO profile from the same link, then accept the invitation.",
+    footer: "If you don't know this team, ignore this e-mail. Nothing happens unless you accept.",
+  },
+  es: {
+    subject: "Invitación al equipo {team} — CS2 PRO",
+    title: "Te invitaron a un equipo",
+    body: "{inviter} te invitó a unirte al equipo {team} en CS2 PRO.",
+    rolePlayer: "Jugador",
+    roleCoach: "Entrenador",
+    labelRole: "Función",
+    cta: "Ver invitación",
+    expiry: "La invitación es válida 7 días y solo se puede usar una vez.",
+    noAccount:
+      "¿Aún no tienes cuenta? Crea tu perfil de CS2 PRO desde el mismo enlace y luego acepta la invitación.",
+    footer: "Si no conoces este equipo, ignora este correo. No pasa nada sin tu aceptación.",
+  },
+  fr: {
+    subject: "Invitation à rejoindre {team} — CS2 PRO",
+    title: "Vous avez été invité dans une équipe",
+    body: "{inviter} vous a invité à rejoindre l'équipe {team} sur CS2 PRO.",
+    rolePlayer: "Joueur",
+    roleCoach: "Coach",
+    labelRole: "Rôle",
+    cta: "Voir l'invitation",
+    expiry: "L'invitation est valable 7 jours et ne peut être utilisée qu'une fois.",
+    noAccount:
+      "Pas encore de compte ? Créez votre profil CS2 PRO avec le même lien, puis acceptez l'invitation.",
+    footer:
+      "Si vous ne connaissez pas cette équipe, ignorez cet e-mail. Rien ne se passe sans votre accord.",
+  },
+};
+
+export const TEAM_INVITE_COPY = INVITE_COPY;
+
+function fillCopy(text: string, vars: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+}
+
+export function renderTeamInviteEmail(input: TeamInviteEmailInput): RenderedTeamEmail {
+  const c = INVITE_COPY[input.locale];
+  const vars = { team: input.teamName, inviter: input.inviterName ?? "CS2 PRO" };
+  const subject = fillCopy(c.subject, vars);
+  const role = input.role === "coach" ? c.roleCoach : c.rolePlayer;
+  const body = [
+    heading(c.title),
+    paragraph(fillCopy(c.body, vars)),
+    detailList([{ label: c.labelRole, value: role }]),
+    button(c.cta, input.link),
+    notice(c.expiry, "info"),
+    paragraph(c.noAccount),
+    divider(),
+    muted(c.footer),
+  ].join("\n");
+  return {
+    subject,
+    html: renderEmailLayout({
+      subject,
+      preheader: c.title,
+      body,
+      footerNote: c.footer,
+      lang: input.locale,
+    }),
+    text: [
+      c.title,
+      fillCopy(c.body, vars),
+      `${c.labelRole}: ${role}`,
+      `${c.cta}: ${input.link}`,
+      c.expiry,
+      c.noAccount,
+      c.footer,
+    ].join("\n\n"),
+  };
+}

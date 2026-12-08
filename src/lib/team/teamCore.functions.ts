@@ -434,6 +434,7 @@ export interface MyTeamView {
   coachMode: "none" | "dedicated" | "player";
   suspendedReason: string | null;
   myRole: "owner" | "coach" | "player";
+  canInvite: boolean;
   members: TeamMemberView[];
 }
 
@@ -453,7 +454,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
       .is("left_at", null)
       .maybeSingle();
     if (!me) return null;
-    const [{ data: team }, { data: members }] = await Promise.all([
+    const [{ data: team }, { data: members }, { data: canInvite }] = await Promise.all([
       db
         .from("teams")
         .select("id, slug, name, tag, status, coach_mode, suspended_reason")
@@ -465,6 +466,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
         .eq("team_id", me.team_id)
         .is("left_at", null)
         .order("slot", { ascending: true, nullsFirst: false }),
+      db.rpc("team_can", { _team_id: me.team_id, _permission: "invite" }),
     ]);
     if (!team) return null;
     const rows = (members ?? []) as Array<Record<string, unknown>>;
@@ -481,6 +483,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
       coachMode: team.coach_mode,
       suspendedReason: team.suspended_reason ?? null,
       myRole: me.admin_role,
+      canInvite: canInvite === true,
       members: rows.map((m) => ({
         memberId: m["id"] as string,
         nickname: profiles.get(m["user_id"] as string)?.nickname ?? null,
