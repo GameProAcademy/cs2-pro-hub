@@ -1,5 +1,13 @@
 # CURRENT STATE RECONCILIATION — 2026-10-06
 
+## Auth email installation audit — 2026-12-08
+
+- [x] Identify the managed Cloud instance and published registration auth provider; compare all 12 multilingual files byte-for-byte with live GitHub main `2ab0132bf7b1018033fd5d8c15980308c2ae40f7`.
+- [x] Validate all 12 Go templates with 84 offline render cases and the existing 3-test auth multilingual suite; no sends or user changes.
+- [ ] Install and read back production templates: BLOCKED because available administration has no direct Go subject/body read/write interface and managed customization requires sender-domain setup and new template routing.
+- [ ] Resolve owner's additional “ESTOU AUTORIZANDO AGORA” scope: explicit choice requested before domain/DNS or managed-template changes; original prohibitions remain in effect until clarified.
+- [ ] Back up current production subjects/bodies and detect out-of-repository custom templates: BLOCKED by unavailable configuration read access.
+
 ## App-side hardening / A9.2 preparation — 2026-10-08
 
 - [x] Harden per-execution Worker ownership, startup/URL/postMessage failures, cancellation, duplicate READY and stale async callbacks; 21 synthetic lifecycle tests, no real DEM.
