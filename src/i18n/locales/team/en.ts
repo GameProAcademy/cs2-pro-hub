@@ -562,4 +562,31 @@ export const teamEn = {
   "team.err.TEAM_TRYOUT_DECIDED": "This tryout was already approved and the invite sent.",
   "team.status.purged": "Purged",
   "team.admin.purgeAfter": "Data deleted automatically on",
+  "team.nav.matches": "Team matches",
+  "team.matches.title": "Team matches",
+  "team.matches.description": "Matches the team played together, detected from the demos.",
+  "team.matches.rule":
+    "A match counts for the team when at least 3 members with a linked Steam played on the same side while in the team.",
+  "team.matches.detect": "Find team matches",
+  "team.matches.found": "{n} team matches found.",
+  "team.matches.full": "Full lineup (5)",
+  "team.matches.partial": "{n} members recognized",
+  "team.matches.noScore": "Score unavailable",
+  "team.matches.empty": "No team matches yet",
+  "team.matches.emptyBody":
+    "Upload a demo where at least 3 of you played together. Each member needs a linked Steam account.",
+  "tut.area-team-matches.title": "Team matches",
+  "tut.area-team-matches.desc": "How team matches are recognized.",
+  "tut.area-team-matches.rule.title": "The rule",
+  "tut.area-team-matches.rule.body":
+    "A match belongs to the team when 3 or more members with a linked Steam played on the same side. With 5, it is a full lineup.",
+  "tut.area-team-matches.detect.title": "Find matches",
+  "tut.area-team-matches.detect.body":
+    "This button looks through the matches members already uploaded. New demos are added automatically.",
+  "tut.area-team-matches.upload.title": "Team demo",
+  "tut.area-team-matches.upload.body":
+    "Owner and members allowed to upload: the demos you upload in Analyze my game count as team demos. You can turn this off in Team settings.",
+  "team.set.uploadAsTeam": "My demos count as team demos",
+  "team.set.uploadAsTeamHint":
+    "When you upload a demo in Analyze my game, it counts for the team. Turn off to upload only for yourself.",
 } as const;

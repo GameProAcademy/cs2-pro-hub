@@ -569,4 +569,31 @@ export const teamPtPT = {
   "team.err.TEAM_TRYOUT_DECIDED": "Este tryout já foi aprovado e o convite enviado.",
   "team.status.purged": "Expurgado",
   "team.admin.purgeAfter": "Dados apagados automaticamente em",
+  "team.nav.matches": "Jogos da equipa",
+  "team.matches.title": "Jogos da equipa",
+  "team.matches.description": "Jogos em que a equipa jogou junta, detetados pelas demos.",
+  "team.matches.rule":
+    "Conta como jogo da equipa quando pelo menos 3 membros com Steam associado jogaram do mesmo lado enquanto estavam na equipa.",
+  "team.matches.detect": "Procurar jogos da equipa",
+  "team.matches.found": "{n} jogos da equipa encontrados.",
+  "team.matches.full": "Formação completa (5)",
+  "team.matches.partial": "{n} membros reconhecidos",
+  "team.matches.noScore": "Resultado indisponível",
+  "team.matches.empty": "Ainda não há jogos da equipa",
+  "team.matches.emptyBody":
+    "Envie uma demo em que pelo menos 3 de vocês jogaram juntos. Cada membro precisa de ter a conta Steam associada.",
+  "tut.area-team-matches.title": "Jogos da equipa",
+  "tut.area-team-matches.desc": "Como os jogos da equipa são reconhecidos.",
+  "tut.area-team-matches.rule.title": "A regra",
+  "tut.area-team-matches.rule.body":
+    "Um jogo é da equipa quando 3 ou mais membros, com Steam associado, jogaram do mesmo lado. Com 5, é formação completa.",
+  "tut.area-team-matches.detect.title": "Procurar jogos",
+  "tut.area-team-matches.detect.body":
+    "Este botão procura nos jogos que os membros já enviaram. Novas demos entram sozinhas.",
+  "tut.area-team-matches.upload.title": "Demo da equipa",
+  "tut.area-team-matches.upload.body":
+    "Dono e membros com permissão de enviar demos: as demos enviadas em Analisar o meu jogo contam como demos da equipa. Pode desligar nas Definições da equipa.",
+  "team.set.uploadAsTeam": "As minhas demos contam como demos da equipa",
+  "team.set.uploadAsTeamHint":
+    "Quando envia uma demo em Analisar o meu jogo, ela conta para a equipa. Desligue para enviar só para si.",
 } as const;

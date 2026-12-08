@@ -14,26 +14,26 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 ## Fases
 
-| Fase                         | Estado   | PRs  | Migration                 | Deploy   | Validação em produção                                          |
-| ---------------------------- | -------- | ---- | ------------------------- | -------- | -------------------------------------------------------------- |
-| T0 plano                     | validado | #522 | —                         | 678b516b | plano v2 publicado                                             |
-| T1 fundação e ativação       | validado | #523 | 20261208100000            | 678b516b | pedido→aprovação→time criado; e-mail pt-BR aceito              |
-| T2 convites                  | validado | #524 | 20261208120000            | f41165de | convite por ID aceito por gamepro; link pendente               |
-| T3 interface Times           | validado | #526 | —                         | b8d42b0c | nav, mobile 5 ícones, tutorial obrigatório, permissão delegada |
-| T4 perfil público            | validado | #527 | 20261208140000            | d2ed4b59 | /t/zabumba-test-squad público; stats UNAVAILABLE               |
-| T5 Team Finder               | em PR    | #529 | 20261208160000 (aplicada) | —        | pendente                                                       |
-| T6 Player Finder             | pendente |      |                           |          |                                                                |
-| T7 administração             | pendente |      |                           |          |                                                                |
-| T9 upload e partidas do time | pendente |      |                           |          |                                                                |
-| T10 G3 distribuição          | pendente |      |                           |          |                                                                |
-| T8 analytics e MVP           | pendente |      |                           |          |                                                                |
-| T11 Tactical Lab             | pendente |      |                           |          |                                                                |
-| T12 revisão e playbook       | pendente |      |                           |          |                                                                |
-| T13 Team Coach               | pendente |      |                           |          |                                                                |
-| T14 adversários              | pendente |      |                           |          |                                                                |
-| T15 calendário               | pendente |      |                           |          |                                                                |
-| T16 tutoriais e acabamento   | pendente |      |                           |          |                                                                |
-| T17 validação final          | pendente |      |                           |          |                                                                |
+| Fase                         | Estado   | PRs  | Migration                 | Deploy   | Validação em produção                                                                 |
+| ---------------------------- | -------- | ---- | ------------------------- | -------- | ------------------------------------------------------------------------------------- |
+| T0 plano                     | validado | #522 | —                         | 678b516b | plano v2 publicado                                                                    |
+| T1 fundação e ativação       | validado | #523 | 20261208100000            | 678b516b | pedido→aprovação→time criado; e-mail pt-BR aceito                                     |
+| T2 convites                  | validado | #524 | 20261208120000            | f41165de | convite por ID aceito por gamepro; link pendente                                      |
+| T3 interface Times           | validado | #526 | —                         | b8d42b0c | nav, mobile 5 ícones, tutorial obrigatório, permissão delegada                        |
+| T4 perfil público            | validado | #527 | 20261208140000            | d2ed4b59 | /t/zabumba-test-squad público; stats UNAVAILABLE                                      |
+| T5 Team Finder               | em PR    | #529 | 20261208160000 (aplicada) | —        | pendente                                                                              |
+| T6 Player Finder             | pendente |      |                           |          |                                                                                       |
+| T7 administração             | pendente |      |                           |          |                                                                                       |
+| T9 upload e partidas do time | em PR    | #532 | 20261208210000            | —        | harness PASS; sem SteamID vinculado nos membros reais (validação com dados simulados) |
+| T10 G3 distribuição          | pendente |      |                           |          |                                                                                       |
+| T8 analytics e MVP           | pendente |      |                           |          |                                                                                       |
+| T11 Tactical Lab             | pendente |      |                           |          |                                                                                       |
+| T12 revisão e playbook       | pendente |      |                           |          |                                                                                       |
+| T13 Team Coach               | pendente |      |                           |          |                                                                                       |
+| T14 adversários              | pendente |      |                           |          |                                                                                       |
+| T15 calendário               | pendente |      |                           |          |                                                                                       |
+| T16 tutoriais e acabamento   | pendente |      |                           |          |                                                                                       |
+| T17 validação final          | pendente |      |                           |          |                                                                                       |
 
 ## Ações que NÃO devem ser repetidas
 
@@ -60,3 +60,8 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 - Contas de teste: todas com idioma pt-BR e perfil privado no início; cada conta precisa trocar o idioma (en/es/fr/pt-PT) para validar e-mails por idioma.
 - T6 alinhado ao plano §6.6–6.7: pesos da afinidade 35/20/20/15/10 (função, nível, disponibilidade, idioma, mapas), ✓/~/✗ com motivo factual e "não informado"; tryout com função avaliada e resultado (aprovar gera convite, não mexe no elenco); comparação de até 4. A tabela de favoritos se chama `team_player_favorites` (o plano dizia `team_candidate_favorites`; só o nome muda).
 - E-mails de convite por e-mail enviados nos 5 idiomas (en, es, fr, pt-PT, pt-BR) em 2026-12-08 18:25–18:26 UTC: os 5 com status `accepted` no provedor Hostinger e assunto no idioma certo. Falta a confirmação de recebimento nas caixas de entrada (pedida ao dono).
+- **Retenção validada (ponto 4):** time descartável `retencao-teste-qa` expurgado automaticamente pelo job às 19:23:00 UTC (status `succeeded`): candidatura, vínculo e anúncio apagados; histórico (2) e auditoria (4, incluindo `team_purged`) mantidos e anonimizados; lápide `purged-507e08237160`. Depois do expurgo: player_dna_snapshots 47 `13e42869…`, matches 25 `c8601f88…`, match_metrics 26 `f7277a29…`, match_participants 250 `c9938967…`, player_profiles 10 `5bdef33a…` — **idênticos** aos de antes.
+- **Fluxos de upload congelados** (`uploadProtectedFlows.test.tsx`, decisão do dono de 2026-11-26): `DemoIngestPanel.tsx` e `pipeline/client.ts` não podem mudar sem autorização explícita. Por isso a marca de "demo do time" é feita no servidor (hook pós-projeção em `jobs.server.ts`) e controlada pela preferência do membro `upload_as_team` (padrão ligado; só dono e quem tem `upload_demo`).
+- **Dados reais de lado:** nas partidas recentes, `match_participants.team` está vazio; o lado vem de `round_players.side` por rodada (troca no intervalo). A detecção usa o lado da primeira rodada de cada participante; sem lado, não conta.
+- E-mails: en/es/pt-PT entregues (atrasos de 3–18 min entre servidores); fr/br pendentes. Devolução vista em support@ para teste@gamepro.academy (e-mail do T1): `450 4.7.1 too many messages` — limite de volume no servidor de destino. O app registra "accepted" e não recebe as devoluções (lacuna de infraestrutura de e-mail).
+- Polimento pendente do T6: jogador sem apelido aparece como "—"; comparação de até 4 não exercida em produção (só 1 jogador LFT).

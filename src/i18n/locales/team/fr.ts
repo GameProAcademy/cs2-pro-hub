@@ -583,4 +583,31 @@ export const teamFr = {
   "team.err.TEAM_TRYOUT_DECIDED": "Cet essai a déjà été approuvé et l'invitation envoyée.",
   "team.status.purged": "Purgé",
   "team.admin.purgeAfter": "Données supprimées automatiquement le",
+  "team.nav.matches": "Matchs de l'équipe",
+  "team.matches.title": "Matchs de l'équipe",
+  "team.matches.description": "Les matchs joués ensemble par l'équipe, détectés dans les démos.",
+  "team.matches.rule":
+    "Un match compte pour l'équipe quand au moins 3 membres avec Steam lié ont joué du même côté pendant qu'ils étaient dans l'équipe.",
+  "team.matches.detect": "Chercher les matchs de l'équipe",
+  "team.matches.found": "{n} matchs de l'équipe trouvés.",
+  "team.matches.full": "Line-up complet (5)",
+  "team.matches.partial": "{n} membres reconnus",
+  "team.matches.noScore": "Score indisponible",
+  "team.matches.empty": "Aucun match d'équipe pour l'instant",
+  "team.matches.emptyBody":
+    "Envoyez une démo où au moins 3 d'entre vous ont joué ensemble. Chaque membre doit avoir lié son compte Steam.",
+  "tut.area-team-matches.title": "Matchs de l'équipe",
+  "tut.area-team-matches.desc": "Comment les matchs d'équipe sont reconnus.",
+  "tut.area-team-matches.rule.title": "La règle",
+  "tut.area-team-matches.rule.body":
+    "Un match appartient à l'équipe quand 3 membres ou plus avec Steam lié ont joué du même côté. À 5, c'est un line-up complet.",
+  "tut.area-team-matches.detect.title": "Chercher des matchs",
+  "tut.area-team-matches.detect.body":
+    "Ce bouton cherche dans les matchs déjà envoyés par les membres. Les nouvelles démos sont ajoutées automatiquement.",
+  "tut.area-team-matches.upload.title": "Démo d'équipe",
+  "tut.area-team-matches.upload.body":
+    "Propriétaire et membres autorisés : vos démos envoyées dans Analyser mon jeu comptent comme démos de l'équipe. Désactivable dans Paramètres de l'équipe.",
+  "team.set.uploadAsTeam": "Mes démos comptent comme démos de l'équipe",
+  "team.set.uploadAsTeamHint":
+    "Quand vous envoyez une démo dans Analyser mon jeu, elle compte pour l'équipe. Désactivez pour l'envoyer seulement pour vous.",
 } as const;

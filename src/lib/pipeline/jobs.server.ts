@@ -1142,6 +1142,17 @@ export async function processJob(
           code: error instanceof Error ? error.message.split(":")[0] : "unknown",
         });
       }
+      // CS2 PRO TIMES (T9): team-match detection. Best effort, isolated, read-only on canonical
+      // data; never affects this job or the uploader's projection.
+      if (projectedMatchId) {
+        const { afterTeamProjection } = await import("@/lib/team/teamPipeline.server");
+        await afterTeamProjection(db, {
+          jobId,
+          uploadId: job.upload_id ?? null,
+          uploaderUserId: job.user_id,
+          matchId: projectedMatchId,
+        });
+      }
     }
 
     if (!finalized) {
