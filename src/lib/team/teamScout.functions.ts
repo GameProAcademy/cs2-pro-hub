@@ -192,7 +192,7 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
         };
         return {
           publicId: p["public_id"] as string,
-          nickname: (p["nickname"] as string | null) ?? "—",
+          nickname: (p["nickname"] as string | null) ?? "",
           status: r["status"] as string,
           title: (r["title"] as string) ?? "",
           bio: ((r["bio"] as string) ?? "").slice(0, 600),

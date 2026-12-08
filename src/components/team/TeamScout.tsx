@@ -206,7 +206,7 @@ function PlayerCard({
             href={`/p/${p.publicId}`}
             className="text-base font-semibold text-foreground hover:text-primary"
           >
-            {p.nickname}
+            {p.nickname || `${t("team.member.unnamed")} ${p.publicId}`}
           </a>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
             {t(`team.lft.status.${p.status}` as TranslationKey)}
@@ -413,7 +413,7 @@ function ScoutCompare({ players }: { players: ScoutPlayer[] }) {
                   scope="col"
                   className="p-2 text-left font-semibold text-foreground"
                 >
-                  {p.nickname}
+                  {p.nickname || `${t("team.member.unnamed")} ${p.publicId}`}
                 </th>
               ))}
             </tr>
