@@ -4,13 +4,13 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 ## Estado
 
-| Item                          | Valor                                                                                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fase atual                    | hardening e prontidão de produção concluídos (#541–#545) — `TEAM_HARDENING_REPORT.md`                                                                                           |
-| Base auditada                 | `main` após #539; Railway inalterado; parser inalterado                                                                                                                         |
-| Próxima ação                  | nenhuma obrigatória; dependências externas em `TEAM_HARDENING_REPORT.md` §F                                                                                                     |
-| Migrations de Times aplicadas | 14 de T1–T15 + `20261209040000` (autodecisão), `20261209050000` (vínculo prancheta), `20261209060000` (G3 SteamID verificado); todas registradas, RLS, sem anon, harness SQL OK |
-| Flags                         | `TEAM_FANOUT_ENABLED` desligada (G3 provado com dados simulados; ligar só com contas reais com Steam)                                                                           |
+| Item                          | Valor                                                                                                                                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fase atual                    | hardening e prontidão de produção concluídos (#541–#545) — `TEAM_HARDENING_REPORT.md`                                                                                                                                       |
+| Base auditada                 | `main` após #539; Railway inalterado; parser inalterado                                                                                                                                                                     |
+| Próxima ação                  | acompanhar a primeira demo de equipe elegível (`TEAM_G3_ACTIVATION.md` §8)                                                                                                                                                  |
+| Migrations de Times aplicadas | 14 de T1–T15 + `20261209040000` (autodecisão), `20261209050000` (vínculo prancheta), `20261209060000` (G3 SteamID verificado); todas registradas, RLS, sem anon, harness SQL OK                                             |
+| Flags                         | `TEAM_FANOUT_ENABLED=1` **habilitada em produção** (Lovable Cloud → Secrets, 2026-12-09; confirmada pelo servidor publicado em Admin → Gestão de Times → Demos do time (G3)); aguardando a primeira demo de equipe elegível |
 
 ## Fases
 
@@ -91,3 +91,10 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 - #541 modo jogador e menu dinâmico; #542 vínculo prancheta e química por dupla; #543 G3 verificado, área de jogador antes da ativação (decisão do dono), auditoria de e-mails; #544 configurações antes da ativação; #545 relatório.
 - Validado em produção com es@ (pedido → aprovação do ia@ → criação → logo real → dissolução → expurgo do arquivo pelo job das 05:29, impressões digitais canônicas idênticas). Detalhes em `TEAM_HARDENING_REPORT.md`.
 - **Não repetir:** equipe descartável `equipo-qa-hardening` já expurgada (`purged-6acdf3b87030`); migrations 20261209040000/050000/060000 já aplicadas.
+
+## G3 habilitado (2026-12-09)
+
+- Decisão do dono: habilitar sem exigir demos reais antes. #546 (`7a8e10c2`): rastreabilidade completa, migration `20261209070000_team_g3_traceability` (aplicada) e aba G3 no painel admin.
+- O dono criou o secret `TEAM_FANOUT_ENABLED=1` no Lovable Cloud. Publicado `7a8e10c2`; o painel mostra "HABILITADA" (lida pelo servidor), 0 demos de equipe e 0 distribuições.
+- Gates em `7a8e10c2`: Quality Gates, Queue Semantics, R5.8.3 Preflight, F553 e H.3-E Activation Gate verdes.
+- A distribuição real **ainda não foi validada**: depende da primeira demo de equipe com colega verificado do mesmo lado.
