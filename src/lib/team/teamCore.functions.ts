@@ -164,6 +164,14 @@ export const requestTeamActivation = createServerFn({ method: "POST" })
       eventKey: id as string,
       exceptUserId: context.userId,
     });
+    // Missão 3 (F3): e-mail to the configured admin recipient, once per request.
+    const { sendAdminAlert } = await import("@/lib/admin/adminAlerts.server");
+    await sendAdminAlert({
+      kind: "team_request",
+      dedupeKey: id as string,
+      detail: `${data.teamName}${data.teamTag ? ` [${data.teamTag}]` : ""}`,
+      path: "/admin/teams",
+    });
     return { ok: true, data: { id: id as string } };
   });
 
@@ -185,7 +193,23 @@ export const updateTeamActivationRequest = createServerFn({ method: "POST" })
       _languages: data.languages,
       _competitive_goal: data.competitiveGoal,
     });
-    return error ? { ok: false, error: teamErrorCode(error) } : { ok: true, data: null };
+    if (error) return { ok: false, error: teamErrorCode(error) };
+    // Missão 3 (F3): one alert per resubmission (the request's updated_at makes the key).
+    const { data: req } = await (context.supabase as Db)
+      .from("team_feature_requests")
+      .select("updated_at, status")
+      .eq("id", data.requestId)
+      .maybeSingle();
+    if (req?.status === "pending") {
+      const { sendAdminAlert } = await import("@/lib/admin/adminAlerts.server");
+      await sendAdminAlert({
+        kind: "team_request_updated",
+        dedupeKey: `${data.requestId}:${req.updated_at}`,
+        detail: `${data.teamName}${data.teamTag ? ` [${data.teamTag}]` : ""}`,
+        path: "/admin/teams",
+      });
+    }
+    return { ok: true, data: null };
   });
 
 export const cancelTeamActivationRequest = createServerFn({ method: "POST" })
