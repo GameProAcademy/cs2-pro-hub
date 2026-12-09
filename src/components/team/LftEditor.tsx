@@ -3,9 +3,9 @@
  * on /profile. Being listed requires the individual public profile (checked again in the RPC).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { PublicProfileToggle } from "@/components/profile/PublicProfileToggle";
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
 import { useT, type TranslationKey } from "@/i18n";
 import {
@@ -101,13 +101,10 @@ function Form({
           </button>
         ))}
       </div>
+      {/* Missão 3 (F9): the real public-profile switch (same state as /profile), not a link. */}
+      <PublicProfileToggle />
       {!publicProfile ? (
-        <p className="text-sm text-muted-foreground">
-          {t("team.lft.needPublic")}{" "}
-          <Link to="/profile" className="font-semibold text-primary">
-            {t("team.act.goProfile")}
-          </Link>
-        </p>
+        <p className="text-sm text-muted-foreground">{t("team.lft.needPublic")}</p>
       ) : null}
       {compact ? null : (
         <>
