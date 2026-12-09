@@ -15,13 +15,13 @@ GRANT USAGE ON SCHEMA t TO authenticated; GRANT EXECUTE ON ALL FUNCTIONS IN SCHE
 \set p1 '10000000-0000-0000-0000-000000000001'
 \set p3 '10000000-0000-0000-0000-000000000003'
 \set p4 '10000000-0000-0000-0000-000000000004'
-INSERT INTO auth.users VALUES (:'adm','ia@gamepro.academy'),(:'u1','one@x.com'),(:'u2','two@x.com'),(:'u3','three@x.com'),(:'u4','four@x.com');
+INSERT INTO auth.users VALUES (:'adm','ia@gamepro.academy'),(:'u1','one@example.com'),(:'u2','two@example.com'),(:'u3','three@example.com'),(:'u4','four@example.com');
 INSERT INTO public.profiles (id,email,nickname,role,created_at,last_login_at) VALUES
  (:'adm','ia@gamepro.academy','ia','admin_master', now()-interval '200 days', now()),
- (:'u1','one@x.com','one','player', now()-interval '90 days', now()-interval '40 days'),
- (:'u2','two@x.com','two','player', now()-interval '90 days', now()-interval '25 days'),
- (:'u3','three@x.com','three','player', now()-interval '90 days', now()-interval '1 day'),
- (:'u4','four@x.com','four','player', now()-interval '90 days', now()-interval '1 day');
+ (:'u1','one@example.com','one','player', now()-interval '90 days', now()-interval '40 days'),
+ (:'u2','two@example.com','two','player', now()-interval '90 days', now()-interval '25 days'),
+ (:'u3','three@example.com','three','player', now()-interval '90 days', now()-interval '1 day'),
+ (:'u4','four@example.com','four','player', now()-interval '90 days', now()-interval '1 day');
 INSERT INTO public.user_roles VALUES (:'adm','admin_master');
 INSERT INTO public.player_profiles (id,user_id,nickname) VALUES (:'p1',:'u1','one'),(:'p3',:'u3','three'),(:'p4',:'u4','four');
 
@@ -52,12 +52,12 @@ SELECT t.act(:'adm'); SELECT public.admin_revoke_ban(:'ban4', 'trocar por combin
 SELECT public.admin_ban_account(:'u4', 'combined', 'fraude em torneio', 0) AS ban4b \gset
 SELECT public.admin_ban_account(:'u4', 'ip', 'abuso de cadastro', 90) AS ban4ip \gset
 RESET ROLE;
-SELECT t.ok(public.account_ban_check('FOUR@x.com ', '192.0.2.4'), 'combined matches (normalized e-mail)');
-SELECT t.ok(public.account_ban_check('other@x.com', '192.0.2.4'), 'ip ban matches any e-mail');
+SELECT t.ok(public.account_ban_check('FOUR@Example.com ', '192.0.2.4'), 'combined matches (normalized e-mail)');
+SELECT t.ok(public.account_ban_check('other@example.com', '192.0.2.4'), 'ip ban matches any e-mail');
 SELECT t.ok((SELECT expires_at <= created_at + interval '30 days' FROM public.account_bans WHERE id=:'ban4ip'), 'IP ban capped at 30 days');
 SET ROLE authenticated; SELECT t.act(:'adm'); SELECT public.admin_revoke_ban(:'ban4ip', 'falso positivo'); RESET ROLE;
-SELECT t.ok(NOT public.account_ban_check('other@x.com', '192.0.2.4'), 'revoked ip ban no longer matches');
-SELECT t.ok(NOT public.account_ban_check('four@x.com', '192.0.2.99'), 'combined needs both');
+SELECT t.ok(NOT public.account_ban_check('other@example.com', '192.0.2.4'), 'revoked ip ban no longer matches');
+SELECT t.ok(NOT public.account_ban_check('four@example.com', '192.0.2.99'), 'combined needs both');
 SELECT t.ok(NOT EXISTS (SELECT 1 FROM public.account_bans WHERE email_hash ~ '@' OR ip_hash ~ '\.'), 'only hashes stored');
 SELECT t.err($$INSERT INTO public.account_bans (kind, ip_hash, reason) VALUES ('ip', repeat('a',64), 'sem prazo')$$, 'check');
 
@@ -113,19 +113,19 @@ INSERT INTO public.raw_evidence_artifacts (upload_id, job_id) VALUES ('20000000-
 -- requests
 SET ROLE authenticated; SELECT t.act(:'adm');
 SELECT t.ok(public.admin_account_deletion_impact(:'u1')->'blockers' ? 'NOT_INACTIVE', 'active cannot be deleted');
-SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'one@x.com','teste')$$, :'u1'), 'NOT_INACTIVE');
+SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'one@example.com','teste')$$, :'u1'), 'NOT_INACTIVE');
 SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'ia@gamepro.academy','teste')$$, :'adm'), 'ADMIN_SELF_DELETE');
 RESET ROLE;
 SELECT set_config('cs2.deactivation_reason', 'admin', false);
 UPDATE public.profiles SET status='inactive' WHERE id=:'u1';
 SET ROLE authenticated; SELECT t.act(:'adm');
-SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'wrong@x.com','teste')$$, :'u1'), 'ADMIN_CONFIRMATION_MISMATCH');
+SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'wrong@example.com','teste')$$, :'u1'), 'ADMIN_CONFIRMATION_MISMATCH');
 SELECT t.ok(public.admin_account_deletion_impact(:'u1')->>'mode' = 'erase', 'mutable evidence only: erase');
 SELECT t.ok((public.admin_account_deletion_impact(:'u1')->>'sharedMatchesPreserved')::int = 1, 'one shared match');
-SELECT public.admin_request_account_deletion(:'u1', ' ONE@x.com ', 'pedido do titular') AS job \gset
-SELECT t.ok(public.admin_request_account_deletion(:'u1', 'one@x.com', 'pedido do titular') = :'job', 'idempotent request');
+SELECT public.admin_request_account_deletion(:'u1', ' ONE@example.com ', 'pedido do titular') AS job \gset
+SELECT t.ok(public.admin_request_account_deletion(:'u1', 'one@example.com', 'pedido do titular') = :'job', 'idempotent request');
 SELECT t.act(:'u3');
-SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'one@x.com','x x')$$, :'u1'), 'ADMIN_FORBIDDEN');
+SELECT t.err(format($$SELECT public.admin_request_account_deletion(%L,'one@example.com','x x')$$, :'u1'), 'ADMIN_FORBIDDEN');
 RESET ROLE;
 SELECT public.account_deletion_prepare(:'job') AS prep \gset
 SELECT t.ok((:'prep'::jsonb->'uploads') @> '["u1/a.dem","u1/b.dem"]'::jsonb, 'storage paths returned');
@@ -151,7 +151,7 @@ INSERT INTO public.raw_admission_decisions (job_id) VALUES ('30000000-0000-0000-
 UPDATE public.profiles SET status='inactive' WHERE id=:'u2';
 SET ROLE authenticated; SELECT t.act(:'adm');
 SELECT t.ok(public.admin_account_deletion_impact(:'u2')->>'mode' = 'anonymize', 'immutable ledger: anonymize');
-SELECT public.admin_request_account_deletion(:'u2', 'two@x.com', 'pedido do titular') AS job2 \gset
+SELECT public.admin_request_account_deletion(:'u2', 'two@example.com', 'pedido do titular') AS job2 \gset
 RESET ROLE;
 SELECT public.account_deletion_prepare(:'job2');
 SELECT t.ok((SELECT nickname IS NULL AND NOT public_profile FROM public.player_profiles WHERE user_id=:'u2'), 'anonymized player');
@@ -162,7 +162,7 @@ SELECT t.ok((SELECT mode FROM public.deleted_accounts WHERE job_id=:'job2')='ano
 -- failure path: retries up to 5 then failed
 UPDATE public.profiles SET status='inactive' WHERE id=:'u3';
 SET ROLE authenticated; SELECT t.act(:'adm');
-SELECT public.admin_request_account_deletion(:'u3', 'three@x.com', 'teste falha') AS job3 \gset
+SELECT public.admin_request_account_deletion(:'u3', 'three@example.com', 'teste falha') AS job3 \gset
 RESET ROLE;
 SELECT public.account_deletion_prepare(:'job3');
 SELECT public.account_deletion_finish(:'job3', false, 'STORAGE_FAILED');
