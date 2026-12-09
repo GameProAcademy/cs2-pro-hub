@@ -46,7 +46,9 @@ describe("Missão 3 · F4 — Sender adapter", () => {
   it("subscribe: language group only, no automation, bearer token", async () => {
     const { f, calls } = fakeFetch();
     const p = createSenderProvider("tok", f);
-    expect(await p.subscribe({ email: "a@example.com", firstName: "Ana", locale: "pt-BR" })).toEqual({
+    expect(
+      await p.subscribe({ email: "a@example.com", firstName: "Ana", locale: "pt-BR" }),
+    ).toEqual({
       ok: true,
     });
     const post = calls.find((c) => c.method === "POST" && c.url.endsWith("/subscribers"))!;
