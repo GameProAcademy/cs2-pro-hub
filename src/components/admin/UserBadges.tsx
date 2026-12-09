@@ -20,10 +20,7 @@ export function StatusBadge({ status }: { status: AccountStatus }) {
     >
       <span
         aria-hidden
-        className={cn(
-          "size-1.5 rounded-full",
-          status === "active" ? "bg-success" : "bg-warning",
-        )}
+        className={cn("size-1.5 rounded-full", status === "active" ? "bg-success" : "bg-warning")}
       />
       {t(`admin.status.${status}`)}
     </span>
