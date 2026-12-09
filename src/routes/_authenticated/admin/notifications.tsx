@@ -1,3 +1,4 @@
+import { MarketingPanel } from "@/components/admin/MarketingPanel";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -91,6 +92,8 @@ function AdminNotificationsPage() {
           <p className="text-xs text-muted-foreground">{t("adminNotify.channels")}</p>
         </div>
       )}
+      {/* Missão 3 (F4): marketing contacts (Sender) */}
+      <MarketingPanel />
     </AdminShell>
   );
 }
