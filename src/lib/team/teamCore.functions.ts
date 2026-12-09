@@ -3,6 +3,7 @@
  * decisions. Every database write is an RPC executed with the CALLER's own client (the RPC checks
  * auth.uid(), role and state); the service role is used only server-side to fan out notices.
  */
+import type { TeamNavPerms } from "@/lib/team/teamNav";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -46,12 +47,26 @@ export interface MyTeamSummary {
   tag: string | null;
   status: TeamStatus;
   myRole: "owner" | "coach" | "player";
+  /** The caller's own permissions (owner has all). Display only: every RPC re-checks them. */
+  perms: TeamNavPerms;
 }
 
 export interface MyTeamState {
   team: MyTeamSummary | null;
   request: ActivationRequestView | null;
   hasPlayerProfile: boolean;
+}
+
+function navPerms(role: string, isCoach: boolean, p: Record<string, unknown>): TeamNavPerms {
+  const owner = role === "owner";
+  const has = (k: string) => owner || p[k] === true;
+  return {
+    staff: owner || role === "coach" || isCoach,
+    invite: has("invite"),
+    manageApplications: has("manage_applications"),
+    publishListing: has("publish_listing"),
+    editBoard: has("edit_board"),
+  };
 }
 
 function requestView(r: Record<string, unknown>): ActivationRequestView {
@@ -81,7 +96,7 @@ export const getMyTeamState = createServerFn({ method: "GET" })
     const [member, request, profile] = await Promise.all([
       db
         .from("team_members")
-        .select("admin_role, team:teams(id, slug, name, tag, status)")
+        .select("admin_role, is_coach, permissions, team:teams(id, slug, name, tag, status)")
         .eq("user_id", context.userId)
         .is("left_at", null)
         .maybeSingle(),
@@ -104,6 +119,11 @@ export const getMyTeamState = createServerFn({ method: "GET" })
             tag: (t["tag"] as string | null) ?? null,
             status: t["status"] as TeamStatus,
             myRole: member.data.admin_role,
+            perms: navPerms(
+              member.data.admin_role as string,
+              member.data.is_coach === true,
+              (member.data.permissions as Record<string, unknown> | null) ?? {},
+            ),
           }
         : null,
       request: request.data ? requestView(request.data) : null,
@@ -125,6 +145,23 @@ export const requestTeamActivation = createServerFn({ method: "POST" })
       _competitive_goal: data.competitiveGoal,
     });
     if (error) return { ok: false, error: teamErrorCode(error) };
+    // confirmation to the requester (e-mail + in-app) and an in-app notice to the admin masters
+    const { notifyTeamEvent, notifyAdminMasters } = await import("@/lib/team/teamNotify.server");
+    await notifyTeamEvent({
+      event: "request_received",
+      userIds: [context.userId],
+      teamName: data.teamName,
+      reason: null,
+      path: "/team/activate",
+      eventKey: id as string,
+    });
+    await notifyAdminMasters({
+      type: "team_request_pending_admin",
+      path: "/admin",
+      teamName: data.teamName,
+      eventKey: id as string,
+      exceptUserId: context.userId,
+    });
     return { ok: true, data: { id: id as string } };
   });
 

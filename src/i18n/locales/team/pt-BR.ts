@@ -292,15 +292,16 @@ export const teamPtBR = {
   "tut.area-team-activate.approval.body":
     "A administração analisa o pedido. Aprovado, você cria o time aqui mesmo e vira o dono.",
   "tut.area-team.title": "Meu time",
-  "tut.area-team.desc": "O elenco e os convites do seu time.",
+  "tut.area-team.desc": "Sua área em Times: como jogador ou como membro de uma equipe.",
   "tut.area-team.intro.title": "A área do time",
-  "tut.area-team.intro.body": "Tudo do seu time fica aqui. Só os membros veem esta área.",
-  "tut.area-team.roster.title": "Elenco",
+  "tut.area-team.intro.body":
+    "Sem equipe, esta é a sua área de jogador. Quando você entra em uma equipe, ela vira a página do time.",
+  "tut.area-team.roster.title": "Encontrar time e elenco",
   "tut.area-team.roster.body":
-    "Cinco titulares, duas reservas e o técnico. Vagas abertas aparecem tracejadas.",
-  "tut.area-team.invite.title": "Convidar",
+    "Jogador: encontre times com vagas e acompanhe candidaturas e tryouts. Membro: aqui fica o elenco — cinco titulares, duas reservas e o técnico.",
+  "tut.area-team.invite.title": "Criar equipe e convidar",
   "tut.area-team.invite.body":
-    "Convide pelo ID público, por e-mail ou por um link para o WhatsApp. Cada convite vale 7 dias.",
+    "Jogador: peça a criação da sua equipe; um administrador aprova antes de liberar a gestão. Dono: convide pelo ID público, por e-mail ou por link (7 dias).",
   "tut.area-team-invites.title": "Convites recebidos",
   "tut.area-team-invites.desc": "Como aceitar um convite de time.",
   "tut.area-team-invites.intro.title": "Seus convites",
@@ -882,4 +883,43 @@ export const teamPtBR = {
   "tut.area-team-calendar.events.title": "Agenda",
   "tut.area-team-calendar.events.body":
     "Dono e técnico agendam treinos, partidas, revisões e tryouts. O horário aparece no fuso de cada um.",
+  "team.nav.playerHome": "Painel do jogador",
+  "team.nav.create": "Criar equipe",
+  "team.gate.noTeamTitle": "Disponível para membros de uma equipe",
+  "team.gate.noTeamBody":
+    "Você ainda não está em uma equipe ativa. Encontre um time, responda a convites ou peça a criação da sua equipe.",
+  "team.gate.noPermTitle": "Sem permissão para esta área",
+  "team.gate.noPermBody": "O dono da equipe controla quem acessa esta ferramenta.",
+  "team.gate.back": "Voltar para Times",
+  "team.player.title": "Times",
+  "team.player.description":
+    "Encontre uma equipe, mostre que está disponível e acompanhe candidaturas, tryouts e convites.",
+  "team.player.finder.title": "Encontrar um time",
+  "team.player.finder.body":
+    "Times com vagas, filtros e candidatura. Lá também ficam seu perfil LFT, suas candidaturas e seus tryouts.",
+  "team.player.invites.title": "Convites recebidos",
+  "team.player.invites.body":
+    "Responda aos convites de equipes. Aceitar exige o seu consentimento.",
+  "team.player.create.title": "Criar uma equipe",
+  "team.player.create.body":
+    "Envie os dados da equipe. Um administrador analisa o pedido antes de liberar a gestão do time.",
+  "team.player.open": "Abrir",
+  "team.player.banner.pending":
+    "Seu pedido de equipe aguarda aprovação de um administrador. Enquanto isso, você usa Times como jogador.",
+  "team.player.banner.changes": "O administrador pediu ajustes no seu pedido de equipe.",
+  "team.player.banner.approved":
+    "Pedido aprovado! Falta só criar a equipe para liberar a gestão do time.",
+  "team.player.banner.rejected":
+    "Seu pedido de equipe não foi aprovado. Você continua com todas as ferramentas de jogador e pode enviar um novo pedido.",
+  "team.player.banner.reason": "Motivo",
+  "team.player.banner.follow": "Acompanhar pedido",
+  "team.notify.request_received.title": "Pedido de equipe recebido",
+  "team.notify.request_received.body": "{team} aguarda aprovação de um administrador.",
+  "team.notify.request_pending_admin.title": "Novo pedido de equipe",
+  "team.notify.request_pending_admin.body": "{team} aguarda decisão no painel de Times.",
+  "team.notify.team_dissolved.title": "Equipe dissolvida",
+  "team.notify.team_dissolved.body":
+    "{team} foi dissolvida. Você voltou a usar Times como jogador.",
+  "team.err.TEAM_SELF_DECISION":
+    "Um administrador não pode decidir sobre a própria equipe. Outro administrador precisa decidir.",
 } as const;

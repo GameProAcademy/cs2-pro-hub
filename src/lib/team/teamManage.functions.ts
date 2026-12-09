@@ -299,5 +299,25 @@ export const archiveTeam = createServerFn({ method: "POST" })
     if (!team || team.name !== data.confirmName.trim()) {
       return { ok: false as const, error: "TEAM_BAD_NAME" as const };
     }
-    return call(context.supabase, "archive_team", { _team_id: data.teamId });
+    // members released by the dissolution (read before: afterwards the owner no longer sees them)
+    const { data: before } = await (context.supabase as Db)
+      .from("team_members")
+      .select("user_id")
+      .eq("team_id", data.teamId)
+      .is("left_at", null);
+    const result = await call(context.supabase, "archive_team", { _team_id: data.teamId });
+    if (result.ok) {
+      const { notifyTeamEvent } = await import("@/lib/team/teamNotify.server");
+      await notifyTeamEvent({
+        event: "team_dissolved",
+        userIds: ((before ?? []) as Array<{ user_id: string }>)
+          .map((m) => m.user_id)
+          .filter((u) => u !== context.userId),
+        teamName: team.name as string,
+        reason: null,
+        path: "/teams",
+        eventKey: data.teamId,
+      });
+    }
+    return result;
   });

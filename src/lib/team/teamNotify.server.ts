@@ -100,3 +100,55 @@ export async function notifyTeamEvent(notice: TeamEventNotice): Promise<TeamNoti
   );
   return result;
 }
+
+/**
+ * In-app notice to every admin master (never e-mail: the admin panel is the work queue).
+ * The requester is skipped so an admin never "notifies himself" about his own request.
+ */
+export async function notifyAdminMasters(notice: {
+  type: string;
+  path: string;
+  teamName: string;
+  eventKey: string;
+  exceptUserId: string;
+}): Promise<number> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as {
+      from: (t: string) => {
+        select: (c: string) => {
+          eq: (k: string, v: string) => PromiseLike<{ data: Array<{ user_id: string }> | null }>;
+        };
+      };
+      rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
+    };
+    const { data } = await db.from("user_roles").select("user_id").eq("role", "admin_master");
+    const admins = [...new Set((data ?? []).map((r) => r.user_id))].filter(
+      (u) => u !== notice.exceptUserId,
+    );
+    await Promise.all(
+      admins.map((userId) =>
+        db.rpc("notification_ingest", {
+          p_user_id: userId,
+          p_events: [
+            {
+              type: notice.type,
+              version: 1,
+              category: "operational",
+              occurred_at: new Date().toISOString(),
+              source: "team",
+              source_ref: notice.eventKey.slice(0, 80),
+              payload: {},
+              idempotency_key: `${notice.type}:${notice.eventKey}:${userId}`.slice(0, 160),
+              link: notice.path,
+              params: { team: notice.teamName },
+            },
+          ],
+        }),
+      ),
+    );
+    return admins.length;
+  } catch {
+    return 0;
+  }
+}
