@@ -30,6 +30,11 @@ import {
   type Health,
 } from "@/components/admin/AdminKit";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  AdminAlertSettingsCard,
+  CommandCenterTeams,
+  PendingActionsBanner,
+} from "@/components/admin/CommandCenterTeams";
 import type { AdminPath } from "@/components/admin/adminNav";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState, ErrorState } from "@/components/common/States";
@@ -327,6 +332,9 @@ function AdminOverviewPage() {
         </ul>
       </section>
 
+      {/* Missão 3 (F3): pending actions (only when something waits) */}
+      <PendingActionsBanner />
+
       {/* 2. Key indicators */}
       <section aria-labelledby="cc-users" className="space-y-3">
         <SectionHeading id="cc-users" icon={Users} label={t("adminx.group.users")} />
@@ -379,6 +387,10 @@ function AdminOverviewPage() {
           </div>
         )}
       </section>
+
+      {/* Missão 3 (F3): teams and administrator e-mail alerts */}
+      <CommandCenterTeams />
+      <AdminAlertSettingsCard />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {/* 3. Operations */}
