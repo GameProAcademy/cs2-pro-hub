@@ -13,16 +13,14 @@ export function StatusBadge({ status }: { status: AccountStatus }) {
         "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
         status === "active"
           ? "border-success/35 bg-success/10 text-success"
-          : "border-border-strong bg-secondary text-muted-foreground",
+          : // Missão 3 (F2): inactive accounts carry an orange tag
+            "border-warning/50 bg-warning/15 text-warning",
       )}
       data-user-status={status}
     >
       <span
         aria-hidden
-        className={cn(
-          "size-1.5 rounded-full",
-          status === "active" ? "bg-success" : "bg-muted-foreground/60",
-        )}
+        className={cn("size-1.5 rounded-full", status === "active" ? "bg-success" : "bg-warning")}
       />
       {t(`admin.status.${status}`)}
     </span>

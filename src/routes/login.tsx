@@ -9,7 +9,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useT, type TranslationKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { authErrorKey, fetchAccountStatus, isValidEmail, touchLastLogin } from "@/lib/auth";
+import { checkSignIn, type SignInVerdict } from "@/lib/account/accountLifecycle.functions";
+import { authErrorKey, fetchAccountStatus, isValidEmail } from "@/lib/auth";
 import { SafeForm } from "@/components/common/SafeForm";
 import { FACEIT_LOGIN_REASONS, type FaceitLoginReason } from "@/lib/faceit/faceitLogin";
 import { getAdminSessionProbe } from "@/lib/admin.functions";
@@ -121,9 +122,22 @@ function LoginPage() {
       return;
     }
 
+    // Missão 3 (F2): the server records the IP (Cloudflare header only), enforces bans and says
+    // where the person may go. Blocked → the same generic message, never the reason.
+    let verdict: SignInVerdict = "blocked";
+    try {
+      verdict = (await checkSignIn()).verdict;
+    } catch {
+      verdict = "blocked";
+    }
+    if (verdict === "reactivate") {
+      setLoading(false);
+      navigate({ to: "/reactivate", replace: true });
+      return;
+    }
     // Fail-closed: only a confirmed active profile is allowed through; RLS
     // remains the security layer in the database.
-    const status = await fetchAccountStatus(data.user.id);
+    const status = verdict === "active" ? await fetchAccountStatus(data.user.id) : "inactive";
     if (status !== "active") {
       await supabase.auth.signOut();
       setLoading(false);
@@ -131,7 +145,6 @@ function LoginPage() {
       return;
     }
 
-    await touchLastLogin();
     // VGLX: the Master Admin lands on the Command Center. The role is resolved server-side;
     // a failed probe is treated as "not admin" (the dashboard), never as access.
     let isAdmin = false;

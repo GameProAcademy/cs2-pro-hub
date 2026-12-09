@@ -1,3 +1,4 @@
+import { signupPrecheck } from "@/lib/account/accountLifecycle.functions";
 import { MARKETING_CONSENT_VERSION } from "@/lib/marketing/provider";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -108,6 +109,13 @@ function RegisterPage() {
     if (password !== confirm) return setError(t("register.passwordMismatch"));
 
     setLoading(true);
+    // Missão 3 (F2): advisory ban check (generic answer, never which indicator); the binding
+    // enforcement happens at sign-in on the server.
+    const pre = await signupPrecheck({ data: { email: email.trim() } }).catch(() => ({ ok: true }));
+    if (!pre.ok) {
+      setLoading(false);
+      return setError(t("m3.account.signupBlocked" as TranslationKey));
+    }
     // The existing database trigger creates profiles/player_profiles from this
     // metadata — no extra insert is performed here.
     const { data, error: signUpError } = await supabase.auth.signUp({
