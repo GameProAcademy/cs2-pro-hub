@@ -1,3 +1,4 @@
+import { MarketingConsentCard } from "@/components/profile/MarketingConsentCard";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -417,6 +418,7 @@ function ProfilePage() {
                 <AvatarCard embedded />
               </ChartCard>
               <PublicProfileCard />
+              <MarketingConsentCard />
               <ProfileTeamCard />
               <VerificationCard result={verification} />
               <PasswordCard />

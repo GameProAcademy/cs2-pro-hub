@@ -153,4 +153,21 @@ export const m3Fr = {
   "m3.admin.deleted.reason": "Motif",
   "m3.admin.deleted.when": "Quand",
   "m3.admin.deleted.pending": "Suppressions en cours",
+  "m3.marketing.title": "Nouveautés par e-mail",
+  "m3.marketing.consent":
+    "Je veux recevoir par e-mail les nouveautés, conseils d'entraînement et offres de CS2 PRO. Je peux me désinscrire à tout moment.",
+  "m3.marketing.since": "Activé le",
+  "m3.marketing.revokedSince": "Désactivé le",
+  "m3.marketing.error": "Impossible d'enregistrer. Réessaie.",
+  "m3.marketing.admin.title": "E-mail marketing (Sender)",
+  "m3.marketing.admin.ok": "Sender configuré. La synchronisation tourne toutes les 10 minutes.",
+  "m3.marketing.admin.notConfigured":
+    "Non configuré : il manque le secret SENDER_API_TOKEN (Lovable → Cloud → Secrets). Aucun contact n'est envoyé ; les consentements attendent dans la file.",
+  "m3.marketing.admin.granted": "Consentis",
+  "m3.marketing.admin.revoked": "Révoqués",
+  "m3.marketing.admin.pending": "En file",
+  "m3.marketing.admin.failed": "Échecs",
+  "m3.marketing.admin.groupMissing": "groupe absent",
+  "m3.marketing.admin.ensureGroups": "Créer les groupes manquants",
+  "m3.marketing.admin.syncNow": "Synchroniser",
 } as const;

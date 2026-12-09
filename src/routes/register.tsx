@@ -1,3 +1,4 @@
+import { MARKETING_CONSENT_VERSION } from "@/lib/marketing/provider";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -86,6 +87,8 @@ function RegisterPage() {
   const [platform, setPlatform] = useState("");
   const [goal, setGoal] = useState("");
 
+  // Missão 3 (F4): marketing consent — explicit, never pre-checked
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState(false);
@@ -120,6 +123,9 @@ function RegisterPage() {
           main_platform: platform || null,
           competitive_goal: goal || null,
           locale,
+          ...(marketingOptIn
+            ? { marketing_opt_in: "true", marketing_consent_version: MARKETING_CONSENT_VERSION }
+            : {}),
         },
       },
     });
@@ -351,6 +357,18 @@ function RegisterPage() {
           </p>
         ) : null}
 
+        <label
+          className="flex items-start gap-3 text-sm text-muted-foreground"
+          data-marketing-consent
+        >
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-primary"
+            checked={marketingOptIn}
+            onChange={(e) => setMarketingOptIn(e.target.checked)}
+          />
+          <span>{t("m3.marketing.consent" as TranslationKey)}</span>
+        </label>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? t("register.submitting") : t("register.submit")}
         </Button>
