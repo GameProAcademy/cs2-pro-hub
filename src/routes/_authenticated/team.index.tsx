@@ -15,6 +15,9 @@ import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/")({
   head: () => ({ meta: [{ title: "Meu time — CS2 PRO AI COACH" }] }),
+  // Missão 3 (F13): set when a member was sent here from /teams or /team/activate.
+  validateSearch: (search: Record<string, unknown>): { notice?: "already-member" } =>
+    search["notice"] === "already-member" ? { notice: "already-member" } : {},
   component: TeamHomePage,
 });
 
@@ -23,9 +26,19 @@ export const MY_TEAM_KEY = ["team", "mine"] as const;
 function TeamHomePage() {
   const t = useT();
   const team = useQuery({ queryKey: MY_TEAM_KEY, queryFn: () => getMyTeam() });
+  const { notice } = Route.useSearch();
   return (
     <AppShell>
       <div className="space-y-6">
+        {notice === "already-member" && team.data ? (
+          <p
+            role="status"
+            className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm text-foreground"
+            data-team-notice="already-member"
+          >
+            {t("team.notice.alreadyMember" as TranslationKey)}
+          </p>
+        ) : null}
         {team.isLoading ? (
           <div className="h-64 animate-pulse rounded-xl border border-border bg-card" />
         ) : !team.data ? (

@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
 import { TeamFinder } from "@/components/team/TeamFinder";
+import { PlayerOnlyGate } from "@/components/team/PlayerOnlyGate";
 import { useT } from "@/i18n";
 import { getMyTeamState } from "@/lib/team/teamCore.functions";
 
@@ -24,7 +25,9 @@ function TeamsFinderPage() {
           title={t("team.finder.title")}
           description={t("team.finder.description")}
         />
-        <TeamFinder inTeam={Boolean(state.data?.team)} />
+        <PlayerOnlyGate>
+          <TeamFinder inTeam={Boolean(state.data?.team)} />
+        </PlayerOnlyGate>
       </div>
     </AppShell>
   );
