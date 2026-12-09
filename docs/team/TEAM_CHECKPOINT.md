@@ -4,13 +4,13 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 
 ## Estado
 
-| Item                          | Valor                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fase atual                    | missão concluída (T0–T17) com pendências listadas em `TEAM_FINAL_VALIDATION.md` §5                                                                                                                                                                                                                                                                      |
-| Base auditada                 | `main` após #539; Railway inalterado; parser inalterado                                                                                                                                                                                                                                                                                                 |
-| Próxima ação                  | nenhuma obrigatória; ligar G3 quando houver contas reais com Steam e demos de time                                                                                                                                                                                                                                                                      |
-| Migrations de Times aplicadas | `20261208100000` T1, `20261208120000` T2, `20261208140000` T4, `20261208160000` T5, `20261208180000` T6, `20261208190000` T6b, `20261208200000` T7, `20261208210000` T9, `20261208220000` T10, `20261208230000` T8, `20261209000000` T11, `20261209010000` T12, `20261209020000` T13, `20261209030000` T14/T15; todas com RLS, sem anon, harness SQL OK |
-| Flags                         | `TEAM_FANOUT_ENABLED` desligada (G3 provado com dados simulados; ligar só com contas reais com Steam)                                                                                                                                                                                                                                                   |
+| Item                          | Valor                                                                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fase atual                    | hardening e prontidão de produção concluídos (#541–#545) — `TEAM_HARDENING_REPORT.md`                                                                                           |
+| Base auditada                 | `main` após #539; Railway inalterado; parser inalterado                                                                                                                         |
+| Próxima ação                  | nenhuma obrigatória; dependências externas em `TEAM_HARDENING_REPORT.md` §F                                                                                                     |
+| Migrations de Times aplicadas | 14 de T1–T15 + `20261209040000` (autodecisão), `20261209050000` (vínculo prancheta), `20261209060000` (G3 SteamID verificado); todas registradas, RLS, sem anon, harness SQL OK |
+| Flags                         | `TEAM_FANOUT_ENABLED` desligada (G3 provado com dados simulados; ligar só com contas reais com Steam)                                                                           |
 
 ## Fases
 
@@ -85,3 +85,9 @@ Missão: "MISSÃO MESTRA — CS2 PRO TIMES + TEAM FINDER" (2026-12-08). Plano: `
 - T6: jogador LFT sem apelido aparece como "Jogador <ID público>".
 - T13: prompt próprio `team-coach-v1` (`src/lib/team/coach/*`), contexto só de agregados do time (estatísticas, achados, ações abertas, títulos do playbook), sem histórico privado de membros; OpenRouter sem fallback (`AI_FALLBACK_PROVIDER` forçado a `none` na chamada); limite de 20 perguntas/hora por time no banco; o log de uso entra no expurgo de 30 dias.
 - T14: relatório `cs2.team-opponent-report.v1` só de partidas canônicas do próprio time ligadas pelo dono/técnico (sem fontes externas); "observado (N partidas)" e amostra pequena abaixo de 3; economia e posições recorrentes indisponíveis (não estão nas rodadas canônicas). T15: calendário (treino, partida oficial, revisão, tryout), escrita só dono/técnico, janela de 180 dias. Ambos entram no expurgo de 30 dias.
+
+## Hardening (2026-12-09)
+
+- #541 modo jogador e menu dinâmico; #542 vínculo prancheta e química por dupla; #543 G3 verificado, área de jogador antes da ativação (decisão do dono), auditoria de e-mails; #544 configurações antes da ativação; #545 relatório.
+- Validado em produção com es@ (pedido → aprovação do ia@ → criação → logo real → dissolução → expurgo do arquivo pelo job das 05:29, impressões digitais canônicas idênticas). Detalhes em `TEAM_HARDENING_REPORT.md`.
+- **Não repetir:** equipe descartável `equipo-qa-hardening` já expurgada (`purged-6acdf3b87030`); migrations 20261209040000/050000/060000 já aplicadas.

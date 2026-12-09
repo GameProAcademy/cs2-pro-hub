@@ -4,6 +4,7 @@
  * individual CS2 PRO Score exactly as pro-score-v1 reports it. Shortlist (private to the team),
  * invite by public ID and tryouts. Requires `invite` or `manage_applications` (tryouts: the latter).
  */
+import { compareFull, toggleCompare } from "@/lib/team/scoutCompare";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Star } from "lucide-react";
 import { useState } from "react";
@@ -581,14 +582,8 @@ export function TeamScout({ teamId }: { teamId: string }) {
               teamId={teamId}
               canTryout={page.canTryout}
               compared={cmp.includes(p.publicId)}
-              compareFull={cmp.length >= 4}
-              onCompare={() =>
-                setCmp((c) =>
-                  c.includes(p.publicId)
-                    ? c.filter((x) => x !== p.publicId)
-                    : [...c, p.publicId].slice(0, 4),
-                )
-              }
+              compareFull={compareFull(cmp)}
+              onCompare={() => setCmp((c) => toggleCompare(c, p.publicId))}
             />
           ))}
         </ul>
