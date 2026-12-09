@@ -2,8 +2,12 @@
  * VGL 5.0 — owner control for the public profile: private by default, one switch, the shareable
  * link, and an explicit list of what becomes visible (and what never does).
  */
+import {
+  PUBLIC_PROFILE_SETTINGS_KEY,
+  usePublicProfileSetting,
+} from "@/components/profile/PublicProfileToggle";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Swords } from "lucide-react";
 import { useState } from "react";
 
@@ -11,31 +15,16 @@ import { ChartCard } from "@/components/common/ChartCard";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useT } from "@/i18n";
-import {
-  getMyPublicProfileSettings,
-  setMyPublicProfile,
-  type PublicProfileSettings,
-} from "@/lib/publicProfile.functions";
+import { getMyPublicProfileSettings } from "@/lib/publicProfile.functions";
 
-export const PUBLIC_PROFILE_SETTINGS_KEY = ["public-profile-settings"] as const;
+export { PUBLIC_PROFILE_SETTINGS_KEY };
 
 export function PublicProfileCard() {
   const t = useT();
-  const qc = useQueryClient();
   const [copied, setCopied] = useState(false);
-  const q = useQuery({
-    queryKey: PUBLIC_PROFILE_SETTINGS_KEY,
-    queryFn: () => getMyPublicProfileSettings(),
-  });
-  const m = useMutation({
-    mutationFn: (isPublic: boolean) => setMyPublicProfile({ data: { isPublic } }),
-    onSuccess: (next: PublicProfileSettings) => {
-      qc.setQueryData(PUBLIC_PROFILE_SETTINGS_KEY, next);
-      if (next.publicId) void qc.invalidateQueries({ queryKey: ["public-profile", next.publicId] });
-    },
-  });
+  // Missão 3 (F9): same state and mutation as the LFT card's switch.
+  const { q, m, isPublic } = usePublicProfileSetting();
   const s = q.data;
-  const isPublic = m.isPending ? m.variables === true : s?.isPublic === true;
   const url =
     s?.publicId && typeof window !== "undefined"
       ? `${window.location.origin}/p/${s.publicId}`

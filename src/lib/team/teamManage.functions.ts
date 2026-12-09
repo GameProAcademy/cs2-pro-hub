@@ -5,6 +5,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { isCountryCode } from "@/lib/profile/taxonomy";
+import { regionOfCountry } from "@/lib/team/teamRegions";
+
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   COACH_MODES,
@@ -127,6 +130,12 @@ export const updateTeamProfile = createServerFn({ method: "POST" })
         contact: contactSchema,
       })
       .strict()
+      // Missão 3 (F12): a known country (the app's single catalog) inside the chosen region.
+      .refine((v) => v.country === null || isCountryCode(v.country), { path: ["country"] })
+      .refine(
+        (v) => v.country === null || v.region === null || regionOfCountry(v.country) === v.region,
+        { path: ["country"] },
+      )
       .parse(input),
   )
   .handler(({ context, data }) => {

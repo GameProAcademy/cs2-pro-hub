@@ -38,10 +38,12 @@ export type TeamRequestBanner = "none" | "pending" | "changes" | "approved" | "r
 
 export const PLAYER_SECTIONS = ["/team", "/teams", "/team/invites", "/team/activate"] as const;
 
-/** Member pages, in menu order. */
+/**
+ * Member pages, in menu order. Missão 3 (F13): no "/teams" (Team Finder) and no
+ * "/team/activate" (create a team) while the player belongs to a team.
+ */
 const MEMBER_SECTIONS = [
   "/team",
-  "/teams",
   "/team/matches",
   "/team/stats",
   "/team/lab",
@@ -98,7 +100,10 @@ export function teamSections(s: TeamNavInput): TeamSectionPath[] {
 }
 
 /** Sections shown while the state is still loading: only what every user can open. */
-export const LOADING_SECTIONS: TeamSectionPath[] = ["/team", "/teams"];
+export const LOADING_SECTIONS: TeamSectionPath[] = ["/team"];
+
+/** Pages only for players without a team (Team Finder, create a team). */
+export const PLAYER_ONLY_PATHS = ["/teams", "/team/activate"] as const;
 
 /** Whether a Times page may be shown for this state (pages outside Times are always allowed). */
 export function canOpenTeamPath(s: TeamNavInput, path: string): boolean {
