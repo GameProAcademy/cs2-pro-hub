@@ -21,6 +21,15 @@
       <p id="hint" class="hint"></p>
     </section>
 
+    <section class="panel" id="faceit-panel" hidden>
+      <p class="label">FACEIT</p>
+      <p id="faceit-offers" class="value">—</p>
+      <p class="hint">
+        Demos que você mesmo baixou na FACEIT nos últimos 15 minutos. Abra o CS2 PRO em Contas
+        Conectadas e use “Enviar demo da FACEIT”.
+      </p>
+    </section>
+
     <section class="panel">
       <p class="label">Plataformas</p>
       <ul id="platforms"></ul>
@@ -37,10 +46,12 @@
     </a>
     <p class="foot">
       As demos são buscadas com as suas próprias sessões neste navegador e enviadas pelo upload
-      normal do CS2 PRO. A extensão não guarda nada e nunca lê senhas ou cookies.
+      normal do CS2 PRO. A extensão não guarda nada em disco e nunca lê senhas ou cookies. Na FACEIT,
+      ela só usa os downloads que você mesmo fez, e nunca a API de downloads da FACEIT.
     </p>
     <script src="../adapters/steam.js"></script>
     <script src="../adapters/gamersclub.js"></script>
+    <script src="../adapters/faceit.js"></script>
     <script src="../core/allowlist.js"></script>
     <script src="popup.js"></script>
   </body>

@@ -65,11 +65,14 @@ describe("companion extension allowlist", () => {
       host_permissions: string[];
       content_scripts: Array<{ matches: string[] }>;
     };
-    // activeTab only (popup reads the current tab's URL on click); no storage/cookies/tabs/history.
-    expect(manifest.permissions).toEqual(["activeTab"]);
+    // activeTab (popup reads the current tab's URL on click); downloads (F5: notice the FACEIT demo the
+    // player downloaded themselves); storage (session-only, in-memory offers). No cookies/tabs/history.
+    expect(manifest.permissions).toEqual(["activeTab", "downloads", "storage"]);
     expect(
       manifest.host_permissions.every((h) =>
-        /steamcommunity\.com|steampowered\.com|valve\.net|gamersclub\.com\.br/.test(h),
+        /steamcommunity\.com|steampowered\.com|valve\.net|gamersclub\.com\.br|^https:\/\/\*\.faceit-cdn\.net\/\*$/.test(
+          h,
+        ),
       ),
     ).toBe(true);
     expect(
@@ -90,12 +93,19 @@ describe("companion extension allowlist", () => {
       "core/download.js",
       "adapters/steam.js",
       "adapters/gamersclub.js",
+      "adapters/faceit.js",
       "popup/popup.js",
     ]
       .map((f) => read(`extensions/match-importer/${f}`))
       .join("\n");
+    expect(code).not.toMatch(/chrome\.cookies|localStorage|indexedDB|document\.cookie/);
+    // Only the in-memory session area (cleared when the browser closes), never local/sync disk storage.
+    expect(code).not.toMatch(/chrome\.storage\.(local|sync|managed)/);
+    for (const use of code.match(/chrome\.storage\.\w+/g) ?? [])
+      expect(use).toBe("chrome.storage.session");
+    // FACEIT: no FACEIT API or page is ever read by the extension.
     expect(code).not.toMatch(
-      /chrome\.cookies|chrome\.storage|localStorage|indexedDB|document\.cookie/,
+      /open\.faceit\.com|api\.faceit\.com|downloads\/v1|www\.faceit\.com\/api/,
     );
     expect(code).not.toMatch(/gamepro\.network\/api|fetch\([^)]*gamepro/);
   });

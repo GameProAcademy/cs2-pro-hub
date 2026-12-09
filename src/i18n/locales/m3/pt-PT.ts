@@ -147,4 +147,43 @@ export const m3PtPT = {
   "m3.admin.deleted.reason": "Motivo",
   "m3.admin.deleted.when": "Quando",
   "m3.admin.deleted.pending": "Eliminações em curso",
+  "m3.marketing.title": "Novidades por e-mail",
+  "m3.marketing.consent":
+    "Quero receber por e-mail novidades, dicas de treino e ofertas do CS2 PRO. Posso cancelar quando quiser.",
+  "m3.marketing.since": "Ativado em",
+  "m3.marketing.revokedSince": "Desativado em",
+  "m3.marketing.error": "Não foi possível guardar agora. Tente de novo.",
+  "m3.marketing.admin.title": "E-mail marketing (Sender)",
+  "m3.marketing.admin.ok": "Sender configurado. A sincronização corre a cada 10 minutos.",
+  "m3.marketing.admin.notConfigured":
+    "Não configurado: falta o segredo SENDER_API_TOKEN (Lovable → Cloud → Secrets). Nenhum contacto é enviado; os consentimentos ficam na fila.",
+  "m3.marketing.admin.granted": "Com consentimento",
+  "m3.marketing.admin.revoked": "Revogados",
+  "m3.marketing.admin.pending": "Na fila",
+  "m3.marketing.admin.failed": "Falharam",
+  "m3.marketing.admin.groupMissing": "grupo ausente",
+  "m3.marketing.admin.ensureGroups": "Criar grupos em falta",
+  "m3.marketing.admin.syncNow": "Sincronizar agora",
+  "m3.faceitimp.title": "Enviar demo da FACEIT",
+  "m3.faceitimp.how":
+    "Na FACEIT, abra a sua partida e descarregue a demo pelo botão da própria FACEIT. Durante 15 minutos aparece aqui para a enviar ao CS2 PRO.",
+  "m3.faceitimp.privacy":
+    "A extensão não lê a sua conta FACEIT, cookies ou palavra-passe: só usa a transferência que fez.",
+  "m3.faceitimp.open": "Abrir FACEIT",
+  "m3.faceitimp.refresh": "Procurar transferências",
+  "m3.faceitimp.empty": "Nenhuma demo da FACEIT descarregada nos últimos 15 minutos.",
+  "m3.faceitimp.send": "Enviar",
+  "m3.faceitimp.sent": "Enviada. Acompanhe em As minhas partidas.",
+  "m3.faceitimp.duplicate": "Esta demo já tinha sido enviada.",
+  "m3.faceitimp.outdated":
+    "Atualize a extensão CS2 PRO — Match Importer para a versão 1.1.0 ou superior para importar da FACEIT.",
+  "m3.faceitimp.needExtension":
+    "Instale a extensão CS2 PRO — Match Importer (acima) para importar da FACEIT.",
+  "m3.faceitimp.error": "Não foi possível enviar ({code}).",
+  "m3.faceitimp.expired":
+    "A transferência expirou (15 minutos). Descarregue a demo de novo na FACEIT.",
+  "m3.faceitimp.notDemo": "O ficheiro descarregado não é uma demo de CS2.",
+  "m3.faceitimp.live.download": "A descarregar",
+  "m3.faceitimp.live.prepare": "A preparar",
+  "m3.faceitimp.live.upload": "A enviar",
 } as const;

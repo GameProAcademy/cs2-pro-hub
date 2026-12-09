@@ -74,7 +74,12 @@ describe("Contas Conectadas — wiring", () => {
       version: string;
     };
     const importer = read("src/components/integrations/MatchImporter.tsx");
-    expect(importer).toContain(`MATCH_IMPORTER_VERSION = "${manifest.version}"`);
+    // The app advertises the version PUBLISHED on the store; the source may be ahead while a new
+    // version awaits store review, but never behind.
+    const published = /MATCH_IMPORTER_VERSION = "(\d+)\.(\d+)\.(\d+)"/.exec(importer);
+    expect(published).not.toBeNull();
+    const num = (v: string[]) => v.reduce((a, n) => a * 1000 + Number(n), 0);
+    expect(num(manifest.version.split("."))).toBeGreaterThanOrEqual(num(published!.slice(1)));
     expect(() =>
       readFileSync(
         new URL(

@@ -147,4 +147,42 @@ export const m3En = {
   "m3.admin.deleted.reason": "Reason",
   "m3.admin.deleted.when": "When",
   "m3.admin.deleted.pending": "Deletions in progress",
+  "m3.marketing.title": "News by e-mail",
+  "m3.marketing.consent":
+    "I want to receive CS2 PRO news, training tips and offers by e-mail. I can opt out at any time.",
+  "m3.marketing.since": "On since",
+  "m3.marketing.revokedSince": "Off since",
+  "m3.marketing.error": "Could not save now. Try again.",
+  "m3.marketing.admin.title": "E-mail marketing (Sender)",
+  "m3.marketing.admin.ok": "Sender configured. Sync runs every 10 minutes.",
+  "m3.marketing.admin.notConfigured":
+    "Not configured: the SENDER_API_TOKEN secret is missing (Lovable → Cloud → Secrets). No contact is sent; consents wait in the queue.",
+  "m3.marketing.admin.granted": "Consented",
+  "m3.marketing.admin.revoked": "Revoked",
+  "m3.marketing.admin.pending": "Queued",
+  "m3.marketing.admin.failed": "Failed",
+  "m3.marketing.admin.groupMissing": "group missing",
+  "m3.marketing.admin.ensureGroups": "Create missing groups",
+  "m3.marketing.admin.syncNow": "Sync now",
+  "m3.faceitimp.title": "Send a FACEIT demo",
+  "m3.faceitimp.how":
+    "On FACEIT, open your match and download the demo with FACEIT's own button. Within 15 minutes it shows up here so you can send it to CS2 PRO.",
+  "m3.faceitimp.privacy":
+    "The extension does not read your FACEIT account, cookies or password: it only uses the download you made yourself.",
+  "m3.faceitimp.open": "Open FACEIT",
+  "m3.faceitimp.refresh": "Look for downloads",
+  "m3.faceitimp.empty": "No FACEIT demo downloaded in the last 15 minutes.",
+  "m3.faceitimp.send": "Send",
+  "m3.faceitimp.sent": "Sent. Follow it in My matches.",
+  "m3.faceitimp.duplicate": "This demo had already been sent.",
+  "m3.faceitimp.outdated":
+    "Update the CS2 PRO — Match Importer extension to version 1.1.0 or later to import from FACEIT.",
+  "m3.faceitimp.needExtension":
+    "Install the CS2 PRO — Match Importer extension (above) to import from FACEIT.",
+  "m3.faceitimp.error": "Could not send ({code}).",
+  "m3.faceitimp.expired": "The download expired (15 minutes). Download the demo again on FACEIT.",
+  "m3.faceitimp.notDemo": "The downloaded file is not a CS2 demo.",
+  "m3.faceitimp.live.download": "Downloading",
+  "m3.faceitimp.live.prepare": "Preparing",
+  "m3.faceitimp.live.upload": "Uploading",
 } as const;

@@ -24,6 +24,7 @@ import { FaceitPanel } from "@/components/integrations/FaceitPanel";
 import { GamersClubAccountCard } from "@/components/integrations/GamersClubAccountCard";
 import { extensionBlocked } from "@/components/integrations/ImporterEnvironment";
 import {
+  FaceitImportPanel,
   GamersClubImportPanel,
   MatchImporterCard,
   useMatchImporter,
@@ -160,6 +161,13 @@ function ConnectedAccountsPage() {
         <Section id="faceit" title="FACEIT">
           <div id="faceit" className="min-w-0">
             <FaceitPanel callback={faceitCallback} />
+            <div className="surface-panel mt-4 rounded-xl border border-border p-5">
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-foreground">
+                <Download className="size-4 text-primary" aria-hidden />
+                {t("m3.faceitimp.title")}
+              </h3>
+              <FaceitImportPanel env={env} />
+            </div>
           </div>
         </Section>
       </div>

@@ -39,6 +39,17 @@
       return;
     }
 
+    if (msg.op === "faceitOffers") {
+      chrome.runtime.sendMessage({ op: "faceitOffers" }, function (r) {
+        if (chrome.runtime.lastError || !r) {
+          reply({ id: msg.id, ok: false, code: "EXTENSION_ERROR" });
+          return;
+        }
+        reply({ id: msg.id, ok: r.ok, code: r.code, offers: r.offers || [] });
+      });
+      return;
+    }
+
     if (msg.op === "fetchText") {
       chrome.runtime.sendMessage({ op: "fetchText", url: msg.url }, function (r) {
         if (chrome.runtime.lastError || !r) {
@@ -101,7 +112,9 @@
           port.disconnect();
         }
       });
-      port.postMessage({ url: msg.url });
+      port.postMessage(
+        typeof msg.offerId === "string" ? { offerId: msg.offerId } : { url: msg.url },
+      );
     }
   });
 

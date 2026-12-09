@@ -2,14 +2,16 @@
 (function () {
   var A = self.CS2PRO_ALLOWLIST;
   var adapters = self.CS2PRO_ADAPTERS || {};
-  var LABEL = { steam: "Steam", gamersclub: "Gamers Club" };
+  var LABEL = { steam: "Steam", gamersclub: "Gamers Club", faceit: "FACEIT" };
   var HINT = {
     steam:
       "Partidas Steam: abra o CS2 PRO em Contas Conectadas e use “Buscar demos”. Esteja logado na Steam neste navegador.",
     gamersclub:
       "Partidas Gamers Club: abra o CS2 PRO em Contas Conectadas e use “Importar demos da GC”. Demos ficam 7 dias na GC.",
+    faceit:
+      "Partidas FACEIT: baixe a demo pelo botão da própria FACEIT; depois, no CS2 PRO (Contas Conectadas), use “Enviar demo da FACEIT”.",
     cs2pro: "CS2 PRO aberto — a extensão está ativa nesta aba.",
-    other: "Abra a Steam, a Gamers Club ou o CS2 PRO.",
+    other: "Abra a Steam, a Gamers Club, a FACEIT ou o CS2 PRO.",
   };
 
   document.getElementById("version").textContent = "v" + chrome.runtime.getManifest().version;
@@ -23,6 +25,17 @@
     li.appendChild(name);
     li.appendChild(state);
     list.appendChild(li);
+  });
+
+  chrome.storage.session.get("faceitOffers", function (r) {
+    var now = Date.now();
+    var offers = ((r && r.faceitOffers) || []).filter(function (o) {
+      return now - o.at < 15 * 60 * 1000;
+    });
+    if (!offers.length) return;
+    document.getElementById("faceit-panel").hidden = false;
+    document.getElementById("faceit-offers").textContent =
+      offers.length === 1 ? "1 demo pronta para enviar" : offers.length + " demos prontas para enviar";
   });
 
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
