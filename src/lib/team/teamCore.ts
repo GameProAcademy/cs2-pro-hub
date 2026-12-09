@@ -105,6 +105,7 @@ export const TEAM_ERROR_CODES = [
   "TEAM_APPLICATION_LIMIT",
   "TEAM_APPLICATION_ALREADY_OPEN",
   "TEAM_APPLICATION_CLOSED",
+  "TEAM_SELF_DECISION",
   "TEAM_UNKNOWN",
 ] as const;
 export type TeamErrorCode = (typeof TEAM_ERROR_CODES)[number];

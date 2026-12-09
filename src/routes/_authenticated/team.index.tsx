@@ -5,6 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
 import { TeamInvitePanel } from "@/components/team/TeamInvitePanel";
+import { PlayerHub } from "@/components/team/PlayerHub";
 import { TeamHubLinks } from "@/components/team/TeamHubLinks";
 import { OpenTeamActions } from "@/components/team/TeamReview";
 import { TeamRoster } from "@/components/team/TeamRoster";
@@ -30,19 +31,10 @@ function TeamHomePage() {
           <>
             <PageHeader
               eyebrow={t("team.eyebrow")}
-              title={t("team.home.noTeamTitle")}
-              description={t("team.home.noTeamBody")}
+              title={t("team.player.title")}
+              description={t("team.player.description")}
             />
-            <Link
-              to="/team/activate"
-              className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
-              data-team-activate-cta
-            >
-              {t("team.home.activate")}
-            </Link>
-            <Link to="/team/invites" className="ml-3 text-sm font-semibold text-primary">
-              {t("team.inv.myTitle")}
-            </Link>
+            <PlayerHub />
           </>
         ) : (
           <>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/common/PageHeader";
+import { TeamAccessGate } from "@/components/team/TeamAccessGate";
 import { AppShell } from "@/components/layout/AppShell";
 import { BoardScreen } from "@/components/team/TacticalLab";
 import { useT } from "@/i18n";
@@ -21,7 +22,9 @@ function TeamBoardPage() {
           title={t("team.lab.pageTitle")}
           description={t("team.lab.liveHint")}
         />
-        <BoardScreen boardId={boardId} />
+        <TeamAccessGate>
+          <BoardScreen boardId={boardId} />
+        </TeamAccessGate>
       </div>
     </AppShell>
   );

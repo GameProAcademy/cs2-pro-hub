@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/common/PageHeader";
+import { TeamAccessGate } from "@/components/team/TeamAccessGate";
 import { AppShell } from "@/components/layout/AppShell";
 import { TeamRecruit } from "@/components/team/TeamRecruit";
 import { useT } from "@/i18n";
@@ -23,15 +24,17 @@ function TeamRecruitPage() {
           title={t("team.rec.title")}
           description={t("team.rec.description")}
         />
-        {team.isLoading ? (
-          <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
-        ) : team.data ? (
-          <TeamRecruit teamId={team.data.id} />
-        ) : (
-          <Link to="/team/activate" className="text-sm font-semibold text-primary">
-            {t("team.home.activate")}
-          </Link>
-        )}
+        <TeamAccessGate>
+          {team.isLoading ? (
+            <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
+          ) : team.data ? (
+            <TeamRecruit teamId={team.data.id} />
+          ) : (
+            <Link to="/team/activate" className="text-sm font-semibold text-primary">
+              {t("team.home.activate")}
+            </Link>
+          )}
+        </TeamAccessGate>
       </div>
     </AppShell>
   );

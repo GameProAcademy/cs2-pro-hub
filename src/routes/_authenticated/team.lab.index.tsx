@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/common/PageHeader";
+import { TeamAccessGate } from "@/components/team/TeamAccessGate";
 import { AppShell } from "@/components/layout/AppShell";
 import { BoardList } from "@/components/team/TacticalLab";
 import { useT } from "@/i18n";
@@ -23,15 +24,17 @@ function TeamLabPage() {
           title={t("team.lab.pageTitle")}
           description={t("team.lab.description")}
         />
-        {team.isLoading ? (
-          <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
-        ) : team.data ? (
-          <BoardList />
-        ) : (
-          <Link to="/team/activate" className="text-sm font-semibold text-primary">
-            {t("team.home.activate")}
-          </Link>
-        )}
+        <TeamAccessGate>
+          {team.isLoading ? (
+            <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
+          ) : team.data ? (
+            <BoardList />
+          ) : (
+            <Link to="/team/activate" className="text-sm font-semibold text-primary">
+              {t("team.home.activate")}
+            </Link>
+          )}
+        </TeamAccessGate>
       </div>
     </AppShell>
   );

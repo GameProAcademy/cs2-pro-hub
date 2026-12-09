@@ -13,7 +13,9 @@ export type TeamEmailEvent =
   | "request_rejected"
   | "request_changes"
   | "team_suspended"
-  | "team_reactivated";
+  | "team_reactivated"
+  | "request_received"
+  | "team_dissolved";
 
 export interface TeamEmailInput {
   event: TeamEmailEvent;
@@ -275,6 +277,80 @@ const COPY: Record<TeamEmailEvent, Record<EmailLocale, Copy>> = {
       body: "La suspension est terminée. Toutes les fonctions de l'équipe fonctionnent de nouveau normalement.",
       state: "Active",
       cta: "Ouvrir l'équipe",
+    },
+  },
+  request_received: {
+    "pt-BR": {
+      subject: "Pedido de equipe recebido — CS2 PRO",
+      title: "Recebemos o seu pedido de equipe",
+      body: "Um administrador vai analisar o pedido. Enquanto isso, você continua usando Times como jogador: encontrar equipes, LFT, candidaturas e convites.",
+      state: "Aguardando aprovação de um administrador",
+      cta: "Acompanhar pedido",
+    },
+    "pt-PT": {
+      subject: "Pedido de equipa recebido — CS2 PRO",
+      title: "Recebemos o seu pedido de equipa",
+      body: "Um administrador vai analisar o pedido. Entretanto, continua a usar Equipas como jogador: procurar equipas, LFT, candidaturas e convites.",
+      state: "A aguardar aprovação de um administrador",
+      cta: "Acompanhar pedido",
+    },
+    en: {
+      subject: "Team request received — CS2 PRO",
+      title: "We received your team request",
+      body: "An administrator will review it. Meanwhile you keep using Teams as a player: find teams, LFT, applications and invites.",
+      state: "Waiting for an administrator",
+      cta: "Follow the request",
+    },
+    es: {
+      subject: "Solicitud de equipo recibida — CS2 PRO",
+      title: "Recibimos tu solicitud de equipo",
+      body: "Un administrador la revisará. Mientras tanto sigues usando Equipos como jugador: buscar equipos, LFT, candidaturas e invitaciones.",
+      state: "Esperando a un administrador",
+      cta: "Seguir la solicitud",
+    },
+    fr: {
+      subject: "Demande d'équipe reçue — CS2 PRO",
+      title: "Nous avons reçu votre demande d'équipe",
+      body: "Un administrateur va l'examiner. En attendant, vous utilisez Équipes en tant que joueur : trouver une équipe, LFT, candidatures et invitations.",
+      state: "En attente d'un administrateur",
+      cta: "Suivre la demande",
+    },
+  },
+  team_dissolved: {
+    "pt-BR": {
+      subject: "Equipe dissolvida — CS2 PRO",
+      title: "A equipe foi dissolvida",
+      body: "O dono dissolveu a equipe. Você voltou para Times como jogador e mantém todo o seu histórico individual. Os dados da equipe são apagados em 30 dias.",
+      state: "Dissolvida",
+      cta: "Encontrar um time",
+    },
+    "pt-PT": {
+      subject: "Equipa dissolvida — CS2 PRO",
+      title: "A equipa foi dissolvida",
+      body: "O dono dissolveu a equipa. Voltou a Equipas como jogador e mantém todo o seu histórico individual. Os dados da equipa são apagados em 30 dias.",
+      state: "Dissolvida",
+      cta: "Encontrar uma equipa",
+    },
+    en: {
+      subject: "Team dissolved — CS2 PRO",
+      title: "The team was dissolved",
+      body: "The owner dissolved the team. You are back in Teams as a player and keep all your individual history. Team data is deleted after 30 days.",
+      state: "Dissolved",
+      cta: "Find a team",
+    },
+    es: {
+      subject: "Equipo disuelto — CS2 PRO",
+      title: "El equipo fue disuelto",
+      body: "El dueño disolvió el equipo. Vuelves a Equipos como jugador y conservas todo tu historial individual. Los datos del equipo se borran en 30 días.",
+      state: "Disuelto",
+      cta: "Encontrar un equipo",
+    },
+    fr: {
+      subject: "Équipe dissoute — CS2 PRO",
+      title: "L'équipe a été dissoute",
+      body: "Le propriétaire a dissous l'équipe. Vous revenez à Équipes en tant que joueur et gardez tout votre historique individuel. Les données de l'équipe sont supprimées après 30 jours.",
+      state: "Dissoute",
+      cta: "Trouver une équipe",
     },
   },
 };

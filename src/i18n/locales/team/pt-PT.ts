@@ -293,15 +293,16 @@ export const teamPtPT = {
   "tut.area-team-activate.approval.body":
     "A administração analisa o pedido. Aprovado, cria a equipa aqui mesmo e torna-se o dono.",
   "tut.area-team.title": "A minha equipa",
-  "tut.area-team.desc": "O plantel e os convites da sua equipa.",
+  "tut.area-team.desc": "A sua área em Equipas: como jogador ou como membro de uma equipa.",
   "tut.area-team.intro.title": "A área da equipa",
-  "tut.area-team.intro.body": "Tudo da sua equipa fica aqui. Só os membros veem esta área.",
-  "tut.area-team.roster.title": "Plantel",
+  "tut.area-team.intro.body":
+    "Sem equipa, esta é a sua área de jogador. Quando entra numa equipa, passa a ser a página da equipa.",
+  "tut.area-team.roster.title": "Encontrar equipa e plantel",
   "tut.area-team.roster.body":
-    "Cinco titulares, dois suplentes e o treinador. As vagas abertas aparecem tracejadas.",
-  "tut.area-team.invite.title": "Convidar",
+    "Jogador: encontre equipas com vagas e acompanhe candidaturas e tryouts. Membro: aqui fica o plantel — cinco titulares, dois suplentes e o treinador.",
+  "tut.area-team.invite.title": "Criar equipa e convidar",
   "tut.area-team.invite.body":
-    "Convide pelo ID público, por e-mail ou por uma ligação para o WhatsApp. Cada convite vale 7 dias.",
+    "Jogador: peça a sua própria equipa; um administrador aprova antes de libertar a gestão. Dono: convide pelo ID público, e-mail ou ligação (7 dias).",
   "tut.area-team-invites.title": "Convites recebidos",
   "tut.area-team-invites.desc": "Como aceitar um convite de equipa.",
   "tut.area-team-invites.intro.title": "Os seus convites",
@@ -878,4 +879,40 @@ export const teamPtPT = {
   "tut.area-team-calendar.events.title": "Agenda",
   "tut.area-team-calendar.events.body":
     "Dono e treinador agendam treinos, jogos, revisões e tryouts. A hora aparece no fuso de cada um.",
+  "team.nav.playerHome": "Painel do jogador",
+  "team.nav.create": "Criar equipa",
+  "team.gate.noTeamTitle": "Disponível para membros de uma equipa",
+  "team.gate.noTeamBody":
+    "Ainda não está numa equipa ativa. Encontre uma equipa, responda a convites ou peça a criação da sua.",
+  "team.gate.noPermTitle": "Sem permissão para esta área",
+  "team.gate.noPermBody": "O dono da equipa controla quem usa esta ferramenta.",
+  "team.gate.back": "Voltar a Equipas",
+  "team.player.title": "Equipas",
+  "team.player.description":
+    "Encontre uma equipa, mostre que está disponível e acompanhe candidaturas, tryouts e convites.",
+  "team.player.finder.title": "Encontrar uma equipa",
+  "team.player.finder.body":
+    "Equipas com vagas, filtros e candidatura. Lá também ficam o seu perfil LFT, as suas candidaturas e os seus tryouts.",
+  "team.player.invites.title": "Convites recebidos",
+  "team.player.invites.body": "Responda aos convites. Aceitar exige o seu consentimento.",
+  "team.player.create.title": "Criar uma equipa",
+  "team.player.create.body":
+    "Envie os dados da equipa. Um administrador analisa o pedido antes de libertar a gestão.",
+  "team.player.open": "Abrir",
+  "team.player.banner.pending":
+    "O seu pedido de equipa aguarda um administrador. Entretanto, usa Equipas como jogador.",
+  "team.player.banner.changes": "O administrador pediu alterações ao seu pedido.",
+  "team.player.banner.approved": "Pedido aprovado! Falta criar a equipa para libertar a gestão.",
+  "team.player.banner.rejected":
+    "O seu pedido não foi aprovado. Continua com todas as ferramentas de jogador e pode enviar um novo pedido.",
+  "team.player.banner.reason": "Motivo",
+  "team.player.banner.follow": "Acompanhar pedido",
+  "team.notify.request_received.title": "Pedido de equipa recebido",
+  "team.notify.request_received.body": "{team} aguarda um administrador.",
+  "team.notify.request_pending_admin.title": "Novo pedido de equipa",
+  "team.notify.request_pending_admin.body": "{team} aguarda decisão no painel de Equipas.",
+  "team.notify.team_dissolved.title": "Equipa dissolvida",
+  "team.notify.team_dissolved.body": "{team} foi dissolvida. Voltou a Equipas como jogador.",
+  "team.err.TEAM_SELF_DECISION":
+    "Um administrador não pode decidir sobre a própria equipa. Outro administrador tem de decidir.",
 } as const;

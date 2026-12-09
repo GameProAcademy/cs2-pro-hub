@@ -22,6 +22,7 @@ import {
   navItems,
   uploadNavItem,
 } from "@/config/navigation";
+import { useTeamNav } from "@/components/team/useTeamNav";
 import { useT } from "@/i18n";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { useAccount } from "@/hooks/useAccount";
@@ -40,6 +41,8 @@ function NavLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const active = areaOf(pathname);
   const section = activeSectionOf(pathname);
+  // Times shows only the sections the server authorizes for this user (player vs member).
+  const teamNav = useTeamNav(active?.id === "team");
   return (
     <nav className="space-y-1" aria-label={t("nav.mainLabel")}>
       {navAreas.map((area) => {
@@ -63,7 +66,7 @@ function NavLinks({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
             </Link>
             {isActive && area.sections ? (
               <ul className="mb-1 ml-7 mt-1 space-y-0.5 border-l border-sidebar-border pl-2">
-                {area.sections.map((sec) => {
+                {(area.id === "team" ? teamNav.items : area.sections).map((sec) => {
                   const on = section === sec.to;
                   return (
                     <li key={sec.to}>
@@ -110,7 +113,9 @@ function AreaSections() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const area = areaOf(pathname);
   const section = activeSectionOf(pathname);
+  const teamNav = useTeamNav(area?.id === "team");
   if (!area?.sections) return null;
+  const sections = area.id === "team" ? teamNav.items : area.sections;
   return (
     <nav
       aria-label={fill(t("nav.areaSections"), { area: t(area.labelKey) })}
@@ -118,7 +123,7 @@ function AreaSections() {
       data-area-sections={area.id}
     >
       <ul className="flex min-w-max gap-1">
-        {area.sections.map((sec) => {
+        {sections.map((sec) => {
           const on = section === sec.to;
           return (
             <li key={sec.to}>

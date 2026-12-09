@@ -290,15 +290,16 @@ export const teamEn = {
   "tut.area-team-activate.approval.body":
     "The administration reviews the request. Once approved, you create the team right here and become its owner.",
   "tut.area-team.title": "My team",
-  "tut.area-team.desc": "Your team's roster and invites.",
+  "tut.area-team.desc": "Your Teams area: as a player or as a team member.",
   "tut.area-team.intro.title": "The team area",
-  "tut.area-team.intro.body": "Everything about your team lives here. Only members see this area.",
-  "tut.area-team.roster.title": "Roster",
+  "tut.area-team.intro.body":
+    "Without a team this is your player area. Once you join a team it becomes the team page.",
+  "tut.area-team.roster.title": "Find a team and roster",
   "tut.area-team.roster.body":
-    "Five starters, two substitutes and the coach. Open slots are dashed.",
-  "tut.area-team.invite.title": "Invite",
+    "Player: find teams with open spots and follow applications and tryouts. Member: the roster lives here — five starters, two substitutes and the coach.",
+  "tut.area-team.invite.title": "Create a team and invite",
   "tut.area-team.invite.body":
-    "Invite by public ID, by e-mail or with a link for WhatsApp. Each invite lasts 7 days.",
+    "Player: request your own team; an administrator approves it before management is unlocked. Owner: invite by public ID, e-mail or link (7 days).",
   "tut.area-team-invites.title": "Invites received",
   "tut.area-team-invites.desc": "How to accept a team invite.",
   "tut.area-team-invites.intro.title": "Your invites",
@@ -869,4 +870,40 @@ export const teamEn = {
   "tut.area-team-calendar.events.title": "Schedule",
   "tut.area-team-calendar.events.body":
     "Owner and coach schedule practices, matches, reviews and tryouts. Times show in each person's time zone.",
+  "team.nav.playerHome": "Player hub",
+  "team.nav.create": "Create a team",
+  "team.gate.noTeamTitle": "Available to team members",
+  "team.gate.noTeamBody":
+    "You are not in an active team yet. Find a team, answer invites or request your own team.",
+  "team.gate.noPermTitle": "No permission for this area",
+  "team.gate.noPermBody": "The team owner controls who can use this tool.",
+  "team.gate.back": "Back to Teams",
+  "team.player.title": "Teams",
+  "team.player.description":
+    "Find a team, show you are available and follow your applications, tryouts and invites.",
+  "team.player.finder.title": "Find a team",
+  "team.player.finder.body":
+    "Teams with open spots, filters and applications. Your LFT profile, applications and tryouts are there too.",
+  "team.player.invites.title": "Invites received",
+  "team.player.invites.body": "Answer team invites. Accepting needs your consent.",
+  "team.player.create.title": "Create a team",
+  "team.player.create.body":
+    "Send your team details. An administrator reviews the request before team management is unlocked.",
+  "team.player.open": "Open",
+  "team.player.banner.pending":
+    "Your team request is waiting for an administrator. Meanwhile you use Teams as a player.",
+  "team.player.banner.changes": "The administrator asked for changes to your team request.",
+  "team.player.banner.approved": "Request approved! Create the team to unlock team management.",
+  "team.player.banner.rejected":
+    "Your team request was not approved. You keep every player tool and can send a new request.",
+  "team.player.banner.reason": "Reason",
+  "team.player.banner.follow": "Follow the request",
+  "team.notify.request_received.title": "Team request received",
+  "team.notify.request_received.body": "{team} is waiting for an administrator.",
+  "team.notify.request_pending_admin.title": "New team request",
+  "team.notify.request_pending_admin.body": "{team} is waiting for a decision in the Teams panel.",
+  "team.notify.team_dissolved.title": "Team dissolved",
+  "team.notify.team_dissolved.body": "{team} was dissolved. You are back in Teams as a player.",
+  "team.err.TEAM_SELF_DECISION":
+    "An administrator cannot decide on his own team. Another administrator must decide.",
 } as const;

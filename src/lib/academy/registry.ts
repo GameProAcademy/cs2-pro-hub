@@ -154,8 +154,9 @@ export const TUTORIALS: TutorialDefinition[] = [
   ]),
   area("area-team", "team", "/team", [
     ["intro", ["main h1"]],
-    ["roster", ["[data-team-roster]", "[data-team-activate-cta]"]],
-    ["invite", ["[data-team-invite-panel]", "[data-team-activate-cta]"]],
+    // member mode points at the roster/invite panel; player mode at the player-hub cards
+    ["roster", ["[data-team-roster]", '[data-player-card="finder"]', "[data-player-hub]"]],
+    ["invite", ["[data-team-invite-panel]", '[data-player-card="create"]', "[data-player-hub]"]],
   ]),
   area("area-team-invites", "team", "/team/invites", [
     ["intro", ["main h1"]],

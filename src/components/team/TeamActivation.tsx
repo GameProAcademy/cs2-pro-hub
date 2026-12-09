@@ -31,7 +31,8 @@ import {
 import { cn } from "@/lib/utils";
 import { TeamConsent } from "@/components/team/TeamConsent";
 
-export const MY_TEAM_STATE_KEY = ["team", "my-state"] as const;
+export { MY_TEAM_STATE_KEY } from "@/components/team/useTeamNav";
+import { MY_TEAM_STATE_KEY } from "@/components/team/useTeamNav";
 
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";

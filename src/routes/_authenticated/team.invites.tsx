@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/common/PageHeader";
+import { TeamAccessGate } from "@/components/team/TeamAccessGate";
 import { AppShell } from "@/components/layout/AppShell";
 import { MyTeamInvites } from "@/components/team/MyTeamInvites";
 import { useT } from "@/i18n";
@@ -20,7 +21,9 @@ function TeamInvitesPage() {
           title={t("team.inv.myTitle")}
           description={t("team.inv.myBody")}
         />
-        <MyTeamInvites />
+        <TeamAccessGate>
+          <MyTeamInvites />
+        </TeamAccessGate>
       </div>
     </AppShell>
   );

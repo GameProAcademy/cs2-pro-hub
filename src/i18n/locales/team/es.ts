@@ -296,15 +296,16 @@ export const teamEs = {
   "tut.area-team-activate.approval.body":
     "La administración revisa la solicitud. Aprobada, creas el equipo aquí mismo y te conviertes en el dueño.",
   "tut.area-team.title": "Mi equipo",
-  "tut.area-team.desc": "La plantilla y las invitaciones de tu equipo.",
+  "tut.area-team.desc": "Tu área en Equipos: como jugador o como miembro de un equipo.",
   "tut.area-team.intro.title": "El área del equipo",
-  "tut.area-team.intro.body": "Todo lo de tu equipo está aquí. Solo los miembros ven esta área.",
-  "tut.area-team.roster.title": "Plantilla",
+  "tut.area-team.intro.body":
+    "Sin equipo, esta es tu área de jugador. Cuando entras en un equipo, se convierte en la página del equipo.",
+  "tut.area-team.roster.title": "Buscar equipo y plantilla",
   "tut.area-team.roster.body":
-    "Cinco titulares, dos suplentes y el entrenador. Las plazas libres aparecen punteadas.",
-  "tut.area-team.invite.title": "Invitar",
+    "Jugador: busca equipos con plazas y sigue candidaturas y pruebas. Miembro: aquí está la plantilla — cinco titulares, dos suplentes y el entrenador.",
+  "tut.area-team.invite.title": "Crear equipo e invitar",
   "tut.area-team.invite.body":
-    "Invita por ID público, por correo o con un enlace para WhatsApp. Cada invitación dura 7 días.",
+    "Jugador: solicita tu propio equipo; un administrador lo aprueba antes de habilitar la gestión. Dueño: invita por ID público, correo o enlace (7 días).",
   "tut.area-team-invites.title": "Invitaciones recibidas",
   "tut.area-team-invites.desc": "Cómo aceptar una invitación de equipo.",
   "tut.area-team-invites.intro.title": "Tus invitaciones",
@@ -883,4 +884,40 @@ export const teamEs = {
   "tut.area-team-calendar.events.title": "Agenda",
   "tut.area-team-calendar.events.body":
     "Dueño y entrenador programan entrenos, partidas, revisiones y pruebas. La hora aparece en la zona de cada uno.",
+  "team.nav.playerHome": "Panel del jugador",
+  "team.nav.create": "Crear equipo",
+  "team.gate.noTeamTitle": "Disponible para miembros de un equipo",
+  "team.gate.noTeamBody":
+    "Aún no estás en un equipo activo. Busca un equipo, responde invitaciones o solicita crear el tuyo.",
+  "team.gate.noPermTitle": "Sin permiso para esta área",
+  "team.gate.noPermBody": "El dueño del equipo controla quién usa esta herramienta.",
+  "team.gate.back": "Volver a Equipos",
+  "team.player.title": "Equipos",
+  "team.player.description":
+    "Encuentra un equipo, muestra que estás disponible y sigue tus candidaturas, pruebas e invitaciones.",
+  "team.player.finder.title": "Encontrar un equipo",
+  "team.player.finder.body":
+    "Equipos con plazas, filtros y candidatura. Ahí también están tu perfil LFT, tus candidaturas y tus pruebas.",
+  "team.player.invites.title": "Invitaciones recibidas",
+  "team.player.invites.body": "Responde a las invitaciones. Aceptar requiere tu consentimiento.",
+  "team.player.create.title": "Crear un equipo",
+  "team.player.create.body":
+    "Envía los datos del equipo. Un administrador revisa la solicitud antes de habilitar la gestión.",
+  "team.player.open": "Abrir",
+  "team.player.banner.pending":
+    "Tu solicitud de equipo espera a un administrador. Mientras tanto, usas Equipos como jugador.",
+  "team.player.banner.changes": "El administrador pidió cambios en tu solicitud.",
+  "team.player.banner.approved": "¡Solicitud aprobada! Crea el equipo para habilitar la gestión.",
+  "team.player.banner.rejected":
+    "Tu solicitud no fue aprobada. Sigues con todas las herramientas de jugador y puedes enviar otra.",
+  "team.player.banner.reason": "Motivo",
+  "team.player.banner.follow": "Seguir la solicitud",
+  "team.notify.request_received.title": "Solicitud de equipo recibida",
+  "team.notify.request_received.body": "{team} espera a un administrador.",
+  "team.notify.request_pending_admin.title": "Nueva solicitud de equipo",
+  "team.notify.request_pending_admin.body": "{team} espera una decisión en el panel de Equipos.",
+  "team.notify.team_dissolved.title": "Equipo disuelto",
+  "team.notify.team_dissolved.body": "{team} fue disuelto. Vuelves a Equipos como jugador.",
+  "team.err.TEAM_SELF_DECISION":
+    "Un administrador no puede decidir sobre su propio equipo. Otro administrador debe decidir.",
 } as const;
