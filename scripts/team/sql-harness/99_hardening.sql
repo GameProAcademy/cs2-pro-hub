@@ -77,6 +77,20 @@ SELECT t.ok((SELECT status = 'archived' AND purge_after > now() + interval '29 d
 SET ROLE authenticated;
 SELECT public.request_team_activation('Veneno Reborn',NULL,'',NULL,NULL,'{}',NULL) IS NOT NULL AS again \gset
 SELECT t.ok(:'again'::boolean, 'can request a new team after dissolution');
+-- changes requested: reason required, the requester edits and it goes back to pending
+SELECT t.act('00000000-0000-0000-0000-00000000000c');
+SELECT public.request_team_activation('Cobra Gaming','CBR','',NULL,NULL,'{}',NULL) AS req_c \gset
+SELECT t.act('00000000-0000-0000-0000-0000000000aa');
+SELECT t.expect_error(format($$SELECT public.admin_decide_team_request(%L,'changes','')$$, :'req_c'), 'TEAM_REASON_REQUIRED');
+SELECT (public.admin_decide_team_request(:'req_c','changes','tag diferente')).status = 'changes_requested' AS chg \gset
+SELECT t.ok(:'chg'::boolean, 'changes requested');
+SELECT t.act('00000000-0000-0000-0000-00000000000c');
+SELECT t.expect_error(format($$SELECT public.create_team_from_request(%L,'Cobra Gaming','CBR','none','{}',1::smallint)$$, :'req_c'), 'TEAM_REQUEST_NOT_APPROVED');
+SELECT public.update_team_activation_request(:'req_c','Cobra Gaming','CBG','ajustado',NULL,NULL,'{}',NULL);
+SELECT t.ok((SELECT status FROM public.team_feature_requests WHERE id = :'req_c') = 'pending', 'resubmitted to pending');
+RESET ROLE;
+SELECT t.ok((SELECT string_agg(action, ',' ORDER BY at) FROM public.team_admin_events WHERE request_id = :'req_c') = 'request_created,request_changes_requested,request_resubmitted', 'decision history recorded');
+SET ROLE authenticated;
 -- anon cannot call any decision RPC
 RESET ROLE; SET ROLE anon;
 SELECT t.expect_error(format($$SELECT public.admin_decide_team_request(%L,'approve',NULL)$$, :'req_m'), 'permission denied');
