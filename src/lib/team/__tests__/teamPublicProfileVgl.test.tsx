@@ -354,6 +354,18 @@ describe("automatic CS2 map art when there is no banner", () => {
     ).toEqual(auto);
   });
 
+  it("a transient map load error never hides the art; only the owner's banner falls back", () => {
+    const art = read("src/components/team/TeamBannerArt.tsx");
+    expect(art).toContain(
+      'onError={shown.kind === "custom" ? () => setCustomFailed(true) : undefined}',
+    );
+    expect(art).not.toContain("setMapFailed");
+    // the gradient is always painted under the image
+    expect(art.indexOf("from-side-t/30 via-background to-side-ct/30")).toBeLessThan(
+      art.indexOf("<img"),
+    );
+  });
+
   it("falls back to the gradient when no asset is available", () => {
     expect(teamFallbackMap("zabumba-test-squad", () => false)).toBeNull();
     expect(teamFallbackMap("", () => true)).toBeNull();
