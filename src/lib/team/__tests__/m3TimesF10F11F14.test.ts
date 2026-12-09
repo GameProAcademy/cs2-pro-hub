@@ -30,12 +30,13 @@ describe("Missão 3 · F10 — calendar redesign and upcoming matches", () => {
       read("supabase/migrations/20261209030000_team_t14_t15_opponents_calendar.sql"),
     ).toContain("USING (public.is_team_member(team_id) OR public.is_admin_master(auth.uid()))");
   });
-  it("dashboard shows 'Próximas partidas' with countdown and an empty state", () => {
+  it("dashboard shows 'Próximos eventos' (every kind) with countdown and an empty state", () => {
+    // VGL team profile (2026-12-10): "Próximas partidas" became "Próximos eventos" — all kinds.
     const dash = read("src/components/team/TeamDashboard.tsx");
-    expect(dash).toContain('kinds: new Set(["match"])');
-    expect(dash).toContain("m3.dash.nextMatchesEmpty");
-    expect(read("src/routes/_authenticated/team.index.tsx")).toContain("<UpcomingMatches");
-    for (const l of LOCALES) expect(tr(l, "m3.dash.nextMatches")).toBeTruthy();
+    expect(dash).not.toContain('kinds: new Set(["match"])');
+    expect(dash).toContain("m3.dash.nextEventsEmpty");
+    expect(read("src/routes/_authenticated/team.index.tsx")).toContain("<UpcomingEvents");
+    for (const l of LOCALES) expect(tr(l, "m3.dash.nextEvents")).toBeTruthy();
   });
 });
 

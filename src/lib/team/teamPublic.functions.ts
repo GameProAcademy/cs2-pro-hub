@@ -236,3 +236,34 @@ export const uploadTeamMedia = createServerFn({ method: "POST" })
     }
     return { ok: true, data: { path } };
   });
+
+/**
+ * The owner removes the team banner (or logo). The RPC re-checks ownership, clears the path and
+ * returns the old one; only then is the file deleted from the private bucket. Without a banner the
+ * dashboard and the public profile show the team's automatic CS2 map artwork.
+ */
+export const removeTeamMedia = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({ teamId: z.string().uuid(), kind: z.enum(["logo", "banner"]) })
+      .strict()
+      .parse(input),
+  )
+  .handler(async ({ context, data }): Promise<TeamResult<{ removed: boolean }>> => {
+    const db = context.supabase as Db;
+    const { data: old, error } = await db.rpc("clear_team_media", {
+      _team_id: data.teamId,
+      _kind: data.kind,
+    });
+    if (error) return { ok: false, error: teamErrorCode(error) };
+    if (typeof old === "string" && old.startsWith(`${data.teamId}/${data.kind}-`)) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      // best effort: a leftover file is private and unreferenced
+      await (supabaseAdmin as Db).storage
+        .from("team-media")
+        .remove([old])
+        .catch(() => null);
+    }
+    return { ok: true, data: { removed: typeof old === "string" } };
+  });

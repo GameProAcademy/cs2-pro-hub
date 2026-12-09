@@ -300,7 +300,8 @@ async function profilesByUser(
 async function teamMedia(
   userIds: string[],
   logoPath: string | null,
-): Promise<{ logo: string | null; avatars: Map<string, string> }> {
+  bannerPath: string | null = null,
+): Promise<{ logo: string | null; banner: string | null; avatars: Map<string, string> }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const admin = supabaseAdmin as Db;
   const avatars = new Map<string, string>();
@@ -308,11 +309,12 @@ async function teamMedia(
     /^https?:\/\//i.test(path)
       ? path
       : ((await admin.storage.from(bucket).createSignedUrl(path, 600)).data?.signedUrl ?? null);
-  const [{ data: rows }, logo] = await Promise.all([
+  const [{ data: rows }, logo, banner] = await Promise.all([
     userIds.length
       ? admin.from("profiles").select("id, avatar_url").in("id", userIds)
       : Promise.resolve({ data: [] }),
     logoPath ? sign("team-media", logoPath).catch(() => null) : Promise.resolve(null),
+    bannerPath ? sign("team-media", bannerPath).catch(() => null) : Promise.resolve(null),
   ]);
   await Promise.all(
     ((rows ?? []) as Array<{ id: string; avatar_url: string | null }>).map(async (r) => {
@@ -321,7 +323,7 @@ async function teamMedia(
       if (url) avatars.set(r.id, url);
     }),
   );
-  return { logo, avatars };
+  return { logo, banner, avatars };
 }
 
 async function assertAdminMaster(db: Db, userId: string): Promise<boolean> {
@@ -545,6 +547,8 @@ export interface MyTeamView {
   name: string;
   /** Missão 3 (F14): short-lived signed URL of the team logo. */
   logoUrl: string | null;
+  /** VGL team profile: short-lived signed URL of the owner's banner (null = automatic map art). */
+  bannerUrl: string | null;
   tag: string | null;
   status: TeamStatus;
   coachMode: "none" | "dedicated" | "player";
@@ -584,7 +588,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
       db
         .from("teams")
         .select(
-          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact, is_public, publish_blocked, logo_path",
+          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact, is_public, publish_blocked, logo_path, banner_path",
         )
         .eq("id", me.team_id)
         .maybeSingle(),
@@ -603,13 +607,18 @@ export const getMyTeam = createServerFn({ method: "GET" })
     const userIds = rows.map((m) => m["user_id"] as string);
     const [profiles, media] = await Promise.all([
       profilesByUser(db, userIds),
-      teamMedia(userIds, (team.logo_path as string | null) ?? null),
+      teamMedia(
+        userIds,
+        (team.logo_path as string | null) ?? null,
+        (team.banner_path as string | null) ?? null,
+      ),
     ]);
     return {
       id: team.id,
       slug: team.slug,
       name: team.name,
       logoUrl: media.logo,
+      bannerUrl: media.banner,
       tag: team.tag ?? null,
       status: team.status,
       coachMode: team.coach_mode,

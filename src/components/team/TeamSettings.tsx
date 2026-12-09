@@ -40,7 +40,12 @@ import {
 } from "@/lib/team/teamManage.functions";
 import { setMyUploadAsTeam } from "@/lib/team/teamMatches.functions";
 import { cn } from "@/lib/utils";
-import { MEDIA_LIMITS, setTeamPublication, uploadTeamMedia } from "@/lib/team/teamPublic.functions";
+import {
+  MEDIA_LIMITS,
+  removeTeamMedia,
+  setTeamPublication,
+  uploadTeamMedia,
+} from "@/lib/team/teamPublic.functions";
 
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
@@ -469,6 +474,9 @@ function PublicationSection({ team }: { team: MyTeamView }) {
       bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     return uploadTeamMedia({ data: { teamId: team.id, kind: v.kind, data: btoa(bin) } });
   });
+  const clearBanner = useTeamAction(() =>
+    removeTeamMedia({ data: { teamId: team.id, kind: "banner" } }),
+  );
   return (
     <Section title={t("team.set.public")}>
       <label className="flex items-start gap-3 text-sm">
@@ -515,10 +523,30 @@ function PublicationSection({ team }: { team: MyTeamView }) {
             <span className="block text-xs text-muted-foreground">
               {t(`team.set.media.${kind}Hint` as TranslationKey)}
             </span>
+            {kind === "banner" ? (
+              team.bannerUrl ? (
+                <button
+                  type="button"
+                  className="mt-1 inline-flex min-h-9 items-center rounded-md border border-border px-3 text-xs font-semibold text-foreground hover:border-destructive hover:text-destructive"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    clearBanner.m.mutate(undefined);
+                  }}
+                  disabled={clearBanner.m.isPending}
+                  data-team-banner-remove
+                >
+                  {t("m3.tp.removeBanner" as TranslationKey)}
+                </button>
+              ) : (
+                <span className="block text-xs text-muted-foreground" data-team-banner-auto>
+                  {t("m3.tp.bannerAuto" as TranslationKey)}
+                </span>
+              )
+            ) : null}
           </label>
         ))}
       </div>
-      <Feedback error={media.error} saved={media.saved} />
+      <Feedback error={media.error ?? clearBanner.error} saved={media.saved || clearBanner.saved} />
     </Section>
   );
 }

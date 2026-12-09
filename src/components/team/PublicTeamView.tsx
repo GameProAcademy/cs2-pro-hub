@@ -1,13 +1,21 @@
 /**
  * CS2 PRO TIMES — public team profile and public comparison (no login required).
  * Everything shown comes from the whitelist of `teamPublic.functions.ts`.
+ * The header follows the public player profile (same hero layout, chips, share bar): banner or the
+ * team's automatic CS2 map art behind, logo where the player avatar sits, name + tag, chips.
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { GraduationCap, Globe, Mail, Shield, UserRound } from "lucide-react";
+import { GraduationCap, Globe, Mail, Shield, UserRound, UsersRound } from "lucide-react";
 import { useState } from "react";
 
-import { useT, type TranslationKey } from "@/i18n";
+import { ProfileTag as Tag } from "@/components/publicProfile/ProfileTag";
+import { ShareBar } from "@/components/publicProfile/ShareBar";
+import { TeamBannerArt } from "@/components/team/TeamBannerArt";
+import { useI18n, useT, type TranslationKey } from "@/i18n";
+import { fill } from "@/lib/format";
+import { countryFlagEmoji, countryName } from "@/lib/profile/taxonomy";
+import { languageOption } from "@/lib/team/teamRegions";
 import {
   getPublicTeam,
   getPublicTeamsCompare,
@@ -98,49 +106,12 @@ export function PublicTeamView({ slug }: { slug: string }) {
   const contacts = CONTACT_ORDER.filter((k) => team.contact[k]);
   return (
     <div className="space-y-6" data-public-team={team.slug}>
-      <header className="relative overflow-hidden rounded-2xl border border-border bg-card">
-        <div
-          className="h-36 bg-gradient-to-r from-side-t/40 via-background to-side-ct/40 bg-cover bg-center sm:h-48"
-          style={team.bannerUrl ? { backgroundImage: `url(${team.bannerUrl})` } : undefined}
-          aria-hidden
-        />
-        <div className="flex flex-wrap items-end gap-4 p-5 pt-0">
-          <div className="-mt-10 flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-background bg-background shadow-lg">
-            {team.logoUrl ? (
-              <img src={team.logoUrl} alt="" className="size-full object-cover" />
-            ) : (
-              <Shield className="size-9 text-primary" aria-hidden />
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-3xl font-bold uppercase tracking-wide text-foreground">
-              {team.name}
-              {team.tag ? <span className="ml-2 text-muted-foreground">[{team.tag}]</span> : null}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {[
-                team.region ? t(`team.region.${team.region}` as TranslationKey) : null,
-                team.country,
-                team.languages.join(" · ") || null,
-                team.teamType ? t(`team.goal.${team.teamType}` as TranslationKey) : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </div>
-          <span
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide",
-              team.recruiting
-                ? "border-primary/60 text-primary"
-                : "border-border text-muted-foreground",
-            )}
-            data-public-recruiting={team.recruiting}
-          >
-            {team.recruiting ? t("team.pub.recruiting") : t("team.pub.notRecruiting")}
-          </span>
-        </div>
-      </header>
+      <PublicTeamHero team={team} />
+      <ShareBar
+        name={team.name}
+        path={`/t/${team.slug}`}
+        text={fill(t("m3.tp.shareText" as TranslationKey), { name: team.name })}
+      />
       {team.description || team.history || team.goals ? (
         <section className="grid gap-4 md:grid-cols-3">
           {(["description", "history", "goals"] as const)
@@ -225,6 +196,121 @@ export function PublicTeamView({ slug }: { slug: string }) {
       ) : null}
       <CompareLauncher slug={team.slug} />
     </div>
+  );
+}
+
+/** Same structure as the player Hero (PublicProfileView): art behind, identity block, chips. */
+export function PublicTeamHero({ team }: { team: PublicTeam }) {
+  const t = useT();
+  const { intlTag } = useI18n();
+  const flag = team.country ? countryFlagEmoji(team.country) : "";
+  const starters = team.members.filter((m) => m.rosterType === "starter").length;
+  return (
+    <header
+      className="relative isolate overflow-hidden rounded-2xl border border-border"
+      data-public-team-identity
+    >
+      <TeamBannerArt
+        bannerUrl={team.bannerUrl}
+        seed={team.slug}
+        className="px-5 py-6 sm:px-8 sm:py-9"
+      >
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="relative size-24 shrink-0 sm:size-28">
+              <div className="flex size-full items-center justify-center overflow-hidden rounded-2xl border-2 border-primary/60 bg-elevated shadow-[0_0_32px_-8px_var(--primary)]">
+                {team.logoUrl ? (
+                  <img
+                    src={team.logoUrl}
+                    alt=""
+                    className="size-full object-cover"
+                    data-public-team-logo="photo"
+                  />
+                ) : (
+                  <Shield
+                    className="size-10 text-primary"
+                    aria-hidden
+                    data-public-team-logo="default"
+                  />
+                )}
+              </div>
+              {flag ? (
+                <span
+                  aria-hidden
+                  className="absolute -bottom-2 -right-2 rounded-md border border-border bg-background px-1 text-lg leading-6"
+                >
+                  {flag}
+                </span>
+              ) : null}
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">
+                {t("m3.tp.eyebrow" as TranslationKey)}
+              </p>
+              <h1 className="mt-1 break-words font-display text-4xl font-semibold uppercase leading-none tracking-wide sm:text-5xl">
+                {team.name}
+                {team.tag ? (
+                  <span
+                    className="ml-3 align-middle text-2xl text-primary sm:text-3xl"
+                    data-public-team-tag
+                  >
+                    [{team.tag}]
+                  </span>
+                ) : null}
+              </h1>
+              <div className="mt-3 flex flex-wrap gap-1.5" data-public-tags>
+                {team.region ? (
+                  <Tag data-public-region={team.region}>
+                    {t(`team.region.${team.region}` as TranslationKey)}
+                  </Tag>
+                ) : null}
+                {team.country ? (
+                  <Tag data-public-country={team.country}>
+                    {flag ? <span aria-hidden>{flag}</span> : null}
+                    {countryName(team.country, intlTag)}
+                  </Tag>
+                ) : null}
+                {team.languages.map((code) => {
+                  const l = languageOption(code, intlTag);
+                  return (
+                    <Tag key={code} data-public-language={code}>
+                      {l.flag ? <span aria-hidden>{l.flag}</span> : null}
+                      {l.name}
+                    </Tag>
+                  );
+                })}
+                {team.teamType ? (
+                  <Tag tone="brand" data-public-team-type={team.teamType}>
+                    {t(`team.goal.${team.teamType}` as TranslationKey)}
+                  </Tag>
+                ) : null}
+                <Tag data-public-roster>
+                  <UsersRound className="size-3" aria-hidden />
+                  {t("team.roster.starters")} · {starters}/5
+                </Tag>
+              </div>
+            </div>
+          </div>
+          <span
+            className={cn(
+              "inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-wide",
+              team.recruiting
+                ? "border-primary/60 bg-primary/10 text-primary"
+                : "border-border bg-background/60 text-muted-foreground",
+            )}
+            data-public-recruiting={team.recruiting}
+          >
+            {team.recruiting ? (
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse"
+              />
+            ) : null}
+            {team.recruiting ? t("team.pub.recruiting") : t("team.pub.notRecruiting")}
+          </span>
+        </div>
+      </TeamBannerArt>
+    </header>
   );
 }
 

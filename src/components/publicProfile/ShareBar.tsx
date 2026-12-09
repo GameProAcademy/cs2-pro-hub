@@ -39,16 +39,57 @@ export function shareUrl(net: Net, url: string, text: string): string {
   }
 }
 
-export function ShareBar({ publicId, name }: { publicId: string; name: string }) {
+/** Copy with the Clipboard API, or a hidden textarea where that API is missing (old/insecure). */
+export async function copyText(value: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    /* fall through to the legacy path */
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = value;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `path` defaults to the player page (`/p/<publicId>`); the public team profile passes `/t/<slug>`
+ * and its own share text. Only the public page address is ever shared.
+ */
+export function ShareBar({
+  publicId,
+  name,
+  path,
+  text: textOverride,
+}: {
+  publicId?: string;
+  name: string;
+  path?: string;
+  text?: string;
+}) {
   const { t } = useI18n();
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [native, setNative] = useState(false);
+  const target = path ?? (publicId ? `/p/${publicId}` : null);
   useEffect(() => {
-    setUrl(`${window.location.origin}/p/${publicId}`);
+    setUrl(target ? `${window.location.origin}${target}` : null);
     setNative(typeof navigator !== "undefined" && typeof navigator.share === "function");
-  }, [publicId]);
-  const text = fill(t("vgl52.share.text"), { name });
+  }, [target]);
+  const text = textOverride ?? fill(t("vgl52.share.text"), { name });
   const btn =
     "inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-background/60 px-3 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
@@ -92,12 +133,14 @@ export function ShareBar({ publicId, name }: { publicId: string; name: string })
           disabled={!url}
           onClick={() => {
             if (!url) return;
-            void navigator.clipboard?.writeText(url).then(() => {
+            void copyText(url).then((ok) => {
+              if (!ok) return;
               setCopied(true);
               window.setTimeout(() => setCopied(false), 2000);
             });
           }}
           data-share="copy"
+          aria-live="polite"
         >
           {copied ? (
             <Check className="size-4" aria-hidden />

@@ -6,7 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Radio, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import type { TeamErrorCode } from "@/lib/team/teamCore";
@@ -56,7 +56,14 @@ function todayKey(): string {
   return dayKey(new Date());
 }
 
-export function TeamCalendar({ teamId }: { teamId: string }) {
+/** `openCreate`: the dashboard's "Agendar evento" opens this same form (no parallel form). */
+export function TeamCalendar({
+  teamId,
+  openCreate = false,
+}: {
+  teamId: string;
+  openCreate?: boolean;
+}) {
   const t = useT();
   const { intlTag } = useI18n();
   const qc = useQueryClient();
@@ -65,7 +72,7 @@ export function TeamCalendar({ teamId }: { teamId: string }) {
   const [cursor, setCursor] = useState<string>(todayKey); // a day inside the visible period
   const [selected, setSelected] = useState<string | null>(null);
   const [kinds, setKinds] = useState<Set<CalendarKind>>(() => new Set(CALENDAR_KINDS));
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(openCreate);
 
   const [cy, cm] = cursor.split("-").map(Number) as [number, number];
   const grid = useMemo(() => monthGrid(cy, cm - 1, weekStart), [cy, cm, weekStart]);
@@ -508,6 +515,11 @@ function NewEventPanel({
   const [minutes, setMinutes] = useState(120);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<TeamErrorCode | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    formRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    formRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+  }, []);
   const save = useMutation({
     mutationFn: () => {
       const start = new Date(when);
@@ -531,6 +543,7 @@ function NewEventPanel({
   });
   return (
     <form
+      ref={formRef}
       className="surface-panel grid gap-3 rounded-xl border border-primary/40 p-4 sm:grid-cols-4 xl:col-span-2"
       onSubmit={(e) => (e.preventDefault(), save.mutate())}
       data-event-create
