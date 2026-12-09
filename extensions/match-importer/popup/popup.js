@@ -35,7 +35,9 @@
     if (!offers.length) return;
     document.getElementById("faceit-panel").hidden = false;
     document.getElementById("faceit-offers").textContent =
-      offers.length === 1 ? "1 demo pronta para enviar" : offers.length + " demos prontas para enviar";
+      offers.length === 1
+        ? "1 demo pronta para enviar"
+        : offers.length + " demos prontas para enviar";
   });
 
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {

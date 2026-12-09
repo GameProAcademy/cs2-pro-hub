@@ -40,8 +40,16 @@ async function addOffer(item) {
   var url = item.finalUrl || item.url;
   if (!FACEIT.isFaceitDemoUrl(url)) return;
   var offers = await readOffers();
-  if (offers.some(function (o) { return o.downloadId === item.id; })) return;
-  var name = String(item.filename || "").split(/[\\/]/).pop() || "faceit-demo";
+  if (
+    offers.some(function (o) {
+      return o.downloadId === item.id;
+    })
+  )
+    return;
+  var name =
+    String(item.filename || "")
+      .split(/[\\/]/)
+      .pop() || "faceit-demo";
   offers.push({
     offerId: crypto.randomUUID(),
     downloadId: item.id,
