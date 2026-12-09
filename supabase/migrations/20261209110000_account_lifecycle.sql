@@ -20,6 +20,18 @@ ALTER TABLE public.account_lifecycle ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.account_lifecycle FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.account_lifecycle TO service_role;
 
+-- system-initiated lifecycle events (admin_audit_logs requires an administrator as actor)
+CREATE TABLE IF NOT EXISTS public.account_lifecycle_events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  at timestamptz NOT NULL DEFAULT now(),
+  action text NOT NULL CHECK (action IN ('deactivated_inactivity', 'reactivated_by_demo', 'blocked_by_ban', 'account_deleted')),
+  user_id uuid NULL,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+ALTER TABLE public.account_lifecycle_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.account_lifecycle_events FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.account_lifecycle_events TO service_role;
+
 -- any deactivation that did not say why is an administrator's decision; activation clears it
 CREATE OR REPLACE FUNCTION public.account_lifecycle_on_status()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
@@ -225,8 +237,7 @@ BEGIN
   END IF;
   PERFORM set_config('cs2.deactivation_reason', 'inactivity', true);
   UPDATE public.profiles SET status = 'inactive' WHERE id = _user_id AND status::text = 'active';
-  INSERT INTO public.admin_audit_logs (admin_user_id, action, target_user_id, metadata)
-  VALUES (NULL, 'account_deactivated_inactivity', _user_id, '{}'::jsonb);
+  INSERT INTO public.account_lifecycle_events (action, user_id) VALUES ('deactivated_inactivity', _user_id);
   RETURN true;
 END $$;
 REVOKE ALL ON FUNCTION public.account_deactivate_inactive(uuid) FROM PUBLIC, anon, authenticated;
@@ -261,8 +272,7 @@ BEGIN
     RETURN false;
   END IF;
   UPDATE public.profiles SET status = 'active' WHERE id = auth.uid() AND status::text = 'inactive';
-  INSERT INTO public.admin_audit_logs (admin_user_id, action, target_user_id, metadata)
-  VALUES (NULL, 'account_reactivated_by_demo', auth.uid(), '{}'::jsonb);
+  INSERT INTO public.account_lifecycle_events (action, user_id) VALUES ('reactivated_by_demo', auth.uid());
   RETURN true;
 END $$;
 REVOKE ALL ON FUNCTION public.reactivate_my_account() FROM PUBLIC, anon;
@@ -448,8 +458,12 @@ BEGIN
     VALUES (_job_id, left(encode(extensions.digest(_j.user_id::text, 'sha256'), 'hex'), 12), _j.mode, _j.reason, _j.requested_by,
             _j.impact - 'blockers')
     ON CONFLICT (job_id) DO NOTHING;
-    INSERT INTO public.admin_audit_logs (admin_user_id, action, target_user_id, metadata)
-    VALUES (_j.requested_by, 'account_deleted', NULL, jsonb_build_object('job_id', _job_id, 'mode', _j.mode));
+    IF _j.requested_by IS NOT NULL THEN
+      INSERT INTO public.admin_audit_logs (admin_user_id, action, target_user_id, metadata)
+      VALUES (_j.requested_by, 'account_deleted', NULL, jsonb_build_object('job_id', _job_id, 'mode', _j.mode));
+    END IF;
+    INSERT INTO public.account_lifecycle_events (action, user_id, metadata)
+    VALUES ('account_deleted', NULL, jsonb_build_object('job_id', _job_id, 'mode', _j.mode));
   ELSE
     UPDATE public.account_deletion_jobs
        SET state = CASE WHEN attempts >= 5 THEN 'failed' ELSE 'pending' END, error = left(_error, 200)
@@ -514,8 +528,7 @@ BEGIN
   IF public.is_admin_master(_user_id) THEN RETURN; END IF;
   PERFORM set_config('cs2.deactivation_reason', 'ban', true);
   UPDATE public.profiles SET status = 'inactive' WHERE id = _user_id AND status::text = 'active';
-  INSERT INTO public.admin_audit_logs (admin_user_id, action, target_user_id, metadata)
-  VALUES (NULL, 'account_blocked_by_ban', _user_id, '{}'::jsonb);
+  INSERT INTO public.account_lifecycle_events (action, user_id) VALUES ('blocked_by_ban', _user_id);
 END $$;
 REVOKE ALL ON FUNCTION public.account_block_banned(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.account_block_banned(uuid) TO service_role;

@@ -170,4 +170,5 @@ SELECT t.ok((SELECT state FROM public.account_deletion_jobs WHERE id=:'job3')='p
 SET ROLE authenticated; SELECT t.act(:'adm');
 SELECT t.ok(jsonb_array_length(public.admin_list_deleted_accounts()->'deleted') = 2, 'deleted list');
 RESET ROLE;
+SELECT t.ok((SELECT count(*) FROM public.account_lifecycle_events WHERE action IN ('deactivated_inactivity','reactivated_by_demo','account_deleted')) >= 4, 'system events recorded');
 SELECT 'ACCOUNT LIFECYCLE SCENARIOS PASSED' AS result;

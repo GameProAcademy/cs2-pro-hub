@@ -19,7 +19,7 @@ CREATE TABLE public.user_roles (user_id uuid, role text);
 CREATE FUNCTION public.is_admin_master(_user_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
   $$ SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = 'admin_master') $$;
 GRANT EXECUTE ON FUNCTION public.is_admin_master(uuid) TO authenticated;
-CREATE TABLE public.admin_audit_logs (id bigserial, admin_user_id uuid, action text, target_user_id uuid, metadata jsonb);
+CREATE TABLE public.admin_audit_logs (id bigserial, admin_user_id uuid NOT NULL, action text, target_user_id uuid, metadata jsonb);
 CREATE TABLE public.player_profiles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   nickname text, public_profile boolean DEFAULT false, created_at timestamptz DEFAULT now());
 CREATE TABLE public.uploads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
