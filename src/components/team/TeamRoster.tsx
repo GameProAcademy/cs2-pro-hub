@@ -2,19 +2,26 @@
  * CS2 PRO TIMES — roster board: five starter slots (broadcast line-up style), substitutes and the
  * coach. Empty slots are shown as open places, never filled with placeholders.
  */
-import { Crown, GraduationCap, UserRound } from "lucide-react";
+import { Crown, GraduationCap } from "lucide-react";
+
+import { TeamPhoto } from "@/components/team/TeamDashboard";
+import { revealClass, useReveal } from "@/hooks/useReveal";
 
 import { useT, type TranslationKey } from "@/i18n";
 import type { MyTeamView, TeamMemberView } from "@/lib/team/teamCore.functions";
 import { cn } from "@/lib/utils";
 
-function MemberCard({ m }: { m: TeamMemberView }) {
+function MemberCard({ m, delay = 0 }: { m: TeamMemberView; delay?: number }) {
   const t = useT();
+  const { ref, visible } = useReveal<HTMLLIElement>();
   return (
     <li
+      ref={ref}
+      style={visible && delay ? { transitionDelay: `${delay}ms` } : undefined}
       data-member-slot={m.rosterType}
       className={cn(
-        "relative flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center",
+        revealClass(visible),
+        "relative flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center transition-colors hover:border-primary/50",
         m.isMe ? "border-primary/60" : "border-border",
       )}
     >
@@ -24,12 +31,20 @@ function MemberCard({ m }: { m: TeamMemberView }) {
           aria-label={t("team.adminRole.owner")}
         />
       ) : null}
-      <span className="flex size-12 items-center justify-center rounded-full border border-border bg-background">
+      <span className="relative">
+        <TeamPhoto
+          url={m.avatarUrl}
+          name={m.nickname ?? "?"}
+          className={cn(
+            "size-14 rounded-full border-2",
+            m.isMe ? "border-primary" : "border-border",
+          )}
+        />
         {m.adminRole === "coach" || m.isCoach ? (
-          <GraduationCap className="size-6 text-primary" aria-hidden />
-        ) : (
-          <UserRound className="size-6 text-muted-foreground" aria-hidden />
-        )}
+          <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border border-border bg-card">
+            <GraduationCap className="size-3.5 text-primary" aria-label={t("team.coach")} />
+          </span>
+        ) : null}
       </span>
       <span className="max-w-full truncate font-semibold text-foreground">
         {m.nickname ?? t("team.member.unnamed")}
@@ -74,8 +89,8 @@ export function TeamRoster({ team }: { team: MyTeamView }) {
           {t("team.roster.starters")} · {starters.length}/5
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {starters.map((m) => (
-            <MemberCard key={m.memberId} m={m} />
+          {starters.map((m, i) => (
+            <MemberCard key={m.memberId} m={m} delay={i * 60} />
           ))}
           {Array.from({ length: Math.max(0, 5 - starters.length) }, (_, i) => (
             <EmptySlot key={`s${i}`} label={t("team.roster.openSlot")} />

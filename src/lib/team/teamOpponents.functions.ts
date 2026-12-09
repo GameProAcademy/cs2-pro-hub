@@ -252,18 +252,37 @@ export interface TeamEvent {
 
 export const listTeamEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        teamId: z.string().uuid(),
+        // Missão 3 (F10): the visible range of the month/week view (at most ~7 weeks).
+        from: z.string().datetime().optional(),
+        to: z.string().datetime().optional(),
+      })
+      .strict()
+      .refine(
+        (v) =>
+          !v.from ||
+          !v.to ||
+          (Date.parse(v.to) > Date.parse(v.from) &&
+            Date.parse(v.to) - Date.parse(v.from) <= 62 * 86_400_000),
+      )
+      .parse(input),
+  )
   .handler(async ({ context, data }): Promise<{ events: TeamEvent[]; staff: boolean }> => {
     const db = context.supabase as Db;
-    const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    const since = data.from ?? new Date(Date.now() - 7 * 86_400_000).toISOString();
+    let query = db
+      .from("team_events")
+      .select("*")
+      .eq("team_id", data.teamId)
+      .gte("starts_at", since)
+      .order("starts_at")
+      .limit(300);
+    if (data.to) query = query.lt("starts_at", data.to);
     const [{ data: rows }, { data: staff }] = await Promise.all([
-      db
-        .from("team_events")
-        .select("*")
-        .eq("team_id", data.teamId)
-        .gte("starts_at", since)
-        .order("starts_at")
-        .limit(100),
+      query,
       db.rpc("team_is_staff", { _team_id: data.teamId }),
     ]);
     return {
