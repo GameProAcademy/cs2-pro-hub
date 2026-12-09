@@ -11,6 +11,9 @@
  *   area's tour starts on the first visit of that area. A mandatory run cannot be skipped or
  *   closed. Any tour can be replayed (and closed) from Tutorial e Suporte.
  */
+import { toNavInput, useTeamNav } from "@/components/team/useTeamNav";
+import { areaOf } from "@/config/navigation";
+import { canOpenTeamPath } from "@/lib/team/teamNav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -251,15 +254,22 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
   const newAccount = activation.data?.reason === "MATCHES";
   const ready = server.isSuccess || server.isError;
   const lastAuto = useRef<string | null>(null);
+  // Times pages: no tutorial for a page the user cannot use (player mode or missing
+  // permission: the page shows its gate instead); wait until the authorized state is known.
+  const onTeamArea = areaOf(pathname)?.id === "team";
+  const teamNav = useTeamNav(onTeamArea);
+  const teamAllowed =
+    !onTeamArea || (teamNav.state !== null && canOpenTeamPath(toNavInput(teamNav.state), pathname));
+  const teamPending = onTeamArea && teamNav.loading;
   useEffect(() => {
-    if (!ready || running) return;
+    if (!ready || running || teamPending || !teamAllowed) return;
     const t = mandatoryTutorialFor({ pathname, newAccount, completed: isCompleted });
     if (!t) return;
     const key = `${t.id}@${pathname}`;
     if (lastAuto.current === key) return;
     lastAuto.current = key;
     start(t.id, { mandatory: true });
-  }, [ready, running, pathname, newAccount, isCompleted, start]);
+  }, [ready, running, pathname, newAccount, isCompleted, start, teamPending, teamAllowed]);
 
   const api = useMemo<AcademyApi>(
     () => ({
