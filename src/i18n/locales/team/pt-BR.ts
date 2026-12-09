@@ -954,4 +954,14 @@ export const teamPtBR = {
   "tut.area-team-lab.link.title": "Prancheta e partida",
   "tut.area-team-lab.link.body":
     "Dentro de uma prancheta, quem pode editar vincula uma partida do time no mesmo mapa (e o round, se quiser). Todos do time veem o vínculo na hora.",
+  "team.admin.tabFanout": "Demos do time (G3)",
+  "team.admin.fanout.title": "Distribuição de demos do time",
+  "team.admin.fanout.flag": "TEAM_FANOUT_ENABLED lida pelo servidor:",
+  "team.admin.fanout.on": "Habilitada",
+  "team.admin.fanout.off": "Desligada",
+  "team.admin.fanout.note":
+    "Só recebem a partida os colegas com Steam verificada por OpenID, consentimento, sem opt-out, do mesmo lado e na equipe ativa. Quem já tem a partida nunca é sobrescrito.",
+  "team.admin.fanout.demos": "Demos de equipe nos últimos 30 dias",
+  "team.admin.fanout.empty":
+    "Nenhuma distribuição ainda: aguardando a primeira demo de equipe elegível.",
 } as const;

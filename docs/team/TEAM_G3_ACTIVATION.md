@@ -1,6 +1,6 @@
 # G3 — Distribuição da demo do time (Team Demo Fanout): auditoria e ativação
 
-Estado em 2026-12-09: **implementado, endurecido e DESLIGADO** (`TEAM_FANOUT_ENABLED` ausente = desligado). Não ligar antes de cumprir a seção 3.
+Estado em 2026-12-09: **implementado, endurecido e HABILITADO por decisão do dono** (habilitar já, sem exigir demos reais antes; a primeira demo elegível é a validação real). Configuração: secret `TEAM_FANOUT_ENABLED=1` no app (Lovable Cloud → Secrets) + Publish. Prova de leitura: Admin → Gestão de Times → aba **Demos do time (G3)**, cujo estado é calculado pelo servidor publicado no momento da requisição.
 
 ## 1. Como funciona
 
@@ -33,7 +33,7 @@ Estado em 2026-12-09: **implementado, endurecido e DESLIGADO** (`TEAM_FANOUT_ENA
 
 Migration: `20261209060000_team_g3_verified_steam` (aplicada em produção).
 
-## 3. Pré-requisitos para ligar (todos obrigatórios)
+## 3. Pré-requisitos (histórico; substituídos pela decisão do dono de 2026-12-09)
 
 1. Pelo menos **3 membros de uma mesma equipe ativa** com Steam vinculado por OpenID.
    - Conferir com: `SELECT count(*) FROM player_identities WHERE platform='STEAM' AND is_verified AND verification_method='openid'` cruzado com `team_members`.
@@ -67,3 +67,39 @@ Migration: `20261209060000_team_g3_verified_steam` (aplicada em produção).
 - `/team/matches`: detecção com ≥ 3 membros verificados.
 - `/team/stats`: MVP e química por dupla (≥ 60 rodadas e 3 partidas juntos).
 - `/team/opponents`: relatório com partidas ligadas.
+
+## 7. Rastreabilidade (migration `20261209070000_team_g3_traceability`)
+
+- Todo membro ativo (exceto o remetente) ganha uma linha em `team_demo_distributions` por demo de equipe:
+  `projected`, `already_present`, `skipped/<motivo>` ou `failed/<código>`.
+- Motivos de `skipped`:
+  - antes da RPC: `NO_VERIFIED_STEAM`, `NOT_IN_MATCH`;
+  - na RPC: `NOT_MEMBER`, `NO_CONSENT`, `OPTED_OUT`, `STEAM_MISMATCH`, `OTHER_SIDE`, `PARTICIPANT_TAKEN`.
+- Nova tentativa do mesmo upload: o `projected` original (motivo, horário, job) é mantido.
+- Log do servidor por demo de equipe: `[team] fanout { jobId, members, projected, already_present, skipped, failed }`. São só contagens, sem SteamID ou id de usuário.
+- Consentimento: `team_members.consented_at` é `NOT NULL`. Não existe membro sem consentimento; o aceite é obrigatório para entrar.
+
+## 8. Primeira demo real — roteiro de verificação
+
+1. Pré-condições:
+   - equipe ativa;
+   - remetente dono ou com `upload_demo` e a preferência "demo do time" ligada;
+   - pelo menos um colega com Steam verificado por OpenID que jogou do mesmo lado.
+2. Depois do processamento, em Admin → Gestão de Times → **Demos do time (G3)**, aparece a linha da equipe com as contagens.
+3. Conferência no banco (sem expor dados privados):
+
+```sql
+select d.state, d.reason, count(*) from team_demo_distributions d
+ where d.upload_id = '<upload>' group by 1, 2;
+-- integridade do remetente: md5 das linhas dele antes/depois
+select md5(string_agg(x::text,'|')) from match_metrics x
+ where x.match_id = '<match>' and x.player_id = '<player do remetente>';
+```
+
+4. Para cada `projected`:
+   - a partida aparece em "Minhas partidas" do colega;
+   - `match_participants.internal_player_id` igual ao `player_profiles.id` dele;
+   - métricas diferentes das do remetente.
+5. Reprocessar a mesma demo não cria linhas novas e mantém `projected`.
+
+Desligar: remover o secret e publicar (seção 5).

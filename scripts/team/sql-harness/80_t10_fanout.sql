@@ -108,7 +108,7 @@ SELECT t.ok((SELECT md5(string_agg(t::text,'|')) FROM public.player_dna_snapshot
 -- B's metrics are B's (values from his own participant), not the uploader's
 SELECT t.ok((SELECT kills = 18 AND adr = 79.5 FROM public.match_metrics WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b')), 'B metrics stored for B');
 -- registry: one line per member, with reasons
-SELECT t.ok((SELECT string_agg(state || coalesce('/'||reason,''), ',' ORDER BY state, reason) FROM public.team_demo_distributions) = 'already_present,projected,skipped/OPTED_OUT,skipped/OTHER_SIDE', 'distribution registry (latest state per member)');
+SELECT t.ok((SELECT string_agg(state || coalesce('/'||reason,''), ',' ORDER BY state, reason) FROM public.team_demo_distributions) = 'projected,projected,skipped/OPTED_OUT,skipped/OTHER_SIDE', 'distribution registry: a retry keeps the first projected evidence');
 -- registry visible to members only
 SET ROLE authenticated;
 SELECT t.act('00000000-0000-0000-0000-0000000000e9');
@@ -125,6 +125,7 @@ SELECT t.ok(public.persist_team_member_projection('40000000-0000-0000-0000-00000
 UPDATE public.match_metrics SET kills = 99 WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b');
 SELECT md5(string_agg(t::text,'|')) AS b_feat_before FROM public.match_features t WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b') \gset
 SELECT t.ok(public.persist_team_member_projection('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001',NULL,'00000000-0000-0000-0000-00000000000b','kb','ka',:'M',:'F') LIKE 'already_present:%', 'rerun is already_present');
+SELECT t.ok((SELECT state FROM public.team_demo_distributions d JOIN public.team_members m ON m.id = d.member_id WHERE m.user_id = '00000000-0000-0000-0000-00000000000b') = 'projected', 'registry keeps projected after a retry');
 SELECT t.ok((SELECT kills FROM public.match_metrics WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b')) = 99, 'existing metrics NOT overwritten');
 SELECT t.ok((SELECT md5(string_agg(t::text,'|')) FROM public.match_features t WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b')) = :'b_feat_before', 'existing features NOT rewritten');
 -- an unverified SteamID (typed into player_profiles) is not trusted: no projection, no recognition
