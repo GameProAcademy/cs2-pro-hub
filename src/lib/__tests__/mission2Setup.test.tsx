@@ -81,7 +81,9 @@ describe("Mission 2 — processing overlay (server state only)", () => {
     expect(src).not.toMatch(/onClose|aria-label=\{t\("acad\.close"\)\}|DialogClose/);
     expect(src).toContain("(valid / Math.max(1, data.required))");
     expect(src).not.toMatch(/setInterval/);
-    expect(src).toContain("<DemoPlayerIdentity");
+    // Missão 3 (F6): the onboarding uses its own mandatory choice (same server actions); the
+    // frozen /upload component stays byte-identical.
+    expect(src).toContain("<OnboardingIdentityChoice");
   });
 });
 

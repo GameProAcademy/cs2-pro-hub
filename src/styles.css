@@ -617,6 +617,15 @@
   border-radius: 9999px;
   animation: onb-sweep 3.2s linear infinite;
 }
+/* Missão 3 (F6): completion check — ring then mark draw in (SVG pathLength=1). */
+@keyframes onb-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 @keyframes onb-ready {
   from {
     opacity: 0;
