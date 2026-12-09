@@ -7,7 +7,9 @@ import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Clock, Crown, Shield, Users, XCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { CountrySelect } from "@/components/team/CountrySelect";
 import { useT, type TranslationKey } from "@/i18n";
+import { regionOfCountry, type TeamRegion } from "@/lib/team/teamRegions";
 import {
   COACH_MODES,
   COMPETITIVE_GOALS,
@@ -99,7 +101,7 @@ function RequestForm({ existing }: { existing: ActivationRequestView | null }) {
         teamTag: d.teamTag.trim() || null,
         description: d.description.trim(),
         region: (d.region || null) as (typeof TEAM_REGIONS)[number] | null,
-        country: d.country.trim().toUpperCase() || null,
+        country: d.country || null,
         languages: d.languages as (typeof TEAM_LANGUAGES)[number][],
         competitiveGoal: (d.competitiveGoal || null) as (typeof COMPETITIVE_GOALS)[number] | null,
       };
@@ -166,7 +168,12 @@ function RequestForm({ existing }: { existing: ActivationRequestView | null }) {
           <select
             className={field}
             value={d.region}
-            onChange={(e) => setD({ ...d, region: e.target.value })}
+            onChange={(e) => {
+              const region = e.target.value;
+              const keep =
+                !region || !d.country || regionOfCountry(d.country) === (region as TeamRegion);
+              setD({ ...d, region, country: keep ? d.country : "" });
+            }}
           >
             <option value="">—</option>
             {TEAM_REGIONS.map((r) => (
@@ -178,12 +185,11 @@ function RequestForm({ existing }: { existing: ActivationRequestView | null }) {
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-medium text-foreground">{t("team.act.f.country")}</span>
-          <input
-            className={cn(field, "uppercase")}
+          <CountrySelect
+            className={field}
+            region={(d.region || null) as TeamRegion | null}
             value={d.country}
-            maxLength={2}
-            placeholder="BR"
-            onChange={(e) => setD({ ...d, country: e.target.value.replace(/[^A-Za-z]/g, "") })}
+            onChange={(country) => setD({ ...d, country })}
           />
         </label>
         <label className="space-y-1 text-sm">

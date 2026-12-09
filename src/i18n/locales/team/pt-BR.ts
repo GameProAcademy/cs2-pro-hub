@@ -800,12 +800,12 @@ export const teamPtBR = {
   "tut.area-team-review.actions.title": "Até 2 ações",
   "tut.area-team-review.actions.body":
     "Cada sessão tem no máximo 2 ações abertas. Elas aparecem em Meu time até serem concluídas ou substituídas.",
-  "team.nav.coach": "Team Coach",
-  "team.coach.title": "Team Coach",
+  "team.nav.coach": "Assistente Técnico",
+  "team.coach.title": "Assistente Técnico",
   "team.coach.description":
     "Perguntas sobre o seu time, respondidas com os dados do time e a evidência citada.",
   "team.coach.scope":
-    "O Team Coach usa só os dados do time (partidas do time, estatísticas, achados, ações abertas e playbook). Não usa o histórico privado de cada jogador, não cria score do time e não aponta culpados. Até 20 perguntas por hora por time.",
+    "O Assistente Técnico usa só os dados do time (partidas do time, estatísticas, achados, ações abertas e playbook). Não usa o histórico privado de cada jogador, não cria score do time e não aponta culpados. Sua conversa com ele é só sua. Até 20 perguntas por hora por time.",
   "team.coach.placeholder": "Pergunte sobre o time…",
   "team.coach.ask": "Perguntar",
   "team.coach.s1": "Em qual mapa devemos focar o treino?",
@@ -814,12 +814,12 @@ export const teamPtBR = {
   "team.err.TEAM_COACH_LIMIT":
     "O time atingiu o limite de 20 perguntas por hora. Tente mais tarde.",
   "team.err.TEAM_COACH_UNAVAILABLE":
-    "O Team Coach não respondeu agora. Tente de novo em instantes.",
-  "tut.area-team-coach.title": "Team Coach",
+    "O Assistente Técnico não respondeu agora. Tente de novo em instantes.",
+  "tut.area-team-coach.title": "Assistente Técnico",
   "tut.area-team-coach.desc": "Perguntas sobre o time.",
   "tut.area-team-coach.scope.title": "Só dados do time",
   "tut.area-team-coach.scope.body":
-    "O Team Coach lê as estatísticas, os achados, as ações abertas e o playbook do time. O AI Coach individual continua separado.",
+    "O Assistente Técnico lê as estatísticas, os achados, as ações abertas e o playbook do time. O AI Coach individual continua separado.",
   "tut.area-team-coach.evidence.title": "Com evidência",
   "tut.area-team-coach.evidence.body":
     "Cada recomendação cita a métrica, a amostra e a partida ou round. Com amostra pequena, ele avisa que é hipótese.",
@@ -964,4 +964,8 @@ export const teamPtBR = {
   "team.admin.fanout.demos": "Demos de equipe nos últimos 30 dias",
   "team.admin.fanout.empty":
     "Nenhuma distribuição ainda: aguardando a primeira demo de equipe elegível.",
+  "team.err.TEAM_ASSISTANT_BUSY":
+    "Ainda estou respondendo a sua pergunta anterior. Aguarde a resposta.",
+  "team.notice.alreadyMember":
+    "Você já faz parte de um time. Buscar times e criar uma equipe ficam disponíveis de novo quando você sair do time atual.",
 } as const;
