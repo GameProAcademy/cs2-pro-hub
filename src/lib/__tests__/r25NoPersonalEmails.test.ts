@@ -30,5 +30,6 @@ describe("R-25: repository e-mail addresses", () => {
         !/^[a-z0-9.-]+@(gamersclub\.com\.br)$/i.test(a),
     );
     expect(offenders).toEqual([]);
-  });
+    // git grep over the whole tree can exceed the 5 s default on a loaded CI runner.
+  }, 30_000);
 });
