@@ -5,6 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
 import { TeamInvitePanel } from "@/components/team/TeamInvitePanel";
+import { TeamHubLinks } from "@/components/team/TeamHubLinks";
 import { OpenTeamActions } from "@/components/team/TeamReview";
 import { TeamRoster } from "@/components/team/TeamRoster";
 import { useT, type TranslationKey } from "@/i18n";
@@ -65,6 +66,7 @@ function TeamHomePage() {
               </p>
             ) : null}
             <OpenTeamActions teamId={team.data.id} />
+            <TeamHubLinks />
             <TeamRoster team={team.data} />
             {team.data.canInvite && team.data.status === "active" ? (
               <TeamInvitePanel

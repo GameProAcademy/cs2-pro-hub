@@ -2,6 +2,7 @@
  * CS2 PRO TIMES — Team Coach (T13). Questions about the team, answered only from the team's
  * authorized context with the evidence cited. The conversation lives in this screen only.
  */
+import { CoachText } from "@/components/coach/RealCoachChat";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -47,13 +48,17 @@ export function TeamCoach() {
           <li
             key={i}
             className={cn(
-              "whitespace-pre-line rounded-xl border p-3 text-sm",
+              "rounded-xl border p-3 text-sm",
               m.role === "user"
                 ? "ml-8 border-primary/40 bg-primary/5 text-foreground"
                 : "mr-8 border-border bg-card text-foreground",
             )}
           >
-            {m.content}
+            {m.role === "assistant" ? (
+              <CoachText content={m.content} />
+            ) : (
+              <p className="whitespace-pre-line">{m.content}</p>
+            )}
           </li>
         ))}
         {ask.isPending ? (
