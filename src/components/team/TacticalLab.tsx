@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
 
 import { ShapeView } from "@/components/real/TacticalDrawing";
 import { useBoardSync, type SyncMode } from "@/components/team/useBoardSync";
@@ -689,8 +690,17 @@ function Presenter({ board, onClose }: { board: BoardDetail; onClose: () => void
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [n, onClose]);
+  // Portalled to <body>: a transformed ancestor in the app shell made `position: fixed`
+  // relative to it, which pushed the presenter off-screen on phones.
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
   const step = board.steps[i];
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -759,7 +769,8 @@ function Presenter({ board, onClose }: { board: BoardDetail; onClose: () => void
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
