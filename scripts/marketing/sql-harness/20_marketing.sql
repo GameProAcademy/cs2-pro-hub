@@ -11,9 +11,9 @@ GRANT USAGE ON SCHEMA t TO authenticated; GRANT EXECUTE ON ALL FUNCTIONS IN SCHE
 \set adm '00000000-0000-0000-0000-0000000000aa'
 \set u1 '00000000-0000-0000-0000-000000000001'
 \set u2 '00000000-0000-0000-0000-000000000002'
-INSERT INTO auth.users (id,email) VALUES (:'adm','ia@gamepro.academy'),(:'u1','one@x.com'),(:'u2','two@x.com');
+INSERT INTO auth.users (id,email) VALUES (:'adm','ia@gamepro.academy'),(:'u1','one@example.com'),(:'u2','two@example.com');
 INSERT INTO public.profiles (id,email,nickname,display_name,role,locale) VALUES
- (:'adm','ia@gamepro.academy','ia',NULL,'admin_master','pt-BR'),(:'u1','one@x.com','one','Ana','player','fr'),(:'u2','two@x.com','two',NULL,'player','en-US');
+ (:'adm','ia@gamepro.academy','ia',NULL,'admin_master','pt-BR'),(:'u1','one@example.com','one','Ana','player','fr'),(:'u2','two@example.com','two',NULL,'player','en-US');
 INSERT INTO public.user_roles VALUES (:'adm','admin_master');
 SET ROLE authenticated; SELECT t.act(:'u1');
 SELECT t.ok((public.my_marketing_consent()->>'granted')::boolean = false, 'default is NOT consented');
@@ -44,16 +44,16 @@ SELECT public.marketing_sync_result(id, true, NULL) FROM public.marketing_sync_o
 SELECT public.marketing_sync_result(id, false, 'HTTP_500') FROM public.marketing_sync_outbox WHERE user_id=:'u2';
 SELECT t.ok((SELECT status FROM public.marketing_sync_outbox WHERE user_id=:'u2')='pending', 'retry later');
 DELETE FROM auth.users WHERE id=:'u2';
-SELECT t.ok((SELECT count(*) FROM public.marketing_sync_outbox WHERE event='erase' AND email='two@x.com')=1, 'erase queued after deletion');
+SELECT t.ok((SELECT count(*) FROM public.marketing_sync_outbox WHERE event='erase' AND email='two@example.com')=1, 'erase queued after deletion');
 -- sign-up consent: explicit true + valid version only
-INSERT INTO auth.users (id,email) VALUES ('00000000-0000-0000-0000-000000000005','five@x.com'),('00000000-0000-0000-0000-000000000006','six@x.com');
+INSERT INTO auth.users (id,email) VALUES ('00000000-0000-0000-0000-000000000005','five@example.com'),('00000000-0000-0000-0000-000000000006','six@example.com');
 UPDATE auth.users SET raw_user_meta_data = '{"marketing_opt_in":"true","marketing_consent_version":"marketing-v1-2026-12-09"}' WHERE id='00000000-0000-0000-0000-000000000005';
 UPDATE auth.users SET raw_user_meta_data = '{"marketing_opt_in":"yes"}' WHERE id='00000000-0000-0000-0000-000000000006';
-INSERT INTO public.profiles (id,email,locale) VALUES ('00000000-0000-0000-0000-000000000005','five@x.com','pt-PT'),('00000000-0000-0000-0000-000000000006','six@x.com','pt-BR');
+INSERT INTO public.profiles (id,email,locale) VALUES ('00000000-0000-0000-0000-000000000005','five@example.com','pt-PT'),('00000000-0000-0000-0000-000000000006','six@example.com','pt-BR');
 SELECT t.ok((SELECT granted AND source='signup' AND locale='pt-PT' FROM public.marketing_consents WHERE user_id='00000000-0000-0000-0000-000000000005'), 'signup opt-in recorded');
 SELECT t.ok(NOT EXISTS (SELECT 1 FROM public.marketing_consents WHERE user_id='00000000-0000-0000-0000-000000000006'), 'anything but explicit true is no');
 -- anonymized account (F2 deletion, anonymize mode) -> erase with the real e-mail
 UPDATE public.profiles SET email='deleted-abc@deleted.invalid' WHERE id='00000000-0000-0000-0000-000000000005';
-SELECT t.ok((SELECT count(*) FROM public.marketing_sync_outbox WHERE event='erase' AND email='five@x.com')=1, 'anonymized account erased at provider');
+SELECT t.ok((SELECT count(*) FROM public.marketing_sync_outbox WHERE event='erase' AND email='five@example.com')=1, 'anonymized account erased at provider');
 SELECT t.ok(NOT EXISTS (SELECT 1 FROM public.marketing_sync_outbox WHERE email LIKE '%deleted.invalid'), 'placeholder never synced');
 SELECT 'MARKETING SCENARIOS PASSED' AS result;

@@ -35,7 +35,7 @@ describe("Missão 3 · F4 — Sender adapter", () => {
   it("no token → not_configured, no call at all", async () => {
     const p = createSenderProvider(undefined);
     expect(p).toBe(notConfiguredProvider);
-    expect(await p.subscribe({ email: "a@x.com", firstName: null, locale: "en" })).toEqual({
+    expect(await p.subscribe({ email: "a@example.com", firstName: null, locale: "en" })).toEqual({
       ok: false,
       notConfigured: true,
     });
@@ -46,12 +46,12 @@ describe("Missão 3 · F4 — Sender adapter", () => {
   it("subscribe: language group only, no automation, bearer token", async () => {
     const { f, calls } = fakeFetch();
     const p = createSenderProvider("tok", f);
-    expect(await p.subscribe({ email: "a@x.com", firstName: "Ana", locale: "pt-BR" })).toEqual({
+    expect(await p.subscribe({ email: "a@example.com", firstName: "Ana", locale: "pt-BR" })).toEqual({
       ok: true,
     });
     const post = calls.find((c) => c.method === "POST" && c.url.endsWith("/subscribers"))!;
     expect(post.body).toEqual({
-      email: "a@x.com",
+      email: "a@example.com",
       firstname: "Ana",
       groups: ["gBR"],
       trigger_automation: false,
@@ -69,7 +69,7 @@ describe("Missão 3 · F4 — Sender adapter", () => {
   it("missing language group → retryable, not silently sent elsewhere", async () => {
     const { f } = fakeFetch();
     const r = await createSenderProvider("tok", f).subscribe({
-      email: "a@x.com",
+      email: "a@example.com",
       firstName: null,
       locale: "fr",
     });
@@ -78,13 +78,13 @@ describe("Missão 3 · F4 — Sender adapter", () => {
   it("unsubscribe sets UNSUBSCRIBED; erase deletes", async () => {
     const { f, calls } = fakeFetch();
     const p = createSenderProvider("tok", f);
-    await p.unsubscribe("a@x.com");
-    await p.erase("a@x.com");
+    await p.unsubscribe("a@example.com");
+    await p.erase("a@example.com");
     expect(calls[0]).toMatchObject({
       method: "PATCH",
       body: { subscriber_status: "UNSUBSCRIBED", trigger_automation: false },
     });
-    expect(calls[1]).toMatchObject({ method: "DELETE", body: { subscribers: ["a@x.com"] } });
+    expect(calls[1]).toMatchObject({ method: "DELETE", body: { subscribers: ["a@example.com"] } });
   });
 });
 
