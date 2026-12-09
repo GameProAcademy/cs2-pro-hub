@@ -9,22 +9,25 @@
  * server and the overlay comes back on the next visit). If demos fail and the requirement can no
  * longer be reached by what is in flight, it steps aside so the player can send other demos.
  *
- * A demo that needs the nickname choice opens the EXISTING identification dialog
- * (`DemoPlayerIdentity`: same server actions, same rules) on top of this overlay.
+ * A demo that needs the nickname choice shows the onboarding choice inline (Missão 3 F6:
+ * `OnboardingIdentityChoice`, same server actions and rules as /upload, but mandatory and with the
+ * "same nickname in the other matches" question).
  */
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { DemoPlayerIdentity } from "@/components/pipeline/DemoPlayerIdentity";
+import { OnboardingIdentityChoice } from "@/components/onboarding/OnboardingIdentityChoice";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { useT, type TranslationKey } from "@/i18n";
 import { fill } from "@/lib/format";
 import { onboardingStateOf } from "@/lib/onboarding/activation";
 import { emitOnboardingEvent } from "@/lib/onboarding/events";
 import { ACTIVATION_QUERY_KEY, type ActivationState } from "@/lib/onboarding.functions";
 import { listMyDemoJobs, type DemoJobView } from "@/lib/pipeline.functions";
+import { declareDemoPlayer, getDemoIdentity } from "@/lib/pipeline-identity.functions";
+import { sameNicknameTargets, type SameNicknameTarget } from "@/lib/onboarding/sameNickname";
 import { classifyDemoJob } from "@/lib/pipeline/errorGuidance";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +59,56 @@ export function processingSummary(
   return { active, identity, processed, show };
 }
 
+/**
+ * Missão 3 (F6): the big centered VGL check of the completion screen — ring draws, then the check
+ * mark; static under reduced motion.
+ */
+function DoneCheck() {
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      className="size-full text-primary"
+      role="img"
+      aria-hidden
+      data-done-check
+    >
+      <circle
+        cx="60"
+        cy="60"
+        r="54"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.15"
+        strokeWidth="6"
+      />
+      <circle
+        cx="60"
+        cy="60"
+        r="54"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinecap="round"
+        pathLength={1}
+        strokeDasharray="1"
+        className="origin-center -rotate-90 motion-safe:animate-[onb-draw_700ms_ease-out_both]"
+        style={{ transformBox: "fill-box" }}
+      />
+      <path
+        d="M36 62 L53 78 L86 44"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray="1"
+        className="motion-safe:animate-[onb-draw_450ms_ease-out_550ms_both]"
+      />
+    </svg>
+  );
+}
+
 export function ProcessingOverlay({
   data,
   celebrate,
@@ -76,6 +129,52 @@ export function ProcessingOverlay({
   });
   const summary = useMemo(() => processingSummary(data, jobs.data ?? []), [data, jobs.data]);
 
+  // Missão 3 (F6): after the player picks himself in one demo, the other demos waiting for the
+  // choice are checked for the SAME nickname (exact). "Sim, sou eu" declares it in those demos
+  // (server-validated, one by one); "Não" leaves each demo to the full list. Never automatic.
+  const [chosenNick, setChosenNick] = useState<string | null>(null);
+  const [declined, setDeclined] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [asked, setAsked] = useState<ReadonlySet<string>>(() => new Set());
+  const others = useQueries({
+    queries: summary.identity.map((j) => ({
+      queryKey: ["pipeline", "identity", j.jobId],
+      queryFn: () => getDemoIdentity({ data: { jobId: j.jobId } }),
+      enabled: chosenNick !== null && !declined,
+    })),
+  });
+  const targets: SameNicknameTarget[] =
+    chosenNick === null || declined
+      ? []
+      : sameNicknameTargets(
+          chosenNick,
+          others.flatMap((q) =>
+            q.data
+              ? [
+                  {
+                    jobId: q.data.jobId,
+                    attached: q.data.attachmentState === "attached",
+                    participants: q.data.participants,
+                  },
+                ]
+              : [],
+          ),
+        ).filter((x) => !asked.has(x.jobId));
+  const confirmSame = async () => {
+    setApplying(true);
+    try {
+      for (const target of targets) {
+        await declareDemoPlayer({
+          data: { jobId: target.jobId, participantKey: target.participantKey },
+        }).catch(() => null);
+      }
+    } finally {
+      setAsked(new Set([...asked, ...targets.map((x) => x.jobId)]));
+      setApplying(false);
+      void queryClient.invalidateQueries({ queryKey: ["pipeline"] });
+    }
+  };
+
   // A demo finished on the worker: ask the server for the new count right away.
   const finished = (jobs.data ?? []).filter((j) => j.status === "processed").length;
   const lastFinished = useRef(finished);
@@ -89,13 +188,7 @@ export function ProcessingOverlay({
 
   const done = celebrate && data.activated;
   const goDashboard = () => void navigate({ to: "/dashboard" });
-  // Conclusion: automatic redirect, with the button as a safety net.
-  useEffect(() => {
-    if (!done) return;
-    const id = window.setTimeout(goDashboard, REDIRECT_DELAY_MS);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done]);
+  // Missão 3 (F6): the conclusion waits for the player's single action ("Ir para o Painel").
 
   const doneButton = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -121,9 +214,14 @@ export function ProcessingOverlay({
       <div className="onb-ready surface-panel relative w-full max-w-xl overflow-hidden rounded-2xl border border-primary/40 bg-card/70 p-6 text-center shadow-[0_0_90px_-25px_var(--primary)] backdrop-blur-xl sm:p-8">
         <span aria-hidden className="onb-sweep absolute -inset-1/2 opacity-30" />
         <div className="relative">
-          <div className="mx-auto flex size-16 items-center justify-center">
+          <div
+            className={cn(
+              "mx-auto flex items-center justify-center",
+              done ? "size-32 sm:size-40" : "size-16",
+            )}
+          >
             {done ? (
-              <CheckCircle2 className="size-14 text-primary" aria-hidden />
+              <DoneCheck />
             ) : (
               <Loader2
                 className="size-14 animate-spin text-primary motion-reduce:animate-none"
@@ -155,19 +253,16 @@ export function ProcessingOverlay({
             />
           </span>
           {done ? (
-            <>
-              <p className="mt-4 text-sm text-muted-foreground">{t("onb.done.redirect")}</p>
-              <Button
-                ref={doneButton}
-                size="lg"
-                className="mt-5 gap-2 uppercase tracking-wider"
-                onClick={goDashboard}
-                data-processing-done
-              >
-                {t("onb.done.cta")}
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            </>
+            <Button
+              ref={doneButton}
+              size="lg"
+              className="mt-6 gap-2 uppercase tracking-wider"
+              onClick={goDashboard}
+              data-processing-done
+            >
+              {t("m3.onb.goDashboard" as TranslationKey)}
+              <ArrowRight className="size-4" aria-hidden />
+            </Button>
           ) : (
             <>
               <p id="proc-warn" className="mt-4 text-sm font-medium text-foreground">
@@ -205,10 +300,61 @@ export function ProcessingOverlay({
                   <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
                     {identityJob.fileName ?? identityJob.jobId.slice(0, 8)}
                   </p>
-                  {/* The existing identification flow (server-side rules unchanged). */}
-                  <div className="mt-2">
-                    <DemoPlayerIdentity key={identityJob.jobId} jobId={identityJob.jobId} />
-                  </div>
+                  {targets.length ? (
+                    <div className="mt-3 space-y-3" data-same-nickname={targets.length}>
+                      <p className="font-semibold text-foreground">
+                        {fill(
+                          t(
+                            (targets.length === 1
+                              ? "m3.onb.sameNick.one"
+                              : "m3.onb.sameNick.other") as TranslationKey,
+                          ),
+                          { n: targets.length },
+                        )}
+                      </p>
+                      <p className="font-mono text-sm text-primary">{chosenNick}</p>
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <Button
+                          className="min-h-11"
+                          disabled={applying}
+                          onClick={() => void confirmSame()}
+                          data-same-nickname-yes
+                        >
+                          {applying ? (
+                            <Loader2
+                              className="mr-2 size-4 animate-spin motion-reduce:animate-none"
+                              aria-hidden
+                            />
+                          ) : null}
+                          {applying
+                            ? t("m3.onb.applying" as TranslationKey)
+                            : t("m3.onb.yes" as TranslationKey)}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="min-h-11"
+                          disabled={applying}
+                          onClick={() => setDeclined(true)}
+                          data-same-nickname-no
+                        >
+                          {t("m3.onb.no" as TranslationKey)}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    // The existing identification flow (server-side rules unchanged); mandatory
+                    // during onboarding (no "Deixar para depois").
+                    <div className="mt-2">
+                      <OnboardingIdentityChoice
+                        key={`${identityJob.jobId}:${declined ? "list" : "auto"}`}
+                        jobId={identityJob.jobId}
+                        forceList={declined}
+                        onAttached={(nick) => {
+                          if (!declined) setChosenNick(nick);
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               ) : null}
             </>
