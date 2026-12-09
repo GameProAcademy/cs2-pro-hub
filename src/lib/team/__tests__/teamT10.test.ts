@@ -14,6 +14,9 @@ import { ENEMY_A, MATE, ME, syntheticParserOutput } from "../../pipeline/__tests
 
 const MIG = readFileSync("supabase/migrations/20261208220000_team_t10_fanout.sql", "utf8");
 const HOOK = readFileSync("src/lib/team/teamPipeline.server.ts", "utf8");
+const ADMIN = readFileSync("src/lib/team/teamFanoutAdmin.functions.ts", "utf8");
+const JOBS = readFileSync("src/lib/pipeline/jobs.server.ts", "utf8");
+const TRACE = readFileSync("supabase/migrations/20261209070000_team_g3_traceability.sql", "utf8");
 
 const match = normalizeParserOutput(syntheticParserOutput);
 
@@ -21,13 +24,13 @@ const match = normalizeParserOutput(syntheticParserOutput);
 function fakeDb(results: Record<string, string | Error>) {
   const calls: Array<{ fn: string; args: Record<string, unknown> }> = [];
   const members = [
-    { user_id: "u-me", player_id: "p-me" },
-    { user_id: "u-mate", player_id: "p-mate" },
-    { user_id: "u-enemy", player_id: "p-enemy" },
-    { user_id: "u-nosteam", player_id: "p-nosteam" },
-    { user_id: "u-absent", player_id: "p-absent" },
+    { id: "m-me", user_id: "u-me", player_id: "p-me" },
+    { id: "m-mate", user_id: "u-mate", player_id: "p-mate" },
+    { id: "m-enemy", user_id: "u-enemy", player_id: "p-enemy" },
+    { id: "m-nosteam", user_id: "u-nosteam", player_id: "p-nosteam" },
+    { id: "m-absent", user_id: "u-absent", player_id: "p-absent" },
     // typed a SteamID into his profile but never verified it: no identity row, never a candidate
-    { user_id: "u-unverified", player_id: "p-unverified" },
+    { id: "m-unverified", user_id: "u-unverified", player_id: "p-unverified" },
   ];
   // Steam OpenID identities (the only source trusted)
   const identities = [
@@ -103,10 +106,44 @@ describe("Times T10 — G3 distribution (simulated data)", () => {
     expect(mate["_metrics"]).not.toEqual(
       JSON.parse(JSON.stringify(projectionMetricsPayload(computeMetrics(match, ME)))),
     );
+    // non-candidates are recorded first, each with the reason; then the candidates' results
     expect(out).toEqual([
+      { userId: "u-nosteam", result: "skipped" },
+      { userId: "u-absent", result: "skipped" },
+      { userId: "u-unverified", result: "skipped" },
       { userId: "u-mate", result: "projected" },
       { userId: "u-enemy", result: "skipped" },
     ]);
+    const reasons = calls
+      .filter((c) => c.fn === "team_record_distribution")
+      .map((c) => `${c.args["_member_id"]}:${c.args["_state"]}/${c.args["_reason"]}`);
+    expect(reasons).toEqual([
+      "m-nosteam:skipped/NO_VERIFIED_STEAM",
+      "m-absent:skipped/NOT_IN_MATCH",
+      "m-unverified:skipped/NO_VERIFIED_STEAM",
+    ]);
+    // nothing is ever recorded for the uploader, and no SteamID is passed to the registry
+    expect(JSON.stringify(calls.filter((c) => c.fn === "team_record_distribution"))).not.toMatch(
+      /7656119/,
+    );
+  });
+
+  it("no verified Steam, no match presence or no candidates: nothing is distributed", async () => {
+    const { db, calls } = fakeDb({});
+    // everyone except the uploader is unverified or absent
+    const lonely = { ...match, players: match.players.filter((p) => p.steamId === ME) };
+    const out = await distributeTeamDemo(db, {
+      teamId: "t",
+      uploadId: "up",
+      jobId: "job",
+      matchId: "m",
+      uploaderUserId: "u-me",
+      uploaderParticipantKey: ME,
+      match: lonely,
+      excludedByAdmission: [],
+    });
+    expect(calls.filter((c) => c.fn === "persist_team_member_projection")).toHaveLength(0);
+    expect(out.every((o) => o.result === "skipped")).toBe(true);
   });
 
   it("a failing member is isolated and recorded; the others still run", async () => {
@@ -121,8 +158,17 @@ describe("Times T10 — G3 distribution (simulated data)", () => {
       match,
       excludedByAdmission: [],
     });
-    expect(out.map((o) => o.result)).toEqual(["failed", "skipped"]);
-    const rec = calls.find((c) => c.fn === "team_record_distribution");
+    // the three non-candidates are skipped; the failing mate does not stop the enemy-side member
+    expect(out.map((o) => o.result)).toEqual([
+      "skipped",
+      "skipped",
+      "skipped",
+      "failed",
+      "skipped",
+    ]);
+    const rec = calls.find(
+      (c) => c.fn === "team_record_distribution" && c.args["_state"] === "failed",
+    );
     expect(rec?.args).toMatchObject({ _state: "failed", _reason: "BOOM" });
   });
 
@@ -163,5 +209,29 @@ describe("Times T10 — G3 distribution (simulated data)", () => {
     expect(HOOK.indexOf("distributeTeamDemo")).toBeLessThan(
       HOOK.indexOf('db.rpc("team_detect_match"'),
     );
+  });
+
+  it("G3 runs automatically after the uploader's projection, behind the server flag only", () => {
+    // the hook is called by processJob after the projection, with no admin step per match
+    expect(JOBS).toMatch(/afterTeamProjection\(db, \{/);
+    expect(HOOK).toContain("teamFanoutEnabled()");
+    expect(HOOK).toContain("distributeTeamDemo(db");
+    // the flag is read inside the call (never cached at module scope)
+    expect(teamFanoutEnabled({ TEAM_FANOUT_ENABLED: "1" })).toBe(true);
+    expect(teamFanoutEnabled({ TEAM_FANOUT_ENABLED: "0" })).toBe(false);
+  });
+
+  it("operator view: admin master only, flag read at request time, no private data selected", () => {
+    expect(ADMIN).toContain('rpc("is_admin_master"');
+    expect(ADMIN).toContain('return { ok: false, error: "TEAM_FORBIDDEN" }');
+    expect(ADMIN).toContain("enabled: teamFanoutEnabled()");
+    const selects = [...ADMIN.matchAll(/\.select\("([^"]+)"/g)].map((m) => m[1]).join(" ");
+    expect(selects).toContain("state, reason");
+    expect(selects).not.toMatch(/steam|email|user_id|member_id|token|match_id/i);
+  });
+
+  it("registry keeps the projected evidence of an upload on retries", () => {
+    expect(TRACE).toMatch(/WHEN d\.state = 'projected' THEN d\.state ELSE EXCLUDED\.state/);
+    expect(TRACE).not.toMatch(/GRANT[^;]*TO\s+(anon|authenticated)/i);
   });
 });

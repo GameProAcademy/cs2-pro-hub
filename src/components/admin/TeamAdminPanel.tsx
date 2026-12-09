@@ -3,6 +3,7 @@
  * and the team directory (suspend / reactivate / block publication or recruiting) with history.
  * Hiding buttons is cosmetic: every action is re-checked by the RPC (`is_admin_master`).
  */
+import { adminTeamFanoutStatus } from "@/lib/team/teamFanoutAdmin.functions";
 import { playerLabel } from "@/lib/team/teamCore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -325,9 +326,75 @@ function TeamRow({ team }: { team: AdminTeamRow }) {
   );
 }
 
+/** G3: flag as read by the production server + recent team-demo distributions (counts only). */
+function FanoutStatusPanel() {
+  const t = useT();
+  const { intlTag } = useI18n();
+  const q = useQuery({
+    queryKey: ["team", "admin", "fanout"],
+    queryFn: () => adminTeamFanoutStatus(),
+  });
+  if (q.isLoading) return <p className="text-sm text-muted-foreground">…</p>;
+  if (!q.data?.ok)
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {t("team.err.TEAM_FORBIDDEN")}
+      </p>
+    );
+  const s = q.data.data;
+  return (
+    <AdminPanel title={t("team.admin.fanout.title")}>
+      <div className="space-y-3 text-sm" data-fanout-status={s.enabled ? "enabled" : "disabled"}>
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="text-muted-foreground">{t("team.admin.fanout.flag")}</span>
+          <span
+            className={cn(
+              "rounded-full border px-2 py-0.5 text-xs font-semibold uppercase",
+              s.enabled
+                ? "border-primary/50 bg-primary/10 text-foreground"
+                : "border-border text-muted-foreground",
+            )}
+            data-fanout-flag
+          >
+            {s.enabled ? t("team.admin.fanout.on") : t("team.admin.fanout.off")}
+          </span>
+        </p>
+        <p className="text-muted-foreground">{t("team.admin.fanout.note")}</p>
+        <p>
+          {t("team.admin.fanout.demos")}: <strong>{s.teamDemos30d}</strong>
+        </p>
+        {s.recent.length === 0 ? (
+          <p className="text-muted-foreground" data-fanout-empty>
+            {t("team.admin.fanout.empty")}
+          </p>
+        ) : (
+          <ul className="space-y-2" data-fanout-recent>
+            {s.recent.map((r, i) => (
+              <li key={i} className="rounded-md border border-border p-2">
+                <span className="font-medium text-foreground">{r.teamName}</span>{" "}
+                <span className="text-xs text-muted-foreground">
+                  {new Intl.DateTimeFormat(intlTag, {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(r.at))}
+                </span>
+                <span className="mt-1 block font-mono text-xs text-foreground">
+                  {Object.entries(r.results)
+                    .map(([k, n]) => `${k} × ${n}`)
+                    .join(" · ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </AdminPanel>
+  );
+}
+
 export function TeamAdminPanel() {
   const t = useT();
-  const [tab, setTab] = useState<"requests" | "teams">("requests");
+  const [tab, setTab] = useState<"requests" | "teams" | "fanout">("requests");
   const [filter, setFilter] = useState<"open" | "all">("open");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"all" | "active" | "suspended" | "archived" | "purged">(
@@ -354,7 +421,7 @@ export function TeamAdminPanel() {
           (r.owner.nickname ?? "").toLowerCase().includes(q)),
     );
   }, [teams.data, search, status]);
-  const tabBtn = (id: "requests" | "teams", label: string) => (
+  const tabBtn = (id: "requests" | "teams" | "fanout", label: string) => (
     <button
       type="button"
       role="tab"
@@ -373,7 +440,9 @@ export function TeamAdminPanel() {
       <div role="tablist" className="flex gap-2 border-b border-border">
         {tabBtn("requests", t("team.admin.tabRequests"))}
         {tabBtn("teams", t("team.admin.tabTeams"))}
+        {tabBtn("fanout", t("team.admin.tabFanout"))}
       </div>
+      {tab === "fanout" ? <FanoutStatusPanel /> : null}
       {tab === "requests" ? (
         <AdminPanel title={t("team.admin.tabRequests")}>
           <div className="mb-3 flex gap-2">

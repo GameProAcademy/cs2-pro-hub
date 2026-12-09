@@ -947,4 +947,14 @@ export const teamPtPT = {
   "tut.area-team-lab.link.title": "Prancheta e jogo",
   "tut.area-team-lab.link.body":
     "Dentro de uma prancheta, quem edita associa um jogo da equipa no mesmo mapa (e a ronda, se quiser). Toda a equipa vê a associação na hora.",
+  "team.admin.tabFanout": "Demos da equipa (G3)",
+  "team.admin.fanout.title": "Distribuição de demos da equipa",
+  "team.admin.fanout.flag": "TEAM_FANOUT_ENABLED lida pelo servidor:",
+  "team.admin.fanout.on": "Ativada",
+  "team.admin.fanout.off": "Desligada",
+  "team.admin.fanout.note":
+    "Só recebem o jogo os colegas com Steam verificada por OpenID, consentimento, sem opt-out, do mesmo lado e na equipa ativa. Quem já tem o jogo nunca é sobrescrito.",
+  "team.admin.fanout.demos": "Demos de equipa nos últimos 30 dias",
+  "team.admin.fanout.empty":
+    "Nenhuma distribuição ainda: a aguardar a primeira demo de equipa elegível.",
 } as const;

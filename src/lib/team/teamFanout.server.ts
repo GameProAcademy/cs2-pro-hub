@@ -5,7 +5,7 @@
  * `projectionMetricsPayload`) and `persist_team_member_projection`, which re-validates every
  * rule in the database and never writes `matches` (ownership stays with the uploader).
  *
- * Behind the server flag TEAM_FANOUT_ENABLED=1 (off by default). Each member runs in an isolated
+ * Behind the server flag TEAM_FANOUT_ENABLED=1 (Lovable Cloud app secret; absent = off). Each member runs in an isolated
  * try: one failure never affects the others, the uploader or the job.
  */
 import { ANALYSIS_VERSION, SCHEMA_VERSION } from "@/config/pipeline";
@@ -80,10 +80,14 @@ export interface FanoutOutcome {
 export async function distributeTeamDemo(db: Db, input: FanoutInput): Promise<FanoutOutcome[]> {
   const { data: rows } = await db
     .from("team_members")
-    .select("user_id, player_id")
+    .select("id, user_id, player_id")
     .eq("team_id", input.teamId)
     .is("left_at", null);
-  const memberRows = (rows ?? []) as Array<{ user_id: string; player_id: string | null }>;
+  const memberRows = (rows ?? []) as Array<{
+    id: string;
+    user_id: string;
+    player_id: string | null;
+  }>;
   // only SteamIDs verified by Steam OpenID (player_profiles.steam_id is user-editable)
   const playerIds = memberRows.map((r) => r.player_id).filter(Boolean) as string[];
   const { data: ids } = playerIds.length
@@ -108,7 +112,29 @@ export async function distributeTeamDemo(db: Db, input: FanoutInput): Promise<Fa
   }));
   const excluded = new Set(input.excludedByAdmission.filter((n) => !n.startsWith("matches.")));
   const outcomes: FanoutOutcome[] = [];
-  for (const c of fanoutCandidates(input.match, members, input.uploaderUserId)) {
+  const candidates = fanoutCandidates(input.match, members, input.uploaderUserId);
+  // Traceability: every other active member gets a registry line with WHY he was not a candidate.
+  // No SteamID is stored or logged: only the reason code.
+  const candidateIds = new Set(candidates.map((c) => c.userId));
+  for (const m of memberRows) {
+    if (m.user_id === input.uploaderUserId || candidateIds.has(m.user_id)) continue;
+    const reason = steamOf.get(m.player_id ?? "") ? "NOT_IN_MATCH" : "NO_VERIFIED_STEAM";
+    outcomes.push({ userId: m.user_id, result: "skipped" });
+    try {
+      await db.rpc("team_record_distribution", {
+        _upload_id: input.uploadId,
+        _member_id: m.id,
+        _team_id: input.teamId,
+        _match_id: input.matchId,
+        _job_id: input.jobId,
+        _state: "skipped",
+        _reason: reason,
+      });
+    } catch {
+      // registry is best effort
+    }
+  }
+  for (const c of candidates) {
     try {
       const metrics = computeMetrics(input.match, c.participantKey);
       const features = extractFeatures(input.match, metrics);
@@ -185,5 +211,9 @@ export async function distributeTeamDemo(db: Db, input: FanoutInput): Promise<Fa
       }
     }
   }
+  // one line per team demo for the operator: counts only (no user ids, no SteamIDs)
+  const counts: Record<string, number> = {};
+  for (const o of outcomes) counts[o.result] = (counts[o.result] ?? 0) + 1;
+  console.info("[team] fanout", { jobId: input.jobId, members: memberRows.length - 1, ...counts });
   return outcomes;
 }

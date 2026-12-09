@@ -952,4 +952,14 @@ export const teamEs = {
   "tut.area-team-lab.link.title": "Pizarra y partida",
   "tut.area-team-lab.link.body":
     "Dentro de una pizarra, quien edita vincula una partida del equipo en el mismo mapa (y la ronda, si quiere). Todo el equipo ve el vínculo al instante.",
+  "team.admin.tabFanout": "Demos del equipo (G3)",
+  "team.admin.fanout.title": "Distribución de demos del equipo",
+  "team.admin.fanout.flag": "TEAM_FANOUT_ENABLED leída por el servidor:",
+  "team.admin.fanout.on": "Habilitada",
+  "team.admin.fanout.off": "Desactivada",
+  "team.admin.fanout.note":
+    "Solo reciben la partida los compañeros con Steam verificada por OpenID, consentimiento, sin opt-out, del mismo lado y en el equipo activo. Quien ya la tiene nunca se sobrescribe.",
+  "team.admin.fanout.demos": "Demos de equipo en los últimos 30 días",
+  "team.admin.fanout.empty":
+    "Ninguna distribución aún: esperando la primera demo de equipo elegible.",
 } as const;

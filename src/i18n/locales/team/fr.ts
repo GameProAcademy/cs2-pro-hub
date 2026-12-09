@@ -964,4 +964,14 @@ export const teamFr = {
   "tut.area-team-lab.link.title": "Tableau et match",
   "tut.area-team-lab.link.body":
     "Dans un tableau, les éditeurs lient un match de l'équipe sur la même carte (et le round s'ils veulent). Toute l'équipe voit le lien aussitôt.",
+  "team.admin.tabFanout": "Démos d'équipe (G3)",
+  "team.admin.fanout.title": "Distribution des démos d'équipe",
+  "team.admin.fanout.flag": "TEAM_FANOUT_ENABLED lue par le serveur :",
+  "team.admin.fanout.on": "Activée",
+  "team.admin.fanout.off": "Désactivée",
+  "team.admin.fanout.note":
+    "Seuls les coéquipiers avec Steam vérifié par OpenID, consentement, sans opt-out, du même côté et dans l'équipe active reçoivent le match. Personne qui l'a déjà n'est écrasé.",
+  "team.admin.fanout.demos": "Démos d'équipe des 30 derniers jours",
+  "team.admin.fanout.empty":
+    "Aucune distribution pour l'instant : en attente de la première démo d'équipe éligible.",
 } as const;

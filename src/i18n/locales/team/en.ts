@@ -938,4 +938,13 @@ export const teamEn = {
   "tut.area-team-lab.link.title": "Board and match",
   "tut.area-team-lab.link.body":
     "Inside a board, editors link a team match on the same map (and the round, if they want). Everyone in the team sees the link at once.",
+  "team.admin.tabFanout": "Team demos (G3)",
+  "team.admin.fanout.title": "Team demo distribution",
+  "team.admin.fanout.flag": "TEAM_FANOUT_ENABLED as read by the server:",
+  "team.admin.fanout.on": "Enabled",
+  "team.admin.fanout.off": "Off",
+  "team.admin.fanout.note":
+    "Only teammates with Steam verified by OpenID, consent, no opt-out, on the same side and in the active team receive the match. Anyone who already has it is never overwritten.",
+  "team.admin.fanout.demos": "Team demos in the last 30 days",
+  "team.admin.fanout.empty": "No distribution yet: waiting for the first eligible team demo.",
 } as const;
