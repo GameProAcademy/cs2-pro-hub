@@ -58,12 +58,7 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
             </dd>
             <dt className="font-medium text-foreground">{ui.contact}</dt>
             <dd>
-              <a
-                className="text-primary underline-offset-4 hover:underline"
-                href={`mailto:${LEGAL_PRIVACY_EMAIL}`}
-              >
-                {LEGAL_PRIVACY_EMAIL}
-              </a>
+              <span className="select-all font-medium text-foreground">{LEGAL_PRIVACY_EMAIL}</span>
             </dd>
           </dl>
           <p className="text-sm leading-relaxed text-foreground">{content.intro}</p>
