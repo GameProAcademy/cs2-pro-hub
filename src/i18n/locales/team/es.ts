@@ -920,4 +920,36 @@ export const teamEs = {
   "team.notify.team_dissolved.body": "{team} fue disuelto. Vuelves a Equipos como jugador.",
   "team.err.TEAM_SELF_DECISION":
     "Un administrador no puede decidir sobre su propio equipo. Otro administrador debe decidir.",
+  "team.lab.link.label": "Partida vinculada:",
+  "team.lab.link.none": "ninguna",
+  "team.lab.link.round": "ronda",
+  "team.lab.link.rounds": "rondas",
+  "team.lab.link.add": "Vincular partida",
+  "team.lab.link.change": "Cambiar partida",
+  "team.lab.link.remove": "Desvincular",
+  "team.lab.link.match": "Partida del equipo en este mapa",
+  "team.lab.link.roundOptional": "Ronda (opcional)",
+  "team.lab.link.save": "Guardar vínculo",
+  "team.lab.link.cancel": "Cancelar",
+  "team.lab.link.noMatches": "El equipo aún no tiene partidas en este mapa.",
+  "team.err.TEAM_MAP_MISMATCH": "La partida es de otro mapa.",
+  "team.err.TEAM_BAD_ROUND": "Esa ronda no existe en esa partida.",
+  "team.stats.chem.title": "Química por pareja",
+  "team.stats.chem.note":
+    "Lo que cada pareja hace una por la otra, por 100 rondas juntos en el mismo lado: trade en 5 s, kill tras flash del compañero en 3 s, asistencias y flashes al compañero. Solo partidas del equipo; asociación, no causa.",
+  "team.stats.chem.empty":
+    "Aún no disponible: hacen falta partidas del equipo con al menos dos miembros reconocidos.",
+  "team.stats.chem.sample": "{r} rondas juntos en {m} partidas",
+  "team.stats.chem.insufficient":
+    "Muestra insuficiente (mínimo 60 rondas y 3 partidas juntos). No se estima nada.",
+  "team.stats.chem.trades": "Trades",
+  "team.stats.chem.flashAssists": "Kills tras flash",
+  "team.stats.chem.killAssists": "Asistencias",
+  "team.stats.chem.teamFlashes": "Flashes al compañero",
+  "tut.area-team-stats.chemistry.title": "Química por pareja",
+  "tut.area-team-stats.chemistry.body":
+    "Trades, kills tras flash, asistencias y flashes al compañero, por 100 rondas juntos. Solo aparece con 60 rondas y 3 partidas juntos; antes no se estima nada.",
+  "tut.area-team-lab.link.title": "Pizarra y partida",
+  "tut.area-team-lab.link.body":
+    "Dentro de una pizarra, quien edita vincula una partida del equipo en el mismo mapa (y la ronda, si quiere). Todo el equipo ve el vínculo al instante.",
 } as const;

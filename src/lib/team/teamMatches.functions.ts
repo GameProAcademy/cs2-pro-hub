@@ -10,7 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { teamErrorCode } from "@/lib/team/teamCore";
+import { playerLabel, teamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,7 +68,7 @@ export const listTeamMatches = createServerFn({ method: "GET" })
       admin
         .from("team_match_players")
         .select(
-          "team_match_id, participant:match_participants(participant_key), player:player_profiles(nickname)",
+          "team_match_id, participant:match_participants(participant_key), player:player_profiles(nickname, public_id)",
         )
         .in("team_match_id", tmIds),
       admin
@@ -120,7 +120,13 @@ export const listTeamMatches = createServerFn({ method: "GET" })
         fullLineup: r["full_lineup"] === true,
         players: linkRows
           .filter((l) => l["team_match_id"] === r["id"])
-          .map((l) => (l["player"] as { nickname?: string | null } | null)?.nickname ?? "—"),
+          .map((l) => {
+            const pl = l["player"] as {
+              nickname?: string | null;
+              public_id?: string | null;
+            } | null;
+            return playerLabel(pl?.nickname, pl?.public_id);
+          }),
       };
     });
     return { ok: true, data: out };

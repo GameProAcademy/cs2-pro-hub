@@ -7,6 +7,7 @@
  * - Fallback: if the channel is not SUBSCRIBED within 6 s (or errors), poll the op log after the last
  *   seq every 1.5 s, and retry the live channel every 20 s until it subscribes. In realtime mode a slow safety poll (10 s) and seq-gap detection catch misses.
  */
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +37,7 @@ export interface RemoteCursor {
 }
 
 export function useBoardSync(board: BoardDetail) {
+  const qc = useQueryClient();
   const [state, setState] = useState<BoardState>(() => ({
     ...emptyBoard(board.lastSeq),
     shapes: Object.fromEntries(board.shapes.map((s) => [s.id, { shape: s.shape, seq: s.seq }])),
@@ -100,6 +102,10 @@ export function useBoardSync(board: BoardDetail) {
         const p = payload as ConfirmedOp;
         if (typeof p?.seq === "number") receive([p]);
       })
+        // the board's match link changed (link_team_board): re-read it now
+        .on("broadcast", { event: "meta" }, () => {
+          void qc.invalidateQueries({ queryKey: ["team", "board-link", board.id] });
+        })
         .on("broadcast", { event: "cursor" }, ({ payload }) => {
           const c = payload as RemoteCursor;
           if (!c?.key || c.key === keyRef.current) return;
@@ -108,7 +114,7 @@ export function useBoardSync(board: BoardDetail) {
         .on("presence", { event: "sync" }, () => {
           const st = ch.presenceState() as Record<string, Array<{ nick?: string }>>;
           setPeers(
-            Object.entries(st).map(([key, metas]) => ({ key, nick: metas[0]?.nick ?? "—" })),
+            Object.entries(st).map(([key, metas]) => ({ key, nick: metas[0]?.nick ?? "#?" })),
           );
         })
         .subscribe(async (status) => {
@@ -134,7 +140,7 @@ export function useBoardSync(board: BoardDetail) {
       channelRef.current = null;
       if (ch) void supabase.removeChannel(ch);
     };
-  }, [board.id, board.me.nickname, catchUp, receive, attempt]);
+  }, [board.id, board.me.nickname, catchUp, receive, attempt, qc]);
 
   useEffect(() => {
     if (mode !== "polling") return;

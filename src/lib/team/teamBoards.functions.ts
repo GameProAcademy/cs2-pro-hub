@@ -13,7 +13,7 @@ import {
   type BoardShape,
   type ConfirmedOp,
 } from "@/lib/team/boardModel";
-import { teamErrorCode } from "@/lib/team/teamCore";
+import { playerLabel, teamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,7 +129,11 @@ export const getBoard = createServerFn({ method: "GET" })
         .select("shape_id, shape, deleted, seq")
         .eq("board_id", data.boardId),
       db.rpc("team_can", { _team_id: b.team_id, _permission: "edit_board" }),
-      db.from("player_profiles").select("nickname").eq("user_id", context.userId).maybeSingle(),
+      db
+        .from("player_profiles")
+        .select("nickname, public_id")
+        .eq("user_id", context.userId)
+        .maybeSingle(),
     ]);
     const rows = (shapes ?? []) as Array<Record<string, unknown>>;
     const steps = z.array(stepSchema).max(12).safeParse(b.steps);
@@ -152,7 +156,9 @@ export const getBoard = createServerFn({ method: "GET" })
           rows.filter((r) => r["deleted"]).map((r) => [r["shape_id"] as string, Number(r["seq"])]),
         ),
         canEdit: can === true,
-        me: { nickname: (me?.nickname as string | null) ?? "—" },
+        me: {
+          nickname: playerLabel(me?.nickname as string | null, me?.public_id as string | null),
+        },
       },
     };
   });
@@ -258,6 +264,134 @@ export const saveBoardVersion = createServerFn({ method: "POST" })
     return error
       ? { ok: false, error: teamErrorCode(error) }
       : { ok: true, data: { version: v as number } };
+  });
+
+// ─────────────────────────────── board ↔ match link (Times hardening) ──────────────────────────
+
+/** The team match a board is attached to (own team's match only; no ids of players). */
+export interface BoardLink {
+  matchId: string;
+  round: number | null;
+  map: string | null;
+  playedAt: string | null;
+  rounds: number;
+}
+export interface LinkableMatch {
+  matchId: string;
+  map: string | null;
+  playedAt: string | null;
+  rounds: number;
+}
+
+/** Reads the board through the caller's RLS first: a board he cannot see returns nothing. */
+async function visibleBoard(db: Db, boardId: string) {
+  const { data } = await db
+    .from("team_boards")
+    .select("id, team_id, map, source_match_id, source_round")
+    .eq("id", boardId)
+    .maybeSingle();
+  return (data as Record<string, unknown> | null) ?? null;
+}
+
+async function matchFacts(ids: string[]) {
+  if (!ids.length)
+    return new Map<string, { map: string | null; playedAt: string | null; rounds: number }>();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const admin = supabaseAdmin as Db;
+  const [{ data: ms }, { data: rs }] = await Promise.all([
+    admin.from("matches").select("id, map, played_at, match_date").in("id", ids),
+    admin.from("match_rounds").select("match_id, round_number").in("match_id", ids),
+  ]);
+  const count = new Map<string, number>();
+  for (const r of (rs ?? []) as Array<Record<string, unknown>>) {
+    const k = r["match_id"] as string;
+    count.set(k, Math.max(count.get(k) ?? 0, Number(r["round_number"] ?? 0)));
+  }
+  return new Map(
+    ((ms ?? []) as Array<Record<string, unknown>>).map((m) => [
+      m["id"] as string,
+      {
+        map: (m["map"] as string | null) ?? null,
+        playedAt: ((m["played_at"] ?? m["match_date"]) as string | null) ?? null,
+        rounds: count.get(m["id"] as string) ?? 0,
+      },
+    ]),
+  );
+}
+
+export const getBoardLink = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ boardId: z.string().uuid() }).strict().parse(input),
+  )
+  .handler(async ({ context, data }): Promise<TeamResult<BoardLink | null>> => {
+    const b = await visibleBoard(context.supabase as Db, data.boardId);
+    if (!b) return { ok: false, error: "TEAM_NOT_FOUND" };
+    const matchId = (b["source_match_id"] as string | null) ?? null;
+    if (!matchId) return { ok: true, data: null };
+    const f = (await matchFacts([matchId])).get(matchId);
+    return {
+      ok: true,
+      data: {
+        matchId,
+        round: (b["source_round"] as number | null) ?? null,
+        map: f?.map ?? null,
+        playedAt: f?.playedAt ?? null,
+        rounds: f?.rounds ?? 0,
+      },
+    };
+  });
+
+/** The team's own matches on the board's map (what `link_team_board` accepts). */
+export const listLinkableMatches = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ boardId: z.string().uuid() }).strict().parse(input),
+  )
+  .handler(async ({ context, data }): Promise<TeamResult<LinkableMatch[]>> => {
+    const db = context.supabase as Db;
+    const b = await visibleBoard(db, data.boardId);
+    if (!b) return { ok: false, error: "TEAM_NOT_FOUND" };
+    const { data: tms } = await db
+      .from("team_matches")
+      .select("match_id")
+      .eq("team_id", b["team_id"] as string)
+      .limit(200);
+    const ids = ((tms ?? []) as Array<Record<string, unknown>>).map((r) => r["match_id"] as string);
+    const facts = await matchFacts(ids);
+    const norm = (m: string | null) => (m ?? "").toLowerCase().replace(/^de_/, "");
+    const boardMap = norm(b["map"] as string);
+    return {
+      ok: true,
+      data: ids
+        .map((id) => ({
+          matchId: id,
+          ...(facts.get(id) ?? { map: null, playedAt: null, rounds: 0 }),
+        }))
+        .filter((m) => norm(m.map) === boardMap)
+        .sort((x, y) => (y.playedAt ?? "").localeCompare(x.playedAt ?? "")),
+    };
+  });
+
+export const linkBoardToMatch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        boardId: z.string().uuid(),
+        matchId: z.string().uuid().nullable(),
+        round: z.number().int().min(1).max(60).nullable(),
+      })
+      .strict()
+      .parse(input),
+  )
+  .handler(async ({ context, data }): Promise<TeamResult<null>> => {
+    const { error } = await (context.supabase as Db).rpc("link_team_board", {
+      _board_id: data.boardId,
+      _match_id: data.matchId,
+      _round: data.matchId ? data.round : null,
+    });
+    return error ? { ok: false, error: teamErrorCode(error) } : { ok: true, data: null };
   });
 
 export { BOARD_TOOLS };

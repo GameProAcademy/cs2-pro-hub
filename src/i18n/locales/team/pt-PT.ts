@@ -915,4 +915,36 @@ export const teamPtPT = {
   "team.notify.team_dissolved.body": "{team} foi dissolvida. Voltou a Equipas como jogador.",
   "team.err.TEAM_SELF_DECISION":
     "Um administrador não pode decidir sobre a própria equipa. Outro administrador tem de decidir.",
+  "team.lab.link.label": "Jogo associado:",
+  "team.lab.link.none": "nenhum",
+  "team.lab.link.round": "ronda",
+  "team.lab.link.rounds": "rondas",
+  "team.lab.link.add": "Associar jogo",
+  "team.lab.link.change": "Trocar jogo",
+  "team.lab.link.remove": "Desassociar",
+  "team.lab.link.match": "Jogo da equipa neste mapa",
+  "team.lab.link.roundOptional": "Ronda (opcional)",
+  "team.lab.link.save": "Guardar associação",
+  "team.lab.link.cancel": "Cancelar",
+  "team.lab.link.noMatches": "A equipa ainda não tem jogos neste mapa.",
+  "team.err.TEAM_MAP_MISMATCH": "O jogo é de outro mapa.",
+  "team.err.TEAM_BAD_ROUND": "Essa ronda não existe nesse jogo.",
+  "team.stats.chem.title": "Química por dupla",
+  "team.stats.chem.note":
+    "O que cada dupla faz uma pela outra, por 100 rondas jogadas juntas no mesmo lado: trade em até 5 s, abate após flash do colega em até 3 s, assistências e flashes no colega. Só jogos da equipa; associação, não causa.",
+  "team.stats.chem.empty":
+    "Ainda indisponível: precisa de jogos da equipa com pelo menos dois membros reconhecidos.",
+  "team.stats.chem.sample": "{r} rondas juntos em {m} jogos",
+  "team.stats.chem.insufficient":
+    "Amostra insuficiente (mínimo 60 rondas e 3 jogos juntos). Nada é estimado.",
+  "team.stats.chem.trades": "Trades",
+  "team.stats.chem.flashAssists": "Abates após flash",
+  "team.stats.chem.killAssists": "Assistências",
+  "team.stats.chem.teamFlashes": "Flashes no colega",
+  "tut.area-team-stats.chemistry.title": "Química por dupla",
+  "tut.area-team-stats.chemistry.body":
+    "Trades, abates após flash, assistências e flashes no colega, por 100 rondas juntas. Só aparece com 60 rondas e 3 jogos juntos; antes disso, nada é estimado.",
+  "tut.area-team-lab.link.title": "Prancheta e jogo",
+  "tut.area-team-lab.link.body":
+    "Dentro de uma prancheta, quem edita associa um jogo da equipa no mesmo mapa (e a ronda, se quiser). Toda a equipa vê a associação na hora.",
 } as const;

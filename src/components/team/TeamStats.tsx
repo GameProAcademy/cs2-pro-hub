@@ -288,6 +288,59 @@ export function TeamStats({ teamId }: { teamId: string }) {
           ))}
         </ul>
       </section>
+
+      <section className="space-y-3" data-stats-chemistry>
+        <h2 className="font-display text-lg font-bold text-foreground">
+          {t("team.stats.chem.title")}
+        </h2>
+        <p className="text-xs text-muted-foreground">{t("team.stats.chem.note")}</p>
+        {s.chemistry.length === 0 ? (
+          <p className="text-sm text-muted-foreground" data-stats-chemistry-empty>
+            {t("team.stats.chem.empty")}
+          </p>
+        ) : (
+          <ul className="grid gap-2 text-sm sm:grid-cols-2">
+            {s.chemistry.slice(0, 10).map((p) => (
+              <li
+                key={`${p.a}|${p.b}`}
+                className={cn(card, p.status !== "ok" && "opacity-70")}
+                data-chem-status={p.status}
+              >
+                <span className="font-semibold text-foreground">
+                  {p.aName} + {p.bName}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("team.stats.chem.sample")
+                    .replace("{r}", String(p.sharedRounds))
+                    .replace("{m}", String(p.matches))}
+                </span>
+                {p.status === "ok" && p.per100 ? (
+                  <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5">
+                    <dt className="text-muted-foreground">{t("team.stats.chem.trades")}</dt>
+                    <dd className="text-right font-medium text-foreground">{p.per100.trades}</dd>
+                    <dt className="text-muted-foreground">{t("team.stats.chem.flashAssists")}</dt>
+                    <dd className="text-right font-medium text-foreground">
+                      {p.per100.flashAssists}
+                    </dd>
+                    <dt className="text-muted-foreground">{t("team.stats.chem.killAssists")}</dt>
+                    <dd className="text-right font-medium text-foreground">
+                      {p.per100.killAssists}
+                    </dd>
+                    <dt className="text-muted-foreground">{t("team.stats.chem.teamFlashes")}</dt>
+                    <dd className="text-right font-medium text-foreground">
+                      {p.per100.teamFlashes}
+                    </dd>
+                  </dl>
+                ) : (
+                  <span className="mt-1 block text-muted-foreground">
+                    {t("team.stats.chem.insufficient")}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

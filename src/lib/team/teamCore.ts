@@ -106,6 +106,8 @@ export const TEAM_ERROR_CODES = [
   "TEAM_APPLICATION_ALREADY_OPEN",
   "TEAM_APPLICATION_CLOSED",
   "TEAM_SELF_DECISION",
+  "TEAM_MAP_MISMATCH",
+  "TEAM_BAD_ROUND",
   "TEAM_UNKNOWN",
 ] as const;
 export type TeamErrorCode = (typeof TEAM_ERROR_CODES)[number];
@@ -192,4 +194,17 @@ export function slugPreview(input: string): string {
     .replace(/-{2,}/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40);
+}
+
+/**
+ * Name of a player inside Times when he has no nickname: his public ID ("#A1B2C3"), never "—"
+ * or an empty string. Only ever fed with the public ID, never an e-mail or SteamID.
+ */
+export function playerLabel(
+  nickname: string | null | undefined,
+  publicId: string | null | undefined,
+): string {
+  const n = nickname?.trim();
+  if (n) return n;
+  return publicId ? `#${publicId}` : "#?";
 }

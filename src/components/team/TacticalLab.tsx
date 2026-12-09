@@ -26,6 +26,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { createPortal } from "react-dom";
 
 import { ShapeView } from "@/components/real/TacticalDrawing";
+import { BoardMatchLink } from "@/components/team/BoardMatchLink";
 import { useBoardSync, type SyncMode } from "@/components/team/useBoardSync";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { simplifyStroke, type Shape } from "@/lib/annotations/shapes";
@@ -815,6 +816,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
           {t("team.lab.back")}
         </Link>
       </div>
+      <BoardMatchLink boardId={b.id} canEdit={b.canEdit} />
       <Editor board={b} />
     </div>
   );

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { candidateFit, type CandidateFit } from "@/lib/team/candidateFit";
 import {
+  playerLabel,
   COMPETITIVE_GOALS,
   TEAM_LANGUAGES,
   TEAM_REGIONS,
@@ -389,7 +390,10 @@ export const listTeamTryouts = createServerFn({ method: "GET" })
         const pr = p.get(r["user_id"] as string);
         return {
           id: r["id"] as string,
-          nickname: (pr?.["nickname"] as string | null) ?? "—",
+          nickname: playerLabel(
+            pr?.["nickname"] as string | null,
+            pr?.["public_profile"] ? ((pr?.["public_id"] as string | null) ?? null) : null,
+          ),
           publicId: pr?.["public_profile"] ? ((pr?.["public_id"] as string | null) ?? null) : null,
           scheduledAt: r["scheduled_at"] as string,
           status: r["status"] as string,
