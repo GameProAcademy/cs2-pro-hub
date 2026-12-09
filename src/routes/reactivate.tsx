@@ -48,7 +48,10 @@ function ReactivatePage() {
   if (state.isPending)
     return (
       <AuthLayout title={t(tk("m3.account.reactivateTitle"))}>
-        <Loader2 className="mx-auto size-6 animate-spin text-primary motion-reduce:animate-none" aria-hidden />
+        <Loader2
+          className="mx-auto size-6 animate-spin text-primary motion-reduce:animate-none"
+          aria-hidden
+        />
       </AuthLayout>
     );
   if (!state.data?.session || !state.data.eligible) return <Navigate to="/login" replace />;
@@ -74,7 +77,9 @@ function ReactivatePage() {
         <button
           type="button"
           className="text-sm text-muted-foreground hover:text-foreground"
-          onClick={() => void supabase.auth.signOut().then(() => navigate({ to: "/login", replace: true }))}
+          onClick={() =>
+            void supabase.auth.signOut().then(() => navigate({ to: "/login", replace: true }))
+          }
         >
           {t(tk("m3.account.signOut"))}
         </button>
@@ -82,7 +87,12 @@ function ReactivatePage() {
     >
       <div className="space-y-4" data-reactivate>
         <DemoIngestPanel />
-        <Button className="w-full gap-2" disabled={checking} onClick={() => void check()} data-reactivate-check>
+        <Button
+          className="w-full gap-2"
+          disabled={checking}
+          onClick={() => void check()}
+          data-reactivate-check
+        >
           {checking ? (
             <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : (
