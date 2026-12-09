@@ -12,7 +12,12 @@
  */
 
 export type TransactionalEmailKind =
-  "steam_linked" | "steam_unlinked" | "security_notice" | "support_report" | "team_notice";
+  | "steam_linked"
+  | "steam_unlinked"
+  | "security_notice"
+  | "support_report"
+  | "team_notice"
+  | "account_lifecycle";
 
 export interface TransactionalEmailMessage {
   to: string;

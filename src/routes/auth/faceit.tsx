@@ -5,7 +5,8 @@ import { LoadingState } from "@/components/common/States";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { useT } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchAccountStatus, touchLastLogin } from "@/lib/auth";
+import { checkSignIn } from "@/lib/account/accountLifecycle.functions";
+import { fetchAccountStatus } from "@/lib/auth";
 import { parseFaceitHandover } from "@/lib/faceit/faceitLogin";
 
 /**
@@ -40,11 +41,15 @@ function FaceitHandoverPage() {
         type: "magiclink",
       });
       if (error || !data.user) return fail();
-      if ((await fetchAccountStatus(data.user.id)) !== "active") {
+      // Missão 3 (F2): same server-side sign-in check as the password login.
+      const verdict = await checkSignIn()
+        .then((r) => r.verdict)
+        .catch(() => "blocked" as const);
+      if (verdict === "reactivate") return navigate({ to: "/reactivate", replace: true });
+      if (verdict !== "active" || (await fetchAccountStatus(data.user.id)) !== "active") {
         await supabase.auth.signOut();
         return fail();
       }
-      await touchLastLogin();
       // A new account lands on the FACEIT card (/profile), where the first sync shows.
       if (handover.created)
         navigate({

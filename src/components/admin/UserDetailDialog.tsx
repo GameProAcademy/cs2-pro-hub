@@ -5,6 +5,7 @@
  * context). Nothing here is mock data: every empty section renders a real
  * empty state instead of invented values.
  */
+import { AccountLifecyclePanel } from "@/components/admin/AccountLifecyclePanel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -411,6 +412,11 @@ export function UserDetailDialog({
                   />
                 </div>
               )}
+              <AccountLifecyclePanel
+                userId={userId}
+                status={profile.status as "active" | "inactive"}
+                isSelf={userId === session.userId}
+              />
             </TabsContent>
 
             {/* B + C. CS2 profile and identities */}

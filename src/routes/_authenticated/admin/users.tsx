@@ -1,3 +1,4 @@
+import { BansList, DeletedAccountsList } from "@/components/admin/AccountLifecyclePanel";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -692,6 +693,12 @@ function AdminUsersPage() {
           </div>
         </div>
       </AdminPanel>
+
+      {/* Missão 3 (F2): bans and deleted accounts (minimized) */}
+      <div className="grid gap-4 xl:grid-cols-2">
+        <BansList />
+        <DeletedAccountsList />
+      </div>
 
       {creating ? (
         <CreateUserDialog

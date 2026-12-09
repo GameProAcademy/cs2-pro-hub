@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as ExtensionPrivacyRouteImport } from './routes/extension-privacy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -77,6 +78,7 @@ import { Route as AuthenticatedTeamSettingsRouteImport } from './routes/_authent
 import { Route as AuthenticatedTeamStatsRouteImport } from './routes/_authenticated/team.stats'
 import { Route as AuthenticatedTeamsIndexRouteImport } from './routes/_authenticated/teams.index'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
+import { Route as ApiPublicAccountLifecycleCronRouteImport } from './routes/api/public/account-lifecycle-cron'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
 import { Route as ApiPublicH3e91ExecutionEventRouteImport } from './routes/api/public/h3e91-execution-event'
@@ -117,6 +119,11 @@ const LoginRoute = LoginRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReactivateRoute = ReactivateRouteImport.update({
+  id: '/reactivate',
+  path: '/reactivate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -456,6 +463,12 @@ const ApiPublicA91ReferenceFixtureRoute =
     path: '/api/public/a91-reference-fixture',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAccountLifecycleCronRoute =
+  ApiPublicAccountLifecycleCronRouteImport.update({
+    id: '/api/public/account-lifecycle-cron',
+    path: '/api/public/account-lifecycle-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicH3eRawAuditReasonsRoute =
   ApiPublicH3eRawAuditReasonsRouteImport.update({
     id: '/api/public/h3e-raw-audit-reasons',
@@ -562,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/reactivate': typeof ReactivateRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -622,6 +636,7 @@ export interface FileRoutesByFullPath {
   '/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
+  '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
@@ -648,6 +663,7 @@ export interface FileRoutesByTo {
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/reactivate': typeof ReactivateRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -707,6 +723,7 @@ export interface FileRoutesByTo {
   '/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
+  '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
@@ -735,6 +752,7 @@ export interface FileRoutesById {
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/reactivate': typeof ReactivateRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -795,6 +813,7 @@ export interface FileRoutesById {
   '/_authenticated/team/settings': typeof AuthenticatedTeamSettingsRoute
   '/_authenticated/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
+  '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
@@ -823,6 +842,7 @@ export interface FileRouteTypes {
     | '/extension-privacy'
     | '/login'
     | '/privacy'
+    | '/reactivate'
     | '/register'
     | '/reset-password'
     | '/terms'
@@ -883,6 +903,7 @@ export interface FileRouteTypes {
     | '/team/settings'
     | '/team/stats'
     | '/api/public/a91-reference-fixture'
+    | '/api/public/account-lifecycle-cron'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
@@ -909,6 +930,7 @@ export interface FileRouteTypes {
     | '/extension-privacy'
     | '/login'
     | '/privacy'
+    | '/reactivate'
     | '/register'
     | '/reset-password'
     | '/terms'
@@ -968,6 +990,7 @@ export interface FileRouteTypes {
     | '/team/settings'
     | '/team/stats'
     | '/api/public/a91-reference-fixture'
+    | '/api/public/account-lifecycle-cron'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
@@ -995,6 +1018,7 @@ export interface FileRouteTypes {
     | '/extension-privacy'
     | '/login'
     | '/privacy'
+    | '/reactivate'
     | '/register'
     | '/reset-password'
     | '/terms'
@@ -1055,6 +1079,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team/settings'
     | '/_authenticated/team/stats'
     | '/api/public/a91-reference-fixture'
+    | '/api/public/account-lifecycle-cron'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
@@ -1083,6 +1108,7 @@ export interface RootRouteChildren {
   ExtensionPrivacyRoute: typeof ExtensionPrivacyRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReactivateRoute: typeof ReactivateRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
@@ -1093,6 +1119,7 @@ export interface RootRouteChildren {
   TSlugRoute: typeof TSlugRoute
   TeamsCompareRoute: typeof TeamsCompareRoute
   ApiPublicA91ReferenceFixtureRoute: typeof ApiPublicA91ReferenceFixtureRoute
+  ApiPublicAccountLifecycleCronRoute: typeof ApiPublicAccountLifecycleCronRoute
   ApiPublicH3eRawAuditReasonsRoute: typeof ApiPublicH3eRawAuditReasonsRoute
   ApiPublicH3eRetentionOperatorRoute: typeof ApiPublicH3eRetentionOperatorRoute
   ApiPublicH3e91ExecutionEventRoute: typeof ApiPublicH3e91ExecutionEventRoute
@@ -1144,6 +1171,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reactivate': {
+      id: '/reactivate'
+      path: '/reactivate'
+      fullPath: '/reactivate'
+      preLoaderRoute: typeof ReactivateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -1587,6 +1621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicA91ReferenceFixtureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account-lifecycle-cron': {
+      id: '/api/public/account-lifecycle-cron'
+      path: '/api/public/account-lifecycle-cron'
+      fullPath: '/api/public/account-lifecycle-cron'
+      preLoaderRoute: typeof ApiPublicAccountLifecycleCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/h3e-raw-audit-reasons': {
       id: '/api/public/h3e-raw-audit-reasons'
       path: '/api/public/h3e-raw-audit-reasons'
@@ -1849,6 +1890,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExtensionPrivacyRoute: ExtensionPrivacyRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  ReactivateRoute: ReactivateRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
@@ -1859,6 +1901,7 @@ const rootRouteChildren: RootRouteChildren = {
   TSlugRoute: TSlugRoute,
   TeamsCompareRoute: TeamsCompareRoute,
   ApiPublicA91ReferenceFixtureRoute: ApiPublicA91ReferenceFixtureRoute,
+  ApiPublicAccountLifecycleCronRoute: ApiPublicAccountLifecycleCronRoute,
   ApiPublicH3eRawAuditReasonsRoute: ApiPublicH3eRawAuditReasonsRoute,
   ApiPublicH3eRetentionOperatorRoute: ApiPublicH3eRetentionOperatorRoute,
   ApiPublicH3e91ExecutionEventRoute: ApiPublicH3e91ExecutionEventRoute,
