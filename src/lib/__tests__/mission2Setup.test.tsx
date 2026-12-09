@@ -177,7 +177,6 @@ describe("Times — player area before activation (owner decision 2026-12-09)", 
       "/team/calendar",
       "/team/recruit",
       "/team/scout",
-      "/team/settings",
       "/matches",
       "/dashboard",
     ])

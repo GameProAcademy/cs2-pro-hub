@@ -38,8 +38,9 @@ export const SETUP_ALLOWED_PATHS = [
 /**
  * CS2 PRO TIMES — the PLAYER area of Times is usable before activation (owner decision,
  * 2026-12-09): the Times home (player hub or roster), finding teams / comparing them, the invites
- * received and the team request. Team tools (matches, stats, Lab, review, Team Coach,
- * opponents, calendar, recruiting, scouting, settings) still need the activation.
+ * received, the team request and the team settings (leaving or dissolving a team, and the
+ * member's own sharing preferences, must never be blocked). Team tools (matches, stats, Lab,
+ * review, Team Coach, opponents, calendar, recruiting, scouting) still need the activation.
  * EXACT paths only: `/team` must not open `/team/lab` and the rest.
  */
 export const SETUP_ALLOWED_EXACT_PATHS = [
@@ -48,6 +49,7 @@ export const SETUP_ALLOWED_EXACT_PATHS = [
   "/teams/compare",
   "/team/invites",
   "/team/activate",
+  "/team/settings",
 ] as const;
 
 /** Is this authenticated path usable before activation? (exact path or a child of it) */
