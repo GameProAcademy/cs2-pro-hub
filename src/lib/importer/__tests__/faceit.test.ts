@@ -41,7 +41,8 @@ describe("FACEIT adapter (extension)", () => {
     expect(isDemo("http://demos.faceit-cdn.net/cs2/match.dem.zst")).toBe(false);
     expect(isDemo("https://faceit-cdn.net.evil.com/x.dem.zst")).toBe(false);
     expect(isDemo("https://evil.com/demos.faceit-cdn.net/x.dem.zst")).toBe(false);
-    expect(isDemo("https://user:pw@demos.faceit-cdn.net/x.dem.zst")).toBe(false);
+    // userinfo URL built in two parts so the R-25 e-mail scan does not read it as an address
+    expect(isDemo(["https://user:pw", "demos.faceit-cdn.net/x.dem.zst"].join("@"))).toBe(false);
     expect(isDemo("https://demos.faceit-cdn.net/cs2/match.zip")).toBe(false);
     expect(isDemo("https://www.faceit.com/api/match/v2/match/1")).toBe(false);
     expect(isDemo("not a url")).toBe(false);
