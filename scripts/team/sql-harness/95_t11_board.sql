@@ -20,6 +20,9 @@ INSERT INTO public.player_profiles (user_id, nickname, public_id) VALUES
 -- linked SteamIDs (simulated)
 UPDATE public.player_profiles SET steam_id = '76561198000000000' || right(split_part((SELECT email FROM auth.users u WHERE u.id = user_id),'@',1),1)
  WHERE user_id IN (SELECT id FROM auth.users WHERE email IN ('a@x','b@x','c@x','d@x','f1@x','f2@x'));
+-- the same SteamIDs verified by Steam OpenID (the only source the team functions trust)
+INSERT INTO public.player_identities (player_id, platform, external_id, is_verified, verification_method, identity_status, verified_at)
+SELECT id, 'STEAM', steam_id, true, 'openid', 'verified', now() FROM public.player_profiles WHERE steam_id IS NOT NULL;
 SET ROLE authenticated;
 SELECT t.act('00000000-0000-0000-0000-00000000000a');
 SELECT public.request_team_activation('Veneno Esports','VNN','',NULL,NULL,'{}',NULL) AS req \gset

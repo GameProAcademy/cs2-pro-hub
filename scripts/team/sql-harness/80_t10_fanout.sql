@@ -20,6 +20,9 @@ INSERT INTO public.player_profiles (user_id, nickname, public_id) VALUES
 -- linked SteamIDs (simulated)
 UPDATE public.player_profiles SET steam_id = '76561198000000000' || right(split_part((SELECT email FROM auth.users u WHERE u.id = user_id),'@',1),1)
  WHERE user_id IN (SELECT id FROM auth.users WHERE email IN ('a@x','b@x','c@x','d@x','f1@x','f2@x'));
+-- the same SteamIDs verified by Steam OpenID (the only source the team functions trust)
+INSERT INTO public.player_identities (player_id, platform, external_id, is_verified, verification_method, identity_status, verified_at)
+SELECT id, 'STEAM', steam_id, true, 'openid', 'verified', now() FROM public.player_profiles WHERE steam_id IS NOT NULL;
 SET ROLE authenticated;
 SELECT t.act('00000000-0000-0000-0000-00000000000a');
 SELECT public.request_team_activation('Veneno Esports','VNN','',NULL,NULL,'{}',NULL) AS req \gset
@@ -117,4 +120,27 @@ RESET ROLE;
 UPDATE public.match_participants SET internal_player_id = gen_random_uuid() WHERE participant_key = 'kf';
 UPDATE public.team_members SET fanout_opt_out = false WHERE user_id = '00000000-0000-0000-0000-0000000000f1';
 SELECT t.ok(public.persist_team_member_projection('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001',NULL,'00000000-0000-0000-0000-0000000000f1','kf','ka',:'M',:'F') = 'skipped:PARTICIPANT_TAKEN', 'claimed participant protected');
+-- ===== hardening 20261209060000 =====
+-- already_present never overwrites: B's stored row changed by "his own upload" stays as is
+UPDATE public.match_metrics SET kills = 99 WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b');
+SELECT md5(string_agg(t::text,'|')) AS b_feat_before FROM public.match_features t WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b') \gset
+SELECT t.ok(public.persist_team_member_projection('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001',NULL,'00000000-0000-0000-0000-00000000000b','kb','ka',:'M',:'F') LIKE 'already_present:%', 'rerun is already_present');
+SELECT t.ok((SELECT kills FROM public.match_metrics WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b')) = 99, 'existing metrics NOT overwritten');
+SELECT t.ok((SELECT md5(string_agg(t::text,'|')) FROM public.match_features t WHERE player_id = (SELECT id FROM public.player_profiles WHERE user_id='00000000-0000-0000-0000-00000000000b')) = :'b_feat_before', 'existing features NOT rewritten');
+-- an unverified SteamID (typed into player_profiles) is not trusted: no projection, no recognition
+INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-0000000000c9','c9@x') ON CONFLICT DO NOTHING;
+INSERT INTO public.player_profiles (user_id, nickname, public_id, steam_id) VALUES ('00000000-0000-0000-0000-0000000000c9','c9','CCC009','76561198000000000z');
+INSERT INTO public.team_members (team_id, user_id, player_id, admin_role, roster_type, consented_at, consent_version, joined_at)
+SELECT :'team', '00000000-0000-0000-0000-0000000000c9', id, 'player', 'substitute', now(), 1, now() - interval '10 days' FROM public.player_profiles WHERE user_id = '00000000-0000-0000-0000-0000000000c9';
+INSERT INTO public.match_participants (match_id, participant_key, steam_id64, team) VALUES ('40000000-0000-0000-0000-000000000001','kz','76561198000000000z',NULL);
+INSERT INTO public.round_players (match_id, round_number, participant_key, side) VALUES ('40000000-0000-0000-0000-000000000001',1,'kz','CT');
+SELECT t.ok(public.persist_team_member_projection('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001',NULL,'00000000-0000-0000-0000-0000000000c9','kz','ka',:'M',:'F') = 'skipped:STEAM_MISMATCH', 'unverified SteamID refused');
+SELECT t.ok((SELECT internal_player_id FROM public.match_participants WHERE participant_key='kz') IS NULL, 'unverified participant not claimed');
+-- someone typing ANOTHER player's SteamID into his profile gains nothing either
+UPDATE public.player_profiles SET steam_id = '76561198000000000d' WHERE user_id = '00000000-0000-0000-0000-0000000000c9';
+SELECT t.ok(public.persist_team_member_projection('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001',NULL,'00000000-0000-0000-0000-0000000000c9','kd','ka',:'M',:'F') = 'skipped:STEAM_MISMATCH', 'impersonated SteamID refused');
+-- recognition counts verified members only: A B C F1 = 4 on CT (c9 and its typed SteamID ignored)
+SELECT public.team_detect_match(:'team', '40000000-0000-0000-0000-000000000001') IS NOT NULL AS det \gset
+SELECT t.ok((SELECT recognized_count FROM public.team_matches WHERE team_id = :'team' AND match_id = '40000000-0000-0000-0000-000000000001') = 4, 'recognition ignores unverified SteamIDs');
+SELECT t.ok(NOT EXISTS (SELECT 1 FROM public.team_match_players tmp JOIN public.team_members m ON m.id = tmp.member_id WHERE m.user_id = '00000000-0000-0000-0000-0000000000c9'), 'unverified member not in the lineup');
 SELECT 'T10 SCENARIOS PASSED' AS result;
