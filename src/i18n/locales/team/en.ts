@@ -790,24 +790,24 @@ export const teamEn = {
   "tut.area-team-review.actions.title": "Up to 2 actions",
   "tut.area-team-review.actions.body":
     "Each session has at most 2 open actions. They show in My team until done or replaced.",
-  "team.nav.coach": "Team Coach",
-  "team.coach.title": "Team Coach",
+  "team.nav.coach": "Team Assistant",
+  "team.coach.title": "Team Assistant",
   "team.coach.description":
     "Questions about your team, answered from the team's data with the evidence cited.",
   "team.coach.scope":
-    "The Team Coach only uses team data (team matches, stats, findings, open actions and playbook). It does not use each player's private history, creates no team score and blames no one. Up to 20 questions per hour per team.",
+    "The Team Assistant only uses team data (team matches, stats, findings, open actions and playbook). It does not use each player's private history, creates no team score and blames no one. Your conversation with it is yours alone. Up to 20 questions per hour per team.",
   "team.coach.placeholder": "Ask about the team…",
   "team.coach.ask": "Ask",
   "team.coach.s1": "Which map should we focus on in practice?",
   "team.coach.s2": "What do the findings say about our entries?",
   "team.coach.s3": "How are our open actions going?",
   "team.err.TEAM_COACH_LIMIT": "The team reached the limit of 20 questions per hour. Try later.",
-  "team.err.TEAM_COACH_UNAVAILABLE": "The Team Coach did not answer now. Try again shortly.",
-  "tut.area-team-coach.title": "Team Coach",
+  "team.err.TEAM_COACH_UNAVAILABLE": "The Team Assistant did not answer now. Try again shortly.",
+  "tut.area-team-coach.title": "Team Assistant",
   "tut.area-team-coach.desc": "Questions about the team.",
   "tut.area-team-coach.scope.title": "Team data only",
   "tut.area-team-coach.scope.body":
-    "The Team Coach reads the team's stats, findings, open actions and playbook. The individual AI Coach stays separate.",
+    "The Team Assistant reads the team's stats, findings, open actions and playbook. The individual AI Coach stays separate.",
   "tut.area-team-coach.evidence.title": "With evidence",
   "tut.area-team-coach.evidence.body":
     "Each recommendation cites the metric, the sample and the match or round. With a small sample it says it is a hypothesis.",
@@ -947,4 +947,5 @@ export const teamEn = {
     "Only teammates with Steam verified by OpenID, consent, no opt-out, on the same side and in the active team receive the match. Anyone who already has it is never overwritten.",
   "team.admin.fanout.demos": "Team demos in the last 30 days",
   "team.admin.fanout.empty": "No distribution yet: waiting for the first eligible team demo.",
+  "team.err.TEAM_ASSISTANT_BUSY": "Still answering your previous question. Wait for the answer.",
 } as const;

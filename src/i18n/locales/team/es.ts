@@ -803,24 +803,25 @@ export const teamEs = {
   "tut.area-team-review.actions.title": "Hasta 2 acciones",
   "tut.area-team-review.actions.body":
     "Cada sesión tiene como máximo 2 acciones abiertas. Aparecen en Mi equipo hasta completarse.",
-  "team.nav.coach": "Team Coach",
-  "team.coach.title": "Team Coach",
+  "team.nav.coach": "Asistente Técnico",
+  "team.coach.title": "Asistente Técnico",
   "team.coach.description":
     "Preguntas sobre tu equipo, respondidas con los datos del equipo y la evidencia citada.",
   "team.coach.scope":
-    "El Team Coach solo usa datos del equipo. No usa el historial privado de cada jugador, no crea score del equipo ni señala culpables. Hasta 20 preguntas por hora por equipo.",
+    "El Asistente Técnico solo usa datos del equipo (partidas del equipo, estadísticas, hallazgos, acciones abiertas y playbook). No usa el historial privado de cada jugador, no crea score del equipo ni señala culpables. Tu conversación con él es solo tuya. Hasta 20 preguntas por hora por equipo.",
   "team.coach.placeholder": "Pregunta sobre el equipo…",
   "team.coach.ask": "Preguntar",
   "team.coach.s1": "¿En qué mapa debemos centrar el entreno?",
   "team.coach.s2": "¿Qué dicen los hallazgos sobre nuestras entradas?",
   "team.coach.s3": "¿Cómo van nuestras acciones abiertas?",
   "team.err.TEAM_COACH_LIMIT": "El equipo alcanzó el límite de 20 preguntas por hora.",
-  "team.err.TEAM_COACH_UNAVAILABLE": "El Team Coach no respondió ahora. Inténtalo en un momento.",
-  "tut.area-team-coach.title": "Team Coach",
+  "team.err.TEAM_COACH_UNAVAILABLE":
+    "El Asistente Técnico no respondió ahora. Inténtalo en un momento.",
+  "tut.area-team-coach.title": "Asistente Técnico",
   "tut.area-team-coach.desc": "Preguntas sobre el equipo.",
   "tut.area-team-coach.scope.title": "Solo datos del equipo",
   "tut.area-team-coach.scope.body":
-    "El Team Coach lee estadísticas, hallazgos, acciones abiertas y playbook. El AI Coach individual sigue aparte.",
+    "El Asistente Técnico lee estadísticas, hallazgos, acciones abiertas y playbook. El AI Coach individual sigue aparte.",
   "tut.area-team-coach.evidence.title": "Con evidencia",
   "tut.area-team-coach.evidence.body":
     "Cada recomendación cita la métrica, la muestra y la partida o ronda. Con muestra pequeña avisa que es hipótesis.",
@@ -962,4 +963,5 @@ export const teamEs = {
   "team.admin.fanout.demos": "Demos de equipo en los últimos 30 días",
   "team.admin.fanout.empty":
     "Ninguna distribución aún: esperando la primera demo de equipo elegible.",
+  "team.err.TEAM_ASSISTANT_BUSY": "Todavía respondo tu pregunta anterior. Espera la respuesta.",
 } as const;

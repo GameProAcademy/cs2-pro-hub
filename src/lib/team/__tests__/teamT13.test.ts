@@ -32,7 +32,8 @@ describe("Times T13 — Team Coach", () => {
   it("isolated from the individual coach and never falls back to another provider", () => {
     expect(FNS).not.toMatch(/coachPersona|coachContext|buildCoachContext|coachSections/);
     expect(FNS).toContain('AI_FALLBACK_PROVIDER: "none"');
-    expect(FNS).toContain("team_coach_reserve");
+    expect(FNS).toContain("team_assistant_begin");
+    expect(FNS).toContain("team_assistant_finish");
   });
   it("hourly limit per team, service-only usage log, purged with the team", () => {
     expect(MIG).toContain("interval '1 hour') >= _limit");
