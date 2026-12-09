@@ -26,6 +26,7 @@ import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvat
 import { MyCoachButton, ReplyOf, temperamentName } from "@/components/coach/identity/MyCoachDialog";
 import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
 import { withClientTimeout } from "@/lib/coach/clientTimeout";
+import { openAtMessage } from "@/components/coach/openAtMessage";
 import { COACH_STATE_KEY, coachErrorKey } from "@/components/coach/coachErrors";
 
 const FRESH_ID_AFTER = new Set<string>([
@@ -500,12 +501,8 @@ export function RealCoachChat({
     if (!root) return;
     openedRef.current = openId;
     if (!lastCoachId) return;
-    const el = root.querySelector<HTMLElement>(`[data-coach-msg="${CSS.escape(lastCoachId)}"]`);
-    if (!el) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const top =
-      el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 16;
-    root.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    // pinned until the content settles or the player touches the thread (openAtMessage)
+    return openAtMessage(root, `[data-coach-msg="${CSS.escape(lastCoachId)}"]`);
   }, [openReady, openId, lastCoachId]);
 
   if (state.isPending) return <LoadingState className={className} />;
