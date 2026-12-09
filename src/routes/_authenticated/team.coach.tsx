@@ -4,12 +4,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/common/PageHeader";
 import { TeamAccessGate } from "@/components/team/TeamAccessGate";
 import { AppShell } from "@/components/layout/AppShell";
-import { TeamCoach } from "@/components/team/TeamCoach";
+import { TeamAssistant } from "@/components/team/TeamAssistant";
 import { useT } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/coach")({
-  head: () => ({ meta: [{ title: "Team Coach — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Assistente Técnico — CS2 PRO AI COACH" }] }),
   component: TeamCoachPage,
 });
 
@@ -28,7 +28,7 @@ function TeamCoachPage() {
           {team.isLoading ? (
             <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
           ) : team.data ? (
-            <TeamCoach />
+            <TeamAssistant />
           ) : (
             <Link to="/team/activate" className="text-sm font-semibold text-primary">
               {t("team.home.activate")}

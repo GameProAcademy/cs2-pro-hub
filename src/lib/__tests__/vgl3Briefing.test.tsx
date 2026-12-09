@@ -104,8 +104,8 @@ describe("source contracts and locales", () => {
     expect(x).toContain("count: x.recommendations.length");
   });
   it("Coach: compact header on phones, taller conversation, map context after the text", () => {
-    expect(src("src/components/coach/RealCoachChat.tsx")).toContain(
-      "<CoachText content={message.content} />\n            <CoachMapContext content={message.content} />",
+    expect(src("src/components/coach/RealCoachChat.tsx")).toMatch(
+      /<CoachText content=\{message\.content\} \/>\s*<CoachMapContext content=\{message\.content\} \/>/,
     );
     expect(src("src/components/coach/CoachControls.tsx")).toContain(
       '<span className="max-sm:sr-only">',

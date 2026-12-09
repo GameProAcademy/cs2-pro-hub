@@ -5,7 +5,7 @@
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bot, CircleHelp, History, Loader2, Plus, RotateCcw, Send } from "lucide-react";
+import { Bot, CircleHelp, History, Plus, RotateCcw } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/States";
@@ -13,8 +13,15 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { useAccount } from "@/hooks/useAccount";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Textarea } from "@/components/ui/textarea";
-import { useI18n, useT } from "@/i18n";
+import { useI18n, useOptionalI18n, useT, type TranslationKey } from "@/i18n";
+import { CoachDetailCard } from "@/components/coach/identity/CoachDetailCard";
+import {
+  ChatComposer,
+  ChatPending,
+  ChatReplyCard,
+  ChatUserMessage,
+} from "@/components/coach/ChatKit";
+import { formatChatTimestamp, splitIsoDates } from "@/lib/coach/coachDates";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
 import { MyCoachButton, ReplyOf, temperamentName } from "@/components/coach/identity/MyCoachDialog";
 import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
@@ -53,7 +60,11 @@ import { GameIcon, type GameIconName } from "@/components/common/GameIcon";
 import { coachSectionKind, coachTokens, type CoachSectionKind } from "@/lib/coach/coachSections";
 import { MapEmblem, SideLogo, WeaponArt } from "@/components/cs2/Cs2Art";
 
+const tk = (key: string) => key as TranslationKey;
+
 function Inline({ text }: { text: string }) {
+  // Outside the app (pure render), ISO dates simply stay as written.
+  const intlTag = useOptionalI18n()?.intlTag ?? null;
   return (
     <>
       {inlineParts(text).map((part, i) =>
@@ -70,46 +81,64 @@ function Inline({ text }: { text: string }) {
           </code>
         ) : (
           <Fragment key={i}>
-            {coachTokens(part.text).map((p, j) =>
-              p.kind === "number" ? (
-                <span
-                  key={j}
-                  className="font-mono font-semibold tabular-nums text-foreground"
-                  data-coach-number
-                >
-                  {p.text}
-                </span>
-              ) : p.kind === "map" ? (
-                <span key={j} className="inline-flex items-baseline gap-1" data-coach-map={p.map}>
-                  <MapEmblem map={p.map} className="size-4 self-center" />
-                  <span className="font-semibold text-foreground">{p.text}</span>
-                </span>
-              ) : p.kind === "weapon" ? (
-                <span
-                  key={j}
-                  className="inline-flex items-baseline gap-1"
-                  data-coach-weapon={p.weapon}
-                >
-                  <span className="font-semibold text-foreground">{p.text}</span>
-                  <WeaponArt
-                    weapon={p.weapon}
-                    className="h-3 w-7 self-center text-muted-foreground"
-                  />
-                </span>
-              ) : p.kind === "side" ? (
-                <span
-                  key={j}
-                  className={cn(
-                    "inline-flex items-baseline gap-1 font-semibold",
-                    p.side === "CT" ? "text-side-ct" : "text-side-t",
-                  )}
-                  data-coach-side={p.side}
-                >
-                  <SideLogo side={p.side} className="size-3.5 self-center" />
-                  {p.text}
-                </span>
+            {(intlTag
+              ? splitIsoDates(part.text, intlTag)
+              : [{ kind: "text" as const, text: part.text }]
+            ).map((seg, k) =>
+              seg.kind === "date" ? (
+                // Missão 3 (1.3): an unambiguous ISO date written by the model, in the viewer's locale.
+                <time key={`d${k}`} dateTime={seg.iso} data-coach-date>
+                  {seg.label}
+                </time>
               ) : (
-                <Fragment key={j}>{p.text}</Fragment>
+                <Fragment key={`t${k}`}>
+                  {coachTokens(seg.text).map((p, j) =>
+                    p.kind === "number" ? (
+                      <span
+                        key={j}
+                        className="font-mono font-semibold tabular-nums text-foreground"
+                        data-coach-number
+                      >
+                        {p.text}
+                      </span>
+                    ) : p.kind === "map" ? (
+                      <span
+                        key={j}
+                        className="inline-flex items-baseline gap-1"
+                        data-coach-map={p.map}
+                      >
+                        <MapEmblem map={p.map} className="size-4 self-center" />
+                        <span className="font-semibold text-foreground">{p.text}</span>
+                      </span>
+                    ) : p.kind === "weapon" ? (
+                      <span
+                        key={j}
+                        className="inline-flex items-baseline gap-1"
+                        data-coach-weapon={p.weapon}
+                      >
+                        <span className="font-semibold text-foreground">{p.text}</span>
+                        <WeaponArt
+                          weapon={p.weapon}
+                          className="h-3 w-7 self-center text-muted-foreground"
+                        />
+                      </span>
+                    ) : p.kind === "side" ? (
+                      <span
+                        key={j}
+                        className={cn(
+                          "inline-flex items-baseline gap-1 font-semibold",
+                          p.side === "CT" ? "text-side-ct" : "text-side-t",
+                        )}
+                        data-coach-side={p.side}
+                      >
+                        <SideLogo side={p.side} className="size-3.5 self-center" />
+                        {p.text}
+                      </span>
+                    ) : (
+                      <Fragment key={j}>{p.text}</Fragment>
+                    ),
+                  )}
+                </Fragment>
               ),
             )}
           </Fragment>
@@ -271,33 +300,18 @@ export function CoachText({ content }: { content: string }) {
   );
 }
 
-/** VGL 2.0: radar sweep while the Coach is actually generating (real activity only). */
-function RadarSweep() {
-  return (
-    <span aria-hidden className="relative inline-flex size-6 shrink-0 items-center justify-center">
-      <span className="absolute inset-0 rounded-full border border-primary/40" />
-      <span className="absolute inset-1.5 rounded-full border border-primary/25" />
-      <span className="vgl-sweep absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,color-mix(in_oklab,var(--primary)_55%,transparent)_60deg,transparent_61deg)]" />
-      <span className="size-1 rounded-full bg-primary" />
-    </span>
-  );
-}
-
 function Bubble({
   message,
   aiLabel,
   intlTag,
   account,
   youLabel,
-  onOpenConfig,
 }: {
   message: CoachMessageView;
   aiLabel: string;
   intlTag: string;
   account?: { avatar_url?: string | null; nickname?: string | null } | null | undefined;
   youLabel?: string;
-  /** Mission 2: the coach's photo (or the robot when none is set) opens the coach configuration. */
-  onOpenConfig?: (() => void) | undefined;
 }) {
   const t = useT();
   const isCoach = message.role === "coach";
@@ -305,12 +319,8 @@ function Bubble({
     isCoach && COACH_IDENTITY_ENABLED && message.identity
       ? personaById(message.identity.persona)
       : null;
-  const time = new Date(message.createdAt).toLocaleString(intlTag, {
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  // Missão 3 (1.3): full date and time in the viewer's locale and time zone (Intl).
+  const time = formatChatTimestamp(message.createdAt, intlTag);
   return (
     <div
       className={cn("flex gap-3", isCoach ? "justify-start" : "justify-end")}
@@ -320,70 +330,56 @@ function Bubble({
         // Coach Identity: the character the reply was WRITTEN with (its own tag), so old replies
         // keep their original identity after the player switches coach. Mission 2: the photo
         // opens the CURRENT coach's configuration (never the selection).
-        <button
-          type="button"
-          onClick={onOpenConfig}
-          disabled={!onOpenConfig}
-          className="mt-1 h-8 w-8 shrink-0 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
-          aria-label={t("m2.coach.openConfig").replace("{nick}", persona.nick)}
-          data-coach-avatar="persona"
-        >
-          <CoachPersonaAvatar persona={persona.id} size={32} />
-        </button>
+        <CoachDetailCard identity={message.identity ?? null}>
+          <button
+            type="button"
+            className="mt-1 h-8 w-8 shrink-0 self-start rounded-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            aria-label={t(tk("m3.coach.cardOpen")).replace("{nick}", persona.nick)}
+            aria-haspopup="dialog"
+            data-coach-avatar="persona"
+          >
+            <CoachPersonaAvatar persona={persona.id} size={32} />
+          </button>
+        </CoachDetailCard>
       ) : isCoach ? (
         // VGL 5.1: the same icon that identifies the Coach in the side menu (lucide Bot). With no
         // coach configured, it opens the configuration to set one up.
-        <button
-          type="button"
-          onClick={onOpenConfig}
-          disabled={!onOpenConfig}
-          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
-          aria-label={t("m2.coach.setup")}
-          data-coach-avatar="coach"
-        >
-          <Bot className="size-4" aria-hidden />
-        </button>
+        <CoachDetailCard identity={null}>
+          <button
+            type="button"
+            className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t(tk("m3.coach.cardOpen")).replace("{nick}", aiLabel)}
+            aria-haspopup="dialog"
+            data-coach-avatar="coach"
+          >
+            <Bot className="size-4" aria-hidden />
+          </button>
+        </CoachDetailCard>
       ) : null}
-      <div
-        className={cn(
-          "min-w-0 text-sm leading-relaxed",
-          isCoach
-            ? "surface-panel relative min-w-0 max-w-full flex-1 overflow-hidden rounded-lg border border-border px-4 py-3 pl-5 text-foreground"
-            : "max-w-[85%] rounded-2xl rounded-br-md border border-primary/25 bg-primary/10 px-4 py-2.5 text-foreground",
-        )}
-      >
-        {isCoach ? (
-          <>
-            <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary/60" />
-            <p className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.16em] text-primary">
-              <span className="min-w-0" data-coach-reply-label>
-                {persona ? <ReplyOf nick={persona.nick} /> : aiLabel}
-                {persona ? (
-                  <span
-                    className="block font-sans text-xs normal-case tracking-normal text-muted-foreground"
-                    data-coach-inspired
-                  >
-                    {t("coachid.inspired").replace("{nick}", persona.nick)}
-                    {message.identity
-                      ? ` · ${temperamentName(t, message.identity.temperament)}`
-                      : ""}
-                  </span>
-                ) : null}
-              </span>
-              <span className="shrink-0 normal-case tracking-normal text-muted-foreground">
-                {time}
-              </span>
-            </p>
-            <CoachText content={message.content} />
-            <CoachMapContext content={message.content} />
-          </>
-        ) : (
-          <>
-            <p className="whitespace-pre-wrap">{message.content}</p>
-            <p className="mt-1.5 text-right font-mono text-xs text-muted-foreground">{time}</p>
-          </>
-        )}
-      </div>
+      {isCoach ? (
+        <ChatReplyCard
+          time={time}
+          label={
+            <>
+              {persona ? <ReplyOf nick={persona.nick} /> : aiLabel}
+              {persona ? (
+                <span
+                  className="block font-sans text-xs normal-case tracking-normal text-muted-foreground"
+                  data-coach-inspired
+                >
+                  {t("coachid.inspired").replace("{nick}", persona.nick)}
+                  {message.identity ? ` · ${temperamentName(t, message.identity.temperament)}` : ""}
+                </span>
+              ) : null}
+            </>
+          }
+        >
+          <CoachText content={message.content} />
+          <CoachMapContext content={message.content} />
+        </ChatReplyCard>
+      ) : (
+        <ChatUserMessage content={message.content} time={time} />
+      )}
       {!isCoach ? (
         // VGL 5.1: the signed-in player's own profile photo (signed URL via resolveAvatarUrl),
         // else the platform's default avatar; never another user's picture.
@@ -486,6 +482,31 @@ export function RealCoachChat({
     queryFn: () => getCoachConversation({ data: { conversationId: picked } }),
     enabled: picked !== null,
   });
+  // Missão 3 (1.1): when a conversation is OPENED (the latest by default, or one the player
+  // picked), bring the start of the coach's last reply into view once its messages are loaded.
+  // Once per opened conversation: later re-renders, refetches or the player scrolling up are
+  // never interrupted. Only the thread scrolls (never the page); instant under reduced motion.
+  const openedRef = useRef<string | null>(null);
+  const openId = selected === undefined ? latestId : selected;
+  const openMessages =
+    openId === null ? undefined : openId === latestId ? state.data?.messages : other.data?.messages;
+  const openReady = openId !== null && Array.isArray(openMessages);
+  const lastCoachId = openReady
+    ? ([...(openMessages ?? [])].reverse().find((m) => m.role === "coach")?.id ?? null)
+    : null;
+  useEffect(() => {
+    if (!openReady || openId === null || openedRef.current === openId) return;
+    const root = threadRef.current;
+    if (!root) return;
+    openedRef.current = openId;
+    if (!lastCoachId) return;
+    const el = root.querySelector<HTMLElement>(`[data-coach-msg="${CSS.escape(lastCoachId)}"]`);
+    if (!el) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const top =
+      el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 16;
+    root.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  }, [openReady, openId, lastCoachId]);
 
   if (state.isPending) return <LoadingState className={className} />;
   if (state.isError || !state.data)
@@ -742,31 +763,10 @@ export function RealCoachChat({
                 intlTag={intlTag}
                 account={account}
                 youLabel={t("vgl51.coach.you")}
-                onOpenConfig={prefsAvailable ? () => setShowPrefs(true) : undefined}
               />
             </div>
           ))}
-          {pending !== null ? (
-            <>
-              <div className="flex justify-end">
-                <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md border border-primary/25 bg-primary/5 px-4 py-2.5 text-sm opacity-70">
-                  {pending}
-                </p>
-              </div>
-              <p
-                className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground"
-                role="status"
-                data-coach-thinking
-              >
-                <Loader2
-                  className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none"
-                  aria-hidden
-                />
-                <RadarSweep />
-                {t("coach.thinking")}
-              </p>
-            </>
-          ) : null}
+          {pending !== null ? <ChatPending question={pending} label={t("coach.thinking")} /> : null}
           {error ? (
             <div
               role="alert"
@@ -793,45 +793,17 @@ export function RealCoachChat({
           ) : null}
         </div>
       </div>
-      <form
-        className="border-t border-border bg-elevated/30 p-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send();
-        }}
-      >
-        <div className="flex items-end gap-2">
-          <Textarea
-            value={draft}
-            maxLength={COACH_MAX_MESSAGE_CHARS}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-            placeholder={t("coach.placeholder")}
-            disabled={pending !== null}
-            rows={2}
-            className="min-h-[3rem] resize-none"
-          />
-          <Button
-            type="submit"
-            size="icon"
-            aria-label={t("coach.sendAria")}
-            disabled={pending !== null || !draft.trim() || data.remainingThisHour === 0}
-          >
-            <Send className="size-4" aria-hidden />
-          </Button>
-        </div>
-        <p className="mt-1.5 flex justify-between font-mono text-xs text-muted-foreground">
-          <span>{t("real.aicoach.remaining").replace("{n}", String(data.remainingThisHour))}</span>
-          <span>
-            {draft.length}/{COACH_MAX_MESSAGE_CHARS}
-          </span>
-        </p>
-      </form>
+      <ChatComposer
+        value={draft}
+        onChange={setDraft}
+        onSend={() => void send()}
+        busy={pending !== null}
+        canSend={data.remainingThisHour !== 0}
+        maxLength={COACH_MAX_MESSAGE_CHARS}
+        placeholder={t("coach.placeholder")}
+        sendAria={t("coach.sendAria")}
+        footerLeft={t("real.aicoach.remaining").replace("{n}", String(data.remainingThisHour))}
+      />
     </div>
   );
   if (layout !== "page") return chat;

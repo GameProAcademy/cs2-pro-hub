@@ -814,24 +814,25 @@ export const teamFr = {
   "tut.area-team-review.actions.title": "Jusqu'à 2 actions",
   "tut.area-team-review.actions.body":
     "Chaque session a au plus 2 actions ouvertes, visibles dans Mon équipe jusqu'à leur fin.",
-  "team.nav.coach": "Team Coach",
-  "team.coach.title": "Team Coach",
+  "team.nav.coach": "Assistant d'équipe",
+  "team.coach.title": "Assistant d'équipe",
   "team.coach.description":
     "Questions sur votre équipe, répondues avec les données de l'équipe et la preuve citée.",
   "team.coach.scope":
-    "Le Team Coach n'utilise que les données de l'équipe. Il n'utilise pas l'historique privé des joueurs, ne crée pas de score d'équipe et ne désigne pas de coupable. Jusqu'à 20 questions par heure.",
+    "L'Assistant d'équipe n'utilise que les données de l'équipe (matchs, stats, constats, actions ouvertes et playbook). Il n'utilise pas l'historique privé des joueurs, ne crée pas de score d'équipe et ne désigne pas de coupable. Ta conversation avec lui n'est visible que par toi. Jusqu'à 20 questions par heure et par équipe.",
   "team.coach.placeholder": "Posez une question sur l'équipe…",
   "team.coach.ask": "Demander",
   "team.coach.s1": "Sur quelle carte concentrer l'entraînement ?",
   "team.coach.s2": "Que disent les constats sur nos entrées ?",
   "team.coach.s3": "Où en sont nos actions ouvertes ?",
   "team.err.TEAM_COACH_LIMIT": "L'équipe a atteint la limite de 20 questions par heure.",
-  "team.err.TEAM_COACH_UNAVAILABLE": "Le Team Coach n'a pas répondu. Réessayez dans un instant.",
-  "tut.area-team-coach.title": "Team Coach",
+  "team.err.TEAM_COACH_UNAVAILABLE":
+    "L'Assistant d'équipe n'a pas répondu. Réessaie dans un instant.",
+  "tut.area-team-coach.title": "Assistant d'équipe",
   "tut.area-team-coach.desc": "Questions sur l'équipe.",
   "tut.area-team-coach.scope.title": "Données d'équipe uniquement",
   "tut.area-team-coach.scope.body":
-    "Le Team Coach lit les stats, constats, actions ouvertes et playbook. L'AI Coach individuel reste séparé.",
+    "L'Assistant d'équipe lit les stats, constats, actions ouvertes et playbook. L'AI Coach individuel reste séparé.",
   "tut.area-team-coach.evidence.title": "Avec preuves",
   "tut.area-team-coach.evidence.body":
     "Chaque recommandation cite la métrique, l'échantillon et le match ou round. Avec un petit échantillon, il le signale.",
@@ -974,4 +975,5 @@ export const teamFr = {
   "team.admin.fanout.demos": "Démos d'équipe des 30 derniers jours",
   "team.admin.fanout.empty":
     "Aucune distribution pour l'instant : en attente de la première démo d'équipe éligible.",
+  "team.err.TEAM_ASSISTANT_BUSY": "Je réponds encore à ta question précédente. Attends la réponse.",
 } as const;

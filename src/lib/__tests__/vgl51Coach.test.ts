@@ -51,7 +51,11 @@ describe("Coach page", () => {
 
   it("more reading width on the page; engine files untouched by this front", () => {
     expect(chat).toContain('layout === "page" ? "max-w-5xl" : "max-w-4xl"');
-    expect(chat).toContain("min-w-0 max-w-full flex-1 overflow-hidden rounded-lg");
+    // Missão 3: the reply card moved to the shared ChatKit (same classes).
+    expect(read("src/components/coach/ChatKit.tsx")).toContain(
+      "min-w-0 max-w-full flex-1 overflow-hidden rounded-lg",
+    );
+    expect(chat).toContain("<ChatReplyCard");
     expect(chat).not.toContain("max-w-[min(100%,46rem)]");
   });
 

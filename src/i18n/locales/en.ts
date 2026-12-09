@@ -23,6 +23,7 @@ import { m2coachEn } from "./m2coach/en";
 import { msiEn } from "./msi/en";
 import { vgl7En } from "./vgl7/en";
 import { teamEn } from "./team/en";
+import { m3En } from "./m3/en";
 import { scoreEn } from "./score/en";
 import { profileEn } from "./profile/en";
 import { spatialEn } from "./spatial/en";
@@ -76,6 +77,7 @@ export const en: Dictionary = {
   ...msiEn,
   ...vgl7En,
   ...teamEn,
+  ...m3En,
   ...scoreEn,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO AI COACH",

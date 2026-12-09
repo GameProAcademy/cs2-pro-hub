@@ -90,6 +90,11 @@ export function useI18n(): I18nContextValue {
   return ctx;
 }
 
+/** Missão 3: the i18n context when present (pure renderers that also run outside the app). */
+export function useOptionalI18n(): I18nContextValue | null {
+  return useContext(I18nContext);
+}
+
 export function useT(): (key: TranslationKey) => string {
   return useI18n().t;
 }
