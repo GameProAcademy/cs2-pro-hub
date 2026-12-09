@@ -9,6 +9,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
 import { CountrySelect } from "@/components/team/CountrySelect";
+import { TeamG3Explainer } from "@/components/team/TeamDashboard";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { languageOption, regionOfCountry, type TeamRegion } from "@/lib/team/teamRegions";
 import {
@@ -167,6 +168,7 @@ function MyPreferences({ team }: { team: MyTeamView }) {
         </span>
       </label>
       {team.me.canUploadDemo ? <UploadAsTeamPref initial={team.me.uploadAsTeam} /> : null}
+      <TeamG3Explainer compact />
       <Feedback error={prefs.error} saved={prefs.saved} />
       {team.myRole !== "owner" ? (
         <div className="border-t border-border pt-4">

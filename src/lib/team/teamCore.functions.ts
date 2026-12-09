@@ -292,6 +292,38 @@ async function profilesByUser(
   );
 }
 
+/**
+ * Missão 3 (F14): photos for the team dashboard, signed server-side for 10 minutes (members
+ * cannot sign each other's avatar paths). Only URLs leave the server — no paths, no ids.
+ * External URLs (e.g. a Steam/FACEIT avatar saved as http(s)) are passed through.
+ */
+async function teamMedia(
+  userIds: string[],
+  logoPath: string | null,
+): Promise<{ logo: string | null; avatars: Map<string, string> }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const admin = supabaseAdmin as Db;
+  const avatars = new Map<string, string>();
+  const sign = async (bucket: string, path: string) =>
+    /^https?:\/\//i.test(path)
+      ? path
+      : ((await admin.storage.from(bucket).createSignedUrl(path, 600)).data?.signedUrl ?? null);
+  const [{ data: rows }, logo] = await Promise.all([
+    userIds.length
+      ? admin.from("profiles").select("id, avatar_url").in("id", userIds)
+      : Promise.resolve({ data: [] }),
+    logoPath ? sign("team-media", logoPath).catch(() => null) : Promise.resolve(null),
+  ]);
+  await Promise.all(
+    ((rows ?? []) as Array<{ id: string; avatar_url: string | null }>).map(async (r) => {
+      if (!r.avatar_url) return;
+      const url = await sign("avatars", r.avatar_url).catch(() => null);
+      if (url) avatars.set(r.id, url);
+    }),
+  );
+  return { logo, avatars };
+}
+
 async function assertAdminMaster(db: Db, userId: string): Promise<boolean> {
   const { data } = await db.rpc("is_admin_master", { _user_id: userId });
   return data === true;
@@ -483,6 +515,8 @@ export const adminSetTeamState = createServerFn({ method: "POST" })
 export interface TeamMemberView {
   memberId: string;
   nickname: string | null;
+  /** Missão 3 (F14): short-lived signed URL of the member's own profile photo (never the storage location). */
+  avatarUrl: string | null;
   isMe: boolean;
   adminRole: "owner" | "coach" | "player";
   rosterType: "starter" | "substitute" | "staff";
@@ -509,6 +543,8 @@ export interface MyTeamView {
   id: string;
   slug: string;
   name: string;
+  /** Missão 3 (F14): short-lived signed URL of the team logo. */
+  logoUrl: string | null;
   tag: string | null;
   status: TeamStatus;
   coachMode: "none" | "dedicated" | "player";
@@ -548,7 +584,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
       db
         .from("teams")
         .select(
-          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact, is_public, publish_blocked",
+          "id, slug, name, tag, status, coach_mode, suspended_reason, description, history, goals, region, country, languages, team_type, contact, is_public, publish_blocked, logo_path",
         )
         .eq("id", me.team_id)
         .maybeSingle(),
@@ -564,14 +600,16 @@ export const getMyTeam = createServerFn({ method: "GET" })
     ]);
     if (!team) return null;
     const rows = (members ?? []) as Array<Record<string, unknown>>;
-    const profiles = await profilesByUser(
-      db,
-      rows.map((m) => m["user_id"] as string),
-    );
+    const userIds = rows.map((m) => m["user_id"] as string);
+    const [profiles, media] = await Promise.all([
+      profilesByUser(db, userIds),
+      teamMedia(userIds, (team.logo_path as string | null) ?? null),
+    ]);
     return {
       id: team.id,
       slug: team.slug,
       name: team.name,
+      logoUrl: media.logo,
       tag: team.tag ?? null,
       status: team.status,
       coachMode: team.coach_mode,
@@ -602,6 +640,7 @@ export const getMyTeam = createServerFn({ method: "GET" })
       members: rows.map((m) => ({
         memberId: m["id"] as string,
         nickname: profiles.get(m["user_id"] as string)?.nickname ?? null,
+        avatarUrl: media.avatars.get(m["user_id"] as string) ?? null,
         isMe: m["user_id"] === context.userId,
         adminRole: m["admin_role"] as TeamMemberView["adminRole"],
         rosterType: m["roster_type"] as TeamMemberView["rosterType"],
