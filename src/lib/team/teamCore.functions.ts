@@ -7,6 +7,8 @@ import type { TeamNavPerms } from "@/lib/team/teamNav";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { assertCountryInRegion } from "@/lib/team/teamRegions";
+
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   activationRequestSchema,
@@ -133,7 +135,7 @@ export const getMyTeamState = createServerFn({ method: "GET" })
 
 export const requestTeamActivation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => activationRequestSchema.parse(input))
+  .inputValidator((input: unknown) => assertCountryInRegion(activationRequestSchema.parse(input)))
   .handler(async ({ context, data }): Promise<TeamResult<{ id: string }>> => {
     const { data: id, error } = await (context.supabase as Db).rpc("request_team_activation", {
       _team_name: data.teamName,
@@ -168,7 +170,9 @@ export const requestTeamActivation = createServerFn({ method: "POST" })
 export const updateTeamActivationRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
-    activationRequestSchema.extend({ requestId: z.string().uuid() }).strict().parse(input),
+    assertCountryInRegion(
+      activationRequestSchema.extend({ requestId: z.string().uuid() }).strict().parse(input),
+    ),
   )
   .handler(async ({ context, data }): Promise<TeamResult<null>> => {
     const { error } = await (context.supabase as Db).rpc("update_team_activation_request", {

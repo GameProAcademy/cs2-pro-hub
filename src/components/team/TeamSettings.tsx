@@ -8,7 +8,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
-import { useT, type TranslationKey } from "@/i18n";
+import { CountrySelect } from "@/components/team/CountrySelect";
+import { useI18n, useT, type TranslationKey } from "@/i18n";
+import { languageOption, regionOfCountry, type TeamRegion } from "@/lib/team/teamRegions";
 import {
   COACH_MODES,
   COMPETITIVE_GOALS,
@@ -289,6 +291,7 @@ function Identity({ team }: { team: MyTeamView }) {
 
 function TeamProfileForm({ team }: { team: MyTeamView }) {
   const t = useT();
+  const { intlTag } = useI18n();
   const p = team.profile;
   const [d, setD] = useState({
     description: p.description,
@@ -311,7 +314,7 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
         history: d.history,
         goals: d.goals,
         region: (d.region || null) as (typeof TEAM_REGIONS)[number] | null,
-        country: d.country.toUpperCase() || null,
+        country: d.country || null,
         languages: d.languages as (typeof TEAM_LANGUAGES)[number][],
         teamType: (d.teamType || null) as (typeof COMPETITIVE_GOALS)[number] | null,
         contact: d.contact,
@@ -342,7 +345,13 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
           <select
             className={field}
             value={d.region}
-            onChange={(e) => setD({ ...d, region: e.target.value })}
+            onChange={(e) => {
+              const region = e.target.value;
+              // a country outside the new region is cleared (never silently kept)
+              const keep =
+                !region || !d.country || regionOfCountry(d.country) === (region as TeamRegion);
+              setD({ ...d, region, country: keep ? d.country : "" });
+            }}
           >
             <option value="">—</option>
             {TEAM_REGIONS.map((r) => (
@@ -354,11 +363,11 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-medium text-foreground">{t("team.act.f.country")}</span>
-          <input
-            className={cn(field, "uppercase")}
+          <CountrySelect
+            className={field}
+            region={(d.region || null) as TeamRegion | null}
             value={d.country}
-            maxLength={2}
-            onChange={(e) => setD({ ...d, country: e.target.value.replace(/[^A-Za-z]/g, "") })}
+            onChange={(country) => setD({ ...d, country })}
           />
         </label>
         <label className="space-y-1 text-sm">
@@ -392,13 +401,18 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
                 })
               }
               className={cn(
-                "min-h-9 rounded-md border px-3 text-xs font-semibold uppercase",
+                "min-h-9 rounded-md border px-3 text-sm font-medium",
                 on
                   ? "border-primary bg-primary/15 text-foreground"
                   : "border-border text-muted-foreground",
               )}
+              aria-label={languageOption(l, intlTag).name}
+              data-team-language={l}
             >
-              {l}
+              <span aria-hidden className="mr-1.5">
+                {languageOption(l, intlTag).flag}
+              </span>
+              {languageOption(l, intlTag).name}
             </button>
           );
         })}

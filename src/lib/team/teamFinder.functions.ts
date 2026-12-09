@@ -377,6 +377,10 @@ export const listFinderTeams = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => finderFiltersSchema.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<FinderTeam[]> => {
+    // Missão 3 (F13): the Team Finder is for players without a team. A member of a team gets
+    // nothing here (the page redirects to the team dashboard; apply/create RPCs refuse too).
+    const { data: myTeam } = await (context.supabase as Db).rpc("my_active_team");
+    if (myTeam) return [];
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as Db;
     const { data: teams } = await admin
