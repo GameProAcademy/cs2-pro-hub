@@ -91,7 +91,12 @@ Também conferido visualmente no mobile:
 ## 5. Limitações e pendências (fatos, não hipóteses)
 
 1. **G3 em produção não foi exercido com dados reais.** Nenhuma conta de teste tem Steam vinculado nem demos de time. A flag `TEAM_FANOUT_ENABLED` fica desligada até isso existir.
-2. **Mobile foi validado por largura (375 px), sem emulação de toque nem user-agent de celular.** O navegador embutido estava oculto no app, e as capturas expiravam. Gestos de toque do modo apresentação não foram exercidos num aparelho real.
+2. **Mobile com emulação real (navegador embutido, 375×812, UA Android, 5 pontos de toque), como jogador1 (br@, jogador):**
+   - `/team` mostra as ações abertas e os atalhos;
+   - `/team/opponents` e `/team/calendar` ficam só leitura para jogador (0 campos de formulário);
+   - a prancheta entra "Ao vivo" com as ferramentas.
+   - **Defeito encontrado e corrigido neste PR:** o modo apresentação (`fixed inset-0`) abria deslocado (x=12, y=234) e passava do fim da tela, porque um ancestral do shell cria um bloco de contenção. Agora o overlay é renderizado num portal em `<body>` e trava a rolagem do fundo.
+   - Não houve teste num aparelho físico.
 3. **Mídia no expurgo:** a fila e a rota funcionam (200), mas nenhum arquivo real (logo/banner) foi apagado ainda.
 4. **Devoluções de e-mail não são rastreadas pelo app.** Exemplo: `450 4.7.1` para teste@gamepro.academy. O app registra só "accepted".
 5. **T8 e T12 com dados reais de round:** `round_players` em produção não traz abertura, trade, compra nem sobrevivência. Os componentes dependentes aparecem como indisponíveis e nunca são estimados.
