@@ -2,7 +2,8 @@
  * MATCH IMPORTER — app-side UI shared by the Connected Accounts page:
  *  - `useMatchImporter()`: detects the CS2 PRO — Match Importer browser extension;
  *  - `MatchImporterCard`: extension state + download/install instructions;
- *  - `GamersClubImportPanel`: imports the player's own Gamers Club demos.
+ *  - `GamersClubImportPanel`: imports the player's own Gamers Club demos;
+ *  - `FaceitImportPanel`: sends FACEIT demos the player downloaded themselves (extension ≥ 1.1.0).
  *
  * Every state shown is a stored or observed fact: "processed" only when the existing pipeline job is
  * processed with a canonical match (shared `state.ts`), "upload confirmed" only after the existing upload
@@ -36,12 +37,16 @@ import {
   useImportEnvironment,
   type ImportEnvironmentState,
 } from "@/lib/environment/useImportEnvironment";
+import { importFaceitOffer, type FaceitImportResult } from "@/lib/importer/faceit";
 import { acquireGamersClubDemos, type GcAcquireEvent } from "@/lib/importer/gamersclub";
 import { submitDemo } from "@/lib/pipeline/client";
 import { decompressReplay } from "@/lib/steam/autoimport/decompress";
+import { supportsFaceit, type FaceitOffer } from "@/lib/steam/autoimport/companion";
 import type { SteamMatchState } from "@/lib/steam/autoimport/state";
 
 /** Served by the app (scripts/package-match-importer.sh → public/downloads). */
+/** Version currently PUBLISHED on the Chrome Web Store; bump only after the store approves a new one
+ *  (1.1.0 adds FACEIT and is packaged in docs/match-importer/store — awaiting review). */
 export const MATCH_IMPORTER_VERSION = "1.0.0";
 /** Developer-mode package; kept served for old links, no longer offered in the UI. */
 export const MATCH_IMPORTER_ZIP = `/downloads/cs2pro-match-importer-${MATCH_IMPORTER_VERSION}.zip`;
@@ -49,6 +54,17 @@ export const MATCH_IMPORTER_ZIP = `/downloads/cs2pro-match-importer-${MATCH_IMPO
 export const MATCH_IMPORTER_STORE_URL =
   "https://chromewebstore.google.com/detail/ofmepknbbknjckefipocnmgecalcdegg";
 export const GC_MATCHES_URL = "https://gamersclub.com.br/my-matches";
+export const FACEIT_HOME_URL = "https://www.faceit.com/";
+
+/** True when `a` is an older x.y.z than `b` (a newer, store-pending build is not "outdated"). */
+export function versionBelow(a: string, b: string): boolean {
+  const pa = a.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const pb = b.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i += 1) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) < (pb[i] ?? 0);
+  }
+  return false;
+}
 
 /** Shared environment + extension handshake (see `useImportEnvironment`). */
 export function useMatchImporter(): ImportEnvironmentState {
@@ -59,7 +75,7 @@ export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
   const t = useT();
   const companion = env.companion;
   const blocked = extensionBlocked(env);
-  const outdated = companion && companion.version !== MATCH_IMPORTER_VERSION;
+  const outdated = companion && versionBelow(companion.version, MATCH_IMPORTER_VERSION);
   return (
     <section
       className="surface-panel vgl-grid relative isolate overflow-hidden rounded-xl border border-border p-5"
@@ -382,6 +398,153 @@ export function GamersClubImportPanel({ env }: { env: ImportEnvironmentState }) 
       ) : (
         <p className="text-xs text-muted-foreground">{t("gcimp.empty")}</p>
       )}
+    </div>
+  );
+}
+
+function faceitErrorKey(code: string): TranslationKey {
+  if (code === "FACEIT_OFFER_EXPIRED") return "m3.faceitimp.expired";
+  if (code === "NOT_A_CS2_DEMO") return "m3.faceitimp.notDemo";
+  if (code === "EXTENSION_OUTDATED") return "m3.faceitimp.outdated";
+  return "m3.faceitimp.error";
+}
+
+export function FaceitImportPanel({ env }: { env: ImportEnvironmentState }) {
+  const t = useT();
+  const companion = env.companion;
+  const blocked = extensionBlocked(env);
+  const capable = Boolean(companion && supportsFaceit(companion.version) && companion.faceitOffers);
+  const offers = useQuery<FaceitOffer[]>({
+    queryKey: ["faceit-import", "offers", companion?.version ?? null],
+    queryFn: () => companion!.faceitOffers!(),
+    enabled: capable,
+    refetchInterval: 15_000,
+  });
+  const [live, setLive] = useState<{ offerId: string; label: string } | null>(null);
+  const [results, setResults] = useState<Record<string, FaceitImportResult>>({});
+  const send = useMutation({
+    mutationFn: async (offer: FaceitOffer) => {
+      if (!companion) return null;
+      const r = await importFaceitOffer(offer, {
+        companion,
+        bunzip: decompressReplay,
+        submit: async (file, onProgress) => {
+          const res = await submitDemo(file, {
+            onProgress: (p) => {
+              if (p.state === "uploading") onProgress(p.percent);
+            },
+          });
+          return { jobId: res.jobId, duplicate: res.duplicate };
+        },
+        onEvent: (e) => {
+          const pct =
+            e.kind === "download"
+              ? e.total
+                ? Math.round((e.received / e.total) * 100)
+                : null
+              : e.kind === "prepare"
+                ? Math.round(e.fraction * 100)
+                : e.percent;
+          setLive({
+            offerId: offer.offerId,
+            label: `${t(`m3.faceitimp.live.${e.kind}` as TranslationKey)}${pct !== null ? ` ${pct}%` : ""}`,
+          });
+        },
+      });
+      setResults((s) => ({ ...s, [offer.offerId]: r }));
+      return r;
+    },
+    onSettled: () => setLive(null),
+  });
+
+  const rows = offers.data ?? [];
+  return (
+    <div className="space-y-3" data-faceit-import={capable ? "enabled" : "unavailable"}>
+      <p className="text-sm text-muted-foreground">{t("m3.faceitimp.how")}</p>
+      <div className="flex flex-wrap gap-2">
+        {capable ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void offers.refetch()}
+            disabled={offers.isFetching}
+            data-faceit-refresh
+          >
+            <RefreshCw className="size-4" aria-hidden /> {t("m3.faceitimp.refresh")}
+          </Button>
+        ) : null}
+        <Button asChild size="sm" variant="outline">
+          <a href={FACEIT_HOME_URL} target="_blank" rel="noopener noreferrer">
+            {t("m3.faceitimp.open")} <ExternalLink className="size-4" aria-hidden />
+          </a>
+        </Button>
+      </div>
+      <ImporterEnvironmentHint env={env} />
+      {!blocked && companion === null ? (
+        <p className="text-xs text-muted-foreground">{t("m3.faceitimp.needExtension")}</p>
+      ) : null}
+      {!blocked && companion && !capable ? (
+        <p className="text-xs text-warning" data-faceit-outdated>
+          {t("m3.faceitimp.outdated")}
+        </p>
+      ) : null}
+      {capable ? (
+        rows.length ? (
+          <ul className="divide-y divide-border rounded-lg border border-border" data-faceit-offers>
+            {rows.map((o) => {
+              const r = results[o.offerId];
+              const running = live?.offerId === o.offerId;
+              return (
+                <li key={o.offerId} className="flex flex-wrap items-center gap-3 px-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-foreground">{o.fileName}</p>
+                    <p className="font-mono text-xs text-muted-foreground">
+                      {new Date(o.at).toLocaleString(undefined, {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                      {o.size ? ` · ${(o.size / 1048576).toFixed(1)} MB` : ""}
+                    </p>
+                  </div>
+                  {running ? (
+                    <ToneBadge tone="attention" className="font-mono uppercase tracking-wider">
+                      {live.label}
+                    </ToneBadge>
+                  ) : r?.ok ? (
+                    <ToneBadge tone="brand" className="font-mono uppercase tracking-wider">
+                      {r.duplicate ? t("m3.faceitimp.duplicate") : t("m3.faceitimp.sent")}
+                    </ToneBadge>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={() => send.mutate(o)}
+                      disabled={send.isPending}
+                      data-faceit-send
+                    >
+                      {send.isPending && running ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden />
+                      ) : (
+                        <Download className="size-4" aria-hidden />
+                      )}
+                      {t("m3.faceitimp.send")}
+                    </Button>
+                  )}
+                  {r && !r.ok ? (
+                    <p className="w-full text-xs text-destructive" role="status">
+                      {fill(t(faceitErrorKey(r.code)), { code: r.code })}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground" data-faceit-empty>
+            {t("m3.faceitimp.empty")}
+          </p>
+        )
+      ) : null}
+      <p className="text-xs text-muted-foreground">{t("m3.faceitimp.privacy")}</p>
     </div>
   );
 }

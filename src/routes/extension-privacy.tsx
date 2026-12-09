@@ -12,14 +12,14 @@ export const Route = createFileRoute("/extension-privacy")({
       {
         name: "description",
         content:
-          "Como a extensão CS2 PRO — Match Importer trata os dados das suas partidas de Steam e Gamers Club.",
+          "Como a extensão CS2 PRO — Match Importer trata os dados das suas partidas de Steam, Gamers Club e FACEIT.",
       },
     ],
   }),
   component: ExtensionPrivacyPage,
 });
 
-const UPDATED = "2026-12-02";
+const UPDATED = "2026-12-09";
 const CONTACT = "support@gamepro.academy";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -51,8 +51,8 @@ function ExtensionPrivacyPage() {
           <p>
             A extensão CS2 PRO — Match Importer tem uma única finalidade: importar para a sua conta
             no CS2 PRO (gamepro.network) as demos das suas próprias partidas de Counter-Strike 2 na
-            Steam e na Gamers Club. Ela só age quando você pede a importação em uma página do CS2
-            PRO.
+            Steam, na Gamers Club e na FACEIT. Ela só age quando você pede a importação em uma
+            página do CS2 PRO.
           </p>
         </Section>
         <Section title="Quais dados ela acessa">
@@ -68,6 +68,13 @@ function ExtensionPrivacyPage() {
               disponibilidade da demo) e o arquivo da demo (demos.gamersclub.com.br). Os demais
               campos devolvidos pela Gamers Club, como e-mail, são descartados dentro da extensão
               antes de qualquer envio.
+            </li>
+            <li>
+              FACEIT: a extensão não lê nenhuma página nem API da FACEIT. Quando você mesmo baixa
+              uma demo pelo botão da FACEIT, ela anota esse download (endereço do arquivo no CDN de
+              demos da FACEIT, nome, tamanho e hora — permissão downloads) apenas na memória do
+              navegador por até 15 minutos, e baixa de novo esse mesmo arquivo, sem cookies, quando
+              você pede o envio no CS2 PRO.
             </li>
             <li>
               Ao clicar no ícone, a extensão lê apenas o endereço da aba atual para mostrar se você
@@ -89,9 +96,10 @@ function ExtensionPrivacyPage() {
             verificada na sua conta CS2 PRO; se não for, nada é importado.
           </p>
           <p>
-            A extensão não guarda nada no navegador, não coleta histórico de navegação, não usa
-            dados para publicidade, não vende nem transfere dados a terceiros e não os usa para
-            nenhuma finalidade além da importação descrita aqui.
+            A extensão não grava nada em disco (as ofertas de download da FACEIT ficam só na memória
+            da sessão e somem ao fechar o navegador ou após 15 minutos), não coleta histórico de
+            navegação, não usa dados para publicidade, não vende nem transfere dados a terceiros e
+            não os usa para nenhuma finalidade além da importação descrita aqui.
           </p>
         </Section>
         <Section title="Armazenamento, exclusão e segurança">
@@ -109,8 +117,8 @@ function ExtensionPrivacyPage() {
         <Section title="What the extension does">
           <p>
             CS2 PRO — Match Importer has a single purpose: importing the demos of your own Counter-
-            Strike 2 matches on Steam and Gamers Club into your CS2 PRO account (gamepro.network).
-            It only acts when you start an import on a CS2 PRO page.
+            Strike 2 matches on Steam, Gamers Club and FACEIT into your CS2 PRO account
+            (gamepro.network). It only acts when you start an import on a CS2 PRO page.
           </p>
         </Section>
         <Section title="Data it accesses">
@@ -125,6 +133,13 @@ function ExtensionPrivacyPage() {
               recent match list, each match&apos;s details (date, map, demo availability) and the
               demo file (demos.gamersclub.com.br). Any other field Gamers Club returns, such as
               e-mail, is discarded inside the extension before anything is sent.
+            </li>
+            <li>
+              FACEIT: the extension reads no FACEIT page or API. When you download a demo yourself
+              with FACEIT&apos;s button, it notes that download (file address on FACEIT&apos;s demo
+              CDN, name, size and time — downloads permission) in browser memory only for up to 15
+              minutes, and fetches that same file again, without cookies, when you ask CS2 PRO to
+              send it.
             </li>
             <li>
               When you click its icon, it reads only the current tab&apos;s address to show whether
@@ -146,9 +161,10 @@ function ExtensionPrivacyPage() {
             imported.
           </p>
           <p>
-            The extension stores nothing in the browser, does not collect browsing history, does not
-            use data for advertising, does not sell or transfer data to third parties and does not
-            use it for any purpose other than the import described here.
+            The extension writes nothing to disk (FACEIT download offers live in session memory only
+            and disappear when the browser closes or after 15 minutes), does not collect browsing
+            history, does not use data for advertising, does not sell or transfer data to third
+            parties and does not use it for any purpose other than the import described here.
           </p>
         </Section>
         <Section title="Storage, deletion and security">

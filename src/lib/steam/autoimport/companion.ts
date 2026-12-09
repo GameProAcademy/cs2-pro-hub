@@ -40,11 +40,28 @@ export interface Companion {
     url: string,
     onProgress?: (p: { received: number; total: number }) => void,
   ): Promise<Uint8Array>;
+  /**
+   * FACEIT (extension ≥ 1.1.0): demos the player downloaded themselves on faceit.com in the last
+   * 15 minutes. Only an opaque id, the file name and size cross this channel — never the URL.
+   */
+  faceitOffers?(): Promise<FaceitOffer[]>;
+  /** Streams one offered FACEIT demo by id (the extension re-fetches it without cookies). */
+  fetchFaceitOffer?(
+    offerId: string,
+    onProgress?: (p: { received: number; total: number }) => void,
+  ): Promise<Uint8Array>;
   /** @deprecated alias of fetchFile (Steam-only name kept for compatibility). */
   fetchReplay(
     url: string,
     onProgress?: (p: { received: number; total: number }) => void,
   ): Promise<Uint8Array>;
+}
+
+export interface FaceitOffer {
+  offerId: string;
+  fileName: string;
+  size: number;
+  at: number;
 }
 
 interface Msg {
@@ -60,6 +77,30 @@ interface Msg {
   data?: ArrayBuffer;
   received?: number;
   total?: number;
+  offers?: unknown;
+}
+
+function parseOffers(raw: unknown): FaceitOffer[] {
+  if (!Array.isArray(raw)) return [];
+  const out: FaceitOffer[] = [];
+  for (const o of raw.slice(0, 10)) {
+    if (!o || typeof o !== "object") continue;
+    const r = o as Record<string, unknown>;
+    if (typeof r["offerId"] !== "string" || !/^[a-z0-9-]{8,64}$/i.test(r["offerId"])) continue;
+    out.push({
+      offerId: r["offerId"],
+      fileName: typeof r["fileName"] === "string" ? r["fileName"].slice(0, 120) : "demo",
+      size: typeof r["size"] === "number" && r["size"] >= 0 ? r["size"] : 0,
+      at: typeof r["at"] === "number" ? r["at"] : 0,
+    });
+  }
+  return out;
+}
+
+/** Extension versions that answer the FACEIT ops. */
+export function supportsFaceit(version: string): boolean {
+  const [maj = 0, min = 0] = version.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  return maj > 1 || (maj === 1 && min >= 1);
 }
 
 function newId(): string {
@@ -135,5 +176,19 @@ export async function detectCompanion(
     },
     fetchFile: fetchFile,
     fetchReplay: fetchFile,
+    async faceitOffers() {
+      const r = await request(win, "faceitOffers", {}, 5_000);
+      if (!r.ok) throw new CompanionError(r.code ?? "EXTENSION_ERROR");
+      return parseOffers(r.offers);
+    },
+    async fetchFaceitOffer(offerId, onProgress) {
+      const r = await request(win, "fetchFile", { offerId }, 60_000, (m) =>
+        onProgress?.({ received: m.received ?? 0, total: m.total ?? 0 }),
+      );
+      if (!r.ok || !(r.data instanceof ArrayBuffer)) {
+        throw new CompanionError(r.code ?? "EXTENSION_ERROR");
+      }
+      return new Uint8Array(r.data);
+    },
   };
 }

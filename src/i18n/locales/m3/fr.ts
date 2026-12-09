@@ -170,4 +170,26 @@ export const m3Fr = {
   "m3.marketing.admin.groupMissing": "groupe absent",
   "m3.marketing.admin.ensureGroups": "Créer les groupes manquants",
   "m3.marketing.admin.syncNow": "Synchroniser",
+  "m3.faceitimp.title": "Envoyer une démo FACEIT",
+  "m3.faceitimp.how":
+    "Sur FACEIT, ouvre ton match et télécharge la démo avec le bouton de FACEIT. Pendant 15 minutes, elle apparaît ici pour l'envoyer à CS2 PRO.",
+  "m3.faceitimp.privacy":
+    "L'extension ne lit ni ton compte FACEIT, ni tes cookies, ni ton mot de passe : elle utilise seulement le téléchargement que tu as fait.",
+  "m3.faceitimp.open": "Ouvrir FACEIT",
+  "m3.faceitimp.refresh": "Chercher les téléchargements",
+  "m3.faceitimp.empty": "Aucune démo FACEIT téléchargée ces 15 dernières minutes.",
+  "m3.faceitimp.send": "Envoyer",
+  "m3.faceitimp.sent": "Envoyée. Suis-la dans Mes matchs.",
+  "m3.faceitimp.duplicate": "Cette démo avait déjà été envoyée.",
+  "m3.faceitimp.outdated":
+    "Mets à jour l'extension CS2 PRO — Match Importer en version 1.1.0 ou plus pour importer depuis FACEIT.",
+  "m3.faceitimp.needExtension":
+    "Installe l'extension CS2 PRO — Match Importer (ci-dessus) pour importer depuis FACEIT.",
+  "m3.faceitimp.error": "Envoi impossible ({code}).",
+  "m3.faceitimp.expired":
+    "Le téléchargement a expiré (15 minutes). Retélécharge la démo sur FACEIT.",
+  "m3.faceitimp.notDemo": "Le fichier téléchargé n'est pas une démo CS2.",
+  "m3.faceitimp.live.download": "Téléchargement",
+  "m3.faceitimp.live.prepare": "Préparation",
+  "m3.faceitimp.live.upload": "Envoi",
 } as const;

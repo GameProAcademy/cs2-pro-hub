@@ -18,6 +18,5 @@ cp "$tmp/$store" "$here/dist/$store"
 cp "$tmp/$name" "$here/public/downloads/$name"
 cp "$tmp/$name" "$here/dist/$name"
 rm -rf "$tmp"
-# keep exactly one packaged version in public/downloads
-find "$here/public/downloads" -name 'cs2pro-match-importer-*.zip' ! -name "$name" -delete
+# Older packages stay served for existing links (MATCH_IMPORTER_ZIP); prune them by hand when retired.
 sha256sum "$here/public/downloads/$name" "$here/dist/$store"

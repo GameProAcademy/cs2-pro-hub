@@ -167,4 +167,25 @@ export const m3Es = {
   "m3.marketing.admin.groupMissing": "grupo ausente",
   "m3.marketing.admin.ensureGroups": "Crear grupos faltantes",
   "m3.marketing.admin.syncNow": "Sincronizar ahora",
+  "m3.faceitimp.title": "Enviar demo de FACEIT",
+  "m3.faceitimp.how":
+    "En FACEIT, abre tu partida y descarga la demo con el botón de FACEIT. Durante 15 minutos aparece aquí para enviarla a CS2 PRO.",
+  "m3.faceitimp.privacy":
+    "La extensión no lee tu cuenta de FACEIT, cookies ni contraseña: solo usa la descarga que hiciste tú.",
+  "m3.faceitimp.open": "Abrir FACEIT",
+  "m3.faceitimp.refresh": "Buscar descargas",
+  "m3.faceitimp.empty": "Ninguna demo de FACEIT descargada en los últimos 15 minutos.",
+  "m3.faceitimp.send": "Enviar",
+  "m3.faceitimp.sent": "Enviada. Síguela en Mis partidas.",
+  "m3.faceitimp.duplicate": "Esta demo ya se había enviado.",
+  "m3.faceitimp.outdated":
+    "Actualiza la extensión CS2 PRO — Match Importer a la versión 1.1.0 o superior para importar de FACEIT.",
+  "m3.faceitimp.needExtension":
+    "Instala la extensión CS2 PRO — Match Importer (arriba) para importar de FACEIT.",
+  "m3.faceitimp.error": "No se pudo enviar ({code}).",
+  "m3.faceitimp.expired": "La descarga caducó (15 minutos). Descarga la demo de nuevo en FACEIT.",
+  "m3.faceitimp.notDemo": "El archivo descargado no es una demo de CS2.",
+  "m3.faceitimp.live.download": "Descargando",
+  "m3.faceitimp.live.prepare": "Preparando",
+  "m3.faceitimp.live.upload": "Subiendo",
 } as const;

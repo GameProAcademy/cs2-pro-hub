@@ -7,16 +7,68 @@
  * upload flow.
  *
  * It never: reads or sends cookies, passwords, Steam Guard or tokens; calls the CS2 PRO API; stores
- * anything; fetches a URL no adapter accepts.
+ * anything on disk; fetches a URL no adapter accepts. FACEIT (adapters/faceit.js): only the
+ * player's own completed downloads from FACEIT's demo CDN, re-fetched once without credentials.
  */
 importScripts(
   "adapters/steam.js",
   "adapters/gamersclub.js",
+  "adapters/faceit.js",
   "core/allowlist.js",
   "core/download.js",
 );
 var A = self.CS2PRO_ALLOWLIST;
 var D = self.CS2PRO_DOWNLOAD;
+var FACEIT = self.CS2PRO_ADAPTERS.faceit;
+
+/*
+ * Missão 3 (F5) — FACEIT offers. A download the PLAYER started, whose final URL is FACEIT's demo
+ * CDN, becomes an offer kept in chrome.storage.session (memory only, never on disk, cleared when
+ * the browser closes) for 15 minutes. Pages only ever see {offerId, fileName, size, at}.
+ */
+var OFFERS_KEY = "faceitOffers";
+async function readOffers() {
+  var all = (await chrome.storage.session.get(OFFERS_KEY))[OFFERS_KEY] || [];
+  var now = Date.now();
+  var live = all.filter(function (o) {
+    return now - o.at < FACEIT.OFFER_TTL_MS;
+  });
+  if (live.length !== all.length) await chrome.storage.session.set({ [OFFERS_KEY]: live });
+  return live;
+}
+async function addOffer(item) {
+  var url = item.finalUrl || item.url;
+  if (!FACEIT.isFaceitDemoUrl(url)) return;
+  var offers = await readOffers();
+  if (
+    offers.some(function (o) {
+      return o.downloadId === item.id;
+    })
+  )
+    return;
+  var name =
+    String(item.filename || "")
+      .split(/[\\/]/)
+      .pop() || "faceit-demo";
+  offers.push({
+    offerId: crypto.randomUUID(),
+    downloadId: item.id,
+    url: url,
+    fileName: name.slice(0, 120),
+    size: Number(item.totalBytes || item.fileSize || 0),
+    at: Date.now(),
+  });
+  await chrome.storage.session.set({ [OFFERS_KEY]: offers.slice(-10) });
+  chrome.action.setBadgeText({ text: String(Math.min(offers.length, 9)) }).catch(function () {});
+}
+if (chrome.downloads && chrome.downloads.onChanged) {
+  chrome.downloads.onChanged.addListener(function (delta) {
+    if (!delta || !delta.state || delta.state.current !== "complete") return;
+    chrome.downloads.search({ id: delta.id }, function (items) {
+      if (items && items[0]) addOffer(items[0]);
+    });
+  });
+}
 
 var CS2PRO_ORIGINS = [
   "https://gamepro.network",
@@ -87,6 +139,22 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     });
     return false;
   }
+  if (msg.op === "faceitOffers") {
+    readOffers().then(
+      function (offers) {
+        sendResponse({
+          ok: true,
+          offers: offers.map(function (o) {
+            return { offerId: o.offerId, fileName: o.fileName, size: o.size, at: o.at };
+          }),
+        });
+      },
+      function () {
+        sendResponse({ ok: false, code: "EXTENSION_ERROR" });
+      },
+    );
+    return true;
+  }
   if (msg.op === "fetchText") {
     var adapter = A.textAdapter(msg.url);
     if (!adapter) {
@@ -112,6 +180,20 @@ chrome.runtime.onConnect.addListener(function (port) {
     controller.abort();
   });
   port.onMessage.addListener(function (msg) {
+    if (msg && typeof msg.offerId === "string") {
+      // FACEIT: the URL comes only from the player's own download, never from the page.
+      readOffers().then(function (offers) {
+        var offer = offers.find(function (o) {
+          return o.offerId === msg.offerId;
+        });
+        if (!offer || !FACEIT.isFaceitDemoUrl(offer.url)) {
+          port.postMessage({ type: "error", code: "FACEIT_OFFER_EXPIRED" });
+          return;
+        }
+        D.streamFile(port, offer.url, FACEIT, controller.signal);
+      });
+      return;
+    }
     var adapter = msg && A.fileAdapter(msg.url);
     if (!adapter) {
       port.postMessage({ type: "error", code: "URL_NOT_ALLOWED" });

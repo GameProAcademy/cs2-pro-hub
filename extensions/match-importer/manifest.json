@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "CS2 PRO — Match Importer",
   "short_name": "CS2 PRO Importer",
-  "version": "1.0.0",
-  "description": "Imports the demos of your own CS2 matches from Steam and Gamers Club into CS2 PRO, using your own browser sessions.",
+  "version": "1.1.0",
+  "description": "Imports your own CS2 match demos from Steam, Gamers Club and FACEIT into CS2 PRO, using your own browser sessions and downloads.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
@@ -40,8 +40,9 @@
     "http://*.valve.net/*",
     "https://*.valve.net/*",
     "https://gamersclub.com.br/*",
-    "https://demos.gamersclub.com.br/*"
+    "https://demos.gamersclub.com.br/*",
+    "https://*.faceit-cdn.net/*"
   ],
-  "permissions": ["activeTab"],
+  "permissions": ["activeTab", "downloads", "storage"],
   "homepage_url": "https://gamepro.network/connected-accounts"
 }

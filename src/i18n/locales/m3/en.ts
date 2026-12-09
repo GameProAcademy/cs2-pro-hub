@@ -164,4 +164,25 @@ export const m3En = {
   "m3.marketing.admin.groupMissing": "group missing",
   "m3.marketing.admin.ensureGroups": "Create missing groups",
   "m3.marketing.admin.syncNow": "Sync now",
+  "m3.faceitimp.title": "Send a FACEIT demo",
+  "m3.faceitimp.how":
+    "On FACEIT, open your match and download the demo with FACEIT's own button. Within 15 minutes it shows up here so you can send it to CS2 PRO.",
+  "m3.faceitimp.privacy":
+    "The extension does not read your FACEIT account, cookies or password: it only uses the download you made yourself.",
+  "m3.faceitimp.open": "Open FACEIT",
+  "m3.faceitimp.refresh": "Look for downloads",
+  "m3.faceitimp.empty": "No FACEIT demo downloaded in the last 15 minutes.",
+  "m3.faceitimp.send": "Send",
+  "m3.faceitimp.sent": "Sent. Follow it in My matches.",
+  "m3.faceitimp.duplicate": "This demo had already been sent.",
+  "m3.faceitimp.outdated":
+    "Update the CS2 PRO — Match Importer extension to version 1.1.0 or later to import from FACEIT.",
+  "m3.faceitimp.needExtension":
+    "Install the CS2 PRO — Match Importer extension (above) to import from FACEIT.",
+  "m3.faceitimp.error": "Could not send ({code}).",
+  "m3.faceitimp.expired": "The download expired (15 minutes). Download the demo again on FACEIT.",
+  "m3.faceitimp.notDemo": "The downloaded file is not a CS2 demo.",
+  "m3.faceitimp.live.download": "Downloading",
+  "m3.faceitimp.live.prepare": "Preparing",
+  "m3.faceitimp.live.upload": "Uploading",
 } as const;

@@ -106,3 +106,32 @@ non-trader declaration, any fee or identity verification, and accepting the deve
 
 - No claim of a real end-to-end import with a fresh match of a common user; the listing describes behaviour only.
 - No FACEIT feature (FACEIT is connected in the app via OAuth, not through the extension).
+
+## Version 1.1.0 — FACEIT (Missão 3 · F5) — awaiting owner authorization to submit
+
+Package: `docs/match-importer/store/cs2pro-match-importer-1.1.0-webstore.zip`
+(rebuild with `bash scripts/package-match-importer.sh` → `dist/cs2pro-match-importer-1.1.0-webstore.zip`;
+`manifest.json` at the zip root, README excluded).
+
+Changes vs 1.0.0: FACEIT adapter; new permissions `downloads` and `storage`; new host
+`https://*.faceit-cdn.net/*`; description updated (128 chars ≤ 132).
+
+### Exact submission steps (owner, signed in to the developer dashboard)
+
+1. https://chrome.google.com/webstore/devconsole → item `ofmepknbbknjckefipocnmgecalcdegg`.
+2. **Package → Upload new package** → choose the 1.1.0 webstore zip.
+3. **Store listing**: add to the description: "FACEIT: after you download a demo with FACEIT's own
+   button, send it to CS2 PRO in one click. The extension never reads FACEIT pages, APIs, cookies or
+   passwords." Screenshots/promo can stay.
+4. **Privacy practices → Permission justifications** (new):
+   - `downloads`: "Detects when a download the user started themselves on FACEIT's demo CDN
+     (*.faceit-cdn.net) finishes, so the user can send that demo to CS2 PRO. The extension never
+     starts, opens, removes or reads other downloads."
+   - `storage`: "chrome.storage.session only (memory, cleared when the browser closes): keeps at most
+     10 FACEIT download offers for 15 minutes. Nothing is written to disk."
+   - host `https://*.faceit-cdn.net/*`: "Re-downloads, without cookies, the FACEIT demo file the user
+     just downloaded, to stream it to the CS2 PRO page the user opened."
+5. **Data usage**: unchanged categories (website content: demo files); certify the three disclosures.
+   Privacy policy URL unchanged: https://gamepro.network/extension-privacy (updated 2026-12-09).
+6. **Submit for review**. After approval, bump `MATCH_IMPORTER_VERSION` in
+   `src/components/integrations/MatchImporter.tsx` to `"1.1.0"` so the app asks 1.0.0 users to update.
