@@ -17,6 +17,7 @@ import {
   ChatReplyCard,
   ChatUserMessage,
 } from "@/components/coach/ChatKit";
+import { openAtMessage } from "@/components/coach/openAtMessage";
 import { CoachText } from "@/components/coach/RealCoachChat";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import { Button } from "@/components/ui/button";
@@ -69,12 +70,7 @@ export function TeamAssistant() {
     if (!root || !history.data?.ok || shownRef.current === lastAnswerId) return;
     shownRef.current = lastAnswerId;
     if (!lastAnswerId) return;
-    const el = root.querySelector<HTMLElement>(`[data-chat-msg="${CSS.escape(lastAnswerId)}"]`);
-    if (!el) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const top =
-      el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 16;
-    root.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    return openAtMessage(root, `[data-chat-msg="${CSS.escape(lastAnswerId)}"]`);
   }, [history.data, lastAnswerId]);
   useEffect(() => {
     if (pending === null) return;

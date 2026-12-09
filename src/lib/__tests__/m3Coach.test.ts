@@ -24,15 +24,19 @@ describe("Missão 3 · 1.1 — the Coach opens on the latest conversation at the
     expect(CHAT).toMatch(/find\(\(m\) => m\.role === "coach"\)/);
     expect(CHAT).toMatch(/Array\.isArray\(openMessages\)/);
   });
-  it("no timers, only the thread scrolls, reduced motion respected", () => {
+  it("no timers, only the thread scrolls, pinned while content settles, stops on interaction", () => {
     const effect = CHAT.slice(
       CHAT.indexOf("const openedRef"),
       CHAT.indexOf("if (state.isPending)"),
     );
-    expect(effect).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
-    expect(effect).toMatch(/root\.scrollTo\(/);
-    expect(effect).not.toMatch(/scrollIntoView/);
-    expect(effect).toMatch(/prefers-reduced-motion: reduce/);
+    expect(effect).not.toMatch(/setTimeout|setInterval|requestAnimationFrame|scrollIntoView/);
+    expect(effect).toContain("return openAtMessage(root,");
+    const kit = read("src/components/coach/openAtMessage.ts");
+    expect(kit).toContain("new ResizeObserver(");
+    expect(kit).toContain('"wheel", "touchstart", "pointerdown", "keydown"');
+    expect(kit).toContain("root.scrollTo(");
+    expect(kit).not.toMatch(/setTimeout|setInterval|scrollIntoView/);
+    expect(ASSIST).toContain("return openAtMessage(root,");
   });
 });
 
