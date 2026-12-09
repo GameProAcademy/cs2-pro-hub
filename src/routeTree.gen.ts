@@ -83,6 +83,7 @@ import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/pu
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
 import { Route as ApiPublicH3e91ExecutionEventRouteImport } from './routes/api/public/h3e91-execution-event'
 import { Route as ApiPublicH3e91ExecutionLifecycleRouteImport } from './routes/api/public/h3e91-execution-lifecycle'
+import { Route as ApiPublicMarketingSyncCronRouteImport } from './routes/api/public/marketing-sync-cron'
 import { Route as ApiPublicParserAttestationRouteImport } from './routes/api/public/parser-attestation'
 import { Route as ApiPublicParserAttestationRuntimeRouteImport } from './routes/api/public/parser-attestation-runtime'
 import { Route as ApiPublicPipelineCronRouteImport } from './routes/api/public/pipeline-cron'
@@ -493,6 +494,12 @@ const ApiPublicH3e91ExecutionLifecycleRoute =
     path: '/api/public/h3e91-execution-lifecycle',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMarketingSyncCronRoute =
+  ApiPublicMarketingSyncCronRouteImport.update({
+    id: '/api/public/marketing-sync-cron',
+    path: '/api/public/marketing-sync-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicParserAttestationRoute =
   ApiPublicParserAttestationRouteImport.update({
     id: '/api/public/parser-attestation',
@@ -641,6 +648,7 @@ export interface FileRoutesByFullPath {
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
   '/api/public/h3e91-execution-lifecycle': typeof ApiPublicH3e91ExecutionLifecycleRoute
+  '/api/public/marketing-sync-cron': typeof ApiPublicMarketingSyncCronRoute
   '/api/public/parser-attestation': typeof ApiPublicParserAttestationRoute
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
@@ -728,6 +736,7 @@ export interface FileRoutesByTo {
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
   '/api/public/h3e91-execution-lifecycle': typeof ApiPublicH3e91ExecutionLifecycleRoute
+  '/api/public/marketing-sync-cron': typeof ApiPublicMarketingSyncCronRoute
   '/api/public/parser-attestation': typeof ApiPublicParserAttestationRoute
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
@@ -818,6 +827,7 @@ export interface FileRoutesById {
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
   '/api/public/h3e91-execution-lifecycle': typeof ApiPublicH3e91ExecutionLifecycleRoute
+  '/api/public/marketing-sync-cron': typeof ApiPublicMarketingSyncCronRoute
   '/api/public/parser-attestation': typeof ApiPublicParserAttestationRoute
   '/api/public/parser-attestation-runtime': typeof ApiPublicParserAttestationRuntimeRoute
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
@@ -908,6 +918,7 @@ export interface FileRouteTypes {
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
     | '/api/public/h3e91-execution-lifecycle'
+    | '/api/public/marketing-sync-cron'
     | '/api/public/parser-attestation'
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
@@ -995,6 +1006,7 @@ export interface FileRouteTypes {
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
     | '/api/public/h3e91-execution-lifecycle'
+    | '/api/public/marketing-sync-cron'
     | '/api/public/parser-attestation'
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
@@ -1084,6 +1096,7 @@ export interface FileRouteTypes {
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
     | '/api/public/h3e91-execution-lifecycle'
+    | '/api/public/marketing-sync-cron'
     | '/api/public/parser-attestation'
     | '/api/public/parser-attestation-runtime'
     | '/api/public/pipeline-cron'
@@ -1124,6 +1137,7 @@ export interface RootRouteChildren {
   ApiPublicH3eRetentionOperatorRoute: typeof ApiPublicH3eRetentionOperatorRoute
   ApiPublicH3e91ExecutionEventRoute: typeof ApiPublicH3e91ExecutionEventRoute
   ApiPublicH3e91ExecutionLifecycleRoute: typeof ApiPublicH3e91ExecutionLifecycleRoute
+  ApiPublicMarketingSyncCronRoute: typeof ApiPublicMarketingSyncCronRoute
   ApiPublicParserAttestationRoute: typeof ApiPublicParserAttestationRoute
   ApiPublicParserAttestationRuntimeRoute: typeof ApiPublicParserAttestationRuntimeRoute
   ApiPublicPipelineCronRoute: typeof ApiPublicPipelineCronRoute
@@ -1656,6 +1670,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicH3e91ExecutionLifecycleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/marketing-sync-cron': {
+      id: '/api/public/marketing-sync-cron'
+      path: '/api/public/marketing-sync-cron'
+      fullPath: '/api/public/marketing-sync-cron'
+      preLoaderRoute: typeof ApiPublicMarketingSyncCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/parser-attestation': {
       id: '/api/public/parser-attestation'
       path: '/api/public/parser-attestation'
@@ -1906,6 +1927,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicH3eRetentionOperatorRoute: ApiPublicH3eRetentionOperatorRoute,
   ApiPublicH3e91ExecutionEventRoute: ApiPublicH3e91ExecutionEventRoute,
   ApiPublicH3e91ExecutionLifecycleRoute: ApiPublicH3e91ExecutionLifecycleRoute,
+  ApiPublicMarketingSyncCronRoute: ApiPublicMarketingSyncCronRoute,
   ApiPublicParserAttestationRoute: ApiPublicParserAttestationRoute,
   ApiPublicParserAttestationRuntimeRoute:
     ApiPublicParserAttestationRuntimeRoute,
