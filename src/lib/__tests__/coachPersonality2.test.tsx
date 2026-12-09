@@ -408,17 +408,24 @@ describe("reply budget and mobile gallery", () => {
 describe("Mission 2 — coach entry points", () => {
   const bubble = read("src/components/coach/RealCoachChat.tsx");
   const dialog = read("src/components/coach/identity/MyCoachDialog.tsx");
-  it("the coach's photo in a reply opens the CURRENT coach's configuration, not the selection", () => {
+  // Missão 3 (1.2) replaces Mission 2's "photo opens configuration": the photo next to a reply
+  // is now the ONLY trigger of the coach's detail card (portrait, name, temperament, personality).
+  it("the coach's photo in a reply opens the detail card of the identity that wrote it", () => {
     expect(bubble).toMatch(/data-coach-avatar="persona"/);
-    expect(bubble).toMatch(
-      /onOpenConfig=\{prefsAvailable \? \(\) => setShowPrefs\(true\) : undefined\}/,
-    );
+    expect(bubble).toMatch(/<CoachDetailCard identity=\{message\.identity \?\? null\}>/);
+    expect(bubble).not.toMatch(/onOpenConfig/);
     expect(bubble).not.toMatch(/CoachIdentityPopover/);
     // The trigger must not stretch to the message height.
     expect(bubble).toMatch(/className="mt-1 h-8 w-8 shrink-0 self-start rounded-md/);
   });
-  it("with no coach configured the robot icon opens the configuration", () => {
-    expect(bubble).toMatch(/aria-label=\{t\("m2\.coach\.setup"\)\}\s+data-coach-avatar="coach"/);
+  it("with no coach configured the robot icon opens the default coach's card", () => {
+    expect(bubble).toMatch(/<CoachDetailCard identity=\{null\}>/);
+    expect(bubble).toMatch(/data-coach-avatar="coach"/);
+  });
+  it("the detail card has no other trigger (header, Meu Treinador, sidebar)", () => {
+    const uses = (bubble.match(/<CoachDetailCard /g) ?? []).length;
+    expect(uses).toBe(2);
+    expect(dialog).not.toMatch(/CoachDetailCard/);
   });
   it("'Meu Treinador' always opens the selection dialog", () => {
     expect(dialog).toContain("onClick={() => setOpen(true)}");

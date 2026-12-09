@@ -978,4 +978,23 @@ export const teamFr = {
   "team.err.TEAM_ASSISTANT_BUSY": "Je réponds encore à ta question précédente. Attends la réponse.",
   "team.notice.alreadyMember":
     "Tu fais déjà partie d'une équipe. Chercher une équipe et en créer une redeviennent possibles quand tu quittes ton équipe actuelle.",
+  "team.notify.member_joined.title": "Nouveau membre dans l'équipe",
+  "team.notify.member_joined.body": "{subject} a rejoint {team}.",
+  "team.notify.member_left.title": "Un membre a quitté l'équipe",
+  "team.notify.member_left.body": "{subject} a quitté {team}.",
+  "team.notify.member_role_changed.title": "Rôle modifié",
+  "team.notify.member_role_changed.body": "Le rôle de {subject} dans {team} a changé.",
+  "team.notify.member_roster_changed.title": "Line-up modifié",
+  "team.notify.member_roster_changed.body":
+    "{subject} a changé de place dans l'effectif de {team}.",
+  "team.notify.profile_updated.title": "Profil de l'équipe mis à jour",
+  "team.notify.profile_updated.body": "Le profil de {team} a été mis à jour.",
+  "team.notify.event_created.title": "Nouvel événement au calendrier",
+  "team.notify.event_created.body": "{subject} a été planifié dans {team}.",
+  "team.notify.event_updated.title": "Événement modifié",
+  "team.notify.event_updated.body": "{subject} a changé dans le calendrier de {team}.",
+  "team.notify.event_removed.title": "Événement annulé",
+  "team.notify.event_removed.body": "{subject} a été retiré du calendrier de {team}.",
+  "team.notify.board_created.title": "Nouvelle action dans le Lab",
+  "team.notify.board_created.body": "{subject} a été créée dans le Lab tactique de {team}.",
 } as const;
