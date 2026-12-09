@@ -6,6 +6,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { navItems, type NavItem } from "@/config/navigation";
+import { isSetupAllowedPath } from "@/config/onboarding";
+import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.functions";
 import { getMyTeamState, type MyTeamState } from "@/lib/team/teamCore.functions";
 import {
   LOADING_SECTIONS,
@@ -51,6 +53,14 @@ export function useTeamNav(enabled = true): TeamNav {
     enabled,
     staleTime: 30_000,
   });
+  // Before the CS2 PRO activation only the Times player pages open (the rest goes to /setup).
+  const activation = useQuery({
+    queryKey: ACTIVATION_QUERY_KEY,
+    queryFn: () => getActivationState(),
+    enabled,
+    staleTime: 60_000,
+  });
+  const activated = activation.data?.activated !== false;
   if (!q.data) {
     return {
       loading: q.isLoading || !enabled,
@@ -63,7 +73,7 @@ export function useTeamNav(enabled = true): TeamNav {
   }
   const input = toNavInput(q.data);
   const mode = teamNavMode(input);
-  const paths = teamSections(input);
+  const paths = teamSections(input).filter((p) => activated || isSetupAllowedPath(p));
   return {
     loading: false,
     state: q.data,

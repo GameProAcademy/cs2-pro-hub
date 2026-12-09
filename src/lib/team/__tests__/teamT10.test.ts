@@ -21,11 +21,20 @@ const match = normalizeParserOutput(syntheticParserOutput);
 function fakeDb(results: Record<string, string | Error>) {
   const calls: Array<{ fn: string; args: Record<string, unknown> }> = [];
   const members = [
-    { user_id: "u-me", player: { steam_id: ME } },
-    { user_id: "u-mate", player: { steam_id: MATE } },
-    { user_id: "u-enemy", player: { steam_id: ENEMY_A } },
-    { user_id: "u-nosteam", player: { steam_id: null } },
-    { user_id: "u-absent", player: { steam_id: "76561198000009999" } },
+    { user_id: "u-me", player_id: "p-me" },
+    { user_id: "u-mate", player_id: "p-mate" },
+    { user_id: "u-enemy", player_id: "p-enemy" },
+    { user_id: "u-nosteam", player_id: "p-nosteam" },
+    { user_id: "u-absent", player_id: "p-absent" },
+    // typed a SteamID into his profile but never verified it: no identity row, never a candidate
+    { user_id: "u-unverified", player_id: "p-unverified" },
+  ];
+  // Steam OpenID identities (the only source trusted)
+  const identities = [
+    { player_id: "p-me", external_id: ME },
+    { player_id: "p-mate", external_id: MATE },
+    { player_id: "p-enemy", external_id: ENEMY_A },
+    { player_id: "p-absent", external_id: "76561198000009999" },
   ];
   const chain = (rows: unknown) => {
     const q: Record<string, unknown> = {};
@@ -35,7 +44,7 @@ function fakeDb(results: Record<string, string | Error>) {
     return q;
   };
   const db = {
-    from: () => chain(members),
+    from: (table: string) => chain(table === "player_identities" ? identities : members),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       calls.push({ fn, args });
       if (fn !== "persist_team_member_projection") return { data: null, error: null };

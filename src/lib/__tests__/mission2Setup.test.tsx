@@ -155,6 +155,36 @@ describe("Mission 2 — mandatory tours", () => {
   });
 });
 
+describe("Times — player area before activation (owner decision 2026-12-09)", () => {
+  it("opens exactly the Times player pages, never the team tools", () => {
+    for (const p of [
+      "/team",
+      "/team/",
+      "/teams",
+      "/teams/compare",
+      "/team/invites",
+      "/team/activate",
+    ])
+      expect(isSetupAllowedPath(p), p).toBe(true);
+    for (const p of [
+      "/team/lab",
+      "/team/lab/abc",
+      "/team/stats",
+      "/team/matches",
+      "/team/review",
+      "/team/coach",
+      "/team/opponents",
+      "/team/calendar",
+      "/team/recruit",
+      "/team/scout",
+      "/team/settings",
+      "/matches",
+      "/dashboard",
+    ])
+      expect(isSetupAllowedPath(p), p).toBe(false);
+  });
+});
+
 describe("Mission 2 — Tutorial e Suporte", () => {
   it("/academy redirects to /support, both allowed during setup", () => {
     expect(read("src/routes/_authenticated/academy.tsx")).toContain('redirect({ to: "/support"');

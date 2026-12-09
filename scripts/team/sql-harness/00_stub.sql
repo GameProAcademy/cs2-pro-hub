@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text, publ
 CREATE TABLE IF NOT EXISTS storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text);
 -- canonical stubs (T9/T10): only the columns the team functions read
 ALTER TABLE public.player_profiles ADD COLUMN IF NOT EXISTS steam_id text;
+-- Steam OpenID identities (written only by the Steam link flow in production)
+CREATE TABLE IF NOT EXISTS public.player_identities (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), player_id uuid, platform text, external_id text, is_verified boolean DEFAULT false, verification_method text, identity_status text, verified_at timestamptz);
 CREATE TABLE IF NOT EXISTS public.uploads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, created_at timestamptz DEFAULT now());
 CREATE TABLE IF NOT EXISTS public.demo_jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), upload_id uuid, user_id uuid, player_id uuid, match_id uuid, status text DEFAULT 'queued', created_at timestamptz DEFAULT now());
 CREATE TABLE IF NOT EXISTS public.matches (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), player_id uuid, played_at timestamptz, match_date timestamptz, created_at timestamptz DEFAULT now(), map text);

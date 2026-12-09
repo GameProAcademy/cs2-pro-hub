@@ -35,8 +35,24 @@ export const SETUP_ALLOWED_PATHS = [
   "/admin",
 ] as const;
 
+/**
+ * CS2 PRO TIMES — the PLAYER area of Times is usable before activation (owner decision,
+ * 2026-12-09): the Times home (player hub or roster), finding teams / comparing them, the invites
+ * received and the team request. Team tools (matches, stats, Lab, review, Team Coach,
+ * opponents, calendar, recruiting, scouting, settings) still need the activation.
+ * EXACT paths only: `/team` must not open `/team/lab` and the rest.
+ */
+export const SETUP_ALLOWED_EXACT_PATHS = [
+  "/team",
+  "/teams",
+  "/teams/compare",
+  "/team/invites",
+  "/team/activate",
+] as const;
+
 /** Is this authenticated path usable before activation? (exact path or a child of it) */
 export function isSetupAllowedPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";
+  if ((SETUP_ALLOWED_EXACT_PATHS as readonly string[]).includes(path)) return true;
   return SETUP_ALLOWED_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 }

@@ -80,13 +80,31 @@ export interface FanoutOutcome {
 export async function distributeTeamDemo(db: Db, input: FanoutInput): Promise<FanoutOutcome[]> {
   const { data: rows } = await db
     .from("team_members")
-    .select("user_id, player:player_profiles!inner(steam_id)")
+    .select("user_id, player_id")
     .eq("team_id", input.teamId)
     .is("left_at", null);
-  const members: FanoutMember[] = ((rows ?? []) as Array<Record<string, unknown>>).map((r) => ({
-    userId: r["user_id"] as string,
-    steamId: ((r["player"] as { steam_id?: string | null } | null)?.steam_id ?? null) as
-      string | null,
+  const memberRows = (rows ?? []) as Array<{ user_id: string; player_id: string | null }>;
+  // only SteamIDs verified by Steam OpenID (player_profiles.steam_id is user-editable)
+  const playerIds = memberRows.map((r) => r.player_id).filter(Boolean) as string[];
+  const { data: ids } = playerIds.length
+    ? await db
+        .from("player_identities")
+        .select("player_id, external_id")
+        .in("player_id", playerIds)
+        .eq("platform", "STEAM")
+        .eq("is_verified", true)
+        .eq("verification_method", "openid")
+        .eq("identity_status", "verified")
+    : { data: [] };
+  const steamOf = new Map(
+    ((ids ?? []) as Array<{ player_id: string; external_id: string | null }>).map((r) => [
+      r.player_id,
+      r.external_id,
+    ]),
+  );
+  const members: FanoutMember[] = memberRows.map((r) => ({
+    userId: r.user_id,
+    steamId: (r.player_id ? steamOf.get(r.player_id) : null) ?? null,
   }));
   const excluded = new Set(input.excludedByAdmission.filter((n) => !n.startsWith("matches.")));
   const outcomes: FanoutOutcome[] = [];
