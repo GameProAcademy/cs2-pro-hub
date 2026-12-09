@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import loginCover from "@/assets/login-cover.jpg";
 import { LanguageSelector } from "@/components/common/LanguageSelector";
 import { Brand } from "@/components/layout/Brand";
+import { LegalLinks } from "@/components/legal/LegalPage";
 import { useT } from "@/i18n";
 
 /**
@@ -55,6 +56,7 @@ export function AuthLayout({
           </div>
 
           {footer ? <div className="mt-6 text-center text-sm">{footer}</div> : null}
+          <LegalLinks className="mt-6" />
         </div>
       </div>
 
