@@ -3,6 +3,7 @@
  * and the team directory (suspend / reactivate / block publication or recruiting) with history.
  * Hiding buttons is cosmetic: every action is re-checked by the RPC (`is_admin_master`).
  */
+import { playerLabel } from "@/lib/team/teamCore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -86,7 +87,7 @@ function RequestRow({ r }: { r: AdminRequestRow }) {
             {r.teamTag ? <span className="text-muted-foreground">[{r.teamTag}]</span> : null}
           </p>
           <p className="text-sm text-muted-foreground">
-            {r.requester.nickname ?? "—"}{" "}
+            {r.requester.nickname ?? t("team.member.unnamed")}{" "}
             {r.requester.publicId ? `· ID ${r.requester.publicId}` : ""} ·{" "}
             {fmt(r.createdAt, intlTag)}
           </p>
@@ -207,7 +208,8 @@ function TeamRow({ team }: { team: AdminTeamRow }) {
             {team.tag ? <span className="text-muted-foreground">[{team.tag}]</span> : null}
           </span>
           <span className="block text-sm text-muted-foreground">
-            /t/{team.slug} · {team.owner.nickname ?? "—"} · {team.members} {t("team.admin.members")}
+            /t/{team.slug} · {playerLabel(team.owner.nickname, team.owner.publicId)} ·{" "}
+            {team.members} {t("team.admin.members")}
             {team.hasCoach ? ` · ${t("team.coach")}` : ""}
           </span>
         </span>
