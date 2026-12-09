@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
+import { TeamG3Explainer, TeamHero, UpcomingMatches } from "@/components/team/TeamDashboard";
 import { TeamInvitePanel } from "@/components/team/TeamInvitePanel";
 import { PlayerHub } from "@/components/team/PlayerHub";
 import { TeamHubLinks } from "@/components/team/TeamHubLinks";
@@ -38,11 +39,7 @@ function TeamHomePage() {
           </>
         ) : (
           <>
-            <PageHeader
-              eyebrow={`${t("team.eyebrow")} · ${t(`team.status.${team.data.status}` as TranslationKey)}`}
-              title={team.data.tag ? `${team.data.name} [${team.data.tag}]` : team.data.name}
-              description={`/t/${team.data.slug}`}
-            />
+            <TeamHero team={team.data} />
             {team.data.status === "suspended" ? (
               <p
                 role="status"
@@ -57,9 +54,14 @@ function TeamHomePage() {
                 </span>
               </p>
             ) : null}
+            <UpcomingMatches
+              teamId={team.data.id}
+              staff={team.data.myRole === "owner" || team.data.myRole === "coach"}
+            />
             <OpenTeamActions teamId={team.data.id} />
             <TeamHubLinks />
             <TeamRoster team={team.data} />
+            <TeamG3Explainer compact />
             {team.data.canInvite && team.data.status === "active" ? (
               <TeamInvitePanel
                 teamId={team.data.id}
