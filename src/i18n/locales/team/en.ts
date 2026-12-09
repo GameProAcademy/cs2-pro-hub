@@ -906,4 +906,36 @@ export const teamEn = {
   "team.notify.team_dissolved.body": "{team} was dissolved. You are back in Teams as a player.",
   "team.err.TEAM_SELF_DECISION":
     "An administrator cannot decide on his own team. Another administrator must decide.",
+  "team.lab.link.label": "Linked match:",
+  "team.lab.link.none": "none",
+  "team.lab.link.round": "round",
+  "team.lab.link.rounds": "rounds",
+  "team.lab.link.add": "Link a match",
+  "team.lab.link.change": "Change match",
+  "team.lab.link.remove": "Unlink",
+  "team.lab.link.match": "Team match on this map",
+  "team.lab.link.roundOptional": "Round (optional)",
+  "team.lab.link.save": "Save link",
+  "team.lab.link.cancel": "Cancel",
+  "team.lab.link.noMatches": "The team has no matches on this map yet.",
+  "team.err.TEAM_MAP_MISMATCH": "The match is on another map.",
+  "team.err.TEAM_BAD_ROUND": "That round does not exist in this match.",
+  "team.stats.chem.title": "Pair chemistry",
+  "team.stats.chem.note":
+    "What each pair does for each other, per 100 rounds played together on the same side: trade within 5 s, kill after a teammate's flash within 3 s, assists and flashes on the teammate. Team matches only; association, not cause.",
+  "team.stats.chem.empty":
+    "Not available yet: needs team matches with at least two recognized members.",
+  "team.stats.chem.sample": "{r} rounds together in {m} matches",
+  "team.stats.chem.insufficient":
+    "Not enough sample (at least 60 rounds and 3 matches together). Nothing is estimated.",
+  "team.stats.chem.trades": "Trades",
+  "team.stats.chem.flashAssists": "Kills after flash",
+  "team.stats.chem.killAssists": "Assists",
+  "team.stats.chem.teamFlashes": "Flashes on teammate",
+  "tut.area-team-stats.chemistry.title": "Pair chemistry",
+  "tut.area-team-stats.chemistry.body":
+    "Trades, kills after flash, assists and flashes on the teammate, per 100 rounds together. Shown only after 60 rounds and 3 matches together; before that nothing is estimated.",
+  "tut.area-team-lab.link.title": "Board and match",
+  "tut.area-team-lab.link.body":
+    "Inside a board, editors link a team match on the same map (and the round, if they want). Everyone in the team sees the link at once.",
 } as const;

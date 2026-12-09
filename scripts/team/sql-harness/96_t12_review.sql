@@ -49,6 +49,7 @@ UPDATE public.team_members SET joined_at = now() - interval '10 days' WHERE team
 INSERT INTO public.matches (id, played_at, map) VALUES ('60000000-0000-0000-0000-000000000001', now() - interval '1 day', 'mirage'),
  ('60000000-0000-0000-0000-000000000002', now() - interval '1 day', 'nuke');
 INSERT INTO public.team_matches (team_id, match_id, recognized_count) VALUES (:'team', '60000000-0000-0000-0000-000000000001', 3);
+INSERT INTO public.match_rounds (match_id, round_number) SELECT '60000000-0000-0000-0000-000000000001', g FROM generate_series(1, 13) g;
 SET ROLE authenticated;
 SELECT t.act('00000000-0000-0000-0000-00000000000b');
 SELECT t.expect_error($$SELECT public.create_team_review('Por que perdemos os retakes?', '[]')$$, 'TEAM_FORBIDDEN');

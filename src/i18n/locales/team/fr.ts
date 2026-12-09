@@ -932,4 +932,36 @@ export const teamFr = {
     "{team} a été dissoute. Vous revenez à Équipes en tant que joueur.",
   "team.err.TEAM_SELF_DECISION":
     "Un administrateur ne peut pas décider pour sa propre équipe. Un autre administrateur doit décider.",
+  "team.lab.link.label": "Match lié :",
+  "team.lab.link.none": "aucun",
+  "team.lab.link.round": "round",
+  "team.lab.link.rounds": "rounds",
+  "team.lab.link.add": "Lier un match",
+  "team.lab.link.change": "Changer de match",
+  "team.lab.link.remove": "Délier",
+  "team.lab.link.match": "Match de l'équipe sur cette carte",
+  "team.lab.link.roundOptional": "Round (facultatif)",
+  "team.lab.link.save": "Enregistrer le lien",
+  "team.lab.link.cancel": "Annuler",
+  "team.lab.link.noMatches": "L'équipe n'a pas encore de match sur cette carte.",
+  "team.err.TEAM_MAP_MISMATCH": "Le match est sur une autre carte.",
+  "team.err.TEAM_BAD_ROUND": "Ce round n'existe pas dans ce match.",
+  "team.stats.chem.title": "Complicité par duo",
+  "team.stats.chem.note":
+    "Ce que chaque duo fait l'un pour l'autre, pour 100 rounds joués ensemble du même côté : trade en 5 s, kill après le flash du coéquipier en 3 s, assists et flashs sur le coéquipier. Matchs de l'équipe uniquement ; association, pas cause.",
+  "team.stats.chem.empty":
+    "Pas encore disponible : il faut des matchs de l'équipe avec au moins deux membres reconnus.",
+  "team.stats.chem.sample": "{r} rounds ensemble en {m} matchs",
+  "team.stats.chem.insufficient":
+    "Échantillon insuffisant (au moins 60 rounds et 3 matchs ensemble). Rien n'est estimé.",
+  "team.stats.chem.trades": "Trades",
+  "team.stats.chem.flashAssists": "Kills après flash",
+  "team.stats.chem.killAssists": "Assists",
+  "team.stats.chem.teamFlashes": "Flashs sur coéquipier",
+  "tut.area-team-stats.chemistry.title": "Complicité par duo",
+  "tut.area-team-stats.chemistry.body":
+    "Trades, kills après flash, assists et flashs sur le coéquipier, pour 100 rounds ensemble. Affiché seulement après 60 rounds et 3 matchs ensemble ; avant, rien n'est estimé.",
+  "tut.area-team-lab.link.title": "Tableau et match",
+  "tut.area-team-lab.link.body":
+    "Dans un tableau, les éditeurs lient un match de l'équipe sur la même carte (et le round s'ils veulent). Toute l'équipe voit le lien aussitôt.",
 } as const;

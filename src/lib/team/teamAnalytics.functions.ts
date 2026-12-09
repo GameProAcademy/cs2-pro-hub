@@ -27,7 +27,9 @@ import {
   type PlayerComparison,
   type TeamOverview,
 } from "@/lib/team/teamAnalytics";
-import { teamErrorCode } from "@/lib/team/teamCore";
+import type { PairChemistry } from "@/lib/team/pairChemistry";
+import type { ChemistryInput } from "@/lib/team/teamChemistry.server";
+import { playerLabel, teamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 import { teamRoundScore } from "@/lib/team/teamMatches.functions";
 import {
@@ -63,6 +65,8 @@ export interface TeamStats {
   evolution: EvolutionWindow[];
   lineups: Array<LineupRecord & { nicknames: string[] }>;
   pairs: Array<PairRecord & { aName: string; bName: string }>;
+  /** `cs2.team-pair-chemistry.v1`: only pairs with enough shared rounds carry numbers */
+  chemistry: Array<PairChemistry & { aName: string; bName: string }>;
   matches: TeamStatsMatch[];
 }
 
@@ -102,7 +106,7 @@ export async function buildTeamStats(
   ] = await Promise.all([
     admin
       .from("team_members")
-      .select("id, user_id, left_at, player:player_profiles(id, nickname)")
+      .select("id, user_id, left_at, player:player_profiles(id, nickname, public_id)")
       .eq("team_id", teamId),
     tmIds.length
       ? admin
@@ -129,8 +133,12 @@ export async function buildTeamStats(
   const nick = new Map<string, string>();
   const playerOf = new Map<string, string>();
   for (const m of memberRows) {
-    const p = m["player"] as { id?: string; nickname?: string | null } | null;
-    nick.set(m["id"] as string, p?.nickname ?? "—");
+    const p = m["player"] as {
+      id?: string;
+      nickname?: string | null;
+      public_id?: string | null;
+    } | null;
+    nick.set(m["id"] as string, playerLabel(p?.nickname, p?.public_id));
     if (p?.id) playerOf.set(m["id"] as string, p.id);
   }
   const linkRows = (links ?? []) as Array<Record<string, unknown>>;
@@ -165,6 +173,7 @@ export async function buildTeamStats(
   );
 
   const analytics: AnalyticsMatch[] = [];
+  const chemInput: ChemistryInput[] = [];
   const statsMatches: TeamStatsMatch[] = [];
   const upserts: Array<Record<string, unknown>> = [];
   for (const tm of rows) {
@@ -178,6 +187,7 @@ export async function buildTeamStats(
         (l["participant"] as { participant_key?: string } | null)?.participant_key ?? "",
       ]),
     );
+    chemInput.push({ matchId: tm.match_id, memberKeys: keyOf });
     const anyKey = [...keyOf.values()][0];
     const sideByRound = new Map<number, string>();
     for (const r of rpRows)
@@ -273,7 +283,7 @@ export async function buildTeamStats(
       mvp:
         mvp.mvp && mvp.state !== "INSUFFICIENT_SAMPLE"
           ? {
-              nickname: nick.get(mvp.mvp) ?? "—",
+              nickname: nick.get(mvp.mvp) ?? "#?",
               state: mvp.state,
               reasons: mvp.ranking[0]?.reasons ?? [],
             }
@@ -313,7 +323,9 @@ export async function buildTeamStats(
       }
     }),
   );
-  const name = (id: string) => nick.get(id) ?? "—";
+  const name = (id: string) => nick.get(id) ?? "#?";
+  const { loadPairChemistry } = await import("@/lib/team/teamChemistry.server");
+  const chemistry = await loadPairChemistry(admin, chemInput).catch(() => []);
   return {
     ok: true,
     data: {
@@ -328,6 +340,7 @@ export async function buildTeamStats(
       evolution: evolution(analytics),
       lineups: lineups(analytics, current).map((l) => ({ ...l, nicknames: l.members.map(name) })),
       pairs: pairRecords(analytics).map((p) => ({ ...p, aName: name(p.a), bName: name(p.b) })),
+      chemistry: chemistry.map((p) => ({ ...p, aName: name(p.a), bName: name(p.b) })),
       matches: statsMatches,
     },
   };
