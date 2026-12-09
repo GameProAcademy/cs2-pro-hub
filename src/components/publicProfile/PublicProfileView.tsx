@@ -39,6 +39,7 @@ import { LanguageSelector } from "@/components/common/LanguageSelector";
 
 import { PublicDuel } from "./PublicDuel";
 import { WeaponIdentityPanel } from "./WeaponIdentity";
+import { ProfileTag as Tag } from "./ProfileTag";
 import { ShareBar } from "./ShareBar";
 
 export function usePublicProfile(publicId: string | null | undefined) {
@@ -125,26 +126,6 @@ export function flagEmoji(code: string | null): string | null {
   if (!code || !/^[A-Za-z]{2}$/.test(code)) return null;
   return String.fromCodePoint(
     ...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65),
-  );
-}
-
-function Tag({
-  children,
-  tone = "muted",
-  ...rest
-}: { children: ReactNode; tone?: "brand" | "muted" } & Record<`data-${string}`, unknown>) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
-        tone === "brand"
-          ? "border-primary/35 bg-primary/10 text-primary"
-          : "border-border bg-background/60 text-muted-foreground",
-      )}
-      {...rest}
-    >
-      {children}
-    </span>
   );
 }
 

@@ -4,7 +4,7 @@ import { ShieldAlert } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
-import { TeamG3Explainer, TeamHero, UpcomingMatches } from "@/components/team/TeamDashboard";
+import { TeamG3Explainer, TeamHero, UpcomingEvents } from "@/components/team/TeamDashboard";
 import { TeamInvitePanel } from "@/components/team/TeamInvitePanel";
 import { PlayerHub } from "@/components/team/PlayerHub";
 import { TeamHubLinks } from "@/components/team/TeamHubLinks";
@@ -67,7 +67,7 @@ function TeamHomePage() {
                 </span>
               </p>
             ) : null}
-            <UpcomingMatches
+            <UpcomingEvents
               teamId={team.data.id}
               staff={team.data.myRole === "owner" || team.data.myRole === "coach"}
             />
