@@ -11,6 +11,7 @@ import { adminNotifyFr } from "./adminNotify/fr";
 import { adminxFr } from "./adminx/fr";
 import { vglxFr } from "./vglx/fr";
 import { vgl71Fr } from "./vgl71/fr";
+import { mi13Fr } from "./mi13/fr";
 import { nav1Fr } from "./nav1/fr";
 import { tutorialStepsFr } from "./tutorialSteps/fr";
 import { m2Fr } from "./m2/fr";
@@ -66,6 +67,7 @@ export const fr: Dictionary = {
   ...adminxFr,
   ...vglxFr,
   ...vgl71Fr,
+  ...mi13Fr,
   ...nav1Fr,
   ...tutorialStepsFr,
   ...m2Fr,

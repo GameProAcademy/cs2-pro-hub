@@ -37,8 +37,11 @@ Docs: `GAMERSCLUB_INVESTIGATION.md` (evidence), `../steam-auto-import/ACQUISITIO
 - `background.js`: FACEIT download states (`in_progress` → `complete` → `expired`; `failed`; cancelled =
   forgotten), toolbar badge/title per tab (✓ on the matches area; CS2 PRO tabs announced by the content
   script because Chrome gives the worker no URL there), tab sweep on start/install.
-- `popup/`: states A–F. It never uploads: "Importar no CS2 PRO" / "Enviar demo para análise" open
-  `https://gamepro.network/upload?import=<platform>[&offer=<id>]`.
+- `popup/`: states A–F. Since 1.3.0 (direct import) "Buscar minhas partidas" lists the importable matches (asked
+  to the signed-in CS2 PRO tab), the player ticks up to 3 and clicks "Importar no CS2 PRO (n)"; FACEIT's
+  "Enviar demo para análise" imports the ready offer. The upload is made by the signed-in CS2 PRO page
+  (`src/lib/importer/directBridge.ts`), never by the extension. See `V1_3_AUDIT.md`.
+- `core/direct.js`: selection validation and import stages shared by the worker and the popup.
 - App: `/upload` shows the compact import area (`UploadImportHub`) in place of the "Como funciona" rail; it opens
   the existing `GamersClubImportPanel` / `FaceitImportPanel` (FACEIT offer from the popup listed first and
   marked) and links Steam to `/steam-import`. Same upload pipeline.

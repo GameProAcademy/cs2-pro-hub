@@ -1,0 +1,2 @@
+5e8dd565a4fd7ad51dbb316404dfb37b1109f798f6b8ea85b4e6c41d98f184ad  cs2pro-match-importer-1.3.0-webstore.zip
+c8064de62ec4ceb06c7c076caab4c21e510ffe700d6a28e3cb3dfd446da3c7bd  cs2pro-match-importer-1.3.0.zip

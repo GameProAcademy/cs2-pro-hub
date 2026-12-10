@@ -1,4 +1,89 @@
-# CS2 PRO — Match Importer · Chrome Web Store kit — v1.2.0
+# CS2 PRO — Match Importer · Chrome Web Store kit — v1.3.0
+
+**Status: ready, NOT submitted.** Submission and publication are owner-only (owner's Google account, Google
+review). Store item `ofmepknbbknjckefipocnmgecalcdegg` — https://chromewebstore.google.com/detail/ofmepknbbknjckefipocnmgecalcdegg —
+publishes **1.0.0**. 1.1.0 and 1.2.0 were packaged and never submitted; **1.3.0 replaces them** and includes
+everything they had.
+
+## Files (1.3.0)
+
+| Item                                        | Path                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Package (upload this)                       | `docs/match-importer/store/1.3.0/cs2pro-match-importer-1.3.0-webstore.zip` — 45,611 bytes — SHA-256 `5e8dd565a4fd7ad51dbb316404dfb37b1109f798f6b8ea85b4e6c41d98f184ad`                                                                                                                     |
+| Developer package (load unpacked)           | `public/downloads/cs2pro-match-importer-1.3.0.zip` — SHA-256 `c8064de62ec4ceb06c7c076caab4c21e510ffe700d6a28e3cb3dfd446da3c7bd` (not offered in the app UI)                                                                                                                                |
+| Checksums                                   | `docs/match-importer/store/1.3.0/SHA256SUMS.txt`                                                                                                                                                                                                                                           |
+| Store icon 128×128                          | `docs/match-importer/store/1.3.0/promo/store-icon-128x128.png` (= `extensions/match-importer/icons/icon128.png`)                                                                                                                                                                           |
+| Screenshots 1280×800                        | `store/1.3.0/en/screenshot-1-1280x800.png`; `store/1.3.0/pt-BR/screenshot-1…3-1280x800.png`; `store/1.3.0/pt-PT/screenshot-1-1280x800.png`; `store/1.3.0/es/screenshot-1-1280x800.png`; `store/1.3.0/fr/screenshot-1-1280x800.png` — real 1.3.0 popup captures from the packaged-build E2E |
+| Small promo tile 440×280 (language-neutral) | `store/1.3.0/promo/promo-small-440x280.png`                                                                                                                                                                                                                                                |
+| Listing texts (5 languages)                 | `store/1.3.0/LISTING.md`                                                                                                                                                                                                                                                                   |
+| E2E evidence                                | `store/1.3.0/e2e/e2e-results.json` (20/20) + `popup-*.png` — `scripts/match-importer-e2e/run_v13.py`                                                                                                                                                                                       |
+
+Which file goes where in the Developer Dashboard (Store listing → language selector):
+English (default) → `en/` + EN text; Português (Brasil) → `pt-BR/` + PT-BR text; Português (Portugal) →
+`pt-PT/`; Español → `es/`; Français → `fr/`. Promo tile and icon are shared.
+
+Rebuild: `bash scripts/package-match-importer.sh`; assets: `python3 scripts/match-importer-e2e/make_store_assets_v13.py <repo>`.
+
+## What changed vs the published 1.0.0
+
+- 1.1.0: FACEIT (downloads the player made with FACEIT's own button); permissions `downloads`, `storage` (session); host `*.faceit-cdn.net`.
+- 1.2.0: contextual popup, per-tab badge/title, FACEIT download states, 5 languages, new icons.
+- **1.3.0 — direct import**: the player selects up to 3 demos in the popup and clicks once; the extension hands
+  the selection to the open, signed-in CS2 PRO tab, which runs the existing importer and upload pipeline and
+  reports real progress back (getting the demo → uploading → sending to analysis → processing → completed /
+  already imported / needs identification / failed / cancelled). Popup can be closed. No signed-in tab → CS2 PRO
+  opens on its sign-in and asks the player to confirm afterwards. Cancel supported until the upload is committed.
+- **No new permission and no new host in 1.3.0** (same as 1.1.0/1.2.0).
+
+## Privacy practices (1.3.0)
+
+**Single purpose**
+
+```
+Import into the user's CS2 PRO account the demos of the user's own Counter-Strike 2 matches from Steam, Gamers Club and FACEIT. The user selects the demos in the extension or on CS2 PRO and the upload is made by the user's signed-in CS2 PRO page.
+```
+
+**Permission justifications**
+
+- `activeTab`: `When the user clicks the icon, the popup reads only the current tab's address to show whether it is Steam, Gamers Club, FACEIT or CS2 PRO and whether it is the matches page. No page content is read.`
+- `downloads`: `Notices when a download the user started themselves from FACEIT's demo CDN (*.faceit-cdn.net) is in progress, completes or fails, so the user can send that demo to CS2 PRO. The extension never starts, opens, removes or reads any other download.`
+- `storage`: `chrome.storage.session only (memory, cleared when the browser closes): FACEIT download offers (1 hour), the UI language, the match list the user asked to see in the popup, which CS2 PRO tabs are signed in, and the progress of imports started from the popup (2 hours). Nothing is written to disk.`
+- Hosts: unchanged from 1.2.0 (see the History section below for the exact texts).
+- Content script on `gamepro.network`, `www.gamepro.network`, `gameprohub.lovable.app`: `Bridge between the CS2 PRO page and the extension; answers only these origins. It passes the user's import selection to the signed-in CS2 PRO page and the import progress back to the popup, and reads only the page's lang attribute. It never reads or sends credentials.`
+
+**Remote code**: No. **Data usage**: unchanged from 1.0.0 (personally identifiable information: SteamID64, Gamers
+Club player number; website content: match list, demo files). Not authentication information. Privacy policy
+`https://gamepro.network/extension-privacy` (updated 2026-12-10 for 1.3.0: popup-initiated imports and session
+storage). Homepage `https://gamepro.network/connected-accounts`; support `https://gamepro.network/extension-privacy`.
+
+## Submission steps (owner only)
+
+1. https://chrome.google.com/webstore/devconsole → item `ofmepknbbknjckefipocnmgecalcdegg`.
+2. **Package → Upload new package** → `cs2pro-match-importer-1.3.0-webstore.zip` (check SHA-256 above).
+3. **Store listing**: default language English; add Português (Brasil), Português (Portugal), Español, Français;
+   paste each description from `store/1.3.0/LISTING.md`; upload each language's screenshots, the icon and the promo tile.
+4. **Privacy practices**: paste the single purpose and the `downloads` / `storage` / `activeTab` / content-script texts above.
+5. **Submit for review**. Do not change the app until approval.
+
+## Post-approval activation (separate PR, only after the owner confirms the store published 1.3.0)
+
+1. `src/components/integrations/MatchImporter.tsx`: `MATCH_IMPORTER_VERSION = "1.3.0"`.
+2. Users with 1.0.0/1.2.0 keep working: the app compares with `versionBelow` and only shows an
+   "update available" hint; every page-side flow (`/upload?import=…`, Connected Accounts panels) still works
+   with older versions, and the direct import is used only when 1.3.0 is installed (older versions never send
+   `directImport`).
+3. Run the tests, open the PR, deploy, check `/connected-accounts` with the installed store version.
+
+## Still external / not proven here
+
+- Real player sessions on Steam, Gamers Club and FACEIT (the E2E uses local fakes with real demo files).
+- The app side (bridge) in production with the real extension: requires 1.3.0 installed in a browser — only
+  possible unpacked (developer mode) before the store approves it.
+- Store review outcome.
+
+---
+
+## History — v1.2.0 kit
 
 **Status: ready, NOT submitted.** Submitting needs the owner's authorization and the owner's own sign-in to the
 developer dashboard (the Web Store console cannot be scripted). The store currently publishes **1.0.0**

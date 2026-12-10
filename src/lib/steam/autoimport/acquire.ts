@@ -113,6 +113,63 @@ export interface AcquireDeps {
   fail(input: { valveMatchId: string; code: string }): Promise<unknown>;
   onEvent?: (event: AcquireEvent) => void;
   maxDownloads?: number;
+  /**
+   * Match Importer 1.3.0: the matches the player selected in the extension. Only these are
+   * downloaded, and still only when the server listed them in `acquire` (identity checks unchanged).
+   */
+  only?: readonly string[];
+  /** Stops before the next download / upload (an upload already committed is never undone). */
+  signal?: AbortSignal;
+}
+
+/** One match the player may pick (server-approved, demo available on Valve's side). */
+export interface SteamCandidate {
+  valveMatchId: string;
+  mapName: string | null;
+  matchStartedAt: string | null;
+}
+
+export type DiscoverSummary =
+  { ok: false; code: string } | { ok: true; found: number; candidates: SteamCandidate[] };
+
+/**
+ * Scan + server report, no download: what the player can import now. The server decides which
+ * matches belong to the verified Steam account and are not imported yet (`acquire`).
+ */
+export async function discoverSteamDemos(
+  deps: Pick<AcquireDeps, "companion" | "report">,
+): Promise<DiscoverSummary> {
+  let scan: Awaited<ReturnType<typeof scanGcpd>>;
+  try {
+    scan = await scanGcpd(deps.companion);
+  } catch (error) {
+    return { ok: false, code: errorCode(error) };
+  }
+  if ("error" in scan) return { ok: false, code: scan.error };
+  const report = await deps.report({
+    steamId64: scan.steamId64,
+    matches: scan.matches.map((m) => ({
+      valveMatchId: m.valveMatchId,
+      demoAvailable: Boolean(m.replayUrl),
+      mapName: m.mapName,
+      matchStartedAt: m.matchStartedAt,
+      tab: m.tab,
+    })),
+    scanComplete: scan.complete,
+  });
+  if (!report.ok) return { ok: false, code: report.reason };
+  const allowed = new Set(report.acquire);
+  return {
+    ok: true,
+    found: scan.matches.length,
+    candidates: scan.matches
+      .filter((m) => m.replayUrl && allowed.has(m.valveMatchId))
+      .map((m) => ({
+        valveMatchId: m.valveMatchId,
+        mapName: m.mapName,
+        matchStartedAt: m.matchStartedAt,
+      })),
+  };
 }
 
 export type AcquireSummary =
@@ -159,13 +216,15 @@ export async function acquireSteamDemos(deps: AcquireDeps): Promise<AcquireSumma
   if (!report.ok) return { ok: false, code: report.reason };
 
   const urls = new Map(scan.matches.map((m) => [m.valveMatchId, m.replayUrl] as const));
+  const picked = deps.only ? new Set(deps.only) : null;
   const queue = report.acquire
-    .filter((id) => urls.get(id))
+    .filter((id) => urls.get(id) && (!picked || picked.has(id)))
     .slice(0, deps.maxDownloads ?? MAX_DOWNLOADS_PER_RUN);
   let submitted = 0;
   let failed = 0;
 
   for (const valveMatchId of queue) {
+    if (deps.signal?.aborted) break;
     const url = urls.get(valveMatchId)!;
     try {
       const compressed = await deps.companion.fetchReplay(url, ({ received, total }) =>

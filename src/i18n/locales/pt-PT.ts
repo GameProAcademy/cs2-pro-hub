@@ -11,6 +11,7 @@ import { adminNotifyPtPT } from "./adminNotify/pt-PT";
 import { adminxPtPT } from "./adminx/pt-PT";
 import { vglxPtPT } from "./vglx/pt-PT";
 import { vgl71PtPT } from "./vgl71/pt-PT";
+import { mi13PtPT } from "./mi13/pt-PT";
 import { nav1PtPT } from "./nav1/pt-PT";
 import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
 import { m2PtPT } from "./m2/pt-PT";
@@ -66,6 +67,7 @@ export const ptPT: Dictionary = {
   ...adminxPtPT,
   ...vglxPtPT,
   ...vgl71PtPT,
+  ...mi13PtPT,
   ...nav1PtPT,
   ...tutorialStepsPtPT,
   ...m2PtPT,

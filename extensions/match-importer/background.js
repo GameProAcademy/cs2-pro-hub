@@ -11,7 +11,12 @@
  * player's own completed downloads from FACEIT's demo CDN, re-fetched once without credentials.
  * Since 1.2.0 it also shows, on the toolbar, which platform/page the active tab is (from the tab URL
  * Chrome already gives it — never page content) and the FACEIT download state. It never uploads:
- * sending always happens on the CS2 PRO page, after the player's click.
+ * sending always happens on the CS2 PRO page.
+ * Since 1.3.0 (direct import) the player selects demos in the popup and clicks "Import to CS2 PRO";
+ * this worker hands that selection to an open, signed-in CS2 PRO tab (chrome.tabs.sendMessage →
+ * content.js), which runs the import with its own session and reports progress back. No CS2 PRO
+ * credential ever reaches the extension; with no signed-in tab, CS2 PRO opens on its login and
+ * the page asks the player to confirm once signed in.
  */
 importScripts(
   "adapters/steam.js",
@@ -21,6 +26,7 @@ importScripts(
   "core/download.js",
   "core/pages.js",
   "core/i18n.js",
+  "core/direct.js",
 );
 var A = self.CS2PRO_ALLOWLIST;
 var D = self.CS2PRO_DOWNLOAD;
@@ -289,6 +295,9 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return false;
   }
   if (!senderAllowed(sender)) return false;
+  // 1.3.0 direct-import messages are answered by the listener at the end of this file.
+  if (["appReady", "directAck", "directEvent", "directListResult"].indexOf(msg.op) >= 0)
+    return false;
   if (msg.op === "here") {
     // CS2 PRO tabs: Chrome does not give the worker their URL (no host permission there), so the
     // content script, which only runs on CS2 PRO origins, announces the page.
@@ -394,4 +403,361 @@ chrome.runtime.onConnect.addListener(function (port) {
     }
     D.streamFile(port, msg.url, adapter, controller.signal);
   });
+});
+
+/* ───────────── 1.3.0 · direct import (popup → signed-in CS2 PRO tab) ───────────── */
+var DIRECT = self.CS2PRO_DIRECT;
+var IMPORTS_KEY = "directImports";
+var APP_TABS_KEY = "appTabs";
+var LISTS_KEY = "directLists";
+var IMPORT_KEEP_MS = 2 * 60 * 60 * 1000;
+var LOGIN_WAIT_MS = 15 * 60 * 1000;
+var APP_URL = "https://gamepro.network/upload";
+var ACK_TIMEOUT_MS = 8000;
+
+async function readKey(key, fallback) {
+  var v = (await chrome.storage.session.get(key))[key];
+  return v === undefined ? fallback : v;
+}
+async function writeKey(key, value) {
+  await chrome.storage.session.set({ [key]: value });
+}
+async function readImports() {
+  var now = Date.now();
+  var all = await readKey(IMPORTS_KEY, []);
+  return all.filter(function (op) {
+    return now - op.createdAt < IMPORT_KEEP_MS;
+  });
+}
+/*
+ * Every read-modify-write of the session state runs one after another: progress events arrive
+ * many per second, and two interleaved writes would let an older state overwrite a newer one
+ * (a finished import shown as "97 %").
+ */
+var stateQueue = Promise.resolve();
+function serial(fn) {
+  var run = stateQueue.then(fn, fn);
+  stateQueue = run.then(
+    function () {},
+    function () {},
+  );
+  return run;
+}
+function updateImport(requestId, fn) {
+  return serial(async function () {
+    var all = await readImports();
+    var i = all.findIndex(function (op) {
+      return op.requestId === requestId;
+    });
+    if (i < 0) return null;
+    all[i] = fn(all[i]);
+    await writeKey(IMPORTS_KEY, all.slice(-10));
+    return all[i];
+  });
+}
+
+/** Signed-in CS2 PRO tabs (the page said "appReady"), most recent first. */
+async function readyAppTabs() {
+  var map = await readKey(APP_TABS_KEY, {});
+  return Object.keys(map)
+    .filter(function (id) {
+      return map[id] && map[id].ready;
+    })
+    .sort(function (a, b) {
+      return map[b].at - map[a].at;
+    })
+    .map(Number);
+}
+function setAppTab(tabId, patch) {
+  return serial(async function () {
+    var map = await readKey(APP_TABS_KEY, {});
+    if (patch === null) delete map[tabId];
+    else map[tabId] = Object.assign({}, map[tabId] || {}, patch);
+    await writeKey(APP_TABS_KEY, map);
+  });
+}
+
+function tabSend(tabId, message) {
+  return new Promise(function (resolve) {
+    try {
+      chrome.tabs.sendMessage(tabId, message, function (r) {
+        resolve(chrome.runtime.lastError ? null : r || { ok: true });
+      });
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+/** Sends the request to a signed-in CS2 PRO tab, or opens CS2 PRO (login) and waits for it. */
+async function dispatchImport(requestId) {
+  var ops = await readImports();
+  var op = ops.find(function (o) {
+    return o.requestId === requestId;
+  });
+  if (!op || DIRECT.isTerminal(op.stage) || op.tabId) return;
+  var tabs = await readyAppTabs();
+  for (var i = 0; i < tabs.length; i++) {
+    var sent = await tabSend(tabs[i], {
+      op: "directImport",
+      request: {
+        requestId: op.requestId,
+        platform: op.platform,
+        keys: op.keys,
+        resumed: Boolean(op.resumed),
+      },
+    });
+    if (sent) {
+      var tab = tabs[i];
+      await updateImport(requestId, function (o) {
+        return Object.assign({}, o, {
+          tabId: tab,
+          stage: o.stage === "waiting_login" ? "connecting" : o.stage,
+        });
+      });
+      // The signed-in app answers at once (directAck). No answer: that tab is not a signed-in CS2 PRO
+      // page any more (signed out, reloading…): forget it and try again (another tab or the login).
+      setTimeout(function () {
+        readImports().then(async function (ops2) {
+          var cur = ops2.find(function (o) {
+            return o.requestId === requestId;
+          });
+          if (!cur || cur.acked || cur.tabId !== tab || DIRECT.opDone(cur)) return;
+          await setAppTab(tab, { ready: false, at: Date.now() });
+          await updateImport(requestId, function (o) {
+            var n = Object.assign({}, o);
+            delete n.tabId;
+            return n;
+          });
+          dispatchImport(requestId);
+        });
+      }, ACK_TIMEOUT_MS);
+      return;
+    }
+    await setAppTab(tabs[i], null);
+  }
+  // No signed-in CS2 PRO tab: open CS2 PRO (its own sign-in when needed) and wait for "appReady".
+  await updateImport(requestId, function (o) {
+    return Object.assign({}, o, {
+      stage: "waiting_login",
+      resumed: true,
+      waitingSince: o.waitingSince || Date.now(),
+    });
+  });
+  openApp();
+}
+
+function openApp() {
+  chrome.tabs.create({ url: APP_URL }, function () {
+    void chrome.runtime.lastError;
+  });
+}
+
+async function dispatchWaiting() {
+  var ops = await readImports();
+  var now = Date.now();
+  for (var i = 0; i < ops.length; i++) {
+    var op = ops[i];
+    if (op.stage !== "waiting_login" || op.tabId) continue;
+    if (now - (op.waitingSince || now) > LOGIN_WAIT_MS) {
+      await updateImport(op.requestId, function (o) {
+        return DIRECT.applyEvent(o, { key: null, stage: "failed", code: "LOGIN_TIMEOUT" });
+      });
+      continue;
+    }
+    await dispatchImport(op.requestId);
+  }
+}
+
+if (chrome.tabs && chrome.tabs.onRemoved)
+  chrome.tabs.onRemoved.addListener(function (tabId) {
+    setAppTab(tabId, null);
+    readImports().then(function (ops) {
+      ops
+        .filter(function (o) {
+          return o.tabId === tabId && !DIRECT.opDone(o);
+        })
+        .forEach(function (o) {
+          updateImport(o.requestId, function (cur) {
+            // Bytes not uploaded yet stop with the page; an upload already sent keeps processing.
+            var next = JSON.parse(JSON.stringify(cur));
+            next.keys.forEach(function (k) {
+              var it = next.items[k] || { stage: "queued" };
+              if (it.stage === "processing" || DIRECT.isTerminal(it.stage)) return;
+              next.items[k] = { stage: "failed", percent: null, code: "APP_TAB_CLOSED" };
+            });
+            next.tabClosed = true;
+            if (DIRECT.opDone(next)) next.stage = DIRECT.summary(next);
+            return next;
+          });
+        });
+    });
+  });
+
+/** The extension's own pages (the popup) — never a web page, even one with the content script. */
+function setList(platform, value) {
+  return serial(async function () {
+    var lists = await readKey(LISTS_KEY, {});
+    lists[platform] = value;
+    await writeKey(LISTS_KEY, lists);
+  });
+}
+
+function fromPopup(sender) {
+  if (!sender || sender.id !== chrome.runtime.id || typeof sender.url !== "string") return false;
+  return sender.url.indexOf("chrome-extension://" + chrome.runtime.id + "/") === 0;
+}
+
+chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+  if (!msg || typeof msg !== "object" || typeof msg.op !== "string") return false;
+
+  // ── from the popup ──
+  if (fromPopup(sender)) {
+    if (msg.op === "directStart") {
+      if (!DIRECT.validSelection(msg.platform, msg.keys)) {
+        sendResponse({ ok: false, code: "INVALID_SELECTION" });
+        return false;
+      }
+      serial(async function () {
+        var ops = await readImports();
+        // Same selection still running: the same request (never a second import).
+        var same = ops.find(function (o) {
+          return !DIRECT.opDone(o) && DIRECT.sameSelection(o, msg.platform, msg.keys);
+        });
+        if (same) {
+          sendResponse({ ok: true, requestId: same.requestId, duplicate: true });
+          return;
+        }
+        var labels = {};
+        msg.keys.forEach(function (k) {
+          var l = msg.labels && typeof msg.labels[k] === "string" ? msg.labels[k] : "";
+          labels[k] = l.slice(0, 80);
+        });
+        var op = {
+          requestId: crypto.randomUUID(),
+          platform: msg.platform,
+          keys: msg.keys.slice(),
+          labels: labels,
+          items: {},
+          stage: "queued",
+          createdAt: Date.now(),
+        };
+        ops.push(op);
+        await writeKey(IMPORTS_KEY, ops.slice(-10));
+        sendResponse({ ok: true, requestId: op.requestId, duplicate: false });
+        dispatchImport(op.requestId);
+      });
+      return true;
+    }
+    if (msg.op === "directCancel" && typeof msg.requestId === "string") {
+      readImports().then(async function (ops) {
+        var op = ops.find(function (o) {
+          return o.requestId === msg.requestId;
+        });
+        if (!op || DIRECT.opDone(op)) {
+          sendResponse({ ok: false });
+          return;
+        }
+        if (op.tabId) await tabSend(op.tabId, { op: "directCancel", requestId: op.requestId });
+        else
+          await updateImport(op.requestId, function (o) {
+            return DIRECT.applyEvent(o, { key: null, stage: "cancelled" });
+          });
+        sendResponse({ ok: true });
+      });
+      return true;
+    }
+    if (msg.op === "directList" && DIRECT.PLATFORMS.indexOf(msg.platform) >= 0) {
+      (async function () {
+        var tabs = await readyAppTabs();
+        var listId = crypto.randomUUID();
+        if (!tabs.length) {
+          await setList(msg.platform, { state: "needs_app", at: Date.now() });
+          sendResponse({ ok: false, code: "NEEDS_APP" });
+          return;
+        }
+        await setList(msg.platform, { listId: listId, state: "loading", at: Date.now() });
+        var sent = await tabSend(tabs[0], {
+          op: "directList",
+          request: { listId: listId, platform: msg.platform },
+        });
+        sendResponse({ ok: Boolean(sent), listId: listId });
+      })();
+      return true;
+    }
+    if (msg.op === "openApp") {
+      readyAppTabs().then(function (tabs) {
+        if (tabs.length && chrome.tabs.update)
+          chrome.tabs.update(tabs[0], { active: true }, function () {
+            void chrome.runtime.lastError;
+          });
+        else openApp();
+        sendResponse({ ok: true });
+      });
+      return true;
+    }
+    return false;
+  }
+
+  // ── from a CS2 PRO page (content.js relay) ──
+  if (["appReady", "directAck", "directEvent", "directListResult"].indexOf(msg.op) < 0)
+    return false;
+  if (!senderAllowed(sender) || !sender.tab || typeof sender.tab.id !== "number") return false;
+  var tabId = sender.tab.id;
+  if (msg.op === "appReady") {
+    setAppTab(tabId, { ready: true, at: Date.now() }).then(dispatchWaiting);
+    sendResponse({ ok: true });
+    return false;
+  }
+  if (msg.op === "directAck" && typeof msg.requestId === "string") {
+    updateImport(msg.requestId, function (o) {
+      return o.tabId === tabId ? Object.assign({}, o, { acked: true }) : o;
+    });
+    sendResponse({ ok: true });
+    return false;
+  }
+  if (msg.op === "directEvent" && msg.event && typeof msg.event.requestId === "string") {
+    updateImport(msg.event.requestId, function (o) {
+      // Only the tab that received the request may report on it.
+      return o.tabId === tabId ? DIRECT.applyEvent(o, msg.event) : o;
+    });
+    sendResponse({ ok: true });
+    return false;
+  }
+  if (msg.op === "directListResult" && typeof msg.listId === "string") {
+    serial(async function () {
+      var lists = await readKey(LISTS_KEY, {});
+      var platform = Object.keys(lists).find(function (p) {
+        return lists[p] && lists[p].listId === msg.listId;
+      });
+      if (!platform) return;
+      var items = Array.isArray(msg.items)
+        ? msg.items
+            .slice(0, 40)
+            .filter(function (it) {
+              return it && typeof it.key === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(it.key);
+            })
+            .map(function (it) {
+              return {
+                key: it.key,
+                label: typeof it.label === "string" ? it.label.slice(0, 80) : "",
+                at: typeof it.at === "string" || typeof it.at === "number" ? it.at : null,
+                size: typeof it.size === "number" ? it.size : null,
+              };
+            })
+        : [];
+      lists[platform] = msg.ok
+        ? { listId: msg.listId, state: "ok", items: items, at: Date.now() }
+        : {
+            listId: msg.listId,
+            state: "error",
+            code: typeof msg.code === "string" ? msg.code.slice(0, 64) : "LIST_ERROR",
+            at: Date.now(),
+          };
+      await writeKey(LISTS_KEY, lists);
+    });
+    sendResponse({ ok: true });
+    return false;
+  }
+  return false;
 });

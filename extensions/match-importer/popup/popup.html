@@ -24,6 +24,17 @@
         <div id="actions" class="actions"></div>
       </section>
 
+      <section id="direct" class="card" hidden aria-live="polite">
+        <p id="direct-hint" class="body"></p>
+        <ul id="direct-list" class="picks"></ul>
+        <div id="direct-actions" class="actions"></div>
+      </section>
+
+      <section id="imports" class="card" hidden aria-live="polite">
+        <h2 id="imports-title"></h2>
+        <ul id="imports-list" class="imports"></ul>
+      </section>
+
       <section id="faceit" class="card faceit" hidden aria-live="polite">
         <p class="chip chip-faceit">FACEIT</p>
         <ul id="offers" class="offers"></ul>
@@ -43,6 +54,7 @@
 
     <script src="../core/i18n.js"></script>
     <script src="../core/pages.js"></script>
+    <script src="../core/direct.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
