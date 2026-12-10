@@ -1348,6 +1348,7 @@ export const ptBR = {
   "real.dna.history.dimensions": "Dimensões com índice",
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
+  "captcha.required": "Confirme a verificação anti-robô e tente de novo.",
 } as const;
 
 export type Dictionary = Record<keyof typeof ptBR, string>;

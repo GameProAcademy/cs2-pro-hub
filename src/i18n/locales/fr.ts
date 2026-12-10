@@ -1352,4 +1352,5 @@ export const fr: Dictionary = {
   "real.dna.history.dimensions": "Dimensions avec indice",
   "real.dna.flagYes": "Oui",
   "real.dna.flagNo": "Non",
+  "captcha.required": "Veuillez valider la vérification anti-robot et réessayer.",
 };

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
+import { useTurnstile } from "@/components/security/Turnstile";
 import { sendAccountSupportMessage } from "@/lib/support/accountSupport.functions";
 
 /**
@@ -24,8 +25,10 @@ function AccountSupportPage() {
   const { locale } = useI18n();
   const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
   const [state, setState] = useState<
-    "idle" | "sending" | "sent" | "rate_limited" | "failed" | "invalid"
+    "idle" | "sending" | "sent" | "rate_limited" | "failed" | "invalid" | "captcha"
   >("idle");
+  // Security Program Phase 3 — Turnstile (only when the owner configured the site key).
+  const captcha = useTurnstile("account_support");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -37,10 +40,22 @@ function AccountSupportPage() {
       setState("invalid");
       return;
     }
+    if (captcha.enabled && !captcha.token && !captcha.failed) {
+      setState("captcha");
+      return;
+    }
     setState("sending");
     const r = await sendAccountSupportMessage({
-      data: { name, email, message, locale, ...(form.website ? { website: form.website } : {}) },
+      data: {
+        name,
+        email,
+        message,
+        locale,
+        ...(form.website ? { website: form.website } : {}),
+        ...(captcha.token ? { captchaToken: captcha.token } : {}),
+      },
     }).catch(() => ({ ok: false as const, reason: "failed" as const }));
+    captcha.reset();
     setState(r.ok ? "sent" : r.reason);
   }
 
@@ -102,6 +117,12 @@ function AccountSupportPage() {
             onChange={(e) => setForm({ ...form, website: e.target.value })}
           />
         </div>
+        {captcha.widget}
+        {state === "captcha" ? (
+          <p className="text-sm text-destructive" role="alert">
+            {t("captcha.required")}
+          </p>
+        ) : null}
         {state === "invalid" || state === "rate_limited" || state === "failed" ? (
           <p className="text-sm text-destructive" role="alert">
             {t(tk(`m3.accountSupport.error.${state}`))}

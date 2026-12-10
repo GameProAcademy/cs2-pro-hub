@@ -1348,4 +1348,5 @@ export const ptPT: Dictionary = {
   "real.dna.history.dimensions": "Dimensões com índice",
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
+  "captcha.required": "Confirme a verificação anti-robô e tente novamente.",
 };

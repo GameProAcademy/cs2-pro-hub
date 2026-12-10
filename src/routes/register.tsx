@@ -34,6 +34,7 @@ import {
   levelLabelKey,
 } from "@/lib/profile/taxonomy";
 import { SafeForm } from "@/components/common/SafeForm";
+import { useTurnstile } from "@/components/security/Turnstile";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -72,6 +73,8 @@ function RegisterPage() {
   const { locale } = useI18n();
   const navigate = useNavigate();
 
+  // Security Program Phase 3 — Turnstile; verified by the auth server (Lovable Cloud CAPTCHA).
+  const captcha = useTurnstile("signup");
   const [name, setName] = useState("");
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
@@ -112,6 +115,8 @@ function RegisterPage() {
     if (password.length < MIN_PASSWORD_LENGTH) return setError(t("register.passwordMin"));
     if (password !== confirm) return setError(t("register.passwordMismatch"));
     if (!termsAccepted) return setError(t("m3.legal.termsRequired" as TranslationKey));
+    if (captcha.enabled && !captcha.token && !captcha.failed)
+      return setError(t("captcha.required"));
 
     setLoading(true);
     // Missão 3 (F2): advisory ban check (generic answer, never which indicator); the binding
@@ -129,6 +134,7 @@ function RegisterPage() {
       email: email.trim(),
       password,
       options: {
+        ...(captcha.token ? { captchaToken: captcha.token } : {}),
         emailRedirectTo: window.location.origin,
         data: {
           display_name: name.trim() || nickname.trim() || email.split("@")[0],
@@ -148,6 +154,7 @@ function RegisterPage() {
         },
       },
     });
+    captcha.reset();
 
     if (signUpError) {
       setLoading(false);
@@ -410,6 +417,7 @@ function RegisterPage() {
             <span id="signup-terms-text">{t("m3.legal.termsAgree" as TranslationKey)}</span>
           </label>
         </div>
+        {captcha.widget}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? t("register.submitting") : t("register.submit")}
         </Button>
