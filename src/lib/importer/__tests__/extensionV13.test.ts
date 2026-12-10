@@ -69,7 +69,10 @@ function boot() {
     },
     i18n: { getUILanguage: () => "en-US" },
   };
+  // Timers are recorded and run by the test (the worker's 8 s "no answer" check).
+  const timers: Array<() => void> = [];
   const ctx: Record<string, unknown> = {
+    setTimeout: (fn: () => void) => timers.push(fn),
     chrome,
     console,
     URL,
@@ -121,6 +124,10 @@ function boot() {
     listeners,
     settle,
     ctx,
+    runTimers: async () => {
+      for (const fn of timers.splice(0)) fn();
+      await settle();
+    },
   };
 }
 
@@ -226,6 +233,27 @@ describe("direct import routing (real background.js)", () => {
       path: null,
     });
     expect(op["stage"]).toBe("completed");
+  });
+
+  it("a tab that does not answer (signed out since) is dropped; CS2 PRO opens for the sign-in", async () => {
+    const b = boot();
+    await b.ask({ op: "appReady" }, b.page(8));
+    await b.ask({ op: "directStart", platform: "faceit", keys: ["offer-dddd4444"] }, b.POPUP);
+    expect(b.sentToTabs).toHaveLength(1); // delivered to the content script, but no page acknowledged
+    await b.runTimers();
+    expect(b.imports()[0]).toMatchObject({ stage: "waiting_login", resumed: true });
+    expect(b.created).toEqual(["https://gamepro.network/upload"]);
+    // an acknowledged request is never re-sent
+    const b2 = boot();
+    await b2.ask({ op: "appReady" }, b2.page(8));
+    const r = await b2.ask(
+      { op: "directStart", platform: "faceit", keys: ["offer-eeee5555"] },
+      b2.POPUP,
+    );
+    await b2.ask({ op: "directAck", requestId: r!["requestId"] }, b2.page(8));
+    await b2.runTimers();
+    expect(b2.sentToTabs).toHaveLength(1);
+    expect(b2.created).toEqual([]);
   });
 
   it("cancel: before dispatch it is local; after, it is sent to the tab", async () => {
