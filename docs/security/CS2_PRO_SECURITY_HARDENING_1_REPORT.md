@@ -143,7 +143,12 @@ são idempotentes. Rollback descrito no cabeçalho de cada arquivo. Antes de apl
 - **Regressão com sessão real** (deploy `5709be49`, depois da migration L):
   - /dashboard, /teams → /team, /team/stats, /matches, /training, /upload, /coach e /profile carregam;
   - 0 respostas ≥ 400 e todas as server functions 200.
-- **Admin:** a interface não foi exercida com login de admin nesta sessão (não digitamos senha). O caminho do admin foi validado no banco (`is_staff`/`is_admin_master` próprios = true; leituras de campanha pelo master).
+- **Admin (2026-12-10 04:00, conta master no navegador embutido):**
+  - /admin/users lista as 10 contas; a busca "loja" devolve 1;
+  - a busca de injeção `zzz%),role.eq.admin_master,(email.ilike.%` devolve 0, sem erro (antes do #569 incluiria a conta master);
+  - os detalhes da conta A abrem; "Editar" → "Salvar" sem mudanças responde "Alterações salvas" (3 chamadas 200);
+  - no banco, `role`/`status` continuam `player`/`active` e há um registro `PROFILE_UPDATED` com os campos permitidos;
+  - /admin (Command Center) e /admin/audit carregam sem erro.
 
 ## 8. Varredura do Lovable depois da correção
 
@@ -169,9 +174,8 @@ escondido).
 3. **zod.** O alerta foi retirado, mas o scanner ainda o mostra. Migrar para zod 4 fica fora de escopo, por não haver necessidade provada.
 4. **Revogação imediata depende do hook de pré-requisição do PostgREST.** O hook é configurado no papel `authenticator`. Se uma mudança de plataforma o remover, as políticas RESTRICTIVE continuam bloqueando as tabelas, mas RPCs SECURITY DEFINER deixariam de ser barradas para sessões revogadas. Checagem: `select setconfig from pg_db_role_setting` contendo `pgrst.db_pre_request`.
 5. **Prévia do Lovable.** Mostra "Build malsucedido" há vários commits, enquanto a publicação funciona. É uma nota operacional: não clicar em "Corrigir erros da prévia".
-6. **Interface admin.** Não foi exercida interativamente em produção (ver §7).
+6. **Interface admin.** Validada em produção depois do deploy (ver §7).
 
 ## 10. Pendências externas
 
-- Dono: abrir /admin com a conta master e confirmar lista de usuários, busca e edição (allowlists novas).
 - Dono: observar a primeira desativação real (sessão encerrada na hora) e o fluxo /reactivate.
