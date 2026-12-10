@@ -150,6 +150,16 @@ são idempotentes. Rollback descrito no cabeçalho de cada arquivo. Antes de apl
   - no banco, `role`/`status` continuam `player`/`active` e há um registro `PROFILE_UPDATED` com os campos permitidos;
   - /admin (Command Center) e /admin/audit carregam sem erro.
 
+- **Desativação real pelo admin (2026-12-10 05:11, conta thiago1010):**
+  - a conta ficou `inactive` (admin) e as sessões e refresh tokens foram de 2 para 0 no mesmo instante;
+  - o login seguinte mostra "Sua conta está inativa", e a sessão aberta no login é encerrada na hora (0 depois).
+- **Bug encontrado nesse teste e corrigido (#574, deploy `60732831`, bundle `index-GsAuqDVI`):**
+  - **Sintoma:** página sem resposta, "Out of Memory" e depois "Preparando seu ambiente…" sem fim.
+  - **Causa:** laço no redirecionamento para o login, existente desde 2026-12-03 e independente das migrations. O `<Navigate>` do TanStack navega de novo a cada objeto de props novo, e o portão autenticado renderizava de novo durante o redirecionamento.
+  - **Quem era afetado:** qualquer visitante sem sessão válida numa página logada.
+  - **Correção:** `NavigateOnce`, que navega uma vez por montagem, nos 6 redirecionamentos.
+  - **Validação:** reproduzido e validado com o build de produção local em 3 cenários. Em produção, um visitante sem sessão em /dashboard vai para `/login?returnTo=/dashboard`.
+
 ## 8. Varredura do Lovable depois da correção
 
 Nova execução de "Executar verificações" em 2026-12-10 ~05:40Z, depois de aplicar as duas
