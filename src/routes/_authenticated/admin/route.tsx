@@ -1,5 +1,6 @@
-import { Navigate, Outlet, createFileRoute, isRedirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute, isRedirect } from "@tanstack/react-router";
 
+import { NavigateOnce } from "@/components/common/NavigateOnce";
 import { ErrorState } from "@/components/common/States";
 import { useT } from "@/i18n";
 import { getAdminSession } from "@/lib/admin.functions";
@@ -74,8 +75,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminGateComponent() {
   const { gate } = Route.useRouteContext() as AdminGate;
-  if (gate === "signin") return <Navigate to="/login" replace />;
-  if (gate === "forbidden") return <Navigate to="/dashboard" replace />;
+  if (gate === "signin") return <NavigateOnce to="/login" replace />;
+  if (gate === "forbidden") return <NavigateOnce to="/dashboard" replace />;
   return <Outlet />;
 }
 
