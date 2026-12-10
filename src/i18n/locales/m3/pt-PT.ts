@@ -240,4 +240,34 @@ export const m3PtPT = {
     "O Sender recusou o token (SENDER_API_TOKEN inválido ou revogado). Gere um novo token no Sender e atualize o segredo no Lovable Cloud. Nada é enviado; os consentimentos ficam na fila.",
   "m3.marketing.admin.unreachable":
     "Não foi possível contactar o Sender agora. Nada foi criado; os consentimentos ficam na fila e a sincronização tenta de novo no próximo ciclo.",
+  "m3.admin.settings.title": "Definições",
+  "m3.admin.settings.inactivity.label": "Lembretes e desativação por inatividade",
+  "m3.admin.settings.inactivity.help":
+    "Ligada: quem fica 7, 14, 21 e 28 dias sem aceder recebe um e-mail no próprio idioma, com botão de acesso direto, e a conta é desativada aos 30 dias (sempre depois do aviso de 28 dias). Qualquer acesso reinicia a contagem. Desligada: nenhum lembrete e nenhuma desativação por inatividade.",
+  "m3.admin.settings.inactivity.on":
+    "Ligada — lembretes e desativação por inatividade em funcionamento.",
+  "m3.admin.settings.inactivity.off":
+    "Desligada — ninguém recebe lembretes nem é desativado por inatividade.",
+  "m3.emailLink.signingIn": "A entrar na sua conta…",
+  "m3.emailLink.invalid.title": "Este link de acesso já não é válido",
+  "m3.emailLink.invalid.body":
+    "Por segurança, o botão do e-mail funciona uma única vez, é válido durante 7 dias e deixa de valer quando entra de outra forma. Entre com o seu e-mail e palavra-passe.",
+  "m3.emailLink.blocked.title": "Esta conta está desativada",
+  "m3.emailLink.blocked.body":
+    "Não é possível entrar enquanto a conta estiver desativada pela equipa GamePro. Contacte support@gamepro.academy.",
+  "m3.emailLink.toLogin": "Ir para o início de sessão",
+  "m3.unsubscribe.title": "Deixar de receber lembretes",
+  "m3.unsubscribe.body":
+    "Deixa de receber os e-mails de lembrete de 7, 14 e 21 dias sem acesso. O aviso de 2 dias antes de uma desativação por inatividade continua a ser enviado, porque é um aviso sobre a sua conta.",
+  "m3.unsubscribe.confirm": "Deixar de receber",
+  "m3.unsubscribe.done.title": "Feito",
+  "m3.unsubscribe.done.body":
+    "Já não vai receber os lembretes. Quando quiser voltar, basta entrar no CS2 PRO.",
+  "m3.unsubscribe.invalid.title": "Link inválido",
+  "m3.unsubscribe.invalid.body":
+    "Não conseguimos usar este link. Abra o botão diretamente a partir do e-mail mais recente.",
+  "m3.accountSupport.title": "Falar com o suporte",
+  "m3.accountSupport.body":
+    "Se a sua conta foi desativada pela equipa GamePro e quer pedir a reativação, escreva para o endereço abaixo, a partir do mesmo e-mail da conta, explicando o seu caso. A equipa analisa e responde por e-mail.",
+  "m3.accountSupport.addressLabel": "E-mail do suporte",
 } as const;

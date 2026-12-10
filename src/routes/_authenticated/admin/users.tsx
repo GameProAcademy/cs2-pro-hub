@@ -1,4 +1,5 @@
 import { BansList, DeletedAccountsList } from "@/components/admin/AccountLifecyclePanel";
+import { InactivitySettingsPanel } from "@/components/admin/InactivitySettingsPanel";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -273,6 +274,9 @@ function AdminUsersPage() {
           </Button>
         }
       />
+
+      {/* 2026-12-10: inactivity reminders + 30-day deactivation, one switch. */}
+      <InactivitySettingsPanel />
 
       {/* Quick views: each is a real server filter. */}
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("adminx.users.quick.label")}>

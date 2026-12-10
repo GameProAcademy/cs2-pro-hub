@@ -246,4 +246,34 @@ export const m3Fr = {
     "Sender a refusé le jeton (SENDER_API_TOKEN invalide ou révoqué). Créez un nouveau jeton dans Sender et mettez à jour le secret dans Lovable Cloud. Rien n'est envoyé ; les consentements attendent dans la file.",
   "m3.marketing.admin.unreachable":
     "Impossible de joindre Sender pour le moment. Rien n'a été créé ; les consentements attendent dans la file et la synchronisation réessaie au prochain cycle.",
+  "m3.admin.settings.title": "Paramètres",
+  "m3.admin.settings.inactivity.label": "Rappels et désactivation pour inactivité",
+  "m3.admin.settings.inactivity.help":
+    "Activé : les personnes sans accès depuis 7, 14, 21 et 28 jours reçoivent un e-mail dans leur langue avec un bouton de connexion directe, et le compte est désactivé à 30 jours (toujours après l'avis de 28 jours). Tout accès remet le compteur à zéro. Désactivé : aucun rappel et aucune désactivation pour inactivité.",
+  "m3.admin.settings.inactivity.on":
+    "Activé — rappels et désactivation pour inactivité en service.",
+  "m3.admin.settings.inactivity.off":
+    "Désactivé — personne ne reçoit de rappels ni n'est désactivé pour inactivité.",
+  "m3.emailLink.signingIn": "Connexion à ton compte…",
+  "m3.emailLink.invalid.title": "Ce lien de connexion n'est plus valable",
+  "m3.emailLink.invalid.body":
+    "Pour ta sécurité, le bouton de l'e-mail ne fonctionne qu'une fois, reste valable 7 jours et cesse de fonctionner dès que tu te connectes autrement. Connecte-toi avec ton e-mail et ton mot de passe.",
+  "m3.emailLink.blocked.title": "Ce compte est désactivé",
+  "m3.emailLink.blocked.body":
+    "La connexion est impossible tant que l'équipe GamePro garde le compte désactivé. Écris à support@gamepro.academy.",
+  "m3.emailLink.toLogin": "Aller à la connexion",
+  "m3.unsubscribe.title": "Ne plus recevoir les rappels",
+  "m3.unsubscribe.body":
+    "Tu ne recevras plus les e-mails de rappel à 7, 14 et 21 jours sans accès. L'avis envoyé 2 jours avant une désactivation pour inactivité reste envoyé, car il concerne ton compte.",
+  "m3.unsubscribe.confirm": "Ne plus recevoir",
+  "m3.unsubscribe.done.title": "C'est fait",
+  "m3.unsubscribe.done.body":
+    "Tu ne recevras plus les rappels. Quand tu voudras revenir, il suffit de te connecter à CS2 PRO.",
+  "m3.unsubscribe.invalid.title": "Lien invalide",
+  "m3.unsubscribe.invalid.body":
+    "Nous n'avons pas pu utiliser ce lien. Ouvre le bouton directement depuis l'e-mail le plus récent.",
+  "m3.accountSupport.title": "Contacter le support",
+  "m3.accountSupport.body":
+    "Si ton compte a été désactivé par l'équipe GamePro et que tu veux demander sa réactivation, écris à l'adresse ci-dessous depuis l'e-mail du compte, en expliquant ta situation. L'équipe l'examine et répond par e-mail.",
+  "m3.accountSupport.addressLabel": "E-mail du support",
 } as const;

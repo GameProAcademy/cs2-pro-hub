@@ -18,7 +18,9 @@ export type TransactionalEmailKind =
   | "support_report"
   | "team_notice"
   | "admin_alert"
-  | "account_lifecycle";
+  | "account_lifecycle"
+  | "account_reengagement"
+  | "account_status";
 
 export interface TransactionalEmailMessage {
   to: string;
