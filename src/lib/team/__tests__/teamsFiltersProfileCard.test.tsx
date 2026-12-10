@@ -1,12 +1,13 @@
-// @vitest-environment happy-dom
 /**
  * /teams compact filters (dialog, draft, chips, count, clear) and the compact "Meu time" card.
+ * Rendered with react-dom/server like the rest of the suite (the repo ships no DOM environment);
+ * the click flows are covered by the pure state functions plus the handler wiring below.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
-import { act, useState, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "@/i18n";
 import { dictionaries, type Locale } from "@/i18n/config";
@@ -48,72 +49,57 @@ vi.mock("@/lib/team/teamCore.functions", () => ({ getMyTeam: () => getMyTeam() }
 vi.mock("@/lib/team/teamManage.functions", () => ({ setMyTeamPreferences: vi.fn() }));
 vi.mock("@/components/team/LftEditor", () => ({ LftEditor: () => <div data-lft-editor /> }));
 
-const { FinderFilterBar } = await import("@/components/team/FinderFilterPanel");
-const { ProfileTeamCard, ProfileLftCard } = await import("@/components/team/ProfileTeamCard");
+const { FinderFilterBar, FilterForm } = await import("@/components/team/FinderFilterPanel");
+const { ProfileTeamCard, ProfileLftCard, MY_TEAM_KEY } =
+  await import("@/components/team/ProfileTeamCard");
 
 const LOCALES: Locale[] = ["pt-BR", "pt-PT", "en", "es", "fr"];
 const tr = (l: Locale, k: string) => (dictionaries[l] as Record<string, string>)[k];
 const read = (p: string) => readFileSync(p, "utf8");
 
-let root: Root | null = null;
-let host: HTMLDivElement;
-beforeEach(() => {
-  host = document.createElement("div");
-  document.body.appendChild(host);
-});
-afterEach(() => {
-  act(() => root?.unmount());
-  root = null;
-  document.body.innerHTML = "";
-  getMyTeam.mockReset();
-});
+afterEach(() => getMyTeam.mockReset());
 
-async function mount(node: ReactNode, locale: Locale = "pt-BR") {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  await act(async () => {
-    root = createRoot(host);
-    root.render(
-      <QueryClientProvider client={qc}>
-        <I18nProvider initialLocale={locale}>{node}</I18nProvider>
-      </QueryClientProvider>,
-    );
+/** Server-renders `node`; `team` seeds the "my team" query (undefined = still loading). */
+function html(
+  node: ReactNode,
+  { locale = "pt-BR", team }: { locale?: Locale; team?: unknown } = {},
+) {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false, retryOnMount: false, staleTime: Infinity } },
   });
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 20));
-  });
+  if (team instanceof Error)
+    qc.getQueryCache()
+      .build(qc, { queryKey: [...MY_TEAM_KEY] })
+      .setState({ status: "error", error: team, fetchStatus: "idle" });
+  else if (team !== undefined) qc.setQueryData([...MY_TEAM_KEY], team);
+  return renderToString(
+    <QueryClientProvider client={qc}>
+      <I18nProvider initialLocale={locale}>{node}</I18nProvider>
+    </QueryClientProvider>,
+  ).replaceAll("<!-- -->", "");
 }
-const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
-const $$ = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
-async function click(sel: string) {
-  const el = $(sel);
-  if (!el) throw new Error(`missing ${sel}`);
-  await act(async () => {
-    el.click();
-    await new Promise((r) => setTimeout(r, 10));
-  });
-}
-
-/** Same wiring as TeamFinder: applied filters + a draft that survives closing the dialog. */
-let lastApplied: FinderFilters = DEFAULT_FILTERS;
-function Harness({ initial = DEFAULT_FILTERS }: { initial?: FinderFilters }) {
-  const [f, setF] = useState(initial);
-  const [draft, setDraft] = useState(initial);
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  lastApplied = f;
-  return (
+const noop = () => undefined;
+const bar = (applied: FinderFilters, locale?: Locale) =>
+  html(
     <FinderFilterBar
-      applied={f}
-      onApply={setF}
-      draft={draft}
-      setDraft={setDraft}
-      open={open}
-      setOpen={setOpen}
-      search={search}
-      setSearch={setSearch}
-    />
+      applied={applied}
+      onApply={noop}
+      draft={applied}
+      setDraft={noop}
+      open={false}
+      setOpen={noop}
+      search=""
+      setSearch={noop}
+    />,
+    { locale },
   );
-}
+const form = (draft: FinderFilters, locale?: Locale) =>
+  html(<FilterForm draft={draft} setDraft={noop} />, { locale });
+const pressed = (h: string, chip: string) =>
+  new RegExp(
+    `aria-pressed="true"[^>]*data-filter-chip="${chip}"|data-filter-chip="${chip}"[^>]*aria-pressed="true"`,
+  ).test(h);
+const panelSrc = () => read("src/components/team/FinderFilterPanel.tsx");
 
 // ───────────────────────────── pure state ─────────────────────────────
 describe("filter state", () => {
@@ -195,162 +181,133 @@ describe("filter state", () => {
 });
 
 // ───────────────────────────── dialog behaviour ─────────────────────────────
-describe("/teams filter dialog", () => {
-  it("compact bar: search, Filtros, no count and no chips by default", async () => {
-    await mount(<Harness />);
-    expect($("[data-finder-search]")).not.toBeNull();
-    expect($("[data-finder-open-filters]")?.textContent).toContain("Filtros");
-    expect($("[data-finder-active-count]")).toBeNull();
-    expect($("[data-finder-clear]")).toBeNull();
-    expect($("[data-finder-dialog]")).toBeNull();
+describe("/teams filter bar and dialog", () => {
+  it("compact bar: search, Filtros, no count and no chips by default; dialog closed", () => {
+    const h = bar(DEFAULT_FILTERS);
+    expect(h).toContain("data-finder-search");
+    expect(h).toContain("data-finder-open-filters");
+    expect(h).toContain("Filtros");
+    expect(h).not.toContain("data-finder-active-count");
+    expect(h).not.toContain("data-finder-clear");
+    expect(h).not.toContain("data-finder-dialog");
   });
 
-  it("opens grouped filters; applies only on 'Aplicar filtros'", async () => {
-    await mount(<Harness />);
-    await click("[data-finder-open-filters]");
-    expect($$("[data-filter-group]").map((e) => e.dataset["filterGroup"])).toEqual([
+  it("applied filters show the count, 'Limpar filtros' and one removable chip each", () => {
+    const f = setKey(setKey(DEFAULT_FILTERS, "role", "awp"), "map", "mirage");
+    const h = bar(f);
+    expect(h).toContain('data-finder-active-count="2"');
+    expect(h).toContain("data-finder-clear");
+    expect([...h.matchAll(/data-finder-chip="([a-z]+)"/gi)].map((m) => m[1])).toEqual([
+      "role",
+      "map",
+    ]);
+  });
+
+  it("the dialog form shows four groups and reflects the draft", () => {
+    const draft = setKey(setKey(DEFAULT_FILTERS, "role", "awp"), "day", 5);
+    const h = form(draft);
+    expect([...h.matchAll(/data-filter-group="([a-z]+)"/g)].map((m) => m[1])).toEqual([
       "profile",
       "roster",
       "availability",
       "competitive",
     ]);
-    await click('[data-filter-chip="role:awp"]');
-    await click('[data-filter-chip="map:mirage"]');
-    expect($('[data-filter-chip="role:awp"]')?.getAttribute("aria-pressed")).toBe("true");
-    expect(activeCount(lastApplied)).toBe(0); // still a draft
-    await click("[data-finder-apply]");
-    expect(lastApplied.role).toBe("awp");
-    expect(lastApplied.map).toBe("mirage");
-    expect($("[data-finder-dialog]")).toBeNull();
-    expect($("[data-finder-active-count]")?.textContent).toBe("2");
-    expect($$("[data-finder-chip]").map((e) => e.dataset["finderChip"])).toEqual(["role", "map"]);
+    expect(pressed(h, "role:awp")).toBe(true);
+    expect(pressed(h, "day:5")).toBe(true);
+    expect(pressed(h, "map:mirage")).toBe(false);
   });
 
-  it("keeps the draft when the dialog is closed without applying and reopened", async () => {
-    await mount(<Harness />);
-    await click("[data-finder-open-filters]");
-    await click('[data-filter-chip="day:5"]');
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect($("[data-finder-dialog]")).toBeNull();
-    expect(lastApplied.day).toBeNull();
-    await click("[data-finder-open-filters]");
-    expect($('[data-filter-chip="day:5"]')?.getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("'Limpar' in the dialog resets the draft only; the bar's button clears everything", async () => {
-    const start = setKey(setKey(DEFAULT_FILTERS, "role", "igl"), "recruitingOnly", true);
-    await mount(<Harness initial={start} />);
-    expect($("[data-finder-active-count]")?.textContent).toBe("2");
-    await click("[data-finder-open-filters]");
-    await click("[data-finder-dialog-clear]");
-    expect($('[data-filter-chip="role:igl"]')?.getAttribute("aria-pressed")).toBe("false");
-    expect(lastApplied.role).toBe("igl"); // not applied yet
-    await click("[data-finder-apply]");
-    expect(activeCount(lastApplied)).toBe(0);
-
-    await act(async () => root!.unmount());
-    host = document.createElement("div");
-    document.body.appendChild(host);
-    await mount(<Harness initial={start} />);
-    await click("[data-finder-clear]");
-    expect(activeCount(lastApplied)).toBe(0);
-    expect($("[data-finder-active-chips]")).toBeNull();
-  });
-
-  it("a summary chip removes just its own filter", async () => {
-    const start = setKey(setKey(DEFAULT_FILTERS, "period", "night"), "teamType", "competitive");
-    await mount(<Harness initial={start} />);
-    await click('[data-finder-chip="period"]');
-    expect(lastApplied.period).toBeNull();
-    expect(lastApplied.teamType).toBe("competitive");
+  it("wiring: chips edit the draft only; Aplicar applies and closes; closing keeps the draft", () => {
+    const src = panelSrc();
+    // every chip/select in the form writes to setDraft, never to onApply
+    const formSrc = src.slice(
+      src.indexOf("export function FilterForm"),
+      src.indexOf("export function FinderFilterBar"),
+    );
+    expect(formSrc).not.toContain("onApply");
+    expect(formSrc.match(/setDraft\(/g)!.length).toBeGreaterThanOrEqual(12);
+    // Aplicar: onApply(draft) then close
+    expect(src).toMatch(/onApply\(draft\);\s*setOpen\(false\);/);
+    // closing (Esc / X / overlay) only toggles `open`; it never resets the draft
+    expect(src).toContain("<Dialog open={open} onOpenChange={setOpen}>");
+    // dialog 'Limpar' resets the draft only
+    expect(src).toContain("onClick={() => setDraft(DEFAULT_FILTERS)}");
+    // bar 'Limpar filtros' clears applied + draft; a chip clears just its key
+    expect(src).toMatch(/onApply\(DEFAULT_FILTERS\);\s*setDraft\(DEFAULT_FILTERS\);/);
+    expect(src).toMatch(
+      /const next = clearKey\(applied, k\);\s*onApply\(next\);\s*setDraft\(next\);/,
+    );
+    // the draft lives in TeamFinder, so it survives the dialog unmounting
+    const finder = read("src/components/team/TeamFinder.tsx");
+    expect(finder).toContain("const [draft, setDraft] = useState");
   });
 
   it("mobile: the dialog fits the viewport and scrolls inside; actions stay reachable", () => {
-    const src = read("src/components/team/FinderFilterPanel.tsx");
+    const src = panelSrc();
     expect(src).toContain("max-h-[92dvh] w-[calc(100vw-1rem)]");
     expect(src).toContain("min-h-0 flex-1 overflow-y-auto");
     expect(src).toContain("flex flex-col gap-2 sm:flex-row sm:items-center");
   });
 
-  it("works in all 5 locales", async () => {
+  it("works in all 5 locales", () => {
     for (const l of LOCALES) {
-      await mount(<Harness />, l);
-      expect($("[data-finder-open-filters]")?.textContent).toContain(tr(l, "m3.tf.filters")!);
-      await click("[data-finder-open-filters]");
-      expect($("[data-finder-apply]")?.textContent).toContain(tr(l, "m3.tf.apply")!);
-      expect(document.body.textContent).toContain(tr(l, "m3.tf.group.competitive")!);
-      await act(async () => root!.unmount());
-      document.body.innerHTML = "";
-      host = document.createElement("div");
-      document.body.appendChild(host);
+      expect(bar(DEFAULT_FILTERS, l)).toContain(tr(l, "m3.tf.filters")!);
+      expect(form(DEFAULT_FILTERS, l)).toContain(tr(l, "m3.tf.group.competitive")!);
+      for (const k of ["m3.tf.apply", "m3.tf.clear", "m3.tf.clearAll", "m3.tf.dialogHint"])
+        expect(tr(l, k), `${l} ${k}`).toBeTruthy();
     }
   });
 });
 
 // ───────────────────────────── "Meu time" card ─────────────────────────────
 describe("/profile — Meu time card", () => {
-  it("without a team: compact card, two actions, no LFT editor inside", async () => {
-    getMyTeam.mockResolvedValue(null);
-    await mount(<ProfileTeamCard />);
-    const card = $('[data-profile-team-card="none"]')!;
-    expect(card.textContent).toContain("Você ainda não tem um time.");
-    expect(card.textContent).toContain(
+  const attr = (h: string, sel: string) => new RegExp(`<a[^>]*${sel}[^>]*>`).exec(h)?.[0] ?? "";
+  it("without a team: compact card, two actions, no LFT editor inside", () => {
+    const h = html(<ProfileTeamCard />, { team: null });
+    expect(h).toContain('data-profile-team-card="none"');
+    expect(h).toContain("Você ainda não tem um time.");
+    expect(h).toContain(
       "Encontre uma equipe para jogar junto ou crie seu próprio time e convide outros jogadores.",
     );
-    expect(card.querySelector("[data-profile-find-team]")?.getAttribute("href")).toBe("/teams");
-    expect(card.querySelector("[data-profile-create-team]")?.getAttribute("href")).toBe(
-      "/team/activate",
-    );
-    expect(card.querySelector("[data-lft-editor]")).toBeNull();
-    expect(card.querySelectorAll("a").length).toBe(2);
+    expect(attr(h, "data-profile-find-team")).toContain('href="/teams"');
+    expect(attr(h, "data-profile-create-team")).toContain('href="/team/activate"');
+    expect(h).not.toContain("data-lft-editor");
+    expect(h.match(/<a /g)!.length).toBe(2);
   });
 
-  it("the LFT editor stays on the profile, in its own card, only without a team", async () => {
-    getMyTeam.mockResolvedValue(null);
-    await mount(<ProfileLftCard />);
-    expect($("[data-profile-lft] [data-lft-editor]")).not.toBeNull();
-    document.body.innerHTML = "";
-    host = document.createElement("div");
-    document.body.appendChild(host);
-    getMyTeam.mockResolvedValue({ name: "X" });
-    await mount(<ProfileLftCard />);
-    expect($("[data-profile-lft]")).toBeNull();
+  it("the LFT editor stays on the profile, in its own card, only without a team", () => {
+    expect(html(<ProfileLftCard />, { team: null })).toMatch(
+      /data-profile-lft[\s\S]*data-lft-editor/,
+    );
+    expect(html(<ProfileLftCard />, { team: { name: "X" } })).toBe("");
     expect(read("src/routes/_authenticated/profile.tsx")).toContain("<ProfileLftCard />");
   });
 
-  it("with a team: name, tag, role, status, visibility, open team and settings", async () => {
-    getMyTeam.mockResolvedValue({
-      name: "Zabumba Test Squad",
-      tag: "ZTS",
-      myRole: "owner",
-      status: "active",
-      me: { showPublicly: true },
+  it("with a team: name, tag, public flag, open team and settings", () => {
+    const h = html(<ProfileTeamCard />, {
+      team: {
+        name: "Zabumba Test Squad",
+        tag: "ZTS",
+        myRole: "owner",
+        status: "active",
+        me: { showPublicly: true },
+      },
     });
-    await mount(<ProfileTeamCard />);
-    const card = $('[data-profile-team-card="team"]')!;
-    expect(card.textContent).toContain("Zabumba Test Squad");
-    expect(card.textContent).toContain("[ZTS]");
-    expect(card.querySelector("[data-profile-team-public]")).not.toBeNull();
-    expect([...card.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+    expect(h).toContain('data-profile-team-card="team"');
+    expect(h).toContain("Zabumba Test Squad");
+    expect(h).toContain("[ZTS]");
+    expect(h).toContain("data-profile-team-public");
+    expect([...h.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual([
       "/team",
       "/team/settings",
     ]);
   });
 
-  it("loading and error states", async () => {
-    getMyTeam.mockReturnValue(new Promise(() => undefined));
-    await mount(<ProfileTeamCard />);
-    expect($('[data-profile-team-card="loading"]')).not.toBeNull();
-    act(() => root!.unmount());
-    document.body.innerHTML = "";
-    host = document.createElement("div");
-    document.body.appendChild(host);
-    getMyTeam.mockRejectedValue(new Error("boom"));
-    await mount(<ProfileTeamCard />);
-    expect($('[data-profile-team-card="error"]')).not.toBeNull();
+  it("loading and error states", () => {
+    expect(html(<ProfileTeamCard />)).toContain('data-profile-team-card="loading"');
+    expect(html(<ProfileTeamCard />, { team: new Error("boom") })).toContain(
+      'data-profile-team-card="error"',
+    );
   });
 
   it("association comes from getMyTeam (team_members), never from free text", () => {
