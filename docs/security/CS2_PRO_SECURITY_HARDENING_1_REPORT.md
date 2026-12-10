@@ -17,18 +17,18 @@ teste, transações revertidas).
 
 ## 1. Resumo
 
-| Item                                    | Valor                                                                                                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Achados investigados                    | 23 (varredura inicial) + 2 novos na varredura pós-correção + 4 pacotes = **29**                                                                       |
-| Vulnerabilidades reais                  | 18 achados iniciais + 1 novo (N1) + 1 dependência (seroval) = **20**                                                                                  |
-| Corrigidas                              | **20 de 20** (N1 em #571)                                                                                                                             |
-| Falsos positivos / não exploráveis      | 1 (#19 storage avatars: não explorável; reforçado mesmo assim) + 1 (zod: alerta **retirado** pelo GitHub)                                             |
-| Intencionais documentados               | 2 (#21 texto livre do admin master; N2 pré-checagem só da própria rede). #23: enviar convite por e-mail é a função; o abuso foi corrigido com limites |
-| Riscos residuais aceitos (documentados) | 3 (#3, #4, #14: URL assinada de até 10 min já emitida continua válida até expirar)                                                                    |
-| Pendentes                               | 0 achados sem decisão. Ver §9 (riscos residuais) e §10 (pendências externas)                                                                          |
-| PRs                                     | #567, #568, #569, #570, #571, todos com "Main required gates" = success antes do merge                                                                |
-| Migrations                              | `20261210120000_security_account_session_access`, `20261210121000_security_disclosure_and_storage`: aplicadas                                         |
-| Deploys                                 | `90d5887b` (sem mudança de bundle), `d9dde380` (#568–#570, bundle `index-BHlsFhjC`), `5709be49` (#567, bundle `index-So1U8THf`)                       |
+| Item                                    | Valor                                                                                                                                                                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Achados investigados                    | 23 (varredura inicial) + 2 novos na varredura pós-correção + 4 pacotes = **29**                                                                                                                                                                        |
+| Vulnerabilidades reais                  | 18 achados iniciais + 1 novo (N1) + 1 dependência (seroval) = **20**                                                                                                                                                                                   |
+| Corrigidas                              | **20 de 20** (N1 em #571)                                                                                                                                                                                                                              |
+| Falsos positivos / não exploráveis      | 1 (#19 storage avatars: não explorável; reforçado mesmo assim) + 1 (zod: alerta **retirado** pelo GitHub)                                                                                                                                              |
+| Intencionais documentados               | 2 (#21 texto livre do admin master; N2 pré-checagem só da própria rede). #23: enviar convite por e-mail é a função; o abuso foi corrigido com limites                                                                                                  |
+| Riscos residuais aceitos (documentados) | 3 (#3, #4, #14: URL assinada de até 10 min já emitida continua válida até expirar)                                                                                                                                                                     |
+| Pendentes                               | 0 achados sem decisão. Ver §9 (riscos residuais) e §10 (pendências externas)                                                                                                                                                                           |
+| PRs                                     | #567, #568, #569, #570, #571, todos com "Main required gates" = success antes do merge                                                                                                                                                                 |
+| Migrations                              | `20261210120000_security_account_session_access`, `20261210121000_security_disclosure_and_storage`: aplicadas                                                                                                                                          |
+| Deploys                                 | `90d5887b` (iniciado antes da sincronização; sem mudança de bundle), `d9dde380` (#568–#570, bundle `index-BHlsFhjC`), `5709be49` (#567, bundle `index-So1U8THf`), `d6c090bd` (#571, só servidor; bundle inalterado; painel "Seu site está atualizado") |
 
 ## 2. Inventário dos achados e decisão
 
