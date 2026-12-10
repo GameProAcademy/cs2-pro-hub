@@ -224,7 +224,11 @@ describe("wiring", () => {
     expect(root).toContain('{ rel: "manifest", href: "/manifest.webmanifest" }');
     expect(root).toContain('{ rel: "apple-touch-icon", href: "/pwa/apple-touch-icon.png" }');
     const shell = read("src/components/layout/AppShell.tsx");
-    expect(shell).toContain("<InstallInvite suppressed={!activated} />");
+    expect(shell).toContain("<InstallInvite");
+    expect(shell).toContain(
+      "suppressed={!activated || COMPOSER_PAGES.some((p) => isOnPath(pathname, p))}",
+    );
+    expect(shell).toContain('const COMPOSER_PAGES = ["/coach", "/team/coach"];');
     expect(shell).toContain("<InstallAppButton compact={compact} />");
     // Below "Tutorial e Suporte", above the account block (PWA Install 2.0 §5.2).
     expect(shell.indexOf('t("acad.nav")')).toBeLessThan(shell.indexOf("<InstallAppButton"));

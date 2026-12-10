@@ -45,5 +45,19 @@ pass unchanged.
 (header, search, drawer). Member-mode Times groups are covered by unit tests; production check
 below.
 
-## Production
-See the final section of this report (updated after deployment).
+## Production (gamepro.network, deploy of main 24b43796, bundle index-C8VBDJbd, 2026-12-10)
+Chrome 158 on Windows, account "Teste Cron" (member of a team, with invite/publish permissions):
+- sidebar categories `player, competitive, support, personal`; no "ANÁLISE"; header shows the page
+  title, the search field and no upload button on desktop;
+- Times groups `01…05` present (roster visible because this account may invite/publish); the
+  active group opens by itself (`/team` → 01, `/team/opponents` → 02);
+- Ctrl+K → "adversa" → "Adversários · Times · COMPETITIVO" → Enter opened `/team/opponents`;
+- compact account: "Teste Cron · ID VVHH3Y".
+Evidence: `screens/nav-production-chrome158-windows-search.jpg`, `screens/nav-production-chrome158-windows-team-group.jpg`.
+Not verified in production: a phone (the window could not be resized from this session) — the mobile
+layout is verified on the local production build (`screens/local-mobile-390*.png`); a user without a team
+in production (unit-tested; local build screenshot).
+
+## Follow-up found in production
+The PWA banner sat over the Coach message field on a 698 px-high desktop window. Fixed by keeping the
+banner off pages with a bottom composer (`/coach`, `/team/coach`).
