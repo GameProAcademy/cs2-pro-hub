@@ -660,3 +660,27 @@
     animation: none !important;
   }
 }
+
+/* NAV 1.0 — mobile header logo: short entrance on each route change (keyed element). */
+@keyframes nav1-logo-enter {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.78) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+.nav1-logo-enter {
+  animation: nav1-logo-enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav1-logo-enter {
+    animation: none;
+  }
+}
