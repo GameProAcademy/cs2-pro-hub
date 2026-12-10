@@ -25,6 +25,12 @@ export const ACTIVE_ACCOUNT_EXEMPT = [
 ] as const;
 
 export const ACCOUNT_INACTIVE_ERROR = "Unauthorized: account session is not active";
+/**
+ * Security Program Phase 2 (optional MFA): the account chose a second factor and this session has
+ * not verified it yet (`caller_account_access()` = 'mfa_required'). Distinct message so the client
+ * can send the person to /mfa instead of signing them out.
+ */
+export const MFA_REQUIRED_ERROR = "Unauthorized: MFA verification required";
 
 type AccessRpc = {
   rpc(fn: "caller_account_access"): PromiseLike<{ data: unknown; error: unknown }>;
@@ -38,6 +44,7 @@ export async function assertActiveAccount(client: unknown): Promise<void> {
   } catch {
     access = null;
   }
+  if (access === "mfa_required") throw new Error(MFA_REQUIRED_ERROR);
   // Fail closed: anything but a confirmed 'full' is refused.
   if (access !== "full") throw new Error(ACCOUNT_INACTIVE_ERROR);
 }

@@ -9,12 +9,13 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useT, type TranslationKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { checkSignIn, type SignInVerdict } from "@/lib/account/accountLifecycle.functions";
 import { authErrorKey, fetchAccountStatus, isValidEmail } from "@/lib/auth";
 import { SafeForm } from "@/components/common/SafeForm";
 import { FACEIT_LOGIN_REASONS, type FaceitLoginReason } from "@/lib/faceit/faceitLogin";
 import { getAdminSessionProbe } from "@/lib/admin.functions";
 import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
+import { mfaStep } from "@/lib/security/mfa";
+import { finishSignIn } from "@/lib/security/postSignIn";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -75,6 +76,12 @@ function LoginPage() {
           await supabase.auth.signOut({ scope: "local" });
           return;
         }
+        // Optional MFA: a resumed session that has not verified the code goes to /mfa.
+        if ((await mfaStep()) === "verify") {
+          if (!cancelled)
+            navigate({ to: "/mfa", search: returnTo ? { returnTo } : {}, replace: true });
+          return;
+        }
         if ((await fetchAccountStatus(data.user.id)) !== "active") return;
         let isAdmin = false;
         if (!safeReturnTo(returnTo)) {
@@ -122,41 +129,30 @@ function LoginPage() {
       return;
     }
 
-    // Missão 3 (F2): the server records the IP (Cloudflare header only), enforces bans and says
-    // where the person may go. Blocked → the same generic message, never the reason.
-    let verdict: SignInVerdict = "blocked";
-    try {
-      verdict = (await checkSignIn()).verdict;
-    } catch {
-      verdict = "blocked";
-    }
-    if (verdict === "reactivate") {
+    // Security Program Phase 2 — optional MFA: an account that enabled it confirms the 6-digit
+    // code on /mfa before anything else (the database serves nothing to this AAL1 session).
+    // Accounts without MFA continue exactly as before.
+    if ((await mfaStep()) === "verify") {
       setLoading(false);
-      navigate({ to: "/reactivate", replace: true });
-      return;
-    }
-    // Fail-closed: only a confirmed active profile is allowed through; RLS
-    // remains the security layer in the database.
-    const status = verdict === "active" ? await fetchAccountStatus(data.user.id) : "inactive";
-    if (status !== "active") {
-      await supabase.auth.signOut();
-      setLoading(false);
-      setError(t("login.inactive"));
+      navigate({ to: "/mfa", search: returnTo ? { returnTo } : {}, replace: true });
       return;
     }
 
-    // VGLX: the Master Admin lands on the Command Center. The role is resolved server-side;
-    // a failed probe is treated as "not admin" (the dashboard), never as access.
-    let isAdmin = false;
-    if (!safeReturnTo(returnTo)) {
-      try {
-        isAdmin = !!(await getAdminSessionProbe())?.isMaster;
-      } catch {
-        isAdmin = false;
-      }
-    }
+    // Missão 3 (F2): the server records the IP (Cloudflare header only), enforces bans and says
+    // where the person may go. Blocked → the same generic message, never the reason. Fail-closed:
+    // only a confirmed active profile is allowed through; RLS remains the security layer.
+    // VGLX: the Master Admin lands on the Command Center (role resolved server-side).
+    const next = await finishSignIn(data.user.id, returnTo);
     setLoading(false);
-    navigate({ to: postLoginTarget({ returnTo, isAdmin }), replace: true });
+    if (next.kind === "reactivate") {
+      navigate({ to: "/reactivate", replace: true });
+      return;
+    }
+    if (next.kind === "inactive") {
+      setError(t("login.inactive"));
+      return;
+    }
+    navigate({ to: next.to, replace: true });
   }
 
   async function handleForgot(event: React.FormEvent) {

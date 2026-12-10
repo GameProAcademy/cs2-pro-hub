@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkSignIn } from "@/lib/account/accountLifecycle.functions";
 import { consumeEmailSignIn, tokenFromHash } from "@/lib/account/emailLinks.functions";
 import { fetchAccountStatus } from "@/lib/auth";
+import { mfaStep } from "@/lib/security/mfa";
 
 /**
  * One-click sign-in from an account e-mail (2026-12-10). The token arrives in the URL FRAGMENT
@@ -52,6 +53,8 @@ function EmailLinkPage() {
         setFailure("invalid");
         return;
       }
+      // Optional MFA: an e-mail link replaces the password, never the second factor.
+      if ((await mfaStep()) === "verify") return navigate({ to: "/mfa", replace: true });
       const verdict = await checkSignIn()
         .then((r) => r.verdict)
         .catch(() => "blocked" as const);
