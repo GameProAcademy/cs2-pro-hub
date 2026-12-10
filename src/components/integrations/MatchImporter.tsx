@@ -33,6 +33,7 @@ import {
   type GcImportView,
 } from "@/lib/gcImport.functions";
 import { fill } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   useImportEnvironment,
   type ImportEnvironmentState,
@@ -409,7 +410,14 @@ function faceitErrorKey(code: string): TranslationKey {
   return "m3.faceitimp.error";
 }
 
-export function FaceitImportPanel({ env }: { env: ImportEnvironmentState }) {
+export function FaceitImportPanel({
+  env,
+  highlightOfferId,
+}: {
+  env: ImportEnvironmentState;
+  /** Offer the player picked in the extension popup: listed first and marked, never auto-sent. */
+  highlightOfferId?: string | undefined;
+}) {
   const t = useT();
   const companion = env.companion;
   const blocked = extensionBlocked(env);
@@ -457,7 +465,9 @@ export function FaceitImportPanel({ env }: { env: ImportEnvironmentState }) {
     onSettled: () => setLive(null),
   });
 
-  const rows = offers.data ?? [];
+  const rows = [...(offers.data ?? [])].sort(
+    (a, b) => Number(b.offerId === highlightOfferId) - Number(a.offerId === highlightOfferId),
+  );
   return (
     <div className="space-y-3" data-faceit-import={capable ? "enabled" : "unavailable"}>
       <p className="text-sm text-muted-foreground">{t("m3.faceitimp.how")}</p>
@@ -495,7 +505,15 @@ export function FaceitImportPanel({ env }: { env: ImportEnvironmentState }) {
               const r = results[o.offerId];
               const running = live?.offerId === o.offerId;
               return (
-                <li key={o.offerId} className="flex flex-wrap items-center gap-3 px-3 py-2">
+                <li
+                  key={o.offerId}
+                  className={cn(
+                    "flex flex-wrap items-center gap-3 px-3 py-2",
+                    o.offerId === highlightOfferId &&
+                      "bg-primary/10 ring-1 ring-inset ring-primary/60",
+                  )}
+                  data-faceit-highlight={o.offerId === highlightOfferId ? "" : undefined}
+                >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">{o.fileName}</p>
                     <p className="font-mono text-xs text-muted-foreground">

@@ -1,10 +1,153 @@
-# CS2 PRO — Match Importer · Chrome Web Store submission kit (v1.0.0)
+# CS2 PRO — Match Importer · Chrome Web Store kit — v1.2.0
+
+**Status: ready, NOT submitted.** Submitting needs the owner's authorization and the owner's own sign-in to the
+developer dashboard (the Web Store console cannot be scripted). The store currently publishes **1.0.0**
+(item `ofmepknbbknjckefipocnmgecalcdegg`, 2026-12-03). 1.1.0 (FACEIT) was packaged but never submitted; **1.2.0
+replaces it** and includes everything from 1.1.0.
+
+## Files
+
+| Field                             | File                                                                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Package (Web Store upload)        | `store/1.2.0/cs2pro-match-importer-1.2.0-webstore.zip` — SHA-256 `265b22ed58a4adca606bf5476168af2cf1d3b42215833674550bfa7ce92f03fa` |
+| Developer package (load unpacked) | `public/downloads/cs2pro-match-importer-1.2.0.zip` — SHA-256 `ba0b497a860f231f54199e2221278242d9545fafa17e3f97b588c3fddd72efa2`     |
+| Store icon 128×128                | `extensions/match-importer/icons/icon128.png` (new in 1.2.0)                                                                        |
+| Screenshots 1280×800 (PT)         | `store/1.2.0/screenshot-1-pt.png`, `-2-pt.png`, `-3-pt.png`                                                                         |
+| Screenshots 1280×800 (EN)         | `store/1.2.0/screenshot-1-en.png`, `-2-en.png`, `-3-en.png`                                                                         |
+| Small promo tile 440×280          | `store/1.2.0/promo-small-440x280.png`                                                                                               |
+| Packaged-build E2E evidence       | `store/1.2.0/e2e/result.json` + `popup-*.png` (`scripts/match-importer-e2e/run_v12.py`)                                             |
+
+Rebuild: `bash scripts/package-match-importer.sh` (writes `dist/…-webstore.zip`, `dist/…zip`,
+`public/downloads/…zip`). The Web Store zip has `manifest.json` at the root and no README.
+
+## What changed vs the published 1.0.0
+
+- FACEIT (from 1.1.0): demos the player downloads with FACEIT's own button can be sent to CS2 PRO. New
+  permissions `downloads` and `storage` (session only) and host `https://*.faceit-cdn.net/*`.
+- 1.2.0: contextual popup (states A–F: platform recognized, wrong page + "Acessar partidas", import area, demo
+  ready, unavailable tab, CS2 PRO active), per-tab toolbar badge/title (✓ on the matches area, SPA route
+  changes followed), FACEIT download states (in progress → ready → expired; failed → manual upload), popup and
+  titles in 5 languages (the language used on CS2 PRO, else the browser's), `_locales` for name/description,
+  new icons. Sending always happens on CS2 PRO (`/upload?import=…`), after the player's click.
+- **No new permission in 1.2.0** (same `activeTab`, `downloads`, `storage` and the same hosts as 1.1.0).
+
+## 1. Store listing
+
+- **Default language**: English (`default_locale: en`); localized name/description come from `_locales`
+  (en, pt_BR, pt_PT, es, fr). Add the PT-BR listing as an extra language in the console.
+- **Name**: `CS2 PRO — Match Importer` (same in every language)
+- **Summary** (from `_locales`, ≤ 132 chars):
+  - en: `Import your own CS2 demos from Steam, Gamers Club and FACEIT into CS2 PRO. You confirm every upload on CS2 PRO.`
+  - pt-BR: `Importe suas demos de CS2 da Steam, Gamers Club e FACEIT para o CS2 PRO. Você confirma cada envio no CS2 PRO.`
+- **Category**: Tools · **Homepage**: `https://gamepro.network/connected-accounts` · **Support**:
+  `https://gamepro.network/extension-privacy`
+- **Description (PT-BR)**:
+
+```
+A extensão oficial do CS2 PRO para importar as demos das suas próprias partidas de Counter-Strike 2.
+
+• Steam (Premier, Competitivo e Wingman): o CS2 PRO lista suas partidas e você escolhe quais demos enviar.
+• Gamers Club: suas partidas recentes (a Gamers Club mantém cada demo por 7 dias).
+• FACEIT: baixe a demo pelo botão oficial da FACEIT; a extensão avisa quando o download termina e leva a demo para análise no CS2 PRO.
+
+Saiba onde você está
+Ao clicar no ícone, a extensão mostra se você está na Steam, na Gamers Club, na FACEIT ou no CS2 PRO, se aquela é a página de partidas e o que fazer: "Acessar partidas", "Importar no CS2 PRO" ou "Enviar demo para análise". O ícone mostra ✓ na área de partidas e avisa quando uma demo da FACEIT está pronta.
+
+Você confirma cada envio
+A extensão não envia nada sozinha: o envio acontece no CS2 PRO, pelo mesmo upload do envio manual (verificação do arquivo, sem duplicar demos). Só importa partidas da mesma Steam verificada na sua conta.
+
+Segurança e privacidade
+• Nunca pede, lê ou guarda senhas, cookies, códigos do Steam Guard ou tokens.
+• Não lê páginas nem APIs da FACEIT; usa apenas os downloads que você mesmo fez.
+• Não guarda nada em disco nem coleta histórico de navegação.
+
+Disponível em português (Brasil e Portugal), inglês, espanhol e francês.
+Requer uma conta CS2 PRO com a Steam vinculada.
+Política de privacidade: https://gamepro.network/extension-privacy
+```
+
+- **Description (EN)**:
+
+```
+The official CS2 PRO extension to import the demos of your own Counter-Strike 2 matches.
+
+• Steam (Premier, Competitive, Wingman): CS2 PRO lists your matches and you pick which demos to send.
+• Gamers Club: your recent matches (Gamers Club keeps each demo for 7 days).
+• FACEIT: download the demo with FACEIT's official button; the extension tells you when the download is done and takes the demo to CS2 PRO for analysis.
+
+Know where you are
+Click the icon to see whether you are on Steam, Gamers Club, FACEIT or CS2 PRO, whether it is the matches page and what to do next: "Go to matches", "Import on CS2 PRO" or "Send demo for analysis". The icon shows ✓ on the matches area and tells you when a FACEIT demo is ready.
+
+You confirm every upload
+The extension never sends anything by itself: uploads happen on CS2 PRO, through the same path as a manual upload (file checks, no duplicate demos). Only matches from the Steam account verified on your CS2 PRO account are imported.
+
+Security and privacy
+• Never asks for, reads or stores passwords, cookies, Steam Guard codes or tokens.
+• Reads no FACEIT page or API; only uses downloads you made yourself.
+• Stores nothing on disk and collects no browsing history.
+
+Available in Portuguese (Brazil and Portugal), English, Spanish and French.
+Requires a CS2 PRO account with Steam linked.
+Privacy policy: https://gamepro.network/extension-privacy
+```
+
+## 2. Privacy practices
+
+**Single purpose**
+
+```
+Import into the user's CS2 PRO account the demos of the user's own Counter-Strike 2 matches from Steam, Gamers Club and FACEIT, and show the user where on those platforms the import can be done. Uploads always happen on a CS2 PRO page, after the user's click.
+```
+
+**Permission justifications**
+
+- `activeTab`: `When the user clicks the icon, the popup reads only the current tab's address to show whether it is Steam, Gamers Club, FACEIT or CS2 PRO and whether it is the matches page. No page content is read.`
+- `downloads`: `Notices when a download the user started themselves from FACEIT's demo CDN (*.faceit-cdn.net) is in progress, completes or fails, so the user can send that demo to CS2 PRO. The extension never starts, opens, removes or reads any other download.`
+- `storage`: `chrome.storage.session only (memory, cleared when the browser closes): up to 10 FACEIT download offers (kept 1 hour, sendable for 15 minutes) and the UI language. Nothing is written to disk.`
+- Hosts:
+  ```
+  steamcommunity.com: the user's own CS2 match list (/my/gcpd/730) and SteamID64 (/my/?xml=1); its tab address is also used to show ✓ on the matches page.
+  login.steampowered.com: refresh the user's existing Steam session through Steam's official endpoint.
+  *.valve.net (http and https): download the match replay files (Valve serves some over http).
+  gamersclub.com.br: the user's account id and SteamID64, recent matches and demo links; tab address used for the ✓ hint.
+  demos.gamersclub.com.br: download those .dem files.
+  *.faceit-cdn.net: re-download, without cookies, the FACEIT demo file the user just downloaded, to stream it to the CS2 PRO page the user opened.
+  Every address is checked against a fixed allowlist inside the extension; anything else is refused.
+  ```
+- Content script on `gamepro.network`, `www.gamepro.network`, `gameprohub.lovable.app`: `Bridge between the CS2 PRO page and the extension; answers only these origins. It reads only the page's lang attribute (UI language).`
+
+**Remote code**: No. **Data usage** (unchanged from 1.0.0): personally identifiable information (SteamID64, Gamers
+Club player number — used to confirm the account matches the verified Steam) and website content (match list,
+demo files). Not: authentication information, health, financial, personal communications, location, web
+history, user activity. Tick the three certifications. Privacy policy:
+`https://gamepro.network/extension-privacy` (updated 2026-12-10 for 1.2.0).
+
+## 3. Submission steps (owner, after authorizing)
+
+1. https://chrome.google.com/webstore/devconsole → item `ofmepknbbknjckefipocnmgecalcdegg`.
+2. **Package → Upload new package** → `cs2pro-match-importer-1.2.0-webstore.zip`.
+3. **Store listing**: replace icon, screenshots (PT set for pt-BR, EN set for English) and promo tile; paste the
+   descriptions above.
+4. **Privacy practices**: add the `downloads` and `storage` justifications and the `*.faceit-cdn.net` host;
+   update the single purpose and the `activeTab` text.
+5. **Submit for review**. After approval, set `MATCH_IMPORTER_VERSION = "1.2.0"` in
+   `src/components/integrations/MatchImporter.tsx` so the app asks 1.0.0 users to update.
+
+## Still external / not proven here
+
+- A real FACEIT download from faceit.com: the E2E uses a local copy of a FACEIT-like room page and CDN with a real
+  305 MB CS2 demo; the real FACEIT button and CDN headers were not exercised.
+- Store review outcome, and the owner-only console items (trader declaration, contact verification).
+
+---
+
+## History — v1.0.0 submission kit (published 2026-12-03)
 
 The Chrome Web Store developer console cannot be driven by any extension (Chrome: "The extensions gallery cannot
 be scripted"), so the owner submits it by hand with the values below. Everything here matches the code in
 `extensions/match-importer/` and the privacy policy at https://gamepro.network/extension-privacy.
 
-## Files
+### Files
 
 | Field                    | File                                                                                      |
 | ------------------------ | ----------------------------------------------------------------------------------------- |
@@ -13,7 +156,7 @@ be scripted"), so the owner submits it by hand with the values below. Everything
 | Screenshot(s) 1280×800   | `store/screenshot-1.png`, `store/screenshot-2.png`                                        |
 | Small promo tile 440×280 | `store/promo-small-440x280.png`                                                           |
 
-## 1. Store listing (Ficha da loja)
+### 1. Store listing (Ficha da loja)
 
 - **Idioma**: Português (Brasil)
 - **Nome**: comes from the manifest — `CS2 PRO — Match Importer`
@@ -47,7 +190,7 @@ Política de privacidade: https://gamepro.network/extension-privacy
 The official CS2 PRO extension to import the demos of your own Counter-Strike 2 matches from Steam (Premier, Competitive, Wingman) and Gamers Club into your CS2 PRO account, using the sessions you already have in this browser. It never asks for, reads or stores passwords, cookies or Steam Guard codes, and only imports when the account matches the Steam account verified on CS2 PRO.
 ```
 
-## 2. Privacy practices (Práticas de privacidade)
+### 2. Privacy practices (Práticas de privacidade)
 
 **Finalidade única (single purpose)**
 
@@ -92,22 +235,22 @@ Importar para a conta do usuário no CS2 PRO as demos das partidas de Counter-St
 
 **URL da política de privacidade**: `https://gamepro.network/extension-privacy`
 
-## 3. Distribution (Distribuição)
+### 3. Distribution (Distribuição)
 
 - Visibilidade: Pública
 - Regiões: todas (o produto é focado no Brasil; manter todas não muda nada no código)
 
-## 4. Owner-only steps (account holder)
+### 4. Owner-only steps (account holder)
 
 Items the store may ask that only the account holder can answer: developer contact e-mail verification, EU trader /
 non-trader declaration, any fee or identity verification, and accepting the developer agreement.
 
-## What is NOT claimed in the listing
+### What is NOT claimed in the listing
 
 - No claim of a real end-to-end import with a fresh match of a common user; the listing describes behaviour only.
 - No FACEIT feature (FACEIT is connected in the app via OAuth, not through the extension).
 
-## Version 1.1.0 — FACEIT (Missão 3 · F5) — awaiting owner authorization to submit
+### Version 1.1.0 — FACEIT (Missão 3 · F5) — awaiting owner authorization to submit
 
 Package: `docs/match-importer/store/cs2pro-match-importer-1.1.0-webstore.zip`
 (rebuild with `bash scripts/package-match-importer.sh` → `dist/cs2pro-match-importer-1.1.0-webstore.zip`;

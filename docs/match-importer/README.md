@@ -28,3 +28,21 @@ reprocessed); processing state shown = `demo_jobs` state; nothing marked process
 
 Docs: `GAMERSCLUB_INVESTIGATION.md` (evidence), `../steam-auto-import/ACQUISITION.md` (Steam ADR),
 `CHECKPOINT.md` (state). Harness: `scripts/match-importer-e2e/`.
+
+## 1.2.0 — Match Importer 2.0 (contextual popup)
+
+- `core/pages.js`: pure URL classifier (platform, "matches" area, official matches URL, `/upload?import=` link).
+- `core/i18n.js`: popup + toolbar texts in pt-BR, pt-PT, en, es, fr (CS2 PRO language via the content script's
+  `<html lang>` relay; otherwise the browser's).
+- `background.js`: FACEIT download states (`in_progress` → `complete` → `expired`; `failed`; cancelled =
+  forgotten), toolbar badge/title per tab (✓ on the matches area; CS2 PRO tabs announced by the content
+  script because Chrome gives the worker no URL there), tab sweep on start/install.
+- `popup/`: states A–F. It never uploads: "Importar no CS2 PRO" / "Enviar demo para análise" open
+  `https://gamepro.network/upload?import=<platform>[&offer=<id>]`.
+- App: `/upload` shows the compact import area (`UploadImportHub`) in place of the "Como funciona" rail; it opens
+  the existing `GamersClubImportPanel` / `FaceitImportPanel` (FACEIT offer from the popup listed first and
+  marked) and links Steam to `/steam-import`. Same upload pipeline.
+- Tests: `src/lib/importer/__tests__/extensionV12.test.ts` (real service worker in a VM),
+  `src/components/integrations/__tests__/uploadImportHub.test.tsx`; packaged-build E2E
+  `scripts/match-importer-e2e/run_v12.py` (results in `store/1.2.0/e2e/`).
+- Web Store kit: `CHROME_WEB_STORE.md` (not submitted).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>CS2 PRO — Match Importer</title>
@@ -8,51 +8,41 @@
   <body>
     <header>
       <img src="../icons/icon48.png" alt="" width="32" height="32" />
-      <div>
+      <div class="brand">
         <p class="eyebrow">CS2 PRO</p>
         <h1>Match Importer</h1>
       </div>
-      <span id="version" class="badge"></span>
+      <span id="version" class="version"></span>
     </header>
 
-    <section class="panel">
-      <p class="label">Aba atual</p>
-      <p id="current" class="value">—</p>
-      <p id="hint" class="hint"></p>
-    </section>
+    <main>
+      <section id="status" class="card" data-popup-state="loading" aria-live="polite">
+        <p id="platform" class="chip" hidden></p>
+        <h2 id="headline"></h2>
+        <p id="body" class="body"></p>
+        <p id="how" class="how" hidden></p>
+        <div id="actions" class="actions"></div>
+      </section>
 
-    <section class="panel" id="faceit-panel" hidden>
-      <p class="label">FACEIT</p>
-      <p id="faceit-offers" class="value">—</p>
-      <p class="hint">
-        Demos que você mesmo baixou na FACEIT nos últimos 15 minutos. Abra o CS2 PRO em Contas
-        Conectadas e use “Enviar demo da FACEIT”.
-      </p>
-    </section>
+      <section id="faceit" class="card faceit" hidden aria-live="polite">
+        <p class="chip chip-faceit">FACEIT</p>
+        <ul id="offers" class="offers"></ul>
+      </section>
 
-    <section class="panel">
-      <p class="label">Plataformas</p>
-      <ul id="platforms"></ul>
-    </section>
+      <nav id="platforms" class="platforms" hidden>
+        <p id="platforms-label" class="label"></p>
+        <div class="row">
+          <button type="button" data-open="steam">Steam</button>
+          <button type="button" data-open="gamersclub">Gamers Club</button>
+          <button type="button" data-open="faceit">FACEIT</button>
+        </div>
+      </nav>
+    </main>
 
-    <a
-      id="open"
-      class="cta"
-      href="https://gamepro.network/connected-accounts"
-      target="_blank"
-      rel="noopener"
-    >
-      Abrir Contas Conectadas
-    </a>
-    <p class="foot">
-      As demos são buscadas com as suas próprias sessões neste navegador e enviadas pelo upload
-      normal do CS2 PRO. A extensão não guarda nada em disco e nunca lê senhas ou cookies. Na
-      FACEIT, ela só usa os downloads que você mesmo fez, e nunca a API de downloads da FACEIT.
-    </p>
-    <script src="../adapters/steam.js"></script>
-    <script src="../adapters/gamersclub.js"></script>
-    <script src="../adapters/faceit.js"></script>
-    <script src="../core/allowlist.js"></script>
+    <p id="foot" class="foot"></p>
+
+    <script src="../core/i18n.js"></script>
+    <script src="../core/pages.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
