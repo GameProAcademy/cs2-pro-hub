@@ -10,7 +10,7 @@ export const MARKETING_LOCALES = ["pt-BR", "pt-PT", "en", "es", "fr"] as const;
 export type MarketingLocale = (typeof MARKETING_LOCALES)[number];
 
 /** Version of the consent text shown to the player (bump when the text changes). */
-export const MARKETING_CONSENT_VERSION = "marketing-v1-2026-12-09";
+export const MARKETING_CONSENT_VERSION = "marketing-v2-2026-12-10";
 
 /** Group (list) per language, by title, in the provider account. */
 export const MARKETING_GROUP_TITLES: Record<MarketingLocale, string> = {

@@ -15,11 +15,14 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
+  legalLinks = false,
 }: {
   title: string;
   subtitle?: string | undefined;
   children: ReactNode;
   footer?: ReactNode;
+  /** Privacy/Terms links: only /login and /register show them (2026-12-10). */
+  legalLinks?: boolean;
 }) {
   const t = useT();
 
@@ -56,7 +59,7 @@ export function AuthLayout({
           </div>
 
           {footer ? <div className="mt-6 text-center text-sm">{footer}</div> : null}
-          <LegalLinks className="mt-6" />
+          {legalLinks ? <LegalLinks className="mt-6" /> : null}
         </div>
       </div>
 

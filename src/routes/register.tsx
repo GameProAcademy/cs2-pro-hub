@@ -1,4 +1,5 @@
 import { signupPrecheck } from "@/lib/account/accountLifecycle.functions";
+import { TERMS_VERSION } from "@/lib/legal/legalContent";
 import { MARKETING_CONSENT_VERSION } from "@/lib/marketing/provider";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -88,8 +89,11 @@ function RegisterPage() {
   const [platform, setPlatform] = useState("");
   const [goal, setGoal] = useState("");
 
-  // Missão 3 (F4): marketing consent — explicit, never pre-checked
-  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  // Owner's decision (2026-12-10): both boxes start checked. They are independent: the e-mail
+  // box only controls marketing consent; the Terms box only records acceptance of the Terms and
+  // is required to create the account (marketing is never a condition).
+  const [marketingOptIn, setMarketingOptIn] = useState(true);
+  const [termsAccepted, setTermsAccepted] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmEmail, setConfirmEmail] = useState(false);
@@ -107,11 +111,14 @@ function RegisterPage() {
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
     if (password.length < MIN_PASSWORD_LENGTH) return setError(t("register.passwordMin"));
     if (password !== confirm) return setError(t("register.passwordMismatch"));
+    if (!termsAccepted) return setError(t("m3.legal.termsRequired" as TranslationKey));
 
     setLoading(true);
     // Missão 3 (F2): advisory ban check (generic answer, never which indicator); the binding
     // enforcement happens at sign-in on the server.
-    const pre = await signupPrecheck({ data: { email: email.trim() } }).catch(() => ({ ok: true }));
+    const pre = await signupPrecheck({ data: { email: email.trim(), termsAccepted } }).catch(
+      () => ({ ok: true }),
+    );
     if (!pre.ok) {
       setLoading(false);
       return setError(t("m3.account.signupBlocked" as TranslationKey));
@@ -134,6 +141,10 @@ function RegisterPage() {
           ...(marketingOptIn
             ? { marketing_opt_in: "true", marketing_consent_version: MARKETING_CONSENT_VERSION }
             : {}),
+          // recorded in terms_acceptances (version + time), separately from marketing
+          terms_accepted: "true",
+          terms_version: TERMS_VERSION,
+          terms_default_checked: "true",
         },
       },
     });
@@ -157,7 +168,7 @@ function RegisterPage() {
 
   if (confirmEmail) {
     return (
-      <AuthLayout title={t("register.successTitle")} subtitle={t("register.checkEmail")}>
+      <AuthLayout legalLinks title={t("register.successTitle")} subtitle={t("register.checkEmail")}>
         <Button asChild className="w-full">
           <Link to="/login">{t("register.signIn")}</Link>
         </Button>
@@ -167,6 +178,7 @@ function RegisterPage() {
 
   return (
     <AuthLayout
+      legalLinks
       title={t("register.title")}
       subtitle={t("register.subtitle")}
       footer={
@@ -365,18 +377,39 @@ function RegisterPage() {
           </p>
         ) : null}
 
-        <label
-          className="flex items-start gap-3 text-sm text-muted-foreground"
-          data-marketing-consent
-        >
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-primary"
-            checked={marketingOptIn}
-            onChange={(e) => setMarketingOptIn(e.target.checked)}
-          />
-          <span>{t("m3.marketing.consent" as TranslationKey)}</span>
-        </label>
+        <div className="space-y-3 rounded-lg border border-border bg-background/40 p-3">
+          <label
+            className="flex items-start gap-3 text-sm text-muted-foreground"
+            data-marketing-consent
+          >
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+              checked={marketingOptIn}
+              onChange={(e) => setMarketingOptIn(e.target.checked)}
+              aria-describedby="signup-marketing-text"
+            />
+            <span id="signup-marketing-text">
+              {t("m3.marketing.signupShort" as TranslationKey)}
+            </span>
+          </label>
+          <div className="border-t border-border" aria-hidden />
+          <label
+            className="flex items-start gap-3 text-sm text-muted-foreground"
+            data-terms-consent
+          >
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              required
+              aria-required="true"
+              aria-describedby="signup-terms-text"
+            />
+            <span id="signup-terms-text">{t("m3.legal.termsAgree" as TranslationKey)}</span>
+          </label>
+        </div>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? t("register.submitting") : t("register.submit")}
         </Button>
