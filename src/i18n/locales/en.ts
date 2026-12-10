@@ -11,6 +11,7 @@ import { adminNotifyEn } from "./adminNotify/en";
 import { adminxEn } from "./adminx/en";
 import { vglxEn } from "./vglx/en";
 import { vgl71En } from "./vgl71/en";
+import { mi13En } from "./mi13/en";
 import { tutorialStepsEn } from "./tutorialSteps/en";
 import { m2En } from "./m2/en";
 import { guidedAcademyEn } from "./guidedAcademy/en";
@@ -65,6 +66,7 @@ export const en: Dictionary = {
   ...adminxEn,
   ...vglxEn,
   ...vgl71En,
+  ...mi13En,
   ...tutorialStepsEn,
   ...m2En,
   ...guidedAcademyEn,

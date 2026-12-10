@@ -23,6 +23,39 @@
     return out;
   }
 
+  /* 1.3.0 direct import: page → service worker (no reply to the page). Only the signed-in CS2 PRO
+   * app shell sends these; the worker accepts them only from CS2 PRO origins. */
+  var DIRECT_UP = ["appReady", "directAck", "directEvent", "directListResult"];
+  window.addEventListener("message", function (event) {
+    if (event.source !== window || event.origin !== window.location.origin) return;
+    var msg = event.data;
+    if (!msg || msg.ns !== NS || msg.dir !== "req" || DIRECT_UP.indexOf(msg.op) < 0) return;
+    var out = { op: msg.op };
+    if (msg.op === "directAck") out.requestId = msg.requestId;
+    if (msg.op === "directEvent") out.event = msg.event;
+    if (msg.op === "directListResult") {
+      out.listId = msg.listId;
+      out.ok = msg.ok === true;
+      out.items = msg.items;
+      out.code = msg.code;
+    }
+    chrome.runtime.sendMessage(out, function () {
+      void chrome.runtime.lastError;
+    });
+  });
+
+  /* 1.3.0 direct import: service worker → page. Only the extension's own worker can send these. */
+  chrome.runtime.onMessage.addListener(function (m, sender, sendResponse) {
+    if (!sender || sender.id !== chrome.runtime.id || sender.tab) return false;
+    if (!m || ["directImport", "directCancel", "directList"].indexOf(m.op) < 0) return false;
+    var push = { ns: NS, dir: "push", op: m.op };
+    if (m.op === "directCancel") push.requestId = m.requestId;
+    else push.request = m.request;
+    window.postMessage(push, window.location.origin);
+    sendResponse({ ok: true });
+    return false;
+  });
+
   window.addEventListener("message", function (event) {
     if (event.source !== window || event.origin !== window.location.origin) return;
     var msg = event.data;

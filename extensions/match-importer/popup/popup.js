@@ -1,8 +1,10 @@
 /*
- * CS2 PRO — Match Importer · popup (1.2.0). Shows what the extension can do on the ACTIVE tab, from
- * its URL only (activeTab), plus the FACEIT downloads the player made. It never uploads: every
- * "send" opens the CS2 PRO page (/upload?import=…), where the player confirms with a click and the
- * normal upload pipeline runs.
+ * CS2 PRO — Match Importer · popup (1.3.0). Shows what the extension can do on the ACTIVE tab, from
+ * its URL only (activeTab), plus the FACEIT downloads the player made.
+ * 1.3.0 — direct import: the player selects demos here and clicks once; the popup only talks to the
+ * extension's own service worker (chrome.runtime.sendMessage), which hands the selection to the
+ * signed-in CS2 PRO tab. The popup itself never fetches, never uploads and never sees a credential;
+ * progress comes from chrome.storage.session, so closing the popup never stops or loses an import.
  *
  * States: A recognized platform · B wrong page · C import area · D demo ready · E unavailable ·
  * F CS2 PRO (extension active).
@@ -13,7 +15,11 @@
   var OFFER_TTL_MS = 15 * 60 * 1000;
   var KEEP_MS = 60 * 60 * 1000;
   var LABEL = { steam: "Steam", gamersclub: "Gamers Club", faceit: "FACEIT", cs2pro: "CS2 PRO" };
+  var DIRECT = self.CS2PRO_DIRECT;
   var t = I18N.translator("en");
+  var currentPlatform = null;
+  var selected = {};
+  var lastLists = {};
   var locale = "en";
 
   var $ = function (id) {
@@ -37,6 +43,218 @@
       open(url);
     });
     return b;
+  }
+
+  function action(label, primary, attr, onClick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = primary ? "btn primary" : "btn";
+    b.textContent = label;
+    if (attr) b.setAttribute(attr[0], attr[1]);
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function send(msg) {
+    return new Promise(function (resolve) {
+      chrome.runtime.sendMessage(msg, function (r) {
+        resolve(chrome.runtime.lastError ? null : r);
+      });
+    });
+  }
+
+  function requestList(platform) {
+    selected = {};
+    send({ op: "directList", platform: platform });
+  }
+
+  function startImport(platform, keys, labels) {
+    send({ op: "directStart", platform: platform, keys: keys, labels: labels }).then(function () {
+      selected = {};
+    });
+  }
+
+  function errText(code) {
+    if (!code) return t("err.generic");
+    if (/MISMATCH/.test(code)) return t("err.ACCOUNT_MISMATCH");
+    if (code === "GC_STEAM_NOT_LINKED") return t("err.NO_VERIFIED_STEAM");
+    var k = "err." + code;
+    var v = t(k);
+    return v === k ? t("err.generic") : v;
+  }
+
+  function when(at) {
+    if (at === null || at === undefined || at === "") return "";
+    var d = new Date(at);
+    if (isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleString(locale, {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /** Steam / Gamers Club: the matches CS2 PRO says the player can import now (checkboxes, max 3). */
+  function renderList(lists) {
+    lastLists = lists || {};
+    var box = $("direct");
+    var platform = currentPlatform;
+    var l = platform ? lastLists[platform] : null;
+    box.hidden = !platform || !l;
+    if (box.hidden) return;
+    box.setAttribute("data-list-state", l.state);
+    var ul = $("direct-list");
+    var acts = $("direct-actions");
+    ul.textContent = "";
+    acts.textContent = "";
+    var hint = $("direct-hint");
+    if (l.state === "loading") {
+      hint.textContent = t("list.loading");
+      return;
+    }
+    if (l.state === "needs_app") {
+      hint.textContent = t("list.needsApp");
+      acts.appendChild(
+        action(t("openApp"), true, ["data-open-app", "1"], function () {
+          send({ op: "openApp" }).then(function () {
+            window.close();
+          });
+        }),
+      );
+      return;
+    }
+    if (l.state === "error") {
+      hint.textContent = t("list.error") + " " + errText(l.code);
+      acts.appendChild(
+        action(t("findMatches"), false, ["data-direct-list", platform], function () {
+          requestList(platform);
+        }),
+      );
+      return;
+    }
+    var items = l.items || [];
+    if (!items.length) {
+      hint.textContent = t("list.empty");
+      return;
+    }
+    hint.textContent = t("list.pick", { n: DIRECT.MAX_ITEMS });
+    var count = Object.keys(selected).length;
+    items.forEach(function (it) {
+      var li = document.createElement("li");
+      var id = "pick-" + it.key;
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = id;
+      cb.checked = Boolean(selected[it.key]);
+      cb.disabled = !cb.checked && count >= DIRECT.MAX_ITEMS;
+      cb.setAttribute("data-pick", it.key);
+      cb.addEventListener("change", function () {
+        if (cb.checked) selected[it.key] = it.label || it.key;
+        else delete selected[it.key];
+        renderList(lastLists);
+      });
+      var label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = [it.label, when(it.at)].filter(Boolean).join(" · ") || it.key;
+      li.appendChild(cb);
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+    var keys = Object.keys(selected);
+    var go = action(
+      t("importN", { n: keys.length }),
+      true,
+      ["data-direct-import", platform],
+      function () {
+        startImport(platform, keys, selected);
+      },
+    );
+    go.disabled = keys.length === 0;
+    acts.appendChild(go);
+  }
+
+  /** Imports started from this browser: real stages reported by the CS2 PRO page. */
+  function renderImports(ops) {
+    var box = $("imports");
+    var ul = $("imports-list");
+    ul.textContent = "";
+    var rows = (ops || []).slice().reverse();
+    box.hidden = !rows.length;
+    $("imports-title").textContent = t("imports.title");
+    var importing = false;
+    rows.forEach(function (op) {
+      var done = DIRECT.opDone(op);
+      if (!done) importing = true;
+      var li = document.createElement("li");
+      li.className = "import";
+      li.setAttribute("data-import", op.requestId);
+      li.setAttribute("data-import-stage", op.stage);
+      var head = document.createElement("p");
+      head.className = "meta";
+      head.textContent = LABEL[op.platform] + " · " + t("stage." + op.stage);
+      li.appendChild(head);
+      op.keys.forEach(function (k) {
+        var it = op.items[k] || {
+          stage: op.stage === "waiting_login" ? "waiting_login" : "queued",
+        };
+        var row = document.createElement("div");
+        row.className = "item";
+        row.setAttribute("data-item-stage", it.stage);
+        var name = document.createElement("span");
+        name.className = "name";
+        name.textContent = (op.labels && op.labels[k]) || k;
+        var st = document.createElement("span");
+        st.className = "stage";
+        st.textContent =
+          t("stage." + it.stage) +
+          (typeof it.percent === "number" && !DIRECT.isTerminal(it.stage)
+            ? " " + it.percent + "%"
+            : "");
+        row.appendChild(name);
+        row.appendChild(st);
+        if (typeof it.percent === "number" && !DIRECT.isTerminal(it.stage)) {
+          var bar = document.createElement("progress");
+          bar.max = 100;
+          bar.value = it.percent;
+          row.appendChild(bar);
+        }
+        if (it.stage === "failed" || it.stage === "cancelled") {
+          var err = document.createElement("p");
+          err.className = "err";
+          err.textContent = errText(it.code);
+          row.appendChild(err);
+        }
+        if (
+          it.path &&
+          (it.stage === "completed" || it.stage === "duplicate" || it.stage === "needs_action")
+        ) {
+          row.appendChild(
+            action(
+              it.stage === "needs_action" ? t("identify") : t("openResult"),
+              true,
+              ["data-open-result", k],
+              function () {
+                open(P.CS2PRO_URL + it.path);
+              },
+            ),
+          );
+        }
+        li.appendChild(row);
+      });
+      if (!done) {
+        var c = action(t("cancel"), false, ["data-cancel", op.requestId], function () {
+          send({ op: "directCancel", requestId: op.requestId });
+        });
+        li.appendChild(c);
+      }
+      ul.appendChild(li);
+    });
+    if (importing) document.title = t("title.importing");
   }
 
   function offerState(o, now) {
@@ -88,7 +306,9 @@
         how.textContent = t("how." + c.platform);
         how.hidden = false;
         actions.appendChild(
-          button(t("importOnCs2pro"), P.importUrl(c.platform), true, ["data-go", "import"]),
+          action(t("findMatches"), true, ["data-direct-list", c.platform], function () {
+            requestList(c.platform);
+          }),
         );
       }
     } else if (c.platform) {
@@ -110,6 +330,8 @@
       $("headline").textContent = t("other.title");
       $("body").textContent = t("other.body");
     }
+    currentPlatform = state === "C" && c.platform !== "faceit" ? c.platform : null;
+    renderList(lastLists);
     card.setAttribute("data-popup-state", state);
     card.setAttribute("data-platform", c.platform || "none");
     card.setAttribute("data-tone", tone);
@@ -168,7 +390,11 @@
       if (o.state === "complete") {
         title.textContent = ""; // the card header already says "Demo pronta para análise."
         actions.appendChild(
-          button(t("send"), P.importUrl("faceit", o.offerId), true, ["data-send-offer", o.offerId]),
+          action(t("send"), true, ["data-send-offer", o.offerId], function () {
+            var labels = {};
+            labels[o.offerId] = o.fileName || "";
+            startImport("faceit", [o.offerId], labels);
+          }),
         );
       } else if (o.state === "in_progress") {
         title.textContent = t("faceit.waiting");
@@ -199,20 +425,27 @@
     });
   }
 
-  chrome.storage.session.get(["uiLocale", "faceitOffers"], function (r) {
-    var stored = r && r.uiLocale;
-    locale = I18N.resolve(stored) || I18N.resolve(navigator.language) || "en";
-    t = I18N.translator(locale);
-    applyStaticTexts();
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      var url = (tabs && tabs[0] && tabs[0].url) || "";
-      var ready = renderOffers((r && r.faceitOffers) || []);
-      renderStatus(url, ready);
-    });
-  });
+  chrome.storage.session.get(
+    ["uiLocale", "faceitOffers", "directImports", "directLists"],
+    function (r) {
+      var stored = r && r.uiLocale;
+      locale = I18N.resolve(stored) || I18N.resolve(navigator.language) || "en";
+      t = I18N.translator(locale);
+      applyStaticTexts();
+      chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+        var url = (tabs && tabs[0] && tabs[0].url) || "";
+        var ready = renderOffers((r && r.faceitOffers) || []);
+        lastLists = (r && r.directLists) || {};
+        renderStatus(url, ready);
+        renderImports((r && r.directImports) || []);
+      });
+    },
+  );
 
   // Live updates while the popup is open (download finishing, offer expiring).
   chrome.storage.session.onChanged.addListener(function (changes) {
+    if (changes.directImports) renderImports(changes.directImports.newValue || []);
+    if (changes.directLists) renderList(changes.directLists.newValue || {});
     if (!changes.faceitOffers) return;
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
       var url = (tabs && tabs[0] && tabs[0].url) || "";

@@ -232,6 +232,43 @@ export interface GcAcquireDeps {
   onEvent?: (event: GcAcquireEvent) => void;
   maxDownloads?: number;
   now?: Date;
+  /** Match Importer 1.3.0: only the matches the player selected (still filtered by the server). */
+  only?: readonly string[];
+  /** Stops before the next download / upload (a committed upload is never undone). */
+  signal?: AbortSignal;
+}
+
+export interface GcCandidate {
+  gcMatchId: string;
+  mapName: string | null;
+  playedAt: string | null;
+}
+
+/** Scan + server report, no download: the player's importable Gamers Club demos right now. */
+export async function discoverGamersClubDemos(
+  deps: Pick<GcAcquireDeps, "companion" | "report" | "now">,
+): Promise<{ ok: false; code: string } | { ok: true; found: number; candidates: GcCandidate[] }> {
+  let scan: Awaited<ReturnType<typeof scanGamersClub>>;
+  try {
+    scan = await scanGamersClub(deps.companion, deps.now);
+  } catch (error) {
+    return { ok: false, code: codeOf(error) };
+  }
+  if ("error" in scan) return { ok: false, code: scan.error };
+  const report = await deps.report({
+    gcPlayerId: scan.gcPlayerId,
+    gcSteamId64: scan.steamId64,
+    matches: scan.matches,
+  });
+  if (!report.ok) return { ok: false, code: report.reason };
+  const allowed = new Set(report.acquire);
+  return {
+    ok: true,
+    found: scan.matches.length,
+    candidates: scan.matches
+      .filter((m) => m.demoAvailable && allowed.has(m.gcMatchId))
+      .map((m) => ({ gcMatchId: m.gcMatchId, mapName: m.mapName, playedAt: m.playedAt })),
+  };
 }
 
 export type GcAcquireSummary =
@@ -263,12 +300,18 @@ export async function acquireGamersClubDemos(deps: GcAcquireDeps): Promise<GcAcq
   });
   if (!report.ok) return { ok: false, code: report.reason };
 
+  const picked = deps.only ? new Set(deps.only) : null;
   const queue = report.acquire
-    .filter((id) => scan.matches.some((m) => m.gcMatchId === id && m.demoAvailable))
+    .filter(
+      (id) =>
+        scan.matches.some((m) => m.gcMatchId === id && m.demoAvailable) &&
+        (!picked || picked.has(id)),
+    )
     .slice(0, deps.maxDownloads ?? 3);
   let submitted = 0;
   let failed = 0;
   for (const gcMatchId of queue) {
+    if (deps.signal?.aborted) break;
     try {
       const dl = await deps.companion.fetchText(gcUrls.demoDownload(gcMatchId));
       const url = parseGcDemoDownload(dl.text);

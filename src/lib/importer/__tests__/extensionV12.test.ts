@@ -362,7 +362,9 @@ describe("page classifier and texts (shared with the popup)", () => {
 
   it("the popup never uploads, never fetches and only opens CS2 PRO or official platform pages", () => {
     const popup = src("popup/popup.js");
-    expect(popup).not.toMatch(/fetch\(|XMLHttpRequest|sendMessage\(|connect\(/);
+    // 1.3.0: the popup talks only to the extension's own worker (no fetch, no port, no tab message).
+    expect(popup).not.toMatch(/fetch\(|XMLHttpRequest|connect\(|tabs\.sendMessage/);
+    expect(popup.match(/chrome\.runtime\.sendMessage\(/g)).toHaveLength(1);
     expect(popup).toMatch(/chrome\.tabs\.create\(\{ url: url \}/);
     const html = src("popup/popup.html");
     expect(html).not.toMatch(/<script[^>]+src="https?:/);

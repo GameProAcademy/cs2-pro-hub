@@ -89,3 +89,7 @@ See `GAMERSCLUB_INVESTIGATION.md`. Automatic acquisition proven possible (plain 
 - Release to all players: Connected Accounts page is for everyone; Steam/GC import stay admin-only
   (`STEAM_AUTOIMPORT_ENABLED` / `GC_IMPORT_ENABLED` unset) until real E2E + common-user validation.
 - Chrome Web Store: not published (owner decision).
+
+## 1.3.0 — direct import (2026-12-10)
+Implemented and packaged; NOT submitted to the store. Audit: `V1_3_AUDIT.md`; report: `V1_3_FINAL_REPORT.md`;
+kit: `CHROME_WEB_STORE.md` (1.3.0 section). Packaged E2E 20/20 with a real 112 MB demo.

@@ -51,8 +51,10 @@ function ExtensionPrivacyPage() {
           <p>
             A extensão CS2 PRO — Match Importer tem uma única finalidade: importar para a sua conta
             no CS2 PRO (gamepro.network) as demos das suas próprias partidas de Counter-Strike 2 na
-            Steam, na Gamers Club e na FACEIT. Ela só age quando você pede a importação em uma
-            página do CS2 PRO, e o envio sempre acontece na página do CS2 PRO, depois do seu clique.
+            Steam, na Gamers Club e na FACEIT. Ela só age quando você pede a importação — no popup
+            da extensão (versão 1.3.0 ou superior) ou em uma página do CS2 PRO — e o envio sempre é
+            feito pela sua sessão aberta no CS2 PRO, depois do seu clique. A extensão nunca recebe a
+            sua senha, cookies ou tokens do CS2 PRO.
           </p>
         </Section>
         <Section title="Quais dados ela acessa">
@@ -104,11 +106,12 @@ function ExtensionPrivacyPage() {
             verificada na sua conta CS2 PRO; se não for, nada é importado.
           </p>
           <p>
-            A extensão não grava nada em disco (as ofertas de download da FACEIT e o idioma ficam só
-            na memória da sessão e somem ao fechar o navegador; as ofertas também somem após 1
-            hora), não coleta histórico de navegação, não usa dados para publicidade, não vende nem
-            transfere dados a terceiros e não os usa para nenhuma finalidade além da importação
-            descrita aqui.
+            A extensão não grava nada em disco (as ofertas de download da FACEIT, o idioma, a lista
+            de partidas que você pediu para ver no popup e o andamento das importações iniciadas no
+            popup ficam só na memória da sessão e somem ao fechar o navegador; as ofertas também
+            somem após 1 hora e as importações após 2 horas), não coleta histórico de navegação, não
+            usa dados para publicidade, não vende nem transfere dados a terceiros e não os usa para
+            nenhuma finalidade além da importação descrita aqui.
           </p>
         </Section>
         <Section title="Armazenamento, exclusão e segurança">
@@ -127,7 +130,10 @@ function ExtensionPrivacyPage() {
           <p>
             CS2 PRO — Match Importer has a single purpose: importing the demos of your own Counter-
             Strike 2 matches on Steam, Gamers Club and FACEIT into your CS2 PRO account
-            (gamepro.network). It only acts when you start an import on a CS2 PRO page.
+            (gamepro.network). It only acts when you start an import — in the extension popup
+            (version 1.3.0 or later) or on a CS2 PRO page — and the upload is always made by your
+            open, signed-in CS2 PRO session, after your click. The extension never receives your CS2
+            PRO password, cookies or tokens.
           </p>
         </Section>
         <Section title="Data it accesses">
@@ -178,11 +184,12 @@ function ExtensionPrivacyPage() {
             imported.
           </p>
           <p>
-            The extension writes nothing to disk (FACEIT download offers and the language live in
-            session memory only and disappear when the browser closes; offers also after 1 hour),
-            does not collect browsing history, does not use data for advertising, does not sell or
-            transfer data to third parties and does not use it for any purpose other than the import
-            described here.
+            The extension writes nothing to disk (FACEIT download offers, the language, the match
+            list you asked to see in the popup and the progress of imports started from the popup
+            live in session memory only and disappear when the browser closes; offers also after 1
+            hour and imports after 2 hours), does not collect browsing history, does not use data
+            for advertising, does not sell or transfer data to third parties and does not use it for
+            any purpose other than the import described here.
           </p>
         </Section>
         <Section title="Storage, deletion and security">

@@ -5,6 +5,7 @@ import { LifeBuoy, LogOut, Menu, Shield, Upload, UserRound, X } from "lucide-rea
 import { useState, type ReactNode } from "react";
 
 import { CoachFab } from "@/components/coach/CoachFab";
+import { DirectImportBridge } from "@/components/integrations/DirectImportBridge";
 import { RouteTransitionBar } from "@/components/common/AppLoaders";
 import { LanguageSelector } from "@/components/common/LanguageSelector";
 import { Brand } from "@/components/layout/Brand";
@@ -418,6 +419,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
         </nav>
+
+        {/* Match Importer 1.3.0: direct imports started from the extension popup. */}
+        <DirectImportBridge />
 
         {/* Floating Coach access at every width (UX-1 R-12 / M-10) — only once the account is
             activated (ONBOARDING 1.0: the Coach needs the player's matches). */}
