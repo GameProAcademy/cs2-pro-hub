@@ -62,7 +62,7 @@ afterEach(() => getMyTeam.mockReset());
 /** Server-renders `node`; `team` seeds the "my team" query (undefined = still loading). */
 function html(
   node: ReactNode,
-  { locale = "pt-BR", team }: { locale?: Locale; team?: unknown } = {},
+  { locale = "pt-BR", team }: { locale?: Locale | undefined; team?: unknown } = {},
 ) {
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false, retryOnMount: false, staleTime: Infinity } },
