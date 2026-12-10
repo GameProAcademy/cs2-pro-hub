@@ -236,4 +236,8 @@ export const m3PtPT = {
   "m3.imp.dialogHint":
     "Nada é enviado sem o seu clique. As demos seguem o carregamento normal do CS2 PRO, com verificação e sem duplicar.",
   "m3.imp.desktopOnly": "Disponível no Chrome ou Edge em computador.",
+  "m3.marketing.admin.invalidToken":
+    "O Sender recusou o token (SENDER_API_TOKEN inválido ou revogado). Gere um novo token no Sender e atualize o segredo no Lovable Cloud. Nada é enviado; os consentimentos ficam na fila.",
+  "m3.marketing.admin.unreachable":
+    "Não foi possível contactar o Sender agora. Nada foi criado; os consentimentos ficam na fila e a sincronização tenta de novo no próximo ciclo.",
 } as const;

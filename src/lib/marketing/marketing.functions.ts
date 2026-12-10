@@ -41,7 +41,7 @@ export const setMyMarketingConsent = createServerFn({ method: "POST" })
 
 export interface MarketingAdminView {
   provider: string;
-  state: "ok" | "not_configured";
+  state: "ok" | "not_configured" | "invalid_token" | "unreachable";
   groups: Record<string, boolean> | null;
   overview: {
     byLocale: Record<string, number>;
@@ -65,12 +65,20 @@ export const adminMarketingStatus = createServerFn({ method: "GET" })
     const { getMarketingProvider } = await import("@/lib/marketing/sender.server");
     const provider = getMarketingProvider();
     let groups: Record<string, boolean> | null = null;
+    let state: MarketingAdminView["state"] = provider.state;
     if (provider.state === "ok") {
-      const g = await provider.groups().catch(() => null);
-      const { MARKETING_LOCALES } = await import("@/lib/marketing/provider");
-      groups = g ? Object.fromEntries(MARKETING_LOCALES.map((l) => [l, Boolean(g[l])])) : null;
+      // A present token is not proof it works: check it live (one read-only call).
+      const health = provider.health
+        ? await provider.health().catch(() => "unreachable" as const)
+        : "ok";
+      state = health;
+      if (health === "ok") {
+        const g = await provider.groups().catch(() => null);
+        const { MARKETING_LOCALES } = await import("@/lib/marketing/provider");
+        groups = g ? Object.fromEntries(MARKETING_LOCALES.map((l) => [l, Boolean(g[l])])) : null;
+      }
     }
-    return { provider: provider.name, state: provider.state, groups, overview };
+    return { provider: provider.name, state, groups, overview };
   });
 
 export const adminMarketingAction = createServerFn({ method: "POST" })
@@ -95,7 +103,8 @@ export const adminMarketingAction = createServerFn({ method: "POST" })
     });
     if (data.action === "ensure_groups") {
       const g = await provider.ensureGroups();
-      return { state: "ok" as const, groups: g ? Object.keys(g).length : 0 };
+      if (!g) return { state: "unreachable" as const };
+      return { state: "ok" as const, groups: Object.keys(g).length };
     }
     const { runMarketingSync } = await import("@/lib/marketing/marketingSync.server");
     const r = await runMarketingSync(supabaseAdmin as Db, provider, 100);

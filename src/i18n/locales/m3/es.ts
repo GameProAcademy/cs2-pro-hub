@@ -238,4 +238,8 @@ export const m3Es = {
   "m3.imp.dialogHint":
     "Nada se envía sin tu clic. Las demos siguen la subida normal de CS2 PRO, verificadas y sin duplicar.",
   "m3.imp.desktopOnly": "Disponible en Chrome o Edge en ordenador.",
+  "m3.marketing.admin.invalidToken":
+    "Sender rechazó el token (SENDER_API_TOKEN inválido o revocado). Crea un token nuevo en Sender y actualiza el secreto en Lovable Cloud. No se envía nada; los consentimientos esperan en la cola.",
+  "m3.marketing.admin.unreachable":
+    "No se pudo contactar con Sender ahora. No se creó nada; los consentimientos esperan en la cola y la sincronización lo reintenta en el próximo ciclo.",
 } as const;

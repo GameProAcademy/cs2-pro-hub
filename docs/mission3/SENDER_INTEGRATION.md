@@ -4,7 +4,7 @@
 
 - `src/lib/marketing/provider.ts`:
   - interface neutra `MarketingProvider` com `status`, `groups`, `ensureGroups`, `upsert` e `remove`;
-  - versão de consentimento `MARKETING_CONSENT_VERSION = "marketing-v1-2026-12-09"`;
+  - versão de consentimento `MARKETING_CONSENT_VERSION = "marketing-v2-2026-12-10"` (v1 = 2026-12-09);
   - títulos dos 5 grupos de idioma (pt-BR, en, es, fr, pt-PT).
 - `sender.server.ts`:
   - implementação Sender na API v2 (`api.sender.net/v2`), com `trigger_automation: false`;
@@ -21,7 +21,9 @@
   - crons: `marketing-sync` a cada 10 min, via rota autenticada `/api/public/marketing-sync-cron`,
     e `marketing-sync-retention` diário (itens concluídos são apagados após 90 dias).
 - UI:
-  - caixa no cadastro, não pré-marcada;
+  - caixa no cadastro "Receber as novidades por e-mail.", **marcada por padrão** desde a v2 (decisão do
+    dono em 2026-12-10, ciente do risco LGPD/GDPR; o usuário pode desmarcar e isso nunca impede o
+    cadastro). Os Termos de Uso são uma caixa separada, registrada à parte (`terms_acceptances`);
   - `MarketingConsentCard` no perfil: ativar ou revogar, com a data;
   - `MarketingPanel` no admin, em Notificações: status, contagens, "Criar grupos que faltam" e
     "Sincronizar agora".
@@ -34,6 +36,34 @@
   dos demais.
 - A revogação remove o contato dos grupos no provedor no próximo ciclo.
 - Os grupos que faltam são criados só por ação explícita do admin.
+
+## Verificação do token e idempotência (2026-12-10)
+
+- `health()` faz uma leitura (`GET /groups`) antes de o admin mostrar "Sender configurado":
+  - 401/403 → `invalid_token` ("O Sender recusou o token…");
+  - 5xx ou falha de rede → `unreachable`;
+  - 200 → `ok`.
+- "Criar grupos que faltam" só cria grupos se a lista atual foi lida com sucesso. Se a leitura falhar,
+  nada é criado (evita grupos duplicados). Repetir o clique não cria nada novo.
+- Sincronização: 429 e 5xx ficam na fila (retryable); 4xx de validação falham. Remover ou apagar um
+  contato que o Sender não conhece conta como sucesso. Com token inválido nada é marcado como enviado.
+- Testes: `src/lib/marketing/__tests__/senderHardening.test.ts` e `m3Sender.test.ts` (fetch falso,
+  nenhuma chamada real).
+
+## Ativação em produção (2026-12-09, horário de Brasília)
+
+1. O dono criou `SENDER_API_TOKEN` no Lovable Cloud e respondeu "Secret salvo". O token nunca passou
+   por esta conversa, pelo repositório ou por logs.
+2. O painel ainda mostrava `not_configured`: o segredo só chega ao servidor publicado depois de um novo
+   publish. Foi feito o republish do main sem mudança de código (`29ee2083`, deploy `73b240e5`).
+3. Leitura: provedor `ok`; os 5 grupos estavam ausentes.
+4. Com autorização do dono: "Criar grupos que faltam" criou os 5 grupos
+   (CS2 PRO · Português (Brasil) / Português (Portugal) / English / Español / Français).
+5. Com autorização do dono: "Sincronizar agora". Resultado: fila 0, falhas 0. No banco,
+   `marketing_sync_outbox` tem 3 itens `done` (2 subscribe e 1 unsubscribe, pt-BR), sem erros. Há 1
+   contato com consentimento, no grupo pt-BR.
+6. Não houve importação em massa, contatos falsos, campanhas nem automações
+   (`trigger_automation: false` em todas as chamadas).
 
 ## Ativação (ação externa)
 

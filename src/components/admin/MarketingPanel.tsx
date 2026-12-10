@@ -31,7 +31,11 @@ export function MarketingPanel() {
         {d
           ? configured
             ? t(tk("m3.marketing.admin.ok"))
-            : t(tk("m3.marketing.admin.notConfigured"))
+            : d.state === "invalid_token"
+              ? t(tk("m3.marketing.admin.invalidToken"))
+              : d.state === "unreachable"
+                ? t(tk("m3.marketing.admin.unreachable"))
+                : t(tk("m3.marketing.admin.notConfigured"))
           : "…"}
       </p>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">

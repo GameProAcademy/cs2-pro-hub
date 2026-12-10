@@ -242,4 +242,8 @@ export const m3Fr = {
   "m3.imp.dialogHint":
     "Rien n'est envoyé sans votre clic. Les démos suivent l'envoi normal de CS2 PRO, vérifiées et sans doublon.",
   "m3.imp.desktopOnly": "Disponible sur Chrome ou Edge sur ordinateur.",
+  "m3.marketing.admin.invalidToken":
+    "Sender a refusé le jeton (SENDER_API_TOKEN invalide ou révoqué). Créez un nouveau jeton dans Sender et mettez à jour le secret dans Lovable Cloud. Rien n'est envoyé ; les consentements attendent dans la file.",
+  "m3.marketing.admin.unreachable":
+    "Impossible de joindre Sender pour le moment. Rien n'a été créé ; les consentements attendent dans la file et la synchronisation réessaie au prochain cycle.",
 } as const;

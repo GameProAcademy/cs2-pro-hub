@@ -235,4 +235,8 @@ export const m3En = {
   "m3.imp.dialogHint":
     "Nothing is sent without your click. Demos follow the normal CS2 PRO upload, verified and never duplicated.",
   "m3.imp.desktopOnly": "Available on Chrome or Edge on a computer.",
+  "m3.marketing.admin.invalidToken":
+    "Sender rejected the token (SENDER_API_TOKEN invalid or revoked). Create a new token in Sender and update the secret in Lovable Cloud. Nothing is sent; consents wait in the queue.",
+  "m3.marketing.admin.unreachable":
+    "Could not reach Sender right now. Nothing was created; consents wait in the queue and sync retries on the next cycle.",
 } as const;
