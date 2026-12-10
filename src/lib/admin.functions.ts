@@ -886,7 +886,48 @@ export const setAdminUserStatus = createServerFn({ method: "POST" })
       throw auditError;
     }
 
+    // 2026-12-10: the person is told what happened (their language). Never blocks the action.
+    if (previousStatus !== data.status) {
+      const { sendAccountNoticeSafely } = await import("@/lib/account/accountNotices.server");
+      await sendAccountNoticeSafely(
+        data.userId,
+        data.status === "active" ? "reactivated_admin" : "deactivated_admin",
+        new Date().toISOString(),
+      );
+    }
+
     return { ok: true };
+  });
+
+export const adminGetLifecycleSettings = createServerFn({ method: "GET" })
+  .middleware([requireActiveAccount])
+  .handler(async ({ context }) => {
+    await resolveAdmin(context as Ctx);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await ((context as Ctx).supabase as any).rpc(
+      "admin_get_lifecycle_settings",
+    );
+    if (error || !data) throw new Error(FAILED);
+    return data as { inactivityEnabled: boolean; updatedAt: string };
+  });
+
+export const adminSetLifecycleSettings = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({ inactivityEnabled: z.boolean() }).strict().parse(input),
+  )
+  .middleware([requireActiveAccount])
+  .handler(async ({ data, context }) => {
+    await resolveAdmin(context as Ctx);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: saved, error } = await ((context as Ctx).supabase as any).rpc(
+      "admin_set_lifecycle_settings",
+      { _inactivity_enabled: data.inactivityEnabled },
+    );
+    if (error || !saved) throw new Error(FAILED);
+    await writeAuditLog(context as Ctx, "LIFECYCLE_SETTINGS_UPDATED", null, {
+      inactivity_enabled: data.inactivityEnabled,
+    });
+    return saved as { inactivityEnabled: boolean; updatedAt: string };
   });
 
 export const createPlayerUser = createServerFn({ method: "POST" })
@@ -1055,6 +1096,12 @@ export const bulkSetAdminUserStatus = createServerFn({ method: "POST" })
           { status: data.status, previous_status: previousStatus, bulk: true },
         );
         results.push({ userId, outcome: "applied" });
+        const { sendAccountNoticeSafely } = await import("@/lib/account/accountNotices.server");
+        await sendAccountNoticeSafely(
+          userId,
+          data.status === "active" ? "reactivated_admin" : "deactivated_admin",
+          new Date().toISOString(),
+        );
       } catch {
         // No unaudited transition may persist.
         await supabase.from("profiles").update({ status: previousStatus }).eq("id", userId);

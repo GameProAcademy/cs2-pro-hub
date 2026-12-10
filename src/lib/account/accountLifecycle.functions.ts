@@ -96,5 +96,10 @@ export const reactivateMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<{ reactivated: boolean }> => {
     const { data } = await (context.supabase as Db).rpc("reactivate_my_account");
+    if (data === true) {
+      // 2026-12-10: confirmation in the person's language (never blocks the reactivation).
+      const { sendAccountNoticeSafely } = await import("@/lib/account/accountNotices.server");
+      await sendAccountNoticeSafely(context.userId, "reactivated_demo", new Date().toISOString());
+    }
     return { reactivated: data === true };
   });

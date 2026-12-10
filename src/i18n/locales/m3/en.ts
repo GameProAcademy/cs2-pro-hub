@@ -239,4 +239,33 @@ export const m3En = {
     "Sender rejected the token (SENDER_API_TOKEN invalid or revoked). Create a new token in Sender and update the secret in Lovable Cloud. Nothing is sent; consents wait in the queue.",
   "m3.marketing.admin.unreachable":
     "Could not reach Sender right now. Nothing was created; consents wait in the queue and sync retries on the next cycle.",
+  "m3.admin.settings.title": "Settings",
+  "m3.admin.settings.inactivity.label": "Inactivity reminders and deactivation",
+  "m3.admin.settings.inactivity.help":
+    "On: people without access for 7, 14, 21 and 28 days get an e-mail in their own language with a one-click sign-in button, and the account is deactivated at 30 days (always after the 28-day notice). Any access restarts the count. Off: no reminders and no deactivation for inactivity.",
+  "m3.admin.settings.inactivity.on": "On — inactivity reminders and deactivation are running.",
+  "m3.admin.settings.inactivity.off":
+    "Off — nobody gets reminders or is deactivated for inactivity.",
+  "m3.emailLink.signingIn": "Signing you in…",
+  "m3.emailLink.invalid.title": "This sign-in link is no longer valid",
+  "m3.emailLink.invalid.body":
+    "For your security, the e-mail button works only once, is valid for 7 days and stops working once you sign in another way. Sign in with your e-mail and password.",
+  "m3.emailLink.blocked.title": "This account is deactivated",
+  "m3.emailLink.blocked.body":
+    "Signing in isn't possible while the account is deactivated by the GamePro team. Contact support@gamepro.academy.",
+  "m3.emailLink.toLogin": "Go to sign in",
+  "m3.unsubscribe.title": "Stop receiving reminders",
+  "m3.unsubscribe.body":
+    "You'll stop getting the reminder e-mails at 7, 14 and 21 days without access. The notice 2 days before a deactivation for inactivity is still sent, because it's a notice about your account.",
+  "m3.unsubscribe.confirm": "Stop receiving",
+  "m3.unsubscribe.done.title": "Done",
+  "m3.unsubscribe.done.body":
+    "You won't receive the reminders anymore. Whenever you want to come back, just sign in to CS2 PRO.",
+  "m3.unsubscribe.invalid.title": "Invalid link",
+  "m3.unsubscribe.invalid.body":
+    "We couldn't use this link. Open the button straight from the most recent e-mail.",
+  "m3.accountSupport.title": "Contact support",
+  "m3.accountSupport.body":
+    "If your account was deactivated by the GamePro team and you want to request reactivation, write to the address below from the account's e-mail, explaining your case. The team reviews it and replies by e-mail.",
+  "m3.accountSupport.addressLabel": "Support e-mail",
 } as const;

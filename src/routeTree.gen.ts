@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AccountSupportRouteImport } from './routes/account-support'
 import { Route as ExtensionPrivacyRouteImport } from './routes/extension-privacy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -18,6 +19,7 @@ import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticated/analysis'
@@ -46,6 +48,7 @@ import { Route as AuthenticatedTrainingRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedUtilityRouteImport } from './routes/_authenticated/utility'
 import { Route as AuthFaceitRouteImport } from './routes/auth/faceit'
+import { Route as AuthLinkRouteImport } from './routes/auth/link'
 import { Route as FaceitCallbackRouteImport } from './routes/faceit.callback'
 import { Route as FaceitLoginRouteImport } from './routes/faceit.login'
 import { Route as PPublicIdRouteImport } from './routes/p/$publicId'
@@ -107,6 +110,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountSupportRoute = AccountSupportRouteImport.update({
+  id: '/account-support',
+  path: '/account-support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExtensionPrivacyRoute = ExtensionPrivacyRouteImport.update({
   id: '/extension-privacy',
   path: '/extension-privacy',
@@ -140,6 +148,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
@@ -285,6 +298,11 @@ const AuthenticatedUtilityRoute = AuthenticatedUtilityRouteImport.update({
 const AuthFaceitRoute = AuthFaceitRouteImport.update({
   id: '/auth/faceit',
   path: '/auth/faceit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLinkRoute = AuthLinkRouteImport.update({
+  id: '/auth/link',
+  path: '/auth/link',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaceitCallbackRoute = FaceitCallbackRouteImport.update({
@@ -579,6 +597,7 @@ const ApiPublicIntegrationsSteamCallbackRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account-support': typeof AccountSupportRoute
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -586,6 +605,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/academy': typeof AuthenticatedAcademyRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
@@ -614,6 +634,7 @@ export interface FileRoutesByFullPath {
   '/upload': typeof AuthenticatedUploadRoute
   '/utility': typeof AuthenticatedUtilityRoute
   '/auth/faceit': typeof AuthFaceitRoute
+  '/auth/link': typeof AuthLinkRoute
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
   '/p/$publicId': typeof PPublicIdRoute
@@ -668,6 +689,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account-support': typeof AccountSupportRoute
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -675,6 +697,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
@@ -702,6 +725,7 @@ export interface FileRoutesByTo {
   '/upload': typeof AuthenticatedUploadRoute
   '/utility': typeof AuthenticatedUtilityRoute
   '/auth/faceit': typeof AuthFaceitRoute
+  '/auth/link': typeof AuthLinkRoute
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
   '/p/$publicId': typeof PPublicIdRoute
@@ -758,6 +782,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/account-support': typeof AccountSupportRoute
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -765,6 +790,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/analysis': typeof AuthenticatedAnalysisRoute
@@ -793,6 +819,7 @@ export interface FileRoutesById {
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/_authenticated/utility': typeof AuthenticatedUtilityRoute
   '/auth/faceit': typeof AuthFaceitRoute
+  '/auth/link': typeof AuthLinkRoute
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
   '/p/$publicId': typeof PPublicIdRoute
@@ -849,6 +876,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account-support'
     | '/extension-privacy'
     | '/login'
     | '/privacy'
@@ -856,6 +884,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/terms'
+    | '/unsubscribe'
     | '/admin'
     | '/academy'
     | '/analysis'
@@ -884,6 +913,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/utility'
     | '/auth/faceit'
+    | '/auth/link'
     | '/faceit/callback'
     | '/faceit/login'
     | '/p/$publicId'
@@ -938,6 +968,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account-support'
     | '/extension-privacy'
     | '/login'
     | '/privacy'
@@ -945,6 +976,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/terms'
+    | '/unsubscribe'
     | '/academy'
     | '/analysis'
     | '/arsenal'
@@ -972,6 +1004,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/utility'
     | '/auth/faceit'
+    | '/auth/link'
     | '/faceit/callback'
     | '/faceit/login'
     | '/p/$publicId'
@@ -1027,6 +1060,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/account-support'
     | '/extension-privacy'
     | '/login'
     | '/privacy'
@@ -1034,6 +1068,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/terms'
+    | '/unsubscribe'
     | '/_authenticated/admin'
     | '/_authenticated/academy'
     | '/_authenticated/analysis'
@@ -1062,6 +1097,7 @@ export interface FileRouteTypes {
     | '/_authenticated/upload'
     | '/_authenticated/utility'
     | '/auth/faceit'
+    | '/auth/link'
     | '/faceit/callback'
     | '/faceit/login'
     | '/p/$publicId'
@@ -1118,6 +1154,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AccountSupportRoute: typeof AccountSupportRoute
   ExtensionPrivacyRoute: typeof ExtensionPrivacyRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1125,7 +1162,9 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   AuthFaceitRoute: typeof AuthFaceitRoute
+  AuthLinkRoute: typeof AuthLinkRoute
   FaceitCallbackRoute: typeof FaceitCallbackRoute
   FaceitLoginRoute: typeof FaceitLoginRoute
   PPublicIdRoute: typeof PPublicIdRoute
@@ -1164,6 +1203,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-support': {
+      id: '/account-support'
+      path: '/account-support'
+      fullPath: '/account-support'
+      preLoaderRoute: typeof AccountSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/extension-privacy': {
@@ -1213,6 +1259,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy': {
@@ -1409,6 +1462,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/faceit'
       fullPath: '/auth/faceit'
       preLoaderRoute: typeof AuthFaceitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/link': {
+      id: '/auth/link'
+      path: '/auth/link'
+      fullPath: '/auth/link'
+      preLoaderRoute: typeof AuthLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faceit/callback': {
@@ -1908,6 +1968,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AccountSupportRoute: AccountSupportRoute,
   ExtensionPrivacyRoute: ExtensionPrivacyRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
@@ -1915,7 +1976,9 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   AuthFaceitRoute: AuthFaceitRoute,
+  AuthLinkRoute: AuthLinkRoute,
   FaceitCallbackRoute: FaceitCallbackRoute,
   FaceitLoginRoute: FaceitLoginRoute,
   PPublicIdRoute: PPublicIdRoute,
