@@ -9,7 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { playerLabel, teamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 
@@ -47,7 +47,7 @@ export function teamRoundScore(
 }
 
 export const listTeamMatches = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<TeamMatchRow[]>> => {
     const { data: tms, error } = await (context.supabase as Db)
@@ -133,7 +133,7 @@ export const listTeamMatches = createServerFn({ method: "GET" })
   });
 
 export const detectTeamMatches = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<{ found: number }>> => {
     const { data: n, error } = await (context.supabase as Db).rpc("team_detect_matches", {
@@ -146,7 +146,7 @@ export const detectTeamMatches = createServerFn({ method: "POST" })
 
 /** The member's preference: count my uploads as team demos (owner / `upload_demo` only). */
 export const setMyUploadAsTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ on: z.boolean() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<null>> => {
     const { error } = await (context.supabase as Db).rpc("set_my_upload_as_team", { _on: data.on });

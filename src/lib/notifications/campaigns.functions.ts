@@ -10,7 +10,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 import {
   CAMPAIGN_ACTIONS,
@@ -189,7 +189,7 @@ export function actionFrom(input: unknown): {
 
 // ------------------------------------------------------------------ reads
 export const getNotificationAdminContext = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ level: number; available: boolean }> => {
     const { data, error } = await dbOf(context).rpc("notification_admin_level");
     if (error) return { level: 0, available: campaignErrorFrom(error) !== "UNAVAILABLE" };
@@ -197,7 +197,7 @@ export const getNotificationAdminContext = createServerFn({ method: "GET" })
   });
 
 export const getNotificationAdminDashboard = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => rangeFrom(input))
   .handler(async ({ context, data }): Promise<Result<AdminDashboard>> => {
     if (!data) return { ok: false, error: "NOTIFICATION_RANGE_INVALID" };
@@ -209,7 +209,7 @@ export const getNotificationAdminDashboard = createServerFn({ method: "GET" })
   });
 
 export const listCampaigns = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<Result<CampaignView[]>> => {
     const db = dbOf(context);
     const { data: rows, error } = await db
@@ -235,7 +235,7 @@ export const listCampaigns = createServerFn({ method: "GET" })
   });
 
 export const getCampaignStats = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const id = (input as Record<string, unknown> | null)?.["id"];
     return { id: isUuid(id) ? id : null };
@@ -249,7 +249,7 @@ export const getCampaignStats = createServerFn({ method: "GET" })
   });
 
 export const listSegments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<Result<SegmentView[]>> => {
     const { data, error } = await dbOf(context)
       .from("notification_segments")
@@ -273,7 +273,7 @@ export const listSegments = createServerFn({ method: "GET" })
   });
 
 export const estimateAudience = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const v = (input ?? {}) as Record<string, unknown>;
     const kind = (CAMPAIGN_KINDS as readonly unknown[]).includes(v["kind"])
@@ -292,7 +292,7 @@ export const estimateAudience = createServerFn({ method: "POST" })
 
 // ------------------------------------------------------------------ writes (all audited in SQL)
 export const saveSegment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const v = (input ?? {}) as Record<string, unknown>;
     const name = typeof v["name"] === "string" ? v["name"].trim() : "";
@@ -311,7 +311,7 @@ export const saveSegment = createServerFn({ method: "POST" })
   });
 
 export const saveCampaign = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const v = (input ?? {}) as Record<string, unknown>;
     const patch = campaignPatchFrom(v["patch"]);
@@ -342,7 +342,7 @@ export const saveCampaign = createServerFn({ method: "POST" })
   );
 
 export const saveCampaignTranslation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => translationFrom(input))
   .handler(async ({ context, data }): Promise<Result<true>> => {
     if (!data) return { ok: false, error: "NOTIFICATION_CAMPAIGN_INVALID" };
@@ -356,7 +356,7 @@ export const saveCampaignTranslation = createServerFn({ method: "POST" })
   });
 
 export const approveCampaignTranslation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const v = (input ?? {}) as Record<string, unknown>;
     return isUuid(v["campaignId"]) && isLocale(v["locale"])
@@ -373,7 +373,7 @@ export const approveCampaignTranslation = createServerFn({ method: "POST" })
   });
 
 export const runCampaignAction = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => actionFrom(input))
   .handler(
     async ({
@@ -405,7 +405,7 @@ export const runCampaignAction = createServerFn({ method: "POST" })
 
 /** Test send: to the caller only (the database also accepts another staff member). */
 export const testSendCampaign = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const id = (input as Record<string, unknown> | null)?.["id"];
     return { id: isUuid(id) ? id : null };

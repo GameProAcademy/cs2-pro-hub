@@ -6,7 +6,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { GOAL_CODES, type GoalCode } from "@/lib/profile/taxonomy";
 
 export interface ProfileGoalView {
@@ -37,7 +37,7 @@ async function playerId(db: any, userId: string): Promise<string | null> {
 }
 
 export const getMyProfileGoals = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<ProfileGoalsView> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
@@ -81,7 +81,7 @@ export const getMyProfileGoals = createServerFn({ method: "GET" })
   });
 
 export const saveMyGoalNote = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const i = (input ?? {}) as { code?: unknown; title?: unknown; note?: unknown };
     if (!isGoal(i.code)) throw new Error("INVALID_GOAL");

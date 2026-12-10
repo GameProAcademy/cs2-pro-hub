@@ -193,7 +193,7 @@ describe("server boundary (source guards)", () => {
   it("service role only inside the handler; owner endpoints keep the session", () => {
     expect(fn).not.toMatch(/^import .*client\.server/m);
     expect(fn.slice(fn.indexOf("getMyPublicProfileSettings"))).toContain(
-      ".middleware([requireSupabaseAuth])",
+      ".middleware([requireActiveAccount])",
     );
     expect(fn.slice(fn.indexOf("setMyPublicProfile"))).toContain('.eq("user_id", context.userId)');
   });

@@ -14,7 +14,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { resolveAdmin, writeAuditLog, type Ctx } from "@/lib/admin.functions";
 import {
   CATALOG_LOCALES,
@@ -103,7 +103,7 @@ export interface CatalogLessonAdminRow {
 }
 
 export const listCatalogLessons = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const o = asObject(input);
     const page = typeof o["page"] === "number" && o["page"] >= 1 ? Math.floor(o["page"]) : 1;
@@ -155,7 +155,7 @@ export interface CatalogGroupAdminRow {
 }
 
 export const listCatalogGroups = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const ctx = ctxOf(context);
     await resolveAdmin(ctx);
@@ -184,7 +184,7 @@ export const listCatalogGroups = createServerFn({ method: "GET" })
  * ------------------------------------------------------------------ */
 
 export const updateCatalogLesson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const o = asObject(input);
     const patch: Record<string, unknown> = {};
@@ -225,7 +225,7 @@ export const updateCatalogLesson = createServerFn({ method: "POST" })
   });
 
 export const createCatalogLesson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const o = asObject(input);
     const title = optText(o["title"], 300);
@@ -277,7 +277,7 @@ export const createCatalogLesson = createServerFn({ method: "POST" })
   });
 
 export const deleteCatalogLesson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => ({ id: uuid(asObject(input)["id"]) }))
   .handler(async ({ context, data }) => {
     const ctx = ctxOf(context);
@@ -289,7 +289,7 @@ export const deleteCatalogLesson = createServerFn({ method: "POST" })
   });
 
 export const updateCatalogGroup = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const o = asObject(input);
     const patch: Record<string, unknown> = {};
@@ -325,7 +325,7 @@ export const updateCatalogGroup = createServerFn({ method: "POST" })
   });
 
 export const updateCatalogCourse = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const o = asObject(input);
     const patch: Record<string, unknown> = {};
@@ -418,7 +418,7 @@ async function selectIn<T>(
 }
 
 export const importCatalog = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const o = asObject(input);
     return {

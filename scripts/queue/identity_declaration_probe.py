@@ -21,6 +21,8 @@ Synthetic fixtures only; never evidence about the managed database's data.
 from __future__ import annotations
 
 import json
+
+import probe_session
 import os
 import subprocess
 import sys
@@ -117,8 +119,9 @@ def script(a: dict, b: dict) -> str:
     # 6. Stale expected key.
     out += [call("stale", job_a, a["user"], payload(a["pk"], "self_declared_player", "manual:somebody-else"))]
     # 7. As B (authenticated): reads none of A's decisions; cannot execute the RPC.
-    claims = json.dumps({"sub": b["user"], "role": "authenticated"})
-    out += ["SET LOCAL ROLE authenticated;\n",
+    claims = probe_session.claims(b["user"])
+    out += ["RESET ROLE;\n", probe_session.ensure_session_sql(b["user"]) + "\n",
+            "SET LOCAL ROLE authenticated;\n",
             f"SELECT set_config('request.jwt.claim.sub', '{b['user']}', true);\n",
             f"SELECT set_config('request.jwt.claims', '{claims}', true);\n",
             count("b_reads_a_decisions", decisions_a),

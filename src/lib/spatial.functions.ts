@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import { loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
 import { buildMatchRounds } from "@/lib/roundContext";
@@ -70,7 +70,7 @@ export interface SpatialHeatmapResponse {
 }
 
 export const getSpatialHeatmap = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => spatialHeatmapInput.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<SpatialHeatmapResponse> =>
     readSpatialHeatmap(context.supabase, context.userId, data),

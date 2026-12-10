@@ -295,7 +295,7 @@ describe("security", () => {
   it("every identity server function requires the caller's session and resolves the player server-side", () => {
     const src = read("src/lib/coachIdentity.functions.ts");
     expect(src.match(/createServerFn\(/g)).toHaveLength(3);
-    expect(src.match(/\.middleware\(\[requireSupabaseAuth\]\)/g)).toHaveLength(3);
+    expect(src.match(/\.middleware\(\[requireActiveAccount\]\)/g)).toHaveLength(3);
     expect(src).toMatch(/ownPlayerIds\(db, userId, "COACH"\)/);
     expect(src).toMatch(/\.inputValidator\(\(input: unknown\) => identityFrom\(input\)\)/);
     expect(src).not.toMatch(/service_role|serviceRpc|SERVICE_ROLE|supabaseAdmin/);

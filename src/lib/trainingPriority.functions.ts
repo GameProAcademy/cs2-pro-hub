@@ -5,12 +5,12 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadPlayerDna } from "@/lib/playerData.functions";
 import { computePrioritiesV2, type PriorityResultV2 } from "@/lib/training/priorityV2";
 
 export const getTrainingPriorities = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<PriorityResultV2> => {
     const { rows } = await loadPlayerDna(context.supabase, context.userId);
     return computePrioritiesV2(rows);

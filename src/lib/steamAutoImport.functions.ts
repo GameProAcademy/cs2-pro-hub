@@ -18,7 +18,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { readVerifiedSteamId64 } from "@/lib/identity/verifiedSteam";
 import { ownPlayerIds } from "@/lib/playerData.functions";
 import { AUTH_CODE_RE } from "@/lib/steam/autoimport/historyApi.server";
@@ -238,7 +238,7 @@ async function loadMatches(userId: string, limit = 60): Promise<SteamMatchView[]
 /* --------------------------------------------------------------- status */
 
 export const getSteamAutoImportStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SteamImportStatus> => {
     const a = await access(context);
     const empty = countStates([]);
@@ -301,7 +301,7 @@ export const getSteamAutoImportStatus = createServerFn({ method: "GET" })
   });
 
 export const listSteamDiscoveredMatches = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SteamMatchView[]> => {
     const a = await access(context);
     if (!a.enabled) return [];
@@ -319,7 +319,7 @@ const connectSchema = z.object({
 });
 
 export const connectSteamMatchHistory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => input)
   .handler(
     async ({
@@ -405,7 +405,7 @@ export const connectSteamMatchHistory = createServerFn({ method: "POST" })
   );
 
 export const syncSteamMatchHistoryNow = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(
     async ({
       context,
@@ -444,7 +444,7 @@ export const syncSteamMatchHistoryNow = createServerFn({ method: "POST" })
   );
 
 export const setSteamAutoSync = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ enabled: z.boolean() }).parse(input))
   .handler(async ({ context, data }): Promise<Fail | { ok: true }> => {
     const a = await access(context);
@@ -463,7 +463,7 @@ export const setSteamAutoSync = createServerFn({ method: "POST" })
 
 /** Erases the encrypted code immediately. Discovered matches and processed demos are kept. */
 export const revokeSteamMatchHistory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<Fail | { ok: true }> => {
     const a = await access(context);
     if (!a.enabled) return { ok: false, reason: "DISABLED" };
@@ -512,7 +512,7 @@ const gcpdSchema = z.object({
  * demo the browser may acquire now.
  */
 export const reportSteamGcpdMatches = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => input)
   .handler(async ({ context, data }): Promise<Fail | { ok: true; acquire: string[] }> => {
     const parsed = gcpdSchema.safeParse(data);
@@ -580,7 +580,7 @@ export const reportSteamGcpdMatches = createServerFn({ method: "POST" })
 
 /** After the EXISTING upload flow returned a demo job for an acquired Steam demo. */
 export const linkSteamDemoUpload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ valveMatchId: z.string().regex(/^\d{1,20}$/), jobId: z.string().uuid() })
@@ -626,7 +626,7 @@ export const linkSteamDemoUpload = createServerFn({ method: "POST" })
 
 const ACQ_ERROR_RE = /^[A-Z0-9_]{2,64}$/;
 export const markSteamAcquisitionFailed = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

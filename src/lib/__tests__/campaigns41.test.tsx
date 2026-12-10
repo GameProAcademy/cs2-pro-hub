@@ -308,7 +308,7 @@ describe("UI and wiring", () => {
 
   it("admin server functions use the caller's session, never the service role", () => {
     const src = read("src/lib/notifications/campaigns.functions.ts");
-    expect(src).toContain("requireSupabaseAuth");
+    expect(src).toContain("requireActiveAccount");
     expect(src).not.toMatch(/service_role|supabaseAdmin|SERVICE_ROLE/);
     expect(src).not.toMatch(/\.from\("notification_campaigns"\)\s*\.(insert|update|upsert|delete)/);
     expect(src).toContain('"notification_campaign_test_send"');

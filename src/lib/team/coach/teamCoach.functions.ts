@@ -8,7 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   TEAM_COACH_HOURLY_LIMIT,
   TEAM_COACH_MAX_QUESTION,
@@ -64,7 +64,7 @@ async function teamContext(db: Db, teamId: string): Promise<string> {
 
 /** The caller's own conversation with the Team Assistant (never another member's). */
 export const getTeamAssistantHistory = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<TeamResult<{ messages: TeamAssistantMessage[] }>> => {
     const db = context.supabase as Db;
     const { data: teamId } = await db.rpc("my_active_team");
@@ -99,7 +99,7 @@ export const getTeamAssistantHistory = createServerFn({ method: "GET" })
  * a double Enter cannot run two generations.
  */
 export const askTeamAssistant = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

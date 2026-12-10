@@ -11,7 +11,7 @@ import { COMPLEMENTARY } from "@/lib/training/trainingPlan";
 import { computePrioritiesV2 } from "@/lib/training/priorityV2";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { CATALOG_LOCALES, type CatalogLocale } from "@/lib/catalog/catalogCore";
 import { fetchCatalogCandidates } from "@/lib/catalog/catalogData.server";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
@@ -26,7 +26,7 @@ export interface TrainingPlanResult {
 }
 
 export const getTrainingPlan = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const locale = (input as { locale?: unknown } | null)?.locale;
     return {

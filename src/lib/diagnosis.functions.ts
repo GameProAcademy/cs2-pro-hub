@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import {
   buildDeathContexts,
@@ -92,7 +92,7 @@ export const deathReviewInput = z.object({ matchId: z.string().uuid().optional()
 export const DEATH_REVIEW_MAX_MATCHES = 50;
 
 export const getMatchDeathReview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => deathReviewInput.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<DeathReviewResponse> => {
     const overview = await loadPlayerOverview(context.supabase, context.userId);
@@ -148,7 +148,7 @@ export const getMatchDeathReview = createServerFn({ method: "GET" })
   });
 
 export const getDeathPatterns = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<DeathPatternsResponse> => {
     const overview = await loadPlayerOverview(context.supabase, context.userId);
     return loadDeathPatterns(context.supabase, context.userId, overview.matches);
@@ -200,7 +200,7 @@ export type DeathFeedbackResponse = { status: "SAVED" } | { status: "REFUSED" };
  * participant in that match, so a foreign event id is refused (REFUSED, no detail).
  */
 export const submitDeathFeedback = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => deathFeedbackInput.parse(input))
   .handler(async ({ context, data }): Promise<DeathFeedbackResponse> => {
     const rule = data.ruleId === WHOLE_REVIEW ? null : data.ruleId;

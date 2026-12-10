@@ -5,11 +5,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadArsenalPayload, type ArsenalPayload } from "@/lib/arsenal/transport";
 
 export const getMyArsenal = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<ArsenalPayload> => {
     const payload = await loadArsenalPayload(context.supabase, context.userId);
     return payload ?? { metas: [], k: [], u: [], importedMatches: 0, capped: 0 };
@@ -18,7 +18,7 @@ export const getMyArsenal = createServerFn({ method: "GET" })
 const matchInput = z.object({ matchId: z.string().uuid() }).strict();
 
 export const getMatchArsenal = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => matchInput.parse(input))
   .handler(async ({ context, data }): Promise<ArsenalPayload | null> =>
     loadArsenalPayload(context.supabase, context.userId, data.matchId),

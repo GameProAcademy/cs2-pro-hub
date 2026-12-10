@@ -486,11 +486,11 @@ describe("reads are the player's own, through RLS, and read-only", () => {
   it("X-ray and DNA history use the caller's session, own player ids and no writes", () => {
     const src = read("src/lib/xray.functions.ts");
     // Fase 2.1 added getDnaSummary: three server functions, each authenticated.
-    expect((src.match(/\.middleware\(\[requireSupabaseAuth\]\)/g) ?? []).length).toBe(3);
+    expect((src.match(/\.middleware\(\[requireActiveAccount\]\)/g) ?? []).length).toBe(3);
     for (const fn of ["getXRay", "getDnaHistory", "getDnaSummary"])
       expect(src).toMatch(
         new RegExp(
-          `export const ${fn} = createServerFn\\(\\{ method: "GET" \\}\\)\\s*\\.middleware\\(\\[requireSupabaseAuth\\]\\)`,
+          `export const ${fn} = createServerFn\\(\\{ method: "GET" \\}\\)\\s*\\.middleware\\(\\[requireActiveAccount\\]\\)`,
         ),
       );
     expect(src).not.toMatch(/supabaseAdmin|service_role|client\.server/);

@@ -15,7 +15,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   COUNTRY_CODES,
   EXPERIENCE_CODES,
@@ -216,13 +216,13 @@ async function readProfilePayload(
 }
 
 export const getPlayerProfile = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<PlayerProfilePayload> =>
     readProfilePayload(context.supabase, context.userId),
   );
 
 export const savePlayerProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: SavePlayerProfileInput) => saveSchema.parse(input))
   .handler(async ({ data, context }): Promise<PlayerProfilePayload> => {
     const { supabase, userId } = context;

@@ -29,7 +29,7 @@ describe("Phase 1 probe — input", () => {
 
 describe("Phase 1 probe — guarantees (source)", () => {
   it("is master-admin only and uses the caller's own OpenID-verified SteamID (never one from the browser)", () => {
-    expect(SRC).toMatch(/\.middleware\(\[requireSupabaseAuth\]\)/);
+    expect(SRC).toMatch(/\.middleware\(\[requireActiveAccount\]\)/);
     expect(SRC).toMatch(/rpc\("is_admin_master"/);
     expect(SRC.indexOf('rpc("is_admin_master"')).toBeLessThan(SRC.indexOf("walkHistory({"));
     expect(SRC).toMatch(/readVerifiedSteamId64\(context\.supabase, id\)/);

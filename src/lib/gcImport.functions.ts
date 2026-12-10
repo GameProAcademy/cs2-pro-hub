@@ -16,7 +16,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { readVerifiedSteamId64 } from "@/lib/identity/verifiedSteam";
 import { ownPlayerIds } from "@/lib/playerData.functions";
 import {
@@ -194,7 +194,7 @@ async function loadImports(
 }
 
 export const getGcImportStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<GcImportStatus> => {
     const a = await access(context);
     const empty = countStates([]);
@@ -229,7 +229,7 @@ export const getGcImportStatus = createServerFn({ method: "GET" })
   });
 
 export const listGcImports = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<GcImportView[]> => {
     const a = await access(context);
     if (!a.enabled || !(await storageReady())) return [];
@@ -258,7 +258,7 @@ const reportSchema = z.object({
 });
 
 export const reportGcMatches = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => input)
   .handler(async ({ context, data }): Promise<Fail | { ok: true; acquire: string[] }> => {
     const parsed = reportSchema.safeParse(data);
@@ -307,7 +307,7 @@ export const reportGcMatches = createServerFn({ method: "POST" })
   });
 
 export const linkGcDemoUpload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ gcMatchId: z.string().regex(/^\d{1,12}$/), jobId: z.string().uuid() }).parse(input),
   )
@@ -349,7 +349,7 @@ export const linkGcDemoUpload = createServerFn({ method: "POST" })
   });
 
 export const markGcAcquisitionFailed = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

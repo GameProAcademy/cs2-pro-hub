@@ -8,7 +8,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database, Json } from "@/integrations/supabase/types";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
@@ -100,7 +100,7 @@ export interface AdminRawAuditForensics {
 }
 
 export const getAdminRawAuditForensics = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }): Promise<AdminRawAuditForensics> => {
     await requireMaster(context as Ctx);
@@ -251,7 +251,7 @@ export interface AdminPipelineOverview {
 }
 
 export const getAdminPipelineOverview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<AdminPipelineOverview> => {
     await requireMaster(context as Ctx);
     const { supabase } = context as Ctx;
@@ -317,7 +317,7 @@ export const getAdminPipelineOverview = createServerFn({ method: "GET" })
 
 /** Master-triggered reprocessing of a single job. */
 export const adminRetryDemoJob = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await requireMaster(context as Ctx);
@@ -359,7 +359,7 @@ const controlledReplayInput = z.object({
 
 /** Reserves attempt 9, copies the preserved attempt-8 DEM, verifies it, then enqueues. */
 export const adminCreateControlledDemoReplay = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => controlledReplayInput.parse(input))
   .handler(async ({ data, context }) => {
     await requireMaster(context as Ctx);
@@ -508,7 +508,7 @@ export const adminCreateControlledDemoReplay = createServerFn({ method: "POST" }
  * private endpoint URL beyond its origin.
  */
 export const getAdminParserWorkerStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Ctx);
     const { probeParserWorker } = await import("@/lib/pipeline/parser/remoteParser.server");
@@ -519,7 +519,7 @@ export const getAdminParserWorkerStatus = createServerFn({ method: "GET" })
 
 /** Reports the fail-closed G.6-R cleanup gate; it never removes a DEM. */
 export const adminCleanupDemos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Ctx);
     const { recoverStaleJobs } = await import("@/lib/pipeline/jobs.server");

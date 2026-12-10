@@ -14,6 +14,8 @@ managed database's data, only about the policies the migrations create.
 from __future__ import annotations
 
 import json
+
+import probe_session
 import os
 import subprocess
 import sys
@@ -96,8 +98,8 @@ END $v$;
 def as_user(user: str | None) -> str:
     if user is None:
         return "SET LOCAL ROLE anon;\nSELECT set_config('request.jwt.claims', '{\"role\":\"anon\"}', true);\n"
-    claims = json.dumps({"sub": user, "role": "authenticated"})
-    return (f"SET LOCAL ROLE authenticated;\nSELECT set_config('request.jwt.claim.sub', '{user}', true);\n"
+    claims = probe_session.claims(user)
+    return (f"RESET ROLE;\n{probe_session.ensure_session_sql(user)}\nSET LOCAL ROLE authenticated;\nSELECT set_config('request.jwt.claim.sub', '{user}', true);\n"
             f"SELECT set_config('request.jwt.claims', '{claims}', true);\n")
 
 

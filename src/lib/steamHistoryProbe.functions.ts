@@ -16,7 +16,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { readVerifiedSteamId64 } from "@/lib/identity/verifiedSteam";
 import { ownPlayerIds } from "@/lib/playerData.functions";
 import { AUTH_CODE_RE } from "@/lib/steam/autoimport/historyApi.server";
@@ -59,7 +59,7 @@ export function validateProbeInput(
 }
 
 export const probeSteamMatchHistory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => input)
   .handler(async ({ context, data }): Promise<SteamHistoryProbeReport> => {
     const { data: isMaster } = await context.supabase.rpc("is_admin_master", {

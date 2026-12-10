@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { ANNOTATION_SCHEMA_VERSION, shapesSchema, type Shape } from "@/lib/annotations/shapes";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -47,7 +47,7 @@ function toView(r: Record<string, unknown>): TacticalAnnotation | null {
 }
 
 export const listTacticalAnnotations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => listInput.parse(input))
   .handler(async ({ context, data }): Promise<TacticalAnnotation[]> => {
     const db = context.supabase as Db;
@@ -84,7 +84,7 @@ export type SaveAnnotationResult =
   { ok: true; id: string } | { ok: false; reason: "REFUSED" | "INVALID" };
 
 export const saveTacticalAnnotation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => saveInput.parse(input))
   .handler(async ({ context, data }): Promise<SaveAnnotationResult> => {
     const db = context.supabase as Db;
@@ -116,7 +116,7 @@ export const saveTacticalAnnotation = createServerFn({ method: "POST" })
   });
 
 export const deleteTacticalAnnotation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<{ ok: boolean }> => {
     const db = context.supabase as Db;

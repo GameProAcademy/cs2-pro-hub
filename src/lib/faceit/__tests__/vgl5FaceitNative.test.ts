@@ -51,7 +51,7 @@ describe("sync worker (source guards)", () => {
 describe("read surface", () => {
   const fn = read("src/lib/faceitMatches.functions.ts");
   it("is authenticated, owner-scoped and FACEIT-only", () => {
-    expect(fn).toContain(".middleware([requireSupabaseAuth])");
+    expect(fn).toContain(".middleware([requireActiveAccount])");
     expect(fn).toContain('.eq("user_id", context.userId)');
     expect(fn).toContain('.eq("data_source", "faceit")');
     expect(fn).not.toMatch(/client\.server|supabaseAdmin/);

@@ -4,7 +4,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { resolveAdmin, type Ctx } from "@/lib/admin.functions";
 import { MARKETING_CONSENT_VERSION } from "@/lib/marketing/provider";
 
@@ -19,7 +19,7 @@ export interface MyMarketingConsent {
 }
 
 export const getMyMarketingConsent = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MyMarketingConsent> => {
     const { data, error } = await (context.supabase as Db).rpc("my_marketing_consent");
     if (error) throw new Error("CONSENT_UNAVAILABLE");
@@ -27,7 +27,7 @@ export const getMyMarketingConsent = createServerFn({ method: "GET" })
   });
 
 export const setMyMarketingConsent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) => z.object({ granted: z.boolean() }).strict().parse(i))
   .handler(async ({ context, data }): Promise<MyMarketingConsent> => {
     const { data: out, error } = await (context.supabase as Db).rpc("set_my_marketing_consent", {
@@ -55,7 +55,7 @@ export interface MarketingAdminView {
 }
 
 export const adminMarketingStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MarketingAdminView> => {
     await resolveAdmin(context as unknown as Ctx);
     const { data: overview, error } = await (context.supabase as Db).rpc(
@@ -82,7 +82,7 @@ export const adminMarketingStatus = createServerFn({ method: "GET" })
   });
 
 export const adminMarketingAction = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) =>
     z
       .object({ action: z.enum(["ensure_groups", "sync_now"]) })

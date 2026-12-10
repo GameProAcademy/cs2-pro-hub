@@ -5,7 +5,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { opponentReport, type OppRound, type OpponentReport } from "@/lib/team/opponentReport";
 import { teamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
@@ -39,7 +39,7 @@ export interface TeamMatchOption {
 }
 
 export const listOpponents = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(
     async ({
@@ -87,7 +87,7 @@ export const listOpponents = createServerFn({ method: "GET" })
   );
 
 export const saveOpponent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -113,14 +113,14 @@ export const saveOpponent = createServerFn({ method: "POST" })
   );
 
 export const deleteOpponent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).strict().parse(input))
   .handler(({ context, data }) =>
     call(context.supabase, "delete_team_opponent", { _opponent_id: data.id }),
   );
 
 export const linkOpponentMatch = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ opponentId: z.string().uuid(), matchId: z.string().uuid(), on: z.boolean() })
@@ -136,7 +136,7 @@ export const linkOpponentMatch = createServerFn({ method: "POST" })
   );
 
 export const getOpponentReport = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ opponentId: z.string().uuid() }).strict().parse(input),
   )
@@ -251,7 +251,7 @@ export interface TeamEvent {
 }
 
 export const listTeamEvents = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -301,7 +301,7 @@ export const listTeamEvents = createServerFn({ method: "GET" })
   });
 
 export const saveTeamEvent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -333,6 +333,6 @@ export const saveTeamEvent = createServerFn({ method: "POST" })
   );
 
 export const deleteTeamEvent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).strict().parse(input))
   .handler(({ context, data }) => call(context.supabase, "delete_team_event", { _id: data.id }));

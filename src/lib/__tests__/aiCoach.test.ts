@@ -487,7 +487,7 @@ describe("AI Coach providers: OpenRouter primary, OpenAI fallback, no Gemini", (
 describe("AI Coach server wiring", () => {
   const src = readFileSync(resolve(__dirname, "../coach.functions.ts"), "utf8");
   it("authenticates, resolves the player from RLS and writes the coach reply only after ownership", () => {
-    expect(src.match(/middleware\(\[requireSupabaseAuth\]\)/g)).toHaveLength(2);
+    expect(src.match(/middleware\(\[requireActiveAccount\]\)/g)).toHaveLength(2);
     expect(src).toMatch(/ownPlayerIds\(db, context\.userId, "COACH"\)/);
     expect(src).toMatch(/\.eq\("player_id", playerId\)\s*\.maybeSingle\(\)/);
     // Fase 3.5 (intentional): every service-role write now goes through the reservation

@@ -8,7 +8,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { parseGamersClubProfileUrl } from "@/lib/gamersclub/gamersclub.url";
 
 export interface GamersClubLinkView {
@@ -21,7 +21,7 @@ export type SetGamersClubLinkResult =
   { ok: true; view: GamersClubLinkView } | { ok: false; error: string };
 
 export const getMyGamersClubLink = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<GamersClubLinkView> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
@@ -40,7 +40,7 @@ export const getMyGamersClubLink = createServerFn({ method: "GET" })
   });
 
 export const setMyGamersClubLink = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const raw = (input as { url?: unknown } | null)?.url;
     return { url: typeof raw === "string" ? raw.slice(0, 2048) : null };

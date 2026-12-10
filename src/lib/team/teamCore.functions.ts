@@ -10,7 +10,7 @@ import { z } from "zod";
 
 import { assertCountryInRegion } from "@/lib/team/teamRegions";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   activationRequestSchema,
   createTeamSchema,
@@ -93,7 +93,7 @@ const REQUEST_COLUMNS =
   "id, team_name, team_tag, description, region, country, languages, competitive_goal, status, decision_reason, created_at, decided_at";
 
 export const getMyTeamState = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MyTeamState> => {
     const db = context.supabase as Db;
     const [member, request, profile] = await Promise.all([
@@ -135,7 +135,7 @@ export const getMyTeamState = createServerFn({ method: "GET" })
   });
 
 export const requestTeamActivation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => assertCountryInRegion(activationRequestSchema.parse(input)))
   .handler(async ({ context, data }): Promise<TeamResult<{ id: string }>> => {
     const { data: id, error } = await (context.supabase as Db).rpc("request_team_activation", {
@@ -177,7 +177,7 @@ export const requestTeamActivation = createServerFn({ method: "POST" })
   });
 
 export const updateTeamActivationRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     assertCountryInRegion(
       activationRequestSchema.extend({ requestId: z.string().uuid() }).strict().parse(input),
@@ -214,7 +214,7 @@ export const updateTeamActivationRequest = createServerFn({ method: "POST" })
   });
 
 export const cancelTeamActivationRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ requestId: z.string().uuid() }).strict().parse(input),
   )
@@ -226,7 +226,7 @@ export const cancelTeamActivationRequest = createServerFn({ method: "POST" })
   });
 
 export const createTeamFromRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => createTeamSchema.parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<{ id: string; slug: string }>> => {
     const { data: team, error } = await (context.supabase as Db).rpc("create_team_from_request", {
@@ -334,7 +334,7 @@ async function assertAdminMaster(db: Db, userId: string): Promise<boolean> {
 }
 
 export const adminListTeamRequests = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ status: z.enum(["open", "all"]).default("open") })
@@ -367,7 +367,7 @@ export const adminListTeamRequests = createServerFn({ method: "GET" })
   });
 
 export const adminDecideTeamRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => decisionSchema.parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<{ status: RequestStatus }>> => {
     const db = context.supabase as Db;
@@ -397,7 +397,7 @@ export const adminDecideTeamRequest = createServerFn({ method: "POST" })
   });
 
 export const adminListTeams = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<TeamResult<AdminTeamRow[]>> => {
     const db = context.supabase as Db;
     if (!(await assertAdminMaster(db, context.userId)))
@@ -451,7 +451,7 @@ export const adminListTeams = createServerFn({ method: "GET" })
   });
 
 export const adminTeamEvents = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ teamId: z.string().uuid().optional(), requestId: z.string().uuid().optional() })
@@ -483,7 +483,7 @@ export const adminTeamEvents = createServerFn({ method: "GET" })
   });
 
 export const adminSetTeamState = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => teamStateActionSchema.parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<{ status: TeamStatus }>> => {
     const db = context.supabase as Db;
@@ -576,7 +576,7 @@ export interface MyTeamView {
  * no SteamID, no user/player ids; members are addressed by their team_members id).
  */
 export const getMyTeam = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MyTeamView | null> => {
     const db = context.supabase as Db;
     const { data: me } = await db

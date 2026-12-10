@@ -8,6 +8,8 @@ kept only the last error and the next success cleared it.
 from __future__ import annotations
 
 import json
+
+import probe_session
 import sys
 from pathlib import Path
 
@@ -47,8 +49,8 @@ def failures(item: dict) -> list[dict]:
 
 
 def as_user(user: str, query: str) -> str:
-    claims = json.dumps({"sub": user, "role": "authenticated"})
-    return sql("begin; set local role authenticated; "
+    claims = probe_session.claims(user)
+    return sql(f"begin; {probe_session.ensure_session_sql(user)} set local role authenticated; "
                f"select set_config('request.jwt.claim.sub','{user}',true); "
                f"select set_config('request.jwt.claims','{claims}',true); "
                f"{query}; commit;").strip().splitlines()[-1]

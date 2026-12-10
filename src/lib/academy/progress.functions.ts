@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 export const TUTORIAL_PROGRESS_KEY = ["academy", "progress"] as const;
 
@@ -26,7 +26,7 @@ export interface TutorialProgressState {
 const MISSING = new Set(["42P01", "PGRST205", "PGRST202"]);
 
 export const getTutorialProgress = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<TutorialProgressState> => {
     const { data, error } = await context.supabase
       .from("guided_tour_progress" as never)
@@ -48,7 +48,7 @@ export const getTutorialProgress = createServerFn({ method: "GET" })
   });
 
 export const saveTutorialProgress = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

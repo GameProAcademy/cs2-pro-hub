@@ -12,7 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadPlayerDna } from "@/lib/playerData.functions";
 import {
   AREA_PAGE,
@@ -197,7 +197,7 @@ export async function loadOpenTrainingPlan(db: AnyDb): Promise<PlanView | null> 
 }
 
 export const getAdaptiveTraining = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<TrainingView> => {
     const db = context.supabase as unknown as AnyDb;
     const [ev, plans] = await Promise.all([
@@ -279,7 +279,7 @@ async function insertSessions(
 }
 
 export const createAdaptivePlan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => createPlanInput.parse(input))
   .handler(async ({ context, data }): Promise<CreatePlanResult> => {
     const ev = await evidence(context);
@@ -434,18 +434,18 @@ async function revise(
 
 /** Shows what a revision would change (nothing is saved). */
 export const proposeRevision = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => revisionInput.parse(input))
   .handler(({ context, data }) => revise(context, data, false));
 
 /** Saves the revision the player accepted, as a new version. */
 export const applyRevision = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => revisionInput.parse(input))
   .handler(({ context, data }) => revise(context, data, true));
 
 export const setPlanStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -479,7 +479,7 @@ export const setPlanStatus = createServerFn({ method: "POST" })
 
 /** A session counts only through this explicit action (opening a page never marks it). */
 export const logSession = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

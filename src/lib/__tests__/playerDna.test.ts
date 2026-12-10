@@ -69,7 +69,7 @@ describe("real Player DNA: observed signals only", () => {
   it("the server function reads only the caller's own features with the caller's session", () => {
     const source = readFileSync(resolve("src/lib/playerData.functions.ts"), "utf8");
     const fn = source.slice(source.indexOf("export const getRealPlayerDna"));
-    expect(fn).toContain(".middleware([requireSupabaseAuth])");
+    expect(fn).toContain(".middleware([requireActiveAccount])");
     expect(fn).toContain("loadPlayerDna(context.supabase, context.userId)");
     expect(fn).toContain('.eq("user_id", userId)');
     expect(fn).toContain('.from("match_features")');

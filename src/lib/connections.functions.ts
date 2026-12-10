@@ -7,7 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   isConnectionStatus,
   isDataSource,
@@ -30,7 +30,7 @@ export interface PlayerConnectionView {
  * the player has no player_profile row yet. Never returns tokens — none exist.
  */
 export const listMyConnections = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<PlayerConnectionView[]> => {
     const { supabase, userId } = context;
 

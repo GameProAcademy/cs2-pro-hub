@@ -14,7 +14,7 @@
 import { ownAvatarPath } from "@/lib/security/avatarPath";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 import {
   buildPublicProfile,
@@ -123,7 +123,7 @@ export interface PublicProfileSettings {
 }
 
 export const getMyPublicProfileSettings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<PublicProfileSettings> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
@@ -143,7 +143,7 @@ export const getMyPublicProfileSettings = createServerFn({ method: "GET" })
   });
 
 export const setMyPublicProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => ({
     isPublic: (input as { isPublic?: unknown } | null)?.isPublic === true,
   }))

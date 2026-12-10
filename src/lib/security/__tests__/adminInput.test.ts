@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/lib/security/requireActiveAccount", () => ({ requireActiveAccount: {} }));
 
 const { adminSearchTerm, createPlayerUserInput, listAdminUsersInput, updateAdminUserInput } =
   await import("@/lib/admin.functions");

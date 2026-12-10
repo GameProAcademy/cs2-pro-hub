@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   BOARD_TOOLS,
   boardShapeSchema,
@@ -74,7 +74,7 @@ const summary = (b: Record<string, unknown>): BoardSummary => ({
 });
 
 export const listBoards = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<BoardSummary[]> => {
     const { data } = await (context.supabase as Db)
       .from("team_boards")
@@ -86,7 +86,7 @@ export const listBoards = createServerFn({ method: "GET" })
   });
 
 export const createBoard = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -111,7 +111,7 @@ export const createBoard = createServerFn({ method: "POST" })
   });
 
 export const getBoard = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ boardId: z.string().uuid() }).strict().parse(input),
   )
@@ -164,7 +164,7 @@ export const getBoard = createServerFn({ method: "GET" })
   });
 
 export const boardOpsSince = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ boardId: z.string().uuid(), seq: z.number().int().min(0) })
@@ -199,7 +199,7 @@ const opSchema = z
   .refine((o) => o.op === "delete" || !!o.shape, "SHAPE_REQUIRED");
 
 export const applyBoardOps = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ boardId: z.string().uuid(), ops: z.array(opSchema).min(1).max(50) })
@@ -224,7 +224,7 @@ export const applyBoardOps = createServerFn({ method: "POST" })
   );
 
 export const updateBoard = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -253,7 +253,7 @@ export const updateBoard = createServerFn({ method: "POST" })
   });
 
 export const saveBoardVersion = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ boardId: z.string().uuid() }).strict().parse(input),
   )
@@ -320,7 +320,7 @@ async function matchFacts(ids: string[]) {
 }
 
 export const getBoardLink = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ boardId: z.string().uuid() }).strict().parse(input),
   )
@@ -344,7 +344,7 @@ export const getBoardLink = createServerFn({ method: "GET" })
 
 /** The team's own matches on the board's map (what `link_team_board` accepts). */
 export const listLinkableMatches = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ boardId: z.string().uuid() }).strict().parse(input),
   )
@@ -374,7 +374,7 @@ export const listLinkableMatches = createServerFn({ method: "GET" })
   });
 
 export const linkBoardToMatch = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

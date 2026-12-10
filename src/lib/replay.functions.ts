@@ -7,7 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
 import { stageTimer } from "@/lib/serverTiming";
 import {
@@ -86,7 +86,7 @@ export function roundAvailability(
 }
 
 export const getReplaySegment = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => replayInput.parse(input))
   .handler(async ({ context, data }): Promise<ReplayResponse> => {
     const { supabase, userId } = context;
@@ -268,7 +268,7 @@ export async function replaySegment(
 
 /** The caller's own matches for the replay selector (newest first, at most 50). */
 export const getReplayMatches = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const overview = await loadPlayerOverview(context.supabase, context.userId);
     return [...overview.matches]
@@ -288,7 +288,7 @@ export type MovementResponse =
  * of HIS matches (same ownership chain as the replay). Only his own trajectory leaves the server.
  */
 export const getMatchMovement = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ matchId: z.string().uuid() }).strict().parse(input),
   )
@@ -365,7 +365,7 @@ export type DetonationsResponse =
 
 /** VGL 7.0 — the caller's own grenade detonation points in one of his matches. */
 export const getMatchDetonations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ matchId: z.string().uuid() }).strict().parse(input),
   )

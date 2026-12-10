@@ -9,12 +9,12 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadPlayerDna } from "@/lib/playerData.functions";
 import { buildProScore, type ProScore } from "@/lib/proScore";
 
 export const getProScore = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<ProScore> => {
     const { rows } = await loadPlayerDna(context.supabase, context.userId);
     return buildProScore(rows);

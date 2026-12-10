@@ -13,6 +13,8 @@ stale workers) and what is not (a bound on redeliveries).
 from __future__ import annotations
 
 import json
+
+import probe_session
 import os
 import subprocess
 import sys
@@ -321,8 +323,12 @@ def s_ledger_single_terminal():
 
 
 def as_role(role: str, user: str | None, query: str) -> str:
-    claim = f"set local request.jwt.claim.sub = '{user}';" if user else ""
-    return sql(f"begin; set local role {role}; {claim} {query}; rollback;")
+    if not user:
+        return sql(f"begin; set local role {role}; {query}; rollback;")
+    claims = probe_session.claims(user)
+    return sql(f"begin; {probe_session.ensure_session_sql(user)} set local role {role}; "
+               f"set local request.jwt.claim.sub = '{user}'; "
+               f"select set_config('request.jwt.claims', '{claims}', true); {query}; rollback;")
 
 
 @scenario("client_roles_cannot_call_queue_or_persistence_functions")
@@ -359,7 +365,12 @@ def s_rls():
             assert "permission denied" in str(error), str(error)
             anon_count = 0
         assert (own_count, other_count, anon_count) == (1, 0, 0), (table, own_count, other_count, anon_count)
-        visible[table] = {"own": own_count, "other_user": other_count, "anon": anon_count}
+        # Security Hardening 1.0: the same owner with a token whose session is not live sees nothing.
+        sessionless = int(sql(f"begin; set local role authenticated; "
+                              f"select set_config('request.jwt.claims', '{json.dumps({'sub': mine['user'], 'role': 'authenticated'})}', true); "
+                              f"select count(*) from public.{table} where {column}='{own}'; rollback;").splitlines()[-1])
+        assert sessionless == 0, (table, "sessionless token", sessionless)
+        visible[table] = {"own": own_count, "other_user": other_count, "anon": anon_count, "own_without_live_session": sessionless}
     for query in (f"update public.demo_jobs set status='processed' where id='{mine['job']}' returning 1",
                   f"delete from public.demo_jobs where id='{mine['job']}' returning 1"):
         try:

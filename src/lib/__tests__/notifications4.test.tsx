@@ -300,7 +300,7 @@ describe("server wiring", () => {
   it("every server function is authenticated; identity comes from the session", () => {
     const fns = [...src.matchAll(/export const (\w+) = createServerFn/g)].map((m) => m[1]);
     expect(fns).toHaveLength(9);
-    expect((src.match(/\.middleware\(\[requireSupabaseAuth\]\)/g) ?? []).length).toBe(9);
+    expect((src.match(/\.middleware\(\[requireActiveAccount\]\)/g) ?? []).length).toBe(9);
     expect(src).not.toMatch(/data\.(userId|user_id|playerId|player_id)/);
     expect(src).toContain("p_user_id: context.userId");
   });

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { isCountryCode } from "@/lib/profile/taxonomy";
 import { regionOfCountry } from "@/lib/team/teamRegions";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   COACH_MODES,
   COMPETITIVE_GOALS,
@@ -68,7 +68,7 @@ const contactSchema = z.record(z.string(), z.string().max(300)).superRefine((obj
 });
 
 export const renameTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -97,7 +97,7 @@ export const renameTeam = createServerFn({ method: "POST" })
   );
 
 export const setCoachMode = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ teamId: uuid, coachMode: z.enum(COACH_MODES) })
@@ -112,7 +112,7 @@ export const setCoachMode = createServerFn({ method: "POST" })
   );
 
 export const updateTeamProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -158,7 +158,7 @@ export const updateTeamProfile = createServerFn({ method: "POST" })
   });
 
 export const setMemberRoles = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -182,7 +182,7 @@ export const setMemberRoles = createServerFn({ method: "POST" })
   );
 
 export const setMemberPermissions = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -200,7 +200,7 @@ export const setMemberPermissions = createServerFn({ method: "POST" })
   );
 
 export const setMyTeamPreferences = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ showPublicly: z.boolean().nullable(), fanoutOptOut: z.boolean().nullable() })
@@ -251,7 +251,7 @@ async function notifyVacancy(teamId: string): Promise<void> {
 }
 
 export const leaveTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const { data: me } = await (context.supabase as Db)
       .from("team_members")
@@ -265,7 +265,7 @@ export const leaveTeam = createServerFn({ method: "POST" })
   });
 
 export const removeMember = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ memberId: uuid }).strict().parse(input))
   .handler(async ({ context, data }) => {
     const { data: m } = await (context.supabase as Db)
@@ -279,7 +279,7 @@ export const removeMember = createServerFn({ method: "POST" })
   });
 
 export const transferOwnership = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ teamId: uuid, toMemberId: uuid }).strict().parse(input),
   )
@@ -291,7 +291,7 @@ export const transferOwnership = createServerFn({ method: "POST" })
   );
 
 export const archiveTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ teamId: uuid, confirmName: z.string().max(40) })

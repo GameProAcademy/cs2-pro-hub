@@ -10,7 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   COMPETITIVE_GOALS,
   TEAM_LANGUAGES,
@@ -185,7 +185,7 @@ export async function notifyTeamUsers(
 // ───────────────────────────────────────────── LFT ─────────────────────────────────────────────
 
 export const getMyLft = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ lft: LftProfile | null; publicProfile: boolean }> => {
     const db = context.supabase as Db;
     const [{ data: lft }, { data: profile }] = await Promise.all([
@@ -200,7 +200,7 @@ export const getMyLft = createServerFn({ method: "GET" })
   });
 
 export const saveMyLft = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => lftSchema.parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<null>> => {
     const { error } = await (context.supabase as Db).rpc("upsert_my_lft_profile", {
@@ -228,7 +228,7 @@ export const saveMyLft = createServerFn({ method: "POST" })
 // ───────────────────────────────────────────── recruitment (team side) ──────────────────────────
 
 export const getTeamRecruitment = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(
     async ({
@@ -270,7 +270,7 @@ export const getTeamRecruitment = createServerFn({ method: "GET" })
   );
 
 export const saveTeamRecruitment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ teamId: z.string().uuid(), recruiting: z.boolean(), listing: listingSchema })
@@ -374,7 +374,7 @@ export function matchesFilters(team: FinderTeam, f: FinderFilters): boolean {
 }
 
 export const listFinderTeams = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => finderFiltersSchema.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<FinderTeam[]> => {
     // Missão 3 (F13): the Team Finder is for players without a team. A member of a team gets
@@ -454,7 +454,7 @@ export const listFinderTeams = createServerFn({ method: "GET" })
 // ───────────────────────────────────────────── applications ────────────────────────────────────
 
 export const applyToTeam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => applicationSchema.parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<{ id: string }>> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -515,7 +515,7 @@ export interface MyApplication {
 }
 
 export const listMyApplications = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MyApplication[]> => {
     const db = context.supabase as Db;
     const { data: apps } = await db
@@ -554,7 +554,7 @@ export const listMyApplications = createServerFn({ method: "GET" })
   });
 
 export const cancelApplication = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ applicationId: z.string().uuid() }).strict().parse(input),
   )
@@ -581,7 +581,7 @@ export interface TeamApplicationRow {
 }
 
 export const listTeamApplications = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<TeamApplicationRow[]>> => {
     const db = context.supabase as Db;
@@ -638,7 +638,7 @@ export const listTeamApplications = createServerFn({ method: "GET" })
   });
 
 export const decideApplication = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({

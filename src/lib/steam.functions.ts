@@ -13,7 +13,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 import { deriveLinkState } from "./identity/linkState";
 import { maskSteamId64 } from "./steam/steam.openid";
@@ -33,7 +33,7 @@ function text(value: unknown): string | null {
 
 /** Reads the signed-in player's Steam state. Always from OUR database. */
 export const getSteamConnection = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SteamConnectionView> => {
     const { steamConfigStatus } = await import("./steam/steam.config.server");
     const status = steamConfigStatus();
@@ -140,7 +140,7 @@ export interface SyncSteamResult {
  * at most once every few minutes per player. A private profile keeps the link verified.
  */
 export const syncSteamConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SyncSteamResult> => {
     try {
       const { syncSteamProfile } = await import("./steam/steam.sync.server");
@@ -164,7 +164,7 @@ export interface StartSteamLinkResult {
  * and stored server-side, bound to this authenticated user, and never returned.
  */
 export const startSteamConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<StartSteamLinkResult> => {
     try {
       const { startSteamLinkAttempt } = await import("./steam/steam.openid.server");
@@ -180,7 +180,7 @@ export const startSteamConnection = createServerFn({ method: "POST" })
 
 /** Unlinks without deleting any historical data. */
 export const unlinkSteamConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ ok: boolean; errorCode?: SteamErrorCode }> => {
     try {
       const { unlinkSteamAccount } = await import("./steam/steam.connect.server");
@@ -213,7 +213,7 @@ export interface SteamDiagnostics {
 
 /** Master-admin diagnostics: booleans and counters only, never values. */
 export const getSteamDiagnostics = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SteamDiagnostics | null> => {
     const { data: isMaster } = await context.supabase.rpc("is_admin_master", {
       _user_id: context.userId,

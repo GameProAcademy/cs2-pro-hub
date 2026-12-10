@@ -12,7 +12,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { ONBOARDING_GATE_EFFECTIVE_AT, REQUIRED_VALID_MATCHES } from "@/config/onboarding";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadCoachExternalAccounts } from "@/lib/coach/steamContext";
 import type { ExternalLinkState } from "@/lib/identity/linkState";
 import { isProvenLink } from "@/lib/identity/linkState";
@@ -33,7 +33,7 @@ export interface ActivationState {
 }
 
 export const getActivationState = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<ActivationState> => {
     const { supabase, userId } = context;
     const [profile, admin, overview, player] = await Promise.all([

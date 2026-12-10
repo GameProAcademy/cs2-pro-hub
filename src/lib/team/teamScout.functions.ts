@@ -10,7 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { candidateFit, type CandidateFit } from "@/lib/team/candidateFit";
 import {
   playerLabel,
@@ -113,7 +113,7 @@ async function canScout(db: Db, teamId: string) {
 }
 
 export const listScoutPlayers = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => scoutFiltersSchema.parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<ScoutPage>> => {
     const perm = await canScout(context.supabase as Db, data.teamId);
@@ -225,7 +225,7 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
   });
 
 export const toggleFavorite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -248,7 +248,7 @@ export const toggleFavorite = createServerFn({ method: "POST" })
   });
 
 export const scheduleTryout = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -291,7 +291,7 @@ export const scheduleTryout = createServerFn({ method: "POST" })
   });
 
 export const updateTryout = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -312,7 +312,7 @@ export const updateTryout = createServerFn({ method: "POST" })
   });
 
 export const setTryoutResult = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -361,7 +361,7 @@ export interface TeamTryoutRow {
 }
 
 export const listTeamTryouts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<TeamTryoutRow[]>> => {
     const db = context.supabase as Db;
@@ -415,7 +415,7 @@ export interface MyTryoutRow {
 
 /** The player's own tryouts: date, status and team only (team notes stay with the team). */
 export const listMyTryouts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MyTryoutRow[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await (supabaseAdmin as Db)
