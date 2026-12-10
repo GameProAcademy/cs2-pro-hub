@@ -14,6 +14,7 @@ import {
   validatePasswordChange,
   type PasswordFormError,
 } from "@/lib/password";
+import { notifySecurityChange } from "@/lib/security/securityAlerts.functions";
 import { listTotpFactors, mfaStep, normalizeTotp, verifyTotp } from "@/lib/security/mfa";
 import { cn } from "@/lib/utils";
 
@@ -175,6 +176,7 @@ export function PasswordCard() {
       }
       reset();
       setSuccess(true);
+      void notifySecurityChange({ data: { event: "password_changed" } }).catch(() => null);
     } catch {
       setError(t("security.errorGeneric"));
     } finally {
