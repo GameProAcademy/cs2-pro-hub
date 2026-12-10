@@ -47,7 +47,7 @@ regional-indicator emoji left in `src/`**. Updated: `password.test.ts`, `vgl51Pu
 | Browser | Result | Evidence |
 |---|---|---|
 | Chrome (Linux, local production build) | 6/6 flag images loaded, 16×12 px | `docs/ui/flags-language-selector-chrome-linux.png` |
-| Chrome Windows (production) | see final report | — |
+| **Chrome 158 Windows (production, gamepro.network, 2026-12-10)** | language menu: BR/US/ES/FR/PT SVGs loaded (`naturalWidth>0`), profile country field shows the SVG flag — no letters | `docs/ui/flags-production-chrome158-windows-profile.jpg` |
 | Edge / Firefox / Opera (Windows, Linux) | not available in this environment — **external validation required** | — |
 
 SVG `<img>` rendering does not depend on installed fonts, which is the cause of the Windows
