@@ -34,7 +34,10 @@ const deps = (companion: DirectDeps["companion"]): DirectDeps => ({
     report: async (input) => {
       log.push({ kind: "steam.report", steamId64: input.steamId64, n: input.matches.length });
       if (input.steamId64 !== VERIFIED) return { ok: false, reason: "STEAM_ACCOUNT_MISMATCH" };
-      return { ok: true, acquire: input.matches.filter((m) => m.demoAvailable).map((m) => m.valveMatchId) };
+      return {
+        ok: true,
+        acquire: input.matches.filter((m) => m.demoAvailable).map((m) => m.valveMatchId),
+      };
     },
     link: async () => ({ ok: true }),
     fail: async (x) => void log.push({ kind: "steam.fail", ...x }),
@@ -44,7 +47,10 @@ const deps = (companion: DirectDeps["companion"]): DirectDeps => ({
     report: async (input) => {
       log.push({ kind: "gc.report", gcSteamId64: input.gcSteamId64, n: input.matches.length });
       if (input.gcSteamId64 !== VERIFIED) return { ok: false, reason: "GC_ACCOUNT_MISMATCH" };
-      return { ok: true, acquire: input.matches.filter((m) => m.demoAvailable).map((m) => m.gcMatchId) };
+      return {
+        ok: true,
+        acquire: input.matches.filter((m) => m.demoAvailable).map((m) => m.gcMatchId),
+      };
     },
     link: async () => ({ ok: true }),
     fail: async (x) => void log.push({ kind: "gc.fail", ...x }),
@@ -53,7 +59,13 @@ const deps = (companion: DirectDeps["companion"]): DirectDeps => ({
   submit: async (file, onProgress, signal) => {
     const h = await sha256(file);
     const dup = hashes.get(h);
-    log.push({ kind: "submit", name: file.name, size: file.size, sha256: h, duplicate: Boolean(dup) });
+    log.push({
+      kind: "submit",
+      name: file.name,
+      size: file.size,
+      sha256: h,
+      duplicate: Boolean(dup),
+    });
     if (dup) return { jobId: dup, duplicate: true };
     for (const p of [10, 35, 60, 85, 100]) {
       if (signal.aborted) throw Object.assign(new Error("CANCELLED"), { code: "CANCELLED" });
