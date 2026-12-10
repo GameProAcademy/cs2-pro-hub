@@ -131,7 +131,7 @@ describe("createPlayerAccount", () => {
 
 describe("createPlayerUser server function wiring", () => {
   const source = readFileSync(resolve("src/lib/admin.functions.ts"), "utf8");
-  const start = source.indexOf("export const createPlayerUser");
+  const start = source.indexOf("export const createPlayerUser = ");
   const body = source.slice(start, source.indexOf("export const", start + 1));
 
   it("is authenticated and authorises with resolveAdmin through createPlayerAccount", () => {
@@ -140,7 +140,9 @@ describe("createPlayerUser server function wiring", () => {
     expect(body).toContain('writeAuditLog(ctx, "USER_CREATED", targetUserId, metadata)');
     // The Auth Admin API is reached only through the injected dependencies.
     expect(body.match(/supabaseAdmin\.auth\.admin\.createUser\(/g)).toHaveLength(1);
-    expect(body).toContain("return createPlayerAccount(data, {");
+    expect(body).toMatch(
+      /return createPlayerAccount\(\s*\{ \.\.\.definedOnly\(data\), email: data\.email, password: data\.password \},/,
+    );
   });
 
   it("resolveAdmin fails closed on missing/inactive profile and non-master role", () => {
