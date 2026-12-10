@@ -186,6 +186,7 @@ function LoginPage() {
 
   return (
     <AuthLayout
+      legalLinks
       title={isForgot ? t("login.forgotTitle") : t("login.title")}
       subtitle={isForgot ? t("login.forgotSubtitle") : t("login.subtitle")}
     >

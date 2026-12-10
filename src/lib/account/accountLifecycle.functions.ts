@@ -65,11 +65,13 @@ export const checkSignIn = createServerFn({ method: "POST" })
 export const signupPrecheck = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
     z
-      .object({ email: z.string().trim().max(320) })
+      .object({ email: z.string().trim().max(320), termsAccepted: z.boolean().optional() })
       .strict()
       .parse(input),
   )
   .handler(async ({ data }): Promise<{ ok: boolean }> => {
+    // the Terms must be accepted to create an account from the form (2026-12-10)
+    if (data.termsAccepted === false) return { ok: false };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ip = trustedClientIp(getRequest()?.headers);
     const { data: banned } = await (supabaseAdmin as Db).rpc("account_ban_check", {
