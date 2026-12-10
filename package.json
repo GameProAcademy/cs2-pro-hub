@@ -15,7 +15,8 @@
     "verify:browser-parser-sealed": "node scripts/verify-browser-parser-build.mjs"
   },
   "overrides": {
-    "rolldown": "1.2.1"
+    "rolldown": "1.2.1",
+    "seroval": "1.6.11"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
