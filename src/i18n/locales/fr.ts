@@ -1352,6 +1352,7 @@ export const fr: Dictionary = {
   "real.dna.history.dimensions": "Dimensions avec indice",
   "real.dna.flagYes": "Oui",
   "real.dna.flagNo": "Non",
+  "captcha.required": "Veuillez valider la vérification anti-robot et réessayer.",
   "mfa.title": "Vérification en deux étapes",
   "mfa.subtitle":
     "En plus du mot de passe, la connexion demande un code à 6 chiffres de votre application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",

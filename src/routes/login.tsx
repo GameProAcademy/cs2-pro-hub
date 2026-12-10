@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { useTurnstile } from "@/components/security/Turnstile";
 import { useT, type TranslationKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { authErrorKey, fetchAccountStatus, isValidEmail } from "@/lib/auth";
@@ -61,6 +62,9 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Security Program Phase 3 — Turnstile; verified by the auth server (Lovable Cloud CAPTCHA).
+  const loginCaptcha = useTurnstile("login");
+  const resetCaptcha = useTurnstile("password_reset");
   // Mission 2 — automatic sign-in: a session already persisted by Supabase Auth (persistSession +
   // autoRefreshToken) goes straight to the app. getUser() checks it with the Auth server, so a
   // revoked or expired session is NOT reused: it is cleared locally and the form is shown.
@@ -117,11 +121,16 @@ function LoginPage() {
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
     if (!password) return setError(t("login.passwordRequired"));
 
+    if (loginCaptcha.enabled && !loginCaptcha.token && !loginCaptcha.failed)
+      return setError(t("captcha.required"));
+
     setLoading(true);
     const { data, error: signInError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
+      ...(loginCaptcha.token ? { options: { captchaToken: loginCaptcha.token } } : {}),
     });
+    loginCaptcha.reset();
 
     if (signInError || !data.user) {
       setLoading(false);
@@ -163,11 +172,15 @@ function LoginPage() {
 
     if (!email.trim()) return setError(t("login.emailRequired"));
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
+    if (resetCaptcha.enabled && !resetCaptcha.token && !resetCaptcha.failed)
+      return setError(t("captcha.required"));
 
     setLoading(true);
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
+      ...(resetCaptcha.token ? { captchaToken: resetCaptcha.token } : {}),
     });
+    resetCaptcha.reset();
     setLoading(false);
     // Rate limits / transport failures are surfaced; account existence never is.
     if (resetError && resetError.status && resetError.status >= 429) {
@@ -250,6 +263,7 @@ function LoginPage() {
           </p>
         ) : null}
 
+        {isForgot ? resetCaptcha.widget : loginCaptcha.widget}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading
             ? isForgot

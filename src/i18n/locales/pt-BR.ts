@@ -1348,6 +1348,7 @@ export const ptBR = {
   "real.dna.history.dimensions": "Dimensões com índice",
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
+  "captcha.required": "Confirme a verificação anti-robô e tente de novo.",
   "mfa.title": "Verificação em duas etapas",
   "mfa.subtitle":
     "Além da senha, o login pede um código de 6 dígitos do seu app autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",

@@ -1349,6 +1349,7 @@ export const es: Dictionary = {
   "real.dna.history.dimensions": "Dimensiones con índice",
   "real.dna.flagYes": "Sí",
   "real.dna.flagNo": "No",
+  "captcha.required": "Completa la verificación anti-bots e inténtalo de nuevo.",
   "mfa.title": "Verificación en dos pasos",
   "mfa.subtitle":
     "Además de la contraseña, el inicio de sesión pide un código de 6 dígitos de tu app autenticadora (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
