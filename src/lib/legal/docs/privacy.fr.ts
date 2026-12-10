@@ -246,7 +246,7 @@ export const privacyFr: LegalDoc = {
     {
       h: "29. Modifications de cette politique",
       p: [
-        "Cette politique peut être mise à jour pour refléter des changements du service, de la loi ou de nos pratiques. Les changements importants seront annoncés dans l'application ou par e-mail avant leur entrée en vigueur, dans la mesure du possible.",
+        "Cette Politique peut être mise à jour périodiquement afin de refléter des évolutions des services, des pratiques de traitement des données ou de la législation applicable. La version en vigueur est disponible sur cette page. Nous te recommandons de la consulter régulièrement pour suivre d'éventuelles modifications.",
       ],
     },
     {

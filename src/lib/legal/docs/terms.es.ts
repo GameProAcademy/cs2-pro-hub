@@ -261,7 +261,7 @@ export const termsEs: LegalDoc = {
     {
       h: "37. Cambios en los Términos",
       p: [
-        "Podemos modificar estos Términos para reflejar cambios en el servicio o en la ley. Los cambios relevantes se comunicarán en la aplicación o por correo antes de entrar en vigor. Si no estás de acuerdo con la nueva versión, puedes dejar de usar el servicio y solicitar la eliminación de tu cuenta.",
+        "Estos Términos podrán actualizarse periódicamente para reflejar cambios en el servicio o en la legislación aplicable. La versión vigente se publicará en esta página, y te recomendamos consultarla con regularidad. Si no estás de acuerdo con las condiciones actualizadas, puedes dejar de usar el servicio y solicitar la eliminación de tu cuenta.",
       ],
     },
     {
