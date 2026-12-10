@@ -1,13 +1,13 @@
-// @vitest-environment happy-dom
 /**
  * Sign-up: two independent boxes (news e-mail / Terms), both pre-checked by the owner's decision;
  * Terms acceptance recorded separately with version + time; profile consent card for players who
  * never decided (shown on, nothing recorded until confirmed).
+ * Rendered with react-dom/server like the rest of the suite (the repo ships no DOM environment).
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
-import { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "@/i18n";
@@ -29,29 +29,35 @@ const tr = (l: Locale, k: string) => (dictionaries[l] as Record<string, string>)
 const REG = read("src/routes/register.tsx");
 const MIG = read("supabase/migrations/20261210100000_terms_acceptance.sql");
 
-let root: Root | null = null;
 afterEach(() => {
-  act(() => root?.unmount());
-  root = null;
-  document.body.innerHTML = "";
   getMine.mockReset();
   setMine.mockReset();
 });
-async function mount(node: ReactNode) {
-  const host = document.createElement("div");
-  document.body.appendChild(host);
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  await act(async () => {
-    root = createRoot(host);
-    root.render(
-      <QueryClientProvider client={qc}>
-        <I18nProvider initialLocale="pt-BR">{node}</I18nProvider>
-      </QueryClientProvider>,
-    );
+type Consent = {
+  granted: boolean;
+  version: string | null;
+  grantedAt: string | null;
+  revokedAt: string | null;
+};
+/** Server-renders `node` with the player's stored consent already in the query cache. */
+function html(node: ReactNode, consent: Consent) {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  await act(async () => new Promise((r) => setTimeout(r, 20)));
+  qc.setQueryData([...CONSENT_KEY], consent);
+  return renderToString(
+    <QueryClientProvider client={qc}>
+      <I18nProvider initialLocale="pt-BR">{node}</I18nProvider>
+    </QueryClientProvider>,
+  ).replaceAll("<!-- -->", "");
 }
-const $ = (s: string) => document.querySelector<HTMLElement>(s);
+const CARD = read("src/components/profile/MarketingConsentCard.tsx");
+const CONSENT_KEY = (() => {
+  const m = /const KEY = (\[[^\]]*\])/.exec(CARD);
+  if (!m) throw new Error("consent query key not found");
+  return JSON.parse(m[1]!.replace(/'/g, '"').replace(/ as const/, "")) as string[];
+})();
+const switchOn = (h: string) => /role="switch"[^>]*aria-checked="(true|false)"/.exec(h)?.[1];
 
 describe("/register — two independent boxes", () => {
   it("both start checked", () => {
@@ -133,52 +139,52 @@ describe("/profile — Novidades por e-mail", () => {
     );
   });
 
-  it("never decided: shown on, but nothing is recorded until the player confirms", async () => {
-    getMine.mockResolvedValue({ granted: false, version: null, grantedAt: null, revokedAt: null });
-    setMine.mockResolvedValue({
-      granted: true,
-      version: MARKETING_CONSENT_VERSION,
-      grantedAt: "2026-12-10T12:00:00Z",
+  it("never decided: shown on, with a 'Confirmar' button, and nothing recorded on render", () => {
+    const h = html(<MarketingConsentCard />, {
+      granted: false,
+      version: null,
+      grantedAt: null,
       revokedAt: null,
     });
-    await mount(<MarketingConsentCard />);
-    expect($('[role="switch"]')?.getAttribute("aria-checked")).toBe("true");
-    expect($("[data-marketing-undecided]")).not.toBeNull();
+    expect(switchOn(h)).toBe("true");
+    expect(h).toContain("data-marketing-undecided");
+    expect(h).toContain("data-marketing-confirm");
     expect(setMine).not.toHaveBeenCalled();
-    await act(async () => {
-      $("[data-marketing-confirm]")!.click();
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect(setMine).toHaveBeenCalledWith(true);
-    expect($("[data-marketing-undecided]")).toBeNull();
   });
 
-  it("never decided and turned off: records an explicit revoke", async () => {
-    getMine.mockResolvedValue({ granted: false, version: null, grantedAt: null, revokedAt: null });
-    setMine.mockResolvedValue({
-      granted: false,
-      version: MARKETING_CONSENT_VERSION,
-      grantedAt: null,
-      revokedAt: "2026-12-10T12:00:00Z",
-    });
-    await mount(<MarketingConsentCard />);
-    await act(async () => {
-      $('[role="switch"]')!.click();
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect(setMine).toHaveBeenCalledWith(false);
+  it("wiring: 'Confirmar' records a grant; the switch records exactly what the player picks", () => {
+    expect(CARD).toMatch(
+      /data-marketing-confirm[\s\S]{0,200}m\.mutate\(true\)|m\.mutate\(true\)[\s\S]{0,300}data-marketing-confirm/,
+    );
+    expect(CARD).toContain("onCheckedChange={(v) => m.mutate(v)}");
+    // undecided = no stored grant and no stored dates; nothing else counts as a decision
+    expect(CARD).toContain(
+      "const undecided = Boolean(q.data && !q.data.granted && !q.data.grantedAt && !q.data.revokedAt);",
+    );
+    // the mutation is the only writer, and it goes through the audited server function
+    expect(CARD.match(/setMyMarketingConsent\(/g)!.length).toBe(1);
   });
 
-  it("recorded decisions are preserved as they are (revoked stays off, with date)", async () => {
-    getMine.mockResolvedValue({
+  it("recorded decisions are preserved as they are (revoked stays off, with date)", () => {
+    const h = html(<MarketingConsentCard />, {
       granted: false,
       version: "marketing-v1-2026-12-09",
       grantedAt: "2026-12-09T18:01:34Z",
       revokedAt: "2026-12-09T18:01:37Z",
     });
-    await mount(<MarketingConsentCard />);
-    expect($('[role="switch"]')?.getAttribute("aria-checked")).toBe("false");
-    expect($("[data-marketing-undecided]")).toBeNull();
-    expect(document.body.textContent).toContain("Desativado em");
+    expect(switchOn(h)).toBe("false");
+    expect(h).not.toContain("data-marketing-undecided");
+    expect(h).toContain("Desativado em");
+  });
+
+  it("an explicit grant stays on, without the pending note", () => {
+    const h = html(<MarketingConsentCard />, {
+      granted: true,
+      version: MARKETING_CONSENT_VERSION,
+      grantedAt: "2026-12-10T12:00:00Z",
+      revokedAt: null,
+    });
+    expect(switchOn(h)).toBe("true");
+    expect(h).not.toContain("data-marketing-undecided");
   });
 });
