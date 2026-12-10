@@ -1349,4 +1349,41 @@ export const ptPT: Dictionary = {
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
   "captcha.required": "Confirme a verificação anti-robô e tente novamente.",
+  "mfa.title": "Verificação em dois passos",
+  "mfa.subtitle":
+    "Além da palavra-passe, o início de sessão pede um código de 6 dígitos da sua aplicação autenticadora (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
+  "mfa.optional":
+    "É opcional. Sem ela, a sua conta continua a funcionar normalmente — incluindo contas de administrador.",
+  "mfa.statusOn": "Ativada",
+  "mfa.statusOff": "Desativada",
+  "mfa.enable": "Ativar verificação em dois passos",
+  "mfa.addBackup": "Adicionar dispositivo de reserva",
+  "mfa.backupHint":
+    "Recomendado: registe um segundo dispositivo (reserva). Se perder o principal, entre com o código do de reserva.",
+  "mfa.mainDevice": "Dispositivo principal",
+  "mfa.backupDevice": "Dispositivo de reserva",
+  "mfa.remove": "Remover",
+  "mfa.scanQr":
+    "Leia o código QR com a aplicação autenticadora e introduza o código de 6 dígitos que aparecer.",
+  "mfa.qrAlt": "Código QR para a aplicação autenticadora",
+  "mfa.secretLabel": "Não consegue ler? Introduza esta chave na aplicação:",
+  "mfa.codeLabel": "Código de 6 dígitos da aplicação autenticadora",
+  "mfa.confirmEnable": "Confirmar e ativar",
+  "mfa.cancel": "Cancelar",
+  "mfa.enabledOk": "Verificação em dois passos ativada.",
+  "mfa.disableConfirm":
+    "Para remover, confirme com um código atual da sua aplicação autenticadora.",
+  "mfa.disabledOk": "Dispositivo removido.",
+  "mfa.errorCode": "Código inválido ou expirado. Verifique a aplicação e tente novamente.",
+  "mfa.errorGeneric": "Não foi possível concluir agora. Tente novamente.",
+  "mfa.challengeTitle": "Verificação em dois passos",
+  "mfa.challengeSubtitle":
+    "Introduza o código de 6 dígitos da sua aplicação autenticadora para concluir o início de sessão.",
+  "mfa.verify": "Verificar",
+  "mfa.signOut": "Sair e voltar ao início de sessão",
+  "mfa.lostDevice":
+    "Perdeu o dispositivo? Use o código do dispositivo de reserva. Sem nenhum dos dois, contacte o suporte da GamePro pela página de suporte da conta.",
+  "secpage.eyebrow": "Conta",
+  "secpage.title": "Segurança da conta",
+  "secpage.desc": "Verificação em dois passos (opcional) e alteração da palavra-passe.",
 };

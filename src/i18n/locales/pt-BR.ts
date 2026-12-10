@@ -1349,6 +1349,42 @@ export const ptBR = {
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
   "captcha.required": "Confirme a verificação anti-robô e tente de novo.",
+  "mfa.title": "Verificação em duas etapas",
+  "mfa.subtitle":
+    "Além da senha, o login pede um código de 6 dígitos do seu app autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
+  "mfa.optional":
+    "É opcional. Sem ela, sua conta continua funcionando normalmente — inclusive contas de administrador.",
+  "mfa.statusOn": "Ativada",
+  "mfa.statusOff": "Desativada",
+  "mfa.enable": "Ativar verificação em duas etapas",
+  "mfa.addBackup": "Adicionar dispositivo reserva",
+  "mfa.backupHint":
+    "Recomendado: cadastre um segundo dispositivo (reserva). Se perder o principal, entre com o código do reserva.",
+  "mfa.mainDevice": "Dispositivo principal",
+  "mfa.backupDevice": "Dispositivo reserva",
+  "mfa.remove": "Remover",
+  "mfa.scanQr":
+    "Escaneie o QR code com o app autenticador e digite o código de 6 dígitos que aparecer.",
+  "mfa.qrAlt": "QR code para o app autenticador",
+  "mfa.secretLabel": "Não consegue escanear? Digite esta chave no app:",
+  "mfa.codeLabel": "Código de 6 dígitos do app autenticador",
+  "mfa.confirmEnable": "Confirmar e ativar",
+  "mfa.cancel": "Cancelar",
+  "mfa.enabledOk": "Verificação em duas etapas ativada.",
+  "mfa.disableConfirm": "Para remover, confirme com um código atual do seu app autenticador.",
+  "mfa.disabledOk": "Dispositivo removido.",
+  "mfa.errorCode": "Código inválido ou expirado. Confira o app e tente de novo.",
+  "mfa.errorGeneric": "Não foi possível concluir agora. Tente de novo.",
+  "mfa.challengeTitle": "Verificação em duas etapas",
+  "mfa.challengeSubtitle":
+    "Digite o código de 6 dígitos do seu app autenticador para concluir o login.",
+  "mfa.verify": "Verificar",
+  "mfa.signOut": "Sair e voltar ao login",
+  "mfa.lostDevice":
+    "Perdeu o dispositivo? Use o código do dispositivo reserva. Sem nenhum dos dois, fale com o suporte da GamePro pela página de suporte da conta.",
+  "secpage.eyebrow": "Conta",
+  "secpage.title": "Segurança da conta",
+  "secpage.desc": "Verificação em duas etapas (opcional) e troca de senha.",
 } as const;
 
 export type Dictionary = Record<keyof typeof ptBR, string>;

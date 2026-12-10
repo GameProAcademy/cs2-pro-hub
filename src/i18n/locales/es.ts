@@ -1350,4 +1350,40 @@ export const es: Dictionary = {
   "real.dna.flagYes": "Sí",
   "real.dna.flagNo": "No",
   "captcha.required": "Completa la verificación anti-bots e inténtalo de nuevo.",
+  "mfa.title": "Verificación en dos pasos",
+  "mfa.subtitle":
+    "Además de la contraseña, el inicio de sesión pide un código de 6 dígitos de tu app autenticadora (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
+  "mfa.optional":
+    "Es opcional. Sin ella, tu cuenta sigue funcionando con normalidad, incluidas las cuentas de administrador.",
+  "mfa.statusOn": "Activada",
+  "mfa.statusOff": "Desactivada",
+  "mfa.enable": "Activar verificación en dos pasos",
+  "mfa.addBackup": "Añadir dispositivo de respaldo",
+  "mfa.backupHint":
+    "Recomendado: registra un segundo dispositivo (respaldo). Si pierdes el principal, entra con el código del de respaldo.",
+  "mfa.mainDevice": "Dispositivo principal",
+  "mfa.backupDevice": "Dispositivo de respaldo",
+  "mfa.remove": "Quitar",
+  "mfa.scanQr":
+    "Escanea el código QR con tu app autenticadora e introduce el código de 6 dígitos que aparezca.",
+  "mfa.qrAlt": "Código QR para la app autenticadora",
+  "mfa.secretLabel": "¿No puedes escanear? Introduce esta clave en la app:",
+  "mfa.codeLabel": "Código de 6 dígitos de la app autenticadora",
+  "mfa.confirmEnable": "Confirmar y activar",
+  "mfa.cancel": "Cancelar",
+  "mfa.enabledOk": "Verificación en dos pasos activada.",
+  "mfa.disableConfirm": "Para quitarlo, confirma con un código actual de tu app autenticadora.",
+  "mfa.disabledOk": "Dispositivo quitado.",
+  "mfa.errorCode": "Código no válido o caducado. Revisa la app e inténtalo de nuevo.",
+  "mfa.errorGeneric": "No se pudo completar ahora. Inténtalo de nuevo.",
+  "mfa.challengeTitle": "Verificación en dos pasos",
+  "mfa.challengeSubtitle":
+    "Introduce el código de 6 dígitos de tu app autenticadora para terminar de iniciar sesión.",
+  "mfa.verify": "Verificar",
+  "mfa.signOut": "Salir y volver al inicio de sesión",
+  "mfa.lostDevice":
+    "¿Perdiste el dispositivo? Usa el código del de respaldo. Sin ninguno, contacta con el soporte de GamePro en la página de soporte de la cuenta.",
+  "secpage.eyebrow": "Cuenta",
+  "secpage.title": "Seguridad de la cuenta",
+  "secpage.desc": "Verificación en dos pasos (opcional) y cambio de contraseña.",
 };
