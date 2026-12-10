@@ -26,7 +26,8 @@ permissions:
 jobs:
   pgtap:
     name: Security pgTAP on a disposable database
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, which no longer ships postgresql-16.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
