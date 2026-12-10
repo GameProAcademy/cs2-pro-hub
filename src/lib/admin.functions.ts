@@ -12,6 +12,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
@@ -365,26 +366,91 @@ export const getAdminOverview = createServerFn({ method: "GET" })
   });
 
 export const ADMIN_USER_SORTS = ["created_at", "last_login_at", "display_name", "email"] as const;
+
+/*
+ * Security Hardening 1.0 — every administrative input is validated at RUNTIME with a strict allowlist.
+ * The previous validators only typed the input, so extra fields (role, status, user_id, avatar_url…)
+ * reached `.update()` / `.insert()` unchanged ("Protected fields can be changed when saving a record").
+ */
+const uuid = z.string().uuid();
+const text = (max: number) => z.string().trim().max(max);
+const nullableText = (max: number) => text(max).nullable();
+const statusSchema = z.enum(["active", "inactive"]);
+
+/** Characters that change PostgREST's `.or()` filter (`,` `(` `)` `"` `\` `:` …) are removed. */
+export function adminSearchTerm(raw: string | undefined): string {
+  return (raw ?? "")
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N} @._+-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 100);
+}
+
+/** Drops keys whose value is `undefined` (zod output) so updates only touch fields that were sent. */
+function definedOnly<T extends Record<string, unknown>>(
+  value: T | undefined,
+): { [K in keyof T]?: Exclude<T[K], undefined> } | undefined {
+  if (!value) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+}
+
+export const listAdminUsersInput = z
+  .object({
+    search: z.string().max(2000).optional(),
+    role: z.enum(["admin_master", "player", "all"]).optional(),
+    status: z.enum(["active", "inactive", "all"]).optional(),
+    page: z.number().int().min(1).max(100_000).optional(),
+    pageSize: z.number().int().min(1).max(200).optional(),
+    sort: z.enum(ADMIN_USER_SORTS).optional(),
+    dir: z.enum(["asc", "desc"]).optional(),
+    createdSinceDays: z.number().int().min(1).max(3650).optional(),
+  })
+  .strict();
+
+export const updateAdminUserInput = z
+  .object({
+    userId: uuid,
+    profile: z
+      .object({
+        display_name: nullableText(120).optional(),
+        nickname: nullableText(64).optional(),
+        country: nullableText(8).optional(),
+        locale: z.enum(["pt-BR", "pt-PT", "en", "es", "fr"]).optional(),
+      })
+      .strict()
+      .optional(),
+    player: z
+      .object({
+        nickname: nullableText(64).optional(),
+        country: nullableText(8).optional(),
+        main_platform: nullableText(40).optional(),
+        current_level: nullableText(40).optional(),
+        role: nullableText(40).optional(),
+        experience: nullableText(40).optional(),
+        team: nullableText(80).optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+export const createPlayerUserInput = z
+  .object({
+    email: z.string().trim().email().max(320),
+    password: z.string().min(1).max(200),
+    display_name: text(120).optional(),
+    nickname: text(64).optional(),
+    country: text(8).optional(),
+    locale: z.enum(["pt-BR", "pt-PT", "en", "es", "fr"]).optional(),
+  })
+  .strict();
 export type AdminUserSort = (typeof ADMIN_USER_SORTS)[number];
 
 export const listAdminUsers = createServerFn({ method: "GET" })
-  .inputValidator(
-    (input: {
-      search?: string;
-      role?: AdminRole | "all";
-      status?: AccountStatus | "all";
-      page?: number;
-      pageSize?: number;
-      /**
-       * VGL Admin 1.0 (additive, optional): server-side ordering and a sign-up window, so the
-       * list sorts and filters the WHOLE set, not just the visible page. Omitted = the original
-       * behaviour (newest sign-ups first, no window). Only whitelisted columns are accepted.
-       */
-      sort?: AdminUserSort;
-      dir?: "asc" | "desc";
-      createdSinceDays?: number;
-    }) => input,
-  )
+  .inputValidator((input: unknown) => listAdminUsersInput.parse(input))
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
@@ -414,9 +480,8 @@ export const listAdminUsers = createServerFn({ method: "GET" })
       query = query.gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString());
     }
 
-    const search = (data.search ?? "").trim();
-    if (search) {
-      const escaped = search.replace(/[,%]/g, " ");
+    const escaped = adminSearchTerm(data.search);
+    if (escaped) {
       query = query.or(
         `display_name.ilike.%${escaped}%,nickname.ilike.%${escaped}%,email.ilike.%${escaped}%`,
       );
@@ -444,7 +509,7 @@ export const listAdminUsers = createServerFn({ method: "GET" })
  * RLS context (`is_staff` policies), never with the service role.
  */
 export const getAdminUserDetail = createServerFn({ method: "GET" })
-  .inputValidator((input: { userId: string }) => input)
+  .inputValidator((input: unknown) => z.object({ userId: uuid }).strict().parse(input))
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
@@ -699,7 +764,12 @@ export const getAdminUserDetail = createServerFn({ method: "GET" })
  * the flow through the normal `/reset-password` route.
  */
 export const resetAdminUserPassword = createServerFn({ method: "POST" })
-  .inputValidator((input: { userId: string; redirectTo: string }) => input)
+  .inputValidator((input: unknown) =>
+    z
+      .object({ userId: uuid, redirectTo: z.string().max(2048) })
+      .strict()
+      .parse(input),
+  )
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
@@ -734,37 +804,20 @@ export const resetAdminUserPassword = createServerFn({ method: "POST" })
   });
 
 export const updateAdminUser = createServerFn({ method: "POST" })
-  .inputValidator(
-    (input: {
-      userId: string;
-      profile?: {
-        display_name?: string | null;
-        nickname?: string | null;
-        country?: string | null;
-        locale?: string;
-      };
-      player?: {
-        nickname?: string | null;
-        country?: string | null;
-        main_platform?: string | null;
-        current_level?: string | null;
-        role?: string | null;
-        experience?: string | null;
-        team?: string | null;
-      };
-    }) => input,
-  )
+  .inputValidator((input: unknown) => updateAdminUserInput.parse(input))
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
+    const profile = definedOnly(data.profile);
+    const player = definedOnly(data.player);
 
-    if (data.profile && Object.keys(data.profile).length > 0) {
-      const { error } = await supabase.from("profiles").update(data.profile).eq("id", data.userId);
+    if (profile && Object.keys(profile).length > 0) {
+      const { error } = await supabase.from("profiles").update(profile).eq("id", data.userId);
       if (error) throw new Error(FAILED);
     }
 
-    if (data.player && Object.keys(data.player).length > 0) {
+    if (player && Object.keys(player).length > 0) {
       const { data: existing } = await supabase
         .from("player_profiles")
         .select("id")
@@ -773,13 +826,13 @@ export const updateAdminUser = createServerFn({ method: "POST" })
       if (existing) {
         const { error } = await supabase
           .from("player_profiles")
-          .update(data.player)
+          .update(player)
           .eq("id", existing.id);
         if (error) throw new Error(FAILED);
       } else {
         const { error } = await supabase
           .from("player_profiles")
-          .insert({ user_id: data.userId, ...data.player });
+          .insert({ user_id: data.userId, ...player });
         if (error) throw new Error(FAILED);
       }
     }
@@ -793,7 +846,9 @@ export const updateAdminUser = createServerFn({ method: "POST" })
   });
 
 export const setAdminUserStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: { userId: string; status: AccountStatus }) => input)
+  .inputValidator((input: unknown) =>
+    z.object({ userId: uuid, status: statusSchema }).strict().parse(input),
+  )
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     const session = await resolveAdmin(context as Ctx);
@@ -835,38 +890,41 @@ export const setAdminUserStatus = createServerFn({ method: "POST" })
   });
 
 export const createPlayerUser = createServerFn({ method: "POST" })
-  .inputValidator(
-    (input: {
-      email: string;
-      password: string;
-      display_name?: string;
-      nickname?: string;
-      country?: string;
-      locale?: string;
-    }) => input,
-  )
+  .inputValidator((input: unknown) => createPlayerUserInput.parse(input))
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     const ctx = context as Ctx;
     // Authorisation runs first, inside createPlayerAccount, before any Auth call.
     const { createPlayerAccount } = await import("@/lib/adminCreateUser.server");
-    return createPlayerAccount(data, {
-      authorize: () => resolveAdmin(ctx),
-      // The service-role key never leaves the server runtime.
-      createUser: async (attributes) => {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        return supabaseAdmin.auth.admin.createUser(attributes);
+    return createPlayerAccount(
+      { ...definedOnly(data), email: data.email, password: data.password },
+      {
+        authorize: () => resolveAdmin(ctx),
+        // The service-role key never leaves the server runtime.
+        createUser: async (attributes) => {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          return supabaseAdmin.auth.admin.createUser(attributes);
+        },
+        deleteUser: async (userId) => {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          return supabaseAdmin.auth.admin.deleteUser(userId);
+        },
+        audit: (targetUserId, metadata) =>
+          writeAuditLog(ctx, "USER_CREATED", targetUserId, metadata),
       },
-      deleteUser: async (userId) => {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        return supabaseAdmin.auth.admin.deleteUser(userId);
-      },
-      audit: (targetUserId, metadata) => writeAuditLog(ctx, "USER_CREATED", targetUserId, metadata),
-    });
+    );
   });
 
 export const listAuditLogs = createServerFn({ method: "GET" })
-  .inputValidator((input: { page?: number; pageSize?: number }) => input)
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        page: z.number().int().min(1).max(100_000).optional(),
+        pageSize: z.number().int().min(1).max(200).optional(),
+      })
+      .strict()
+      .parse(input),
+  )
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
@@ -933,7 +991,13 @@ export interface BulkStatusResult {
 export const BULK_STATUS_MAX_USERS = 50;
 
 export const bulkSetAdminUserStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: { userIds: string[]; status: AccountStatus }) => input)
+  .inputValidator((input: unknown) =>
+    // the 50-user ceiling stays a clear BULK_LIMIT_EXCEEDED below; this only bounds the payload
+    z
+      .object({ userIds: z.array(uuid).max(1000), status: statusSchema })
+      .strict()
+      .parse(input),
+  )
   .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     const session = await resolveAdmin(context as Ctx);
