@@ -85,6 +85,13 @@ export async function buildTeamStats(
   userDb: unknown,
   teamId: string,
 ): Promise<TeamResult<TeamStats>> {
+  // Security Hardening 1.0: the roster and the scores below are read with the service role, so the
+  // caller must be a current member of THIS team first (a non-member used to get them).
+  const { data: member, error: memberError } = await (userDb as Db).rpc("is_team_member", {
+    _team_id: teamId,
+  });
+  if (memberError) return { ok: false, error: teamErrorCode(memberError) };
+  if (member !== true) return { ok: false, error: "TEAM_FORBIDDEN" };
   const { data: tms, error } = await (userDb as Db)
     .from("team_matches")
     .select("id, match_id, recognized_count")

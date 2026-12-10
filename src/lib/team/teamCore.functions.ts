@@ -3,6 +3,7 @@
  * decisions. Every database write is an RPC executed with the CALLER's own client (the RPC checks
  * auth.uid(), role and state); the service role is used only server-side to fan out notices.
  */
+import { ownAvatarPath } from "@/lib/security/avatarPath";
 import type { TeamNavPerms } from "@/lib/team/teamNav";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -318,7 +319,8 @@ async function teamMedia(
   ]);
   await Promise.all(
     ((rows ?? []) as Array<{ id: string; avatar_url: string | null }>).map(async (r) => {
-      if (!r.avatar_url) return;
+      // Security Hardening 1.0: only the member's own avatar file is signed.
+      if (!r.avatar_url || r.avatar_url !== ownAvatarPath(r.id)) return;
       const url = await sign("avatars", r.avatar_url).catch(() => null);
       if (url) avatars.set(r.id, url);
     }),

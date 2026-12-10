@@ -1,0 +1,51 @@
+name: Security SQL tests
+
+# CS2 PRO Security Hardening 1.0: pgTAP tests of the security migrations (RLS, storage ownership,
+# account sessions, role disclosure, invite limits) on a DISPOSABLE PostgreSQL 16 started inside the
+# runner. Each rule has a positive and a negative case; the tests must fail if a permissive policy
+# reopens access. Never connects to the managed database (the runner refuses non-local hosts).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/security/**"
+      - ".github/workflows/security-sql-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: security-sql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    name: Security pgTAP on a disposable database
+    # ubuntu-latest moved to 26.04, which no longer ships postgresql-16.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL 16 and pgTAP
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 postgresql-16-pgtap
+      - name: Start a disposable cluster
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pg"
+          /usr/lib/postgresql/16/bin/initdb -D "$RUNNER_TEMP/pg/data" -U postgres -A trust >/dev/null
+          /usr/lib/postgresql/16/bin/pg_ctl -D "$RUNNER_TEMP/pg/data" -o "-p 55433 -k $RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg/log" start
+      - name: Run the security pgTAP suite
+        run: |
+          set -euo pipefail
+          PGHOST="$RUNNER_TEMP/pg" PGPORT=55433 PGUSER=postgres scripts/security/run_sql_tests.sh
