@@ -188,4 +188,8 @@ escondido).
 
 ## 10. Pendências externas
 
-- Dono: observar a primeira desativação real (sessão encerrada na hora) e o fluxo /reactivate.
+- **Inatividade de 30 dias DESLIGADA (decisão do dono, 2026-12-10):**
+  - não há uma demo de conta de teste para validar o /reactivate;
+  - `INACTIVITY_LIFECYCLE_ENABLED = false` (`src/lib/account/inactivityPolicy.ts`): o job horário `account-lifecycle` não avisa nem desativa ninguém e continua executando as exclusões definitivas pedidas no admin;
+  - no momento da decisão: 0 contas avisadas, 0 desativadas por inatividade, 0 candidatas;
+  - para religar: validar /reactivate com uma demo real e mudar a chave num PR revisado.
