@@ -22,6 +22,8 @@ for t in scripts/security/sql-harness/*.test.sql; do
   ok=$(grep -c '^ok ' <<<"$out" || true); bad=$(grep -c '^not ok ' <<<"$out" || true)
   total=$((total + ok + bad)); echo "$t: $ok ok, $bad not ok"
   if [ "$bad" -gt 0 ]; then grep -A3 '^not ok ' <<<"$out"; fail=1; fi
+  # pgTAP reports a wrong number of assertions only as a comment: treat it as a failure
+  if grep -q '^# Looks like' <<<"$out"; then grep '^# Looks like' <<<"$out"; fail=1; fi
 done
 echo "pgTAP total: $total assertions"
 exit $fail
