@@ -21,10 +21,13 @@ export const accountSupportInput = z
     locale: z.string().max(10).optional(),
     /** Honeypot: hidden from people; bots fill it. */
     website: z.string().max(200).optional(),
+    /** Security Program Phase 3: Cloudflare Turnstile token (single-use, never stored/logged). */
+    captchaToken: z.string().max(2048).optional(),
   })
   .strict();
 
-export type AccountSupportResult = { ok: true } | { ok: false; reason: "rate_limited" | "failed" };
+export type AccountSupportResult =
+  { ok: true } | { ok: false; reason: "rate_limited" | "failed" | "captcha" };
 
 function escape(value: string): string {
   return value
@@ -81,6 +84,18 @@ export const sendAccountSupportMessage = createServerFn({ method: "POST" })
     if (data.website) return { ok: true };
     const { trustedClientIp } = await import("@/lib/account/clientIp.server");
     const ip = trustedClientIp(getRequest()?.headers)?.toLowerCase() ?? null;
+    // Phase 3 — Turnstile, verified here (server-side). Fail policy for THIS form (documented):
+    // missing / invalid / replayed / wrong host or action → refused; Cloudflare unreachable or
+    // timed out → accepted, because the per-client (3/h), per-e-mail (5/day) and global (60/h)
+    // database limits below still apply and a person locked out of their account must not lose
+    // the only way to reach support.
+    const { verifyTurnstileToken } = await import("@/lib/security/turnstile.server");
+    const captcha = await verifyTurnstileToken({
+      token: data.captchaToken,
+      action: "account_support",
+      remoteIp: ip,
+    });
+    if (!captcha.ok && captcha.reason !== "unavailable") return { ok: false, reason: "captcha" };
     const clientHash = ip
       ? Array.from(
           new Uint8Array(

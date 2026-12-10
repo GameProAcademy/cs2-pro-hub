@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
+import { useTurnstile } from "@/components/security/Turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,6 +61,10 @@ export function PasswordCard() {
   const factors = useQuery({ queryKey: ["security", "mfa-factors"], queryFn: listTotpFactors });
   const verifiedFactors = (factors.data ?? []).filter((f) => f.status === "verified");
 
+  // Security Program Phase 3 — the re-authentication is a password sign-in, which the auth server
+  // protects with CAPTCHA once the owner enables it.
+  const captcha = useTurnstile("password_change");
+
   const strength = passwordStrength(next);
 
   function reset() {
@@ -93,6 +98,11 @@ export function PasswordCard() {
       return;
     }
 
+    if (captcha.enabled && !captcha.token && !captcha.failed) {
+      setError(t("captcha.required"));
+      return;
+    }
+
     const totpCode = verifiedFactors.length > 0 ? normalizeTotp(totp) : null;
     if (verifiedFactors.length > 0 && !totpCode) {
       setError(t("mfa.errorCode"));
@@ -114,7 +124,9 @@ export function PasswordCard() {
     const { error: reauthError } = await supabase.auth.signInWithPassword({
       email,
       password: current,
+      ...(captcha.token ? { options: { captchaToken: captcha.token } } : {}),
     });
+    captcha.reset();
     if (reauthError) {
       setLoading(false);
       setError(t("security.errorWrongCurrent"));
@@ -293,6 +305,7 @@ export function PasswordCard() {
             </p>
           ) : null}
 
+          {captcha.widget}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? t("security.submitting") : t("security.submit")}
           </Button>

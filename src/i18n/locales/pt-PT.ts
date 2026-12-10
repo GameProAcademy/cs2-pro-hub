@@ -1348,6 +1348,7 @@ export const ptPT: Dictionary = {
   "real.dna.history.dimensions": "Dimensões com índice",
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
+  "captcha.required": "Confirme a verificação anti-robô e tente novamente.",
   "mfa.title": "Verificação em dois passos",
   "mfa.subtitle":
     "Além da palavra-passe, o início de sessão pede um código de 6 dígitos da sua aplicação autenticadora (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",

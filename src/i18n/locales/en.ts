@@ -1323,6 +1323,7 @@ export const en: Dictionary = {
   "real.dna.history.dimensions": "Dimensions with an index",
   "real.dna.flagYes": "Yes",
   "real.dna.flagNo": "No",
+  "captcha.required": "Please complete the anti-bot check and try again.",
   "mfa.title": "Two-step verification",
   "mfa.subtitle":
     "Besides your password, signing in asks for a 6-digit code from your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
