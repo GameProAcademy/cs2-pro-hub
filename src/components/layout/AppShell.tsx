@@ -1,4 +1,3 @@
-import { LegalLinks } from "@/components/legal/LegalPage";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -387,7 +386,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <main className="vglx-page mx-auto w-full min-w-0 max-w-[1400px] px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:pb-12">
             {children}
-            <LegalLinks className="mt-12 border-t border-border/60 pt-4" />
           </main>
         </div>
 
