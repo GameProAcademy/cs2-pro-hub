@@ -30,17 +30,18 @@ export const dictionaries: Record<Locale, Dictionary> = {
 export interface LocaleOption {
   value: Locale;
   label: string;
-  flag: string;
+  /** ISO 3166-1 alpha-2 code of the flag shown for this language (rendered by CountryFlag). */
+  flagCountry: string;
   /** BCP-47 tag used for Intl formatting. */
   intlTag: string;
 }
 
 export const LOCALE_OPTIONS: LocaleOption[] = [
-  { value: "pt-BR", label: "Português (Brasil)", flag: "🇧🇷", intlTag: "pt-BR" },
-  { value: "en", label: "English", flag: "🇺🇸", intlTag: "en-US" },
-  { value: "es", label: "Español", flag: "🇪🇸", intlTag: "es-ES" },
-  { value: "fr", label: "Français", flag: "🇫🇷", intlTag: "fr-FR" },
-  { value: "pt-PT", label: "Português (Portugal)", flag: "🇵🇹", intlTag: "pt-PT" },
+  { value: "pt-BR", label: "Português (Brasil)", flagCountry: "BR", intlTag: "pt-BR" },
+  { value: "en", label: "English", flagCountry: "US", intlTag: "en-US" },
+  { value: "es", label: "Español", flagCountry: "ES", intlTag: "es-ES" },
+  { value: "fr", label: "Français", flagCountry: "FR", intlTag: "fr-FR" },
+  { value: "pt-PT", label: "Português (Portugal)", flagCountry: "PT", intlTag: "pt-PT" },
 ];
 
 export const STORAGE_KEY = "cs2pro.locale";

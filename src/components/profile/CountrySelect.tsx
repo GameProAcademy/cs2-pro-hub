@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CountryFlag } from "@/components/common/CountryFlag";
 import { useI18n, useT } from "@/i18n";
 import { sortedCountries } from "@/lib/profile/taxonomy";
 
@@ -44,7 +45,10 @@ export function CountrySelect({
       <SelectContent className="max-h-72">
         {countries.map((country) => (
           <SelectItem key={country.code} value={country.code}>
-            <span aria-hidden>{country.flag}</span> {country.name}
+            <span className="flex items-center gap-2">
+              <CountryFlag code={country.code} />
+              {country.name}
+            </span>
           </SelectItem>
         ))}
       </SelectContent>

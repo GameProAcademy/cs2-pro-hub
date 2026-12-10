@@ -9,6 +9,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import fallbackSymbol from "@/assets/gamepro-symbol.png";
 import { DnaRadarA, type RadarAxis } from "@/components/charts/DnaRadarA";
+import { CountryFlag } from "@/components/common/CountryFlag";
 import { GameIcon } from "@/components/common/GameIcon";
 import { Cs2Mask, MapArt, MapEmblem } from "@/components/cs2/Cs2Art";
 import { DIMENSION_ART } from "@/lib/cs2/assets";
@@ -121,14 +122,6 @@ export function formatCompareValue(key: CompareRow["key"], v: number | null, int
   }
 }
 
-/** Regional-indicator flag for an ISO 3166-1 alpha-2 code (decorative; the name is also shown). */
-export function flagEmoji(code: string | null): string | null {
-  if (!code || !/^[A-Za-z]{2}$/.test(code)) return null;
-  return String.fromCodePoint(
-    ...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65),
-  );
-}
-
 function topDimension(p: PublicProfile) {
   if (p.dna.state !== "READY") return null;
   const top = [...p.dna.dimensions]
@@ -143,7 +136,7 @@ function Hero({ p }: { p: PublicProfile }) {
   const name = p.identity.nickname ?? p.identity.publicId;
   const top = topDimension(p);
   const country = p.identity.country;
-  const flag = flagEmoji(country);
+  const flag = country;
   const platform = p.identity.platform;
   const role = p.identity.role;
   return (
@@ -175,9 +168,9 @@ function Hero({ p }: { p: PublicProfile }) {
               {flag ? (
                 <span
                   aria-hidden
-                  className="absolute -bottom-2 -right-2 rounded-md border border-border bg-background px-1 text-lg leading-6"
+                  className="absolute -bottom-2 -right-2 flex rounded-md border border-border bg-background p-1"
                 >
-                  {flag}
+                  <CountryFlag code={flag} size="md" />
                 </span>
               ) : null}
             </div>
@@ -191,7 +184,7 @@ function Hero({ p }: { p: PublicProfile }) {
               <div className="mt-3 flex flex-wrap gap-1.5" data-public-tags>
                 {country ? (
                   <Tag data-public-country={country}>
-                    {flag ? <span aria-hidden>{flag}</span> : null}
+                    <CountryFlag code={flag} />
                     {countryName(country, intlTag)}
                   </Tag>
                 ) : null}

@@ -14,7 +14,8 @@ import { ShareBar } from "@/components/publicProfile/ShareBar";
 import { TeamBannerArt } from "@/components/team/TeamBannerArt";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { fill } from "@/lib/format";
-import { countryFlagEmoji, countryName } from "@/lib/profile/taxonomy";
+import { CountryFlag } from "@/components/common/CountryFlag";
+import { countryName } from "@/lib/profile/taxonomy";
 import { languageOption } from "@/lib/team/teamRegions";
 import {
   getPublicTeam,
@@ -203,7 +204,7 @@ export function PublicTeamView({ slug }: { slug: string }) {
 export function PublicTeamHero({ team }: { team: PublicTeam }) {
   const t = useT();
   const { intlTag } = useI18n();
-  const flag = team.country ? countryFlagEmoji(team.country) : "";
+  const flag = team.country;
   const starters = team.members.filter((m) => m.rosterType === "starter").length;
   return (
     <header
@@ -237,9 +238,9 @@ export function PublicTeamHero({ team }: { team: PublicTeam }) {
               {flag ? (
                 <span
                   aria-hidden
-                  className="absolute -bottom-2 -right-2 rounded-md border border-border bg-background px-1 text-lg leading-6"
+                  className="absolute -bottom-2 -right-2 flex rounded-md border border-border bg-background p-1"
                 >
-                  {flag}
+                  <CountryFlag code={flag} size="md" />
                 </span>
               ) : null}
             </div>
@@ -266,7 +267,7 @@ export function PublicTeamHero({ team }: { team: PublicTeam }) {
                 ) : null}
                 {team.country ? (
                   <Tag data-public-country={team.country}>
-                    {flag ? <span aria-hidden>{flag}</span> : null}
+                    <CountryFlag code={flag} />
                     {countryName(team.country, intlTag)}
                   </Tag>
                 ) : null}
@@ -274,7 +275,7 @@ export function PublicTeamHero({ team }: { team: PublicTeam }) {
                   const l = languageOption(code, intlTag);
                   return (
                     <Tag key={code} data-public-language={code}>
-                      {l.flag ? <span aria-hidden>{l.flag}</span> : null}
+                      <CountryFlag code={l.flagCountry} />
                       {l.name}
                     </Tag>
                   );

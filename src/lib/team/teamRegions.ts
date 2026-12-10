@@ -7,7 +7,6 @@
  */
 import {
   COUNTRY_CODES,
-  countryFlagEmoji,
   countryName,
   type CountryCode,
   type CountryOption,
@@ -283,11 +282,11 @@ export function countriesForRegion(region: TeamRegion | null, intlTag: string): 
     (c) => region === null || REGION_OF.get(c) === region,
   );
   return codes
-    .map((code) => ({ code, name: countryName(code, intlTag), flag: countryFlagEmoji(code) }))
+    .map((code) => ({ code, name: countryName(code, intlTag) }))
     .sort((a, b) => a.name.localeCompare(b.name, intlTag));
 }
 
-/** Language option: flag of the variant's reference country + the name in the viewer's language. */
+/** Language option: the variant's reference country (for CountryFlag) + the name in the viewer's language. */
 const LANGUAGE_FLAG_COUNTRY: Record<string, string> = {
   "pt-BR": "BR",
   "pt-PT": "PT",
@@ -296,7 +295,10 @@ const LANGUAGE_FLAG_COUNTRY: Record<string, string> = {
   fr: "FR",
 };
 
-export function languageOption(code: string, intlTag: string): { flag: string; name: string } {
+export function languageOption(
+  code: string,
+  intlTag: string,
+): { flagCountry: string | null; name: string } {
   let name = code;
   try {
     name = new Intl.DisplayNames([intlTag], { type: "language" }).of(code) ?? code;
@@ -304,7 +306,7 @@ export function languageOption(code: string, intlTag: string): { flag: string; n
     /* keep the code */
   }
   return {
-    flag: countryFlagEmoji(LANGUAGE_FLAG_COUNTRY[code] ?? ""),
+    flagCountry: LANGUAGE_FLAG_COUNTRY[code] ?? null,
     name: name.charAt(0).toLocaleUpperCase(intlTag) + name.slice(1),
   };
 }

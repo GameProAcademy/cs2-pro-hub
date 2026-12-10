@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
+import { CountryFlag } from "@/components/common/CountryFlag";
 import { CountrySelect } from "@/components/team/CountrySelect";
 import { TeamG3Explainer } from "@/components/team/TeamDashboard";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
@@ -417,7 +418,7 @@ function TeamProfileForm({ team }: { team: MyTeamView }) {
               data-team-language={l}
             >
               <span aria-hidden className="mr-1.5">
-                {languageOption(l, intlTag).flag}
+                <CountryFlag code={languageOption(l, intlTag).flagCountry} />
               </span>
               {languageOption(l, intlTag).name}
             </button>

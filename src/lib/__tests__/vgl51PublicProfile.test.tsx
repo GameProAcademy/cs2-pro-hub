@@ -24,8 +24,7 @@ vi.mock("@tanstack/react-router", async (orig) => {
   };
 });
 
-const { PublicProfilePage, flagEmoji } =
-  await import("@/components/publicProfile/PublicProfileView");
+const { PublicProfilePage } = await import("@/components/publicProfile/PublicProfileView");
 
 let n = 0;
 const match = (over: Partial<OverviewMatch> = {}) => {
@@ -111,7 +110,7 @@ describe("public profile redesign", () => {
     expect(html).toContain('data-public-specialty="decision_making"');
     expect(html).toContain("V3JPF-B8ZPF");
     expect(html).toMatch(/data-map-art="(de_)?mirage"/);
-    expect(html).toContain(flagEmoji("BR")!);
+    expect(html).toContain('src="/flags/br.svg"');
     expect(html).toContain('data-public-avatar="default"');
   });
 
