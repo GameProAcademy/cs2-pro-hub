@@ -11,6 +11,7 @@ import { adminNotifyFr } from "./adminNotify/fr";
 import { adminxFr } from "./adminx/fr";
 import { vglxFr } from "./vglx/fr";
 import { vgl71Fr } from "./vgl71/fr";
+import { nav1Fr } from "./nav1/fr";
 import { tutorialStepsFr } from "./tutorialSteps/fr";
 import { m2Fr } from "./m2/fr";
 import { guidedAcademyFr } from "./guidedAcademy/fr";
@@ -65,6 +66,7 @@ export const fr: Dictionary = {
   ...adminxFr,
   ...vglxFr,
   ...vgl71Fr,
+  ...nav1Fr,
   ...tutorialStepsFr,
   ...m2Fr,
   ...guidedAcademyFr,
@@ -85,7 +87,6 @@ export const fr: Dictionary = {
 
   "nav.mainLabel": "Navigation principale",
   "nav.quickLabel": "Navigation rapide",
-  "nav.section.analysis": "Analyse",
   "nav.dashboard": "Tableau de bord",
   "nav.matches": "Mes Matchs",
   "nav.performance": "Performance",

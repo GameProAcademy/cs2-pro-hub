@@ -15,6 +15,7 @@ import { adminNotifyPtBR } from "./adminNotify/pt-BR";
 import { adminxPtBR } from "./adminx/pt-BR";
 import { vglxPtBR } from "./vglx/pt-BR";
 import { vgl71PtBR } from "./vgl71/pt-BR";
+import { nav1PtBR } from "./nav1/pt-BR";
 import { tutorialStepsPtBR } from "./tutorialSteps/pt-BR";
 import { m2PtBR } from "./m2/pt-BR";
 import { guidedAcademyPtBR } from "./guidedAcademy/pt-BR";
@@ -69,6 +70,7 @@ export const ptBR = {
   ...adminxPtBR,
   ...vglxPtBR,
   ...vgl71PtBR,
+  ...nav1PtBR,
   ...tutorialStepsPtBR,
   ...m2PtBR,
   ...guidedAcademyPtBR,
@@ -89,7 +91,6 @@ export const ptBR = {
 
   "nav.mainLabel": "Navegação principal",
   "nav.quickLabel": "Navegação rápida",
-  "nav.section.analysis": "Análise",
   "nav.dashboard": "Dashboard",
   "nav.matches": "Minhas Partidas",
   "nav.performance": "Performance",

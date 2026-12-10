@@ -1,7 +1,9 @@
 /**
- * VGL 5.1 — Frente 1: installable app UI. A small, non-blocking invite (once per page load,
- * back after 48 h if closed), a discreet "Install app" entry in the menu, and per-platform
- * instructions where the browser has no programmatic prompt. Never a fake "native" button.
+ * PWA Install 2.0 — installable app UI. One entry in the menu (desktop sidebar, below Tutorial
+ * e Suporte; mobile drawer) while the app is not installed: where the browser offers it, the
+ * click opens the NATIVE install dialog directly; elsewhere, the steps for this browser. A small
+ * banner (never on the first visit; after a close: 7 days, 30 days, then never) does the same.
+ * Never a fake "native" button, never a prompt without a click.
  */
 import { Download, Share, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -26,6 +28,7 @@ const STEPS: Record<Exclude<PwaInstallMode, "prompt" | "unsupported">, string> =
   "mac-safari": "vgl51.pwa.macSafari",
   chromium: "vgl51.pwa.chromium",
   "android-menu": "vgl51.pwa.android",
+  "in-app": "nav1.pwa.inapp",
 };
 
 /** Opens the native dialog where it exists; otherwise the instructions for this browser. */
@@ -60,7 +63,7 @@ export function InstallInstructions({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <img src={gameproSymbol} alt="" className="size-6" />
-            {t("vgl51.pwa.dialog.title")}
+            {mode === "in-app" ? t("nav1.pwa.inapp.title") : t("vgl51.pwa.dialog.title")}
           </DialogTitle>
           <DialogDescription>{t("vgl51.pwa.dialog.intro")}</DialogDescription>
         </DialogHeader>
@@ -101,24 +104,35 @@ export function InstallInstructions({
   );
 }
 
-/** Discreet menu entry. Renders nothing once the app is installed or running as the app. */
-export function InstallAppButton({ className }: { className?: string }) {
+/** Menu entry. Renders nothing once the app is installed (or while the state is unknown). */
+export function InstallAppButton({
+  className,
+  compact = false,
+}: {
+  className?: string;
+  /** Icon-only (collapsed desktop sidebar); the label stays as the accessible name. */
+  compact?: boolean;
+}) {
   const t = useT();
   const { pwa, act, help, setHelp } = useInstallAction();
-  if (!pwa.ready || pwa.installed || pwa.standalone || !pwa.platform) return null;
+  if (pwa.state === "installed" || pwa.state === "unknown" || !pwa.platform) return null;
   return (
     <>
       <button
         type="button"
         onClick={() => void act()}
         className={cn(
-          "flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-sm text-muted-foreground/80 opacity-80 transition-colors hover:bg-sidebar-accent/50 hover:text-foreground hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          compact && "justify-center px-0",
           className,
         )}
         data-pwa-install-button={pwa.platform.mode}
+        data-pwa-state={pwa.state}
+        aria-label={compact ? t("vgl51.pwa.button") : undefined}
+        title={compact ? t("vgl51.pwa.button") : undefined}
       >
-        <Download className="size-4" aria-hidden />
-        {t("vgl51.pwa.button")}
+        <Download className="size-4 shrink-0" aria-hidden />
+        {compact ? null : t("vgl51.pwa.button")}
       </button>
       <InstallInstructions open={help} onOpenChange={setHelp} mode={pwa.platform.mode} />
     </>
@@ -126,14 +140,26 @@ export function InstallAppButton({ className }: { className?: string }) {
 }
 
 /**
- * Starts the PWA wiring and shows the invite when due. Mounted by the app shell; the decision
- * lives in a module store, so changing route never re-opens a closed or answered invite.
+ * Starts the PWA wiring and shows the banner when due. Mounted by the app shell; the decision
+ * lives in a module store, so changing route never re-opens a closed or answered banner.
+ * Mobile: a slim bar above the bottom navigation, clear of the Coach button. Desktop: the
+ * bottom of the content column, at the Coach button's height.
  */
-export function InstallInvite() {
+export function InstallInvite({
+  suppressed = false,
+}: {
+  /** True while something more important owns the bottom of the screen (setup in progress). */
+  suppressed?: boolean;
+}) {
   const t = useT();
   const { pwa, act, help, setHelp } = useInstallAction();
   useEffect(() => startPwa(), []);
-  if (!pwa.ready || !pwa.inviteOpen || pwa.installed || pwa.standalone || !pwa.platform)
+  const show =
+    !suppressed &&
+    pwa.inviteOpen &&
+    pwa.platform !== null &&
+    (pwa.state === "installable" || pwa.state === "manual_install_required");
+  if (!show)
     return (
       <InstallInstructions
         open={help}
@@ -141,61 +167,55 @@ export function InstallInvite() {
         mode={pwa.platform?.mode ?? "chromium"}
       />
     );
-  const mobile = pwa.platform.device === "mobile";
+  const platform = pwa.platform!;
+  const mobile = platform.device === "mobile";
   return (
     <>
       <aside
         role="region"
         aria-label={t("vgl51.pwa.button")}
         className={cn(
-          // VGL 5.3 (7): glass panel. Below lg: in the middle of the screen (both axes).
-          // From lg: centered in the content column with the SAME bottom offset as the floating
-          // coach button (bottom-6), and narrow enough (100vw − sidebar − 2 × coach-button lane)
-          // never to reach the button or the sidebar user card.
-          "fixed left-1/2 top-1/2 z-40 w-[min(30rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-white/10 bg-card/55 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-card/45 sm:p-5",
-          "lg:bottom-6 lg:top-auto lg:left-[calc(16rem+(100vw-16rem)/2)] lg:w-[min(42rem,calc(100vw-39rem))] lg:translate-y-0",
+          "fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-3 right-[4.75rem] z-40 flex items-center gap-3 rounded-xl border border-primary/25 bg-card/90 p-2.5 pl-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)] backdrop-blur-xl",
+          "lg:bottom-6 lg:left-[calc(16rem+(100vw-16rem)/2)] lg:right-auto lg:w-[min(36rem,calc(100vw-39rem))] lg:-translate-x-1/2 lg:p-3",
         )}
-        data-pwa-invite={pwa.platform.device}
+        data-pwa-invite={platform.device}
       >
+        <img src={gameproSymbol} alt="" className="size-8 shrink-0 rounded-md" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-xs font-semibold uppercase tracking-wide sm:text-sm">
+            {mobile ? t("vgl51.pwa.invite.titleMobile") : t("vgl51.pwa.invite.titleDesktop")}
+          </p>
+          <p className="hidden text-xs text-muted-foreground lg:line-clamp-1 lg:block">
+            {t("vgl51.pwa.invite.body")}
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          className="shrink-0"
+          onClick={() => void act()}
+          data-pwa-invite-action
+        >
+          {pwa.canPrompt ? (
+            <>
+              <Download className="size-4" aria-hidden />
+              {t("vgl51.pwa.invite.install")}
+            </>
+          ) : (
+            t("vgl51.pwa.invite.how")
+          )}
+        </Button>
         <button
           type="button"
           onClick={() => dismissInvite()}
-          className="absolute right-2 top-2 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={t("vgl51.pwa.invite.close")}
           data-pwa-invite-close
         >
           <X className="size-4" aria-hidden />
         </button>
-        <div className="flex flex-col gap-3 pr-6 xl:flex-row xl:items-center xl:gap-5">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
-            <img src={gameproSymbol} alt="" className="size-11 shrink-0 rounded-lg" />
-            <div className="min-w-0">
-              <p className="font-display text-sm font-semibold uppercase tracking-wide">
-                {mobile ? t("vgl51.pwa.invite.titleMobile") : t("vgl51.pwa.invite.titleDesktop")}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {t("vgl51.pwa.invite.body")}
-              </p>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => dismissInvite()}>
-              {t("vgl51.pwa.invite.later")}
-            </Button>
-            <Button type="button" size="sm" onClick={() => void act()} data-pwa-invite-action>
-              {pwa.canPrompt ? (
-                <>
-                  <Download className="size-4" aria-hidden />
-                  {t("vgl51.pwa.invite.install")}
-                </>
-              ) : (
-                t("vgl51.pwa.invite.how")
-              )}
-            </Button>
-          </div>
-        </div>
       </aside>
-      <InstallInstructions open={help} onOpenChange={setHelp} mode={pwa.platform.mode} />
+      <InstallInstructions open={help} onOpenChange={setHelp} mode={platform.mode} />
     </>
   );
 }
