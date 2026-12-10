@@ -282,6 +282,65 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
   },
 };
 
+/** 28-day reminder while the 30-day deactivation is switched OFF: no deactivation is announced. */
+export const REMINDER_NO_DEACTIVATION_COPY: Record<EmailLocale, Copy> = {
+  "pt-BR": {
+    subject: "Um mês sem você, {name} — seu jogo ainda tem muito a mostrar",
+    preheader: "Seu histórico, seu Score e seu Coach continuam aqui.",
+    title: "Faz um mês. Bora retomar?",
+    paragraphs: [
+      "Já são quase 30 dias desde o seu último acesso. Tudo o que você construiu continua guardado: partidas analisadas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach.",
+      "Voltar é simples: entre, envie a demo da sua última partida e veja na hora o que mudou no seu jogo desde a última vez. Um mês de partidas sem análise é um mês de erros que ninguém apontou.",
+    ],
+    highlight: "Um clique no botão abaixo e você está de volta — sem senha.",
+    cta: "Voltar ao CS2 PRO",
+  },
+  "pt-PT": {
+    subject: "Um mês sem si, {name} — o seu jogo ainda tem muito para mostrar",
+    preheader: "O seu histórico, o seu Score e o seu Coach continuam aqui.",
+    title: "Passou um mês. Vamos retomar?",
+    paragraphs: [
+      "Já são quase 30 dias desde o seu último acesso. Tudo o que construiu continua guardado: partidas analisadas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach.",
+      "Voltar é simples: entre, envie a demo da sua última partida e veja logo o que mudou no seu jogo desde a última vez. Um mês de partidas sem análise é um mês de erros que ninguém apontou.",
+    ],
+    highlight: "Um clique no botão abaixo e está de volta — sem palavra-passe.",
+    cta: "Voltar ao CS2 PRO",
+  },
+  en: {
+    subject: "A month without you, {name} — your game still has a lot to show",
+    preheader: "Your history, your Score and your Coach are still here.",
+    title: "It's been a month. Ready to pick it up?",
+    paragraphs: [
+      "It's been almost 30 days since your last visit. Everything you built is still stored: analysed matches, CS2 PRO Score, Player DNA, training plan and Coach conversations.",
+      "Coming back is simple: sign in, upload your latest demo and instantly see what changed in your game since last time. A month of matches without review is a month of mistakes nobody pointed out.",
+    ],
+    highlight: "One click on the button below and you're back — no password needed.",
+    cta: "Back to CS2 PRO",
+  },
+  es: {
+    subject: "Un mes sin ti, {name} — tu juego todavía tiene mucho que mostrar",
+    preheader: "Tu historial, tu Score y tu Coach siguen aquí.",
+    title: "Ya pasó un mes. ¿Retomamos?",
+    paragraphs: [
+      "Ya son casi 30 días desde tu último acceso. Todo lo que construiste sigue guardado: partidas analizadas, CS2 PRO Score, Player DNA, plan de entrenamiento y conversaciones con el Coach.",
+      "Volver es simple: entra, sube la demo de tu última partida y mira al instante qué cambió en tu juego desde la última vez. Un mes de partidas sin análisis es un mes de errores que nadie señaló.",
+    ],
+    highlight: "Un clic en el botón de abajo y estás de vuelta — sin contraseña.",
+    cta: "Volver a CS2 PRO",
+  },
+  fr: {
+    subject: "Un mois sans toi, {name} — ton jeu a encore beaucoup à montrer",
+    preheader: "Ton historique, ton Score et ton Coach sont toujours là.",
+    title: "Ça fait un mois. On reprend ?",
+    paragraphs: [
+      "Ça fait presque 30 jours depuis ta dernière visite. Tout ce que tu as construit est conservé : matchs analysés, CS2 PRO Score, Player DNA, plan d'entraînement et conversations avec le Coach.",
+      "Revenir est simple : connecte-toi, envoie la démo de ton dernier match et vois tout de suite ce qui a changé dans ton jeu depuis la dernière fois. Un mois de matchs sans analyse, c'est un mois d'erreurs que personne n'a signalées.",
+    ],
+    highlight: "Un clic sur le bouton ci-dessous et tu es de retour — sans mot de passe.",
+    cta: "Revenir sur CS2 PRO",
+  },
+};
+
 export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> = {
   final_notice: {
     "pt-BR": {
@@ -699,14 +758,20 @@ export function renderReminderEmail(input: {
   name: string | null;
   signInUrl: string;
   unsubscribeUrl: string;
+  /** Stage 4 while the 30-day deactivation is off: never announces a deactivation. */
+  withoutDeactivation?: boolean;
 }): RenderedEmail {
-  return render(REMINDER_COPY[input.stage][input.locale], {
+  const copy =
+    input.stage === 4 && input.withoutDeactivation
+      ? REMINDER_NO_DEACTIVATION_COPY[input.locale]
+      : REMINDER_COPY[input.stage][input.locale];
+  return render(copy, {
     locale: input.locale,
     name: input.name,
     ctaUrl: input.signInUrl,
     signInLink: true,
     unsubscribeUrl: input.unsubscribeUrl,
-    tone: input.stage === 4 ? "warning" : "info",
+    tone: input.stage === 4 && !input.withoutDeactivation ? "warning" : "info",
   });
 }
 

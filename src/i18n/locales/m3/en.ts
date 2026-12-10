@@ -240,12 +240,6 @@ export const m3En = {
   "m3.marketing.admin.unreachable":
     "Could not reach Sender right now. Nothing was created; consents wait in the queue and sync retries on the next cycle.",
   "m3.admin.settings.title": "Settings",
-  "m3.admin.settings.inactivity.label": "Inactivity reminders and deactivation",
-  "m3.admin.settings.inactivity.help":
-    "On: people without access for 7, 14, 21 and 28 days get an e-mail in their own language with a one-click sign-in button, and the account is deactivated at 30 days (always after the 28-day notice). Any access restarts the count. Off: no reminders and no deactivation for inactivity.",
-  "m3.admin.settings.inactivity.on": "On — inactivity reminders and deactivation are running.",
-  "m3.admin.settings.inactivity.off":
-    "Off — nobody gets reminders or is deactivated for inactivity.",
   "m3.emailLink.signingIn": "Signing you in…",
   "m3.emailLink.invalid.title": "This sign-in link is no longer valid",
   "m3.emailLink.invalid.body":
@@ -266,6 +260,29 @@ export const m3En = {
     "We couldn't use this link. Open the button straight from the most recent e-mail.",
   "m3.accountSupport.title": "Contact support",
   "m3.accountSupport.body":
-    "If your account was deactivated by the GamePro team and you want to request reactivation, write to the address below from the account's e-mail, explaining your case. The team reviews it and replies by e-mail.",
-  "m3.accountSupport.addressLabel": "Support e-mail",
+    "Tell us what happened and how we can help. The GamePro team replies to the e-mail you provide.",
+  "m3.admin.settings.reminders.label": "E-mail reminders (7, 14, 21 and 28 days without access)",
+  "m3.admin.settings.reminders.help":
+    "People without access for 7, 14, 21 and 28 days get an e-mail in their own language with a one-click sign-in button and an opt-out link. Any access restarts the count.",
+  "m3.admin.settings.reminders.on": "On — reminders are being sent.",
+  "m3.admin.settings.reminders.off": "Off — no reminders are sent.",
+  "m3.admin.settings.deactivation.label": "Deactivate accounts after 30 days without access",
+  "m3.admin.settings.deactivation.help":
+    "The account is deactivated at 30 days, always after a 28-day notice that announces it (sent even with reminders off). The person reactivates by signing in and uploading a new demo.",
+  "m3.admin.settings.deactivation.on":
+    "On — accounts without access for 30 days are deactivated (after the notice).",
+  "m3.admin.settings.deactivation.off": "Off — nobody is deactivated for inactivity.",
+  "m3.accountSupport.name": "Name",
+  "m3.accountSupport.email": "E-mail",
+  "m3.accountSupport.message": "Message",
+  "m3.accountSupport.send": "Send",
+  "m3.accountSupport.sending": "Sending…",
+  "m3.accountSupport.sent.title": "Message sent",
+  "m3.accountSupport.sent.body":
+    "We received your message. The GamePro team will review it and reply by e-mail.",
+  "m3.accountSupport.error.invalid":
+    "Fill in your name, a valid e-mail and a message of at least 10 characters.",
+  "m3.accountSupport.error.rate_limited":
+    "Too many messages in a short time. Please try again later.",
+  "m3.accountSupport.error.failed": "Couldn't send right now. Please try again in a few minutes.",
 } as const;

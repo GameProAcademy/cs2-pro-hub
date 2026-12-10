@@ -6,7 +6,7 @@
 \set A '''aaaaaaaa-0000-4000-8000-00000000000a'''
 
 BEGIN;
-SELECT plan(35);
+SELECT plan(36);
 
 -- users: R8 (8 days idle), R15 (15), R22 (22), R29 (29, nothing sent yet), R40 (40 idle, 28-day mail sent 3 days ago),
 -- RS (idle 20 days but a session refreshed yesterday), RO (opted out, 15 idle), RN (new, 2 days)
@@ -31,8 +31,8 @@ SELECT id, public.account_last_activity(id), 4, now() - interval '3 days' FROM f
 CREATE TEMP TABLE due AS SELECT d.*, f.k FROM public.account_reengagement_due(1000) d JOIN fx f ON f.id = d.user_id;
 
 -- switch and privileges
-SELECT is((SELECT inactivity_enabled FROM public.account_lifecycle_settings), true, 'switch starts ON');
-SELECT ok(public.account_lifecycle_enabled(), 'account_lifecycle_enabled() reads the switch');
+SELECT is((SELECT reminders_enabled AND deactivation_enabled FROM public.account_lifecycle_settings), true, 'both switches start ON');
+SELECT ok(public.account_lifecycle_enabled() AND public.account_reminders_enabled(), 'switch readers');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.account_reengagement_due(int)', 'execute'), 'clients cannot list reminder targets');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.account_email_link_consume_autologin(text)', 'execute'), 'clients cannot consume sign-in links');
 SELECT ok(NOT has_function_privilege('anon', 'public.account_email_unsubscribe(text)', 'execute'), 'anon cannot call the opt-out directly');
@@ -47,6 +47,7 @@ SELECT is((SELECT stage FROM due WHERE k = 'R8'), 1::smallint, '8 days idle → 
 SELECT is((SELECT stage FROM due WHERE k = 'R15'), 2::smallint, '15 days → stage 2 (14 days)');
 SELECT is((SELECT stage FROM due WHERE k = 'R22'), 3::smallint, '22 days → stage 3 (21 days)');
 SELECT is((SELECT stage FROM due WHERE k = 'R29'), 4::smallint, '29 days → stage 4 (28 days), only the highest due');
+SELECT is((SELECT variant FROM due WHERE k = 'R29'), 'reminder', 'both ON → the persuasive 28-day reminder that announces the deactivation');
 SELECT ok(NOT EXISTS (SELECT 1 FROM due WHERE k = 'RS'), 'active through a saved session → no reminder');
 SELECT ok(NOT EXISTS (SELECT 1 FROM due WHERE k = 'RN'), 'new account (2 days) → no reminder');
 SELECT ok(NOT EXISTS (SELECT 1 FROM due WHERE k = 'RO'), 'opted out → no stage 1–3 reminder');
@@ -54,8 +55,8 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM due WHERE k = 'R40'), 'stage 4 already sent 
 SELECT ok(NOT EXISTS (SELECT 1 FROM public.account_reengagement_due(1000) d WHERE d.user_id = :M), 'administrators never receive reminders');
 
 -- once per stage and cycle
-SELECT ok(public.account_reengagement_mark((SELECT id FROM fx WHERE k = 'R8'), (SELECT cycle_anchor FROM due WHERE k = 'R8'), 1::smallint), 'marking a send');
-SELECT ok(NOT public.account_reengagement_mark((SELECT id FROM fx WHERE k = 'R8'), (SELECT cycle_anchor FROM due WHERE k = 'R8'), 1::smallint), 'the same stage twice is refused');
+SELECT ok(public.account_reengagement_mark((SELECT id FROM fx WHERE k = 'R8'), (SELECT cycle_anchor FROM due WHERE k = 'R8'), 1::smallint, false), 'marking a send');
+SELECT ok(NOT public.account_reengagement_mark((SELECT id FROM fx WHERE k = 'R8'), (SELECT cycle_anchor FROM due WHERE k = 'R8'), 1::smallint, false), 'the same stage twice is refused');
 SELECT ok(NOT EXISTS (SELECT 1 FROM public.account_reengagement_due(1000) d WHERE d.user_id = (SELECT id FROM fx WHERE k = 'R8')),
   'after the send, stage 1 is not due again');
 -- a new sign-in starts a new cycle
@@ -65,8 +66,8 @@ SELECT is((SELECT stage FROM public.account_reengagement_due(1000) d WHERE d.use
 
 -- opted-out accounts still get the stage-4 service notice
 UPDATE public.profiles SET last_login_at = now() - interval '29 days' WHERE id = (SELECT id FROM fx WHERE k = 'RO');
-SELECT is((SELECT opted_out FROM public.account_reengagement_due(1000) d WHERE d.user_id = (SELECT id FROM fx WHERE k = 'RO')), true,
-  'opted out at 29 days → stage 4 notice is still due (flagged as opted out)');
+SELECT is((SELECT variant FROM public.account_reengagement_due(1000) d WHERE d.user_id = (SELECT id FROM fx WHERE k = 'RO')), 'final_notice',
+  'opted out at 29 days → the plain service notice before deactivation is still due');
 
 -- deactivation: only after the 28-day mail ≥ 2 days ago
 SELECT ok(EXISTS (SELECT 1 FROM public.account_inactivity_deactivation_due(1000) d WHERE d.user_id = (SELECT id FROM fx WHERE k = 'R40')),
@@ -76,9 +77,9 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM public.account_inactivity_deactivation_due(1
 UPDATE public.profiles SET last_login_at = now() - interval '45 days' WHERE id = (SELECT id FROM fx WHERE k = 'R29');
 SELECT ok(NOT EXISTS (SELECT 1 FROM public.account_inactivity_deactivation_due(1000) d WHERE d.user_id = (SELECT id FROM fx WHERE k = 'R29')),
   'even 45 days idle → never deactivated without the prior notice');
-UPDATE public.account_lifecycle_settings SET inactivity_enabled = false;
-SELECT ok(NOT public.account_deactivate_inactive((SELECT id FROM fx WHERE k = 'R40')), 'switch OFF → no deactivation');
-UPDATE public.account_lifecycle_settings SET inactivity_enabled = true;
+UPDATE public.account_lifecycle_settings SET deactivation_enabled = false;
+SELECT ok(NOT public.account_deactivate_inactive((SELECT id FROM fx WHERE k = 'R40')), 'deactivation switch OFF → no deactivation');
+UPDATE public.account_lifecycle_settings SET deactivation_enabled = true;
 SELECT ok(public.account_deactivate_inactive((SELECT id FROM fx WHERE k = 'R40')), 'switch ON → deactivated');
 SELECT is((SELECT deactivation_reason FROM public.account_lifecycle WHERE user_id = (SELECT id FROM fx WHERE k = 'R40')), 'inactivity',
   'reason recorded as inactivity (→ /reactivate)');

@@ -44,10 +44,16 @@ export interface EmailSenderIdentity {
   name: string | null;
 }
 
+/**
+ * Display name of EVERY automatic / transactional e-mail the platform sends (owner decision,
+ * 2026-12-10). Fixed in code on purpose: an environment value can no longer change it.
+ */
+export const EMAIL_SENDER_NAME = "GamePro";
+
 export function emailSenderIdentity(): EmailSenderIdentity | null {
   const address = env("EMAIL_FROM_EMAIL");
   if (!address || !address.includes("@")) return null;
-  return { address, name: env("EMAIL_FROM_NAME") };
+  return { address, name: EMAIL_SENDER_NAME };
 }
 
 export function formatEmailFrom({ address, name }: EmailSenderIdentity): string {

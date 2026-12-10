@@ -50,6 +50,21 @@ describe("copy: 4 reminders + 5 notices in the 5 languages", () => {
   it("the 28-day reminder announces the deactivation in 2 days", () => {
     for (const l of EMAIL_LOCALES) expect(REMINDER_COPY[4][l].subject).toMatch(/2/);
   });
+
+  it("while the deactivation is off, the 28-day reminder never mentions a deactivation", () => {
+    for (const l of EMAIL_LOCALES) {
+      const m = renderReminderEmail({
+        stage: 4,
+        locale: l,
+        name: "X",
+        signInUrl: SIGN_IN,
+        unsubscribeUrl: UNSUB,
+        withoutDeactivation: true,
+      });
+      expect(m.text).not.toMatch(/desativ|deactivat|desactiv|désactiv/i);
+      expect(m.html).toContain(UNSUB);
+    }
+  });
 });
 
 describe("rendering", () => {
@@ -136,11 +151,17 @@ describe("links", () => {
 
 describe("wiring", () => {
   const cron = read("src/routes/api/public/account-lifecycle-cron.ts");
-  it("the hourly job obeys the admin switch and keeps running deletions", () => {
-    const gate = cron.indexOf("if (enabled === true) {");
-    expect(cron.indexOf('db.rpc("account_lifecycle_enabled")')).toBeLessThan(gate);
-    expect(cron.indexOf('"account_reengagement_due"')).toBeGreaterThan(gate);
-    expect(cron.indexOf('"account_deactivate_inactive"')).toBeGreaterThan(gate);
+  it("the hourly job obeys the two admin switches and keeps running deletions", () => {
+    expect(cron).toContain('db.rpc("account_reminders_enabled")');
+    expect(cron).toContain('db.rpc("account_lifecycle_enabled")');
+    const sendGate = cron.indexOf("if (remindersOn === true || deactivationOn === true) {");
+    const deactGate = cron.indexOf("if (deactivationOn === true) {");
+    expect(sendGate).toBeGreaterThan(-1);
+    expect(cron.indexOf('"account_reengagement_due"')).toBeGreaterThan(sendGate);
+    expect(cron.indexOf('"account_deactivate_inactive"')).toBeGreaterThan(deactGate);
+    expect(cron).toContain(
+      "_announces_deactivation: announcesDeactivation(row.stage, row.variant)",
+    );
     const deletion = cron.indexOf('.from("account_deletion_jobs")');
     expect(cron.indexOf('"account_deactivate_inactive"')).toBeLessThan(deletion);
     expect(cron).toContain('"deactivated_inactivity"');
@@ -151,14 +172,16 @@ describe("wiring", () => {
     expect(admin).toContain("if (previousStatus !== data.status) {");
     expect(admin.match(/"reactivated_admin" : "deactivated_admin"/g)).toHaveLength(2);
     expect(admin).toContain('"LIFECYCLE_SETTINGS_UPDATED"');
+    expect(admin).toContain("_reminders_enabled: data.remindersEnabled ?? null");
+    expect(admin).toContain("_deactivation_enabled: data.deactivationEnabled ?? null");
     expect(read("src/lib/account/accountLifecycle.functions.ts")).toContain('"reactivated_demo"');
   });
 
-  it("the support button of the admin-deactivation e-mail opens a public page", () => {
+  it("the support button of the admin-deactivation e-mail opens the public support form", () => {
     expect(read("src/lib/account/accountNotices.server.ts")).toContain(
       "`${APP_URL}/account-support`",
     );
-    expect(read("src/routes/account-support.tsx")).toContain("support@gamepro.academy");
+    expect(read("src/routes/account-support.tsx")).toContain("sendAccountSupportMessage");
   });
 
   it("the switch is on the users page", () => {
