@@ -223,4 +223,17 @@ export const m3PtPT = {
   "m3.marketing.confirm": "Confirmar",
   "m3.legal.termsAgree": "Concordo com os Termos de Utilização",
   "m3.legal.termsRequired": "Para criar a conta, é preciso concordar com os Termos de Utilização.",
+  "m3.imp.title": "Importar partidas",
+  "m3.imp.subtitle": "Steam, Gamers Club e FACEIT pela extensão CS2 PRO — Match Importer.",
+  "m3.imp.fromExtension": "Veio da extensão. Confira e confirme o envio abaixo.",
+  "m3.imp.steam.desc": "As suas partidas da Steam, escolhidas por si.",
+  "m3.imp.gc.desc": "Demos dos últimos 7 dias na Gamers Club.",
+  "m3.imp.faceit.desc": "Demos que transferiu pelo botão oficial da FACEIT.",
+  "m3.imp.faceit.ready": "{n} pronta(s)",
+  "m3.imp.import": "Importar",
+  "m3.imp.steam.connect": "Ligar Steam",
+  "m3.imp.install": "Instalar extensão",
+  "m3.imp.dialogHint":
+    "Nada é enviado sem o seu clique. As demos seguem o carregamento normal do CS2 PRO, com verificação e sem duplicar.",
+  "m3.imp.desktopOnly": "Disponível no Chrome ou Edge em computador.",
 } as const;

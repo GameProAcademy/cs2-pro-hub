@@ -11,7 +11,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AvatarCard } from "@/components/profile/AvatarCard";
 import { useOverviewMapRanking } from "@/components/cs2/BestMap";
 import { ProfileHero } from "@/components/profile/ProfileHero";
-import { ProfileTeamCard } from "@/components/team/ProfileTeamCard";
+import { ProfileLftCard, ProfileTeamCard } from "@/components/team/ProfileTeamCard";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 import { useQuery } from "@tanstack/react-query";
 import { SpecialtyStrip } from "@/components/cs2/IdentityKit";
@@ -431,6 +431,10 @@ function ProfilePage() {
             >
               <ProfileMapPool />
               <NicknameHistoryCard history={profile?.nicknameHistory ?? []} className="h-full" />
+            </div>
+            {/* LFT editor: its own full-width card (only without a team), not inside "Meu time". */}
+            <div className="lg:col-span-3">
+              <ProfileLftCard />
             </div>
           </div>
         )}

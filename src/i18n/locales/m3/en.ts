@@ -221,4 +221,18 @@ export const m3En = {
   "m3.marketing.confirm": "Confirm",
   "m3.legal.termsAgree": "I agree to the Terms of Use",
   "m3.legal.termsRequired": "To create the account, you need to agree to the Terms of Use.",
+  "m3.imp.title": "Import matches",
+  "m3.imp.subtitle":
+    "Steam, Gamers Club and FACEIT through the CS2 PRO — Match Importer extension.",
+  "m3.imp.fromExtension": "You came from the extension. Check and confirm the upload below.",
+  "m3.imp.steam.desc": "Your Steam matches, picked by you.",
+  "m3.imp.gc.desc": "Demos from the last 7 days on Gamers Club.",
+  "m3.imp.faceit.desc": "Demos you downloaded with FACEIT's official button.",
+  "m3.imp.faceit.ready": "{n} ready",
+  "m3.imp.import": "Import",
+  "m3.imp.steam.connect": "Connect Steam",
+  "m3.imp.install": "Install extension",
+  "m3.imp.dialogHint":
+    "Nothing is sent without your click. Demos follow the normal CS2 PRO upload, verified and never duplicated.",
+  "m3.imp.desktopOnly": "Available on Chrome or Edge on a computer.",
 } as const;
