@@ -344,9 +344,9 @@ export const syncNotifications = createServerFn({ method: "POST" })
       throw new Error(`NOTIFY_INGEST_FAILED:${ingestError.code ?? "unknown"}`);
     }
     const row = (Array.isArray(data) ? data[0] : data) as { accepted: number } | null;
-    // Retention runs bounded and occasionally (no new scheduler).
-    if (Math.random() < 0.05)
-      await (supabaseAdmin as unknown as AnyDb).rpc("notification_purge_expired", { p_limit: 500 });
+    // Retention is NOT run from here: a user request must not trigger a privileged, cross-user
+    // delete (Security Hardening 1.0). The daily pg_cron job `notification-retention`
+    // (notification_retention_run, Fase 4.0.1) applies the same rules.
     return { ok: true as const, accepted: row?.accepted ?? 0 };
   });
 
