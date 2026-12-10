@@ -11,6 +11,7 @@ import { adminNotifyPtPT } from "./adminNotify/pt-PT";
 import { adminxPtPT } from "./adminx/pt-PT";
 import { vglxPtPT } from "./vglx/pt-PT";
 import { vgl71PtPT } from "./vgl71/pt-PT";
+import { nav1PtPT } from "./nav1/pt-PT";
 import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
 import { m2PtPT } from "./m2/pt-PT";
 import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
@@ -65,6 +66,7 @@ export const ptPT: Dictionary = {
   ...adminxPtPT,
   ...vglxPtPT,
   ...vgl71PtPT,
+  ...nav1PtPT,
   ...tutorialStepsPtPT,
   ...m2PtPT,
   ...guidedAcademyPtPT,
@@ -85,7 +87,6 @@ export const ptPT: Dictionary = {
 
   "nav.mainLabel": "Navegação principal",
   "nav.quickLabel": "Navegação rápida",
-  "nav.section.analysis": "Análise",
   "nav.dashboard": "Painel",
   "nav.matches": "As Minhas Partidas",
   "nav.performance": "Desempenho",

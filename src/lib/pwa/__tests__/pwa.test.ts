@@ -3,8 +3,10 @@ import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  PWA_MIN_VISITS,
   PWA_REMIND_AFTER_MS,
   detectPlatform,
+  installState,
   shouldShowInvite,
   type PwaEnv,
 } from "@/lib/pwa/install";
@@ -73,44 +75,81 @@ describe("platform detection", () => {
   });
 });
 
-describe("invite frequency (48 h reminder)", () => {
-  const now = Date.UTC(2026, 10, 28, 12);
-  it("shown when never closed; hidden when installed or running as the app", () => {
-    expect(shouldShowInvite({ now, dismissedAt: null, installed: false, standalone: false })).toBe(
-      true,
+describe("install state (PWA Install 2.0)", () => {
+  const p = (ua: string, over: Partial<PwaEnv> = {}) => detectPlatform(env(ua, over));
+  it("installed only from a real signal; installable with a captured prompt; manual elsewhere", () => {
+    expect(installState({ ready: false, installed: false, platform: null })).toBe("unknown");
+    expect(installState({ ready: true, installed: true, platform: p(UA.chromeWin) })).toBe(
+      "installed",
     );
-    expect(shouldShowInvite({ now, dismissedAt: null, installed: true, standalone: false })).toBe(
-      false,
-    );
-    expect(shouldShowInvite({ now, dismissedAt: null, installed: false, standalone: true })).toBe(
-      false,
+    expect(
+      installState({
+        ready: true,
+        installed: false,
+        platform: p(UA.chromeWin, { hasPrompt: true }),
+      }),
+    ).toBe("installable");
+    for (const ua of [UA.chromeWin, UA.safariIphone, UA.safariMac, UA.chromeAndroid])
+      expect(installState({ ready: true, installed: false, platform: p(ua) })).toBe(
+        "manual_install_required",
+      );
+    expect(installState({ ready: true, installed: false, platform: p(UA.firefoxWin) })).toBe(
+      "unsupported",
     );
   });
-  it("closed: hidden before 48 h, shown again at 48 h", () => {
-    const at = (ms: number) => String(now - ms);
-    expect(
-      shouldShowInvite({
-        now,
-        dismissedAt: at(47 * 3600_000),
-        installed: false,
-        standalone: false,
-      }),
-    ).toBe(false);
-    expect(
-      shouldShowInvite({
-        now,
-        dismissedAt: at(PWA_REMIND_AFTER_MS),
-        installed: false,
-        standalone: false,
-      }),
-    ).toBe(true);
-    expect(PWA_REMIND_AFTER_MS).toBe(48 * 3600_000);
+  it("in-app browsers (Instagram, Facebook, TikTok, Android WebView) are told to open the browser", () => {
+    for (const ua of [
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0",
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0]",
+      "Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0 Mobile Safari/537.36 musical_ly_2024",
+    ])
+      expect(p(ua).mode).toBe("in-app");
+    // A captured native prompt still wins (the browser itself can install).
+    expect(p(UA.chromeAndroid, { hasPrompt: true }).mode).toBe("prompt");
+  });
+  it("localStorage is never proof of installation", () => {
+    const hook = read("src/lib/pwa/usePwaInstall.ts");
+    expect(hook).not.toMatch(/read\(PWA_LEGACY_INSTALLED_KEY\)/);
+    expect(hook).toContain("remove(PWA_LEGACY_INSTALLED_KEY)");
+    expect(hook).toContain("getInstalledRelatedApps");
+    expect(hook).toContain('addEventListener("appinstalled"');
+    // userChoice "accepted" closes the banner but does not mark the app installed.
+    const accept = hook.slice(hook.indexOf('choice.outcome === "accepted"'));
+    expect(accept.slice(0, 80)).not.toContain("installed: true");
+  });
+});
+
+describe("banner frequency", () => {
+  const now = Date.UTC(2026, 11, 10, 12);
+  const base = {
+    now,
+    state: "manual_install_required" as const,
+    visits: 2,
+    dismissedAt: null,
+    dismissCount: null,
+  };
+  it("never on the first visit; never when installed or unsupported", () => {
+    expect(shouldShowInvite({ ...base, visits: 1 })).toBe(false);
+    expect(shouldShowInvite(base)).toBe(true);
+    expect(shouldShowInvite({ ...base, state: "installable" })).toBe(true);
+    expect(shouldShowInvite({ ...base, state: "installed" })).toBe(false);
+    expect(shouldShowInvite({ ...base, state: "unsupported" })).toBe(false);
+    expect(shouldShowInvite({ ...base, state: "unknown" })).toBe(false);
+  });
+  it("after closing: 7 days, then 30 days, then never", () => {
+    const day = 24 * 3600_000;
+    const at = (d: number) => String(now - d * day);
+    expect(shouldShowInvite({ ...base, dismissedAt: at(6), dismissCount: "1" })).toBe(false);
+    expect(shouldShowInvite({ ...base, dismissedAt: at(7), dismissCount: "1" })).toBe(true);
+    expect(shouldShowInvite({ ...base, dismissedAt: at(29), dismissCount: "2" })).toBe(false);
+    expect(shouldShowInvite({ ...base, dismissedAt: at(30), dismissCount: "2" })).toBe(true);
+    expect(shouldShowInvite({ ...base, dismissedAt: at(400), dismissCount: "3" })).toBe(false);
+    expect(PWA_REMIND_AFTER_MS).toEqual([7 * day, 30 * day]);
+    expect(PWA_MIN_VISITS).toBe(2);
   });
   it("garbage or future timestamps count as never closed", () => {
     for (const v of ["abc", "-1", String(now + 1000)])
-      expect(shouldShowInvite({ now, dismissedAt: v, installed: false, standalone: false })).toBe(
-        true,
-      );
+      expect(shouldShowInvite({ ...base, dismissedAt: v })).toBe(true);
   });
 });
 
@@ -158,17 +197,24 @@ describe("service worker never caches private data", () => {
   });
 });
 
-describe("invite placement (production check on a 375 px phone)", () => {
-  it("glass panel; middle of the screen below lg; same bottom as the coach button on lg (VGL 5.3)", () => {
+describe("banner placement (never over the content center)", () => {
+  it("mobile: slim bar above the bottom navigation and left of the Coach button; desktop: content column bottom", () => {
     const ui = read("src/components/pwa/InstallApp.tsx");
     const aside = ui.slice(ui.indexOf("<aside"), ui.indexOf("data-pwa-invite="));
-    expect(aside).toContain("backdrop-blur-xl");
-    expect(aside).toContain("top-1/2");
-    expect(aside).toContain("-translate-y-1/2");
+    expect(aside).not.toContain("top-1/2");
+    expect(aside).toContain("bottom-[calc(4.25rem+env(safe-area-inset-bottom))]");
+    expect(aside).toContain("right-[4.75rem]");
     expect(aside).toContain("lg:bottom-6");
     expect(read("src/components/coach/CoachFab.tsx")).toContain("lg:bottom-6");
-    expect(aside).toContain("lg:w-[min(42rem,calc(100vw-39rem))]");
-    expect(aside).not.toContain("surface-panel");
+  });
+  it("the manifest declares itself as related app (installed detection on Chromium); identity kept", () => {
+    const m = JSON.parse(read("public/manifest.webmanifest"));
+    expect(m.related_applications).toEqual([
+      { platform: "webapp", url: "https://gamepro.network/manifest.webmanifest" },
+    ]);
+    expect(m.prefer_related_applications).toBe(false);
+    expect(m.id).toBe("/");
+    expect(m.start_url).toBe("/dashboard?source=pwa");
   });
 });
 
@@ -178,8 +224,11 @@ describe("wiring", () => {
     expect(root).toContain('{ rel: "manifest", href: "/manifest.webmanifest" }');
     expect(root).toContain('{ rel: "apple-touch-icon", href: "/pwa/apple-touch-icon.png" }');
     const shell = read("src/components/layout/AppShell.tsx");
-    expect(shell).toContain("<InstallInvite />");
-    expect(shell).toContain("<InstallAppButton />");
+    expect(shell).toContain("<InstallInvite suppressed={!activated} />");
+    expect(shell).toContain("<InstallAppButton compact={compact} />");
+    // Below "Tutorial e Suporte", above the account block (PWA Install 2.0 §5.2).
+    expect(shell.indexOf('t("acad.nav")')).toBeLessThan(shell.indexOf("<InstallAppButton"));
+    expect(shell.indexOf("<InstallAppButton")).toBeLessThan(shell.indexOf("<AccountBlock"));
   });
   it("the prompt is only called from a click; the SW registers only in production over HTTPS", () => {
     const hook = read("src/lib/pwa/usePwaInstall.ts");
