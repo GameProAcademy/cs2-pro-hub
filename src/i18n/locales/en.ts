@@ -1359,7 +1359,8 @@ export const en: Dictionary = {
   "secpage.title": "Account security",
   "secpage.desc": "Two-step verification (optional), password change and active sessions.",
   "sessions.title": "Sessions and devices",
-  "sessions.subtitle": "Where your account is signed in. If you don't recognise a device, end that session and change your password.",
+  "sessions.subtitle":
+    "Where your account is signed in. If you don't recognise a device, end that session and change your password.",
   "sessions.lastSignIn": "Last sign-in",
   "sessions.current": "This device",
   "sessions.started": "Started",

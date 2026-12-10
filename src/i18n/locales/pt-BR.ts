@@ -1385,7 +1385,8 @@ export const ptBR = {
   "secpage.title": "Segurança da conta",
   "secpage.desc": "Verificação em duas etapas (opcional), troca de senha e sessões ativas.",
   "sessions.title": "Sessões e dispositivos",
-  "sessions.subtitle": "Onde sua conta está conectada. Se não reconhecer um dispositivo, encerre a sessão e troque a senha.",
+  "sessions.subtitle":
+    "Onde sua conta está conectada. Se não reconhecer um dispositivo, encerre a sessão e troque a senha.",
   "sessions.lastSignIn": "Último login",
   "sessions.current": "Este dispositivo",
   "sessions.started": "Início",
