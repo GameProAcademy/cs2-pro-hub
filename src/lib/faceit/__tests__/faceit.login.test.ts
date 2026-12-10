@@ -78,12 +78,14 @@ vi.mock("../faceit.config.server", async () => {
     },
   };
 });
-const startFaceitLoginAttempt = vi.fn(async (_h: string) => ({
+const startFaceitLoginAttempt = vi.fn(async (_h: string, _client?: string | null) => ({
   authorizeUrl: "https://accounts.faceit.com/?response_type=code&code_challenge_method=S256",
   expiresAt: "x",
 }));
 vi.mock("../faceit.oauth.server", () => ({
-  startFaceitLoginAttempt: (h: string) => startFaceitLoginAttempt(h),
+  startFaceitLoginAttempt: (h: string, client?: string | null) =>
+    startFaceitLoginAttempt(h, client),
+  faceitLoginClientHash: async (ip: string | null) => (ip ? `hash:${ip}` : null),
   exchangeFaceitCode: vi.fn(async () => ({ accessToken: "ACCESS", idToken: null })),
   resolveFaceitAccount: vi.fn(async () => state.account),
 }));
@@ -136,6 +138,15 @@ const cb = (cookie: string | null = NONCE) =>
 const loc = (r: Response) => r.headers.get("Location") ?? "";
 
 describe("start", () => {
+  it("passes the client's address hash (Cloudflare header) so the limit is per client", async () => {
+    await handleFaceitLoginStart(
+      new Request("https://gamepro.network/faceit/login", {
+        headers: { "cf-connecting-ip": "203.0.113.7" },
+      }),
+    );
+    expect(startFaceitLoginAttempt).toHaveBeenCalledWith(expect.any(String), "hash:203.0.113.7");
+  });
+
   it("sets an HttpOnly Secure SameSite cookie bound to the stored hash and goes to FACEIT", async () => {
     const r = await handleFaceitLoginStart(new Request("https://gamepro.network/faceit/login"));
     expect(r.status).toBe(302);
@@ -147,7 +158,7 @@ describe("start", () => {
     expect(cookie).toMatch(/Path=\/faceit/);
     const nonce = cookie.split(";")[0]!.split("=")[1]!;
     expect(nonce).toMatch(/^[0-9a-f]{64}$/);
-    expect(startFaceitLoginAttempt).toHaveBeenCalledWith(await hashState(nonce));
+    expect(startFaceitLoginAttempt).toHaveBeenCalledWith(await hashState(nonce), null);
     expect(loc(r)).not.toContain(nonce);
   });
 

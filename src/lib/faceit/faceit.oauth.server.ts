@@ -67,24 +67,52 @@ export async function startFaceitOAuthAttempt(userId: string): Promise<StartedAt
   };
 }
 
-/** Global ceiling of unauthenticated LOGIN attempts per minute (abuse of the public start). */
-export const FACEIT_LOGIN_ATTEMPTS_PER_MINUTE = 120;
+/**
+ * Security Hardening 1.0: the public LOGIN start is limited PER CLIENT (hash of the network address,
+ * same scheme as the IP bans). A single shared budget let an anonymous visitor watch other people's
+ * sign-in activity through the rate-limit answer, and exhaust it to block every FACEIT sign-in. The
+ * global ceiling is far above normal traffic and only protects the table.
+ */
+export const FACEIT_LOGIN_ATTEMPTS_PER_CLIENT_PER_MINUTE = 10;
+export const FACEIT_LOGIN_ATTEMPTS_PER_MINUTE = 600;
+
+/** Same scheme as public.ban_hash('faceit-login', ip): the address itself is never stored. */
+export async function faceitLoginClientHash(ip: string | null): Promise<string | null> {
+  const v = ip?.trim().toLowerCase();
+  if (!v) return null;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`cs2pro-ban:faceit-login:${v}`),
+  );
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 /**
  * PM5 — creates a pending LOGIN attempt (no CS2 PRO user yet). It is bound to the browser by
  * `browserBindingHash` (hash of an HttpOnly cookie set by the start route), so a callback URL
  * produced in another browser can never sign this browser in (login CSRF).
  */
-export async function startFaceitLoginAttempt(browserBindingHash: string): Promise<StartedAttempt> {
+export async function startFaceitLoginAttempt(
+  browserBindingHash: string,
+  clientHash: string | null = null,
+): Promise<StartedAttempt> {
   const config = requireFaceitOAuthConfig();
   const db = await admin();
   const since = new Date(Date.now() - 60_000).toISOString();
-  const { count, error: countError } = await db
-    .from("oauth_connection_states")
-    .select("id", { count: "exact", head: true })
-    .eq("provider", "faceit")
-    .eq("purpose", "login")
-    .gte("created_at", since);
+  const recent = () =>
+    db
+      .from("oauth_connection_states")
+      .select("id", { count: "exact", head: true })
+      .eq("provider", "faceit")
+      .eq("purpose", "login")
+      .gte("created_at", since);
+  if (clientHash) {
+    const { count, error } = await recent().filter("client_hash", "eq", clientHash);
+    if (error) throw new FaceitError("FACEIT_INTERNAL_ERROR");
+    if ((count ?? 0) >= FACEIT_LOGIN_ATTEMPTS_PER_CLIENT_PER_MINUTE)
+      throw new FaceitError("FACEIT_RATE_LIMITED");
+  }
+  const { count, error: countError } = await recent();
   if (countError) throw new FaceitError("FACEIT_INTERNAL_ERROR");
   if ((count ?? 0) >= FACEIT_LOGIN_ATTEMPTS_PER_MINUTE)
     throw new FaceitError("FACEIT_RATE_LIMITED");
@@ -97,6 +125,7 @@ export async function startFaceitLoginAttempt(browserBindingHash: string): Promi
     user_id: null,
     purpose: "login",
     browser_binding_hash: browserBindingHash,
+    client_hash: clientHash,
     provider: "faceit",
     state_hash: await hashState(state),
     code_verifier: codeVerifier,

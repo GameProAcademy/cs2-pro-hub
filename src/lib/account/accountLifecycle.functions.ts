@@ -74,8 +74,12 @@ export const signupPrecheck = createServerFn({ method: "POST" })
     if (data.termsAccepted === false) return { ok: false };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ip = trustedClientIp(getRequest()?.headers);
+    // Security Hardening 1.0: this endpoint is public, so it must not tell anyone whether an e-mail
+    // address is banned (that let anyone test addresses). Only the requester's own network address is
+    // checked here; e-mail and combined bans are enforced at the first sign-in (checkSignIn bans the
+    // account in Auth and blocks it) and the response is the same for every address.
     const { data: banned } = await (supabaseAdmin as Db).rpc("account_ban_check", {
-      _email: data.email,
+      _email: "",
       _ip: ip ?? "",
     });
     return { ok: banned !== true };

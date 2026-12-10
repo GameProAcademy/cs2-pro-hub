@@ -99,8 +99,13 @@ export async function handleFaceitLoginStart(request: Request): Promise<Response
     const canonical = new URL(config.redirectUri).origin;
     if (canonical !== origin) return redirect(new URL("/faceit/login", canonical).toString());
     const nonce = randomNonce();
-    const { startFaceitLoginAttempt } = await import("./faceit.oauth.server");
-    const attempt = await startFaceitLoginAttempt(await hashState(nonce));
+    const { startFaceitLoginAttempt, faceitLoginClientHash } =
+      await import("./faceit.oauth.server");
+    const { trustedClientIp } = await import("@/lib/account/clientIp.server");
+    const attempt = await startFaceitLoginAttempt(
+      await hashState(nonce),
+      await faceitLoginClientHash(trustedClientIp(request.headers)),
+    );
     console.info("[faceit] faceit_login_attempt");
     return redirect(attempt.authorizeUrl, bindingCookie(nonce, COOKIE_MAX_AGE));
   } catch (error) {

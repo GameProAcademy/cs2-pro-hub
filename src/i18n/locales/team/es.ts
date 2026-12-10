@@ -221,6 +221,8 @@ export const teamEs = {
   "team.err.TEAM_INVITE_LIMIT": "Límite de invitaciones alcanzado (10 por día, 30 pendientes).",
   "team.err.TEAM_INVITE_UNAVAILABLE": "No se puede invitar a este jugador.",
   "team.err.TEAM_INVITE_ALREADY_PENDING": "Ya hay una invitación pendiente para esta persona.",
+  "team.err.TEAM_INVITE_RATE_LIMITED":
+    "Se alcanzó el límite de invitaciones por e-mail. Inténtalo más tarde.",
   "team.err.TEAM_INVITE_NOT_PENDING": "Esta invitación ya fue usada o cancelada.",
   "team.err.TEAM_INVITE_EXPIRED": "Esta invitación caducó.",
   "team.err.TEAM_INVITE_INVALID": "Invitación no válida.",

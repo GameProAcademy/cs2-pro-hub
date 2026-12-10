@@ -11,6 +11,7 @@
  * toggles visibility under their own session (RLS: player_profiles_rw). The id itself can never
  * be changed from the browser (database trigger).
  */
+import { ownAvatarPath } from "@/lib/security/avatarPath";
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -89,12 +90,11 @@ export const getPublicProfile = createServerFn({ method: "GET" })
     }
     let avatarUrl: string | null = null;
     const avatar: unknown = account.data?.avatar_url;
-    if (typeof avatar === "string" && avatar) {
-      if (/^https:\/\//i.test(avatar)) avatarUrl = avatar;
-      else {
-        const signed = await db.storage.from("avatars").createSignedUrl(avatar, 60 * 10);
-        avatarUrl = signed.data?.signedUrl ?? null;
-      }
+    // Security Hardening 1.0: only the profile owner's own file is ever signed (the column is also
+    // constrained in the database); any other value is ignored, never signed with the service role.
+    if (typeof avatar === "string" && avatar === ownAvatarPath(player.user_id)) {
+      const signed = await db.storage.from("avatars").createSignedUrl(avatar, 60 * 10);
+      avatarUrl = signed.data?.signedUrl ?? null;
     }
     return {
       state: "OK",

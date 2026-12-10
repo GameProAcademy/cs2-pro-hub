@@ -217,6 +217,8 @@ export const teamPtBR = {
   "team.err.TEAM_INVITE_LIMIT": "Limite de convites atingido (10 por dia, 30 pendentes).",
   "team.err.TEAM_INVITE_UNAVAILABLE": "Não é possível convidar este jogador.",
   "team.err.TEAM_INVITE_ALREADY_PENDING": "Já existe um convite pendente para esta pessoa.",
+  "team.err.TEAM_INVITE_RATE_LIMITED":
+    "Limite de convites por e-mail atingido. Tente novamente mais tarde.",
   "team.err.TEAM_INVITE_NOT_PENDING": "Este convite já foi usado ou cancelado.",
   "team.err.TEAM_INVITE_EXPIRED": "Este convite expirou.",
   "team.err.TEAM_INVITE_INVALID": "Convite inválido.",

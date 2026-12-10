@@ -215,6 +215,7 @@ export const teamEn = {
   "team.err.TEAM_INVITE_LIMIT": "Invite limit reached (10 per day, 30 pending).",
   "team.err.TEAM_INVITE_UNAVAILABLE": "This player can't be invited.",
   "team.err.TEAM_INVITE_ALREADY_PENDING": "There is already a pending invite for this person.",
+  "team.err.TEAM_INVITE_RATE_LIMITED": "E-mail invitation limit reached. Try again later.",
   "team.err.TEAM_INVITE_NOT_PENDING": "This invite was already used or cancelled.",
   "team.err.TEAM_INVITE_EXPIRED": "This invite expired.",
   "team.err.TEAM_INVITE_INVALID": "Invalid invite.",
