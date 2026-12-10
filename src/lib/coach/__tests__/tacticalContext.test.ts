@@ -578,12 +578,14 @@ describe("prompt ai-coach-v4: versioned, additive, one Coach", () => {
     expect(rules).toMatch(/never say he dominates, controls, holds/);
     expect(rules).not.toMatch(/openai|gemini|anthropic/i);
   });
-  it("the provider stays OpenRouter-first with the fallback opt-in (unchanged)", () => {
-    const src = readFileSync("src/lib/coach/coachProvider.server.ts", "utf8");
-    expect(src).toContain('AI_PRIMARY_PROVIDER          default "openrouter"');
-    expect(src).toMatch(
-      /AI_FALLBACK_PROVIDER\s+"openai" enables the fallback; unset or "none" = no fallback/,
-    );
+  it("the provider stays OpenRouter-first; keyless fallbacks and OpenAI without opt-in are never called", async () => {
+    const { resolveCoachChain } = await import("@/lib/coach/coachProvider.server");
+    expect(resolveCoachChain({ OPENROUTER_API_KEY: "k", OPENAI_API_KEY: "k" })).toEqual([
+      { provider: "openrouter", model: "openai/gpt-oss-20b" },
+    ]);
+    expect(
+      resolveCoachChain({ AI_FALLBACK_PROVIDER: "none", ANTHROPIC_API_KEY: "k" }),
+    ).toHaveLength(1);
   });
   it("the stale 'positions not extracted' line is gone", () => {
     const src = readFileSync("src/lib/coach/coachContext.ts", "utf8");

@@ -573,7 +573,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             console.info("[ai-coach] history trimmed", { correlationId, dropped, fixedChars });
 
           stage = "provider";
-          const { completeCoach, CoachProviderFailure, outcomeUncertain } =
+          const { completeCoach, CoachProviderFailure, outcomeUncertain, sharedCoachCircuit } =
             await import("@/lib/coach/coachProvider.server");
           let completion;
           const messages = buildCoachMessages(
@@ -585,7 +585,11 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             identity,
           );
           const call = () =>
-            completeCoach(messages, { maxTokens: COACH_MAX_REPLY_TOKENS, correlationId });
+            completeCoach(messages, {
+              maxTokens: COACH_MAX_REPLY_TOKENS,
+              correlationId,
+              circuit: sharedCoachCircuit,
+            });
           try {
             markProviderCalled();
             try {
