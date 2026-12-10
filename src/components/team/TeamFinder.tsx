@@ -8,6 +8,7 @@ import { Crown, GraduationCap, Shield, UserRound } from "lucide-react";
 import { useState } from "react";
 
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
+import { FinderFilterBar } from "@/components/team/FinderFilterPanel";
 import { LftEditor } from "@/components/team/LftEditor";
 import {
   Dialog,
@@ -17,12 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useT, type TranslationKey } from "@/i18n";
-import {
-  COMPETITIVE_GOALS,
-  TEAM_LANGUAGES,
-  TEAM_REGIONS,
-  type TeamErrorCode,
-} from "@/lib/team/teamCore";
+import { type TeamErrorCode } from "@/lib/team/teamCore";
 import {
   applyToTeam,
   cancelApplication,
@@ -35,26 +31,12 @@ import {
   type FinderRole,
   type FinderTeam,
 } from "@/lib/team/teamFinder.functions";
+import { DEFAULT_FILTERS, matchesSearch } from "@/lib/team/finderFilterState";
 import { listMyTryouts } from "@/lib/team/teamScout.functions";
 import { cn } from "@/lib/utils";
 
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
-
-const DEFAULT_FILTERS: FinderFilters = {
-  region: null,
-  language: null,
-  role: null,
-  teamType: null,
-  recruitingOnly: false,
-  withCoach: "any",
-  vacancy: "any",
-  day: null,
-  period: null,
-  map: null,
-  country: null,
-  score: null,
-};
 
 function Slots({ team }: { team: FinderTeam }) {
   const t = useT();
@@ -363,160 +345,6 @@ function TeamCard({
   );
 }
 
-function Filters({ f, setF }: { f: FinderFilters; setF: (f: FinderFilters) => void }) {
-  const t = useT();
-  const sel = <K extends keyof FinderFilters>(k: K, v: string) =>
-    setF({ ...f, [k]: v === "" ? null : (v as FinderFilters[K]) });
-  return (
-    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-finder-filters>
-      <select
-        className={field}
-        value={f.region ?? ""}
-        onChange={(e) => sel("region", e.target.value)}
-        aria-label={t("team.act.f.region")}
-      >
-        <option value="">{t("team.finder.anyRegion")}</option>
-        {TEAM_REGIONS.map((r) => (
-          <option key={r} value={r}>
-            {t(`team.region.${r}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.language ?? ""}
-        onChange={(e) => sel("language", e.target.value)}
-        aria-label={t("team.pub.row.languages")}
-      >
-        <option value="">{t("team.finder.anyLanguage")}</option>
-        {TEAM_LANGUAGES.map((l) => (
-          <option key={l} value={l}>
-            {l}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.role ?? ""}
-        onChange={(e) => sel("role", e.target.value)}
-        aria-label={t("team.finder.rolesWanted")}
-      >
-        <option value="">{t("team.finder.anyRole")}</option>
-        {FINDER_ROLES.map((r) => (
-          <option key={r} value={r}>
-            {t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey))}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.teamType ?? ""}
-        onChange={(e) => sel("teamType", e.target.value)}
-        aria-label={t("team.pub.row.type")}
-      >
-        <option value="">{t("team.finder.anyType")}</option>
-        {COMPETITIVE_GOALS.map((g) => (
-          <option key={g} value={g}>
-            {t(`team.goal.${g}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.vacancy}
-        onChange={(e) => setF({ ...f, vacancy: e.target.value as FinderFilters["vacancy"] })}
-        aria-label={t("team.finder.openings")}
-      >
-        {(["any", "starter", "substitute", "coach"] as const).map((v) => (
-          <option key={v} value={v}>
-            {t(`team.finder.vacancy.${v}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.withCoach}
-        onChange={(e) => setF({ ...f, withCoach: e.target.value as FinderFilters["withCoach"] })}
-        aria-label={t("team.coach")}
-      >
-        {(["any", "yes", "no"] as const).map((v) => (
-          <option key={v} value={v}>
-            {t(`team.finder.coach.${v}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.map ?? ""}
-        onChange={(e) => sel("map", e.target.value)}
-        aria-label={t("team.lft.maps")}
-      >
-        <option value="">{t("team.finder.anyMap")}</option>
-        {CS2_MAPS.map((m) => (
-          <option key={m} value={m}>
-            {m}
-          </option>
-        ))}
-      </select>
-      <div className="flex items-center gap-2">
-        <select
-          className={field}
-          value={f.day ?? ""}
-          onChange={(e) =>
-            setF({ ...f, day: e.target.value === "" ? null : Number(e.target.value) })
-          }
-          aria-label={t("team.lft.days")}
-        >
-          <option value="">{t("team.finder.anyDay")}</option>
-          {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-            <option key={d} value={d}>
-              {t(`team.dayFull.${d}` as TranslationKey)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.period ?? ""}
-          onChange={(e) => sel("period", e.target.value)}
-          aria-label={t("team.finder.period")}
-        >
-          <option value="">{t("team.finder.anyPeriod")}</option>
-          {PERIODS.map((p) => (
-            <option key={p} value={p}>
-              {t(`team.period.${p}` as TranslationKey)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-        <input
-          type="checkbox"
-          checked={f.recruitingOnly}
-          onChange={(e) => setF({ ...f, recruitingOnly: e.target.checked })}
-        />
-        {t("team.finder.recruitingOnly")}
-      </label>
-      <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-        <span className="shrink-0">{t("team.finder.myScore")}</span>
-        <input
-          type="number"
-          min={0}
-          max={100}
-          className={field}
-          value={f.score ?? ""}
-          onChange={(e) =>
-            setF({
-              ...f,
-              score:
-                e.target.value === "" ? null : Math.max(0, Math.min(100, Number(e.target.value))),
-            })
-          }
-        />
-      </label>
-    </div>
-  );
-}
-
 function MyApplicationsList() {
   const t = useT();
   const qc = useQueryClient();
@@ -592,12 +420,17 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
   const t = useT();
   const [tab, setTab] = useState<"teams" | "applications">("teams");
   const [f, setF] = useState<FinderFilters>(DEFAULT_FILTERS);
+  // the dialog's draft: survives closing/reopening, reaches `f` only on "Aplicar filtros"
+  const [draft, setDraft] = useState<FinderFilters>(DEFAULT_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const [applyTo, setApplyTo] = useState<FinderTeam | null>(null);
   const teams = useQuery({
     queryKey: ["team", "finder", f],
     queryFn: () => listFinderTeams({ data: f }),
     enabled: tab === "teams",
   });
+  const shown = (teams.data ?? []).filter((x) => matchesSearch(x, search));
   const tabBtn = (id: typeof tab, label: TranslationKey) => (
     <button
       type="button"
@@ -631,19 +464,28 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
         <div className="min-w-0 space-y-4">
           {tab === "teams" ? (
             <>
-              <Filters f={f} setF={setF} />
+              <FinderFilterBar
+                applied={f}
+                onApply={setF}
+                draft={draft}
+                setDraft={setDraft}
+                open={filtersOpen}
+                setOpen={setFiltersOpen}
+                search={search}
+                setSearch={setSearch}
+              />
               <p className="text-sm font-semibold text-muted-foreground" data-finder-count>
-                {(teams.data ?? []).length} {t("team.finder.shown")}
+                {shown.length} {t("team.finder.shown")}
               </p>
               {teams.isLoading ? (
                 <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
-              ) : (teams.data ?? []).length === 0 ? (
+              ) : shown.length === 0 ? (
                 <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
                   {t("team.finder.empty")}
                 </p>
               ) : (
                 <ul className="space-y-4">
-                  {(teams.data ?? []).map((team) => (
+                  {shown.map((team) => (
                     <TeamCard
                       key={team.slug}
                       team={team}
