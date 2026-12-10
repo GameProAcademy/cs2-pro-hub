@@ -22,6 +22,8 @@ export const MARKETING_GROUP_TITLES: Record<MarketingLocale, string> = {
 };
 
 export type ProviderState = "ok" | "not_configured";
+/** What a live check of the provider found (token present): usable, rejected token, or down. */
+export type ProviderHealth = "ok" | "invalid_token" | "unreachable";
 
 export interface MarketingContact {
   email: string;
@@ -39,7 +41,11 @@ export interface MarketingProvider {
   readonly state: ProviderState;
   /** Group id per language (missing groups are created only by an explicit admin action). */
   groups(): Promise<Partial<Record<MarketingLocale, string>> | null>;
+  /** Creates only the missing language groups; returns null (creates nothing) if the current
+   *  groups could not be listed, so a transient failure never duplicates groups. */
   ensureGroups(): Promise<Partial<Record<MarketingLocale, string>> | null>;
+  /** Live check of the token/API (one read-only call). */
+  health?(): Promise<ProviderHealth>;
   /** Subscribe/update the contact in its language group only (removed from the others). */
   subscribe(contact: MarketingContact): Promise<SyncOutcome>;
   unsubscribe(email: string): Promise<SyncOutcome>;

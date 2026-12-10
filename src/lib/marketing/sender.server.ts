@@ -51,9 +51,17 @@ export function createSenderProvider(
       : { ok: false, retryable: status === 429 || status >= 500, error: `${what}_HTTP_${status}` };
 
   let cache: Partial<Record<MarketingLocale, string>> | null = null;
+  let lastGroupsStatus = 0;
   const groups = async () => {
     if (cache) return cache;
-    const r = await call("GET", "/groups?limit=100");
+    let r: { status: number; json: unknown };
+    try {
+      r = await call("GET", "/groups?limit=100");
+    } catch {
+      lastGroupsStatus = 0; // network failure
+      return null;
+    }
+    lastGroupsStatus = r.status;
     if (r.status !== 200) return null;
     const rows = ((r.json as { data?: Array<{ id: string; title: string }> })?.data ??
       []) as Array<{
@@ -73,8 +81,16 @@ export function createSenderProvider(
     name: "sender",
     state: "ok",
     groups,
+    async health() {
+      const g = await groups();
+      if (g) return "ok";
+      return lastGroupsStatus === 401 || lastGroupsStatus === 403 ? "invalid_token" : "unreachable";
+    },
     async ensureGroups() {
-      const have = (await groups()) ?? {};
+      const listed = await groups();
+      // Without a reliable list of the existing groups, creating could duplicate them.
+      if (!listed) return null;
+      const have = { ...listed };
       for (const l of MARKETING_LOCALES) {
         if (have[l]) continue;
         const r = await call("POST", "/groups", { title: MARKETING_GROUP_TITLES[l] });

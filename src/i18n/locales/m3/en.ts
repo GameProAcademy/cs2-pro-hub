@@ -149,7 +149,7 @@ export const m3En = {
   "m3.admin.deleted.pending": "Deletions in progress",
   "m3.marketing.title": "News by e-mail",
   "m3.marketing.consent":
-    "I want to receive CS2 PRO news, training tips and offers by e-mail. I can opt out at any time.",
+    "I want to receive CS2 PRO news, training tips and information by e-mail.",
   "m3.marketing.since": "On since",
   "m3.marketing.revokedSince": "Off since",
   "m3.marketing.error": "Could not save now. Try again.",
@@ -216,4 +216,27 @@ export const m3En = {
   "m3.tf.scoreChip": "Score {n}",
   "m3.tf.scoreHint": "Shows teams whose CS2 PRO Score range accepts yours.",
   "m3.tf.removeChip": "Remove filter: {label}",
+  "m3.marketing.signupShort": "Receive the news by e-mail.",
+  "m3.marketing.pending": "Preference not confirmed yet.",
+  "m3.marketing.confirm": "Confirm",
+  "m3.legal.termsAgree": "I agree to the Terms of Use",
+  "m3.legal.termsRequired": "To create the account, you need to agree to the Terms of Use.",
+  "m3.imp.title": "Import matches",
+  "m3.imp.subtitle":
+    "Steam, Gamers Club and FACEIT through the CS2 PRO — Match Importer extension.",
+  "m3.imp.fromExtension": "You came from the extension. Check and confirm the upload below.",
+  "m3.imp.steam.desc": "Your Steam matches, picked by you.",
+  "m3.imp.gc.desc": "Demos from the last 7 days on Gamers Club.",
+  "m3.imp.faceit.desc": "Demos you downloaded with FACEIT's official button.",
+  "m3.imp.faceit.ready": "{n} ready",
+  "m3.imp.import": "Import",
+  "m3.imp.steam.connect": "Connect Steam",
+  "m3.imp.install": "Install extension",
+  "m3.imp.dialogHint":
+    "Nothing is sent without your click. Demos follow the normal CS2 PRO upload, verified and never duplicated.",
+  "m3.imp.desktopOnly": "Available on Chrome or Edge on a computer.",
+  "m3.marketing.admin.invalidToken":
+    "Sender rejected the token (SENDER_API_TOKEN invalid or revoked). Create a new token in Sender and update the secret in Lovable Cloud. Nothing is sent; consents wait in the queue.",
+  "m3.marketing.admin.unreachable":
+    "Could not reach Sender right now. Nothing was created; consents wait in the queue and sync retries on the next cycle.",
 } as const;
