@@ -1385,5 +1385,19 @@ export const ptPT: Dictionary = {
     "Perdeu o dispositivo? Use o código do dispositivo de reserva. Sem nenhum dos dois, contacte o suporte da GamePro pela página de suporte da conta.",
   "secpage.eyebrow": "Conta",
   "secpage.title": "Segurança da conta",
-  "secpage.desc": "Verificação em dois passos (opcional) e alteração da palavra-passe.",
+  "secpage.desc":
+    "Verificação em dois passos (opcional), alteração da palavra-passe e sessões ativas.",
+  "sessions.title": "Sessões e dispositivos",
+  "sessions.subtitle":
+    "Onde a sua conta tem sessão iniciada. Se não reconhecer um dispositivo, termine a sessão e altere a palavra-passe.",
+  "sessions.lastSignIn": "Último início de sessão",
+  "sessions.current": "Este dispositivo",
+  "sessions.started": "Início",
+  "sessions.lastActive": "última atividade",
+  "sessions.end": "Terminar",
+  "sessions.endOthers": "Terminar todas as outras",
+  "sessions.endAll": "Sair de todos os dispositivos",
+  "sessions.endedOne": "Sessão terminada.",
+  "sessions.endedOthers": "As outras sessões foram terminadas.",
+  "sessions.error": "Não foi possível concluir agora. Tente novamente.",
 };

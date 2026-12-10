@@ -1389,5 +1389,19 @@ export const fr: Dictionary = {
     "Appareil perdu ? Utilisez le code de l'appareil de secours. Sans aucun des deux, contactez le support GamePro via la page d'assistance du compte.",
   "secpage.eyebrow": "Compte",
   "secpage.title": "Sécurité du compte",
-  "secpage.desc": "Vérification en deux étapes (facultative) et changement de mot de passe.",
+  "secpage.desc":
+    "Vérification en deux étapes (facultative), changement de mot de passe et sessions actives.",
+  "sessions.title": "Sessions et appareils",
+  "sessions.subtitle":
+    "Où votre compte est connecté. Si vous ne reconnaissez pas un appareil, fermez la session et changez le mot de passe.",
+  "sessions.lastSignIn": "Dernière connexion",
+  "sessions.current": "Cet appareil",
+  "sessions.started": "Début",
+  "sessions.lastActive": "dernière activité",
+  "sessions.end": "Fermer",
+  "sessions.endOthers": "Fermer toutes les autres",
+  "sessions.endAll": "Se déconnecter partout",
+  "sessions.endedOne": "Session fermée.",
+  "sessions.endedOthers": "Les autres sessions ont été fermées.",
+  "sessions.error": "Impossible de terminer pour le moment. Réessayez.",
 };

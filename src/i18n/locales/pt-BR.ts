@@ -1384,7 +1384,20 @@ export const ptBR = {
     "Perdeu o dispositivo? Use o código do dispositivo reserva. Sem nenhum dos dois, fale com o suporte da GamePro pela página de suporte da conta.",
   "secpage.eyebrow": "Conta",
   "secpage.title": "Segurança da conta",
-  "secpage.desc": "Verificação em duas etapas (opcional) e troca de senha.",
+  "secpage.desc": "Verificação em duas etapas (opcional), troca de senha e sessões ativas.",
+  "sessions.title": "Sessões e dispositivos",
+  "sessions.subtitle":
+    "Onde sua conta está conectada. Se não reconhecer um dispositivo, encerre a sessão e troque a senha.",
+  "sessions.lastSignIn": "Último login",
+  "sessions.current": "Este dispositivo",
+  "sessions.started": "Início",
+  "sessions.lastActive": "última atividade",
+  "sessions.end": "Encerrar",
+  "sessions.endOthers": "Encerrar todas as outras",
+  "sessions.endAll": "Sair de todos os dispositivos",
+  "sessions.endedOne": "Sessão encerrada.",
+  "sessions.endedOthers": "As outras sessões foram encerradas.",
+  "sessions.error": "Não foi possível concluir agora. Tente de novo.",
 } as const;
 
 export type Dictionary = Record<keyof typeof ptBR, string>;

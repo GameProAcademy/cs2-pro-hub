@@ -12,3 +12,7 @@ CREATE TABLE auth.mfa_factors (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE auth.sessions ADD COLUMN IF NOT EXISTS aal auth.aal_level NULL;
+-- Columns read by the session-management functions (20261211110000).
+ALTER TABLE auth.sessions ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
+ALTER TABLE auth.sessions ADD COLUMN IF NOT EXISTS refreshed_at timestamp;
+ALTER TABLE auth.sessions ADD COLUMN IF NOT EXISTS user_agent text;

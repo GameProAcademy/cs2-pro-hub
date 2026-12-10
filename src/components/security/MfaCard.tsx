@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { notifySecurityChange } from "@/lib/security/securityAlerts.functions";
 import { listTotpFactors, normalizeTotp, verifyTotp, type TotpFactor } from "@/lib/security/mfa";
 
 /** Main device + one backup device. */
@@ -100,6 +101,7 @@ export function MfaCard() {
     }
     back();
     setNotice(t("mfa.enabledOk"));
+    void notifySecurityChange({ data: { event: "mfa_enabled" } }).catch(() => null);
     await refresh();
   }
 
@@ -145,6 +147,7 @@ export function MfaCard() {
       }
       back();
       setNotice(t("mfa.disabledOk"));
+      void notifySecurityChange({ data: { event: "mfa_disabled" } }).catch(() => null);
       await refresh();
     } finally {
       setLoading(false);
