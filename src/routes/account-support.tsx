@@ -1,13 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
-import { useT, type TranslationKey } from "@/i18n";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useI18n, useT, type TranslationKey } from "@/i18n";
+import { sendAccountSupportMessage } from "@/lib/support/accountSupport.functions";
 
 /**
- * Public page linked from the "account deactivated by the GamePro team" e-mail (2026-12-10): the
- * person cannot sign in, so the in-app support page is out of reach. Shows the support address
- * as text (the codebase never links to e-mail clients).
+ * Public support form linked from the "account deactivated by the GamePro team" e-mail
+ * (2026-12-10). The person cannot sign in, so the in-app support page is out of reach.
  */
 export const Route = createFileRoute("/account-support")({
   head: () => ({ meta: [{ title: "Suporte — CS2 PRO AI COACH" }] }),
@@ -15,25 +18,102 @@ export const Route = createFileRoute("/account-support")({
 });
 
 const tk = (k: string) => k as TranslationKey;
-const SUPPORT = "support@gamepro.academy";
 
 function AccountSupportPage() {
   const t = useT();
-  return (
-    <AuthLayout title={t(tk("m3.accountSupport.title"))} subtitle={t(tk("m3.accountSupport.body"))}>
-      <div className="space-y-4">
-        <div className="rounded-lg border border-border bg-card p-4">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            {t(tk("m3.accountSupport.addressLabel"))}
-          </p>
-          <p className="mt-1 select-all font-mono text-base text-foreground" data-support-address>
-            {SUPPORT}
-          </p>
-        </div>
+  const { locale } = useI18n();
+  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
+  const [state, setState] = useState<
+    "idle" | "sending" | "sent" | "rate_limited" | "failed" | "invalid"
+  >("idle");
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (state === "sending") return;
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || message.length < 10) {
+      setState("invalid");
+      return;
+    }
+    setState("sending");
+    const r = await sendAccountSupportMessage({
+      data: { name, email, message, locale, ...(form.website ? { website: form.website } : {}) },
+    }).catch(() => ({ ok: false as const, reason: "failed" as const }));
+    setState(r.ok ? "sent" : r.reason);
+  }
+
+  if (state === "sent")
+    return (
+      <AuthLayout
+        title={t(tk("m3.accountSupport.sent.title"))}
+        subtitle={t(tk("m3.accountSupport.sent.body"))}
+      >
         <Button asChild variant="outline" className="w-full">
           <Link to="/login">{t(tk("m3.emailLink.toLogin"))}</Link>
         </Button>
-      </div>
+      </AuthLayout>
+    );
+
+  return (
+    <AuthLayout title={t(tk("m3.accountSupport.title"))} subtitle={t(tk("m3.accountSupport.body"))}>
+      <form className="space-y-4" onSubmit={submit} noValidate data-support-form>
+        <div className="space-y-1.5">
+          <Label htmlFor="support-name">{t(tk("m3.accountSupport.name"))}</Label>
+          <Input
+            id="support-name"
+            autoComplete="name"
+            maxLength={80}
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="support-email">{t(tk("m3.accountSupport.email"))}</Label>
+          <Input
+            id="support-email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="support-message">{t(tk("m3.accountSupport.message"))}</Label>
+          <textarea
+            id="support-message"
+            rows={6}
+            maxLength={4000}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+            value={form.message}
+            onChange={(e) => setForm({ ...form, message: e.target.value })}
+          />
+        </div>
+        {/* Honeypot: invisible to people, filled by bots. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="support-website">Website</label>
+          <input
+            id="support-website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={form.website}
+            onChange={(e) => setForm({ ...form, website: e.target.value })}
+          />
+        </div>
+        {state === "invalid" || state === "rate_limited" || state === "failed" ? (
+          <p className="text-sm text-destructive" role="alert">
+            {t(tk(`m3.accountSupport.error.${state}`))}
+          </p>
+        ) : null}
+        <Button type="submit" className="w-full" disabled={state === "sending"}>
+          {t(tk(state === "sending" ? "m3.accountSupport.sending" : "m3.accountSupport.send"))}
+        </Button>
+        <Button asChild variant="ghost" className="w-full">
+          <Link to="/login">{t(tk("m3.emailLink.toLogin"))}</Link>
+        </Button>
+      </form>
     </AuthLayout>
   );
 }

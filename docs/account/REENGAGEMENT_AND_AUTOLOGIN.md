@@ -4,13 +4,23 @@ Pedido do dono, com as decisões tomadas na conversa: uma chave única, ligada p
 autologin de 7 dias e uso único; lembretes para todos, com link para sair; e-mail de desativação
 pelo admin com botão de suporte.
 
-## Chave (Admin → Gestão de usuários → Configurações)
+## Chaves (Admin → Gestão de usuários → Configurações)
 
-- Uma chave liga ou desliga, juntos, os lembretes e a desativação aos 30 dias. Começa **ligada**.
-- Fica em `account_lifecycle_settings.inactivity_enabled`. Só o admin master lê ou altera
-  (RPC `admin_get/set_lifecycle_settings`), e cada mudança é auditada (`LIFECYCLE_SETTINGS_UPDATED`).
-- Desligada: ninguém recebe lembrete e ninguém é desativado por inatividade. As exclusões
-  definitivas pedidas no admin continuam rodando.
+Atualização de 2026-12-10 (migration `20261210150000`): são **duas chaves independentes**, as duas
+**ligadas** por padrão. Só o admin master lê ou altera, cada chave é salva sozinha e cada mudança
+é auditada (`LIFECYCLE_SETTINGS_UPDATED`).
+
+| Lembretes | Desativação | O que acontece                                                                                   |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| ligada    | ligada      | Lembretes de 7, 14 e 21 dias, e o de 28 dias anunciando a desativação; desativação aos 30 dias   |
+| ligada    | desligada   | Lembretes de 7, 14, 21 e 28 dias; o de 28 dias **não** fala em desativação; ninguém é desativado |
+| desligada | ligada      | Só o aviso de serviço aos 28 dias, anunciando a desativação; desativação aos 30 dias             |
+| desligada | desligada   | Nada                                                                                             |
+
+- **Regra fixa:** ninguém é desativado sem ter recebido, pelo menos 2 dias antes, um aviso que
+  anunciou a desativação. Se a desativação for ligada depois de um lembrete de 28 dias "sem
+  desativação", o aviso que anuncia a desativação é enviado primeiro.
+- As exclusões definitivas pedidas no admin rodam sempre, com qualquer combinação das chaves.
 
 ## Como a inatividade é contada
 
@@ -72,3 +82,21 @@ Banimentos não geram e-mail.
   - privilégios.
 - vitest `src/lib/account/__tests__/reengagement.test.ts`: textos nos 5 idiomas, renderização,
   escape de nome, URLs com fragmento, fiação do job, do admin e da página.
+
+## Remetente
+
+Todo e-mail automático ou transacional da plataforma sai com o nome **GamePro**
+(`EMAIL_SENDER_NAME`, fixo no código; a variável `EMAIL_FROM_NAME` não é mais lida).
+
+## Formulário de suporte (`/account-support`)
+
+- Público, porque a pessoa com a conta desativada não consegue entrar. Os campos são nome,
+  e-mail e mensagem (10 a 4000 caracteres).
+- A mensagem é guardada (`public_support_messages`) e enviada para `support@gamepro.academy`,
+  com o e-mail informado no corpo.
+- Nada é enviado para o endereço digitado, então o formulário não serve para mandar e-mail a
+  terceiros.
+- Limites: 3 mensagens por rede por hora (hash salgado do IP, nunca o IP), 5 por e-mail por dia e
+  60 no total por hora. Um campo-isca invisível descarta robôs. Todo o conteúdo é escapado no
+  e-mail.
+- Testes: pgTAP `40_two_switches_support.test.sql` (22) e vitest `accountSupport.test.ts`.

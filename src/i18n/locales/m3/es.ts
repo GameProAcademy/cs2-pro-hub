@@ -243,13 +243,6 @@ export const m3Es = {
   "m3.marketing.admin.unreachable":
     "No se pudo contactar con Sender ahora. No se creó nada; los consentimientos esperan en la cola y la sincronización lo reintenta en el próximo ciclo.",
   "m3.admin.settings.title": "Configuración",
-  "m3.admin.settings.inactivity.label": "Recordatorios y desactivación por inactividad",
-  "m3.admin.settings.inactivity.help":
-    "Activado: quien pasa 7, 14, 21 y 28 días sin entrar recibe un e-mail en su idioma con un botón de acceso directo, y la cuenta se desactiva a los 30 días (siempre después del aviso de 28 días). Cualquier acceso reinicia la cuenta. Desactivado: ningún recordatorio y ninguna desactivación por inactividad.",
-  "m3.admin.settings.inactivity.on":
-    "Activado — recordatorios y desactivación por inactividad en marcha.",
-  "m3.admin.settings.inactivity.off":
-    "Desactivado — nadie recibe recordatorios ni se desactiva por inactividad.",
   "m3.emailLink.signingIn": "Entrando en tu cuenta…",
   "m3.emailLink.invalid.title": "Este enlace de acceso ya no es válido",
   "m3.emailLink.invalid.body":
@@ -270,6 +263,29 @@ export const m3Es = {
     "No pudimos usar este enlace. Abre el botón directamente desde el e-mail más reciente.",
   "m3.accountSupport.title": "Hablar con soporte",
   "m3.accountSupport.body":
-    "Si el equipo GamePro desactivó tu cuenta y quieres pedir la reactivación, escribe a la dirección de abajo desde el mismo e-mail de la cuenta, explicando tu caso. El equipo lo analiza y responde por e-mail.",
-  "m3.accountSupport.addressLabel": "E-mail de soporte",
+    "Cuéntanos qué pasó y cómo podemos ayudarte. El equipo GamePro responde al e-mail que indiques.",
+  "m3.admin.settings.reminders.label": "Recordatorios por e-mail (7, 14, 21 y 28 días sin acceso)",
+  "m3.admin.settings.reminders.help":
+    "Quien pasa 7, 14, 21 y 28 días sin entrar recibe un e-mail en su idioma, con botón de acceso directo y enlace para dejar de recibirlos. Cualquier acceso reinicia la cuenta.",
+  "m3.admin.settings.reminders.on": "Activado — se están enviando recordatorios.",
+  "m3.admin.settings.reminders.off": "Desactivado — no se envía ningún recordatorio.",
+  "m3.admin.settings.deactivation.label": "Desactivar cuentas tras 30 días sin acceso",
+  "m3.admin.settings.deactivation.help":
+    "La cuenta se desactiva a los 30 días, siempre después de un aviso de 28 días que anuncia la desactivación (enviado aunque los recordatorios estén desactivados). La persona la reactiva entrando y subiendo una demo nueva.",
+  "m3.admin.settings.deactivation.on":
+    "Activado — las cuentas sin acceso durante 30 días se desactivan (tras el aviso).",
+  "m3.admin.settings.deactivation.off": "Desactivado — nadie se desactiva por inactividad.",
+  "m3.accountSupport.name": "Nombre",
+  "m3.accountSupport.email": "E-mail",
+  "m3.accountSupport.message": "Mensaje",
+  "m3.accountSupport.send": "Enviar",
+  "m3.accountSupport.sending": "Enviando…",
+  "m3.accountSupport.sent.title": "Mensaje enviado",
+  "m3.accountSupport.sent.body":
+    "Recibimos tu mensaje. El equipo GamePro lo analizará y responderá por e-mail.",
+  "m3.accountSupport.error.invalid":
+    "Completa el nombre, un e-mail válido y un mensaje de al menos 10 caracteres.",
+  "m3.accountSupport.error.rate_limited":
+    "Demasiados mensajes en poco tiempo. Inténtalo de nuevo más tarde.",
+  "m3.accountSupport.error.failed": "No se pudo enviar ahora. Inténtalo de nuevo en unos minutos.",
 } as const;

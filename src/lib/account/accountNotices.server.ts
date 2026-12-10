@@ -82,17 +82,23 @@ async function deliver(
   return out.status;
 }
 
-/** One reminder (stage 1–4). Opted-out accounts only get stage 4, as the plain service notice. */
+export type ReminderVariant = "reminder" | "reminder_no_deactivation" | "final_notice";
+
+/**
+ * One reminder (stage 1–4). `final_notice` is the plain service notice that announces the 30-day
+ * deactivation (reminders switched off, or the person opted out); `reminder_no_deactivation` is
+ * the 28-day reminder while the deactivation is switched off.
+ */
 export async function sendReminder(input: {
   userId: string;
   stage: ReminderStage;
   cycleAnchor: string;
-  optedOut: boolean;
+  variant: ReminderVariant;
 }): Promise<string> {
-  const key = `reengage:${input.userId}:${input.cycleAnchor}:${input.stage}`;
+  const key = `reengage:${input.userId}:${input.cycleAnchor}:${input.stage}:${input.variant}`;
   return deliver(input.userId, "account_reengagement", key, async (r) => {
     const signInUrl = await issueEmailLink(input.userId, "autologin");
-    if (input.optedOut)
+    if (input.variant === "final_notice")
       return renderAccountNotice({
         event: "final_notice",
         locale: r.locale,
@@ -105,8 +111,14 @@ export async function sendReminder(input: {
       name: r.name,
       signInUrl,
       unsubscribeUrl: await issueEmailLink(input.userId, "unsubscribe"),
+      withoutDeactivation: input.variant === "reminder_no_deactivation",
     });
   });
+}
+
+/** Whether a sent e-mail announced the 30-day deactivation (only those allow it). */
+export function announcesDeactivation(stage: ReminderStage, variant: ReminderVariant): boolean {
+  return stage === 4 && (variant === "reminder" || variant === "final_notice");
 }
 
 /** Status notice. `occurrence` makes the idempotency key unique per event (e.g. a timestamp). */
