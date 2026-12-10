@@ -246,7 +246,7 @@ export const privacyEn: LegalDoc = {
     {
       h: "29. Changes to this policy",
       p: [
-        "This policy may be updated to reflect changes in the service, in the law or in our practices. Relevant changes will be announced in the app or by e-mail before they take effect, whenever possible.",
+        "This Policy may be updated from time to time to reflect changes in our services, in our data processing practices or in applicable law. The current version will always be available on this page. We recommend that you review it regularly to stay informed of any changes.",
       ],
     },
     {

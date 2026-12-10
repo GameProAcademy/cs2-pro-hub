@@ -261,7 +261,7 @@ export const termsFr: LegalDoc = {
     {
       h: "37. Modifications des Conditions",
       p: [
-        "Nous pouvons modifier ces Conditions pour refléter des changements du service ou de la loi. Les changements importants seront annoncés dans l'application ou par e-mail avant leur entrée en vigueur. Si tu n'acceptes pas la nouvelle version, tu peux cesser d'utiliser le service et demander la suppression de ton compte.",
+        "Ces Conditions peuvent être mises à jour périodiquement afin de refléter des évolutions du service ou de la législation applicable. La version en vigueur est publiée sur cette page, et nous te recommandons de la consulter régulièrement. Si tu n'acceptes pas les conditions mises à jour, tu peux cesser d'utiliser le service et demander la suppression de ton compte.",
       ],
     },
     {

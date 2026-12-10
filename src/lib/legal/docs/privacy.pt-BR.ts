@@ -246,7 +246,7 @@ export const privacyPtBR: LegalDoc = {
     {
       h: "29. Alterações desta política",
       p: [
-        "Esta política pode ser atualizada para refletir mudanças no serviço, na legislação ou nas nossas práticas. Alterações relevantes serão comunicadas no aplicativo ou por e-mail antes de entrarem em vigor, sempre que possível.",
+        "Esta Política poderá ser atualizada periodicamente para refletir mudanças nos serviços, nas práticas de tratamento de dados ou na legislação aplicável. A versão vigente estará disponível nesta página. Recomendamos sua consulta regular para acompanhar eventuais alterações.",
       ],
     },
     {

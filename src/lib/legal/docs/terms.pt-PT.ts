@@ -261,7 +261,7 @@ export const termsPtPT: LegalDoc = {
     {
       h: "37. Alterações dos Termos",
       p: [
-        "Podemos alterar estes Termos para refletir mudanças no serviço ou na legislação. Alterações relevantes serão comunicadas na aplicação ou por e-mail antes de entrarem em vigor. Se não concordar com a nova versão, poderá deixar de usar o serviço e pedir a exclusão da conta.",
+        "Estes Termos poderão ser atualizados periodicamente para refletir alterações no serviço ou na legislação aplicável. A versão em vigor será publicada nesta página, e recomendamos que a consulte regularmente. Caso não concorde com as condições atualizadas, poderá deixar de utilizar o serviço e solicitar a eliminação da sua conta.",
       ],
     },
     {

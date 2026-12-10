@@ -261,7 +261,7 @@ export const termsEn: LegalDoc = {
     {
       h: "37. Changes to the Terms",
       p: [
-        "We may change these Terms to reflect changes in the service or in the law. Relevant changes will be announced in the app or by e-mail before they take effect. If you do not agree with the new version, you may stop using the service and request deletion of your account.",
+        "These Terms may be updated from time to time to reflect changes in the service or in applicable law. The current version will be published on this page, and we recommend that you review it regularly. If you do not agree with the updated terms, you may stop using the service and request deletion of your account.",
       ],
     },
     {
