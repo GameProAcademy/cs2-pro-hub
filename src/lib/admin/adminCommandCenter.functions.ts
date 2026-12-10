@@ -7,7 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { resolveAdmin, type Ctx } from "@/lib/admin.functions";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
@@ -32,7 +32,7 @@ export interface AdminAlertSettings {
 }
 
 export const getCommandCenterTeams = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<CommandCenterTeams> => {
     await resolveAdmin(context as unknown as Ctx);
     const { data, error } = await (context.supabase as Db).rpc("admin_command_center_teams");
@@ -54,7 +54,7 @@ export const getCommandCenterTeams = createServerFn({ method: "GET" })
   });
 
 export const getAdminAlertSettings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<AdminAlertSettings> => {
     await resolveAdmin(context as unknown as Ctx);
     const { data, error } = await (context.supabase as Db).rpc("admin_get_alert_settings");
@@ -63,7 +63,7 @@ export const getAdminAlertSettings = createServerFn({ method: "GET" })
   });
 
 export const setAdminAlertSettings = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ recipient: z.string().trim().toLowerCase().email().max(200), enabled: z.boolean() })

@@ -18,7 +18,7 @@ import { buildProScore } from "@/lib/proScore";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import {
   buildCoachFacts,
@@ -307,7 +307,7 @@ function logFailure(stage: string, error: unknown) {
 }
 
 export const getCoachState = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<CoachState> => {
     const db = context.supabase;
     const playerIds = await ownPlayerIds(db, context.userId, "COACH");
@@ -354,7 +354,7 @@ export const getCoachState = createServerFn({ method: "GET" })
   });
 
 export const sendCoachMessage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => input)
   .handler(async ({ context, data }): Promise<CoachSendResult> => {
     const input = validateCoachInput(data);

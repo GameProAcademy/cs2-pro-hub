@@ -9,7 +9,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,7 +30,7 @@ export interface FanoutStatus {
 }
 
 export const adminTeamFanoutStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<TeamResult<FanoutStatus>> => {
     const { data: isAdmin } = await (context.supabase as Db).rpc("is_admin_master", {
       _user_id: context.userId,

@@ -13,7 +13,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 import { FaceitError, toFaceitError, type FaceitErrorCode } from "./faceit/faceit.errors";
 import { fillFaceitLang } from "./faceit/faceit.mapper";
@@ -75,7 +75,7 @@ function profileString(metadata: unknown, key: string): string | null {
 
 /** Reads the signed-in player's FACEIT state. Always from OUR database. */
 export const getFaceitConnection = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<FaceitConnectionView> => {
     const { faceitConfigStatus } = await import("./faceit/faceit.config.server");
     const status = faceitConfigStatus();
@@ -191,7 +191,7 @@ export interface StartConnectionResult {
  * stored server-side, bound to this authenticated user, and never returned.
  */
 export const startFaceitConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<StartConnectionResult> => {
     try {
       const { startFaceitOAuthAttempt } = await import("./faceit/faceit.oauth.server");
@@ -213,7 +213,7 @@ export interface SyncRequestResult {
 
 /** Requests a manual synchronisation. Concurrency is rejected by the database. */
 export const requestFaceitSync = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SyncRequestResult> => {
     try {
       const { requirePlayerId } = await import("./faceit/faceit.connect.server");
@@ -265,7 +265,7 @@ export interface AutoSyncResult {
  * syncs and deletes nothing.
  */
 export const setFaceitAutoSync = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => ({
     enabled: (input as { enabled?: unknown } | null)?.enabled === true,
   }))
@@ -307,7 +307,7 @@ export const setFaceitAutoSync = createServerFn({ method: "POST" })
 
 /** Disconnects without deleting any historical data. */
 export const disconnectFaceitConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ ok: boolean; errorCode?: FaceitErrorCode }> => {
     try {
       const { disconnectFaceit } = await import("./faceit/faceit.connect.server");
@@ -335,7 +335,7 @@ export interface FaceitDiagnostics {
 
 /** Master-admin diagnostics: configured / missing booleans only, never values. */
 export const getFaceitDiagnostics = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<FaceitDiagnostics> => {
     const { data: isMaster } = await context.supabase.rpc("is_admin_master", {
       _user_id: context.userId,

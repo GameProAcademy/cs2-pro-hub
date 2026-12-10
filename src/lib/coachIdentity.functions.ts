@@ -10,7 +10,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import {
   COACH_IDENTITY_ENABLED,
@@ -55,7 +55,7 @@ export async function loadCoachIdentity(db: Db, playerId: string): Promise<Coach
 }
 
 export const getCoachIdentity = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<CoachIdentityState> => {
     const playerId = await onePlayer(context.supabase, context.userId);
     if (!playerId) return UNAVAILABLE;
@@ -63,7 +63,7 @@ export const getCoachIdentity = createServerFn({ method: "GET" })
   });
 
 export const saveCoachIdentity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => identityFrom(input))
   .handler(
     async ({
@@ -98,7 +98,7 @@ export const saveCoachIdentity = createServerFn({ method: "POST" })
 
 /** Back to the default CS2 PRO Coach (conversations and history are untouched). */
 export const resetCoachIdentity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ ok: boolean }> => {
     const playerId = await onePlayer(context.supabase, context.userId);
     if (!playerId) return { ok: false };

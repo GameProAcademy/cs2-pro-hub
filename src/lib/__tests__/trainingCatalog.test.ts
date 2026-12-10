@@ -468,7 +468,7 @@ describe("training catalog: admin access control (source and schema)", () => {
     const handlers = fns.split("createServerFn(").slice(1);
     expect(handlers.length).toBeGreaterThanOrEqual(7);
     for (const h of handlers) {
-      expect(h).toContain("requireSupabaseAuth");
+      expect(h).toContain("requireActiveAccount");
       expect(h).toContain("await resolveAdmin(ctx)");
       expect(h).not.toContain("supabaseAdmin");
     }

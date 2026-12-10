@@ -282,7 +282,7 @@ describe("integration wiring (source)", () => {
   });
 
   it("the Training plan is authenticated and reads the catalog with the caller's session", () => {
-    expect(trainingFn).toContain("requireSupabaseAuth");
+    expect(trainingFn).toContain("requireActiveAccount");
     expect(trainingFn).toContain("fetchCatalogCandidates(db, data.locale");
     expect(trainingFn).not.toContain("supabaseAdmin");
   });

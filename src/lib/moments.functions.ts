@@ -11,7 +11,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   MAX_BOOKMARKS,
   MAX_COLLECTIONS,
@@ -121,7 +121,7 @@ export interface MomentsPage {
 }
 
 export const listMoments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => listMomentsInput.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<MomentsPage> => {
     const d = db(context);
@@ -254,7 +254,7 @@ export type MomentWriteResult =
     };
 
 export const createMoment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => createMomentInput.parse(input))
   .handler(async ({ context, data }): Promise<MomentWriteResult> => {
     const d = db(context);
@@ -330,7 +330,7 @@ export const updateMomentInput = z
   .strict();
 
 export const updateMoment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => updateMomentInput.parse(input))
   .handler(async ({ context, data }): Promise<MomentWriteResult> => {
     const d = db(context);
@@ -381,7 +381,7 @@ export const updateMoment = createServerFn({ method: "POST" })
 
 /** Deletes the caller's bookmark only (RLS); matches and events are never touched. */
 export const deleteMoment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ id: uuid }).strict().parse(input))
   .handler(async ({ context, data }): Promise<{ status: "OK" | "NOT_FOUND" }> => {
     const { data: rows, error } = await db(context)
@@ -399,7 +399,7 @@ const nameSchema = z.string().trim().min(1).max(80);
 const descriptionSchema = z.string().max(500);
 
 export const createCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ name: nameSchema, description: descriptionSchema.optional() }).strict().parse(input),
   )
@@ -420,7 +420,7 @@ export const createCollection = createServerFn({ method: "POST" })
   );
 
 export const updateCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -448,7 +448,7 @@ export const updateCollection = createServerFn({ method: "POST" })
 
 /** Deletes the collection and its memberships; the bookmarks themselves stay. */
 export const deleteCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ id: uuid }).strict().parse(input))
   .handler(async ({ context, data }): Promise<{ status: "OK" | "NOT_FOUND" }> => {
     const { data: rows, error } = await db(context)
@@ -461,7 +461,7 @@ export const deleteCollection = createServerFn({ method: "POST" })
   });
 
 export const setCollectionMembership = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ collectionId: uuid, bookmarkId: uuid, member: z.boolean() }).strict().parse(input),
   )
@@ -500,7 +500,7 @@ export const setCollectionMembership = createServerFn({ method: "POST" })
 
 /** Sets the order of the caller's collection to the given bookmark order (positions 0..n-1). */
 export const reorderCollection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ collectionId: uuid, bookmarkIds: z.array(uuid).min(1).max(500) })

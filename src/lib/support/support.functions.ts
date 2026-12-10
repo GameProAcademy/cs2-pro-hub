@@ -8,7 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { resolveAdmin, type Ctx } from "@/lib/admin.functions";
 import { PLATFORM_AREAS } from "@/lib/support/problemReport";
 
@@ -18,7 +18,7 @@ export interface PlatformReportResult {
 }
 
 export const reportPlatformProblem = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -120,7 +120,7 @@ export interface SupportReportRow {
 
 /** Admin: the latest reports of both kinds (read with the service role after the admin check). */
 export const listSupportReports = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SupportReportRow[]> => {
     await resolveAdmin(context as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

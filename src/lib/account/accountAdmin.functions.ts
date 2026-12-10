@@ -5,7 +5,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { resolveAdmin, type Ctx } from "@/lib/admin.functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,7 +30,7 @@ export interface AccountNetwork {
 }
 
 export const adminGetAccountNetwork = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) => z.object({ userId: uid }).strict().parse(i))
   .handler(async ({ context, data }): Promise<AccountNetwork> => {
     await resolveAdmin(context as unknown as Ctx);
@@ -40,7 +40,7 @@ export const adminGetAccountNetwork = createServerFn({ method: "POST" })
   });
 
 export const adminGetAccountLifecycle = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) => z.object({ userId: uid }).strict().parse(i))
   .handler(async ({ context, data }) => {
     await resolveAdmin(context as unknown as Ctx);
@@ -55,7 +55,7 @@ export const adminGetAccountLifecycle = createServerFn({ method: "GET" })
   });
 
 export const adminBanAccount = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) =>
     z
       .object({
@@ -84,7 +84,7 @@ export const adminBanAccount = createServerFn({ method: "POST" })
   });
 
 export const adminRevokeBan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) =>
     z
       .object({ banId: uid, reason: z.string().trim().min(3).max(500) })
@@ -113,7 +113,7 @@ export interface BanView {
 }
 
 export const adminListBans = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<BanView[]> => {
     await resolveAdmin(context as unknown as Ctx);
     return ((await rpcOrThrow(context.supabase, "admin_list_bans")) ?? []) as BanView[];
@@ -131,7 +131,7 @@ export interface DeletionImpact {
 }
 
 export const adminAccountDeletionImpact = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) => z.object({ userId: uid }).strict().parse(i))
   .handler(async ({ context, data }): Promise<DeletionImpact> => {
     await resolveAdmin(context as unknown as Ctx);
@@ -141,7 +141,7 @@ export const adminAccountDeletionImpact = createServerFn({ method: "POST" })
   });
 
 export const adminRequestAccountDeletion = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((i: unknown) =>
     z
       .object({
@@ -167,7 +167,7 @@ export const adminRequestAccountDeletion = createServerFn({ method: "POST" })
   });
 
 export const adminListDeletedAccounts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await resolveAdmin(context as unknown as Ctx);
     return (await rpcOrThrow(context.supabase, "admin_list_deleted_accounts")) as {

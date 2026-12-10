@@ -9,7 +9,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { resolveAdmin, writeAuditLog, type Ctx } from "@/lib/admin.functions";
 
 export interface SupportEmailStatus {
@@ -27,7 +27,7 @@ export interface SupportEmailStatus {
 }
 
 export const getSupportEmailStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SupportEmailStatus> => {
     await resolveAdmin(context as Ctx);
     const { emailConfigStatus, emailSenderIdentity, resolveEmailConfig } =
@@ -67,7 +67,7 @@ export interface SupportEmailTestResult {
 }
 
 export const sendSupportEmailTest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<SupportEmailTestResult> => {
     await resolveAdmin(context as Ctx);
     const { SUPPORT_REPORT_RECIPIENT } = await import("@/lib/support/problemReport");

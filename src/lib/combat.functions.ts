@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import {
   buildCombatReport,
@@ -55,7 +55,7 @@ export type CombatResponse = { matches: CombatMatchOption[] } & (
 );
 
 export const getMatchCombat = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => combatInput.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<CombatResponse> => {
     const overview = await loadPlayerOverview(context.supabase, context.userId);

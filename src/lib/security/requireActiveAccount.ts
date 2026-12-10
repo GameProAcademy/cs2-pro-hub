@@ -1,0 +1,50 @@
+/**
+ * CS2 PRO Security Hardening 1.0 — server functions only run for an ACTIVE account with a LIVE session.
+ *
+ * `requireSupabaseAuth` (generated, not edited) verifies the access token's signature locally
+ * (`getClaims`): it does not know whether the session was signed out / revoked or the account was
+ * deactivated since the token was issued. Many server functions then read with the service role,
+ * which bypasses RLS. This middleware asks the database, for the caller only
+ * (`caller_account_access()`: live session in auth.sessions + profile status), and refuses anything
+ * but 'full'.
+ *
+ * Exceptions (they keep plain `requireSupabaseAuth`, see ACTIVE_ACCOUNT_EXEMPT): sign-in / reactivation
+ * and the upload pipeline, which the restricted reactivation session needs. The database applies its
+ * own limits to those (restrictive policies + PostgREST pre-request check).
+ */
+import { createMiddleware } from "@tanstack/react-start";
+
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+/** Server-function modules that must keep working for the restricted reactivation session. */
+export const ACTIVE_ACCOUNT_EXEMPT = [
+  "src/lib/account/accountLifecycle.functions.ts",
+  "src/lib/pipeline.functions.ts",
+  "src/lib/pipeline-identity.functions.ts",
+  "src/lib/client-parser/clientParser.functions.ts",
+] as const;
+
+export const ACCOUNT_INACTIVE_ERROR = "Unauthorized: account session is not active";
+
+type AccessRpc = {
+  rpc(fn: "caller_account_access"): PromiseLike<{ data: unknown; error: unknown }>;
+};
+
+export async function assertActiveAccount(client: unknown): Promise<void> {
+  let access: unknown = null;
+  try {
+    const { data, error } = await (client as AccessRpc).rpc("caller_account_access");
+    access = error ? null : data;
+  } catch {
+    access = null;
+  }
+  // Fail closed: anything but a confirmed 'full' is refused.
+  if (access !== "full") throw new Error(ACCOUNT_INACTIVE_ERROR);
+}
+
+export const requireActiveAccount = createMiddleware({ type: "function" })
+  .middleware([requireSupabaseAuth])
+  .server(async ({ next, context }) => {
+    await assertActiveAccount(context.supabase);
+    return next();
+  });

@@ -14,7 +14,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   FIELD_CATALOG,
   consolidateMatch,
@@ -89,7 +89,7 @@ async function ownMatch(
 const matchIdSchema = z.object({ matchId: z.string().uuid() });
 
 export const getMatchIntelligence = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => matchIdSchema.parse(input))
   .handler(async ({ context, data }): Promise<MatchIntelligenceView> => {
     const own = await ownMatch(context, data.matchId);
@@ -250,7 +250,7 @@ export type RequestMatchDemoResult =
   | { ok: false; reason: "NOT_FOUND" | "NOT_FACEIT" | "NO_MAP" | "DEMO_ALREADY_USED" | "FAILED" };
 
 export const requestMatchDemo = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => requestSchema.parse(input))
   .handler(async ({ context, data }): Promise<RequestMatchDemoResult> => {
     const own = await ownMatch(context, data.matchId);
@@ -307,7 +307,7 @@ const linkSchema = z.object({
 });
 
 export const linkMatchDemoJob = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => linkSchema.parse(input))
   .handler(async ({ context, data }): Promise<{ ok: boolean }> => {
     const admin = await serviceDb();

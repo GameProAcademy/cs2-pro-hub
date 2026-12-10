@@ -14,7 +14,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { buildEvolution, type EvolutionReport } from "@/lib/evolution/evolution";
 import { loadPlayerOverview } from "@/lib/playerData.functions";
 
@@ -35,7 +35,7 @@ export type EvolutionInput = z.infer<typeof evolutionInput>;
 export type EvolutionResponse = { status: "EMPTY" } | { status: "OK"; report: EvolutionReport };
 
 export const getEvolution = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => evolutionInput.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<EvolutionResponse> => {
     const overview = await loadPlayerOverview(context.supabase, context.userId);

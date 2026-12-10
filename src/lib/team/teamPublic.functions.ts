@@ -10,7 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { teamErrorCode, type SportRole } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 
@@ -156,7 +156,7 @@ export const getPublicTeamsCompare = createServerFn({ method: "GET" })
 // ───────────────────────────────────────────── owner: publication & media ──────────────────────
 
 export const setTeamPublication = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ teamId: z.string().uuid(), isPublic: z.boolean() }).strict().parse(input),
   )
@@ -193,7 +193,7 @@ export function sniffImage(bytes: Uint8Array): keyof typeof EXT | null {
 }
 
 export const uploadTeamMedia = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -243,7 +243,7 @@ export const uploadTeamMedia = createServerFn({ method: "POST" })
  * dashboard and the public profile show the team's automatic CS2 map artwork.
  */
 export const removeTeamMedia = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ teamId: z.string().uuid(), kind: z.enum(["logo", "banner"]) })

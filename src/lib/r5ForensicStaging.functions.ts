@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
@@ -37,7 +37,7 @@ async function requireMaster(context: Context): Promise<void> {
 }
 
 export const prepareR5ForensicDemo = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Context);
     const { prepareR5ForensicStaging } = await import("@/lib/pipeline/r5ForensicStaging.server");
@@ -47,7 +47,7 @@ export const prepareR5ForensicDemo = createServerFn({ method: "POST" })
   });
 
 export const getR5ForensicDemo = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Context);
     const { getR5ForensicStaging } = await import("@/lib/pipeline/r5ForensicStaging.server");
@@ -55,7 +55,7 @@ export const getR5ForensicDemo = createServerFn({ method: "GET" })
   });
 
 export const getR58OperatorDiagnostic = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Context);
     const { buildR58OperatorDiagnostic } = await import("@/lib/r58Diagnostics.server");
@@ -63,7 +63,7 @@ export const getR58OperatorDiagnostic = createServerFn({ method: "GET" })
   });
 
 export const recordR5ForensicUpload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -92,7 +92,7 @@ export const recordR5ForensicUpload = createServerFn({ method: "POST" })
   });
 
 export const recordR5ForensicProgress = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -120,7 +120,7 @@ export const recordR5ForensicProgress = createServerFn({ method: "POST" })
   });
 
 export const verifyR5ForensicDemo = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ stagingId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await requireMaster(context as Context);

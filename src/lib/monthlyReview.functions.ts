@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { loadOpenTrainingPlan } from "@/lib/adaptiveTraining.functions";
 import { loadPlayerOverview } from "@/lib/playerData.functions";
 import { MONTH_PATTERN, buildMonthlyReview, type MonthlyReview } from "@/lib/review/monthlyReview";
@@ -22,7 +22,7 @@ const nextMonthStart = (month: string) => {
 };
 
 export const getMonthlyReview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => monthlyReviewInput.parse(input))
   .handler(async ({ context, data }): Promise<MonthlyReview> => {
     const db = context.supabase as unknown as AnyDb;

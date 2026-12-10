@@ -55,7 +55,7 @@ describe("server-side input validation", () => {
 
 describe("read path", () => {
   it("is read-only under the caller's session: no writes, no service role", () => {
-    expect(fn).toContain(".middleware([requireSupabaseAuth])");
+    expect(fn).toContain(".middleware([requireActiveAccount])");
     expect(fn).not.toMatch(
       /service_role|client\.server|supabaseAdmin|\.(insert|update|upsert|delete|rpc)\(/,
     );

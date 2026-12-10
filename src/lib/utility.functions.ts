@@ -12,7 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import type { Side } from "@/lib/diagnosis/deathContext";
 import { loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
@@ -61,7 +61,7 @@ export type UtilityResponse = { matches: UtilityMatchOption[] } & (
 );
 
 export const getMatchUtility = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => utilityInput.parse(input ?? {}))
   .handler(async ({ context, data }): Promise<UtilityResponse> => {
     const overview = await loadPlayerOverview(context.supabase, context.userId);

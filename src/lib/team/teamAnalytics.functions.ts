@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   evolution,
   lineups,
@@ -74,7 +74,7 @@ const num = (v: unknown): number | null =>
   v === null || v === undefined || v === "" ? null : Number(v);
 
 export const getTeamStats = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<TeamStats>> =>
     buildTeamStats(context.supabase, data.teamId),

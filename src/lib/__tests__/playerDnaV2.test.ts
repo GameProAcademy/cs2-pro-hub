@@ -315,7 +315,7 @@ describe("what the player sees is what the snapshot stores", () => {
       data.indexOf("* Shared loaders"),
     );
     expect(post).toContain('createServerFn({ method: "POST" })');
-    expect(post).toContain(".middleware([requireSupabaseAuth])");
+    expect(post).toContain(".middleware([requireActiveAccount])");
     expect(post).not.toContain("inputValidator");
     expect(post).toContain('ownPlayerIds(context.supabase, context.userId, "PLAYER_DNA")');
   });

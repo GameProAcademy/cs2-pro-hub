@@ -10,7 +10,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import { loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
 
@@ -297,7 +297,7 @@ function matchPoints(overview: Awaited<ReturnType<typeof loadPlayerOverview>>): 
  * Safe to call often (the bell polls it): duplicates are ignored by the database.
  */
 export const syncNotifications = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const db = context.supabase as Db;
     const playerId = onePlayer(await ownPlayerIds(db, context.userId, "COACH"));
@@ -352,7 +352,7 @@ export const syncNotifications = createServerFn({ method: "POST" })
 
 // ------------------------------------------------------------------ center
 export const listNotifications = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => listInputFrom(input))
   .handler(async ({ context, data }): Promise<NotificationPage> => {
     const db = context.supabase as unknown as AnyDb;
@@ -428,7 +428,7 @@ export const listNotifications = createServerFn({ method: "GET" })
   });
 
 export const markNotifications = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => markInputFrom(input))
   .handler(async ({ context, data }) => {
     if (!data.ok) return { ok: false as const };
@@ -446,7 +446,7 @@ export const markNotifications = createServerFn({ method: "POST" })
   });
 
 export const deleteNotification = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const id = (input as { id?: unknown } | null)?.id;
     return { id: typeof id === "string" && UUID.test(id) ? id : null };
@@ -465,7 +465,7 @@ export const deleteNotification = createServerFn({ method: "POST" })
 
 // ------------------------------------------------------------------ preferences
 export const getNotificationPreferences = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<NotificationPrefs> => {
     const db = context.supabase as unknown as AnyDb;
     const { data, error } = await db
@@ -502,7 +502,7 @@ export const getNotificationPreferences = createServerFn({ method: "GET" })
   });
 
 export const saveNotificationPreferences = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => prefsInputFrom(input))
   .handler(async ({ context, data }) => {
     if (!data.ok) return { ok: false as const };
@@ -554,7 +554,7 @@ export interface AchievementView {
 }
 
 export const listGoals = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const db = context.supabase as Db;
     const playerId = onePlayer(await ownPlayerIds(db, context.userId, "COACH"));
@@ -610,7 +610,7 @@ export const listGoals = createServerFn({ method: "GET" })
   });
 
 export const saveGoal = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => goalInputFrom(input))
   .handler(async ({ context, data }) => {
     if (!data.ok) return { ok: false as const, error: "INVALID" as const };
@@ -652,7 +652,7 @@ export const saveGoal = createServerFn({ method: "POST" })
   });
 
 export const deleteGoal = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const id = (input as { id?: unknown } | null)?.id;
     return { id: typeof id === "string" && UUID.test(id) ? id : null };

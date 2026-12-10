@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { teamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
 import { teamFindings, type FindingRound, type FindingsResult } from "@/lib/team/teamFindings";
@@ -35,7 +35,7 @@ export interface TeamReviewPage {
 }
 
 export const getTeamReview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<TeamReviewPage>> =>
     buildTeamReview(context.supabase, data.teamId),
@@ -172,7 +172,7 @@ const rpc =
   };
 
 export const createReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -193,7 +193,7 @@ export const createReview = createServerFn({ method: "POST" })
   );
 
 export const addReviewAction = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ reviewId: z.string().uuid(), text: z.string().trim().min(3).max(200) })
@@ -208,7 +208,7 @@ export const addReviewAction = createServerFn({ method: "POST" })
   );
 
 export const setReviewAction = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ actionId: z.string().uuid(), status: z.enum(["open", "done", "replaced"]) })
@@ -223,7 +223,7 @@ export const setReviewAction = createServerFn({ method: "POST" })
   );
 
 export const closeReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ reviewId: z.string().uuid() }).strict().parse(input),
   )
@@ -233,7 +233,7 @@ export const closeReview = createServerFn({ method: "POST" })
 
 /** Open actions for the team overview (members). */
 export const listOpenTeamActions = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId: z.string().uuid() }).strict().parse(input))
   .handler(async ({ context, data }): Promise<Array<{ id: string; text: string }>> => {
     const { data: rows } = await (context.supabase as Db)
@@ -248,7 +248,7 @@ export const listOpenTeamActions = createServerFn({ method: "GET" })
 
 // ---- Playbook (T12 over T11 boards) ----
 export const toggleBoardFavorite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ boardId: z.string().uuid(), on: z.boolean() }).strict().parse(input),
   )
@@ -257,7 +257,7 @@ export const toggleBoardFavorite = createServerFn({ method: "POST" })
   );
 
 export const duplicateBoard = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ boardId: z.string().uuid() }).strict().parse(input),
   )
@@ -266,7 +266,7 @@ export const duplicateBoard = createServerFn({ method: "POST" })
   );
 
 export const listBoardFavorites = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<string[]> => {
     const { data } = await (context.supabase as Db).from("team_board_favorites").select("board_id");
     return ((data ?? []) as Array<{ board_id: string }>).map((r) => r.board_id);

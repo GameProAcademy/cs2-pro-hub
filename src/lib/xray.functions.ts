@@ -12,7 +12,7 @@ import { computePrioritiesV2 } from "@/lib/training/priorityV2";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import { buildXRay, type SideRounds, type XRayDiagnosis } from "@/lib/diagnostics/xray";
 import { loadPlayerDna, loadPlayerOverview, ownPlayerIds } from "@/lib/playerData.functions";
@@ -31,7 +31,7 @@ import type { DnaDimension } from "@/types";
 export const XRAY_QUERY_KEY = ["player", "xray"] as const;
 
 export const getXRay = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<XRayDiagnosis> => {
     const [overview, { dnaV3, playerIds, rows }] = await Promise.all([
       loadPlayerOverview(context.supabase, context.userId),
@@ -209,7 +209,7 @@ const DNA_DIMENSION_COLUMNS: DnaDimension[] = [
 
 /** The caller's own persisted DNA snapshots, newest first (append-only by input digest). */
 export const getDnaHistory = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<DnaHistoryEntry[]> => {
     const playerIds = await ownPlayerIds(context.supabase, context.userId, "DNA_HISTORY");
     if (playerIds.length !== 1) return [];
@@ -262,7 +262,7 @@ export interface DnaSummary {
  * creates a snapshot: a missing snapshot is reported as NO_SNAPSHOT, a failed read throws.
  */
 export const getDnaSummary = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<DnaSummary> =>
     loadDnaSummary(context.supabase, context.userId),
   );

@@ -88,7 +88,7 @@ describe("R5 forensic staging contract", () => {
   });
 
   it("exposes staging only through an authenticated master-admin server function", () => {
-    expect(functions).toContain("middleware([requireSupabaseAuth])");
+    expect(functions).toContain("middleware([requireActiveAccount])");
     expect(functions).toContain('rpc("is_admin_master"');
     expect(server).toContain("createDemoSignedUrlForBucketObject");
     expect(server).toContain("sha256FromStream");

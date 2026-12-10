@@ -5,12 +5,12 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 import { buildExternalLinks, type ExternalLinkView } from "./externalLinks";
 
 export const getMyExternalLinks = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<ExternalLinkView[]> => {
     const { supabase, userId } = context;
     const { faceitConfigStatus } = await import("@/lib/faceit/faceit.config.server");

@@ -13,7 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 
 /** Single-administrator product model: one `admin_master`, everyone else is a player. */
@@ -301,7 +301,7 @@ export async function writeAuditLog(
 
 /** Returns the caller's administrative session, or throws when unauthorised. */
 export const getAdminSession = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => resolveAdmin(context as Ctx));
 
 /**
@@ -314,7 +314,7 @@ export const getAdminSession = createServerFn({ method: "GET" })
  * them re-runs `resolveAdmin` server-side.
  */
 export const getAdminSessionProbe = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<AdminSession | null> => {
     try {
       return await resolveAdmin(context as Ctx);
@@ -325,7 +325,7 @@ export const getAdminSessionProbe = createServerFn({ method: "GET" })
   });
 
 export const getAdminOverview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
@@ -385,7 +385,7 @@ export const listAdminUsers = createServerFn({ method: "GET" })
       createdSinceDays?: number;
     }) => input,
   )
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
@@ -445,7 +445,7 @@ export const listAdminUsers = createServerFn({ method: "GET" })
  */
 export const getAdminUserDetail = createServerFn({ method: "GET" })
   .inputValidator((input: { userId: string }) => input)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
@@ -700,7 +700,7 @@ export const getAdminUserDetail = createServerFn({ method: "GET" })
  */
 export const resetAdminUserPassword = createServerFn({ method: "POST" })
   .inputValidator((input: { userId: string; redirectTo: string }) => input)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
@@ -754,7 +754,7 @@ export const updateAdminUser = createServerFn({ method: "POST" })
       };
     }) => input,
   )
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
@@ -794,7 +794,7 @@ export const updateAdminUser = createServerFn({ method: "POST" })
 
 export const setAdminUserStatus = createServerFn({ method: "POST" })
   .inputValidator((input: { userId: string; status: AccountStatus }) => input)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     const session = await resolveAdmin(context as Ctx);
     if (data.userId === session.userId) throw new Error(FORBIDDEN);
@@ -845,7 +845,7 @@ export const createPlayerUser = createServerFn({ method: "POST" })
       locale?: string;
     }) => input,
   )
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     const ctx = context as Ctx;
     // Authorisation runs first, inside createPlayerAccount, before any Auth call.
@@ -867,7 +867,7 @@ export const createPlayerUser = createServerFn({ method: "POST" })
 
 export const listAuditLogs = createServerFn({ method: "GET" })
   .inputValidator((input: { page?: number; pageSize?: number }) => input)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;
@@ -934,7 +934,7 @@ export const BULK_STATUS_MAX_USERS = 50;
 
 export const bulkSetAdminUserStatus = createServerFn({ method: "POST" })
   .inputValidator((input: { userIds: string[]; status: AccountStatus }) => input)
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ data, context }) => {
     const session = await resolveAdmin(context as Ctx);
     const supabase = (context as Ctx).supabase;

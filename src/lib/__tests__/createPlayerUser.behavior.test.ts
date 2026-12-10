@@ -135,7 +135,7 @@ describe("createPlayerUser server function wiring", () => {
   const body = source.slice(start, source.indexOf("export const", start + 1));
 
   it("is authenticated and authorises with resolveAdmin through createPlayerAccount", () => {
-    expect(body).toContain(".middleware([requireSupabaseAuth])");
+    expect(body).toContain(".middleware([requireActiveAccount])");
     expect(body).toContain("authorize: () => resolveAdmin(ctx)");
     expect(body).toContain('writeAuditLog(ctx, "USER_CREATED", targetUserId, metadata)');
     // The Auth Admin API is reached only through the injected dependencies.

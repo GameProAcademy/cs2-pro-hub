@@ -309,7 +309,7 @@ describe("one value on every surface", () => {
   it("pages and Coach call the same pure function over the same rows", () => {
     const fn = read("src/lib/proScore.functions.ts");
     expect(fn).toContain('createServerFn({ method: "GET" })');
-    expect(fn).toContain(".middleware([requireSupabaseAuth])");
+    expect(fn).toContain(".middleware([requireActiveAccount])");
     expect(fn).toContain("loadPlayerDna(context.supabase, context.userId)");
     expect(fn).not.toMatch(
       /inputValidator|service_role|client\.server|\.insert\(|\.upsert\(|\.update\(/,

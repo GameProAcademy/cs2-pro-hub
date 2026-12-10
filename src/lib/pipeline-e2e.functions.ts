@@ -25,7 +25,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import type { RawDemoEvidence } from "@/lib/pipeline/rawEvidence";
 import { waitForTerminalExecution } from "@/lib/pipeline/e2eWaiting";
@@ -98,7 +98,7 @@ export interface E2EPreflight {
 
 /** GATE 1E.1 preflight, reported exactly as the parse path would enforce it. */
 export const getDemoE2EPreflight = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<E2EPreflight> => {
     await requireMaster(context as Ctx);
     const { probeParserWorker, resolveParserAdapter } =
@@ -398,7 +398,7 @@ const runInput = z.object({
  * verdict. The durable worker performs parsing; this request never bypasses it.
  */
 export const runDemoE2E = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => runInput.parse(input))
   .handler(async ({ data, context }): Promise<E2ERunReport> => {
     await requireMaster(context as Ctx);
@@ -600,7 +600,7 @@ export const runDemoE2E = createServerFn({ method: "POST" })
 
 /** Read-only evidence for a job, without touching the pipeline. */
 export const getDemoE2EEvidence = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await requireMaster(context as Ctx);

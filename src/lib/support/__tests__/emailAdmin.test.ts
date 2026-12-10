@@ -15,7 +15,7 @@ const card = readFileSync(resolve("src/components/admin/SupportEmailCard.tsx"), 
 
 describe("support email admin diagnostics", () => {
   it("both server functions require auth and an admin master", () => {
-    expect(source.match(/\.middleware\(\[requireSupabaseAuth\]\)/g)).toHaveLength(2);
+    expect(source.match(/\.middleware\(\[requireActiveAccount\]\)/g)).toHaveLength(2);
     expect(source.match(/await resolveAdmin\(context as Ctx\)/g)).toHaveLength(2);
   });
 

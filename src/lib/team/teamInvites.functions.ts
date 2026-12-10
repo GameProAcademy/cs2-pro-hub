@@ -8,7 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import { EMAIL_LOCALES } from "@/lib/email/email.locale";
 import { teamErrorCode, TEAM_CONSENT_VERSION, type TeamErrorCode } from "@/lib/team/teamCore";
 import type { TeamResult } from "@/lib/team/teamCore.functions";
@@ -40,7 +40,7 @@ const role = z.enum(["player", "coach"]);
 const teamId = z.string().uuid();
 
 export const lookupPlayerByPublicId = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -61,7 +61,7 @@ export const lookupPlayerByPublicId = createServerFn({ method: "GET" })
   });
 
 export const inviteByPublicId = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -118,7 +118,7 @@ export const inviteByPublicId = createServerFn({ method: "POST" })
 
 /** Link (for WhatsApp or copy) — returns the URL once; it is never retrievable again. */
 export const createInviteLink = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId, role }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<{ url: string }>> => {
     const token = newToken();
@@ -134,7 +134,7 @@ export const createInviteLink = createServerFn({ method: "POST" })
   });
 
 export const inviteByEmail = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -198,7 +198,7 @@ export interface TeamInviteRow {
 
 /** Invites of the team (owner / members with `invite`). */
 export const listTeamInvites = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => z.object({ teamId }).strict().parse(input))
   .handler(async ({ context, data }): Promise<TeamResult<TeamInviteRow[]>> => {
     const db = context.supabase as Db;
@@ -261,7 +261,7 @@ export interface MyInviteRow {
 
 /** Invites addressed to the caller (public id channel). */
 export const listMyInvites = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<MyInviteRow[]> => {
     const db = context.supabase as Db;
     const { data: rows } = await db
@@ -297,7 +297,7 @@ export const listMyInvites = createServerFn({ method: "GET" })
   });
 
 export const acceptInvite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({ inviteId: z.string().uuid(), consentVersion: z.literal(TEAM_CONSENT_VERSION) })
@@ -313,7 +313,7 @@ export const acceptInvite = createServerFn({ method: "POST" })
   });
 
 export const acceptInviteToken = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -332,7 +332,7 @@ export const acceptInviteToken = createServerFn({ method: "POST" })
   });
 
 export const declineInvite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ inviteId: z.string().uuid() }).strict().parse(input),
   )
@@ -344,7 +344,7 @@ export const declineInvite = createServerFn({ method: "POST" })
   });
 
 export const revokeInvite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) =>
     z.object({ inviteId: z.string().uuid() }).strict().parse(input),
   )

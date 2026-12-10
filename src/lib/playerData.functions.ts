@@ -18,7 +18,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import type { Database } from "@/integrations/supabase/types";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import {
   type FlashAssistMethodView,
   type MatchResultRoundsInput,
@@ -48,7 +48,7 @@ const MAX_JOBS = 50;
 const MAX_MATCHES = 100;
 
 export const getPlayerOverview = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<PlayerOverview> =>
     loadPlayerOverview(context.supabase, context.userId),
   );
@@ -63,7 +63,7 @@ export const getPlayerOverview = createServerFn({ method: "GET" })
  * processed match, so that call is the exception.
  */
 export const getRealPlayerDna = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<RealPlayerDna> => {
     const { dnaV3, playerIds, rows } = await loadPlayerDna(context.supabase, context.userId);
     // UX-1.6: the DNA shown is dna-weighted-v3. Provisional dimension values never leave the
@@ -108,7 +108,7 @@ export const getRealPlayerDna = createServerFn({ method: "GET" })
  * server-only module to write the row RLS reserves for the server.
  */
 export const refreshOwnDnaSnapshot = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(
     async ({ context }): Promise<{ status: "created" | "unchanged" | "empty" | "unavailable" }> => {
       const playerIds = await ownPlayerIds(context.supabase, context.userId, "PLAYER_DNA");

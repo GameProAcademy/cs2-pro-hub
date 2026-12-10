@@ -116,7 +116,7 @@ describe("automatic sync preference", () => {
       fn.indexOf("export const setFaceitAutoSync"),
       fn.indexOf("/** Disconnects"),
     );
-    expect(setter).toContain(".middleware([requireSupabaseAuth])");
+    expect(setter).toContain(".middleware([requireActiveAccount])");
     expect(setter).toContain("requirePlayerId(context.userId)");
     expect(setter).toContain('.eq("player_id", playerId)');
     expect(setter).toContain('connection.status !== "connected"');

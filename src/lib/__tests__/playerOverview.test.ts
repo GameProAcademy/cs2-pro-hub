@@ -191,7 +191,7 @@ describe("production pages never read demonstration data", () => {
 
   it("the server function reads with the caller's session, scoped to the caller", () => {
     const source = read("src/lib/playerData.functions.ts");
-    expect(source).toContain(".middleware([requireSupabaseAuth])");
+    expect(source).toContain(".middleware([requireActiveAccount])");
     expect(source).not.toMatch(/service_role|supabaseAdmin|client\.server/);
     expect(source).toContain('.eq("user_id", userId)');
     expect(source).toContain('.in("player_id", playerIds)');

@@ -10,7 +10,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 export const FACEIT_MATCHES_LIMIT = 20;
 
@@ -46,7 +46,7 @@ function resultOf(v: unknown): FaceitNativeMatch["result"] {
 }
 
 export const getFaceitMatches = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<FaceitMatchesView> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
@@ -175,7 +175,7 @@ export function safeFaceitUrl(raw: unknown): string | null {
 }
 
 export const getFaceitMatchRoom = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => {
     const id = (input as { matchId?: unknown } | null)?.matchId;
     return {

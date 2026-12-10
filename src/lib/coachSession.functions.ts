@@ -10,7 +10,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 import type { Database } from "@/integrations/supabase/types";
 import type { CoachMessageView } from "@/lib/coach.functions";
 import { identityFromTag } from "@/lib/coach/identity/coachIdentity";
@@ -128,7 +128,7 @@ export function preferencesFrom(input: unknown):
 const missingColumn = (code: string | undefined) => code === "42703" || code === "PGRST204";
 
 export const listCoachConversations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<CoachConversationSummary[]> => {
     const db = context.supabase;
     const playerId = await onePlayer(db, context.userId);
@@ -144,7 +144,7 @@ export const listCoachConversations = createServerFn({ method: "GET" })
   });
 
 export const getCoachConversation = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => ({ conversationId: conversationIdFrom(input) }))
   .handler(async ({ context, data }): Promise<{ found: boolean; messages: CoachMessageView[] }> => {
     const db = context.supabase;
@@ -181,7 +181,7 @@ export const getCoachConversation = createServerFn({ method: "GET" })
   });
 
 export const deleteCoachConversation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => ({ conversationId: conversationIdFrom(input) }))
   .handler(async ({ context, data }): Promise<{ deleted: boolean }> => {
     const db = context.supabase;
@@ -245,7 +245,7 @@ export async function loadCoachPreferences(db: Db, playerId: string): Promise<Co
 }
 
 export const getCoachPreferences = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<CoachPreferences> => {
     const playerId = await onePlayer(context.supabase, context.userId);
     if (!playerId) return { available: false, saved: false, mainDifficulty: null, maps: [] };
@@ -253,7 +253,7 @@ export const getCoachPreferences = createServerFn({ method: "GET" })
   });
 
 export const saveCoachPreferences = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: unknown) => preferencesFrom(input))
   .handler(async ({ context, data }): Promise<{ ok: boolean; preferences: CoachPreferences }> => {
     const db = context.supabase;
@@ -280,7 +280,7 @@ export const saveCoachPreferences = createServerFn({ method: "POST" })
   });
 
 export const deleteCoachPreferences = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ deleted: boolean }> => {
     const playerId = await onePlayer(context.supabase, context.userId);
     if (!playerId) return { deleted: false };

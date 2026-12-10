@@ -105,7 +105,7 @@ describe("persistence, privacy and isolation", () => {
       "saveCoachPreferences",
       "deleteCoachPreferences",
     ]);
-    expect((src.match(/\.middleware\(\[requireSupabaseAuth\]\)/g) ?? []).length).toBe(6);
+    expect((src.match(/\.middleware\(\[requireActiveAccount\]\)/g) ?? []).length).toBe(6);
     expect(src).toContain('ownPlayerIds(db, userId, "COACH")');
     expect(src).not.toMatch(/supabaseAdmin|service_role|client\.server/);
     expect(src).not.toMatch(/data\.(playerId|userId|player_id|user_id)/);
