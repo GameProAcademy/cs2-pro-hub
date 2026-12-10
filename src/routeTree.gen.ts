@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AccountSupportRouteImport } from './routes/account-support'
 import { Route as ExtensionPrivacyRouteImport } from './routes/extension-privacy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MfaRouteImport } from './routes/mfa'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReactivateRouteImport } from './routes/reactivate'
 import { Route as RegisterRouteImport } from './routes/register'
@@ -67,6 +68,7 @@ import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminTeamsRouteImport } from './routes/_authenticated/admin/teams'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedMatchesMatchIdRouteImport } from './routes/_authenticated/matches_.$matchId'
+import { Route as AuthenticatedSettingsSecurityRouteImport } from './routes/_authenticated/settings.security'
 import { Route as AuthenticatedTeamIndexRouteImport } from './routes/_authenticated/team.index'
 import { Route as AuthenticatedTeamActivateRouteImport } from './routes/_authenticated/team.activate'
 import { Route as AuthenticatedTeamCalendarRouteImport } from './routes/_authenticated/team.calendar'
@@ -123,6 +125,11 @@ const ExtensionPrivacyRoute = ExtensionPrivacyRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MfaRoute = MfaRouteImport.update({
+  id: '/mfa',
+  path: '/mfa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -404,6 +411,12 @@ const AuthenticatedMatchesMatchIdRoute =
     path: '/matches/$matchId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSettingsSecurityRoute =
+  AuthenticatedSettingsSecurityRouteImport.update({
+    id: '/settings/security',
+    path: '/settings/security',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTeamIndexRoute = AuthenticatedTeamIndexRouteImport.update({
   id: '/team/',
   path: '/team/',
@@ -600,6 +613,7 @@ export interface FileRoutesByFullPath {
   '/account-support': typeof AccountSupportRoute
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
+  '/mfa': typeof MfaRoute
   '/privacy': typeof PrivacyRoute
   '/reactivate': typeof ReactivateRoute
   '/register': typeof RegisterRoute
@@ -652,6 +666,7 @@ export interface FileRoutesByFullPath {
   '/admin/teams': typeof AuthenticatedAdminTeamsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/team/calendar': typeof AuthenticatedTeamCalendarRoute
   '/team/coach': typeof AuthenticatedTeamCoachRoute
@@ -692,6 +707,7 @@ export interface FileRoutesByTo {
   '/account-support': typeof AccountSupportRoute
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
+  '/mfa': typeof MfaRoute
   '/privacy': typeof PrivacyRoute
   '/reactivate': typeof ReactivateRoute
   '/register': typeof RegisterRoute
@@ -743,6 +759,7 @@ export interface FileRoutesByTo {
   '/admin/teams': typeof AuthenticatedAdminTeamsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/matches/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/team/activate': typeof AuthenticatedTeamActivateRoute
   '/team/calendar': typeof AuthenticatedTeamCalendarRoute
   '/team/coach': typeof AuthenticatedTeamCoachRoute
@@ -785,6 +802,7 @@ export interface FileRoutesById {
   '/account-support': typeof AccountSupportRoute
   '/extension-privacy': typeof ExtensionPrivacyRoute
   '/login': typeof LoginRoute
+  '/mfa': typeof MfaRoute
   '/privacy': typeof PrivacyRoute
   '/reactivate': typeof ReactivateRoute
   '/register': typeof RegisterRoute
@@ -837,6 +855,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/teams': typeof AuthenticatedAdminTeamsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/matches_/$matchId': typeof AuthenticatedMatchesMatchIdRoute
+  '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/_authenticated/team/activate': typeof AuthenticatedTeamActivateRoute
   '/_authenticated/team/calendar': typeof AuthenticatedTeamCalendarRoute
   '/_authenticated/team/coach': typeof AuthenticatedTeamCoachRoute
@@ -879,6 +898,7 @@ export interface FileRouteTypes {
     | '/account-support'
     | '/extension-privacy'
     | '/login'
+    | '/mfa'
     | '/privacy'
     | '/reactivate'
     | '/register'
@@ -931,6 +951,7 @@ export interface FileRouteTypes {
     | '/admin/teams'
     | '/admin/users'
     | '/matches/$matchId'
+    | '/settings/security'
     | '/team/activate'
     | '/team/calendar'
     | '/team/coach'
@@ -971,6 +992,7 @@ export interface FileRouteTypes {
     | '/account-support'
     | '/extension-privacy'
     | '/login'
+    | '/mfa'
     | '/privacy'
     | '/reactivate'
     | '/register'
@@ -1022,6 +1044,7 @@ export interface FileRouteTypes {
     | '/admin/teams'
     | '/admin/users'
     | '/matches/$matchId'
+    | '/settings/security'
     | '/team/activate'
     | '/team/calendar'
     | '/team/coach'
@@ -1063,6 +1086,7 @@ export interface FileRouteTypes {
     | '/account-support'
     | '/extension-privacy'
     | '/login'
+    | '/mfa'
     | '/privacy'
     | '/reactivate'
     | '/register'
@@ -1115,6 +1139,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/teams'
     | '/_authenticated/admin/users'
     | '/_authenticated/matches_/$matchId'
+    | '/_authenticated/settings/security'
     | '/_authenticated/team/activate'
     | '/_authenticated/team/calendar'
     | '/_authenticated/team/coach'
@@ -1157,6 +1182,7 @@ export interface RootRouteChildren {
   AccountSupportRoute: typeof AccountSupportRoute
   ExtensionPrivacyRoute: typeof ExtensionPrivacyRoute
   LoginRoute: typeof LoginRoute
+  MfaRoute: typeof MfaRoute
   PrivacyRoute: typeof PrivacyRoute
   ReactivateRoute: typeof ReactivateRoute
   RegisterRoute: typeof RegisterRoute
@@ -1224,6 +1250,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mfa': {
+      id: '/mfa'
+      path: '/mfa'
+      fullPath: '/mfa'
+      preLoaderRoute: typeof MfaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1597,6 +1630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMatchesMatchIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/security': {
+      id: '/_authenticated/settings/security'
+      path: '/settings/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof AuthenticatedSettingsSecurityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/team/': {
       id: '/_authenticated/team/'
       path: '/team'
@@ -1899,6 +1939,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
   AuthenticatedUtilityRoute: typeof AuthenticatedUtilityRoute
   AuthenticatedMatchesMatchIdRoute: typeof AuthenticatedMatchesMatchIdRoute
+  AuthenticatedSettingsSecurityRoute: typeof AuthenticatedSettingsSecurityRoute
   AuthenticatedTeamActivateRoute: typeof AuthenticatedTeamActivateRoute
   AuthenticatedTeamCalendarRoute: typeof AuthenticatedTeamCalendarRoute
   AuthenticatedTeamCoachRoute: typeof AuthenticatedTeamCoachRoute
@@ -1945,6 +1986,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUploadRoute: AuthenticatedUploadRoute,
   AuthenticatedUtilityRoute: AuthenticatedUtilityRoute,
   AuthenticatedMatchesMatchIdRoute: AuthenticatedMatchesMatchIdRoute,
+  AuthenticatedSettingsSecurityRoute: AuthenticatedSettingsSecurityRoute,
   AuthenticatedTeamActivateRoute: AuthenticatedTeamActivateRoute,
   AuthenticatedTeamCalendarRoute: AuthenticatedTeamCalendarRoute,
   AuthenticatedTeamCoachRoute: AuthenticatedTeamCoachRoute,
@@ -1971,6 +2013,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountSupportRoute: AccountSupportRoute,
   ExtensionPrivacyRoute: ExtensionPrivacyRoute,
   LoginRoute: LoginRoute,
+  MfaRoute: MfaRoute,
   PrivacyRoute: PrivacyRoute,
   ReactivateRoute: ReactivateRoute,
   RegisterRoute: RegisterRoute,

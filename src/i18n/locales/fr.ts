@@ -1352,4 +1352,41 @@ export const fr: Dictionary = {
   "real.dna.history.dimensions": "Dimensions avec indice",
   "real.dna.flagYes": "Oui",
   "real.dna.flagNo": "Non",
+  "mfa.title": "Vérification en deux étapes",
+  "mfa.subtitle":
+    "En plus du mot de passe, la connexion demande un code à 6 chiffres de votre application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
+  "mfa.optional":
+    "Elle est facultative. Sans elle, votre compte fonctionne normalement, comptes administrateur compris.",
+  "mfa.statusOn": "Activée",
+  "mfa.statusOff": "Désactivée",
+  "mfa.enable": "Activer la vérification en deux étapes",
+  "mfa.addBackup": "Ajouter un appareil de secours",
+  "mfa.backupHint":
+    "Recommandé : ajoutez un second appareil (secours). Si vous perdez le principal, connectez-vous avec le code du secours.",
+  "mfa.mainDevice": "Appareil principal",
+  "mfa.backupDevice": "Appareil de secours",
+  "mfa.remove": "Retirer",
+  "mfa.scanQr":
+    "Scannez le QR code avec votre application d'authentification et saisissez le code à 6 chiffres affiché.",
+  "mfa.qrAlt": "QR code pour l'application d'authentification",
+  "mfa.secretLabel": "Impossible de scanner ? Saisissez cette clé dans l'application :",
+  "mfa.codeLabel": "Code à 6 chiffres de l'application d'authentification",
+  "mfa.confirmEnable": "Confirmer et activer",
+  "mfa.cancel": "Annuler",
+  "mfa.enabledOk": "Vérification en deux étapes activée.",
+  "mfa.disableConfirm":
+    "Pour le retirer, confirmez avec un code actuel de votre application d'authentification.",
+  "mfa.disabledOk": "Appareil retiré.",
+  "mfa.errorCode": "Code invalide ou expiré. Vérifiez l'application et réessayez.",
+  "mfa.errorGeneric": "Impossible de terminer pour le moment. Réessayez.",
+  "mfa.challengeTitle": "Vérification en deux étapes",
+  "mfa.challengeSubtitle":
+    "Saisissez le code à 6 chiffres de votre application d'authentification pour terminer la connexion.",
+  "mfa.verify": "Vérifier",
+  "mfa.signOut": "Se déconnecter et revenir",
+  "mfa.lostDevice":
+    "Appareil perdu ? Utilisez le code de l'appareil de secours. Sans aucun des deux, contactez le support GamePro via la page d'assistance du compte.",
+  "secpage.eyebrow": "Compte",
+  "secpage.title": "Sécurité du compte",
+  "secpage.desc": "Vérification en deux étapes (facultative) et changement de mot de passe.",
 };

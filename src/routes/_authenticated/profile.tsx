@@ -21,6 +21,7 @@ import { CodeMultiSelect } from "@/components/profile/CodeMultiSelect";
 import { CountrySelect } from "@/components/profile/CountrySelect";
 import { IdentitiesCard } from "@/components/profile/IdentitiesCard";
 import { PasswordCard } from "@/components/profile/PasswordCard";
+import { MfaCard } from "@/components/security/MfaCard";
 import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
 import { GameIcon } from "@/components/common/GameIcon";
 import { VerificationCard } from "@/components/profile/VerificationCard";
@@ -421,6 +422,7 @@ function ProfilePage() {
               <MarketingConsentCard />
               <ProfileTeamCard />
               <VerificationCard result={verification} />
+              <MfaCard />
               <PasswordCard />
             </div>
 

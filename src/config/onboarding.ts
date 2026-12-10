@@ -28,6 +28,7 @@ export const SETUP_ALLOWED_PATHS = [
   "/academy",
   "/support",
   "/profile",
+  "/settings/security",
   "/connected-accounts",
   "/upload",
   "/steam-import",

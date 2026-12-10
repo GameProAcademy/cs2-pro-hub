@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
@@ -13,6 +14,7 @@ import {
   validatePasswordChange,
   type PasswordFormError,
 } from "@/lib/password";
+import { listTotpFactors, mfaStep, normalizeTotp, verifyTotp } from "@/lib/security/mfa";
 import { cn } from "@/lib/utils";
 
 const ERROR_KEYS: Record<Exclude<PasswordFormError, null>, TranslationKey> = {
@@ -51,6 +53,11 @@ export function PasswordCard() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
+  // Optional MFA (Security Program Phase 2): the re-authentication below opens a new AAL1 session,
+  // so an account with two-step verification also confirms a current code here.
+  const [totp, setTotp] = useState("");
+  const factors = useQuery({ queryKey: ["security", "mfa-factors"], queryFn: listTotpFactors });
+  const verifiedFactors = (factors.data ?? []).filter((f) => f.status === "verified");
 
   const strength = passwordStrength(next);
 
@@ -59,6 +66,7 @@ export function PasswordCard() {
     setNext("");
     setConfirm("");
     setNonce("");
+    setTotp("");
     setStage("form");
     setResendSuccess(false);
   }
@@ -84,6 +92,12 @@ export function PasswordCard() {
       return;
     }
 
+    const totpCode = verifiedFactors.length > 0 ? normalizeTotp(totp) : null;
+    if (verifiedFactors.length > 0 && !totpCode) {
+      setError(t("mfa.errorCode"));
+      return;
+    }
+
     setLoading(true);
 
     const { data: userData } = await supabase.auth.getUser();
@@ -104,6 +118,22 @@ export function PasswordCard() {
       setLoading(false);
       setError(t("security.errorWrongCurrent"));
       return;
+    }
+
+    if ((await mfaStep()) === "verify") {
+      let ok = false;
+      for (const f of verifiedFactors) {
+        if (totpCode && (await verifyTotp(f.id, totpCode))) {
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) {
+        setLoading(false);
+        setTotp("");
+        setError(t("mfa.errorCode"));
+        return;
+      }
     }
 
     // Official secure-password-change path: Supabase issues a one-time nonce by
@@ -227,6 +257,21 @@ export function PasswordCard() {
               disabled={loading}
             />
           </div>
+
+          {verifiedFactors.length > 0 ? (
+            <div className="space-y-2">
+              <Label htmlFor="password-mfa-code">{t("mfa.codeLabel")}</Label>
+              <Input
+                id="password-mfa-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
+                value={totp}
+                onChange={(e) => setTotp(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+          ) : null}
 
           {error ? (
             <p
