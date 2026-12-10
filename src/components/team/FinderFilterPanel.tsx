@@ -18,7 +18,8 @@ import {
 } from "@/components/ui/dialog";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { mapDisplayName } from "@/lib/cs2/maps";
-import { countryFlagEmoji, countryName } from "@/lib/profile/taxonomy";
+import { CountryFlag } from "@/components/common/CountryFlag";
+import { countryName } from "@/lib/profile/taxonomy";
 import { COMPETITIVE_GOALS, TEAM_LANGUAGES, TEAM_REGIONS } from "@/lib/team/teamCore";
 import {
   CS2_MAPS,
@@ -49,7 +50,7 @@ export function useFilterLabel() {
       case "region":
         return t(tk(`team.region.${f.region}`));
       case "country":
-        return `${countryFlagEmoji(f.country!)} ${countryName(f.country!, intlTag)}`.trim();
+        return countryName(f.country!, intlTag);
       case "language":
         return languageOption(f.language!, intlTag).name;
       case "teamType":
@@ -178,7 +179,7 @@ export function FilterForm({
                   onClick={() => setDraft(toggleKey(draft, "language", l))}
                   data-filter-chip={`language:${l}`}
                 >
-                  {o.flag ? <span aria-hidden>{o.flag}</span> : null}
+                  <CountryFlag code={o.flagCountry} />
                   {o.name}
                 </Chip>
               );

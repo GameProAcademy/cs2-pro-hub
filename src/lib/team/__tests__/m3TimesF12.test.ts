@@ -29,7 +29,7 @@ describe("Missão 3 · F12 — country by region from the single catalog", () =>
     const sa = countriesForRegion("south_america", "pt-BR");
     expect(sa.map((c) => c.code)).toContain("BR");
     expect(sa.map((c) => c.code)).not.toContain("PT");
-    expect(sa.find((c) => c.code === "BR")).toMatchObject({ name: "Brasil", flag: "🇧🇷" });
+    expect(sa.find((c) => c.code === "BR")).toMatchObject({ code: "BR", name: "Brasil" });
     const names = sa.map((c) => c.name);
     expect([...names].sort((a, b) => a.localeCompare(b, "pt-BR"))).toEqual(names);
     expect(countriesForRegion(null, "en").length).toBe(COUNTRY_CODES.length);
@@ -42,8 +42,11 @@ describe("Missão 3 · F12 — country by region from the single catalog", () =>
     expect(() => assertCountryInRegion({ country: "XX", region: null })).toThrow();
   });
   it("language options: flag + name in the viewer's language", () => {
-    expect(languageOption("pt-BR", "pt-BR")).toEqual({ flag: "🇧🇷", name: "Português (Brasil)" });
-    expect(languageOption("fr", "en")).toEqual({ flag: "🇫🇷", name: "French" });
+    expect(languageOption("pt-BR", "pt-BR")).toEqual({
+      flagCountry: "BR",
+      name: "Português (Brasil)",
+    });
+    expect(languageOption("fr", "en")).toEqual({ flagCountry: "FR", name: "French" });
     expect(languageOption("es", "fr").name).toBe("Espagnol");
   });
   it("settings and creation forms use the shared picker; server checks both", () => {

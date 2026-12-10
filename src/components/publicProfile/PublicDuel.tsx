@@ -10,6 +10,7 @@ import fallbackSymbol from "@/assets/gamepro-symbol.png";
 import { DnaRadarA, type RadarAxis } from "@/components/charts/DnaRadarA";
 import { MapArt, MapEmblem } from "@/components/cs2/Cs2Art";
 import { mapDisplayName } from "@/lib/cs2/maps";
+import { CountryFlag } from "@/components/common/CountryFlag";
 import { GameIcon } from "@/components/common/GameIcon";
 import { useI18n, type TranslationKey } from "@/i18n";
 import { fill, formatNumber } from "@/lib/format";
@@ -23,14 +24,13 @@ import { countryName } from "@/lib/profile/taxonomy";
 import { cn } from "@/lib/utils";
 import type { DnaDimension } from "@/types";
 
-import { flagEmoji, formatCompareValue } from "./PublicProfileView";
+import { formatCompareValue } from "./PublicProfileView";
 import { DuelWeaponIdentity } from "./WeaponIdentity";
 
 const nameOf = (p: PublicProfile) => p.identity.nickname ?? p.identity.publicId;
 
 function Fighter({ p, side, wins }: { p: PublicProfile; side: "A" | "B"; wins: number }) {
   const { t, intlTag } = useI18n();
-  const flag = flagEmoji(p.identity.country);
   return (
     <div
       className={cn(
@@ -64,7 +64,7 @@ function Fighter({ p, side, wins }: { p: PublicProfile; side: "A" | "B"; wins: n
         </p>
         {p.identity.country ? (
           <p className="mt-1 text-xs text-muted-foreground">
-            {flag ? <span aria-hidden>{flag} </span> : null}
+            <CountryFlag code={p.identity.country} className="mr-1" />
             {countryName(p.identity.country, intlTag)}
           </p>
         ) : null}

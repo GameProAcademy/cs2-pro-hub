@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CountryFlag } from "@/components/common/CountryFlag";
 import { DEFAULT_LOCALE, dictionaries, LOCALE_OPTIONS, type Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -48,7 +49,7 @@ export function LanguageSelector({
         <Globe className="size-3.5 text-muted-foreground" aria-hidden />
         <SelectValue>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden>{current?.flag}</span>
+            <CountryFlag code={current?.flagCountry} />
             <span className={cn(compact && "sr-only")}>{current?.label}</span>
           </span>
         </SelectValue>
@@ -57,7 +58,7 @@ export function LanguageSelector({
         {LOCALE_OPTIONS.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             <span className="flex items-center gap-2">
-              <span aria-hidden>{option.flag}</span>
+              <CountryFlag code={option.flagCountry} />
               {option.label}
             </span>
           </SelectItem>

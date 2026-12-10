@@ -26,7 +26,8 @@ import { formatCountdown } from "@/components/team/TeamCalendar";
 import { TeamBannerArt } from "@/components/team/TeamBannerArt";
 import { revealClass, useReveal } from "@/hooks/useReveal";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
-import { countryFlagEmoji, countryName } from "@/lib/profile/taxonomy";
+import { CountryFlag } from "@/components/common/CountryFlag";
+import { countryName } from "@/lib/profile/taxonomy";
 import { countdown, KIND_STYLE, upcoming } from "@/lib/team/teamCalendar";
 import type { MyTeamView } from "@/lib/team/teamCore.functions";
 import { listTeamEvents } from "@/lib/team/teamOpponents.functions";
@@ -154,7 +155,7 @@ export function TeamHero({ team }: { team: MyTeamView }) {
                   ) : null}
                   {country ? (
                     <li className="rounded-full border border-border bg-background/60 px-2.5 py-1">
-                      <span aria-hidden>{countryFlagEmoji(country)} </span>
+                      <CountryFlag code={country} className="mr-1" />
                       {countryName(country, intlTag)}
                     </li>
                   ) : null}

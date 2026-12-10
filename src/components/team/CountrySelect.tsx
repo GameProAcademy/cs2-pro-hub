@@ -4,7 +4,9 @@
  * data) stays visible so it is never silently replaced.
  */
 import { useI18n } from "@/i18n";
-import { countryFlagEmoji, countryName } from "@/lib/profile/taxonomy";
+import { cn } from "@/lib/utils";
+import { CountryFlag } from "@/components/common/CountryFlag";
+import { countryName } from "@/lib/profile/taxonomy";
 import { countriesForRegion, type TeamRegion } from "@/lib/team/teamRegions";
 
 export function CountrySelect({
@@ -22,21 +24,27 @@ export function CountrySelect({
   const options = countriesForRegion(region, intlTag);
   const legacy = value && !options.some((o) => o.code === value);
   return (
-    <select
-      className={className}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      data-team-country
-    >
-      <option value="">—</option>
-      {legacy ? (
-        <option value={value}>{`${countryFlagEmoji(value)} ${countryName(value, intlTag)}`}</option>
+    <span className="relative block">
+      {value ? (
+        <CountryFlag
+          code={value}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+        />
       ) : null}
-      {options.map((c) => (
-        <option key={c.code} value={c.code}>
-          {`${c.flag} ${c.name}`}
-        </option>
-      ))}
-    </select>
+      <select
+        className={cn(className, value && "pl-9")}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        data-team-country
+      >
+        <option value="">—</option>
+        {legacy ? <option value={value}>{countryName(value, intlTag)}</option> : null}
+        {options.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </span>
   );
 }

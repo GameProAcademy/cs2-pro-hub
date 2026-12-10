@@ -34,7 +34,7 @@ import { CountrySelect } from "@/components/profile/CountrySelect";
 import { hasOwnershipProof } from "@/lib/identity/ownership";
 import { maskSteamId64 } from "@/lib/steam/steam.openid";
 import { dnaLabelKey } from "@/lib/dna";
-import { countryFlagEmoji, countryName, goalLabelKey } from "@/lib/profile/taxonomy";
+import { countryName, goalLabelKey } from "@/lib/profile/taxonomy";
 import type { DnaDimension } from "@/types";
 import {
   getAdminUserDetail,
@@ -383,11 +383,7 @@ export function UserDetailDialog({
                   <Field label={t("admin.table.nickname")} value={profile.nickname || dash} />
                   <Field
                     label={t("admin.table.country")}
-                    value={
-                      profile.country
-                        ? `${countryFlagEmoji(profile.country)} ${countryName(profile.country, intlTag)}`
-                        : dash
-                    }
+                    value={profile.country ? countryName(profile.country, intlTag) : dash}
                   />
                   <Field label={t("admin.field.locale")} value={profile.locale} />
                   <Field

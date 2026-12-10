@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { passwordStrength, validatePasswordChange } from "@/lib/password";
-import { countryFlagEmoji, countryFromLocaleTag } from "@/lib/profile/taxonomy";
+import { flagAssetUrl } from "@/components/common/CountryFlag";
+import { countryFromLocaleTag } from "@/lib/profile/taxonomy";
 
 describe("password change validation", () => {
   it("requires the current password first", () => {
@@ -34,10 +35,10 @@ describe("password change validation", () => {
 });
 
 describe("country helpers", () => {
-  it("derives flags from the ISO code, never a hand-kept list", () => {
-    expect(countryFlagEmoji("BR")).toBe("🇧🇷");
-    expect(countryFlagEmoji("us")).toBe("🇺🇸");
-    expect(countryFlagEmoji("XYZ")).toBe("");
+  it("maps the ISO code to a local SVG flag; invalid codes get none", () => {
+    expect(flagAssetUrl("BR")).toBe("/flags/br.svg");
+    expect(flagAssetUrl("us")).toBe("/flags/us.svg");
+    expect(flagAssetUrl("XYZ")).toBeNull();
   });
 
   it("reads the region subtag, skipping script subtags", () => {
