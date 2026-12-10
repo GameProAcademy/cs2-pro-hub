@@ -28,11 +28,14 @@ describe("support form", () => {
   });
 
   it.each([
-    ["no name", { name: "", email: "a@b.co", message: "mensagem longa ok" }],
+    ["no name", { name: "", email: "a@example.com", message: "mensagem longa ok" }],
     ["bad e-mail", { name: "A", email: "nope", message: "mensagem longa ok" }],
-    ["short message", { name: "A", email: "a@b.co", message: "curta" }],
-    ["huge message", { name: "A", email: "a@b.co", message: "x".repeat(4001) }],
-    ["extra field", { name: "A", email: "a@b.co", message: "mensagem longa ok", to: "x@y.z" }],
+    ["short message", { name: "A", email: "a@example.com", message: "curta" }],
+    ["huge message", { name: "A", email: "a@example.com", message: "x".repeat(4001) }],
+    [
+      "extra field",
+      { name: "A", email: "a@example.com", message: "mensagem longa ok", to: "x@y.z" },
+    ],
   ])("refuses %s", (_label, input) => {
     expect(() => accountSupportInput.parse(input)).toThrow();
   });
@@ -40,8 +43,8 @@ describe("support form", () => {
   it("escapes everything typed and keeps the subject on one line", () => {
     const m = renderSupportEmail({
       id: "1",
-      name: "<script>x</script>\r\nBcc: a@b.c",
-      email: "a@b.co",
+      name: "<script>x</script>\r\nBcc: x@example.com",
+      email: "a@example.com",
       message: "<img src=x onerror=alert(1)>",
       locale: "pt-BR",
     });
