@@ -1,0 +1,258 @@
+{
+ "version": "1.2.0",
+ "package": "cs2pro-match-importer-1.2.0-webstore.zip",
+ "package_sha256": "265b22ed58a4adca606bf5476168af2cf1d3b42215833674550bfa7ce92f03fa",
+ "checks": {
+  "steam matches page → ✓ + title": {
+   "ok": true,
+   "detail": {
+    "text": "✓",
+    "title": "Steam: matches area found",
+    "color": [
+     180,
+     242,
+     91,
+     255
+    ]
+   }
+  },
+  "SPA route change → title updates, ✓ removed": {
+   "ok": true,
+   "detail": {
+    "text": "",
+    "title": "Steam: open the matches page",
+    "color": [
+     180,
+     242,
+     91,
+     255
+    ]
+   }
+  },
+  "Gamers Club my-matches → ✓": {
+   "ok": true,
+   "detail": {
+    "text": "✓",
+    "title": "Gamers Club: matches area found",
+    "color": [
+     180,
+     242,
+     91,
+     255
+    ]
+   }
+  },
+  "CS2 PRO <html lang> relayed to the extension": {
+   "ok": true,
+   "detail": "fr"
+  },
+  "titles follow the CS2 PRO language": {
+   "ok": true,
+   "detail": {
+    "text": "",
+    "title": "Gamers Club : ouvrez la page des matchs",
+    "color": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "CS2 PRO tab title (no URL access: announced by the content script)": {
+   "ok": true,
+   "detail": [
+    "CS2 PRO — Match Importer",
+    "CS2 PRO : extension active"
+   ]
+  },
+  "download in progress → state in_progress + amber '…'": {
+   "ok": true,
+   "detail": {
+    "state": "in_progress",
+    "badge": "…"
+   }
+  },
+  "the player's download is the real demo, byte for byte": {
+   "ok": true,
+   "detail": {
+    "bytes": 305670695
+   }
+  },
+  "download complete → state complete + lime badge '1'": {
+   "ok": true,
+   "detail": {
+    "badge": {
+     "text": "1",
+     "title": "Démo FACEIT prête pour l'analyse"
+    },
+    "size": 305670695
+   }
+  },
+  "CS2 PRO page sees the offer (no URL, no download id)": {
+   "ok": true,
+   "detail": [
+    "at",
+    "fileName",
+    "offerId",
+    "size"
+   ]
+  },
+  "cancelled download is forgotten": {
+   "ok": true,
+   "detail": [
+    "complete"
+   ]
+  },
+  "popup C (Steam, área de partidas) pt-BR": {
+   "ok": true,
+   "detail": {
+    "state": "C",
+    "headline": "Você está na Steam.",
+    "body": "Encontramos uma área compatível com importação de demos.",
+    "offers": [],
+    "buttons": [
+     "Importar no CS2 PRO"
+    ]
+   }
+  },
+  "popup B (GC, página errada)": {
+   "ok": true,
+   "detail": {
+    "state": "B",
+    "headline": "Você está na Gamers Club.",
+    "body": "Para importar suas demos, acesse a página de partidas da plataforma.",
+    "offers": [],
+    "buttons": [
+     "Acessar partidas"
+    ]
+   }
+  },
+  "popup B (FACEIT, fora de uma partida)": {
+   "ok": true,
+   "detail": {
+    "state": "B",
+    "headline": "Você está na FACEIT.",
+    "body": "Abra uma partida e baixe a demo pelo botão oficial da FACEIT.",
+    "offers": [],
+    "buttons": [
+     "Acessar partidas"
+    ]
+   }
+  },
+  "popup D (FACEIT, demo pronta)": {
+   "ok": true,
+   "detail": {
+    "state": "C",
+    "headline": "Você está na FACEIT.",
+    "body": "Encontramos uma área compatível com importação de demos.",
+    "offers": [
+     "complete"
+    ],
+    "buttons": [
+     "Enviar demo para análise"
+    ]
+   }
+  },
+  "send opens CS2 PRO /upload with platform + offer": {
+   "ok": true,
+   "detail": "https://gamepro.network/upload?import=faceit&offer=e39678d9-f03b-4650-82b8-ce2beddb083a"
+  },
+  "popup: aguardando / expirada / falha (envio manual)": {
+   "ok": true,
+   "detail": {
+    "state": "C",
+    "headline": "Você está na FACEIT.",
+    "body": "Encontramos uma área compatível com importação de demos.",
+    "offers": [
+     "failed",
+     "expired",
+     "in_progress"
+    ],
+    "buttons": [
+     "Enviar arquivo manualmente",
+     "Abrir FACEIT"
+    ]
+   }
+  },
+  "popup F (CS2 PRO, extensão ativa)": {
+   "ok": true,
+   "detail": {
+    "state": "F",
+    "headline": "Extensão ativa nesta aba.",
+    "body": "Steam, Gamers Club e FACEIT disponíveis para importar suas demos.",
+    "offers": [],
+    "buttons": [
+     "Abrir integrações",
+     "Ir para o upload",
+     "Steam",
+     "Gamers Club",
+     "FACEIT"
+    ]
+   }
+  },
+  "popup E (aba indisponível)": {
+   "ok": true,
+   "detail": {
+    "state": "E",
+    "headline": "Não é possível usar esta aba.",
+    "body": "Páginas internas do navegador e abas sem endereço não podem ser lidas. Abra uma das plataformas abaixo.",
+    "offers": [],
+    "buttons": [
+     "Steam",
+     "Gamers Club",
+     "FACEIT"
+    ]
+   }
+  },
+  "popup en": {
+   "ok": true,
+   "detail": "You are on FACEIT."
+  },
+  "popup es": {
+   "ok": true,
+   "detail": "Estás en FACEIT."
+  },
+  "popup fr": {
+   "ok": true,
+   "detail": "Vous êtes sur FACEIT."
+  },
+  "popup pt-PT": {
+   "ok": true,
+   "detail": "Está na FACEIT."
+  },
+  "the extension never contacted FACEIT pages or any non-CDN FACEIT host": {
+   "ok": true,
+   "detail": [
+    "demos-eu-central-1.faceit-cdn.net/cs2/1-e2e-cancel-1-1.dem",
+    "demos-eu-central-1.faceit-cdn.net/cs2/1-e2e-room-1-1.dem",
+    "gamepro.network/",
+    "gamepro.network/favicon.ico",
+    "gamepro.network/upload",
+    "gamersclub.com.br/",
+    "gamersclub.com.br/favicon.ico",
+    "gamersclub.com.br/my-matches",
+    "steamcommunity.com/favicon.ico",
+    "steamcommunity.com/my/gcpd/730",
+    "www.faceit.com/en/cs2/room/1-e2e-room",
+    "www.faceit.com/favicon.ico"
+   ]
+  }
+ },
+ "extension_id": "lbckiggogmbgncecenhokngiokcehpgb",
+ "server_hits": [
+  "demos-eu-central-1.faceit-cdn.net/cs2/1-e2e-cancel-1-1.dem",
+  "demos-eu-central-1.faceit-cdn.net/cs2/1-e2e-room-1-1.dem",
+  "gamepro.network/",
+  "gamepro.network/favicon.ico",
+  "gamepro.network/upload",
+  "gamersclub.com.br/",
+  "gamersclub.com.br/favicon.ico",
+  "gamersclub.com.br/my-matches",
+  "steamcommunity.com/favicon.ico",
+  "steamcommunity.com/my/gcpd/730",
+  "www.faceit.com/en/cs2/room/1-e2e-room",
+  "www.faceit.com/favicon.ico"
+ ],
+ "passed": true
+}

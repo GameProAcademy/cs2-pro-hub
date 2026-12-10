@@ -1,7 +1,8 @@
 /*
  * CS2 PRO — Match Importer · content script on CS2 PRO pages only.
  * Relays allow-listed requests from the page (same window, same origin) to the service worker and
- * returns the answers. It reads nothing from the page and injects nothing into it.
+ * returns the answers. It injects nothing into the page; the only thing it reads is the page's
+ * <html lang> (the language the player chose on CS2 PRO), so the popup speaks the same language.
  */
 (function () {
   var NS = "cs2pro-steam-companion"; // protocol name kept for compatibility with CS2 PRO pages
@@ -117,6 +118,27 @@
       );
     }
   });
+
+  var LOCALES = ["pt-BR", "pt-PT", "en", "es", "fr"];
+  var lastLocale = "";
+  function sendLocale() {
+    var lang = document.documentElement ? document.documentElement.lang : "";
+    if (LOCALES.indexOf(lang) < 0 || lang === lastLocale) return;
+    lastLocale = lang;
+    chrome.runtime.sendMessage({ op: "uiLocale", locale: lang }, function () {
+      void chrome.runtime.lastError;
+    });
+  }
+  chrome.runtime.sendMessage({ op: "here" }, function () {
+    void chrome.runtime.lastError;
+  });
+  sendLocale();
+  if (document.documentElement)
+    new MutationObserver(sendLocale).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+  document.addEventListener("DOMContentLoaded", sendLocale, { once: true });
 
   window.postMessage({ ns: NS, dir: "ready", version: VERSION }, window.location.origin);
 })();

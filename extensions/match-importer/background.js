@@ -9,6 +9,9 @@
  * It never: reads or sends cookies, passwords, Steam Guard or tokens; calls the CS2 PRO API; stores
  * anything on disk; fetches a URL no adapter accepts. FACEIT (adapters/faceit.js): only the
  * player's own completed downloads from FACEIT's demo CDN, re-fetched once without credentials.
+ * Since 1.2.0 it also shows, on the toolbar, which platform/page the active tab is (from the tab URL
+ * Chrome already gives it — never page content) and the FACEIT download state. It never uploads:
+ * sending always happens on the CS2 PRO page, after the player's click.
  */
 importScripts(
   "adapters/steam.js",
@@ -16,59 +19,214 @@ importScripts(
   "adapters/faceit.js",
   "core/allowlist.js",
   "core/download.js",
+  "core/pages.js",
+  "core/i18n.js",
 );
 var A = self.CS2PRO_ALLOWLIST;
 var D = self.CS2PRO_DOWNLOAD;
+var P = self.CS2PRO_PAGES;
+var I18N = self.CS2PRO_I18N;
 var FACEIT = self.CS2PRO_ADAPTERS.faceit;
 
 /*
- * Missão 3 (F5) — FACEIT offers. A download the PLAYER started, whose final URL is FACEIT's demo
- * CDN, becomes an offer kept in chrome.storage.session (memory only, never on disk, cleared when
- * the browser closes) for 15 minutes. Pages only ever see {offerId, fileName, size, at}.
+ * FACEIT offers (Missão 3 F5, states since 1.2.0). Only a download the PLAYER started whose URL is
+ * FACEIT's demo CDN is tracked, in chrome.storage.session (memory only, never on disk, cleared
+ * when the browser closes):
+ *   in_progress → complete (offered to CS2 PRO for 15 min) → expired (kept 1 h so the popup can say so)
+ *   in_progress → failed (download interrupted / CDN error; the popup offers the manual upload)
+ * A download the player cancels is forgotten. Pages only ever see {offerId, fileName, size, at} of
+ * complete, unexpired offers.
  */
 var OFFERS_KEY = "faceitOffers";
+var LOCALE_KEY = "uiLocale";
+var KEEP_MS = 60 * 60 * 1000;
+var MAX_OFFERS = 10;
+
+function offerState(o, now) {
+  var st = o.state || "complete"; // 1.1.0 entries had no state: they were complete downloads
+  if (st === "complete" && now - o.at >= FACEIT.OFFER_TTL_MS) return "expired";
+  return st;
+}
 async function readOffers() {
   var all = (await chrome.storage.session.get(OFFERS_KEY))[OFFERS_KEY] || [];
   var now = Date.now();
-  var live = all.filter(function (o) {
-    return now - o.at < FACEIT.OFFER_TTL_MS;
-  });
-  if (live.length !== all.length) await chrome.storage.session.set({ [OFFERS_KEY]: live });
-  return live;
+  var kept = all
+    .filter(function (o) {
+      return now - o.at < KEEP_MS;
+    })
+    .map(function (o) {
+      var st = offerState(o, now);
+      return st === o.state ? o : Object.assign({}, o, { state: st });
+    });
+  if (JSON.stringify(kept) !== JSON.stringify(all))
+    await chrome.storage.session.set({ [OFFERS_KEY]: kept });
+  return kept;
 }
-async function addOffer(item) {
+function liveOffers(offers) {
+  return offers.filter(function (o) {
+    return o.state === "complete";
+  });
+}
+async function writeOffers(offers) {
+  await chrome.storage.session.set({ [OFFERS_KEY]: offers.slice(-MAX_OFFERS) });
+  refreshGlobalBadge(offers);
+}
+async function setOfferState(offerId, state) {
+  var offers = await readOffers();
+  var hit = false;
+  offers = offers.map(function (o) {
+    if (o.offerId !== offerId) return o;
+    hit = true;
+    return Object.assign({}, o, { state: state });
+  });
+  if (hit) await writeOffers(offers);
+}
+/** Upserts the offer for a Chrome download item (only FACEIT demo CDN files). */
+async function trackDownload(item) {
+  if (!item) return;
   var url = item.finalUrl || item.url;
   if (!FACEIT.isFaceitDemoUrl(url)) return;
   var offers = await readOffers();
-  if (
-    offers.some(function (o) {
-      return o.downloadId === item.id;
-    })
-  )
+  var i = offers.findIndex(function (o) {
+    return o.downloadId === item.id;
+  });
+  var state =
+    item.state === "complete"
+      ? "complete"
+      : item.state === "interrupted"
+        ? item.error === "USER_CANCELED"
+          ? null
+          : "failed"
+        : "in_progress";
+  if (state === null) {
+    if (i >= 0) offers.splice(i, 1);
+    await writeOffers(offers);
     return;
+  }
   var name =
     String(item.filename || "")
       .split(/[\\/]/)
       .pop() || "faceit-demo";
-  offers.push({
-    offerId: crypto.randomUUID(),
-    downloadId: item.id,
+  var base = i >= 0 ? offers[i] : { offerId: crypto.randomUUID(), downloadId: item.id };
+  var next = Object.assign({}, base, {
     url: url,
     fileName: name.slice(0, 120),
     size: Number(item.totalBytes || item.fileSize || 0),
-    at: Date.now(),
+    // a completed download starts its 15-minute window when it completes
+    at: state === "complete" && base.state !== "complete" ? Date.now() : base.at || Date.now(),
+    state: state,
   });
-  await chrome.storage.session.set({ [OFFERS_KEY]: offers.slice(-10) });
-  chrome.action.setBadgeText({ text: String(Math.min(offers.length, 9)) }).catch(function () {});
+  if (i >= 0) offers[i] = next;
+  else offers.push(next);
+  await writeOffers(offers);
 }
-if (chrome.downloads && chrome.downloads.onChanged) {
-  chrome.downloads.onChanged.addListener(function (delta) {
-    if (!delta || !delta.state || delta.state.current !== "complete") return;
-    chrome.downloads.search({ id: delta.id }, function (items) {
-      if (items && items[0]) addOffer(items[0]);
+if (chrome.downloads) {
+  if (chrome.downloads.onCreated) chrome.downloads.onCreated.addListener(trackDownload);
+  if (chrome.downloads.onChanged)
+    chrome.downloads.onChanged.addListener(function (delta) {
+      if (!delta || (!delta.state && !delta.finalUrl && !delta.filename)) return;
+      chrome.downloads.search({ id: delta.id }, function (items) {
+        if (items && items[0]) trackDownload(items[0]);
+      });
+    });
+}
+
+/* ───────────── toolbar badge + title (per tab where Chrome gives the URL) ───────────── */
+var LIME = "#b4f25b";
+var AMBER = "#f2b84b";
+async function uiTranslator() {
+  var stored = (await chrome.storage.session.get(LOCALE_KEY))[LOCALE_KEY];
+  var ui = chrome.i18n && chrome.i18n.getUILanguage ? chrome.i18n.getUILanguage() : "en";
+  return I18N.translator(I18N.resolve(stored) || I18N.resolve(ui) || "en");
+}
+function safe(p) {
+  if (p && p.catch) p.catch(function () {});
+}
+async function refreshGlobalBadge(offers) {
+  var list = offers || (await readOffers());
+  var t = await uiTranslator();
+  var ready = liveOffers(list).length;
+  var waiting = list.some(function (o) {
+    return o.state === "in_progress";
+  });
+  if (ready) {
+    safe(chrome.action.setBadgeBackgroundColor({ color: LIME }));
+    safe(chrome.action.setBadgeText({ text: String(Math.min(ready, 9)) }));
+    safe(chrome.action.setTitle({ title: t("title.ready") }));
+  } else if (waiting) {
+    safe(chrome.action.setBadgeBackgroundColor({ color: AMBER }));
+    safe(chrome.action.setBadgeText({ text: "…" }));
+    safe(chrome.action.setTitle({ title: t("title.waiting") }));
+  } else {
+    safe(chrome.action.setBadgeText({ text: "" }));
+    safe(chrome.action.setTitle({ title: t("title.idle") }));
+  }
+}
+var LABEL = { steam: "Steam", gamersclub: "Gamers Club", faceit: "FACEIT", cs2pro: "CS2 PRO" };
+var tabGen = {};
+async function refreshTab(tabId, url) {
+  if (typeof tabId !== "number" || tabId < 0) return;
+  // Events for one tab can overlap (blank page "complete" vs. the real URL): the last call wins.
+  var gen = (tabGen[tabId] = (tabGen[tabId] || 0) + 1);
+  var c = P.classify(url);
+  var t = await uiTranslator();
+  var ready = liveOffers(await readOffers()).length;
+  if (gen !== tabGen[tabId]) return;
+  if (!c.platform) {
+    // back to the global badge/title (FACEIT offers) for this tab
+    safe(chrome.action.setBadgeText({ tabId: tabId, text: null }));
+    safe(chrome.action.setTitle({ tabId: tabId, title: "" }));
+    return;
+  }
+  if (c.page === "matches" && !ready) {
+    safe(chrome.action.setBadgeBackgroundColor({ tabId: tabId, color: LIME }));
+    safe(chrome.action.setBadgeText({ tabId: tabId, text: "✓" }));
+  } else safe(chrome.action.setBadgeText({ tabId: tabId, text: null }));
+  var title =
+    c.page === "app"
+      ? t("title.app")
+      : t(c.page === "matches" ? "title.matches" : "title.other", {
+          platform: LABEL[c.platform],
+        });
+  safe(chrome.action.setTitle({ tabId: tabId, title: title }));
+}
+/* CS2 PRO tabs announced by the content script ("here"), until their next navigation: Chrome
+ * gives no URL for them, and a URL-less event must not undo the announcement. */
+var announced = {};
+if (chrome.tabs) {
+  // SPA route changes (history.pushState) also arrive here as a URL change.
+  chrome.tabs.onUpdated.addListener(function (tabId, info, tab) {
+    if (info.status === "loading" && !info.url) delete announced[tabId];
+    var url = info.url || (tab && tab.url);
+    if (!url && announced[tabId]) return;
+    if (info.url || info.status === "complete") refreshTab(tabId, url);
+  });
+  if (chrome.tabs.onRemoved)
+    chrome.tabs.onRemoved.addListener(function (tabId) {
+      delete tabGen[tabId];
+      delete announced[tabId];
+    });
+  chrome.tabs.onActivated.addListener(function (a) {
+    chrome.tabs.get(a.tabId, function (tab) {
+      if (chrome.runtime.lastError || !tab) return;
+      if (!tab.url && announced[a.tabId]) return;
+      refreshTab(a.tabId, tab.url);
     });
   });
 }
+refreshGlobalBadge();
+// Tabs already open when the extension is installed, updated or its worker restarts.
+function sweepTabs() {
+  if (!chrome.tabs || !chrome.tabs.query) return;
+  chrome.tabs.query({}, function (tabs) {
+    if (chrome.runtime.lastError || !tabs) return;
+    tabs.forEach(function (tab) {
+      if (tab.url) refreshTab(tab.id, tab.url);
+    });
+  });
+}
+sweepTabs();
+if (chrome.runtime.onInstalled) chrome.runtime.onInstalled.addListener(sweepTabs);
 
 var CS2PRO_ORIGINS = [
   "https://gamepro.network",
@@ -131,6 +289,26 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return false;
   }
   if (!senderAllowed(sender)) return false;
+  if (msg.op === "here") {
+    // CS2 PRO tabs: Chrome does not give the worker their URL (no host permission there), so the
+    // content script, which only runs on CS2 PRO origins, announces the page.
+    if (sender.tab && typeof sender.tab.id === "number") {
+      announced[sender.tab.id] = true;
+      refreshTab(sender.tab.id, sender.url);
+    }
+    sendResponse({ ok: true });
+    return false;
+  }
+  if (msg.op === "uiLocale") {
+    var loc = I18N.resolve(msg.locale);
+    if (loc && I18N.LOCALES.indexOf(String(msg.locale)) >= 0)
+      chrome.storage.session.set({ [LOCALE_KEY]: loc }).then(function () {
+        refreshGlobalBadge();
+        if (sender.tab && typeof sender.tab.id === "number") refreshTab(sender.tab.id, sender.url);
+      });
+    sendResponse({ ok: Boolean(loc) });
+    return false;
+  }
   if (msg.op === "hello") {
     sendResponse({
       ok: true,
@@ -144,7 +322,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
       function (offers) {
         sendResponse({
           ok: true,
-          offers: offers.map(function (o) {
+          offers: liveOffers(offers).map(function (o) {
             return { offerId: o.offerId, fileName: o.fileName, size: o.size, at: o.at };
           }),
         });
@@ -170,6 +348,21 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
   return false;
 });
 
+/** Notes CDN answers on the offer: gone/forbidden → expired; other failures → failed (manual upload). */
+var EXPIRED_CODES = ["REPLAY_EXPIRED", "FILE_HTTP_403", "FILE_HTTP_404", "FILE_HTTP_410"];
+function faceitPort(port, offerId) {
+  return {
+    postMessage: function (m) {
+      if (m && m.type === "error" && m.code !== "ABORTED") {
+        var expired = EXPIRED_CODES.indexOf(m.code) >= 0;
+        setOfferState(offerId, expired ? "expired" : "failed");
+        if (expired) m = { type: "error", code: "FACEIT_OFFER_EXPIRED" };
+      }
+      port.postMessage(m);
+    },
+  };
+}
+
 chrome.runtime.onConnect.addListener(function (port) {
   if ((port.name !== "file" && port.name !== "replay") || !senderAllowed(port.sender)) {
     port.disconnect();
@@ -183,14 +376,14 @@ chrome.runtime.onConnect.addListener(function (port) {
     if (msg && typeof msg.offerId === "string") {
       // FACEIT: the URL comes only from the player's own download, never from the page.
       readOffers().then(function (offers) {
-        var offer = offers.find(function (o) {
+        var offer = liveOffers(offers).find(function (o) {
           return o.offerId === msg.offerId;
         });
         if (!offer || !FACEIT.isFaceitDemoUrl(offer.url)) {
           port.postMessage({ type: "error", code: "FACEIT_OFFER_EXPIRED" });
           return;
         }
-        D.streamFile(port, offer.url, FACEIT, controller.signal);
+        D.streamFile(faceitPort(port, offer.offerId), offer.url, FACEIT, controller.signal);
       });
       return;
     }

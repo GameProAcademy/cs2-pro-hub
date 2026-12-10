@@ -6,20 +6,35 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { AppShell } from "@/components/layout/AppShell";
 import { DemoIngestPanel } from "@/components/pipeline/DemoIngestPanel";
 import { DataSourcesBoard } from "@/components/pipeline/DataSourcesBoard";
-import { UploadLoop } from "@/components/pipeline/UploadLoop";
+import {
+  IMPORT_PLATFORMS,
+  UploadImportHub,
+  type ImportPlatform,
+} from "@/components/integrations/UploadImportHub";
 import { useT } from "@/i18n";
 
 interface UploadSearch {
   /** PR5: open the upload modal on the identification step for this job. */
   identify?: string;
+  /** Match Importer 2.0: the extension popup's platform (opens that import panel; never sends). */
+  import?: ImportPlatform;
+  /** FACEIT offer the player picked in the popup (marked in the list; never sent automatically). */
+  offer?: string;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/_authenticated/upload")({
   validateSearch: (search: Record<string, unknown>): UploadSearch => {
+    const out: UploadSearch = {};
     const identify = search["identify"];
-    return typeof identify === "string" && UUID.test(identify) ? { identify } : {};
+    if (typeof identify === "string" && UUID.test(identify)) out.identify = identify;
+    const platform = search["import"];
+    if (typeof platform === "string" && (IMPORT_PLATFORMS as readonly string[]).includes(platform))
+      out.import = platform as ImportPlatform;
+    const offer = search["offer"];
+    if (out.import === "faceit" && typeof offer === "string" && UUID.test(offer)) out.offer = offer;
+    return out;
   },
   head: () => ({
     meta: [
@@ -42,7 +57,7 @@ export const Route = createFileRoute("/_authenticated/upload")({
 /** One path: the real demo ingestion (UX-1 R-19). */
 function AnalyzePage() {
   const t = useT();
-  const { identify } = Route.useSearch();
+  const { identify, import: importFocus, offer } = Route.useSearch();
   const intakeRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -56,9 +71,9 @@ function AnalyzePage() {
 
         {/* UX-1 R-19: one path — the real demo ingestion. The interface-only "no demo" intake and
             the engineering status card are gone; nothing the player could use was removed. */}
-        {/* Visual evolution E2: ≥1280 px adds a "how it works" column next to the intake; below
-            that width the aside is display:none and the page is the same single column. */}
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start">
+        {/* Match Importer 2.0: ≥1280 px the compact import area is a column next to the intake
+            (where "how it works" used to be); below that width it follows the intake. */}
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
           <div ref={intakeRef} tabIndex={-1} className="scroll-mt-24 outline-none">
             <ChartCard
               title={t("analyze.intake.title")}
@@ -73,9 +88,9 @@ function AnalyzePage() {
           {/* The aside stretches over the intake row only (self-stretch) and is the containing
               block of the sticky wrapper, so the column follows the scroll while the intake row is
               on screen and stops at the end of it, never over "Fontes de dados". */}
-          <aside className="hidden xl:block xl:self-stretch" data-upload-loop-rail>
+          <aside className="lg:col-span-3 xl:col-span-1 xl:self-stretch" data-upload-import-rail>
             <div className="xl:sticky xl:top-24">
-              <UploadLoop />
+              <UploadImportHub focus={importFocus} offer={offer} />
             </div>
           </aside>
 

@@ -66,7 +66,7 @@ describe("FACEIT adapter (extension)", () => {
       version: string;
       host_permissions: string[];
     };
-    expect(manifest.version).toBe("1.1.0");
+    expect(manifest.version).toBe("1.2.0");
     expect(manifest.host_permissions).toContain("https://*.faceit-cdn.net/*");
     expect(manifest.host_permissions.some((h) => /faceit\.com/.test(h))).toBe(false);
   });

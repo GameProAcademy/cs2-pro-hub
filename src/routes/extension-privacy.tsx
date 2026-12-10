@@ -19,7 +19,7 @@ export const Route = createFileRoute("/extension-privacy")({
   component: ExtensionPrivacyPage,
 });
 
-const UPDATED = "2026-12-09";
+const UPDATED = "2026-12-10";
 const CONTACT = "support@gamepro.academy";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -52,7 +52,7 @@ function ExtensionPrivacyPage() {
             A extensão CS2 PRO — Match Importer tem uma única finalidade: importar para a sua conta
             no CS2 PRO (gamepro.network) as demos das suas próprias partidas de Counter-Strike 2 na
             Steam, na Gamers Club e na FACEIT. Ela só age quando você pede a importação em uma
-            página do CS2 PRO.
+            página do CS2 PRO, e o envio sempre acontece na página do CS2 PRO, depois do seu clique.
           </p>
         </Section>
         <Section title="Quais dados ela acessa">
@@ -72,13 +72,21 @@ function ExtensionPrivacyPage() {
             <li>
               FACEIT: a extensão não lê nenhuma página nem API da FACEIT. Quando você mesmo baixa
               uma demo pelo botão da FACEIT, ela anota esse download (endereço do arquivo no CDN de
-              demos da FACEIT, nome, tamanho e hora — permissão downloads) apenas na memória do
-              navegador por até 15 minutos, e baixa de novo esse mesmo arquivo, sem cookies, quando
-              você pede o envio no CS2 PRO.
+              demos da FACEIT, nome, tamanho, hora e se o download está em andamento, concluído ou
+              falhou — permissão downloads) apenas na memória do navegador por até 1 hora (a demo
+              pode ser enviada nos primeiros 15 minutos), e baixa de novo esse mesmo arquivo, sem
+              cookies, quando você pede o envio no CS2 PRO. Nenhum outro download é lido.
             </li>
             <li>
               Ao clicar no ícone, a extensão lê apenas o endereço da aba atual para mostrar se você
-              está na Steam, na Gamers Club ou no CS2 PRO (permissão activeTab).
+              está na Steam, na Gamers Club, na FACEIT ou no CS2 PRO e se aquela é a página de
+              partidas (permissão activeTab). Nas abas da Steam e da Gamers Club, ela usa o endereço
+              que o navegador já informa para mostrar um aviso no ícone; o conteúdo das páginas não
+              é lido e nenhum endereço é guardado ou enviado.
+            </li>
+            <li>
+              Nas páginas do CS2 PRO, a extensão lê apenas o idioma da página (atributo lang), para
+              mostrar seus textos no mesmo idioma que você usa no CS2 PRO.
             </li>
           </ul>
           <p>
@@ -96,10 +104,11 @@ function ExtensionPrivacyPage() {
             verificada na sua conta CS2 PRO; se não for, nada é importado.
           </p>
           <p>
-            A extensão não grava nada em disco (as ofertas de download da FACEIT ficam só na memória
-            da sessão e somem ao fechar o navegador ou após 15 minutos), não coleta histórico de
-            navegação, não usa dados para publicidade, não vende nem transfere dados a terceiros e
-            não os usa para nenhuma finalidade além da importação descrita aqui.
+            A extensão não grava nada em disco (as ofertas de download da FACEIT e o idioma ficam só
+            na memória da sessão e somem ao fechar o navegador; as ofertas também somem após 1
+            hora), não coleta histórico de navegação, não usa dados para publicidade, não vende nem
+            transfere dados a terceiros e não os usa para nenhuma finalidade além da importação
+            descrita aqui.
           </p>
         </Section>
         <Section title="Armazenamento, exclusão e segurança">
@@ -137,13 +146,21 @@ function ExtensionPrivacyPage() {
             <li>
               FACEIT: the extension reads no FACEIT page or API. When you download a demo yourself
               with FACEIT&apos;s button, it notes that download (file address on FACEIT&apos;s demo
-              CDN, name, size and time — downloads permission) in browser memory only for up to 15
-              minutes, and fetches that same file again, without cookies, when you ask CS2 PRO to
-              send it.
+              CDN, name, size, time and whether the download is in progress, complete or failed —
+              downloads permission) in browser memory only for up to 1 hour (the demo can be sent
+              during the first 15 minutes), and fetches that same file again, without cookies, when
+              you ask CS2 PRO to send it. No other download is read.
             </li>
             <li>
               When you click its icon, it reads only the current tab&apos;s address to show whether
-              you are on Steam, Gamers Club or CS2 PRO (activeTab permission).
+              you are on Steam, Gamers Club, FACEIT or CS2 PRO and whether it is the matches page
+              (activeTab permission). On Steam and Gamers Club tabs it uses the address the browser
+              already reports to show a hint on its icon; page content is not read and no address is
+              stored or sent.
+            </li>
+            <li>
+              On CS2 PRO pages it reads only the page language (lang attribute), to show its texts
+              in the language you use on CS2 PRO.
             </li>
           </ul>
           <p>
@@ -161,10 +178,11 @@ function ExtensionPrivacyPage() {
             imported.
           </p>
           <p>
-            The extension writes nothing to disk (FACEIT download offers live in session memory only
-            and disappear when the browser closes or after 15 minutes), does not collect browsing
-            history, does not use data for advertising, does not sell or transfer data to third
-            parties and does not use it for any purpose other than the import described here.
+            The extension writes nothing to disk (FACEIT download offers and the language live in
+            session memory only and disappear when the browser closes; offers also after 1 hour),
+            does not collect browsing history, does not use data for advertising, does not sell or
+            transfer data to third parties and does not use it for any purpose other than the import
+            described here.
           </p>
         </Section>
         <Section title="Storage, deletion and security">

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "CS2 PRO — Match Importer"
+  },
+  "extShortName": {
+    "message": "CS2 PRO Importer"
+  },
+  "extDescription": {
+    "message": "Importa tus demos de CS2 desde Steam, Gamers Club y FACEIT a CS2 PRO. Confirmas cada envío en CS2 PRO."
+  },
+  "actionTitle": {
+    "message": "CS2 PRO — Match Importer"
+  }
+}

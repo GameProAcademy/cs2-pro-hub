@@ -75,14 +75,14 @@ describe("/upload layout (E2)", () => {
     expect(html).toContain("motion-reduce:transition-none");
   });
 
-  it("the aside exists only from 1280 px; below it the column and its classes are unchanged", () => {
+  it("Match Importer 2.0: the import area took the 'how it works' column; intake classes unchanged", () => {
     expect(ROUTE).toMatch(
-      /<aside className="hidden xl:block xl:self-stretch" data-upload-loop-rail>\s*<div className="xl:sticky xl:top-24">\s*<UploadLoop \/>/,
+      /<aside\s+className="lg:col-span-3 xl:col-span-1 xl:self-stretch"\s+data-upload-import-rail\s*>\s*<div className="xl:sticky xl:top-24">\s*<UploadImportHub focus=\{importFocus\} offer=\{offer\} \/>/,
     );
+    expect(ROUTE).not.toContain("<UploadLoop />");
     expect(ROUTE).toContain(
-      'className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start"',
+      'className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"',
     );
-    // Every non-xl class of the 9d86fecf structure is still there.
     expect(ROUTE).toContain(
       '<div ref={intakeRef} tabIndex={-1} className="scroll-mt-24 outline-none">',
     );
@@ -91,10 +91,6 @@ describe("/upload layout (E2)", () => {
   });
 
   it("the sticky column is bounded by the intake row, never by the whole grid", () => {
-    // A sticky element is limited by its containing block. On the grid item itself that block
-    // is the whole grid (intake row + "Fontes de dados"), which let the column slide over the
-    // sources card. The aside now stretches over the intake row only and the sticky element
-    // is its child, so it stops at the end of that row.
     const aside = ROUTE.slice(ROUTE.indexOf("<aside"), ROUTE.indexOf("</aside>"));
     expect(aside).not.toMatch(/<aside[^>]*sticky/);
     expect(aside).toContain("xl:self-stretch");
