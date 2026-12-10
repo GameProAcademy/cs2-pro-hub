@@ -18,6 +18,8 @@ Model under test (product requirement, 2026-10-21):
 from __future__ import annotations
 
 import json
+
+import probe_session
 import sys
 import uuid
 from pathlib import Path
@@ -104,8 +106,8 @@ def auto_steam(person: dict, participant: str) -> str:
 
 
 def as_user(person: dict, query: str) -> str:
-    claims = json.dumps({"sub": person["user"], "role": "authenticated"})
-    return sql("begin; set local role authenticated; "
+    claims = probe_session.claims(person["user"])
+    return sql(f"begin; {probe_session.ensure_session_sql(person['user'])} set local role authenticated; "
                f"select set_config('request.jwt.claim.sub','{person['user']}',true); "
                f"select set_config('request.jwt.claims','{claims}',true); "
                f"{query}; commit;").strip().splitlines()[-1]
