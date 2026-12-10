@@ -26,7 +26,7 @@ teste, transações revertidas).
 | Intencionais documentados               | 2 (#21 texto livre do admin master; N2 pré-checagem só da própria rede). #23: enviar convite por e-mail é a função; o abuso foi corrigido com limites                                                                                                  |
 | Riscos residuais aceitos (documentados) | 3 (#3, #4, #14: URL assinada de até 10 min já emitida continua válida até expirar)                                                                                                                                                                     |
 | Pendentes                               | 0 achados sem decisão. Ver §9 (riscos residuais) e §10 (pendências externas)                                                                                                                                                                           |
-| PRs                                     | #567, #568, #569, #570, #571, todos com "Main required gates" = success antes do merge                                                                                                                                                                 |
+| PRs                                     | #567, #568, #569, #570, #571, #574 (travamento no redirecionamento), todos com "Main required gates" = success antes do merge                                                                                                                          |
 | Migrations                              | `20261210120000_security_account_session_access`, `20261210121000_security_disclosure_and_storage`: aplicadas                                                                                                                                          |
 | Deploys                                 | `90d5887b` (iniciado antes da sincronização; sem mudança de bundle), `d9dde380` (#568–#570, bundle `index-BHlsFhjC`), `5709be49` (#567, bundle `index-So1U8THf`), `d6c090bd` (#571, só servidor; bundle inalterado; painel "Seu site está atualizado") |
 
@@ -149,6 +149,16 @@ são idempotentes. Rollback descrito no cabeçalho de cada arquivo. Antes de apl
   - os detalhes da conta A abrem; "Editar" → "Salvar" sem mudanças responde "Alterações salvas" (3 chamadas 200);
   - no banco, `role`/`status` continuam `player`/`active` e há um registro `PROFILE_UPDATED` com os campos permitidos;
   - /admin (Command Center) e /admin/audit carregam sem erro.
+
+- **Desativação real pelo admin (2026-12-10 05:11, conta thiago1010):**
+  - a conta ficou `inactive` (admin) e as sessões e refresh tokens foram de 2 para 0 no mesmo instante;
+  - o login seguinte mostra "Sua conta está inativa", e a sessão aberta no login é encerrada na hora (0 depois).
+- **Bug encontrado nesse teste e corrigido (#574, deploy `60732831`, bundle `index-GsAuqDVI`):**
+  - **Sintoma:** página sem resposta, "Out of Memory" e depois "Preparando seu ambiente…" sem fim.
+  - **Causa:** laço no redirecionamento para o login, existente desde 2026-12-03 e independente das migrations. O `<Navigate>` do TanStack navega de novo a cada objeto de props novo, e o portão autenticado renderizava de novo durante o redirecionamento.
+  - **Quem era afetado:** qualquer visitante sem sessão válida numa página logada.
+  - **Correção:** `NavigateOnce`, que navega uma vez por montagem, nos 6 redirecionamentos.
+  - **Validação:** reproduzido e validado com o build de produção local em 3 cenários. Em produção, um visitante sem sessão em /dashboard vai para `/login?returnTo=/dashboard`.
 
 ## 8. Varredura do Lovable depois da correção
 
