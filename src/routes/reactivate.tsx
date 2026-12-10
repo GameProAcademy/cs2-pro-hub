@@ -9,10 +9,11 @@
  * Accounts deactivated by an administrator or a ban never get here.
  */
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
+import { NavigateOnce } from "@/components/common/NavigateOnce";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { DemoIngestPanel } from "@/components/pipeline/DemoIngestPanel";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,7 @@ function ReactivatePage() {
         />
       </AuthLayout>
     );
-  if (!state.data?.session || !state.data.eligible) return <Navigate to="/login" replace />;
+  if (!state.data?.session || !state.data.eligible) return <NavigateOnce to="/login" replace />;
   const check = async () => {
     setChecking(true);
     setNotYet(false);

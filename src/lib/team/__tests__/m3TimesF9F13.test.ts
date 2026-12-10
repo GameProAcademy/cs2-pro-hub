@@ -36,7 +36,9 @@ describe("Missão 3 · F13 — members cannot see or open /teams and 'Criar equi
   });
   it("direct access redirects to the dashboard with an explanation", () => {
     const gate = read("src/components/team/PlayerOnlyGate.tsx");
-    expect(gate).toContain('<Navigate to="/team" search={{ notice: "already-member" }} replace />');
+    expect(gate).toContain(
+      '<NavigateOnce to="/team" search={{ notice: "already-member" }} replace />',
+    );
     expect(read("src/routes/_authenticated/teams.index.tsx")).toContain("<PlayerOnlyGate>");
     expect(read("src/routes/_authenticated/team.activate.tsx")).toContain("<PlayerOnlyGate>");
     expect(read("src/routes/_authenticated/team.index.tsx")).toContain(

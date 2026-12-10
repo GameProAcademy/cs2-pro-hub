@@ -5,9 +5,9 @@
  * `listFinderTeams` returns nothing to members and the apply/create RPCs raise
  * TEAM_ALREADY_MEMBER.
  */
-import { Navigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { NavigateOnce } from "@/components/common/NavigateOnce";
 import { useTeamNav } from "@/components/team/useTeamNav";
 
 export function PlayerOnlyGate({ children }: { children: ReactNode }) {
@@ -15,6 +15,6 @@ export function PlayerOnlyGate({ children }: { children: ReactNode }) {
   if (nav.loading || !nav.state)
     return <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />;
   if (nav.mode === "member")
-    return <Navigate to="/team" search={{ notice: "already-member" }} replace />;
+    return <NavigateOnce to="/team" search={{ notice: "already-member" }} replace />;
   return <>{children}</>;
 }

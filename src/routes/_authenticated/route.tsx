@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
+import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 
+import { NavigateOnce } from "@/components/common/NavigateOnce";
 import { AcademyProvider } from "@/components/academy/AcademyProvider";
 import { InitialAppLoader } from "@/components/common/AppLoaders";
 import { ActivationError, SetupDock } from "@/components/onboarding/SetupDock";
@@ -15,7 +16,7 @@ import { safeReturnTo } from "@/lib/postLogin";
  * subtree is client-rendered (`ssr: false`).
  *
  * The decision is taken in `beforeLoad` (fail-closed), but the NAVIGATION away
- * happens during render, through `<Navigate>`. Throwing a redirect from
+ * happens during render, through `<NavigateOnce>` (one navigation per mount; see that component). Throwing a redirect from
  * `beforeLoad` swaps the rendered route while React is still hydrating the
  * server markup (hydration mismatch), and navigating from an effect can update
  * a component the router has already unmounted ("state update on a component
@@ -50,7 +51,7 @@ function AuthenticatedLayout() {
   // VGLX: keep where the visitor was going, so the login can bring them back.
   if (!user) {
     const returnTo = safeReturnTo(location.href);
-    return <Navigate to="/login" search={returnTo ? { returnTo } : {}} replace />;
+    return <NavigateOnce to="/login" search={returnTo ? { returnTo } : {}} replace />;
   }
   return <ActivationGate pathname={location.pathname} />;
 }
@@ -79,7 +80,7 @@ function ActivationGate({ pathname }: { pathname: string }) {
         <Outlet />
       </AcademyProvider>
     );
-  if (!isSetupAllowedPath(pathname)) return <Navigate to="/setup" replace />;
+  if (!isSetupAllowedPath(pathname)) return <NavigateOnce to="/setup" replace />;
   return (
     <AcademyProvider>
       <Outlet />
