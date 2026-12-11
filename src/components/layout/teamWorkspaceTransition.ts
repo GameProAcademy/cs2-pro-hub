@@ -27,23 +27,54 @@ export type HandOver = {
 };
 
 const MAX_AGE_MS = 4000;
+/** Longest second half (title glide + staggered arrivals), with margin. */
+export const SECOND_HALF_MS = 1400;
 let pending: HandOver | null = null;
+/** The second half being played: a remount while it runs resumes it at the same point. */
+let playing: (HandOver & { startedAt: number }) | null = null;
+/** The drawer stays open on the hand-over's destination page (remounts included), once. */
+let drawerTarget: { path: string; until: number } | null = null;
 
-export function setHandOver(h: Omit<HandOver, "at">): void {
-  pending = { ...h, at: Date.now() };
+export function setHandOver(h: Omit<HandOver, "at">, destination: string): void {
+  const at = Date.now();
+  pending = { ...h, at };
+  drawerTarget = h.drawer ? { path: destination, until: at + 8000 } : null;
 }
 
-/** One use: the matching sidebar instance takes it; anything older than a few seconds is dropped. */
-export function takeHandOver(kind: HandOver["kind"], drawer: boolean): HandOver | null {
+/**
+ * The matching sidebar instance takes the hand-over (one use; stale ones are dropped). While the
+ * second half runs, a remount of the same instance (the router swaps the page's own <AppShell> in
+ * after its code loads) gets it again with the time already elapsed, so the motion continues
+ * instead of restarting or being cut.
+ */
+export function takeHandOver(
+  kind: HandOver["kind"],
+  drawer: boolean,
+): (HandOver & { elapsed: number }) | null {
+  const now = Date.now();
   const h = pending;
-  if (!h || h.kind !== kind || h.drawer !== drawer) return null;
-  pending = null;
-  return Date.now() - h.at < MAX_AGE_MS ? h : null;
+  if (h && h.kind === kind && h.drawer === drawer) {
+    pending = null;
+    if (now - h.at >= MAX_AGE_MS) return null;
+    playing = { ...h, startedAt: now };
+    return { ...h, elapsed: 0 };
+  }
+  const p = playing;
+  if (p && p.kind === kind && p.drawer === drawer && now - p.startedAt < SECOND_HALF_MS)
+    return { ...p, elapsed: now - p.startedAt };
+  return null;
 }
 
-/** The mobile drawer must reopen on the next page to play the second half there. */
-export function drawerHandOverPending(): boolean {
-  return !!pending && pending.drawer && Date.now() - pending.at < MAX_AGE_MS;
+/** Read by a mounting <AppShell>: open the drawer when it is the hand-over's destination. */
+export function drawerOpenOnMount(pathname: string): boolean {
+  const d = drawerTarget;
+  if (!d || Date.now() > d.until || d.path !== pathname) return false;
+  return true;
+}
+
+/** The user closed the drawer (or moved on): later remounts must not reopen it. */
+export function clearDrawerTarget(): void {
+  drawerTarget = null;
 }
 
 export function reducedMotion(): boolean {
@@ -90,30 +121,37 @@ export function arriveInSequence(
   els: Element[],
   from: { x?: number; y?: number },
   delay: number,
+  elapsed = 0,
 ): void {
   els.filter(canAnimate).forEach((el, i) => {
-    el.animate(
+    const a = el.animate(
       [
         { opacity: 0, transform: `translate(${from.x ?? 0}px, ${from.y ?? 0}px)` },
         { opacity: 1, transform: "none" },
       ],
       { duration: T.arrive, delay: delay + i * T.arriveStep, easing: EASE, fill: "backwards" },
     );
+    if (elapsed) a.currentTime = elapsed;
   });
 }
 
 /** FLIP: the element starts at `from` (viewport) and glides to where layout put it. */
-export function glideFrom(el: Element | null, from: { top: number; left: number }): void {
+export function glideFrom(
+  el: Element | null,
+  from: { top: number; left: number },
+  elapsed = 0,
+): void {
   if (!el || !canAnimate(el)) return;
   const r = el.getBoundingClientRect();
   const dx = from.left - r.left;
   const dy = from.top - r.top;
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-  el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
+  const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
     duration: T.move,
     easing: EASE,
     fill: "backwards",
   });
+  if (elapsed) a.currentTime = elapsed;
 }
 
 export function rectOf(el: Element | null): { top: number; left: number } | null {

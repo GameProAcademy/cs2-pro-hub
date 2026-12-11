@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  drawerHandOverPending,
+  clearDrawerTarget,
+  drawerOpenOnMount,
   setHandOver,
   takeHandOver,
 } from "@/components/layout/teamWorkspaceTransition";
@@ -18,22 +19,44 @@ const fx = read("src/components/layout/teamWorkspaceTransition.ts");
 describe("hand-over (one use, right instance, short-lived)", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("is taken once, only by the matching kind and sidebar instance", () => {
-    setHandOver({ kind: "enter", from: { top: 300, left: 12 }, drawer: false });
-    expect(takeHandOver("exit", false)).toBeNull();
-    expect(takeHandOver("enter", true)).toBeNull(); // the drawer is not the desktop sidebar
-    expect(takeHandOver("enter", false)?.from).toEqual({ top: 300, left: 12 });
-    expect(takeHandOver("enter", false)).toBeNull(); // no replay on the next page
-  });
-
-  it("expires, so a later page never plays a stale animation", () => {
+  it("is taken by the matching kind and sidebar instance, never replayed on a later page", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
-    setHandOver({ kind: "exit", from: { top: 150, left: 12 }, drawer: true });
-    expect(drawerHandOverPending()).toBe(true);
-    vi.setSystemTime(1_000_000 + 5_000);
-    expect(drawerHandOverPending()).toBe(false);
+    setHandOver({ kind: "enter", from: { top: 300, left: 12 }, drawer: false }, "/team");
+    expect(takeHandOver("exit", false)).toBeNull();
+    expect(takeHandOver("enter", true)).toBeNull(); // the drawer is not the desktop sidebar
+    expect(takeHandOver("enter", false)).toMatchObject({
+      from: { top: 300, left: 12 },
+      elapsed: 0,
+    });
+    // the router swaps the page's own <AppShell> in mid-animation: same motion, resumed
+    vi.setSystemTime(1_000_000 + 500);
+    expect(takeHandOver("enter", false)?.elapsed).toBe(500);
+    // after the second half, nothing plays again (internal navigation, refresh)
+    vi.setSystemTime(1_000_000 + 2_000);
+    expect(takeHandOver("enter", false)).toBeNull();
+  });
+
+  it("a stale hand-over is dropped", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(2_000_000);
+    setHandOver({ kind: "exit", from: { top: 150, left: 12 }, drawer: true }, "/dashboard");
+    vi.setSystemTime(2_000_000 + 5_000);
     expect(takeHandOver("exit", true)).toBeNull();
+  });
+
+  it("the drawer reopens only on the destination page, until the user closes it", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(3_000_000);
+    setHandOver({ kind: "enter", from: { top: 444, left: 12 }, drawer: true }, "/team");
+    expect(drawerOpenOnMount("/dashboard")).toBe(false);
+    expect(drawerOpenOnMount("/team")).toBe(true);
+    expect(drawerOpenOnMount("/team")).toBe(true); // a second mount of the same page too
+    clearDrawerTarget();
+    expect(drawerOpenOnMount("/team")).toBe(false);
+    // desktop hand-overs never open the drawer
+    setHandOver({ kind: "enter", from: { top: 444, left: 12 }, drawer: false }, "/team");
+    expect(drawerOpenOnMount("/team")).toBe(false);
   });
 
   it("transform/opacity only, ~1.1 s total, reduced motion respected", () => {
@@ -78,6 +101,10 @@ describe("AppShell wiring", () => {
     }
     expect(enter).toMatch(/!el \|\|\s*compact \|\|/);
     expect(shell.match(/setHandOver\(/g)).toHaveLength(2);
+    expect(shell).toContain('setHandOver({ kind: "enter", from, drawer }, "/team")');
+    expect(shell).toContain('setHandOver({ kind: "exit", from, drawer }, "/dashboard")');
+    expect(shell).toContain("useState(() => drawerOpenOnMount(pathname))");
+    expect(shell).toContain("if (!open) clearDrawerTarget();");
     expect(shell).toContain('takeHandOver("enter", drawer)');
     expect(shell).toContain('takeHandOver("exit", drawer)');
   });
