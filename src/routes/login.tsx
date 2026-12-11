@@ -153,6 +153,10 @@ function LoginPage() {
     // VGLX: the Master Admin lands on the Command Center (role resolved server-side).
     const next = await finishSignIn(data.user.id, returnTo);
     setLoading(false);
+    if (next.kind === "mfa") {
+      navigate({ to: "/mfa", search: returnTo ? { returnTo } : {}, replace: true });
+      return;
+    }
     if (next.kind === "reactivate") {
       navigate({ to: "/reactivate", replace: true });
       return;

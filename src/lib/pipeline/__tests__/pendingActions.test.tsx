@@ -140,7 +140,9 @@ describe("wiring", () => {
   const read = (p: string) => readFileSync(resolve(p), "utf8");
   it("menu, header, Dashboard, card and upload route expose the pending action", () => {
     const shell = read("src/components/layout/AppShell.tsx");
-    expect(shell.match(/<PendingActionsBadge/g)?.length).toBe(2);
+    // Advanced Defense UX §1.3: the mobile header shortcut is gone; the menu keeps the badge.
+    expect(shell.match(/<PendingActionsBadge/g)?.length).toBe(1);
+    expect(shell).not.toContain("header-upload");
     expect(read("src/routes/_authenticated/dashboard.tsx")).toContain("<PendingActionsBanner />");
     const upload = read("src/routes/_authenticated/upload.tsx");
     expect(upload).toContain("UUID.test(identify)");

@@ -555,6 +555,7 @@ function SidebarContent({
         <Brand
           className={cn("min-w-0 flex-1 px-1 py-2", compact && "flex-none px-0")}
           compact={compact}
+          animated
         />
         {onToggleCompact ? (
           <Button
@@ -740,7 +741,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DialogPrimitive.Portal>
 
           <div className={compact ? "lg:pl-16" : "lg:pl-64"}>
-            {/* Header. Mobile: [menu] [logo] [search] [notifications] [language] [analyze].
+            {/* Header. Mobile: [menu] [logo] [search] [notifications] [language] (upload: menu,
+                Dashboard and pending-action banner — Advanced Defense UX §1.3).
                 Desktop: [page title] [search, always open] [notifications] [language]. */}
             <header className="sticky top-0 z-20 flex h-16 items-center gap-1.5 border-b border-border bg-background/85 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
               <RouteTransitionBar active={navigating} />
@@ -776,19 +778,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               ) : null}
               {DEMO_DATA ? null : <NotificationBell />}
               <LanguageSelector compact />
-              {/* Mobile current action: the analyze shortcut (desktop has the green CTA in the
-                  sidebar, so the duplicated header button is gone there). */}
-              <Button
-                asChild
-                size="icon"
-                variant="outline"
-                className="relative size-10 shrink-0 lg:hidden"
-              >
-                <Link to="/upload" data-tutorial-id="header-upload" aria-label={t("nav.analyze")}>
-                  <Upload className="size-4" aria-hidden />
-                  <PendingActionsBadge className="absolute -right-1 -top-1" />
-                </Link>
-              </Button>
             </header>
 
             <main className="vglx-page mx-auto w-full min-w-0 max-w-[1400px] px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:pb-12">

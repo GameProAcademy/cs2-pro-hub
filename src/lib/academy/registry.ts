@@ -92,7 +92,7 @@ export const TUTORIALS: TutorialDefinition[] = [
       step("first-steps", "game", nav("game")),
       step("first-steps", "training", nav("training")),
       step("first-steps", "coach", [tid("nav-coach"), "[data-coach-fab]"]),
-      step("first-steps", "upload", [tid("nav-upload"), tid("header-upload")]),
+      step("first-steps", "upload", [tid("nav-upload")]),
       step("first-steps", "support", [tid("nav-support"), tid("header-menu")]),
     ],
   },

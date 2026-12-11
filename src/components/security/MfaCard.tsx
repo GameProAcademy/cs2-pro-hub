@@ -1,15 +1,14 @@
 /**
- * Security Program Phase 2 — OPTIONAL two-step verification (TOTP authenticator app).
+ * Two-step verification card (Advanced Defense §1.1 / §1.2).
  *
- * Voluntary for every account, administrators included: without it nothing changes and nothing is
- * blocked. Once enabled, signing in asks for the 6-digit code and the database serves an account
- * only from a verified (AAL2) session. Turning it off asks for a current code first (fresh proof
- * of possession), on top of the auth server's own rule that only an AAL2 session may remove a
- * verified factor. Each person manages only their own factors: there is no API to change anyone
- * else's.
+ * OPTIONAL for every account, administrators included. The toggle shows ONLY the state confirmed
+ * by the server (`getSecondFactorState`): flipping it never claims "on" by itself. Turning it on
+ * e-mails a code to the account's own address and is complete only when that code is verified by
+ * the server; turning it off needs a fresh code too, from an already verified session. An account
+ * that still has a legacy authenticator-app factor can remove it here with a current app code.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, ShieldCheck, ShieldOff } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
@@ -17,259 +16,225 @@ import { SafeForm } from "@/components/common/SafeForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useT } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { notifySecurityChange } from "@/lib/security/securityAlerts.functions";
-import { listTotpFactors, normalizeTotp, verifyTotp, type TotpFactor } from "@/lib/security/mfa";
+import { cn } from "@/lib/utils";
+import {
+  listTotpFactors,
+  normalizeTotp,
+  secondFactorErrorKey,
+  verifyTotp,
+} from "@/lib/security/mfa";
+import {
+  getSecondFactorState,
+  sendSecondFactorCode,
+  verifySecondFactorCode,
+  type SecondFactorFailure,
+} from "@/lib/security/secondFactor.functions";
 
-/** Main device + one backup device. */
-export const MAX_TOTP_FACTORS = 2;
+type Flow = { kind: "idle" } | { kind: "enable" | "disable"; email: string } | { kind: "legacy" };
 
-type Mode =
-  | { kind: "idle" }
-  | { kind: "enroll"; factorId: string; qr: string; secret: string }
-  | { kind: "disable"; factorId: string };
-
-export function MfaCard() {
+export function MfaCard({ className }: { className?: string }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const factors = useQuery({ queryKey: ["security", "mfa-factors"], queryFn: listTotpFactors });
-  const [mode, setMode] = useState<Mode>({ kind: "idle" });
+  const state = useQuery({
+    queryKey: ["security", "second-factor"],
+    queryFn: () => getSecondFactorState(),
+  });
+  const legacy = useQuery({ queryKey: ["security", "mfa-factors"], queryFn: listTotpFactors });
+  const legacyFactors = (legacy.data ?? []).filter((f) => f.status === "verified");
+  const [flow, setFlow] = useState<Flow>({ kind: "idle" });
   const [code, setCode] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const verified = (factors.data ?? []).filter((f) => f.status === "verified");
-  const enabled = verified.length > 0;
+  const enabled = state.data?.enabled === true;
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: ["security", "mfa-factors"] });
+    await queryClient.invalidateQueries({ queryKey: ["security"] });
   }
 
-  function back() {
-    setMode({ kind: "idle" });
-    setCode("");
-    setError(null);
+  function fail(reason: SecondFactorFailure | null) {
+    setError(t(reason ? secondFactorErrorKey(reason) : "mfa.errorGeneric"));
   }
 
-  async function startEnroll() {
-    if (loading) return;
+  async function start(kind: "enable" | "disable") {
+    if (busy) return;
+    setBusy(true);
     setError(null);
     setNotice(null);
-    setLoading(true);
-    try {
-      // An abandoned enrolment leaves an UNVERIFIED factor (it never locks the account). Clear it
-      // so the new one can be created; removing an unverified factor needs no second factor.
-      for (const f of (factors.data ?? []).filter((x) => x.status === "unverified")) {
-        await supabase.auth.mfa.unenroll({ factorId: f.id });
-      }
-      const { data, error: enrollError } = await supabase.auth.mfa.enroll({
-        factorType: "totp",
-        friendlyName: `GamePro ${new Date().toISOString().slice(0, 16)}`,
-      });
-      if (enrollError || !data) {
-        setError(t("mfa.errorGeneric"));
-        return;
-      }
-      setCode("");
-      setMode({
-        kind: "enroll",
-        factorId: data.id,
-        qr: data.totp.qr_code,
-        secret: data.totp.secret,
-      });
-    } catch {
-      setError(t("mfa.errorGeneric"));
-    } finally {
-      setLoading(false);
+    const r = await sendSecondFactorCode({ data: { purpose: kind } }).catch(() => null);
+    setBusy(false);
+    if (!r) return fail(null);
+    if (!r.ok) {
+      if (r.reason === "state") await refresh();
+      return fail(r.reason);
     }
+    setCode("");
+    setFlow({ kind, email: r.email });
   }
 
-  async function confirmEnroll(event: React.FormEvent) {
+  async function confirm(event: React.FormEvent) {
     event.preventDefault();
-    if (loading || mode.kind !== "enroll") return;
+    if (busy || flow.kind === "idle") return;
     setError(null);
-    const totp = normalizeTotp(code);
-    if (!totp) return setError(t("mfa.errorCode"));
-    setLoading(true);
-    const ok = await verifyTotp(mode.factorId, totp);
-    setLoading(false);
-    if (!ok) {
-      setCode("");
-      return setError(t("mfa.errorCode"));
-    }
-    back();
-    setNotice(t("mfa.enabledOk"));
-    void notifySecurityChange({ data: { event: "mfa_enabled" } }).catch(() => null);
-    await refresh();
-  }
-
-  async function cancelEnroll() {
-    if (mode.kind === "enroll") {
-      try {
-        await supabase.auth.mfa.unenroll({ factorId: mode.factorId });
-      } catch {
-        /* the unverified factor is harmless; it is cleared on the next attempt */
-      }
-    }
-    back();
-    await refresh();
-  }
-
-  async function confirmDisable(event: React.FormEvent) {
-    event.preventDefault();
-    if (loading || mode.kind !== "disable") return;
-    setError(null);
-    const totp = normalizeTotp(code);
-    if (!totp) return setError(t("mfa.errorCode"));
-    setLoading(true);
+    const value = normalizeTotp(code);
+    if (!value) return fail("invalid");
+    setBusy(true);
     try {
-      // Fresh proof: a current code from ANY of the account's authenticators.
-      let proven = false;
-      for (const f of verified) {
-        if (await verifyTotp(f.id, totp)) {
-          proven = true;
-          break;
+      if (flow.kind === "legacy") {
+        let proven = false;
+        for (const f of legacyFactors) {
+          if (await verifyTotp(f.id, value)) {
+            const { error: e } = await supabase.auth.mfa.unenroll({ factorId: f.id });
+            proven = !e;
+            break;
+          }
         }
+        if (!proven) return fail("invalid");
+        setFlow({ kind: "idle" });
+        setNotice(t("mfa.disabledOk"));
+        await refresh();
+        return;
       }
-      if (!proven) {
+      const r = await verifySecondFactorCode({ data: { purpose: flow.kind, code: value } }).catch(
+        () => null,
+      );
+      if (!r) return fail(null);
+      if (!r.ok) {
         setCode("");
-        setError(t("mfa.errorCode"));
-        return;
+        return fail(r.reason);
       }
-      const { error: unenrollError } = await supabase.auth.mfa.unenroll({
-        factorId: mode.factorId,
-      });
-      if (unenrollError) {
-        setError(t("mfa.errorGeneric"));
-        return;
-      }
-      back();
-      setNotice(t("mfa.disabledOk"));
-      void notifySecurityChange({ data: { event: "mfa_disabled" } }).catch(() => null);
+      setNotice(flow.kind === "enable" ? t("mfa.enabledOk") : t("mfa.disabledOk"));
+      setFlow({ kind: "idle" });
       await refresh();
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   }
 
+  const pendingKind = flow.kind === "enable" || flow.kind === "disable" ? flow.kind : null;
+
   return (
-    <ChartCard title={t("mfa.title")} showDemoTag={false}>
+    <ChartCard title={t("mfa.title")} showDemoTag={false} className={cn("h-full", className)}>
       <p className="text-xs leading-relaxed text-muted-foreground">{t("mfa.subtitle")}</p>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("mfa.optional")}</p>
 
-      {factors.isPending ? (
-        <Loader2 className="mt-4 size-5 animate-spin text-primary" aria-hidden />
-      ) : (
-        <div className="mt-4 flex items-center gap-2 text-sm" data-testid="mfa-status">
-          {enabled ? (
-            <ShieldCheck className="size-4 text-primary" aria-hidden />
-          ) : (
-            <ShieldOff className="size-4 text-muted-foreground" aria-hidden />
-          )}
-          <span>{enabled ? t("mfa.statusOn") : t("mfa.statusOff")}</span>
-        </div>
-      )}
-
-      {mode.kind === "idle" && !factors.isPending ? (
-        <div className="mt-4 space-y-3">
-          {verified.map((f: TotpFactor, i) => (
-            <div
-              key={f.id}
-              className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm"
-            >
-              <span>
-                {i === 0 ? t("mfa.mainDevice") : t("mfa.backupDevice")}
-                <span className="ml-2 text-xs text-muted-foreground">
-                  {new Date(f.createdAt).toLocaleDateString()}
-                </span>
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setNotice(null);
-                  setCode("");
-                  setMode({ kind: "disable", factorId: f.id });
-                }}
-              >
-                {t("mfa.remove")}
-              </Button>
-            </div>
-          ))}
-          {verified.length < MAX_TOTP_FACTORS ? (
-            <Button type="button" onClick={startEnroll} disabled={loading}>
-              {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-              {enabled ? t("mfa.addBackup") : t("mfa.enable")}
-            </Button>
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-border px-3 py-3">
+        <Label htmlFor="mfa-toggle" className="text-sm font-medium">
+          {t("mfa.toggleLabel")}
+          <span
+            className="mt-0.5 block text-xs font-normal text-muted-foreground"
+            data-testid="mfa-status"
+          >
+            {state.isPending ? "…" : enabled ? t("mfa.statusOn") : t("mfa.statusOff")}
+          </span>
+        </Label>
+        <div className="flex items-center gap-2">
+          {busy || state.isFetching ? (
+            <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
           ) : null}
-          {enabled ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">{t("mfa.backupHint")}</p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {mode.kind === "enroll" ? (
-        <SafeForm className="mt-4 space-y-4" onSubmit={confirmEnroll} noValidate>
-          <p className="text-sm">{t("mfa.scanQr")}</p>
-          <img
-            src={mode.qr}
-            alt={t("mfa.qrAlt")}
-            className="size-44 rounded-md bg-white p-2"
-            width={176}
-            height={176}
+          <Switch
+            id="mfa-toggle"
+            data-testid="mfa-toggle"
+            // The server's confirmed state, never an optimistic one.
+            checked={enabled}
+            disabled={state.isPending || state.isError || busy || flow.kind !== "idle"}
+            onCheckedChange={(next) => void start(next ? "enable" : "disable")}
+            aria-busy={busy}
           />
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">{t("mfa.secretLabel")}</p>
-            <code className="block break-all rounded bg-muted px-2 py-1 text-xs">
-              {mode.secret}
-            </code>
-          </div>
+        </div>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("mfa.strengthNote")}</p>
+
+      {pendingKind ? (
+        <SafeForm className="mt-4 space-y-3" onSubmit={confirm} noValidate>
+          <p className="text-sm">
+            {t(pendingKind === "enable" ? "mfa.enableIntro" : "mfa.disableIntro").replace(
+              "{email}",
+              flow.kind === "enable" || flow.kind === "disable" ? flow.email : "",
+            )}
+          </p>
           <div className="space-y-2">
-            <Label htmlFor="mfa-enroll-code">{t("mfa.codeLabel")}</Label>
+            <Label htmlFor="mfa-card-code">{t("mfa.codeLabel")}</Label>
             <Input
-              id="mfa-enroll-code"
+              id="mfa-card-code"
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={7}
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              disabled={loading}
+              disabled={busy}
+              autoFocus
             />
           </div>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={loading}>
-              {t("mfa.confirmEnable")}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              variant={pendingKind === "disable" ? "destructive" : "default"}
+              disabled={busy}
+            >
+              {pendingKind === "enable" ? t("mfa.confirmEnable") : t("mfa.confirmDisable")}
             </Button>
-            <Button type="button" variant="ghost" onClick={cancelEnroll} disabled={loading}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => void start(pendingKind)}
+            >
+              {t("mfa.resend")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setFlow({ kind: "idle" });
+                setError(null);
+              }}
+            >
               {t("mfa.cancel")}
             </Button>
           </div>
         </SafeForm>
       ) : null}
 
-      {mode.kind === "disable" ? (
-        <SafeForm className="mt-4 space-y-4" onSubmit={confirmDisable} noValidate>
-          <p className="text-sm">{t("mfa.disableConfirm")}</p>
-          <div className="space-y-2">
-            <Label htmlFor="mfa-disable-code">{t("mfa.codeLabel")}</Label>
-            <Input
-              id="mfa-disable-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={7}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              disabled={loading}
-            />
-          </div>
+      {legacyFactors.length > 0 && flow.kind === "idle" ? (
+        <div className="mt-4 space-y-2 rounded-md border border-warning/40 p-3 text-xs">
+          <p>{t("mfa.legacyRemoveHint")}</p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setCode("");
+              setError(null);
+              setFlow({ kind: "legacy" });
+            }}
+          >
+            {t("mfa.legacyRemove")}
+          </Button>
+        </div>
+      ) : null}
+      {flow.kind === "legacy" ? (
+        <SafeForm className="mt-4 space-y-3" onSubmit={confirm} noValidate>
+          <Label htmlFor="mfa-legacy-code">{t("mfa.legacyCodeLabel")}</Label>
+          <Input
+            id="mfa-legacy-code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={7}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            disabled={busy}
+          />
           <div className="flex gap-2">
-            <Button type="submit" variant="destructive" disabled={loading}>
-              {t("mfa.remove")}
+            <Button type="submit" variant="destructive" disabled={busy}>
+              {t("mfa.legacyRemove")}
             </Button>
-            <Button type="button" variant="ghost" onClick={back} disabled={loading}>
+            <Button type="button" variant="ghost" onClick={() => setFlow({ kind: "idle" })}>
               {t("mfa.cancel")}
             </Button>
           </div>

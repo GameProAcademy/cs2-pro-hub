@@ -74,9 +74,9 @@ describe("every authenticated server function checks the account", () => {
     expect(plain.sort()).toEqual([...ACTIVE_ACCOUNT_EXEMPT].sort());
   });
 
-  it("the exceptions are exactly the sign-in / reactivation modules", () => {
+  it("the exceptions are exactly the sign-in / reactivation / second-step modules", () => {
     for (const f of ACTIVE_ACCOUNT_EXEMPT) expect(files).toContain(f);
-    expect(ACTIVE_ACCOUNT_EXEMPT).toHaveLength(1);
+    expect(ACTIVE_ACCOUNT_EXEMPT).toHaveLength(2);
   });
 
   it("the upload pipeline requires a live 'full' or 'reactivation' session (Phase 6)", () => {

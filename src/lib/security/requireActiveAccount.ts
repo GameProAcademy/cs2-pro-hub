@@ -16,7 +16,12 @@ import { createMiddleware } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /** Server-function modules that must keep working for the restricted reactivation session. */
-export const ACTIVE_ACCOUNT_EXEMPT = ["src/lib/account/accountLifecycle.functions.ts"] as const;
+export const ACTIVE_ACCOUNT_EXEMPT = [
+  "src/lib/account/accountLifecycle.functions.ts",
+  // Advanced Defense §1.2: serves the session the database still holds for the e-mail code
+  // ('mfa_required'); enable/disable call assertActiveAccount() themselves.
+  "src/lib/security/secondFactor.functions.ts",
+] as const;
 
 /**
  * Security Program Phase 6: the upload pipeline used to keep plain `requireSupabaseAuth`, so a

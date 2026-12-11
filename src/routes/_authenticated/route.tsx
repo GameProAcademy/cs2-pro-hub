@@ -8,7 +8,6 @@ import { ActivationError, SetupDock } from "@/components/onboarding/SetupDock";
 import { isSetupAllowedPath } from "@/config/onboarding";
 import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { mfaStep } from "@/lib/security/mfa";
 import { fetchAccountStatus } from "@/lib/auth";
 import { safeReturnTo } from "@/lib/postLogin";
 
@@ -31,14 +30,13 @@ export const Route = createFileRoute("/_authenticated")({
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) return { user: null, mfa: false as const };
 
-    // Security Program Phase 2 — optional MFA: an account that enabled it and has not verified
-    // the code in this session goes to /mfa (the database serves it nothing until then). It is
-    // NOT signed out: the second step is all that is missing. Accounts without MFA skip this.
-    if ((await mfaStep()) === "verify") return { user: null, mfa: true as const };
-
     // Fail-closed: a valid session is not enough. The profile must exist and
     // be confirmed active, otherwise the session is ended.
     const status = await fetchAccountStatus(data.user.id);
+    // Optional two-step verification (e-mail code): an account that enabled it and has not
+    // verified this session goes to /mfa — the database serves it nothing until then. It is NOT
+    // signed out: the second step is all that is missing. Accounts without it skip this.
+    if (status === "mfa") return { user: null, mfa: true as const };
     if (status !== "active") {
       await supabase.auth.signOut();
       return { user: null, mfa: false as const };

@@ -11,7 +11,7 @@ import { fetchAccountStatus } from "@/lib/auth";
 import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
 
 export type FinishSignIn =
-  { kind: "go"; to: string } | { kind: "reactivate" } | { kind: "inactive" };
+  { kind: "go"; to: string } | { kind: "reactivate" } | { kind: "mfa" } | { kind: "inactive" };
 
 export async function finishSignIn(
   userId: string,
@@ -25,6 +25,8 @@ export async function finishSignIn(
   }
   if (verdict === "reactivate") return { kind: "reactivate" };
   const status = verdict === "active" ? await fetchAccountStatus(userId) : "inactive";
+  // The second step is still owed (never sign the person out for that).
+  if (status === "mfa") return { kind: "mfa" };
   if (status !== "active") {
     await supabase.auth.signOut();
     return { kind: "inactive" };

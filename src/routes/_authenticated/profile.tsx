@@ -206,213 +206,220 @@ function ProfilePage() {
               <ProfileIdentityHero profile={profile ?? null} />
               <SpecialtyStrip className="mt-5" />
             </div>
-            <ChartCard
-              icon="dna"
-              title={t("profile.section.identity")}
-              subtitle={t("profile.section.identityDesc")}
-              className="lg:col-span-2"
-              showDemoTag={false}
-            >
-              <form
-                className="grid gap-4 sm:grid-cols-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  save.mutate({
-                    displayName,
-                    nickname,
-                    team,
-                    country: (country ?? null) as never,
-                    mainPlatform: (mainPlatform ?? null) as never,
-                    currentLevel: (currentLevel ?? null) as never,
-                    primaryGoalCode: (goalCodes[0] ?? null) as never,
-                    experience: (experience ?? null) as never,
-                    roleCodes: roleCodes as never,
-                    goalCodes: goalCodes as never,
-                  });
-                }}
+            {/* Advanced Defense UX §1.1: main column = identity (with external accounts) and,
+                right below it, the two security cards side by side (stacked on small screens). */}
+            <div className="min-w-0 space-y-5 lg:col-span-2" data-profile-main>
+              <ChartCard
+                icon="dna"
+                title={t("profile.section.identity")}
+                subtitle={t("profile.section.identityDesc")}
+                showDemoTag={false}
               >
-                <div className="space-y-2">
-                  <Label htmlFor="displayName">{t("profile.field.displayName")}</Label>
-                  <Input
-                    id="displayName"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    disabled={busy}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="nickname">{t("profile.field.nickname")}</Label>
-                  <Input
-                    id="nickname"
-                    value={nickname}
-                    onChange={(e) => setNickname(e.target.value)}
-                    disabled={busy}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">{t("profile.field.email")}</Label>
-                  <Input id="email" value={profile?.email ?? ""} readOnly disabled />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="country">{t("profile.field.country")}</Label>
-                  <CountrySelect value={country} onChange={setCountry} disabled={busy} />
-                </div>
-
-                <div className="space-y-2 sm:col-span-2">
-                  <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    {t("profile.section.competitive")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("profile.section.competitiveDesc")}
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="mainPlatform">{t("profile.field.mainPlatform")}</Label>
-                  <Select
-                    value={mainPlatform ?? ""}
-                    onValueChange={(value) => {
-                      // Radix mirrors the value in a hidden native select inside the
-                      // form and emits "" on mount; an empty code is never valid.
-                      if (value) setMainPlatform(value);
-                    }}
-                    disabled={busy}
-                  >
-                    <SelectTrigger id="mainPlatform">
-                      <SelectValue placeholder={t("profile.selectPlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PLATFORM_CODES.map((code) => (
-                        <SelectItem key={code} value={code}>
-                          {t(platformLabelKey(code))}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="currentLevel">{t("profile.field.currentLevel")}</Label>
-                  <Select
-                    value={currentLevel ?? ""}
-                    onValueChange={(value) => {
-                      if (value) setCurrentLevel(value);
-                    }}
-                    disabled={busy}
-                  >
-                    <SelectTrigger id="currentLevel">
-                      <SelectValue placeholder={t("profile.selectPlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LEVEL_CODES.map((code) => (
-                        <SelectItem key={code} value={code}>
-                          {t(levelLabelKey(code))}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    {t("profile.field.currentLevelHint")}
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="experience">{t("profile.field.experienceCode")}</Label>
-                  <Select
-                    value={experience ?? ""}
-                    onValueChange={(value) => {
-                      if (value) setExperience(value);
-                    }}
-                    disabled={busy}
-                  >
-                    <SelectTrigger id="experience">
-                      <SelectValue placeholder={t("profile.selectPlaceholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EXPERIENCE_CODES.map((code) => (
-                        <SelectItem key={code} value={code}>
-                          {t(experienceLabelKey(code))}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                {officialTeam ? (
-                  <div className="space-y-2 sm:col-span-2" data-profile-official-team>
-                    <Label>{t("profile.field.team")}</Label>
-                    <p className="text-sm text-foreground">
-                      {officialTeam}{" "}
-                      <span className="text-muted-foreground">
-                        · {t("team.profile.officialHint")}
-                      </span>
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label htmlFor="team">{t("profile.field.team")}</Label>
+                <form
+                  className="grid gap-4 sm:grid-cols-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    save.mutate({
+                      displayName,
+                      nickname,
+                      team,
+                      country: (country ?? null) as never,
+                      mainPlatform: (mainPlatform ?? null) as never,
+                      currentLevel: (currentLevel ?? null) as never,
+                      primaryGoalCode: (goalCodes[0] ?? null) as never,
+                      experience: (experience ?? null) as never,
+                      roleCodes: roleCodes as never,
+                      goalCodes: goalCodes as never,
+                    });
+                  }}
+                >
+                  <div className="space-y-2">
+                    <Label htmlFor="displayName">{t("profile.field.displayName")}</Label>
                     <Input
-                      id="team"
-                      value={team}
-                      onChange={(e) => setTeam(e.target.value)}
+                      id="displayName"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
                       disabled={busy}
                     />
                   </div>
-                )}
+                  <div className="space-y-2">
+                    <Label htmlFor="nickname">{t("profile.field.nickname")}</Label>
+                    <Input
+                      id="nickname"
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      disabled={busy}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">{t("profile.field.email")}</Label>
+                    <Input id="email" value={profile?.email ?? ""} readOnly disabled />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="country">{t("profile.field.country")}</Label>
+                    <CountrySelect value={country} onChange={setCountry} disabled={busy} />
+                  </div>
 
-                <div className="space-y-2 sm:col-span-2">
-                  <Label>{t("profile.field.teamRoles")}</Label>
-                  <CodeMultiSelect
-                    codes={TEAM_ROLE_CODES}
-                    selected={roleCodes}
-                    onChange={setRoleCodes}
-                    labelKey={roleLabelKey}
-                    disabled={busy}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {t("profile.field.teamRolesHint")}
-                  </p>
-                </div>
-
-                <div className="space-y-2 sm:col-span-2">
-                  <Label>{t("profile.field.goals")}</Label>
-                  <CodeMultiSelect
-                    codes={GOAL_CODES}
-                    selected={goalCodes}
-                    onChange={setGoalCodes}
-                    labelKey={goalLabelKey}
-                    disabled={busy}
-                    primaryFirst
-                    primaryLabel={t("profile.primaryGoal")}
-                  />
-                  <p className="text-xs text-muted-foreground">{t("profile.field.goalsHint")}</p>
-                  {/* VGL 5.2 (11): each chosen objective becomes an editable objective in /goals. */}
-                  <Link
-                    to="/goals"
-                    className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline"
-                    data-profile-goals-link
-                  >
-                    <GameIcon name="target" className="size-3.5" />
-                    {t("vgl52.goals.profileLink")}
-                  </Link>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <Button type="submit" disabled={busy}>
-                    {t("profile.save")}
-                  </Button>
-                  {save.isSuccess ? (
-                    <p className="mt-3 text-xs text-success">{t("profile.saved")}</p>
-                  ) : null}
-                  {save.isError ? (
-                    <p role="alert" className="mt-3 text-xs text-destructive">
-                      {t("profile.saveError")}
+                  <div className="space-y-2 sm:col-span-2">
+                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                      {t("profile.section.competitive")}
                     </p>
-                  ) : null}
+                    <p className="text-xs text-muted-foreground">
+                      {t("profile.section.competitiveDesc")}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="mainPlatform">{t("profile.field.mainPlatform")}</Label>
+                    <Select
+                      value={mainPlatform ?? ""}
+                      onValueChange={(value) => {
+                        // Radix mirrors the value in a hidden native select inside the
+                        // form and emits "" on mount; an empty code is never valid.
+                        if (value) setMainPlatform(value);
+                      }}
+                      disabled={busy}
+                    >
+                      <SelectTrigger id="mainPlatform">
+                        <SelectValue placeholder={t("profile.selectPlaceholder")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PLATFORM_CODES.map((code) => (
+                          <SelectItem key={code} value={code}>
+                            {t(platformLabelKey(code))}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="currentLevel">{t("profile.field.currentLevel")}</Label>
+                    <Select
+                      value={currentLevel ?? ""}
+                      onValueChange={(value) => {
+                        if (value) setCurrentLevel(value);
+                      }}
+                      disabled={busy}
+                    >
+                      <SelectTrigger id="currentLevel">
+                        <SelectValue placeholder={t("profile.selectPlaceholder")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LEVEL_CODES.map((code) => (
+                          <SelectItem key={code} value={code}>
+                            {t(levelLabelKey(code))}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground">
+                      {t("profile.field.currentLevelHint")}
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="experience">{t("profile.field.experienceCode")}</Label>
+                    <Select
+                      value={experience ?? ""}
+                      onValueChange={(value) => {
+                        if (value) setExperience(value);
+                      }}
+                      disabled={busy}
+                    >
+                      <SelectTrigger id="experience">
+                        <SelectValue placeholder={t("profile.selectPlaceholder")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EXPERIENCE_CODES.map((code) => (
+                          <SelectItem key={code} value={code}>
+                            {t(experienceLabelKey(code))}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {officialTeam ? (
+                    <div className="space-y-2 sm:col-span-2" data-profile-official-team>
+                      <Label>{t("profile.field.team")}</Label>
+                      <p className="text-sm text-foreground">
+                        {officialTeam}{" "}
+                        <span className="text-muted-foreground">
+                          · {t("team.profile.officialHint")}
+                        </span>
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 sm:col-span-2">
+                      <Label htmlFor="team">{t("profile.field.team")}</Label>
+                      <Input
+                        id="team"
+                        value={team}
+                        onChange={(e) => setTeam(e.target.value)}
+                        disabled={busy}
+                      />
+                    </div>
+                  )}
+
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label>{t("profile.field.teamRoles")}</Label>
+                    <CodeMultiSelect
+                      codes={TEAM_ROLE_CODES}
+                      selected={roleCodes}
+                      onChange={setRoleCodes}
+                      labelKey={roleLabelKey}
+                      disabled={busy}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {t("profile.field.teamRolesHint")}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label>{t("profile.field.goals")}</Label>
+                    <CodeMultiSelect
+                      codes={GOAL_CODES}
+                      selected={goalCodes}
+                      onChange={setGoalCodes}
+                      labelKey={goalLabelKey}
+                      disabled={busy}
+                      primaryFirst
+                      primaryLabel={t("profile.primaryGoal")}
+                    />
+                    <p className="text-xs text-muted-foreground">{t("profile.field.goalsHint")}</p>
+                    {/* VGL 5.2 (11): each chosen objective becomes an editable objective in /goals. */}
+                    <Link
+                      to="/goals"
+                      className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                      data-profile-goals-link
+                    >
+                      <GameIcon name="target" className="size-3.5" />
+                      {t("vgl52.goals.profileLink")}
+                    </Link>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <Button type="submit" disabled={busy}>
+                      {t("profile.save")}
+                    </Button>
+                    {save.isSuccess ? (
+                      <p className="mt-3 text-xs text-success">{t("profile.saved")}</p>
+                    ) : null}
+                    {save.isError ? (
+                      <p role="alert" className="mt-3 text-xs text-destructive">
+                        {t("profile.saveError")}
+                      </p>
+                    ) : null}
+                  </div>
+                </form>
+                {/* VGL 5.3 (5): the external accounts fill the space under "Salvar alterações". */}
+                <div className="mt-8 border-t border-border pt-6">
+                  <IdentitiesCard embedded />
                 </div>
-              </form>
-              {/* VGL 5.3 (5): the external accounts fill the space under "Salvar alterações". */}
-              <div className="mt-8 border-t border-border pt-6">
-                <IdentitiesCard embedded />
+              </ChartCard>
+              <div className="grid items-stretch gap-5 md:grid-cols-2" data-profile-security>
+                <MfaCard />
+                <PasswordCard />
               </div>
-            </ChartCard>
+            </div>
 
             <div className="space-y-5">
               <ChartCard title={t("profile.preferences")} showDemoTag={false}>
@@ -422,8 +429,6 @@ function ProfilePage() {
               <MarketingConsentCard />
               <ProfileTeamCard />
               <VerificationCard result={verification} />
-              <MfaCard />
-              <PasswordCard />
             </div>
 
             {/* VGL 5.3 (6): maps and nicknames side by side, same height. */}
