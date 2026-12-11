@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkSignIn } from "@/lib/account/accountLifecycle.functions";
 import { fetchAccountStatus } from "@/lib/auth";
 import { mfaStep } from "@/lib/security/mfa";
+import { markSignIn } from "@/lib/startPanel";
 import { parseFaceitHandover } from "@/lib/faceit/faceitLogin";
 
 /**
@@ -42,6 +43,8 @@ function FaceitHandoverPage() {
         type: "magiclink",
       });
       if (error || !data.user) return fail();
+      // PX 2.0 "Painel inicial": a marker only — access is decided by the server later.
+      markSignIn();
       // Optional MFA: signing in with FACEIT replaces the password, never the second factor.
       if ((await mfaStep()) === "verify") return navigate({ to: "/mfa", replace: true });
       // Missão 3 (F2): same server-side sign-in check as the password login.

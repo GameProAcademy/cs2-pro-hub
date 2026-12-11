@@ -12,7 +12,6 @@ import { usePlayerProfile } from "@/hooks/usePlayerProfile";
 import { canonicalNick } from "@/lib/playerNick";
 import { dayPeriod, msUntilNextPeriod, PERIOD_EMOJI } from "@/lib/greeting";
 import { AppShell } from "@/components/layout/AppShell";
-import { useStartPanelRedirect } from "@/components/team/useStartPanelRedirect";
 import { MapPoolCard } from "@/components/real/MapPool";
 import { BestMapHero } from "@/components/cs2/BestMap";
 import { DnaIdentityCard } from "@/components/cs2/IdentityKit";
@@ -107,8 +106,6 @@ function GreetingHeader() {
 /** Production: only the player's own persisted data, or an honest state. */
 function RealDashboardPage() {
   const t = useT();
-  // PX 2.0: "Painel inicial" — once per sign-in, server-checked membership.
-  useStartPanelRedirect();
   return (
     <AppShell>
       <div className="space-y-8">

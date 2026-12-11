@@ -46,6 +46,7 @@ import {
   navItems,
   uploadNavItem,
 } from "@/config/navigation";
+import { useStartPanelRedirect } from "@/components/team/useStartPanelRedirect";
 import { MY_TEAM_STATE_KEY, toNavInput, useTeamNav } from "@/components/team/useTeamNav";
 import {
   T as FX,
@@ -998,6 +999,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [compact, setCompact] = useCompactSidebar();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigating = useRouterState({ select: (s) => s.status === "pending" });
+  // PX 2.0 "Painel inicial": the first authenticated page after a sign-in consumes the marker.
+  useStartPanelRedirect(pathname);
   // Same cached query as the activation gate (no extra request once it has loaded).
   const activation = useQuery({
     queryKey: ACTIVATION_QUERY_KEY,
