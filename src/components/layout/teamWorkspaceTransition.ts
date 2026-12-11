@@ -23,6 +23,8 @@ export type HandOver = {
   from: { top: number; left: number };
   /** Which sidebar instance plays the second half (desktop aside vs mobile drawer). */
   drawer: boolean;
+  /** Started from the keyboard: focus follows to the new title/link (never for mouse/touch). */
+  keyboard: boolean;
   at: number;
 };
 
@@ -113,8 +115,27 @@ export function leaveInSequence(els: Element[], to: { x?: number; y?: number }):
       { duration: T.leave, delay: i * T.leaveStep, easing: EASE, fill: "forwards" },
     ),
   );
-  return Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => undefined);
+  // A hidden tab freezes animations (their promises would wait for the user to come back):
+  // after the expected time + a margin, jump them to the end so navigation is never held.
+  const expected = list.length ? (list.length - 1) * T.leaveStep + T.leave : 0;
+  const done = Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+  const limit = new Promise<void>((resolve) =>
+    setTimeout(() => {
+      for (const a of anims) {
+        try {
+          a.finish();
+        } catch {
+          /* already gone */
+        }
+      }
+      resolve();
+    }, expected + LEAVE_MARGIN_MS),
+  );
+  return Promise.race([done, limit]).then(() => undefined);
 }
+
+/** Extra time a leave may take before it is forced to its end (hidden tab, slow device). */
+export const LEAVE_MARGIN_MS = 250;
 
 /** Items arrive one after the other (hidden until their turn). */
 export function arriveInSequence(

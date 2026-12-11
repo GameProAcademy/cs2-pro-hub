@@ -382,7 +382,9 @@ function TeamWorkspace({
       FX.arriveDelay + 2 * FX.arriveStep,
       h.elapsed,
     );
-    if (document.activeElement === document.body) title?.focus({ preventScroll: true });
+    // Keyboard users keep their place; a mouse/touch click must not leave a focus ring behind.
+    if (h.keyboard && document.activeElement === document.body)
+      title?.focus({ preventScroll: true });
   }, []);
 
   // First half of "exit": groups fold up toward the title, then the card and "Voltar".
@@ -395,6 +397,8 @@ function TeamWorkspace({
     e.preventDefault();
     if (leaving.current) return;
     leaving.current = true;
+    // detail 0: activated with Enter/Space, not a pointer click.
+    const keyboard = e.detail === 0;
     const startPath = window.location.pathname;
     const out = [
       ...[...el.querySelectorAll('[data-px2-fx="group"]')].reverse(),
@@ -405,7 +409,7 @@ function TeamWorkspace({
       // The user went somewhere else meanwhile: that navigation wins.
       if (window.location.pathname !== startPath) return;
       const from = rectOf(el.querySelector('[data-px2-fx="title"]'));
-      if (from) setHandOver({ kind: "exit", from, drawer }, "/dashboard");
+      if (from) setHandOver({ kind: "exit", from, drawer, keyboard }, "/dashboard");
       void navigate({ to: "/dashboard" });
     });
   }
@@ -552,7 +556,8 @@ function MainNav({
       FX.arriveDelay,
       h.elapsed,
     );
-    if (document.activeElement === document.body) link?.focus({ preventScroll: true });
+    if (h.keyboard && document.activeElement === document.body)
+      link?.focus({ preventScroll: true });
   }, []);
 
   // Membership is read (and cached) before the click whenever possible; it only decides whether
@@ -582,6 +587,8 @@ function MainNav({
     e.preventDefault();
     if (leaving.current) return;
     leaving.current = true;
+    // detail 0: activated with Enter/Space, not a pointer click.
+    const keyboard = e.detail === 0;
     const startPath = window.location.pathname;
     const items = [...el.querySelectorAll('[data-px2-fx="main"]')];
     const cached = queryClient.getQueryData<MyTeamState>(MY_TEAM_STATE_KEY) ?? null;
@@ -613,7 +620,7 @@ function MainNav({
     await leave;
     if (window.location.pathname !== startPath) return;
     const from = rectOf(el.querySelector('[data-nav-area="team"] a'));
-    if (from) setHandOver({ kind: "enter", from, drawer }, "/team");
+    if (from) setHandOver({ kind: "enter", from, drawer, keyboard }, "/team");
     void navigate({ to: "/team" });
   }
 
