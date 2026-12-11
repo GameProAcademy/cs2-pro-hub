@@ -694,3 +694,24 @@
     animation: none !important;
   }
 }
+
+/* UX mobile 1.0 — a list item entering: small rise + fade (notifications panel). The animation
+   belongs to the element: re-renders do not restart it, new elements simply appear. */
+@keyframes ux-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ux-rise {
+  animation: ux-rise 220ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ux-rise {
+    animation: none;
+  }
+}

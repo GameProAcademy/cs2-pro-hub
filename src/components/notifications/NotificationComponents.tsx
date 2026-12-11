@@ -155,10 +155,20 @@ function useMark() {
   return { run, failed };
 }
 
+/** UX mobile 1.0: gap between two notifications entering the open panel (ms). */
+export const NOTIFY_STEP_MS = 40;
+
 export function NotificationBell() {
   const t = useT();
   const { intlTag, locale } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  // UX mobile 1.0: the items present when the panel opens enter one by one. The set is captured
+  // once per opening; refetches and items that arrive while open never restart or replay it.
+  const [enterIds, setEnterIds] = useState<ReadonlySet<string> | null>(null);
+  const setOpen = (v: boolean) => {
+    if (!v) setEnterIds(null);
+    setOpenState(v);
+  };
   useNotificationSync();
   const list = useQuery({
     queryKey: [...NOTIFICATIONS_KEY, "bell", locale],
@@ -167,6 +177,10 @@ export function NotificationBell() {
   });
   const mark = useMark();
   const unread = list.data?.unread ?? 0;
+  const shown = list.data?.items.slice(0, 8);
+  useEffect(() => {
+    if (open && shown && enterIds === null) setEnterIds(new Set(shown.map((n) => n.id)));
+  }, [open, shown, enterIds]);
   if (list.data && !list.data.available) return null;
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -216,15 +230,19 @@ export function NotificationBell() {
           <p className="p-4 text-xs text-muted-foreground">{t("notify.empty")}</p>
         ) : (
           <ul className="max-h-80 overflow-y-auto">
-            {list.data.items.slice(0, 8).map((n) => {
+            {list.data.items.slice(0, 8).map((n, i) => {
               const text = notificationText(n, t);
+              const enters = enterIds === null || enterIds.has(n.id);
               return (
                 <li
                   key={n.id}
                   className={cn(
                     "border-b border-border last:border-0",
                     !n.readAt && "bg-primary/5",
+                    enters && "ux-rise",
                   )}
+                  style={enters ? { animationDelay: `${60 + i * NOTIFY_STEP_MS}ms` } : undefined}
+                  data-notify-item
                 >
                   <Link
                     to={n.link}
