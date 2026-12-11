@@ -1001,4 +1001,11 @@ export const teamPtBR = {
   "team.scout.filter.day": "Dia",
   "team.scout.filter.period": "Horário",
   "team.scout.filter.sort": "Ordenar por",
+  "team.scout.card.why": "Por que combina",
+  "team.scout.card.roles": "Funções",
+  "team.scout.card.availability": "Disponibilidade",
+  "team.scout.card.maps": "Mapas",
+  "team.scout.card.languages": "Idiomas",
+  "team.scout.card.profile": "Ver perfil",
+  "team.scout.card.none": "Não informado",
 } as const;

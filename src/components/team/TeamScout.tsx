@@ -6,12 +6,16 @@
  */
 import { compareFull, toggleCompare } from "@/lib/team/scoutCompare";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, Star } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { CountryFlag } from "@/components/common/CountryFlag";
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { DayChips, PeriodChips, RoleChips } from "@/components/team/FinderChips";
+import { LanguageName } from "@/components/team/LanguageName";
 import { SCOUT_START, ScoutFilterBar, type ScoutUiFilters } from "@/components/team/ScoutFilters";
 import { useT, type TranslationKey } from "@/i18n";
+import { mapDisplayName } from "@/lib/cs2/maps";
 import type { FitPart } from "@/lib/team/candidateFit";
 import { COMPETITIVE_GOALS, type TeamErrorCode } from "@/lib/team/teamCore";
 import { inviteByPublicId } from "@/lib/team/teamInvites.functions";
@@ -75,28 +79,44 @@ export function useFitReason() {
   };
 }
 
-function FitBadge({ p }: { p: ScoutPlayer }) {
+/**
+ * "Por que combina" — the fit breakdown (cs2.team-candidate-fit.v1), collapsible, full width.
+ */
+function FitWhy({ p }: { p: ScoutPlayer }) {
   const t = useT();
   const why = useFitReason();
   const good = p.fit.parts.filter((x) => x.mark === "yes" || x.mark === "partial");
   return (
-    // UX mobile 1.0: half of the metrics row on phones; opened, it takes the whole row.
-    <details className="group min-w-0 open:col-span-2 sm:min-w-40" data-fit-badge>
+    <details className="group rounded-lg border border-border/70 bg-background/40" data-fit-badge>
       <summary
-        className="cursor-pointer list-none rounded-md border border-primary/40 bg-primary/10 px-3 py-1 text-center"
+        className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
         data-fit={p.fit.fit ?? "na"}
       >
-        <span className="block text-xs uppercase tracking-wide text-muted-foreground">
-          {t("team.scout.fit")}
+        <span>
+          {t("team.scout.card.why")}
+          <span className="ml-2 font-mono text-primary">
+            {good.length}/{p.fit.parts.length}
+          </span>
         </span>
-        <span className="text-lg font-bold text-foreground">
-          {p.fit.fit === null ? "—" : `${p.fit.fit}%`}
-        </span>
+        <ChevronDown
+          className="size-4 shrink-0 transition-transform group-open:rotate-180"
+          aria-hidden
+        />
       </summary>
-      <ul className="mt-2 space-y-1 text-xs" data-fit-parts>
+      <ul className="space-y-1 px-3 pb-3 text-xs" data-fit-parts>
         {p.fit.parts.map((part) => (
           <li key={part.component} className="flex gap-2" data-mark={part.mark}>
-            <span aria-hidden className="w-3 font-bold text-foreground">
+            <span
+              aria-hidden
+              className={cn(
+                "w-3 font-bold",
+                part.mark === "yes"
+                  ? "text-primary"
+                  : part.mark === "no"
+                    ? "text-destructive"
+                    : "text-foreground",
+              )}
+            >
               {MARK[part.mark]}
             </span>
             <span className="text-muted-foreground">
@@ -111,7 +131,7 @@ function FitBadge({ p }: { p: ScoutPlayer }) {
         <li className="pt-1 text-muted-foreground">{t("team.scout.fitNote")}</li>
       </ul>
       {good.length ? (
-        <p className="mt-1 text-xs text-foreground" data-fit-why>
+        <p className="px-3 pb-3 text-xs text-foreground" data-fit-why>
           {t("team.scout.recommendedBecause")} {good.map(why).join("; ")}
         </p>
       ) : null}
@@ -119,6 +139,68 @@ function FitBadge({ p }: { p: ScoutPlayer }) {
   );
 }
 
+/** A HUD stat tile (score / affinity). */
+function StatTile({
+  label,
+  value,
+  meter,
+  accent = false,
+  dataAttr,
+}: {
+  label: string;
+  value: string;
+  /** 0–100: draws a lime bar under the value. */
+  meter?: number | null;
+  accent?: boolean;
+  dataAttr: Record<string, string>;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative min-w-0 overflow-hidden rounded-lg border px-3 py-2",
+        accent ? "border-primary/50 bg-primary/10" : "border-border bg-background/40",
+      )}
+      {...dataAttr}
+    >
+      <span className="block truncate font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+        {label}
+      </span>
+      <span
+        className={cn(
+          "block font-display text-2xl font-bold leading-tight tabular-nums",
+          accent ? "text-primary" : "text-foreground",
+        )}
+      >
+        {value}
+      </span>
+      {meter !== undefined ? (
+        <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-border">
+          <span
+            className="block h-full rounded-full bg-primary"
+            style={{ width: `${Math.max(0, Math.min(100, meter ?? 0))}%` }}
+          />
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Scout player card — CS2 gamer layout (UX mobile 1.0 follow-up): photo with the main role, nick,
+ * status, region and country flag; HUD tiles for CS2 PRO Score and Afinidade (with a meter);
+ * roles, availability, maps and languages (flag + name) as labelled sections; the fit breakdown
+ * collapsible; touch-size actions. Phones: photo · identity · star, then the two tiles side by
+ * side; from `md`: photo · identity · tiles · star in one header row. Data and actions unchanged.
+ */
 function PlayerCard({
   p,
   teamId,
@@ -179,133 +261,257 @@ function PlayerCard({
     },
   });
   const roles = [p.primaryRole, ...p.secondaryRoles].filter((r): r is string => !!r);
+  const roleLabel = (r: string) =>
+    t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey));
+  const nick = p.nickname || `${t("team.member.unnamed")} ${p.publicId}`;
+  const none = <span className="text-sm text-muted-foreground">{t("team.scout.card.none")}</span>;
   return (
-    <li className="space-y-3 rounded-xl border border-border bg-card p-4" data-scout-player>
-      {/* UX mobile 1.0 — the header is a grid, not a wrapping flex row (whose `flex-1` name column
-          was squeezed by the score, the fit and the star). Phones: name + star, then score and
-          fit side by side. From `sm`: name | score · fit | star, as before. */}
-      <div
-        className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 [grid-template-areas:'name_star''metrics_metrics'] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:[grid-template-areas:'name_metrics_star']"
-        data-scout-card-head
-      >
-        <div className="min-w-0 [grid-area:name]">
+    <li
+      className="group/card relative overflow-hidden rounded-xl border border-border bg-card bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_7%,transparent),transparent_42%)] transition-colors hover:border-primary/40"
+      data-scout-player
+    >
+      {/* HUD accents: a lime edge whose strength follows the affinity, and a corner bracket. */}
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 w-1 bg-primary"
+        style={{ opacity: p.fit.fit === null ? 0.25 : 0.25 + (p.fit.fit / 100) * 0.75 }}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-2 top-2 size-6 rounded-tr-md border-r-2 border-t-2 border-primary/50"
+      />
+      <div className="space-y-4 p-4 pl-5 md:p-5 md:pl-6">
+        <div
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 [grid-template-areas:'photo_id_star''stats_stats_stats'] md:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)_auto] md:gap-4 md:[grid-template-areas:'photo_id_stats_star']"
+          data-scout-card-head
+        >
+          <div className="relative [grid-area:photo]">
+            <UserAvatar
+              source={p.avatarUrl ?? null}
+              name={nick}
+              size={64}
+              className="ring-2 ring-primary/40 ring-offset-2 ring-offset-card"
+            />
+            {p.primaryRole ? (
+              <span
+                className="absolute -bottom-2 left-1/2 max-w-[7rem] -translate-x-1/2 truncate rounded border border-primary/60 bg-card px-1.5 font-mono text-xs font-bold uppercase leading-5 tracking-wide text-primary"
+                data-scout-role-badge
+              >
+                {roleLabel(p.primaryRole)}
+              </span>
+            ) : null}
+          </div>
+          <div className="min-w-0 [grid-area:id]">
+            <a
+              href={`/p/${p.publicId}`}
+              className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary md:text-xl"
+              data-scout-nick
+            >
+              {nick}
+            </a>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide text-primary">
+                <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+                {t(`team.lft.status.${p.status}` as TranslationKey)}
+              </span>
+              {p.region ? (
+                <span className="uppercase tracking-wide">
+                  {t(`team.region.${p.region}` as TranslationKey)}
+                </span>
+              ) : null}
+              {p.country ? (
+                <span className="inline-flex items-center gap-1">
+                  <CountryFlag code={p.country} />
+                  <span className="uppercase">{p.country}</span>
+                </span>
+              ) : null}
+            </div>
+            {p.title ? (
+              <p className="mt-1.5 break-words text-sm text-foreground" data-scout-title>
+                {p.title}
+              </p>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-2 gap-2 [grid-area:stats]" data-scout-metrics>
+            <StatTile
+              label="CS2 PRO Score"
+              value={p.proScore === null ? "—" : p.proScore.toFixed(1)}
+              dataAttr={{ "data-pro-score": p.proScore === null ? "na" : String(p.proScore) }}
+            />
+            <StatTile
+              label={t("team.scout.fit")}
+              value={p.fit.fit === null ? "—" : `${p.fit.fit}%`}
+              meter={p.fit.fit}
+              accent
+              dataAttr={{ "data-fit-tile": p.fit.fit === null ? "na" : String(p.fit.fit) }}
+            />
+          </div>
+          <button
+            type="button"
+            aria-pressed={p.favorite}
+            aria-label={t(p.favorite ? "team.scout.unfavorite" : "team.scout.favorite")}
+            className={cn(
+              "inline-flex size-10 items-center justify-center rounded-md border transition-colors [grid-area:star] disabled:opacity-50",
+              p.favorite
+                ? "border-primary bg-primary/15 text-primary"
+                : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground",
+            )}
+            onClick={() => fav.mutate()}
+            disabled={fav.isPending}
+          >
+            <Star className={cn("size-4", p.favorite && "fill-current")} />
+          </button>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2" data-scout-card-body>
+          <Section label={t("team.scout.card.roles")}>
+            {roles.length ? (
+              <RoleChips roles={roles} selected={p.primaryRole ? [p.primaryRole] : []} />
+            ) : (
+              none
+            )}
+          </Section>
+          <Section label={t("team.scout.card.availability")}>
+            {p.days.length || p.periods.length ? (
+              <div className="flex flex-wrap gap-2">
+                <DayChips days={p.days} />
+                <PeriodChips periods={p.periods} />
+              </div>
+            ) : (
+              none
+            )}
+          </Section>
+          <Section label={t("team.scout.card.maps")}>
+            {p.maps.length ? (
+              <ul className="flex flex-wrap gap-1.5">
+                {p.maps.map((m) => (
+                  <li
+                    key={m}
+                    className="rounded border border-border px-2 py-1 font-mono text-xs font-semibold uppercase tracking-wide text-foreground"
+                  >
+                    {mapDisplayName(m)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              none
+            )}
+          </Section>
+          <Section label={t("team.scout.card.languages")}>
+            {p.languages.length ? (
+              <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-foreground">
+                {p.languages.map((l) => (
+                  <li key={l}>
+                    <LanguageName code={l} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              none
+            )}
+          </Section>
+        </div>
+
+        {p.wantsStarter || p.wantsSubstitute ? (
+          <div className="flex flex-wrap gap-2">
+            {p.wantsStarter ? (
+              <span className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-foreground">
+                {t("team.lft.wantsStarter")}
+              </span>
+            ) : null}
+            {p.wantsSubstitute ? (
+              <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-foreground">
+                {t("team.lft.wantsSubstitute")}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {p.bio ? (
+          <p className="line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">{p.bio}</p>
+        ) : null}
+
+        <FitWhy p={p} />
+
+        {/* Touch-size actions; phones: Convidar full width, then Comparar and Marcar tryout. */}
+        <div
+          className="grid grid-cols-2 gap-2 border-t border-border/70 pt-4 sm:flex sm:flex-wrap sm:items-center"
+          data-scout-actions
+        >
+          <button
+            type="button"
+            className={cn(
+              btn,
+              "col-span-2 min-h-10 border-primary bg-primary px-5 text-primary-foreground sm:col-span-1",
+            )}
+            onClick={() => invite.mutate()}
+            disabled={invite.isPending}
+          >
+            {t("team.scout.invite")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={compared}
+            disabled={!compared && compareFull}
+            onClick={onCompare}
+            className={cn(
+              btn,
+              "min-h-10 inline-flex items-center justify-center gap-2",
+              compared ? "border-primary bg-primary/15 text-primary" : "border-border",
+              canTryout ? "" : "col-span-2 sm:col-span-1",
+            )}
+            data-scout-compare
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "inline-flex size-4 items-center justify-center rounded-sm border",
+                compared ? "border-primary bg-primary text-primary-foreground" : "border-border",
+              )}
+            >
+              {compared ? <Check className="size-3" /> : null}
+            </span>
+            {t("team.scout.compare")}
+          </button>
+          {canTryout ? (
+            <button
+              type="button"
+              className={cn(btn, "min-h-10 border-border")}
+              onClick={() => setShowTryout((v) => !v)}
+            >
+              {t("team.scout.tryout")}
+            </button>
+          ) : null}
           <a
             href={`/p/${p.publicId}`}
-            className="break-words text-base font-semibold text-foreground hover:text-primary"
-            data-scout-nick
+            className="col-span-2 inline-flex min-h-10 items-center justify-center text-sm font-semibold text-muted-foreground hover:text-primary sm:col-span-1 sm:ml-auto"
           >
-            {p.nickname || `${t("team.member.unnamed")} ${p.publicId}`}
+            {t("team.scout.card.profile")} →
           </a>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            {t(`team.lft.status.${p.status}` as TranslationKey)}
-            {p.region ? ` · ${t(`team.region.${p.region}` as TranslationKey)}` : ""}
-            {p.country ? ` · ${p.country}` : ""}
-          </p>
-          {p.title ? <p className="mt-1 break-words text-sm text-foreground">{p.title}</p> : null}
         </div>
-        <div
-          className="grid grid-cols-2 items-start gap-2 [grid-area:metrics] sm:flex"
-          data-scout-metrics
-        >
-          <div className="rounded-md border border-border px-3 py-1 text-center">
-            <span className="block text-xs uppercase tracking-wide text-muted-foreground">
-              CS2 PRO Score
-            </span>
-            <span className="text-lg font-bold text-foreground" data-pro-score>
-              {p.proScore === null ? "—" : p.proScore.toFixed(1)}
-            </span>
+        {showTryout ? (
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-xs text-muted-foreground">
+              {t("team.scout.tryoutWhen")}
+              <input
+                type="datetime-local"
+                className={field}
+                value={when}
+                onChange={(e) => setWhen(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className={cn(btn, "min-h-10 border-primary text-primary")}
+              disabled={!when || tryout.isPending}
+              onClick={() => tryout.mutate()}
+            >
+              {t("team.scout.tryoutConfirm")}
+            </button>
           </div>
-          <FitBadge p={p} />
-        </div>
-        <button
-          type="button"
-          aria-pressed={p.favorite}
-          aria-label={t(p.favorite ? "team.scout.unfavorite" : "team.scout.favorite")}
-          className={cn(
-            btn,
-            "min-h-10 min-w-10 border-border [grid-area:star]",
-            p.favorite && "border-primary text-primary",
-          )}
-          onClick={() => fav.mutate()}
-          disabled={fav.isPending}
-        >
-          <Star className={cn("mx-auto h-4 w-4", p.favorite && "fill-current")} />
-        </button>
-      </div>
-      {roles.length ? (
-        <RoleChips roles={roles} selected={p.primaryRole ? [p.primaryRole] : []} />
-      ) : null}
-      <div className="flex flex-wrap gap-4">
-        <DayChips days={p.days} />
-        <PeriodChips periods={p.periods} />
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {[p.languages.join(", "), p.maps.join(", ")].filter(Boolean).join(" · ")}
-        {p.wantsStarter ? ` · ${t("team.lft.wantsStarter")}` : ""}
-        {p.wantsSubstitute ? ` · ${t("team.lft.wantsSubstitute")}` : ""}
-      </p>
-      {p.bio ? <p className="whitespace-pre-line text-sm text-foreground">{p.bio}</p> : null}
-      {/* UX mobile 1.0: touch-size actions; phones: Convidar full width, then Comparar and
-          Marcar tryout side by side. */}
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-scout-actions>
-        <button
-          type="button"
-          className={cn(
-            btn,
-            "col-span-2 min-h-10 border-primary bg-primary text-primary-foreground sm:col-span-1",
-          )}
-          onClick={() => invite.mutate()}
-          disabled={invite.isPending}
-        >
-          {t("team.scout.invite")}
-        </button>
-        <label
-          className={cn(
-            "flex min-h-10 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm text-foreground sm:justify-start sm:border-transparent sm:px-0",
-            canTryout ? "" : "col-span-2",
-          )}
-        >
-          <input
-            type="checkbox"
-            checked={compared}
-            disabled={!compared && compareFull}
-            onChange={onCompare}
-          />
-          {t("team.scout.compare")}
-        </label>
-        {canTryout ? (
-          <button
-            type="button"
-            className={cn(btn, "min-h-10 border-border")}
-            onClick={() => setShowTryout((v) => !v)}
-          >
-            {t("team.scout.tryout")}
-          </button>
         ) : null}
+        {done ? <p className="text-sm text-primary">{done}</p> : null}
+        <ErrorLine code={error} />
       </div>
-      {showTryout ? (
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs text-muted-foreground">
-            {t("team.scout.tryoutWhen")}
-            <input
-              type="datetime-local"
-              className={field}
-              value={when}
-              onChange={(e) => setWhen(e.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className={cn(btn, "border-primary text-primary")}
-            disabled={!when || tryout.isPending}
-            onClick={() => tryout.mutate()}
-          >
-            {t("team.scout.tryoutConfirm")}
-          </button>
-        </div>
-      ) : null}
-      {done ? <p className="text-sm text-primary">{done}</p> : null}
-      <ErrorLine code={error} />
     </li>
   );
 }

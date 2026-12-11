@@ -48,13 +48,22 @@ describe("/team/scout filters", () => {
     );
   });
 
-  it("phones: one button + bottom-sheet modal; desktop keeps the selects", () => {
-    expect(ui).toContain('className="flex items-center gap-2 md:hidden" data-scout-filters-mobile');
+  it("every width: one button + modal (bottom sheet on phones, centered from md); no selects", () => {
+    expect(ui).toContain("data-scout-filter-button");
     expect(ui).toContain(
-      'className="hidden gap-2 md:grid md:grid-cols-2 lg:grid-cols-4" data-scout-filters',
+      '"fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-xl focus:outline-none"',
     );
+    expect(ui).toContain("md:left-1/2 md:top-1/2");
+    expect(ui).not.toContain("<select");
     expect(scout).toContain("<ScoutFilterBar f={f} setF={setF} />");
     expect(scout).not.toContain("<select");
+    // applied filters shown as removable chips
+    expect(ui).toContain("data-scout-active-chip={k}");
+  });
+
+  it("languages as flag + name (the app rule), maps by their display name", () => {
+    expect(ui).toContain("label={(l) => <LanguageName code={l} />}");
+    expect(ui).toContain("label={(m) => mapDisplayName(m)}");
   });
 
   it("modal: title, close, every existing filter as visual controls, clear and apply", () => {
@@ -107,24 +116,54 @@ describe("/team/scout filters", () => {
 
 describe("/team/scout player card", () => {
   const scout = read("src/components/team/TeamScout.tsx");
-  it("header is a grid: phones name+star then score|fit; sm: name|metrics|star", () => {
+  it("header grid: phones photo·identity·star then the two tiles; md: photo·identity·tiles·star", () => {
+    expect(scout).toContain("[grid-template-areas:'photo_id_star''stats_stats_stats']");
+    expect(scout).toContain("md:[grid-template-areas:'photo_id_stats_star']");
     expect(scout).toContain(
-      "[grid-template-areas:'name_star''metrics_metrics'] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:[grid-template-areas:'name_metrics_star']",
+      'className="grid grid-cols-2 gap-2 [grid-area:stats]" data-scout-metrics',
     );
-    expect(scout).toContain(
-      'className="break-words text-base font-semibold text-foreground hover:text-primary"',
-    );
-    expect(scout).toContain("grid grid-cols-2 items-start gap-2 [grid-area:metrics] sm:flex");
-    // the fit details take the whole metrics row when opened on phones
-    expect(scout).toContain("min-w-0 open:col-span-2 sm:min-w-40");
+    expect(scout).toContain("break-words font-display text-lg font-bold uppercase");
   });
 
-  it("touch-size actions; invite full width on phones", () => {
+  it("photo, role badge, flags, labelled sections, fit meter and breakdown", () => {
+    expect(scout).toContain("source={p.avatarUrl ?? null}");
+    expect(scout).toContain("data-scout-role-badge");
+    expect(scout).toContain("<CountryFlag code={p.country} />");
+    expect(scout).toContain("<LanguageName code={l} />");
+    expect(scout).toContain("meter={p.fit.fit}");
+    expect(scout).toContain("<FitWhy p={p} />");
+    for (const k of ["roles", "availability", "maps", "languages"])
+      expect(scout).toContain(`t("team.scout.card.${k}")`);
+  });
+
+  it("touch-size actions; invite full width on phones; compare keeps its limit", () => {
+    expect(scout).toContain("data-scout-actions");
     expect(scout).toContain(
-      'className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-scout-actions',
+      "col-span-2 min-h-10 border-primary bg-primary px-5 text-primary-foreground sm:col-span-1",
     );
-    expect(scout).toContain(
-      "col-span-2 min-h-10 border-primary bg-primary text-primary-foreground sm:col-span-1",
-    );
+    expect(scout).toContain("disabled={!compared && compareFull}");
+  });
+});
+
+describe("players' photos", () => {
+  const fns = read("src/lib/team/teamScout.functions.ts");
+  it("signed server-side, own avatar file only, public-profile players only", () => {
+    expect(fns).toContain("if (!r.avatar_url || r.avatar_url !== ownAvatarPath(r.id)) return;");
+    expect(fns).toContain('.from("avatars")');
+    expect(fns).toContain("avatarUrl: avatarUrls.get(uid) ?? null,");
+    // the list the photos come from is filtered to public profiles
+    expect(fns).toContain('.eq("public_profile", true)');
+  });
+});
+
+describe("language selection buttons: flag + name everywhere", () => {
+  it.each([
+    "src/components/team/TeamRecruit.tsx",
+    "src/components/team/TeamActivation.tsx",
+    "src/components/team/LftEditor.tsx",
+  ])("%s", (f) => {
+    const src = read(f);
+    expect(src).toContain("<LanguageName code=");
+    expect(src).not.toMatch(/uppercase[^"]*"[\s\S]{0,200}\{(x|l)\}\s*<\/button>/);
   });
 });
