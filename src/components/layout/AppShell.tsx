@@ -405,7 +405,7 @@ function AccountBlock({
   const queryClient = useQueryClient();
   const { data: account } = useAccount();
   // PX 2.0: the footer shows the canonical player nick (same rule as the Dashboard greeting),
-  // never the e-mail, SteamID64 or an internal / public id.
+  // never the e-mail, the Steam 64-bit id or any internal identifier.
   const { data: player } = usePlayerProfile();
   const nick = canonicalNick(player, account);
   const onAccountPage = isOnPath(pathname, "/profile") || isOnPath(pathname, "/connected-accounts");
