@@ -24,7 +24,14 @@ describe("large DEM architecture guards", () => {
     expect(adapter.match(/file\.arrayBuffer\(\)/g)).toHaveLength(1);
     expect(parserWorker).not.toContain("file.arrayBuffer()");
     expect(parserWorker).not.toContain("readContiguousDemoInput");
-    expect(parserWorker).toContain("preloadBlobIntoWasm(bindgen, file, assertActive)");
+    const stepWorker = read("../clientParser.step.worker.ts");
+    // P1.1 G8: parser calls run in disposable step Workers that preload the demo themselves.
+    expect(parserWorker).toContain(
+      'new Worker(new URL("./clientParser.step.worker.ts", import.meta.url)',
+    );
+    expect(parserWorker).not.toContain("preloadBlobIntoWasm");
+    expect(stepWorker).toContain("preloadBlobIntoWasm(bindgen, request.file)");
+    expect(stepWorker).not.toMatch(/\.arrayBuffer\(\)/);
     // The only file read is 8 MiB slices written straight into WASM memory.
     expect(glue).toContain("blob.slice(offset, end).arrayBuffer()");
     expect(glue).not.toMatch(/blob\.arrayBuffer\(\)/);

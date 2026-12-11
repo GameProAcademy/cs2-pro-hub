@@ -15,7 +15,8 @@
  *   a failed call is recorded as a failure, never replaced by an empty array or zero.
  */
 import { sha256Text, stableClientJson, computeClientResultDigest } from "./clientParser.hash";
-import { Sha256 } from "@/lib/pipeline/sha256";
+import { summarizeColumnTable } from "./clientParser.columns";
+export { digestColumnTable, summarizeColumnTable } from "./clientParser.columns";
 import { ClientParserError, fatalWasmErrorCode } from "./clientParser.errors";
 import {
   CLIENT_LIST_ORDER,
@@ -77,7 +78,6 @@ export const CLIENT_GRENADE_REQUIRED_COLUMNS = [
   "y",
   "z",
 ] as const;
-const GRENADE_DIGEST_BATCH_ROWS = 65_536;
 
 export type ClientParserApi =
   | "parseHeader"
@@ -111,16 +111,8 @@ export interface ClientParseRequest {
   artifact: ClientParserArtifactProvenance;
 }
 
-const IDENTIFIER = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
-
-/** Only an identifier-shaped first token of a parser error survives (e.g. EntityNotFound). */
-export function parserErrorKind(error: unknown): string | null {
-  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-  const trimmed = message.trim();
-  const token = trimmed.split(/[\s:(]/)[0] ?? "";
-  if (trimmed.slice(token.length).startsWith("://")) return null;
-  return IDENTIFIER.test(token) ? token : null;
-}
+export { parserErrorKind } from "./clientParser.errors";
+import { parserErrorKind } from "./clientParser.errors";
 
 function safeNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -135,47 +127,6 @@ function rowObjects(value: unknown): Array<Record<string, unknown>> | null {
 
 function encodedBytes(text: string): number {
   return new TextEncoder().encode(text).byteLength;
-}
-
-/** Streaming SHA-256 over a column table without materializing its JSON. */
-export function digestColumnTable(columns: Record<string, unknown[]>, rows: number) {
-  const names = Object.keys(columns).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  const hasher = new Sha256();
-  const encoder = new TextEncoder();
-  let bytes = 0;
-  const feed = (text: string) => {
-    const chunk = encoder.encode(text);
-    bytes += chunk.byteLength;
-    hasher.update(chunk);
-  };
-  const replacer = (_key: string, value: unknown) =>
-    typeof value === "number" && !Number.isFinite(value) ? `__non_finite:${String(value)}` : value;
-  feed(`grenade-columns-v1:${JSON.stringify(names)}:${rows}`);
-  for (const name of names) {
-    const column = columns[name] ?? [];
-    feed(`\n${JSON.stringify(name)}:`);
-    for (let start = 0; start < rows; start += GRENADE_DIGEST_BATCH_ROWS)
-      feed(JSON.stringify(column.slice(start, start + GRENADE_DIGEST_BATCH_ROWS), replacer));
-  }
-  return { digest: hasher.hex(), bytes };
-}
-
-function columnTable(value: unknown): { columns: Record<string, unknown[]>; rows: number } | null {
-  let entries: Array<[string, unknown]>;
-  if (value instanceof Map) entries = [...value.entries()].map(([k, v]) => [String(k), v]);
-  else if (value && typeof value === "object" && !Array.isArray(value))
-    entries = Object.entries(value as Record<string, unknown>);
-  else return null;
-  if (entries.length === 0) return null;
-  const columns: Record<string, unknown[]> = {};
-  let rows: number | null = null;
-  for (const [name, column] of entries) {
-    if (!Array.isArray(column)) return null;
-    if (rows !== null && column.length !== rows) return null;
-    rows = column.length;
-    columns[name] = column;
-  }
-  return { columns, rows: rows ?? 0 };
 }
 
 function roundEvidenceFromSamples(
@@ -697,7 +648,9 @@ export async function executeClientParse(
   };
   {
     const call = await attempt("BUILDING_RESULT", "parseGrenadesColumns", []);
-    const table = call.ok ? columnTable(call.call.value) : null;
+    const table = call.ok
+      ? summarizeColumnTable(call.call.value, CLIENT_GRENADE_SAMPLE_LIMIT)
+      : null;
     if (!call.ok || table === null) {
       fail(
         "BUILDING_RESULT",
@@ -713,22 +666,11 @@ export async function executeClientParse(
         }),
       );
     } else {
-      const rawFieldInventory = Object.keys(table.columns).sort((a, b) =>
-        a < b ? -1 : a > b ? 1 : 0,
-      );
+      const rawFieldInventory = table.rawFieldInventory;
       const missing = CLIENT_GRENADE_REQUIRED_COLUMNS.filter(
         (name) => !rawFieldInventory.includes(name),
       );
-      // Samples mirror the row-major parseGrenades shape: absent (null) cells are omitted.
-      const samples: Array<Record<string, unknown>> = [];
-      for (let index = 0; index < Math.min(table.rows, CLIENT_GRENADE_SAMPLE_LIMIT); index += 1) {
-        const row: Record<string, unknown> = {};
-        for (const name of rawFieldInventory) {
-          const cell = table.columns[name]?.[index];
-          if (cell !== null && cell !== undefined) row[name] = cell;
-        }
-        samples.push(row);
-      }
+      const samples = table.samples;
       const normalizedSamples = samples.map((row) => ({
         rawGrenadeName: row["name"] ?? null,
         rawGrenadeType: row["grenade_type"] ?? null,
@@ -743,7 +685,7 @@ export async function executeClientParse(
         normalizedPosition: null,
         lifecycle: "UNRESOLVED",
       }));
-      const tableDigest = digestColumnTable(table.columns, table.rows);
+      const tableDigest = { digest: table.digest, bytes: table.bytes };
       const normalizedDigest = sha256Text(stableClientJson(normalizedSamples));
       grenadeEvidence = {
         status: "AVAILABLE",
@@ -791,7 +733,7 @@ export async function executeClientParse(
     updatedFieldInventory: {
       status: updatedFields === null ? "PARSE_FAILED" : "AVAILABLE",
       orderNormalization: CLIENT_LIST_ORDER,
-      upstreamSemantics: "WASM_RETURNS_GAME_EVENT_NAMES",
+      semantics: "UPDATED_PROPERTY_NAMES",
       fields: updatedFields ?? [],
     },
     parser: {

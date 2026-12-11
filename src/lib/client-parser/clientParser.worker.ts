@@ -29,10 +29,11 @@ import { ClientParserError, fatalWasmErrorCode } from "./clientParser.errors";
 import {
   buildIsolatedGlueSource,
   CLIENT_GLUE_FACTORY_GLOBAL,
-  preloadBlobIntoWasm,
   type IsolatedBindgen,
 } from "./clientParser.wasmGlue";
 import { executeClientParse, type ClientParserApi } from "./clientParser.execution";
+import { ClientStepRunner } from "./clientParser.stepProtocol";
+import { CLIENT_PARSE_TIMEOUT_MS } from "./clientParser.types";
 
 type WorkerScope = typeof globalThis & {
   importScripts: (...urls: string[]) => void;
@@ -42,6 +43,11 @@ type WorkerScope = typeof globalThis & {
 const scope = globalThis as WorkerScope;
 let factory: (() => IsolatedBindgen) | null = null;
 let module: WebAssembly.Module | null = null;
+let glueSource: string | null = null;
+let verifiedWasmBytes: ArrayBuffer | null = null;
+/** The step Worker of the request being parsed (at most one exists at a time). */
+let activeRunner: ClientStepRunner | null = null;
+const cancelEmitted = new Set<string>();
 let wasmLoadMs = 0;
 let runtimeSurface: ReturnType<typeof inspectRuntimeSurface> | null = null;
 let artifact = CLIENT_PARSER_ARTIFACT_PROVENANCE;
@@ -117,6 +123,8 @@ async function initialize(command: Extract<ClientParserCommand, { type: "INIT" }
     throw new ClientParserError("CLIENT_WASM_INTEGRITY_MISMATCH", "LOADING_WASM");
   // Only after the hash check: the glue text is now the pinned one.
   const isolated = buildIsolatedGlueSource(bindingText);
+  glueSource = isolated;
+  verifiedWasmBytes = wasmBytes;
   const glueUrl = URL.createObjectURL(
     new Blob([isolated], { type: "text/javascript;charset=utf-8" }),
   );
@@ -192,47 +200,65 @@ async function parse(command: Extract<ClientParserCommand, { type: "PARSE" }>) {
   const assertActive = () => {
     if (cancelled.has(command.requestId)) throw new ClientParserError("CLIENT_CANCELLED");
   };
-  const result = await executeClientParse(
-    {
-      async call(api: ClientParserApi, args: unknown[]) {
-        let bindgen: IsolatedBindgen | null = await newInstance();
-        try {
-          const preloaded = await preloadBlobIntoWasm(bindgen, file, assertActive);
-          const fn = bindgen[api];
-          if (typeof fn !== "function") throw new ClientParserError("CLIENT_WASM_EXPORTS_MISSING");
-          const callStarted = performance.now();
-          const value = (fn as (...input: unknown[]) => unknown)(preloaded, ...args);
+  // P1.1 G8: every parser call runs in its own disposable step Worker (one at a time),
+  // terminated afterwards on every path, so its WASM memory is reclaimed deterministically.
+  const runner = new ClientStepRunner({
+    createWorker: () =>
+      new Worker(new URL("./clientParser.step.worker.ts", import.meta.url), {
+        name: "gamepro-client-parser-step",
+      }) as unknown as import("./clientParser.stepProtocol").StepWorkerLike,
+    timeoutMs: CLIENT_PARSE_TIMEOUT_MS,
+  });
+  activeRunner = runner;
+  let result;
+  try {
+    result = await executeClientParse(
+      {
+        async call(api: ClientParserApi, args: unknown[]) {
+          if (!glueSource) throw new ClientParserError("CLIENT_PARSER_UNAVAILABLE");
+          assertActive();
+          const outcome = await runner.run({
+            glueSource,
+            module,
+            wasmBytes: verifiedWasmBytes,
+            file,
+            api,
+            args,
+            // G8: the full grenade table is summarized inside the step Worker.
+            ...(api === "parseGrenadesColumns" ? { summarize: "COLUMN_TABLE" as const } : {}),
+          });
           return {
-            value,
-            durationMs: performance.now() - callStarted,
-            wasmMemoryBytes: bindgen.__gameproMemory().buffer.byteLength,
+            value: outcome.value,
+            durationMs: outcome.durationMs,
+            wasmMemoryBytes: outcome.wasmMemoryBytes,
           };
-        } finally {
-          // The instance and its linear memory become unreachable here, on every path.
-          bindgen = null;
-        }
+        },
+        progress(stage, value) {
+          emit({
+            type: "PROGRESS",
+            requestId: command.requestId,
+            stage,
+            progress: value,
+            elapsedMs: performance.now() - started,
+          });
+        },
+        assertActive,
+        now: () => performance.now(),
       },
-      progress(stage, value) {
-        emit({
-          type: "PROGRESS",
-          requestId: command.requestId,
-          stage,
-          progress: value,
-          elapsedMs: performance.now() - started,
-        });
+      {
+        file: { name: file.name, size: file.size, lastModified: file.lastModified },
+        authorization,
+        hashDurationMs: command.hashDurationMs,
+        wasmLoadMs,
+        runtimeSurface,
+        artifact,
       },
-      assertActive,
-      now: () => performance.now(),
-    },
-    {
-      file: { name: file.name, size: file.size, lastModified: file.lastModified },
-      authorization,
-      hashDurationMs: command.hashDurationMs,
-      wasmLoadMs,
-      runtimeSurface,
-      artifact,
-    },
-  );
+    );
+  } finally {
+    runner.abort();
+    if (activeRunner === runner) activeRunner = null;
+  }
+  result.performance.stepWorkers = { ...runner.stats };
   emit({
     type: "PROGRESS",
     requestId: command.requestId,
@@ -255,6 +281,9 @@ scope.addEventListener("message", (event: MessageEvent<ClientParserCommand>) => 
   if (command.type === "CANCEL") {
     // Checked between parser calls; a running WASM call is stopped by Worker.terminate().
     cancelled.add(command.requestId);
+    // The coordinator is never blocked by WASM, so cancellation terminates the running step now.
+    activeRunner?.abort();
+    cancelEmitted.add(command.requestId);
     emit({ type: "CANCELLED", requestId: command.requestId });
     return;
   }
@@ -267,13 +296,14 @@ scope.addEventListener("message", (event: MessageEvent<ClientParserCommand>) => 
   void task
     .catch((error: unknown) => {
       const code = errorCode(error);
-      emit(
-        code === "CLIENT_CANCELLED"
-          ? { type: "CANCELLED", requestId: command.requestId }
-          : { type: "ERROR", requestId: command.requestId, code, stage: errorStage(error) },
-      );
+      if (code === "CLIENT_CANCELLED") {
+        // Exactly one CANCELLED per request.
+        if (!cancelEmitted.has(command.requestId))
+          emit({ type: "CANCELLED", requestId: command.requestId });
+      } else emit({ type: "ERROR", requestId: command.requestId, code, stage: errorStage(error) });
     })
     .finally(() => {
       cancelled.delete(command.requestId);
+      cancelEmitted.delete(command.requestId);
     });
 });

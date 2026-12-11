@@ -43,3 +43,14 @@ export function throwIfFatalWasmError(error: unknown): void {
   const code = fatalWasmErrorCode(error);
   if (code) throw new ClientParserError(code);
 }
+
+const IDENTIFIER = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+
+/** Only an identifier-shaped first token of a parser error survives (e.g. EntityNotFound). */
+export function parserErrorKind(error: unknown): string | null {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  const trimmed = message.trim();
+  const token = trimmed.split(/[\s:(]/)[0] ?? "";
+  if (trimmed.slice(token.length).startsWith("://")) return null;
+  return IDENTIFIER.test(token) ? token : null;
+}

@@ -7,6 +7,7 @@ import {
   CLIENT_REQUIRED_RESULTS,
   countValidatorNodes,
   executeClientParse,
+  summarizeColumnTable,
   parserErrorKind,
   type ClientParseHost,
   type ClientParserApi,
@@ -402,6 +403,18 @@ describe("P1.1 bounded samples on real-sized tables", () => {
       canonicalAdmission: "BLOCKED",
       persisted: false,
     });
+  });
+});
+
+describe("P1.1 G8 column summary inside the step Worker", () => {
+  it("gives the same result as the raw table (only the summary crosses Workers)", async () => {
+    const raw = await run(healthy());
+    const summary = summarizeColumnTable(columns(), 256);
+    expect(summary).toMatchObject({ kind: "COLUMN_TABLE_SUMMARY", rows: 3 });
+    const viaSummary = await run({ ...healthy(), parseGrenadesColumns: () => summary });
+    expect(viaSummary.result.resultDigest).toBe(raw.result.resultDigest);
+    expect(viaSummary.result.grenadeEvidence).toEqual(raw.result.grenadeEvidence);
+    expect(summarizeColumnTable({ kind: "COLUMN_TABLE_SUMMARY", digest: "x" }, 256)).toBeNull();
   });
 });
 

@@ -131,12 +131,13 @@ describe("A9.1 isolated harness mechanics — never real execution evidence", ()
     // P1.1: the browser tick call lives in clientParser.execution.ts (arguments 2..5) and the
     // Worker host prepends the preloaded demo (argument 1).
     const execution = readFileSync("src/lib/client-parser/clientParser.execution.ts", "utf8");
-    const worker = readFileSync("src/lib/client-parser/clientParser.worker.ts", "utf8");
+    // P1.1 G8: the call itself runs in the disposable step Worker.
+    const worker = readFileSync("src/lib/client-parser/clientParser.step.worker.ts", "utf8");
     const argsExpression = execution.match(
       /\[\s*\[\.\.\.CLIENT_RUNTIME_TICK_PROPERTIES\],\s*new Int32Array\(probeTicks\),\s*\[\],\s*false,?\s*\]/,
     )?.[0];
     const callExpression = worker.match(
-      /\(fn as \(\.\.\.input: unknown\[\]\) => unknown\)\(preloaded, \.\.\.args\)/,
+      /\(fn as \(\.\.\.input: unknown\[\]\) => unknown\)\(preloaded, \.\.\.request\.args\)/,
     )?.[0];
     expect(argsExpression).toBeDefined();
     expect(callExpression).toBeDefined();
@@ -156,7 +157,7 @@ describe("A9.1 isolated harness mechanics — never real execution evidence", ()
       "fn",
       "preloaded",
       "args",
-      `return ${callExpression.replace(" as (...input: unknown[]) => unknown", "")}`,
+      `return ${callExpression.replace(" as (...input: unknown[]) => unknown", "").replace("request.args", "args")}`,
     )(fn, preloaded, args);
     expect(observed).toEqual([preloaded, ["health"], new Int32Array([0, 10]), [], false]);
   });
