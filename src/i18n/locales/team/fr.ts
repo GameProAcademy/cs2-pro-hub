@@ -999,7 +999,7 @@ export const teamFr = {
   "team.notify.event_removed.body": "{subject} a été retiré du calendrier de {team}.",
   "team.notify.board_created.title": "Nouvelle action dans le Lab",
   "team.notify.board_created.body": "{subject} a été créée dans le Lab tactique de {team}.",
-} as const;  "team.scout.filter.open": "Filtrer les joueurs",
+  "team.scout.filter.open": "Filtrer les joueurs",
   "team.scout.filter.active": "{n} filtres actifs",
   "team.scout.filter.title": "Filtres",
   "team.scout.filter.close": "Fermer les filtres",
@@ -1012,4 +1012,4 @@ export const teamFr = {
   "team.scout.filter.day": "Jour",
   "team.scout.filter.period": "Créneau",
   "team.scout.filter.sort": "Trier par",
-
+} as const;

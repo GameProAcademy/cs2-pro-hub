@@ -987,7 +987,7 @@ export const teamEs = {
   "team.notify.event_removed.body": "{subject} se quitó del calendario de {team}.",
   "team.notify.board_created.title": "Nueva jugada en el Lab",
   "team.notify.board_created.body": "{subject} se creó en el Lab táctico de {team}.",
-} as const;  "team.scout.filter.open": "Filtrar jugadores",
+  "team.scout.filter.open": "Filtrar jugadores",
   "team.scout.filter.active": "{n} filtros activos",
   "team.scout.filter.title": "Filtros",
   "team.scout.filter.close": "Cerrar filtros",
@@ -1000,4 +1000,4 @@ export const teamEs = {
   "team.scout.filter.day": "Día",
   "team.scout.filter.period": "Horario",
   "team.scout.filter.sort": "Ordenar por",
-
+} as const;
