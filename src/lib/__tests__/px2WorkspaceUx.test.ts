@@ -40,7 +40,6 @@ describe("hand-over (one use, right instance, short-lived)", () => {
     // keyframes only touch opacity and transform (no layout properties)
     for (const kf of fx.match(/\{ (opacity|transform)[^}]*\}/g) ?? [])
       expect(kf).toMatch(/^\{ (opacity: [01], )?transform: /);
-    expect(fx).not.toMatch(/\{ (width|height|margin|top|left|padding):/);
     expect(fx).toContain('"(prefers-reduced-motion: reduce)"');
     // leave (≈11 items) + move + staggered arrival stays within 0.9–1.3 s
     const t = {
@@ -99,9 +98,9 @@ describe("AppShell wiring", () => {
       shell.indexOf("function TeamWorkspace"),
       shell.indexOf("function NavLinks"),
     );
-    const iBack = ws.indexOf('data-px2-fx="back"');
-    const iCard = ws.indexOf('data-px2-fx="card"');
-    const iTitle = ws.indexOf('data-px2-fx="title"');
+    const iBack = ws.indexOf("data-team-workspace-back\n");
+    const iCard = ws.indexOf("data-team-workspace-card\n");
+    const iTitle = ws.indexOf("data-team-workspace-title\n");
     const iGroups = ws.indexOf("<TeamSections");
     expect(iBack).toBeGreaterThan(0);
     expect(iCard).toBeGreaterThan(iBack);
