@@ -27,6 +27,50 @@ export function bindAttestationRuntimeSecrets(env: unknown): void {
   }
 }
 
+/**
+ * Security Program Phase 8 — headers the platform does not already send.
+ *
+ * Cloudflare/Lovable already send HSTS (1 year, includeSubDomains), X-Content-Type-Options and
+ * Referrer-Policy (verified 2026-12-10). Added here, on the production hosts only (the Lovable
+ * editor previews the app in an iframe on its own host, which must keep working):
+ *  - framing forbidden (clickjacking): CSP `frame-ancestors 'none'` + `X-Frame-Options: DENY`;
+ *  - `base-uri 'self'` and `object-src 'none'` (no script-affecting CSP: no breakage risk);
+ *  - Permissions-Policy denying sensors the app never uses;
+ *  - COOP `same-origin-allow-popups` (OAuth / FACEIT / Steam pop-ups keep working).
+ * Existing values are never overwritten.
+ */
+export const PRODUCTION_HOSTS = new Set(["gamepro.network", "www.gamepro.network"]);
+export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
+  ["Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"],
+  ["X-Frame-Options", "DENY"],
+  [
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), payment=(), interest-cohort=()",
+  ],
+  ["Cross-Origin-Opener-Policy", "same-origin-allow-popups"],
+];
+
+export function withSecurityHeaders(request: Request, response: Response): Response {
+  let host = "";
+  try {
+    host = new URL(request.url).hostname.toLowerCase();
+  } catch {
+    return response;
+  }
+  if (!PRODUCTION_HOSTS.has(host)) return response;
+  const missing = SECURITY_HEADERS.filter(([name]) => !response.headers.has(name));
+  if (missing.length === 0) return response;
+  try {
+    for (const [name, value] of missing) response.headers.set(name, value);
+    return response;
+  } catch {
+    // Immutable headers (a fetched response): copy once.
+    const copy = new Response(response.body, response);
+    for (const [name, value] of missing) copy.headers.set(name, value);
+    return copy;
+  }
+}
+
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 async function getServerEntry(): Promise<ServerEntry> {
@@ -70,7 +114,7 @@ export default {
       bindAttestationRuntimeSecrets(env);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
