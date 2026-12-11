@@ -18,7 +18,11 @@ import {
   type IsolatedBindgen,
 } from "./clientParser.wasmGlue";
 import type { ClientStepRequest, ClientStepResponse } from "./clientParser.stepProtocol";
-import { summarizeColumnTable } from "./clientParser.columns";
+import {
+  COMPACT_GRENADE_EXPORT,
+  summarizeColumnTable,
+  summarizeCompactColumnTable,
+} from "./clientParser.columns";
 import { CLIENT_GRENADE_SAMPLE_LIMIT } from "./clientParser.types";
 
 type StepScope = typeof globalThis & {
@@ -32,7 +36,23 @@ function post(message: ClientStepResponse) {
   scope.postMessage(message);
 }
 
+function memoryBytes(bindgen: IsolatedBindgen) {
+  return bindgen.__gameproMemory().buffer.byteLength;
+}
+
+/** The artifact's own page probe (A9.1 build), read after the call; null if absent. */
+function parserPages(bindgen: IsolatedBindgen): number[] | null {
+  const probe = bindgen["a91MemoryProbe"];
+  if (typeof probe !== "function") return null;
+  try {
+    return Array.from((probe as () => ArrayLike<number>)());
+  } catch {
+    return null;
+  }
+}
+
 async function run(request: ClientStepRequest) {
+  const startedAt = Date.now();
   const glueUrl = URL.createObjectURL(
     new Blob([request.glueSource], { type: "text/javascript;charset=utf-8" }),
   );
@@ -49,25 +69,52 @@ async function run(request: ClientStepRequest) {
       : await WebAssembly.compile(request.wasmBytes as ArrayBuffer);
   const bindgen = factory();
   await bindgen({ module_or_path: module });
+  const instantiatedAt = Date.now();
+  const wasmBytesAfterInstantiate = memoryBytes(bindgen);
   const preloaded = await preloadBlobIntoWasm(bindgen, request.file);
-  const fn = bindgen[request.api];
+  const preloadedAt = Date.now();
+  const wasmBytesAfterPreload = memoryBytes(bindgen);
+  // P2: the grenade column table crosses from WASM in its compact transport (same
+  // ParserInputs, same columns; typed arrays and string dictionaries instead of one JS
+  // value per cell). The summary below is byte-identical to the per-cell one.
+  const compact =
+    request.summarize === "COLUMN_TABLE" &&
+    request.api === "parseGrenadesColumns" &&
+    typeof bindgen[COMPACT_GRENADE_EXPORT] === "function";
+  const fn = bindgen[compact ? COMPACT_GRENADE_EXPORT : request.api];
   if (typeof fn !== "function") throw new Error("ExportMissing");
   const started = performance.now();
   const raw = (fn as (...input: unknown[]) => unknown)(preloaded, ...request.args);
   const durationMs = performance.now() - started;
-  const wasmMemoryBytes = bindgen.__gameproMemory().buffer.byteLength;
+  const callEndedAt = Date.now();
+  const wasmMemoryBytes = memoryBytes(bindgen);
+  const pages = parserPages(bindgen);
   // Column tables are summarized here: only names, counts, bounded samples and a digest
   // cross to the coordinator, never the multi-million-row table (G8).
   const value =
-    request.summarize === "COLUMN_TABLE"
-      ? (summarizeColumnTable(raw, CLIENT_GRENADE_SAMPLE_LIMIT) ?? raw)
-      : raw;
+    request.summarize !== "COLUMN_TABLE"
+      ? raw
+      : compact
+        ? summarizeCompactColumnTable(raw, CLIENT_GRENADE_SAMPLE_LIMIT)
+        : (summarizeColumnTable(raw, CLIENT_GRENADE_SAMPLE_LIMIT) ?? raw);
   post({
     type: "STEP_RESULT",
     stepId: request.stepId,
     value,
     durationMs,
     wasmMemoryBytes,
+    phases: {
+      startedAt,
+      instantiatedAt,
+      wasmBytesAfterInstantiate,
+      preloadedAt,
+      wasmBytesAfterPreload,
+      callEndedAt,
+      wasmBytesAfterCall: wasmMemoryBytes,
+      summarizedAt: Date.now(),
+      parserPages: pages,
+      transport: compact ? "COMPACT" : "VALUES",
+    },
   });
 }
 

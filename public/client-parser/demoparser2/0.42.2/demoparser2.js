@@ -200,6 +200,24 @@ let wasm_bindgen;
 
     /**
      * @param {Uint8Array} file
+     * @param {any[] | null} [extra]
+     * @param {boolean | null} [grenades]
+     * @returns {any}
+     */
+    __exports.parseGrenadesColumnsCompact = function(file, extra, grenades) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        const ret = wasm.parseGrenadesColumnsCompact(ptr0, len0, ptr1, len1, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * @param {Uint8Array} file
      * @param {string | null} [event_name]
      * @param {any[] | null} [wanted_player_props]
      * @param {any[] | null} [wanted_other_props]
@@ -391,6 +409,22 @@ let wasm_bindgen;
         imports.wbg.__wbg_getRandomValues_bcb4912f16000dc4 = function() { return handleError(function (arg0, arg1) {
             arg0.getRandomValues(arg1);
         }, arguments) };
+        imports.wbg.__wbg_length_07e0772b8084db33 = function(arg0) {
+            const ret = arg0.length;
+            return ret;
+        };
+        imports.wbg.__wbg_length_3b4f022188ae8db6 = function(arg0) {
+            const ret = arg0.length;
+            return ret;
+        };
+        imports.wbg.__wbg_length_6ca527665d89694d = function(arg0) {
+            const ret = arg0.length;
+            return ret;
+        };
+        imports.wbg.__wbg_length_a446193dc22c12f8 = function(arg0) {
+            const ret = arg0.length;
+            return ret;
+        };
         imports.wbg.__wbg_msCrypto_0a36e2ec3a343d26 = function(arg0) {
             const ret = arg0.msCrypto;
             return ret;
@@ -415,12 +449,36 @@ let wasm_bindgen;
             const ret = new Function(getStringFromWasm0(arg0, arg1));
             return ret;
         };
+        imports.wbg.__wbg_newwithbyteoffsetandlength_999332a180064b59 = function(arg0, arg1, arg2) {
+            const ret = new Int32Array(arg0, arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        };
         imports.wbg.__wbg_newwithbyteoffsetandlength_d97e637ebe145a9a = function(arg0, arg1, arg2) {
             const ret = new Uint8Array(arg0, arg1 >>> 0, arg2 >>> 0);
             return ret;
         };
+        imports.wbg.__wbg_newwithbyteoffsetandlength_e6b7e69acd4c7354 = function(arg0, arg1, arg2) {
+            const ret = new Float32Array(arg0, arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        };
+        imports.wbg.__wbg_newwithbyteoffsetandlength_f1dead44d1fc7212 = function(arg0, arg1, arg2) {
+            const ret = new Uint32Array(arg0, arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        };
+        imports.wbg.__wbg_newwithlength_5a5efe313cfd59f1 = function(arg0) {
+            const ret = new Float32Array(arg0 >>> 0);
+            return ret;
+        };
         imports.wbg.__wbg_newwithlength_a381634e90c276d4 = function(arg0) {
             const ret = new Uint8Array(arg0 >>> 0);
+            return ret;
+        };
+        imports.wbg.__wbg_newwithlength_b93fcdb8050ed017 = function(arg0) {
+            const ret = new Int32Array(arg0 >>> 0);
+            return ret;
+        };
+        imports.wbg.__wbg_newwithlength_bd3de93688d68fbc = function(arg0) {
+            const ret = new Uint32Array(arg0 >>> 0);
             return ret;
         };
         imports.wbg.__wbg_node_02999533c4ea02e3 = function(arg0) {
@@ -431,6 +489,10 @@ let wasm_bindgen;
             const ret = arg0.process;
             return ret;
         };
+        imports.wbg.__wbg_push_737cfc8c1432c2c6 = function(arg0, arg1) {
+            const ret = arg0.push(arg1);
+            return ret;
+        };
         imports.wbg.__wbg_randomFillSync_ab2cfe79ebbf2740 = function() { return handleError(function (arg0, arg1) {
             arg0.randomFillSync(arg1);
         }, arguments) };
@@ -438,6 +500,9 @@ let wasm_bindgen;
             const ret = module.require;
             return ret;
         }, arguments) };
+        imports.wbg.__wbg_set_10bad9bee0e9c58b = function(arg0, arg1, arg2) {
+            arg0.set(arg1, arg2 >>> 0);
+        };
         imports.wbg.__wbg_set_37837023f3d740e8 = function(arg0, arg1, arg2) {
             arg0[arg1 >>> 0] = arg2;
         };
@@ -450,6 +515,16 @@ let wasm_bindgen;
         imports.wbg.__wbg_set_8fc6bf8a5b1071d1 = function(arg0, arg1, arg2) {
             const ret = arg0.set(arg1, arg2);
             return ret;
+        };
+        imports.wbg.__wbg_set_958acb46280370e5 = function(arg0, arg1, arg2) {
+            arg0.set(arg1, arg2 >>> 0);
+        };
+        imports.wbg.__wbg_set_bb8cecf6a62b9f46 = function() { return handleError(function (arg0, arg1, arg2) {
+            const ret = Reflect.set(arg0, arg1, arg2);
+            return ret;
+        }, arguments) };
+        imports.wbg.__wbg_set_d23661d19148b229 = function(arg0, arg1, arg2) {
+            arg0.set(arg1, arg2 >>> 0);
         };
         imports.wbg.__wbg_static_accessor_GLOBAL_88a902d13a557d07 = function() {
             const ret = typeof global === 'undefined' ? null : global;
@@ -467,7 +542,19 @@ let wasm_bindgen;
             const ret = typeof window === 'undefined' ? null : window;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         };
+        imports.wbg.__wbg_subarray_3aaeec89bb2544f0 = function(arg0, arg1, arg2) {
+            const ret = arg0.subarray(arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        };
         imports.wbg.__wbg_subarray_aa9065fa9dc5df96 = function(arg0, arg1, arg2) {
+            const ret = arg0.subarray(arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        };
+        imports.wbg.__wbg_subarray_b35a92e211d01042 = function(arg0, arg1, arg2) {
+            const ret = arg0.subarray(arg1 >>> 0, arg2 >>> 0);
+            return ret;
+        };
+        imports.wbg.__wbg_subarray_fa0950d06c298557 = function(arg0, arg1, arg2) {
             const ret = arg0.subarray(arg1 >>> 0, arg2 >>> 0);
             return ret;
         };

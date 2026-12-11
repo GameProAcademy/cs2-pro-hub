@@ -27,7 +27,12 @@
     "hermeticGeneratedSources": true,
     "protocRequired": false,
     "gametrackingNetworkRequired": false,
-    "addedExports": ["parseGrenadesColumns", "a91MemoryProbe", "a91SyntheticGrenadeTable"],
+    "addedExports": [
+      "parseGrenadesColumns",
+      "a91MemoryProbe",
+      "a91SyntheticGrenadeTable",
+      "parseGrenadesColumnsCompact"
+    ],
     "p11Wrapper": {
       "function": "apply_p11_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
       "listUpdatedFieldsMirrorsPython": true,
@@ -37,21 +42,40 @@
       ],
       "parserCoreTouched": false,
       "reason": "P1.1-F12: align the WASM wrapper with Python list_updated_fields (src/python/src/lib.rs). Verified equal to Python 0.42.2 on 3 real demos (980/984/985 names)."
+    },
+    "p2Wrapper": {
+      "addedExport": "parseGrenadesColumnsCompact",
+      "function": "apply_p2_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": false,
+      "reason": "P2 G8: same grenade column table, compact transport, early release of the demo bytes and of each column",
+      "source": "scripts/client-parser/p2_grenade_columns_compact.rs",
+      "sourceSha256": "773afb56d86d1150e56cbf0b888796de2f778fd21c0cde388c4d45e5656d9ee8"
+    },
+    "p2Core": {
+      "edits": 3,
+      "files": [
+        "src/parser/src/second_pass/entities.rs",
+        "src/parser/src/second_pass/parser_settings.rs"
+      ],
+      "function": "apply_p2_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": true,
+      "reason": "P2 F12 cost: listUpdatedFields time",
+      "semantics": "memoization of pure functions; same uniq_prop_names set (verified against Python 0.42.2 on 3 demos)"
     }
   },
   "binding": {
+    "bytes": 27278,
     "file": "demoparser2.js",
-    "bytes": 23568,
-    "sha256": "08d78db4e8fa9b2557d248b5cf9910c2a3b4ddace50dff14e121e01a351b968a"
+    "sha256": "c1fd45519bb5cf8dabd27f5e69317a1f5f5a27635b2cca235d43299ff35f8b4c"
   },
   "wasm": {
+    "bytes": 3324974,
     "file": "demoparser2_bg.wasm",
-    "bytes": 3278679,
-    "sha256": "7b56a1efc39e10b6b22f05d4bdbd4c74f8ad2d107daaee85ef83d9b42b7e725b"
+    "sha256": "871bf0625ffa18c7b2f282cd8fe6dba93aaa6b9c42b85453fa950bf40174858f"
   },
   "reproducibility": {
     "status": "BIT_IDENTICAL_IN_CI_AND_LOCAL",
-    "evidence": "Previous artifact (before the F12 wrapper patch): CI run 48723932069/48731250337 builds == committed bytes. Current artifact: two local builds in the pinned directory are identical; CI re-verification is the p11-wasm-0422-provenance workflow on this commit.",
+    "evidence": "P2 artifact (F12 wrapper patch + P2 compact grenade transport + P2 list_props memoization): two local builds in the pinned directory are byte-identical (wasm 871bf062\u2026, js c1fd4551\u2026); CI re-verification is the p11-wasm-0422-provenance workflow on this commit. Earlier artifacts: P1.1 7b56a1ef\u2026 (CI 48784080515), P1 1a98a22b\u2026 (CI 48731250337).",
     "caveat": "Bytes depend on the build directory: Cargo's metadata hash of path dependencies includes their location, so a different directory yields different symbol hashes. The build directory is therefore pinned."
   },
   "supersedes": {
@@ -70,6 +94,9 @@
     "parseHeader",
     "parseTicks"
   ],
-  "notExported": ["parsePlayerInfo", "parseChatMessages"],
+  "notExported": [
+    "parsePlayerInfo",
+    "parseChatMessages"
+  ],
   "license": "MIT"
 }

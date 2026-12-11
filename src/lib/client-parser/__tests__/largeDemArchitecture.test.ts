@@ -32,6 +32,11 @@ describe("large DEM architecture guards", () => {
     expect(parserWorker).not.toContain("preloadBlobIntoWasm");
     expect(stepWorker).toContain("preloadBlobIntoWasm(bindgen, request.file)");
     expect(stepWorker).not.toMatch(/\.arrayBuffer\(\)/);
+    // P2: the grenade table crosses in its compact transport, only for that call.
+    expect(stepWorker).toContain('request.api === "parseGrenadesColumns"');
+    expect(stepWorker).toContain("summarizeCompactColumnTable(raw, CLIENT_GRENADE_SAMPLE_LIMIT)");
+    // P2: one reusable 8 MiB buffer through a BYOB reader; Blob.slice only as a fallback.
+    expect(glue).toContain('getReader({ mode: "byob" })');
     // The only file read is 8 MiB slices written straight into WASM memory.
     expect(glue).toContain("blob.slice(offset, end).arrayBuffer()");
     expect(glue).not.toMatch(/blob\.arrayBuffer\(\)/);
