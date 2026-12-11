@@ -11,7 +11,7 @@ import { sendTransactionalEmail } from "@/lib/email/email.dispatch.server";
 
 export const ADMIN_APP_ORIGIN = "https://gamepro.network";
 
-export type AdminAlertKind = "team_request" | "team_request_updated";
+export type AdminAlertKind = "team_request" | "team_request_updated" | "security_incident";
 
 const esc = (s: string) =>
   s.replace(
@@ -27,6 +27,11 @@ const COPY: Record<AdminAlertKind, { subject: string; lead: string }> = {
   team_request_updated: {
     subject: "CS2 PRO · Pedido de time reenviado com alterações",
     lead: "Um pedido de time foi atualizado e voltou para a fila de aprovação.",
+  },
+  // Security Program Phase 9: at most one per event type per hour (dedupe key).
+  security_incident: {
+    subject: "CS2 PRO · Alerta de segurança",
+    lead: "Um evento de segurança crítico foi registrado. Detalhes no log de eventos de segurança.",
   },
 };
 
