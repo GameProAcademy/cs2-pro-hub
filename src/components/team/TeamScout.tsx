@@ -10,15 +10,10 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 
 import { DayChips, PeriodChips, RoleChips } from "@/components/team/FinderChips";
+import { SCOUT_START, ScoutFilterBar, type ScoutUiFilters } from "@/components/team/ScoutFilters";
 import { useT, type TranslationKey } from "@/i18n";
 import type { FitPart } from "@/lib/team/candidateFit";
-import {
-  COMPETITIVE_GOALS,
-  TEAM_LANGUAGES,
-  TEAM_REGIONS,
-  type TeamErrorCode,
-} from "@/lib/team/teamCore";
-import { CS2_MAPS, FINDER_ROLES, PERIODS } from "@/lib/team/teamFinder.functions";
+import { COMPETITIVE_GOALS, type TeamErrorCode } from "@/lib/team/teamCore";
 import { inviteByPublicId } from "@/lib/team/teamInvites.functions";
 import {
   listScoutPlayers,
@@ -36,22 +31,6 @@ import { cn } from "@/lib/utils";
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
 const btn = "min-h-9 rounded-md border px-3 text-sm font-semibold disabled:opacity-50";
-
-type F = Omit<ScoutFilters, "teamId">;
-const START: F = {
-  role: null,
-  region: null,
-  language: null,
-  map: null,
-  day: null,
-  period: null,
-  scoreMin: null,
-  scoreMax: null,
-  goal: null,
-  slot: "any",
-  favoritesOnly: false,
-  sort: "fit",
-};
 
 function ErrorLine({ code }: { code: TeamErrorCode | null }) {
   const t = useT();
@@ -101,7 +80,8 @@ function FitBadge({ p }: { p: ScoutPlayer }) {
   const why = useFitReason();
   const good = p.fit.parts.filter((x) => x.mark === "yes" || x.mark === "partial");
   return (
-    <details className="group min-w-40">
+    // UX mobile 1.0: half of the metrics row on phones; opened, it takes the whole row.
+    <details className="group min-w-0 open:col-span-2 sm:min-w-40" data-fit-badge>
       <summary
         className="cursor-pointer list-none rounded-md border border-primary/40 bg-primary/10 px-3 py-1 text-center"
         data-fit={p.fit.fit ?? "na"}
@@ -201,11 +181,18 @@ function PlayerCard({
   const roles = [p.primaryRole, ...p.secondaryRoles].filter((r): r is string => !!r);
   return (
     <li className="space-y-3 rounded-xl border border-border bg-card p-4" data-scout-player>
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+      {/* UX mobile 1.0 — the header is a grid, not a wrapping flex row (whose `flex-1` name column
+          was squeezed by the score, the fit and the star). Phones: name + star, then score and
+          fit side by side. From `sm`: name | score · fit | star, as before. */}
+      <div
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 [grid-template-areas:'name_star''metrics_metrics'] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:[grid-template-areas:'name_metrics_star']"
+        data-scout-card-head
+      >
+        <div className="min-w-0 [grid-area:name]">
           <a
             href={`/p/${p.publicId}`}
-            className="text-base font-semibold text-foreground hover:text-primary"
+            className="break-words text-base font-semibold text-foreground hover:text-primary"
+            data-scout-nick
           >
             {p.nickname || `${t("team.member.unnamed")} ${p.publicId}`}
           </a>
@@ -214,26 +201,35 @@ function PlayerCard({
             {p.region ? ` · ${t(`team.region.${p.region}` as TranslationKey)}` : ""}
             {p.country ? ` · ${p.country}` : ""}
           </p>
-          {p.title ? <p className="mt-1 text-sm text-foreground">{p.title}</p> : null}
+          {p.title ? <p className="mt-1 break-words text-sm text-foreground">{p.title}</p> : null}
         </div>
-        <div className="rounded-md border border-border px-3 py-1 text-center">
-          <span className="block text-xs uppercase tracking-wide text-muted-foreground">
-            CS2 PRO Score
-          </span>
-          <span className="text-lg font-bold text-foreground" data-pro-score>
-            {p.proScore === null ? "—" : p.proScore.toFixed(1)}
-          </span>
+        <div
+          className="grid grid-cols-2 items-start gap-2 [grid-area:metrics] sm:flex"
+          data-scout-metrics
+        >
+          <div className="rounded-md border border-border px-3 py-1 text-center">
+            <span className="block text-xs uppercase tracking-wide text-muted-foreground">
+              CS2 PRO Score
+            </span>
+            <span className="text-lg font-bold text-foreground" data-pro-score>
+              {p.proScore === null ? "—" : p.proScore.toFixed(1)}
+            </span>
+          </div>
+          <FitBadge p={p} />
         </div>
-        <FitBadge p={p} />
         <button
           type="button"
           aria-pressed={p.favorite}
           aria-label={t(p.favorite ? "team.scout.unfavorite" : "team.scout.favorite")}
-          className={cn(btn, "border-border", p.favorite && "border-primary text-primary")}
+          className={cn(
+            btn,
+            "min-h-10 min-w-10 border-border [grid-area:star]",
+            p.favorite && "border-primary text-primary",
+          )}
           onClick={() => fav.mutate()}
           disabled={fav.isPending}
         >
-          <Star className={cn("h-4 w-4", p.favorite && "fill-current")} />
+          <Star className={cn("mx-auto h-4 w-4", p.favorite && "fill-current")} />
         </button>
       </div>
       {roles.length ? (
@@ -249,16 +245,26 @@ function PlayerCard({
         {p.wantsSubstitute ? ` · ${t("team.lft.wantsSubstitute")}` : ""}
       </p>
       {p.bio ? <p className="whitespace-pre-line text-sm text-foreground">{p.bio}</p> : null}
-      <div className="flex flex-wrap gap-2">
+      {/* UX mobile 1.0: touch-size actions; phones: Convidar full width, then Comparar and
+          Marcar tryout side by side. */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-scout-actions>
         <button
           type="button"
-          className={cn(btn, "border-primary bg-primary text-primary-foreground")}
+          className={cn(
+            btn,
+            "col-span-2 min-h-10 border-primary bg-primary text-primary-foreground sm:col-span-1",
+          )}
           onClick={() => invite.mutate()}
           disabled={invite.isPending}
         >
           {t("team.scout.invite")}
         </button>
-        <label className="flex min-h-9 items-center gap-2 text-sm text-foreground">
+        <label
+          className={cn(
+            "flex min-h-10 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm text-foreground sm:justify-start sm:border-transparent sm:px-0",
+            canTryout ? "" : "col-span-2",
+          )}
+        >
           <input
             type="checkbox"
             checked={compared}
@@ -270,7 +276,7 @@ function PlayerCard({
         {canTryout ? (
           <button
             type="button"
-            className={cn(btn, "border-border")}
+            className={cn(btn, "min-h-10 border-border")}
             onClick={() => setShowTryout((v) => !v)}
           >
             {t("team.scout.tryout")}
@@ -444,7 +450,7 @@ function ScoutCompare({ players }: { players: ScoutPlayer[] }) {
 
 export function TeamScout({ teamId }: { teamId: string }) {
   const t = useT();
-  const [f, setF] = useState<F>(START);
+  const [f, setF] = useState<ScoutUiFilters>(SCOUT_START);
   const [cmp, setCmp] = useState<string[]>([]);
   const q = useQuery({
     queryKey: ["team", "scout", teamId, f],
@@ -455,114 +461,11 @@ export function TeamScout({ teamId }: { teamId: string }) {
     queryFn: () => listTeamTryouts({ data: { teamId } }),
     enabled: q.data?.ok === true && q.data.data.canTryout,
   });
-  const sel = <K extends keyof F>(k: K, v: string) =>
-    setF({ ...f, [k]: v === "" ? null : (v as F[K]) });
   if (q.data && !q.data.ok) return <ErrorLine code={q.data.error} />;
   const page = q.data?.ok ? q.data.data : null;
   return (
     <div className="space-y-6">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-scout-filters>
-        <select
-          className={field}
-          value={f.role ?? ""}
-          onChange={(e) => sel("role", e.target.value)}
-          aria-label={t("team.finder.rolesWanted")}
-        >
-          <option value="">{t("team.finder.anyRole")}</option>
-          {FINDER_ROLES.map((r) => (
-            <option key={r} value={r}>
-              {t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey))}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.region ?? ""}
-          onChange={(e) => sel("region", e.target.value)}
-          aria-label={t("team.act.f.region")}
-        >
-          <option value="">{t("team.finder.anyRegion")}</option>
-          {TEAM_REGIONS.map((r) => (
-            <option key={r} value={r}>
-              {t(`team.region.${r}` as TranslationKey)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.language ?? ""}
-          onChange={(e) => sel("language", e.target.value)}
-          aria-label={t("team.pub.row.languages")}
-        >
-          <option value="">{t("team.finder.anyLanguage")}</option>
-          {TEAM_LANGUAGES.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.map ?? ""}
-          onChange={(e) => sel("map", e.target.value)}
-          aria-label={t("team.lft.maps")}
-        >
-          <option value="">{t("team.finder.anyMap")}</option>
-          {CS2_MAPS.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.day ?? ""}
-          onChange={(e) =>
-            setF({ ...f, day: e.target.value === "" ? null : Number(e.target.value) })
-          }
-          aria-label={t("team.lft.days")}
-        >
-          <option value="">{t("team.finder.anyDay")}</option>
-          {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-            <option key={d} value={d}>
-              {t(`team.dayFull.${d}` as TranslationKey)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.period ?? ""}
-          onChange={(e) => sel("period", e.target.value)}
-          aria-label={t("team.finder.period")}
-        >
-          <option value="">{t("team.finder.anyPeriod")}</option>
-          {PERIODS.map((p) => (
-            <option key={p} value={p}>
-              {t(`team.period.${p}` as TranslationKey)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={field}
-          value={f.sort}
-          onChange={(e) => setF({ ...f, sort: e.target.value as F["sort"] })}
-          aria-label={t("team.scout.sort")}
-        >
-          {(["fit", "score", "recent"] as const).map((s) => (
-            <option key={s} value={s}>
-              {t(`team.scout.sort.${s}` as TranslationKey)}
-            </option>
-          ))}
-        </select>
-        <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={f.favoritesOnly}
-            onChange={(e) => setF({ ...f, favoritesOnly: e.target.checked })}
-          />
-          {t("team.scout.favoritesOnly")}
-        </label>
-      </div>
+      <ScoutFilterBar f={f} setF={setF} />
       {page && !page.hasListing ? (
         <p className="rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
           {t("team.scout.noListing")}{" "}
