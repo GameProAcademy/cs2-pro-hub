@@ -14,7 +14,15 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 
 import { CoachFab } from "@/components/coach/CoachFab";
 import { DirectImportBridge } from "@/components/integrations/DirectImportBridge";
@@ -38,10 +46,22 @@ import {
   navItems,
   uploadNavItem,
 } from "@/config/navigation";
-import { useTeamNav } from "@/components/team/useTeamNav";
+import { MY_TEAM_STATE_KEY, toNavInput, useTeamNav } from "@/components/team/useTeamNav";
+import {
+  T as FX,
+  arriveInSequence,
+  drawerHandOverPending,
+  glideFrom,
+  leaveInSequence,
+  rectOf,
+  reducedMotion,
+  setHandOver,
+  takeHandOver,
+} from "@/components/layout/teamWorkspaceTransition";
+import { getMyTeamState, type MyTeamState } from "@/lib/team/teamCore.functions";
+import { teamNavMode } from "@/lib/team/teamNav";
 import {
   NAV_CATEGORIES,
-  TEAM_GROUPS,
   categoryAreas,
   groupTeamItems,
   teamGroupOf,
@@ -115,21 +135,15 @@ function useCompactSidebar(): [boolean, (v: boolean) => void] {
   return [v, compactStore.set];
 }
 
-const TEAM_GROUP_IDS: readonly unknown[] = TEAM_GROUPS.map((g) => g.id);
-const NO_GROUPS: TeamGroupId[] = [];
-/** Times groups the user opened by hand (the active group is always open). */
-const teamGroupsStore = storageStore<TeamGroupId[]>(
-  "cs2pro.nav.teamGroups",
-  (raw) => {
-    try {
-      const v = JSON.parse(raw ?? "[]");
-      return Array.isArray(v) ? (v.filter((x) => TEAM_GROUP_IDS.includes(x)) as TeamGroupId[]) : [];
-    } catch {
-      return [];
-    }
-  },
-  (v) => JSON.stringify(v),
-);
+/**
+ * PX 2.0 fechamento — Times groups behave as an accordion: only the group of the current page is
+ * open; the user may open another one by hand (which closes the rest). Every page remounts the
+ * sidebar, so the group open on the previous page is remembered here for one hop: the new page
+ * starts with it open and then animates to its own group (close + open, ~300 ms).
+ */
+let lastOpenTeamGroup: TeamGroupId | null = null;
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function SectionLink({
   sec,
@@ -182,17 +196,23 @@ function TeamSections({
   items: NavItem[];
   section: string | null;
   onNavigate?: (() => void) | undefined;
-  /** PX 2.0: inside the team workspace every group is listed open, without the indent. */
+  /** PX 2.0: inside the team workspace the groups are listed without the indent. */
   workspace?: boolean;
 }) {
   const t = useT();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
-  const opened = useSyncExternalStore(
-    teamGroupsStore.subscribe,
-    teamGroupsStore.get,
-    () => NO_GROUPS,
-  );
   const activeGroup = teamGroupOf(pathname);
+  const [openGroup, setOpenGroup] = useState<TeamGroupId | null>(() =>
+    lastOpenTeamGroup && lastOpenTeamGroup !== activeGroup ? lastOpenTeamGroup : activeGroup,
+  );
+  // The page's own group opens and the previous one closes, animated (next frame).
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setOpenGroup(activeGroup));
+    return () => cancelAnimationFrame(id);
+  }, [activeGroup]);
+  useEffect(() => {
+    lastOpenTeamGroup = openGroup;
+  }, [openGroup]);
   const { groups, loose } = groupTeamItems(items);
   return (
     <div
@@ -203,47 +223,50 @@ function TeamSections({
       data-team-nav={workspace ? "workspace" : ""}
     >
       {loose.length ? (
-        <ul className="space-y-0.5">
+        <ul className="space-y-0.5" data-px2-fx="group">
           {loose.map((sec) => (
             <SectionLink key={sec.to} sec={sec} on={section === sec.to} onNavigate={onNavigate} />
           ))}
         </ul>
       ) : null}
       {groups.map((g) => {
-        const open = workspace || g.id === activeGroup || opened.includes(g.id);
+        const open = openGroup === g.id;
         const listId = `team-group-${g.id}`;
         return (
-          <div key={g.id} data-team-group={g.id} data-team-group-open={open || undefined}>
+          <div
+            key={g.id}
+            data-team-group={g.id}
+            data-team-group-open={open || undefined}
+            data-px2-fx="group"
+          >
             <button
               type="button"
               aria-expanded={open}
               aria-controls={listId}
               aria-label={fill(t("nav1.team.toggle"), { group: t(g.labelKey) })}
-              onClick={() =>
-                teamGroupsStore.set(
-                  opened.includes(g.id) ? opened.filter((x) => x !== g.id) : [...opened, g.id],
-                )
-              }
-              disabled={workspace || g.id === activeGroup}
-              className="flex min-h-8 w-full items-center gap-2 rounded px-2 text-left font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:text-muted-foreground/80"
+              onClick={() => setOpenGroup(open ? null : g.id)}
+              className="flex min-h-8 w-full items-center gap-2 rounded px-2 text-left font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="text-primary/80">{g.index}</span>
-              {/* PX 2.0: the workspace never cuts a group name (e.g. "Elenco e recrutamento"). */}
-              <span
-                className={cn(
-                  "min-w-0 flex-1",
-                  workspace ? "whitespace-normal py-1 leading-tight" : "truncate",
-                )}
-              >
-                {t(g.labelKey)}
-              </span>
+              <span className="min-w-0 flex-1 truncate">{t(g.labelKey)}</span>
               <ChevronDown
-                className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")}
+                className={cn(
+                  "size-3.5 shrink-0 transition-transform duration-300",
+                  open && "rotate-180",
+                )}
                 aria-hidden
               />
             </button>
-            {open ? (
-              <ul id={listId} className="space-y-0.5">
+            {/* Smooth open/close: grid rows 0fr ↔ 1fr; closed items are inert (no tab stop). */}
+            <div
+              id={listId}
+              inert={!open}
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+                open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+              )}
+            >
+              <ul className="min-h-0 space-y-0.5 overflow-hidden">
                 {g.items.map((sec) => (
                   <SectionLink
                     key={sec.to}
@@ -253,7 +276,7 @@ function TeamSections({
                   />
                 ))}
               </ul>
-            ) : null}
+            </div>
           </div>
         );
       })}
@@ -265,10 +288,13 @@ function AreaLink({
   area,
   compact,
   onNavigate,
+  onActivate,
 }: {
   area: NavArea;
   compact: boolean;
   onNavigate?: (() => void) | undefined;
+  /** PX 2.0 fechamento: "Times" runs the animated hand-over instead of a plain navigation. */
+  onActivate?: ((e: ReactMouseEvent<HTMLAnchorElement>) => void) | undefined;
 }) {
   const t = useT();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -279,7 +305,7 @@ function AreaLink({
     <Link
       to={area.to}
       data-tutorial-id={`nav-${area.id}`}
-      onClick={onNavigate}
+      onClick={onActivate ?? onNavigate}
       aria-current={areaCurrent}
       aria-label={compact ? t(area.labelKey) : undefined}
       className={cn(
@@ -303,10 +329,11 @@ function AreaLink({
 
 /**
  * PX 2.0 — Times workspace: for a MEMBER of a team (server state from `getMyTeamState`, never a
- * client flag or preference), the team menu replaces the player menu while a Times page is open.
- * "Voltar" returns to the player dashboard; the mini-card opens the team dashboard; the five
- * groups list exactly the server-authorized destinations. Same width (no layout shift); the
- * entrance animation is skipped under prefers-reduced-motion.
+ * client flag or preference), the team menu replaces the player menu while a Times page is open:
+ * "Voltar", the team mini-card (opens /team), the TIMES title (same icon as the main menu) and
+ * groups 01–05 listing exactly the server-authorized destinations. Same width, no layout shift.
+ * Entering from the main menu and leaving with "Voltar" are animated hand-overs
+ * (teamWorkspaceTransition.ts); refreshes, direct URLs and moves inside the workspace are not.
  */
 function TeamWorkspace({
   team,
@@ -320,40 +347,87 @@ function TeamWorkspace({
   onNavigate?: (() => void) | undefined;
 }) {
   const t = useT();
+  const navigate = useNavigate();
+  const drawer = onNavigate !== undefined;
+  const root = useRef<HTMLElement>(null);
+  const leaving = useRef(false);
+  const timesArea = areaOf("/team");
+  const active = team.status === "active";
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const onDashboard = pathname === "/team";
-  const active = team.status === "active";
   const initials =
     (team.tag || team.name)
       .replace(/[^\p{L}\p{N}]/gu, "")
       .slice(0, 3)
       .toUpperCase() || "?";
+
+  // Second half of "enter": the title arrives from where the main-menu "Times" link was.
+  useIsoLayoutEffect(() => {
+    const h = takeHandOver("enter", drawer);
+    const el = root.current;
+    if (!h || !el) return;
+    const title = el.querySelector<HTMLElement>('[data-px2-fx="title"]');
+    glideFrom(title, h.from);
+    arriveInSequence(
+      [...el.querySelectorAll('[data-px2-fx="back"], [data-px2-fx="card"]')],
+      { y: -6 },
+      FX.arriveDelay,
+    );
+    arriveInSequence(
+      [...el.querySelectorAll('[data-px2-fx="group"]')],
+      { y: 8 },
+      FX.arriveDelay + 2 * FX.arriveStep,
+    );
+    if (document.activeElement === document.body) title?.focus({ preventScroll: true });
+  }, []);
+
+  // First half of "exit": groups fold up toward the title, then the card and "Voltar".
+  function back(e: ReactMouseEvent<HTMLAnchorElement>) {
+    const el = root.current;
+    if (!el || reducedMotion() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) {
+      onNavigate?.();
+      return;
+    }
+    e.preventDefault();
+    if (leaving.current) return;
+    leaving.current = true;
+    const startPath = window.location.pathname;
+    const out = [
+      ...[...el.querySelectorAll('[data-px2-fx="group"]')].reverse(),
+      el.querySelector('[data-px2-fx="card"]'),
+      el.querySelector('[data-px2-fx="back"]'),
+    ].filter((x): x is Element => !!x);
+    void leaveInSequence(out, { y: -8 }).then(() => {
+      // The user went somewhere else meanwhile: that navigation wins.
+      if (window.location.pathname !== startPath) return;
+      const from = rectOf(el.querySelector('[data-px2-fx="title"]'));
+      if (from) setHandOver({ kind: "exit", from, drawer });
+      void navigate({ to: "/dashboard" });
+    });
+  }
+
   return (
-    <nav
-      className="px2-team-enter space-y-3"
-      aria-label={t("px2.team.workspace")}
-      data-team-workspace
-    >
+    <nav ref={root} className="space-y-3" aria-label={t("px2.team.workspace")} data-team-workspace>
       <Link
         to="/dashboard"
-        onClick={onNavigate}
+        onClick={back}
         className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-team-workspace-back
+        data-px2-fx="back"
       >
         <ArrowLeft className="size-4" aria-hidden />
         {t("px2.team.back")}
       </Link>
+      {/* PX 2.0 fechamento: no permanent "selected" outline — hover and keyboard focus only. */}
       <Link
         to="/team"
         onClick={onNavigate}
         aria-current={onDashboard ? "page" : undefined}
         aria-label={`${t("px2.team.openDashboard")}: ${team.name}`}
         title={team.name}
-        className={cn(
-          "flex items-center gap-3 rounded-md border border-sidebar-border bg-sidebar-accent/40 p-2 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          onDashboard && "border-primary/50 shadow-[inset_3px_0_0_0_var(--primary)]",
-        )}
+        className="flex items-center gap-3 rounded-md border border-sidebar-border bg-sidebar-accent/40 p-2 transition-colors hover:border-primary/40 hover:bg-sidebar-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-team-workspace-card
+        data-px2-fx="card"
       >
         <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-elevated">
           {team.logoUrl ? (
@@ -387,6 +461,19 @@ function TeamWorkspace({
           </span>
         </span>
       </Link>
+      {/* PX 2.0 fechamento: the workspace title — same icon and box as the main-menu "Times" row,
+          so the hand-over animation moves one continuous element. */}
+      <div
+        role="heading"
+        aria-level={2}
+        tabIndex={-1}
+        className="flex min-h-11 items-center gap-3 rounded-md border border-transparent px-3 py-2.5 text-sm font-semibold uppercase tracking-[0.12em] text-foreground focus:outline-none"
+        data-px2-fx="title"
+        data-team-workspace-title
+      >
+        {timesArea ? <timesArea.icon className="size-4 shrink-0 text-primary" aria-hidden /> : null}
+        <span className="truncate">{timesArea ? t(timesArea.labelKey) : "Times"}</span>
+      </div>
       <TeamSections items={items} section={section} onNavigate={onNavigate} workspace />
     </nav>
   );
@@ -399,7 +486,6 @@ function NavLinks({
   onNavigate?: (() => void) | undefined;
   compact?: boolean;
 }) {
-  const t = useT();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const active = areaOf(pathname);
   const section = activeSectionOf(pathname);
@@ -418,27 +504,134 @@ function NavLinks({
       />
     );
   return (
-    <nav className="space-y-4" aria-label={t("nav.mainLabel")}>
+    <MainNav
+      onNavigate={onNavigate}
+      compact={compact}
+      active={active}
+      section={section}
+      teamItems={teamNav.items}
+    />
+  );
+}
+
+function MainNav({
+  onNavigate,
+  compact,
+  active,
+  section,
+  teamItems,
+}: {
+  onNavigate?: (() => void) | undefined;
+  compact: boolean;
+  active: NavArea | null | undefined;
+  section: string | null;
+  teamItems: NavItem[];
+}) {
+  const t = useT();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const drawer = onNavigate !== undefined;
+  const root = useRef<HTMLElement>(null);
+  const leaving = useRef(false);
+
+  // Second half of "exit": the "Times" link descends from where the workspace title was, then
+  // the other items come back one by one.
+  useIsoLayoutEffect(() => {
+    const h = takeHandOver("exit", drawer);
+    const el = root.current;
+    if (!h || !el) return;
+    const link = el.querySelector<HTMLElement>('[data-nav-area="team"] a');
+    glideFrom(link, h.from);
+    arriveInSequence([...el.querySelectorAll('[data-px2-fx="main"]')], { x: -10 }, FX.arriveDelay);
+    if (document.activeElement === document.body) link?.focus({ preventScroll: true });
+  }, []);
+
+  // Membership is read (and cached) before the click whenever possible; it only decides whether
+  // to animate — the workspace itself still renders from the server state on /team.
+  const prefetchTeam = () =>
+    void queryClient.prefetchQuery({
+      queryKey: MY_TEAM_STATE_KEY,
+      queryFn: () => getMyTeamState(),
+      staleTime: 30_000,
+    });
+
+  // First half of "enter": the other items leave one by one; then the route changes.
+  async function enterTimes(e: ReactMouseEvent<HTMLAnchorElement>) {
+    const el = root.current;
+    if (
+      !el ||
+      compact ||
+      reducedMotion() ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey
+    ) {
+      onNavigate?.();
+      return;
+    }
+    e.preventDefault();
+    if (leaving.current) return;
+    leaving.current = true;
+    const startPath = window.location.pathname;
+    let state = queryClient.getQueryData<MyTeamState>(MY_TEAM_STATE_KEY) ?? null;
+    if (!state)
+      state = await Promise.race([
+        queryClient
+          .fetchQuery({ queryKey: MY_TEAM_STATE_KEY, queryFn: () => getMyTeamState() })
+          .catch(() => null),
+        new Promise<null>((r) => setTimeout(() => r(null), 800)),
+      ]);
+    const member = !!state && teamNavMode(toNavInput(state)) === "member";
+    if (!member) {
+      // No workspace to hand over to: a plain navigation (the main menu stays as it is).
+      leaving.current = false;
+      onNavigate?.();
+      void navigate({ to: "/team" });
+      return;
+    }
+    await leaveInSequence([...el.querySelectorAll('[data-px2-fx="main"]')], { x: -10 });
+    if (window.location.pathname !== startPath) return;
+    const from = rectOf(el.querySelector('[data-nav-area="team"] a'));
+    if (from) setHandOver({ kind: "enter", from, drawer });
+    void navigate({ to: "/team" });
+  }
+
+  return (
+    <nav ref={root} className="space-y-4" aria-label={t("nav.mainLabel")}>
       {NAV_CATEGORIES.filter((c) => c.areas.length > 0).map((category) => (
         <div key={category.id} data-nav-category={category.id}>
           {compact ? null : (
-            <p className="mb-1.5 px-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground/70">
+            <p
+              className="mb-1.5 px-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground/70"
+              data-px2-fx="main"
+            >
               {t(category.labelKey)}
             </p>
           )}
           <div className="space-y-1">
             {categoryAreas(category).map((area) => {
               const isActive = active?.id === area.id;
+              const times = area.id === "team";
               return (
-                <div key={area.id} data-nav-area={area.id} data-nav-active={isActive || undefined}>
-                  <AreaLink area={area} compact={compact} onNavigate={onNavigate} />
+                <div
+                  key={area.id}
+                  data-nav-area={area.id}
+                  data-nav-active={isActive || undefined}
+                  data-px2-fx={times ? "times" : "main"}
+                  onPointerEnter={times ? prefetchTeam : undefined}
+                  onFocusCapture={times ? prefetchTeam : undefined}
+                  onTouchStart={times ? prefetchTeam : undefined}
+                >
+                  <AreaLink
+                    area={area}
+                    compact={compact}
+                    onNavigate={onNavigate}
+                    onActivate={times && !isActive ? enterTimes : undefined}
+                  />
                   {isActive && area.sections && !compact ? (
-                    area.id === "team" ? (
-                      <TeamSections
-                        items={teamNav.items}
-                        section={section}
-                        onNavigate={onNavigate}
-                      />
+                    times ? (
+                      <TeamSections items={teamItems} section={section} onNavigate={onNavigate} />
                     ) : (
                       <ul className="mb-1 ml-7 mt-1 space-y-0.5 border-l border-sidebar-border pl-2">
                         {area.sections.map((sec) => (
@@ -800,7 +993,8 @@ function SidebarContent({
 
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useT();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // PX 2.0 fechamento: a Times hand-over started in the drawer finishes in the drawer.
+  const [mobileOpen, setMobileOpen] = useState(drawerHandOverPending);
   const [compact, setCompact] = useCompactSidebar();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigating = useRouterState({ select: (s) => s.status === "pending" });

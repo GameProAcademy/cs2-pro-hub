@@ -7,7 +7,7 @@ export const nav1Es = {
   "nav1.team.overview": "Visión general",
   "nav1.team.competition": "Competición",
   "nav1.team.preparation": "Preparación",
-  "nav1.team.roster": "Plantilla y fichajes",
+  "nav1.team.roster": "Plantilla",
   "nav1.team.operation": "Operación",
   "nav1.team.toggle": "Mostrar u ocultar {group}",
   "nav1.account.label": "Cuenta",

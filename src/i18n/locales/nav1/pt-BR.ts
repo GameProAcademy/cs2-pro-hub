@@ -7,7 +7,7 @@ export const nav1PtBR = {
   "nav1.team.overview": "Visão geral",
   "nav1.team.competition": "Competição",
   "nav1.team.preparation": "Preparação",
-  "nav1.team.roster": "Elenco e recrutamento",
+  "nav1.team.roster": "Elenco",
   "nav1.team.operation": "Operação",
   "nav1.team.toggle": "Mostrar ou ocultar {group}",
   "nav1.account.label": "Conta",

@@ -7,7 +7,7 @@ export const nav1Fr = {
   "nav1.team.overview": "Vue d'ensemble",
   "nav1.team.competition": "Compétition",
   "nav1.team.preparation": "Préparation",
-  "nav1.team.roster": "Effectif et recrutement",
+  "nav1.team.roster": "Effectif",
   "nav1.team.operation": "Organisation",
   "nav1.team.toggle": "Afficher ou masquer {group}",
   "nav1.account.label": "Compte",
