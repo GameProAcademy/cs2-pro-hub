@@ -557,6 +557,21 @@ The improvement is not proven. The measurement shows the peak is set by the larg
   - requires that value;
   - rejects an inventory whose non-empty `fields` equal `eventDiscovery.discoveredEventsRaw`, which is the old F12 shape.
 
+**Automated tests for the contract** (`src/lib/client-parser/__tests__/clientParser.test.ts`, added in the final verification):
+
+- `rejects pre-P1.1 updated-field semantics (F12)`;
+- `rejects updated-field inventory equal to the event inventory (F12)`;
+- `accepts a re-signed result whose property inventory differs from the event inventory (F12 control)`.
+
+Both rejection tests are re-signed, so only the F12 rule can reject them. A mutation check proves they test that rule: with both validator conditions removed, both tests fail (2 failed / 75 passed); with the conditions restored, all 77 pass.
+
+**WASM/Python equivalence on real demos is a reproducible laboratory check, not a CI test.** The demos are 112–416 MB, are not in the repository, and must not be downloaded in CI.
+
+- Scripts: `scripts/client-parser/lab/f12_python_reference.py` and `scripts/client-parser/lab/f12_equivalence.mjs`.
+- The script loads the committed artifact from `public/client-parser/demoparser2/0.42.2`.
+- It exits 0 only when both sets are equal and non-empty.
+- Re-run with the committed artifact during the final verification (`/tmp/p13/f12_committed_artifact.txt`): cache 980/980, mirage 984/984, nuke 985/985, all exit 0.
+
 **Equality with Python 0.42.2** (`/tmp/p12/f12_final_artifact.txt`):
 
 | Demo          | WASM | Python | Only WASM | Only Python |
@@ -686,6 +701,72 @@ Validated commit: `eb1500c5`.
 - POC dev-only;
 - Worker absent from the production bundle;
 - extension compatibility (no change to the extension or its message contract).
+
+### Final verification (after the owner's review)
+
+**PR #604 commits, in order** (GitHub `pulls/604/commits`):
+
+| Commit     | Content                  |
+| ---------- | ------------------------ |
+| `a14c3eab` | CI provenance workflow   |
+| `6ac0d1ea` | P1.1 implementation      |
+| `d4980133` | P1.1 report              |
+| `2f928cc2` | F12                      |
+| `eb1500c5` | G8                       |
+| `b1afc1e9` | complementary report     |
+| `ff7810f2` | CI results in the report |
+
+**Final-verification commit.** It adds the F12 validator tests, the F12 laboratory scripts and this subsection. It has no architecture change and no change to the WASM, the manifest, the runtime or the validator code.
+
+**Artifact sync**, checked on `ff7810f2`:
+
+| Source                                                                                                                | Value                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Committed `demoparser2_bg.wasm`                                                                                       | 3,278,679 bytes, sha256 `7b56a1efc39e10b6b22f05d4bdbd4c74f8ad2d107daaee85ef83d9b42b7e725b`                                    |
+| `artifact-manifest.json` `wasm`                                                                                       | same bytes and sha256                                                                                                         |
+| `clientParser.runtime.ts`                                                                                             | `CLIENT_WASM_BINARY_SHA256` and `CLIENT_WASM_BINARY_BYTES` are the same                                                       |
+| Glue                                                                                                                  | `08d78db4e8fa9b2557d248b5cf9910c2a3b4ddace50dff14e121e01a351b968a` in the file, the manifest and `CLIENT_WASM_BINDING_SHA256` |
+| CI provenance run [48750161274](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48750161274) on `ff7810f2` | two rebuilds produced `7b56a1ef…`; the verifier reported `"status": "PASS"`, `"problems": []`                                 |
+
+The verifier `scripts/client-parser/verify_demoparser2_wasm_0422.py` also checks the manifest's upstream identity, toolchain, sizes and hashes.
+
+**CI on `ff7810f2`:**
+
+| Workflow                            | Run                                                                                   | Result                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| P1.1 Browser WASM 0.42.2 Provenance | [48750161274](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48750161274) | success                                                                     |
+| Quality Gates                       | [48750161279](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48750161279) | success; all 5 jobs, including Main required gates and F553 R11.2 EXECUTION |
+| Queue Semantics Probe               | [48750161737](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48750161737) | success                                                                     |
+
+CI for the final-verification commit itself is recorded in the PR #604 body, because a commit cannot contain its own run ids.
+
+**Local checks on the final-verification commit:**
+
+| Check            | Result                            |
+| ---------------- | --------------------------------- |
+| `tsc`            | PASS                              |
+| `eslint .`       | 0 errors, 123 warnings, unchanged |
+| `vitest`         | 4576 passed, 2 skipped, 1 failed  |
+| Production build | `H3E91_BROWSER_PARSER_SEALED:783` |
+
+The single `vitest` failure is `uploadLifecycleConcurrency`, which needs `initdb` and is not available on this host. It passes in CI.
+
+**Production bundle:**
+
+- `.output/public/assets` contains no client-parser code.
+- The server bundle mentions the parser only in its static-file index of `public/client-parser/...`.
+
+**Scope.**
+
+- `CLIENT_DEMO_MAX_BYTES = 128 * 1024 * 1024` (`clientParser.types.ts:21`).
+- POC isolation: `src/components/pipeline/ClientParserPoc.tsx` is not imported outside tests. The route `src/routes/_authenticated/client-parser-poc.tsx` is unchanged by this PR and renders only `STATUS: FEATURE_DISABLED`.
+- The PR diff against `main` touches only:
+  - `.github/workflows`, `docs/client-parser`, `eslint.config.js`;
+  - `public/client-parser/demoparser2/0.42.2`;
+  - `scripts`;
+  - `src/components/pipeline` (the dev-only POC);
+  - `src/lib/client-parser`, `src/lib/pipeline/__tests__`.
+- It has no migration, no `supabase/` file, no `services/` (Python parser) file and no Metrics Engine file.
 
 ### G. Matriz final
 

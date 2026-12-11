@@ -431,11 +431,47 @@ describe("client parser compact contract", () => {
         }),
       ),
     ],
+    [
+      "pre-P1.1 updated-field semantics (F12)",
+      resign(
+        mutate((v) => {
+          (v.result.updatedFieldInventory as unknown as Record<string, unknown>)["semantics"] =
+            "WASM_RETURNS_GAME_EVENT_NAMES";
+        }),
+      ),
+    ],
+    [
+      "updated-field inventory equal to the event inventory (F12)",
+      resign(
+        mutate((v) => {
+          if (v.result.eventDiscovery.discoveredEventsRaw.length === 0)
+            throw new Error("fixture_events_missing");
+          v.result.updatedFieldInventory = {
+            ...v.result.updatedFieldInventory,
+            fields: [...v.result.eventDiscovery.discoveredEventsRaw],
+          };
+        }),
+      ),
+    ],
     ["missing result", { manifest: envelope().manifest }],
     ["wrong types", { result: "x", manifest: [] }],
   ])("rejects %s", (_name, value) =>
     expect(validateClientParserResult(value).accepted).toBe(false),
   );
+  it("accepts a re-signed result whose property inventory differs from the event inventory (F12 control)", () => {
+    const value = resign(
+      mutate((v) => {
+        v.result.updatedFieldInventory = {
+          ...v.result.updatedFieldInventory,
+          fields: ["CCSPlayerPawn.m_iHealth", "CCSPlayerPawn.m_vecOrigin"],
+        };
+      }),
+    );
+    expect(value.result.updatedFieldInventory.fields).not.toEqual(
+      value.result.eventDiscovery.discoveredEventsRaw,
+    );
+    expect(validateClientParserResult(value).accepted).toBe(true);
+  });
   it("rejects abusive nested objects", () => {
     let nested: Record<string, unknown> = {};
     const value = nested;
