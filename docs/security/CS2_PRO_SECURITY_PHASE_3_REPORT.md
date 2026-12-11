@@ -44,3 +44,42 @@ in client files, wiring of all 5 flows. ESLint 0 errors, TS 0, build OK.
 ## Status
 
 IMPLEMENTADO, NÃO VALIDADO (in production it stays inactive until steps 1–4).
+
+## Production validation — 2026-12-11 (after the owner configured the keys)
+
+Owner: widget `CS2 PRO Production` (Managed, hostnames `gamepro.network`, `www.gamepro.network`),
+secrets `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` in Lovable Cloud, CAPTCHA (Turnstile) enabled
+in Lovable Cloud → Users → Advanced. Keys were never printed, logged or committed.
+
+Finding during validation (fixed immediately): Lovable secrets reach the **live** app only after a
+publish. Until the publish of main `086a4bfb` (bundle `index-C66hu7Yc`, 2026-12-11 ~03:00 UTC) the live
+app rendered no widget and sent no token, so with CAPTCHA already on in the auth server new sign-ins,
+sign-ups and resets were being refused. After the publish the widget is served.
+
+| Test (production)                                                  | Expected                                          | Result                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Widget served on the live app                                      | script + widget, site key of `CS2 PRO Production` | ✅ api.js loaded; challenge URL carries the widget's 24-char site key (`…f_QN`) |
+| Auth server, sign-in, **no token**                                 | refused                                           | ✅ 400 captcha                                                                  |
+| Auth server, sign-in, **invalid token**                            | refused                                           | ✅ 400 captcha                                                                  |
+| Auth server, sign-in, **valid token** (non-existent probe account) | CAPTCHA passes, credentials refused               | ✅ 400 invalid credentials (captcha passed)                                     |
+| Auth server, **reused token**                                      | refused                                           | ✅ 400 captcha                                                                  |
+| Auth server, **expired token** (328 s old)                         | refused                                           | ✅ 400 captcha                                                                  |
+| Auth server, sign-up no token / invalid                            | refused, no account created                       | ✅ 400 captcha ×2                                                               |
+| Auth server, password reset no token / invalid                     | refused                                           | ✅ 400 captcha ×2                                                               |
+| Our server (support form), **invalid token**                       | refused, nothing stored                           | ✅ "Confirme a verificação anti-robô"; 0 rows                                   |
+| Our server, **valid token**                                        | accepted                                          | ✅ `{ok:true}`, 1 test row, support e-mail `accepted`                           |
+| Our server, **replayed token** (same request again)                | refused                                           | ✅ `reason: "captcha"`                                                          |
+| Logs                                                               | no token / key stored                             | ✅ `security_events` 0 rows matching key/token patterns                         |
+| Existing sessions (admins included)                                | keep working (refresh is not CAPTCHA-gated)       | ✅ signed-in test session kept working throughout                               |
+
+UX fix found by these tests (PR #599): an auth-server CAPTCHA refusal was shown as a generic error
+(sign-in/sign-up), as "senha atual incorreta" (password change) and as **"e-mail enviado"** (password
+reset). Now a dedicated message in 5 languages.
+
+Fail policy confirmed: auth flows are fail-closed at the auth server (no bypass); if Cloudflare is down
+the owner can switch CAPTCHA off in Lovable Cloud (sessions already open are unaffected); the support
+form tolerates only a Cloudflare outage/timeout and still applies its database limits.
+Not executed: a real password sign-in with a real account (I never type passwords) — the owner should
+sign in once in production; the widget is `interaction-only`, so most people see nothing.
+Mobile/5 languages: the widget follows the browser language; our messages exist in 5 languages
+(tests); a real mobile device was not available here.
