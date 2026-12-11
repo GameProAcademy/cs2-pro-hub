@@ -10,7 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireUploadAccess } from "@/lib/security/requireActiveAccount";
 import {
   classifyIdentityRpcError,
   confidenceScore,
@@ -72,7 +72,7 @@ const decisionSchema = z.object({
 
 /** Loads the job (RLS-scoped to its owner) plus the demo players detected. */
 export const getDemoIdentity = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => jobSchema.parse(input))
   .handler(async ({ data, context }): Promise<DemoIdentityView | null> => {
     const { supabase } = context;
@@ -152,7 +152,7 @@ export interface DeclareResult {
  * metrics/features/projection without duplicating canonical rows.
  */
 export const declareDemoPlayer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => declareSchema.parse(input))
   .handler(async ({ data, context }): Promise<DeclareResult> => {
     const { supabase, userId } = context;
@@ -275,7 +275,7 @@ export const declareDemoPlayer = createServerFn({ method: "POST" })
 
 /** Records confirmation or rejection of a strong automatic Steam match. */
 export const decideAutomaticDemoPlayer = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => decisionSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;

@@ -1398,6 +1398,10 @@ export const ptBR = {
   "sessions.endedOne": "Sessão encerrada.",
   "sessions.endedOthers": "As outras sessões foram encerradas.",
   "sessions.error": "Não foi possível concluir agora. Tente de novo.",
+  "pipeline.error.UPLOAD_RATE_LIMITED":
+    "Você enviou muitas demos em pouco tempo. Aguarde um pouco e tente de novo (limite: 20 por hora, 60 por dia).",
+  "pipeline.error.UPLOAD_CONCURRENCY_LIMIT":
+    "Você já tem 5 demos sendo enviadas ou processadas. Espere alguma terminar para enviar outra.",
 } as const;
 
 export type Dictionary = Record<keyof typeof ptBR, string>;

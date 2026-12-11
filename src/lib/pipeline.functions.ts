@@ -13,7 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { DEMO_BUCKET, MAX_DEMO_SIZE_BYTES, MIN_DEMO_SIZE_BYTES } from "@/config/pipeline";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireUploadAccess } from "@/lib/security/requireActiveAccount";
 import { parserUpgradeRequired } from "@/lib/pipeline/parserUpgrade";
 
 /** The parser revision this server pins (env override or the deployed default). */
@@ -83,12 +83,45 @@ export type ReplacementReason =
   | "parser_upgrade"
   | null;
 
+/**
+ * Security Program Phase 6: the file name is display-only (the storage path is always
+ * `{user_id}/{upload_id}.dem`), but it is still cleaned: no directory part, no control or
+ * bidirectional-override characters, at most 120 characters, and it must end in `.dem`.
+ */
+export function safeDemoFileName(raw: string): string | null {
+  const base = raw.split(/[\\/]/).pop() ?? "";
+  const clean = base
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "")
+    .trim();
+  if (!clean.toLowerCase().endsWith(".dem") || clean.length < 5) return null;
+  if (clean.length <= 120) return clean;
+  return `${clean.slice(0, 116)}.dem`;
+}
+
+/** Maps the database quota errors (Phase 6, G1) to stable codes; null for anything else. */
+export function uploadQuotaError(
+  error: unknown,
+): { code: "UPLOAD_RATE_LIMITED" | "UPLOAD_CONCURRENCY_LIMIT"; retryAfter: number } | null {
+  const e = (error ?? {}) as { message?: unknown; hint?: unknown };
+  const msg = typeof e.message === "string" ? e.message : "";
+  const code =
+    msg === "UPLOAD_RATE_LIMITED"
+      ? "UPLOAD_RATE_LIMITED"
+      : msg === "UPLOAD_CONCURRENCY_LIMIT"
+        ? "UPLOAD_CONCURRENCY_LIMIT"
+        : null;
+  if (!code) return null;
+  const m = typeof e.hint === "string" ? /retry_after=(\d+)/.exec(e.hint) : null;
+  return { code, retryAfter: m ? Math.min(Number(m[1]), 86_400) : 300 };
+}
+
 const createSchema = z.object({
   fileName: z
     .string()
     .min(5)
     .max(255)
-    .refine((value) => value.toLowerCase().endsWith(".dem"), "INVALID_DEMO_FORMAT"),
+    .refine((value) => safeDemoFileName(value) !== null, "INVALID_DEMO_FORMAT"),
   fileSize: z.number().int().min(MIN_DEMO_SIZE_BYTES).max(MAX_DEMO_SIZE_BYTES),
   demoSha256: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -106,7 +139,7 @@ export type DuplicateStatus = "processed" | "pending" | "failed" | "cancelled" |
  * error codes) is set by the backend only and never accepted from the browser.
  */
 export const createDemoUpload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => createSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
@@ -117,13 +150,33 @@ export const createDemoUpload = createServerFn({ method: "POST" })
     // content again can never succeed: refuse before any upload or parse is spent.
     const { assertDemoContentNotQuarantined } = await import("@/lib/pipeline/quarantine.server");
     await assertDemoContentNotQuarantined(supabaseAdmin, data.demoSha256);
+    const fileName = safeDemoFileName(data.fileName) ?? "demo.dem";
     const { data: reserved, error } = await supabaseAdmin.rpc("reserve_demo_upload", {
       _user_id: userId,
       _upload_id: uploadId,
-      _file_name: data.fileName,
+      _file_name: fileName,
       _file_size: data.fileSize,
       _demo_sha256: data.demoSha256,
     });
+    const quota = uploadQuotaError(error);
+    if (quota) {
+      // Phase 6 (G1): the per-player limit is enforced by the database trigger; record it here
+      // (an event written inside the refused insert would roll back with it).
+      const { recordSecurityEvent } = await import("@/lib/security/securityEvents.server");
+      await recordSecurityEvent({
+        type:
+          quota.code === "UPLOAD_RATE_LIMITED"
+            ? "upload.rate_limited"
+            : "upload.concurrency_limited",
+        severity: "warning",
+        outcome: "limited",
+        source: "pipeline",
+        userId,
+        resource: "uploads",
+        context: { retry_after: quota.retryAfter },
+      });
+      throw new Error(`${quota.code}:${quota.retryAfter}`);
+    }
     if (error || !reserved || typeof reserved !== "object" || Array.isArray(reserved)) {
       throw new Error("UPLOAD_REGISTRATION_FAILED");
     }
@@ -148,7 +201,7 @@ export const createDemoUpload = createServerFn({ method: "POST" })
             _user_id: userId,
             _demo_sha256: data.demoSha256,
             _upload_id: uploadId,
-            _file_name: data.fileName,
+            _file_name: fileName,
             _file_size: data.fileSize,
             _expected_parser_revision: expectedRevision,
           } as never,
@@ -204,7 +257,7 @@ export const createDemoUpload = createServerFn({ method: "POST" })
  * processes the job later, and the UI polls the job status.
  */
 export const enqueueDemoJob = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => z.object({ uploadId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -229,11 +282,34 @@ export const enqueueDemoJob = createServerFn({ method: "POST" })
       .eq("upload_id", upload.id)
       .maybeSingle();
 
-    // The file must really be in the private bucket before a job is queued.
+    // The file must really be in the private bucket before a job is queued — complete (same size
+    // as declared: empty / truncated uploads stop here) and really a CS2 demo (first 8 bytes),
+    // whatever its name or MIME type said (Security Program Phase 6).
     if (!existingJob) {
-      const { demoExists } = await import("@/lib/pipeline/storage.server");
+      const { demoExists, readDemoHeader, hasCs2DemoMagic } =
+        await import("@/lib/pipeline/storage.server");
       const stored = await demoExists(upload.storage_path);
       if (!stored) throw new Error("DEMO_NOT_FOUND");
+      const reject = async (reason: string) => {
+        const { recordSecurityEvent } = await import("@/lib/security/securityEvents.server");
+        await recordSecurityEvent({
+          type: "upload.rejected",
+          severity: "warning",
+          outcome: "denied",
+          source: "pipeline",
+          userId,
+          resource: "uploads",
+          context: { reason },
+        });
+      };
+      if (stored.size > 0 && upload.file_size && stored.size !== Number(upload.file_size)) {
+        await reject("size_mismatch");
+        throw new Error("FILE_SIZE_MISMATCH");
+      }
+      if (hasCs2DemoMagic(await readDemoHeader(upload.storage_path)) === false) {
+        await reject("not_cs2_demo");
+        throw new Error("INVALID_DEMO_FORMAT");
+      }
     }
 
     const { data: enqueued, error } = await supabaseAdmin.rpc("enqueue_demo_job", {
@@ -347,7 +423,7 @@ const JOB_COLUMNS =
   "id, upload_id, status, stage, error_code, retry_count, max_retries, match_id, storage_deleted_at, extraction_confidence, partial_parse, rounds_valid, match_integrity, attachment_state, attachment_reason, attachment_method, attachment_source, attachment_confidence_label, attachment_confirmation_status, attachment_participant_key, observed_nickname, queued_at, finished_at, attempt_number, supersedes_job_id, superseded_by_job_id, replacement_reason, parser_revision";
 
 export const getDemoJobStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }): Promise<DemoJobView | null> => {
     const { data: row, error: rowError } = await context.supabase
@@ -378,7 +454,7 @@ export const getDemoJobStatus = createServerFn({ method: "POST" })
 
 /** Player's own processing history. RLS scopes it to the signed-in user. */
 export const listMyDemoJobs = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .handler(async ({ context }): Promise<DemoJobView[]> => {
     const { data, error: jobsError } = await context.supabase
       .from("demo_jobs")
@@ -419,7 +495,7 @@ export const listMyDemoJobs = createServerFn({ method: "GET" })
 
 /** Re-dispatches a transient failure within the same immutable upload attempt. */
 export const retryMyDemoJob = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: job } = await context.supabase
@@ -475,7 +551,7 @@ export const retryMyDemoJob = createServerFn({ method: "POST" })
  * through the normal lifecycle. The previous job, match, evidence and history are kept.
  */
 export const reprocessDemoWithCurrentParser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
@@ -581,7 +657,7 @@ export const reprocessDemoWithCurrentParser = createServerFn({ method: "POST" })
 
 /** Persistently cancels a job owned by the signed-in player. */
 export const cancelMyDemoJob = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => z.object({ jobId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: owned } = await context.supabase
@@ -671,7 +747,7 @@ export interface ProblemReportResult {
  * page path and an optional note; category/code/stage come from the job row.
  */
 export const reportDemoProblem = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) =>
     z
       .object({

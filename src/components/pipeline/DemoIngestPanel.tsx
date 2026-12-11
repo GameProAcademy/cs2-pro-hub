@@ -102,6 +102,8 @@ function errorKey(code: string | null): TranslationKey {
     "pipeline.error.JOB_DEADLINE_EXCEEDED",
     "pipeline.error.PARSER_PAYLOAD_TOO_LARGE",
     "pipeline.error.RAW_AUDIT_BLOCKED",
+    "pipeline.error.UPLOAD_RATE_LIMITED",
+    "pipeline.error.UPLOAD_CONCURRENCY_LIMIT",
     "pipeline.error.PROCESSING_ERROR",
   ];
   const candidate = `pipeline.error.${code ?? "PROCESSING_ERROR"}` as TranslationKey;

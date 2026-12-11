@@ -8,17 +8,24 @@
  * (`caller_account_access()`: live session in auth.sessions + profile status), and refuses anything
  * but 'full'.
  *
- * Exceptions (they keep plain `requireSupabaseAuth`, see ACTIVE_ACCOUNT_EXEMPT): sign-in / reactivation
- * and the upload pipeline, which the restricted reactivation session needs. The database applies its
- * own limits to those (restrictive policies + PostgREST pre-request check).
+ * Exceptions (they keep plain `requireSupabaseAuth`, see ACTIVE_ACCOUNT_EXEMPT): sign-in /
+ * reactivation. The upload pipeline uses `requireUploadAccess` ('full' or 'reactivation').
  */
 import { createMiddleware } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /** Server-function modules that must keep working for the restricted reactivation session. */
-export const ACTIVE_ACCOUNT_EXEMPT = [
-  "src/lib/account/accountLifecycle.functions.ts",
+export const ACTIVE_ACCOUNT_EXEMPT = ["src/lib/account/accountLifecycle.functions.ts"] as const;
+
+/**
+ * Security Program Phase 6: the upload pipeline used to keep plain `requireSupabaseAuth`, so a
+ * revoked / deactivated session (whose token signature is still valid for up to an hour) or a
+ * session still owing its second step could reach functions that write with the service role
+ * (e.g. reserving uploads). These modules now require a live session of an account in 'full' or
+ * 'reactivation' state — exactly what the storage policy for demos already allowed.
+ */
+export const UPLOAD_ACCESS_MODULES = [
   "src/lib/pipeline.functions.ts",
   "src/lib/pipeline-identity.functions.ts",
   "src/lib/client-parser/clientParser.functions.ts",
@@ -48,6 +55,26 @@ export async function assertActiveAccount(client: unknown): Promise<void> {
   // Fail closed: anything but a confirmed 'full' is refused.
   if (access !== "full") throw new Error(ACCOUNT_INACTIVE_ERROR);
 }
+
+/** 'full' or 'reactivation' only (fail closed on anything else, including errors). */
+export async function assertUploadAccess(client: unknown): Promise<void> {
+  let access: unknown = null;
+  try {
+    const { data, error } = await (client as AccessRpc).rpc("caller_account_access");
+    access = error ? null : data;
+  } catch {
+    access = null;
+  }
+  if (access === "mfa_required") throw new Error(MFA_REQUIRED_ERROR);
+  if (access !== "full" && access !== "reactivation") throw new Error(ACCOUNT_INACTIVE_ERROR);
+}
+
+export const requireUploadAccess = createMiddleware({ type: "function" })
+  .middleware([requireSupabaseAuth])
+  .server(async ({ next, context }) => {
+    await assertUploadAccess(context.supabase);
+    return next();
+  });
 
 export const requireActiveAccount = createMiddleware({ type: "function" })
   .middleware([requireSupabaseAuth])

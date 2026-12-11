@@ -149,7 +149,9 @@ describe("demo upload lifecycle idempotency", () => {
     expect(clientSource).toContain(
       'slot.duplicate && slot.duplicateStatus === "pending" && !slot.existingJobId',
     );
-    expect(clientSource).toContain("dependencies.enqueue({ data: { uploadId: slot.uploadId } })");
+    // Phase 6: every enqueue goes through the wrapper that maps the server's file checks.
+    expect(clientSource).toContain("enqueueChecked(dependencies, slot.uploadId)");
+    expect(clientSource).toContain("return await dependencies.enqueue({ data: { uploadId } });");
   });
 
   it("rejects malformed SHA values before database mutation", () => {

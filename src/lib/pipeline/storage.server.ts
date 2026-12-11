@@ -76,6 +76,47 @@ export async function demoExists(storagePath: string): Promise<{ size: number } 
   return { size };
 }
 
+/** "PBDEMS2\0" — the first 8 bytes of every CS2 demo. */
+export const CS2_DEMO_MAGIC = new Uint8Array([0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00]);
+
+/**
+ * Security Program Phase 6: reads ONLY the first 8 bytes of a stored demo (signed URL valid 60 s,
+ * HTTP Range) so a renamed non-demo file is refused before a parser job is queued. Returns null
+ * when the bytes cannot be read (the caller then leaves the decision to the worker, which checks
+ * the same magic before parsing).
+ */
+export async function readDemoHeader(
+  storagePath: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Uint8Array | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.storage
+      .from(DEMO_BUCKET)
+      .createSignedUrl(storagePath, 60);
+    if (error || !data?.signedUrl) return null;
+    const res = await fetchImpl(data.signedUrl, {
+      headers: { Range: "bytes=0-7" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok || !res.body) return null;
+    // Read just the first chunk (never the whole object), then stop the transfer.
+    const reader = res.body.getReader();
+    const { value } = await reader.read();
+    await reader.cancel().catch(() => undefined);
+    return value ? value.slice(0, 8) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasCs2DemoMagic(header: Uint8Array | null): boolean | null {
+  if (!header) return null;
+  if (header.length < CS2_DEMO_MAGIC.length) return false;
+  return CS2_DEMO_MAGIC.every((b, i) => header[i] === b);
+}
+
 export type DemoDeletionOutcome = "DELETE_VERIFIED" | "ALREADY_ABSENT";
 
 export function assertDemoStoragePath(storagePath: string, userId: string, uploadId: string): void {

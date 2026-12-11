@@ -1372,4 +1372,8 @@ export const en: Dictionary = {
   "sessions.endedOne": "Session ended.",
   "sessions.endedOthers": "The other sessions were ended.",
   "sessions.error": "That could not be completed right now. Please try again.",
+  "pipeline.error.UPLOAD_RATE_LIMITED":
+    "You sent many demos in a short time. Wait a little and try again (limit: 20 per hour, 60 per day).",
+  "pipeline.error.UPLOAD_CONCURRENCY_LIMIT":
+    "You already have 5 demos uploading or processing. Wait for one to finish before sending another.",
 };

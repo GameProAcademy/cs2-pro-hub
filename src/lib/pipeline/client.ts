@@ -22,6 +22,8 @@ export type ClientUploadError =
   | "INVALID_DEMO_FORMAT"
   | "STORAGE_ERROR"
   | "CANONICAL_MATCH_QUARANTINED"
+  | "UPLOAD_RATE_LIMITED"
+  | "UPLOAD_CONCURRENCY_LIMIT"
   | "PROCESSING_ERROR";
 
 export class DemoUploadError extends Error {
@@ -109,6 +111,21 @@ export async function submitDemo(
   return submitDemoWithDependencies(file, options, submitDemoDependencies);
 }
 
+/** Enqueue, with the server's file checks (Phase 6) mapped to the player's messages. */
+async function enqueueChecked(dependencies: SubmitDemoDependencies, uploadId: string) {
+  try {
+    return await dependencies.enqueue({ data: { uploadId } });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("INVALID_DEMO_FORMAT")) {
+      throw new DemoUploadError("INVALID_DEMO_FORMAT", "server_magic_check");
+    }
+    if (error instanceof Error && error.message.includes("FILE_SIZE_MISMATCH")) {
+      throw new DemoUploadError("STORAGE_ERROR", "FILE_SIZE_MISMATCH");
+    }
+    throw error;
+  }
+}
+
 /** Testable orchestration seam; production always uses the dependencies above. */
 export async function submitDemoWithDependencies(
   file: File,
@@ -130,6 +147,12 @@ export async function submitDemoWithDependencies(
       // keeps propagating unchanged.
       if (error instanceof Error && error.message.includes("CANONICAL_MATCH_QUARANTINED")) {
         throw new DemoUploadError("CANONICAL_MATCH_QUARANTINED");
+      }
+      // Security Program Phase 6 (G1): per-player reservation limits enforced by the database.
+      for (const code of ["UPLOAD_RATE_LIMITED", "UPLOAD_CONCURRENCY_LIMIT"] as const) {
+        if (error instanceof Error && error.message.includes(code)) {
+          throw new DemoUploadError(code, /:(\d+)/.exec(error.message)?.[1]);
+        }
       }
       throw error;
     });
@@ -176,7 +199,7 @@ export async function submitDemoWithDependencies(
       );
     }
 
-    const job = await dependencies.enqueue({ data: { uploadId: slot.uploadId } });
+    const job = await enqueueChecked(dependencies, slot.uploadId);
     options.onProgress?.({
       state: "completed",
       bytesSent: file.size,
@@ -200,7 +223,7 @@ export async function submitDemoWithDependencies(
     // uploaded reservation, is idempotent if the first request already won,
     // and fails closed while the object is unavailable.
     try {
-      const job = await dependencies.enqueue({ data: { uploadId: slot.uploadId } });
+      const job = await enqueueChecked(dependencies, slot.uploadId);
       options.onProgress?.({
         state: "completed",
         bytesSent: file.size,
@@ -262,7 +285,7 @@ export async function submitDemoWithDependencies(
     );
   }
 
-  const job = await dependencies.enqueue({ data: { uploadId: slot.uploadId } });
+  const job = await enqueueChecked(dependencies, slot.uploadId);
   options.onProgress?.({
     state: "completed",
     bytesSent: file.size,
