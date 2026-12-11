@@ -23,6 +23,7 @@ import type { Database } from "@/integrations/supabase/types";
 import {
   buildCoachFacts,
   buildCoachMessages,
+  coachSystemPrompt,
   coachDnaReadings,
   EMPTY_DECLARED,
   type CoachDeclaredProfile,
@@ -47,6 +48,7 @@ import {
   stripChatbotPhrases,
   type CoachAddress,
 } from "@/lib/coach/coachPersona";
+import { guardCoachLeaks } from "@/lib/coach/coachLeakGuard";
 import { guardCoachReply, guardTag } from "@/lib/coach/coachReplyGuard";
 import { coachSendFlow } from "@/lib/coach/coachSendFlow";
 import { buildXRay } from "@/lib/diagnostics/xray";
@@ -652,7 +654,25 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             input.locale,
             identity ? personaById(identity.persona).nick : null,
           );
-          const content = answered.text.trim();
+          // Security Program Phase 7: no internal rules, facts block or secret-shaped text leaves.
+          const leak = guardCoachLeaks(
+            answered.text.trim(),
+            coachSystemPrompt(input.locale),
+            input.locale,
+          );
+          if (leak.promptLeak || leak.secrets > 0) {
+            const { recordSecurityEvent } = await import("@/lib/security/securityEvents.server");
+            await recordSecurityEvent({
+              type: "coach.output_blocked",
+              severity: "warning",
+              outcome: "denied",
+              source: "coach",
+              userId: context.userId,
+              requestId: correlationId,
+              context: { prompt_leak: leak.promptLeak, secrets: leak.secrets },
+            });
+          }
+          const content = leak.text.trim();
           if (Object.values(guarded.removed).some((n) => n > 0))
             console.info("[ai-coach] reply guarded", { correlationId, ...guarded.removed });
           if (persona.removed || named.removed)
@@ -679,7 +699,20 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           };
         },
       });
-      if (!result.ok) return result as CoachSendResult;
+      if (!result.ok) {
+        if (result.error === "COACH_RATE_LIMITED") {
+          const { recordSecurityEvent } = await import("@/lib/security/securityEvents.server");
+          await recordSecurityEvent({
+            type: "coach.rate_limited",
+            severity: "info",
+            outcome: "limited",
+            source: "coach",
+            userId: context.userId,
+            requestId,
+          });
+        }
+        return result as CoachSendResult;
+      }
       // A fresh reply is built by the flow without its context_type: attach the identity it was
       // generated with (a replayed pair already carries the one parsed from its stored tag).
       const coachView = result.coach as CoachMessageView;
