@@ -1,5 +1,7 @@
 # PX 2.0 — CS2 PRO Platform Experience 2.0
 
+> **Estado final:** ver `docs/px2/FECHAMENTO.md` (PRs #606–#611, bundle `index-A5ef1lMu`). As seções abaixo são o registro da primeira entrega.
+
 Data: 2026-12-11 (America/Sao_Paulo) · sessão `session_012i4uaf82YyjhPZuSt2ZHhn`
 
 ## PRs e publicação
