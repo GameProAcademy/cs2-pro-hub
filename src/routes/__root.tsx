@@ -85,13 +85,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CS2 PRO AI COACH" },
+      { title: "CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Plataforma de análise de performance e treinamento personalizado para Counter-Strike 2.",
       },
-      { property: "og:title", content: "CS2 PRO AI COACH" },
+      { property: "og:title", content: "CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Dados, diagnóstico e treinamento para jogadores de Counter-Strike 2.",

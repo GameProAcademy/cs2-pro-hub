@@ -32,13 +32,13 @@ export const Route = createFileRoute("/_authenticated/analysis")({
   },
   head: () => ({
     meta: [
-      { title: "Meu Raio-X — CS2 PRO AI COACH" },
+      { title: "Meu Raio-X — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Diagnóstico completo da sua performance: pontos fortes, pontos de melhoria, evidências e prioridade #1.",
       },
-      { property: "og:title", content: "Meu Raio-X — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Meu Raio-X — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "O diagnóstico que transforma métricas em plano de ação.",

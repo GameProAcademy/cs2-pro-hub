@@ -20,13 +20,13 @@ import type { TrainingPlan } from "@/types";
 export const Route = createFileRoute("/_authenticated/training")({
   head: () => ({
     meta: [
-      { title: "Meu Treinamento — CS2 PRO AI COACH" },
+      { title: "Meu Treinamento — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Plano adaptativo de 30, 60 e 90 dias com aulas recomendadas do CS2 PRO para corrigir pontos de melhoria.",
       },
-      { property: "og:title", content: "Meu Treinamento — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Meu Treinamento — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Correção, desenvolvimento e consolidação — com conteúdo recomendado por etapa.",

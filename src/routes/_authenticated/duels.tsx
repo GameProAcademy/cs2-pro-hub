@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/duels")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: "Confrontos — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Confrontos — CS2 PRO INSIGHTS" }] }),
   component: DuelsPage,
 });
 

@@ -9,7 +9,7 @@ import { useT } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/scout")({
-  head: () => ({ meta: [{ title: "Buscar Jogadores — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Buscar Jogadores — CS2 PRO INSIGHTS" }] }),
   component: TeamScoutPage,
 });
 

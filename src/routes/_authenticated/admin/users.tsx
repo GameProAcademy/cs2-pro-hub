@@ -57,12 +57,12 @@ export const Route = createFileRoute("/_authenticated/admin/users")({
   validateSearch: validateUsersSearch,
   head: () => ({
     meta: [
-      { title: "Usuários — Administração CS2 PRO AI COACH" },
+      { title: "Usuários — Administração CS2 PRO INSIGHTS" },
       {
         name: "description",
-        content: "Gestão de contas, roles e status dos usuários do CS2 PRO AI COACH.",
+        content: "Gestão de contas, roles e status dos usuários do CS2 PRO INSIGHTS.",
       },
-      { property: "og:title", content: "Usuários — Administração CS2 PRO AI COACH" },
+      { property: "og:title", content: "Usuários — Administração CS2 PRO INSIGHTS" },
       { property: "og:description", content: "Busca, filtros e edição segura de usuários." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

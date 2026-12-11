@@ -34,13 +34,13 @@ import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
 export const Route = createFileRoute("/_authenticated/performance")({
   head: () => ({
     meta: [
-      { title: "Performance — CS2 PRO AI COACH" },
+      { title: "Performance — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "K/D, ADR, KAST, HS%, opening duels, clutches e desempenho por mapa em uma única visão.",
       },
-      { property: "og:title", content: "Performance — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Performance — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Métricas detalhadas de performance competitiva em CS2.",

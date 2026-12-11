@@ -9,7 +9,8 @@ import { MetricCard } from "@/components/common/MetricCard";
 import { PageHeader } from "@/components/common/PageHeader";
 import { useAccount } from "@/hooks/useAccount";
 import { usePlayerProfile } from "@/hooks/usePlayerProfile";
-import { dayPeriod } from "@/lib/greeting";
+import { canonicalNick } from "@/lib/playerNick";
+import { dayPeriod, msUntilNextPeriod, PERIOD_EMOJI } from "@/lib/greeting";
 import { AppShell } from "@/components/layout/AppShell";
 import { useStartPanelRedirect } from "@/components/team/useStartPanelRedirect";
 import { MapPoolCard } from "@/components/real/MapPool";
@@ -50,13 +51,13 @@ import { ArsenalDashboardStrip } from "@/components/arsenal/ArsenalDashboard";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — CS2 PRO AI COACH" },
+      { title: "Dashboard — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Visão geral do seu CS2 PRO Score, Player DNA, pontos de melhoria, pontos fortes e últimas partidas.",
       },
-      { property: "og:title", content: "Dashboard — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Dashboard — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Score, DNA e diagnóstico de performance em Counter-Strike 2.",
@@ -74,12 +75,23 @@ function GreetingHeader() {
   const { data: player } = usePlayerProfile();
   const [period, setPeriod] = useState<ReturnType<typeof dayPeriod> | null>(null);
   useEffect(() => setPeriod(dayPeriod(new Date().getHours())), []);
-  const nick =
-    player?.nickname?.trim() || account?.nickname?.trim() || account?.display_name?.trim() || "";
+  // PX 2.0: a page left open across a boundary updates itself — one timeout, re-armed per period.
+  useEffect(() => {
+    if (!period) return;
+    const id = window.setTimeout(
+      () => setPeriod(dayPeriod(new Date().getHours())),
+      msUntilNextPeriod(new Date()),
+    );
+    return () => window.clearTimeout(id);
+  }, [period]);
+  // PX 2.0: one nickname rule shared with the sidebar footer (src/lib/playerNick.ts).
+  const nick = canonicalNick(player, account) ?? account?.display_name?.trim() ?? "";
   const hello = nick
     ? t("vgl52.greeting.hello").replace("{nick}", nick)
     : t("vgl52.greeting.helloAnon");
-  const title = period ? `${hello} ${t(`vgl52.greeting.${period}`)}` : hello;
+  const title = period
+    ? `${PERIOD_EMOJI[period]} ${hello} ${t(`vgl52.greeting.${period}`)}`
+    : hello;
   return (
     <div data-dashboard-greeting={period ?? "pending"}>
       <PageHeader

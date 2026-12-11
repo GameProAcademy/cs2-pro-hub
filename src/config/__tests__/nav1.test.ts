@@ -210,12 +210,16 @@ describe("shell wiring", () => {
       /prefers-reduced-motion: reduce\)\s*\{\s*\.nav1-logo-enter\s*\{\s*animation: none;/,
     );
   });
-  it("compact account: avatar, nickname, account id; options Ver perfil, Conectar contas, Sair", () => {
+  it("compact account: avatar, canonical nick (PX 2.0, no internal id / e-mail); options Ver perfil, Conectar contas, Sair", () => {
     const block = shell.slice(
       shell.indexOf("function AccountBlock"),
       shell.indexOf("function SidebarContent"),
     );
-    expect(block).toContain('t("nav1.account.id")');
+    expect(block).toContain("canonicalNick(player, account)");
+    expect(block).toContain('t("nav1.account.noNick")');
+    expect(block).toContain("title={name}");
+    expect(block).not.toContain('t("nav1.account.id")');
+    expect(block).not.toMatch(/account\?\.email|publicId|steam_?id/i);
     expect(block).toContain("aria-expanded={open}");
     expect(block.indexOf("vgl52.nav.viewProfile")).toBeLessThan(
       block.indexOf("<ConnectedAccountsButton"),

@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "CS2 PRO AI Coach",
+  "name": "CS2 PRO Insights",
   "short_name": "CS2 PRO",
   "description": "Performance analytics and training for Counter-Strike 2.",
   "start_url": "/dashboard?source=pwa",

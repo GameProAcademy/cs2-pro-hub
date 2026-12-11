@@ -7,7 +7,7 @@ import { MyTeamInvites } from "@/components/team/MyTeamInvites";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/team/invites")({
-  head: () => ({ meta: [{ title: "Convites de times — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Convites de times — CS2 PRO INSIGHTS" }] }),
   component: TeamInvitesPage,
 });
 

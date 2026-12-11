@@ -48,8 +48,8 @@ import {
   type TeamGroupId,
 } from "@/config/navCatalog";
 import type { NavArea, NavItem } from "@/config/navigation";
-import { getMyPublicProfileSettings } from "@/lib/publicProfile.functions";
-import { PUBLIC_PROFILE_SETTINGS_KEY } from "@/components/profile/PublicProfileToggle";
+import { usePlayerProfile } from "@/hooks/usePlayerProfile";
+import { canonicalNick } from "@/lib/playerNick";
 import { useT } from "@/i18n";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { useAccount } from "@/hooks/useAccount";
@@ -517,16 +517,16 @@ function AccountBlock({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: account } = useAccount();
-  const publicSettings = useQuery({
-    queryKey: PUBLIC_PROFILE_SETTINGS_KEY,
-    queryFn: () => getMyPublicProfileSettings(),
-    enabled: !DEMO_DATA,
-    staleTime: 5 * 60_000,
-  });
+  // PX 2.0: the footer shows the canonical player nick (same rule as the Dashboard greeting),
+  // never the e-mail, the Steam 64-bit id or any internal identifier.
+  const { data: player } = usePlayerProfile();
+  const nick = canonicalNick(player, account);
   const onAccountPage = isOnPath(pathname, "/profile") || isOnPath(pathname, "/connected-accounts");
   const [open, setOpen] = useState(onAccountPage);
-  const name = account?.nickname || account?.display_name || account?.email || "—";
-  const publicId = publicSettings.data?.publicId ?? null;
+  const displayName = account?.display_name?.trim() || null;
+  const name = nick ?? displayName ?? t("nav1.account.noNick");
+  // The account's display name stays as a second line only when it adds information.
+  const secondary = nick && displayName && displayName !== nick ? displayName : null;
   const avatar = (
     <UserAvatar
       source={account?.avatar_url ?? null}
@@ -571,10 +571,16 @@ function AccountBlock({
         >
           {avatar}
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">{name}</p>
-            {publicId ? (
-              <p className="truncate font-mono text-xs text-muted-foreground" data-nav-account-id>
-                {fill(t("nav1.account.id"), { id: publicId })}
+            <p
+              className="truncate text-sm font-medium text-foreground"
+              title={name}
+              data-nav-account-nick={nick ? "set" : "fallback"}
+            >
+              {name}
+            </p>
+            {secondary ? (
+              <p className="truncate text-xs text-muted-foreground" title={secondary}>
+                {secondary}
               </p>
             ) : null}
           </div>

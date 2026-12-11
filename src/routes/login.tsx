@@ -22,13 +22,13 @@ import { finishSignIn } from "@/lib/security/postSignIn";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Entrar — CS2 PRO AI COACH" },
+      { title: "Entrar — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
-          "Acesse o CS2 PRO AI COACH e acompanhe sua análise de performance em Counter-Strike 2.",
+          "Acesse o CS2 PRO INSIGHTS e acompanhe sua análise de performance em Counter-Strike 2.",
       },
-      { property: "og:title", content: "Entrar — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Entrar — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Plataforma de análise de performance e treinamento personalizado para CS2.",

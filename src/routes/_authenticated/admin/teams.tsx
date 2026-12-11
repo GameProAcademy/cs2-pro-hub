@@ -7,7 +7,7 @@ import { useT } from "@/i18n";
 
 /** CS2 PRO TIMES — "Gestão de Times" (admin master only; every action re-checked by the RPCs). */
 export const Route = createFileRoute("/_authenticated/admin/teams")({
-  head: () => ({ meta: [{ title: "Gestão de Times — Administração CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Gestão de Times — Administração CS2 PRO INSIGHTS" }] }),
   component: AdminTeamsPage,
 });
 

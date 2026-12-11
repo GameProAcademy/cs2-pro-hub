@@ -86,7 +86,7 @@ export const fr: Dictionary = {
   ...m3Fr,
   ...scoreFr,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO AI COACH",
+  "brand.ariaLabel": "CS2 PRO INSIGHTS",
   "brand.tagline": "Analyse de performance et entraînement pour Counter-Strike 2",
 
   "nav.mainLabel": "Navigation principale",
@@ -494,7 +494,7 @@ export const fr: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Retour à l'app",
   "admin.overview.title": "Vue d'ensemble",
-  "admin.overview.subtitle": "Chiffres réels de la plateforme CS2 PRO AI COACH.",
+  "admin.overview.subtitle": "Chiffres réels de la plateforme CS2 PRO INSIGHTS.",
   "admin.users.title": "Utilisateurs",
   "admin.users.subtitle": "Gestion des comptes, rôles et statuts.",
   "admin.audit.title": "Journal d'audit",
@@ -1379,8 +1379,7 @@ export const fr: Dictionary = {
   "mfa.title": "Vérification en deux étapes",
   "mfa.subtitle":
     "En plus du mot de passe, la connexion demande un code à 6 chiffres envoyé à votre adresse e-mail.",
-  "mfa.optional":
-    "Elle est facultative. Sans elle, votre compte fonctionne normalement, comptes administrateur compris.",
+  "mfa.optional": "Elle est facultative, pour plus de sécurité.",
   "mfa.strengthNote":
     "Elle protège contre une personne qui ne connaît que votre mot de passe. Elle n'équivaut pas à une clé de sécurité physique : protégez aussi l'accès à votre e-mail.",
   "mfa.toggleLabel": "Code par e-mail à la connexion",
