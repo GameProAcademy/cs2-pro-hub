@@ -777,3 +777,31 @@ The single `vitest` failure is `uploadLifecycleConcurrency`, which needs `initdb
 | F12 `listUpdatedFields` semantics | Divergent (event names) | **PASS**                          | §C; `/tmp/p12/f12_final_artifact.txt`; run 48746249478        | Cost: +15–48 s per demo for the entity parse                                                                                                |
 | F17 `server_cvar` rows            | Unexplained difference  | **Classified — parity not total** | §D; `/tmp/p12/f17_summary.json`, `/tmp/p12/f17_ab.txt`        | Upstream accumulation bug; fix would be a parser-core change outside P1.1                                                                   |
 | P1.1 overall                      | PARTIAL                 | **PARTIAL**                       | this section                                                  | G8                                                                                                                                          |
+
+## P1.1 CONSOLIDATION WITH MAIN (2026-12-11, owner mission "P1.1 + P2 Controlled Consolidation")
+
+This note is appended only. Nothing above it was edited, and the P1.1 status stays **PARTIAL** (G8), as the owner decided on #604.
+
+**What changed:**
+
+- `origin/main` `91a613c0` was merged into this branch as merge commit `69e7535b`. This was not a rebase: the P1.1 checkpoint `63d461bb` stays in the history.
+- The merge was automatic, with no conflicts.
+- It changed **no** P1.1 file: `git diff 63d461bb 69e7535b -- src/lib/client-parser public/client-parser scripts/client-parser .github/workflows/p11-wasm-0422-provenance.yml` is empty.
+
+**Re-checked on the merged tree:**
+
+| Check                                                                                                | Result                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx tsc --noEmit`                                                                                   | PASS (56 s)                                                                                                                                                                                         |
+| `npx eslint .`                                                                                       | 0 errors, 123 warnings, all pre-existing                                                                                                                                                            |
+| `npx vitest run`                                                                                     | 4604 passed, 2 skipped, 1 failed. The failure is `uploadLifecycleConcurrency.integration`, which needs `initdb` for user `lovable` and is absent on this host; it runs in CI (Main required gates). |
+| `npx vite build` + `node scripts/verify-browser-parser-build.mjs`                                    | `H3E91_BROWSER_PARSER_SEALED:786`; no client-parser code in `.output/public/assets`                                                                                                                 |
+| WASM artifact                                                                                        | unchanged, `7b56a1ef…`                                                                                                                                                                              |
+| F12 against Python 0.42.2, re-run on this artifact (`scripts/client-parser/lab/f12_equivalence.mjs`) | cache 980/980, mirage 984/984, nuke 985/985, all exit 0                                                                                                                                             |
+
+**Unchanged:**
+
+- F17: known divergence; raw event parity is not total.
+- G8: PARTIAL for P1.1 alone. P2 (#612) is the separate phase that addresses it, and it does not reclassify P1.1.
+
+The CI runs on the merged head are recorded on PR #604 and in `docs/client-parser/P1_1_P2_INTEGRATION_READINESS.md` on the P2 branch.
