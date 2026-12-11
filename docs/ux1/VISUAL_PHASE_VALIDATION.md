@@ -112,6 +112,7 @@ Autorização do dono: o prompt "Execução total — final hardening" (item 10)
 - Comando: `UPDATE_UPLOAD_PROTECTION=1 npx vitest run src/lib/__tests__/uploadProtectedFlows.test.tsx`.
 
 ## 2026-12-10 — upload protection fixture regenerated (owner authorization)
+
 PROMPT MESTRE 2/2 (Advanced Defense) §1.6: the owner expressly unfroze `/upload` for the security
 work of Phase 6. Regenerated with `UPDATE_UPLOAD_PROTECTION=1` after: per-player reservation limits
 (G1) mapped to two new player messages (`pipeline.error.UPLOAD_RATE_LIMITED`,
