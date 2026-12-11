@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useTurnstile } from "@/components/security/Turnstile";
 import { useT, type TranslationKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { authErrorKey, fetchAccountStatus, isValidEmail } from "@/lib/auth";
+import { authErrorKey, fetchAccountStatus, isCaptchaError, isValidEmail } from "@/lib/auth";
 import { SafeForm } from "@/components/common/SafeForm";
 import { FACEIT_LOGIN_REASONS, type FaceitLoginReason } from "@/lib/faceit/faceitLogin";
 import { getAdminSessionProbe } from "@/lib/admin.functions";
@@ -186,6 +186,11 @@ function LoginPage() {
     });
     resetCaptcha.reset();
     setLoading(false);
+    // The anti-bot check refused the request: nothing was sent, so never say it was.
+    if (resetError && isCaptchaError(resetError.message)) {
+      setError(t("captcha.failed"));
+      return;
+    }
     // Rate limits / transport failures are surfaced; account existence never is.
     if (resetError && resetError.status && resetError.status >= 429) {
       setError(t("login.genericError"));

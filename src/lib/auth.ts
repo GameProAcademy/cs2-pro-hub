@@ -9,8 +9,14 @@ import type { TranslationKey } from "@/i18n";
 import { recordLogin } from "@/lib/session.functions";
 
 /** Maps a Supabase auth error to a translated, non-revealing message key. */
+/** The auth server refused the request because the anti-bot (Turnstile) check failed. */
+export function isCaptchaError(message: string | undefined): boolean {
+  return (message ?? "").toLowerCase().includes("captcha");
+}
+
 export function authErrorKey(message: string | undefined): TranslationKey {
   const normalized = (message ?? "").toLowerCase();
+  if (isCaptchaError(message)) return "captcha.failed";
   if (normalized.includes("invalid login credentials")) return "login.invalidCredentials";
   if (normalized.includes("email not confirmed")) return "login.emailNotConfirmed";
   return "login.genericError";
@@ -18,6 +24,7 @@ export function authErrorKey(message: string | undefined): TranslationKey {
 
 export function signUpErrorKey(message: string | undefined): TranslationKey {
   const normalized = (message ?? "").toLowerCase();
+  if (isCaptchaError(message)) return "captcha.failed";
   if (
     normalized.includes("already registered") ||
     normalized.includes("already been registered") ||

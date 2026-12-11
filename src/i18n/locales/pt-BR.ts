@@ -1416,6 +1416,8 @@ export const ptBR = {
   "mfa.legacyRemoveHint":
     "Sua conta ainda tem o método antigo (app autenticador). Para removê-lo, digite um código atual do app.",
   "mfa.legacyCodeLabel": "Código de 6 dígitos do app autenticador",
+  "captcha.failed":
+    "A verificação anti-robô não foi concluída. Atualize a página e tente de novo. Se usar bloqueador ou VPN, libere challenges.cloudflare.com.",
 } as const;
 
 export type Dictionary = Record<keyof typeof ptBR, string>;

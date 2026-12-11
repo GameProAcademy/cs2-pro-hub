@@ -81,3 +81,26 @@ describe("wiring", () => {
     );
   });
 });
+
+describe("auth-server CAPTCHA refusals are reported as such", () => {
+  it("maps captcha errors to their own message, before any other mapping", async () => {
+    const { authErrorKey, signUpErrorKey, isCaptchaError } = await import("@/lib/auth");
+    const msg = "captcha protection: request disallowed (captcha verification process failed)";
+    expect(isCaptchaError(msg)).toBe(true);
+    expect(authErrorKey(msg)).toBe("captcha.failed");
+    expect(signUpErrorKey(msg)).toBe("captcha.failed");
+    expect(authErrorKey("Invalid login credentials")).toBe("login.invalidCredentials");
+  });
+  it("a refused password reset never claims the e-mail was sent", () => {
+    const src = read("src/routes/login.tsx");
+    const refuse = src.indexOf("if (resetError && isCaptchaError(resetError.message))");
+    expect(refuse).toBeGreaterThan(0);
+    expect(refuse).toBeLessThan(src.indexOf('setNotice(t("login.forgotSent"))'));
+  });
+  it("the password change tells a CAPTCHA refusal apart from a wrong password", () => {
+    expect(read("src/lib/security/verifyCurrentPassword.ts")).toContain('? "captcha" : "wrong"');
+    expect(read("src/components/profile/PasswordCard.tsx")).toContain(
+      'passwordOk === "captcha" ? "captcha.failed"',
+    );
+  });
+});
