@@ -219,7 +219,8 @@ describe("server and database contract", () => {
 
   it("is authenticated, reads the job under the player's session and sends from the backend", () => {
     expect(start).toBeGreaterThan(0);
-    expect(handler).toContain(".middleware([requireSupabaseAuth])");
+    // Security Program Phase 6: live full/reactivation session required (requireUploadAccess).
+    expect(handler).toContain(".middleware([requireUploadAccess])");
     expect(handler).toContain('await context.supabase\n      .from("demo_jobs")');
     expect(handler).toContain('"claim_demo_problem_report"');
     expect(handler).toContain("to: SUPPORT_REPORT_RECIPIENT");

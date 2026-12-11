@@ -22,7 +22,7 @@ Railway cs2-demo-parser (non-root uid 10001, Docker, 8 vCPU / 8 GB cap)
    ├─ parser in an isolated, killable child process (parse timeout 240 s)
    └─ results → app bridge /api/public/pipeline-worker/* (Bearer DEMO_PIPELINE_BRIDGE_SECRET,
       timingSafeEqual; job lease / execution ids; RAW chunk SHA chain) → RAW → CANONICAL
-Retention: demo_cleanup jobs delete stored demos after processing (storage_deleted_at); RAW/CANONICAL kept.
+Retention (measured 2026-12-10): 55 demos (17 GB) are kept for reprocessing (parser upgrades); 12 of 67 jobs had their file removed by the cleanup jobs (`storage_deleted_at`); RAW/CANONICAL kept; 0 abandoned pending reservations.
 ```
 
 ## Trust matrix
