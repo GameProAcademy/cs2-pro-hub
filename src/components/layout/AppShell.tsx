@@ -2,6 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowLeft,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
@@ -176,10 +177,13 @@ function TeamSections({
   items,
   section,
   onNavigate,
+  workspace = false,
 }: {
   items: NavItem[];
   section: string | null;
   onNavigate?: (() => void) | undefined;
+  /** PX 2.0: inside the team workspace every group is listed open, without the indent. */
+  workspace?: boolean;
 }) {
   const t = useT();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -191,7 +195,13 @@ function TeamSections({
   const activeGroup = teamGroupOf(pathname);
   const { groups, loose } = groupTeamItems(items);
   return (
-    <div className="mb-1 ml-7 mt-1 space-y-1 border-l border-sidebar-border pl-2" data-team-nav>
+    <div
+      className={cn(
+        "space-y-1",
+        workspace ? "pl-3" : "mb-1 ml-7 mt-1 border-l border-sidebar-border pl-2",
+      )}
+      data-team-nav={workspace ? "workspace" : ""}
+    >
       {loose.length ? (
         <ul className="space-y-0.5">
           {loose.map((sec) => (
@@ -200,7 +210,7 @@ function TeamSections({
         </ul>
       ) : null}
       {groups.map((g) => {
-        const open = g.id === activeGroup || opened.includes(g.id);
+        const open = workspace || g.id === activeGroup || opened.includes(g.id);
         const listId = `team-group-${g.id}`;
         return (
           <div key={g.id} data-team-group={g.id} data-team-group-open={open || undefined}>
@@ -214,7 +224,7 @@ function TeamSections({
                   opened.includes(g.id) ? opened.filter((x) => x !== g.id) : [...opened, g.id],
                 )
               }
-              disabled={g.id === activeGroup}
+              disabled={workspace || g.id === activeGroup}
               className="flex min-h-8 w-full items-center gap-2 rounded px-2 text-left font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:text-muted-foreground/80"
             >
               <span className="text-primary/80">{g.index}</span>
@@ -283,6 +293,97 @@ function AreaLink({
   );
 }
 
+/**
+ * PX 2.0 — Times workspace: for a MEMBER of a team (server state from `getMyTeamState`, never a
+ * client flag or preference), the team menu replaces the player menu while a Times page is open.
+ * "Voltar" returns to the player dashboard; the mini-card opens the team dashboard; the five
+ * groups list exactly the server-authorized destinations. Same width (no layout shift); the
+ * entrance animation is skipped under prefers-reduced-motion.
+ */
+function TeamWorkspace({
+  team,
+  items,
+  section,
+  onNavigate,
+}: {
+  team: { name: string; tag: string | null; status: string; logoUrl: string | null };
+  items: NavItem[];
+  section: string | null;
+  onNavigate?: (() => void) | undefined;
+}) {
+  const t = useT();
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+  const onDashboard = pathname === "/team";
+  const active = team.status === "active";
+  const initials =
+    (team.tag || team.name)
+      .replace(/[^\p{L}\p{N}]/gu, "")
+      .slice(0, 3)
+      .toUpperCase() || "?";
+  return (
+    <nav
+      className="px2-team-enter space-y-3"
+      aria-label={t("px2.team.workspace")}
+      data-team-workspace
+    >
+      <Link
+        to="/dashboard"
+        onClick={onNavigate}
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-team-workspace-back
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        {t("px2.team.back")}
+      </Link>
+      <Link
+        to="/team"
+        onClick={onNavigate}
+        aria-current={onDashboard ? "page" : undefined}
+        aria-label={`${t("px2.team.openDashboard")}: ${team.name}`}
+        title={team.name}
+        className={cn(
+          "flex items-center gap-3 rounded-md border border-sidebar-border bg-sidebar-accent/40 p-2 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          onDashboard && "border-primary/50 shadow-[inset_3px_0_0_0_var(--primary)]",
+        )}
+        data-team-workspace-card
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-elevated">
+          {team.logoUrl ? (
+            <img
+              src={team.logoUrl}
+              alt=""
+              width={40}
+              height={40}
+              className="size-full object-cover"
+              data-team-logo="official"
+            />
+          ) : (
+            <span
+              className="font-display text-xs font-bold tracking-wider text-primary"
+              data-team-logo="fallback"
+              aria-hidden
+            >
+              {initials}
+            </span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-foreground">{team.name}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              aria-hidden
+              className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-warning")}
+            />
+            {t(active ? "px2.team.active" : "px2.team.suspended")}
+            {team.tag ? <span className="truncate font-mono">· {team.tag}</span> : null}
+          </span>
+        </span>
+      </Link>
+      <TeamSections items={items} section={section} onNavigate={onNavigate} workspace />
+    </nav>
+  );
+}
+
 function NavLinks({
   onNavigate,
   compact = false,
@@ -296,6 +397,18 @@ function NavLinks({
   const section = activeSectionOf(pathname);
   // Times shows only the sections the server authorizes for this user (player vs member).
   const teamNav = useTeamNav(active?.id === "team");
+  const workspaceTeam =
+    !compact && active?.id === "team" && teamNav.mode === "member" ? teamNav.state?.team : null;
+  if (workspaceTeam)
+    return (
+      <TeamWorkspace
+        key={workspaceTeam.id}
+        team={workspaceTeam}
+        items={teamNav.items}
+        section={section}
+        onNavigate={onNavigate}
+      />
+    );
   return (
     <nav className="space-y-4" aria-label={t("nav.mainLabel")}>
       {NAV_CATEGORIES.filter((c) => c.areas.length > 0).map((category) => (
