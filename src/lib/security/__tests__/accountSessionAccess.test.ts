@@ -70,9 +70,9 @@ describe("every authenticated server function checks the account", () => {
     expect(plain.sort()).toEqual([...ACTIVE_ACCOUNT_EXEMPT].sort());
   });
 
-  it("the exceptions are exactly the sign-in / reactivation / upload modules", () => {
+  it("the exceptions are exactly the sign-in / reactivation / upload / second-step modules", () => {
     for (const f of ACTIVE_ACCOUNT_EXEMPT) expect(files).toContain(f);
-    expect(ACTIVE_ACCOUNT_EXEMPT).toHaveLength(4);
+    expect(ACTIVE_ACCOUNT_EXEMPT).toHaveLength(5);
   });
 
   it("the active-account middleware is used widely (no silent regression)", () => {

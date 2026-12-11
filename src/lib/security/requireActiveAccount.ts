@@ -22,6 +22,9 @@ export const ACTIVE_ACCOUNT_EXEMPT = [
   "src/lib/pipeline.functions.ts",
   "src/lib/pipeline-identity.functions.ts",
   "src/lib/client-parser/clientParser.functions.ts",
+  // Advanced Defense §1.2: serves the session the database still holds for the e-mail code
+  // ('mfa_required'); enable/disable call assertActiveAccount() themselves.
+  "src/lib/security/secondFactor.functions.ts",
 ] as const;
 
 export const ACCOUNT_INACTIVE_ERROR = "Unauthorized: account session is not active";

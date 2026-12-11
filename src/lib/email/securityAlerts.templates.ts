@@ -38,18 +38,18 @@ const WHAT: Record<SecurityAlertEvent, L5<string>> = {
     fr: "Le mot de passe de votre compte a été modifié.",
   },
   mfa_enabled: {
-    "pt-BR": "A verificação em duas etapas foi ativada (ou um dispositivo foi adicionado).",
-    "pt-PT": "A verificação em dois passos foi ativada (ou foi adicionado um dispositivo).",
-    en: "Two-step verification was turned on (or a device was added).",
-    es: "Se activó la verificación en dos pasos (o se añadió un dispositivo).",
-    fr: "La vérification en deux étapes a été activée (ou un appareil a été ajouté).",
+    "pt-BR": "A verificação em duas etapas (código por e-mail) foi ativada.",
+    "pt-PT": "A verificação em dois passos (código por e-mail) foi ativada.",
+    en: "Two-step verification (email code) was turned on.",
+    es: "Se activó la verificación en dos pasos (código por correo).",
+    fr: "La vérification en deux étapes (code par e-mail) a été activée.",
   },
   mfa_disabled: {
-    "pt-BR": "Um dispositivo da verificação em duas etapas foi removido.",
-    "pt-PT": "Foi removido um dispositivo da verificação em dois passos.",
-    en: "A two-step verification device was removed.",
-    es: "Se quitó un dispositivo de la verificación en dos pasos.",
-    fr: "Un appareil de vérification en deux étapes a été retiré.",
+    "pt-BR": "A verificação em duas etapas foi desativada.",
+    "pt-PT": "A verificação em dois passos foi desativada.",
+    en: "Two-step verification was turned off.",
+    es: "Se desactivó la verificación en dos pasos.",
+    fr: "La vérification en deux étapes a été désactivée.",
   },
   sessions_ended: {
     "pt-BR": "Sessões da sua conta foram encerradas em outros dispositivos.",
@@ -64,7 +64,7 @@ const C: L5<{
   subject: string;
   title: string;
   hello: string;
-  state: (mfa: number, sessions: number) => string;
+  state: (on: boolean, sessions: number | null) => string;
   notYou: string;
   cta: string;
   fallback: string;
@@ -75,7 +75,7 @@ const C: L5<{
     title: "Alteração de segurança na sua conta",
     hello: "Olá",
     state: (m, s) =>
-      `Estado atual: verificação em duas etapas ${m > 0 ? `ativada (${m} dispositivo(s))` : "desativada"} · ${s} sessão(ões) ativa(s).`,
+      `Estado atual: verificação em duas etapas ${m ? "ativada" : "desativada"}${s === null ? "." : ` · ${s} sessão(ões) ativa(s).`}`,
     notYou: `Não foi você? Redefina sua senha agora em ${RESET_URL} ("Esqueci minha senha"), encerre as outras sessões na página de segurança e fale com o suporte.`,
     cta: "Revisar segurança da conta",
     fallback: "Se o botão não funcionar, copie este endereço:",
@@ -87,7 +87,7 @@ const C: L5<{
     title: "Alteração de segurança na sua conta",
     hello: "Olá",
     state: (m, s) =>
-      `Estado atual: verificação em dois passos ${m > 0 ? `ativada (${m} dispositivo(s))` : "desativada"} · ${s} sessão(ões) ativa(s).`,
+      `Estado atual: verificação em dois passos ${m ? "ativada" : "desativada"}${s === null ? "." : ` · ${s} sessão(ões) ativa(s).`}`,
     notYou: `Não foi você? Redefina a palavra-passe agora em ${RESET_URL} ("Esqueci-me da palavra-passe"), termine as outras sessões na página de segurança e contacte o suporte.`,
     cta: "Rever a segurança da conta",
     fallback: "Se o botão não funcionar, copie este endereço:",
@@ -99,7 +99,7 @@ const C: L5<{
     title: "A security change on your account",
     hello: "Hi",
     state: (m, s) =>
-      `Current state: two-step verification ${m > 0 ? `on (${m} device(s))` : "off"} · ${s} active session(s).`,
+      `Current state: two-step verification ${m ? "on" : "off"}${s === null ? "." : ` · ${s} active session(s).`}`,
     notYou: `Wasn't you? Reset your password now at ${RESET_URL} ("Forgot password"), end the other sessions on the security page and contact support.`,
     cta: "Review account security",
     fallback: "If the button does not work, copy this address:",
@@ -111,7 +111,7 @@ const C: L5<{
     title: "Un cambio de seguridad en tu cuenta",
     hello: "Hola",
     state: (m, s) =>
-      `Estado actual: verificación en dos pasos ${m > 0 ? `activada (${m} dispositivo(s))` : "desactivada"} · ${s} sesión(es) activa(s).`,
+      `Estado actual: verificación en dos pasos ${m ? "activada" : "desactivada"}${s === null ? "." : ` · ${s} sesión(es) activa(s).`}`,
     notYou: `¿No fuiste tú? Restablece tu contraseña ahora en ${RESET_URL} ("Olvidé mi contraseña"), cierra las otras sesiones en la página de seguridad y contacta con soporte.`,
     cta: "Revisar la seguridad de la cuenta",
     fallback: "Si el botón no funciona, copia esta dirección:",
@@ -122,7 +122,7 @@ const C: L5<{
     title: "Un changement de sécurité sur votre compte",
     hello: "Bonjour",
     state: (m, s) =>
-      `État actuel : vérification en deux étapes ${m > 0 ? `activée (${m} appareil(s))` : "désactivée"} · ${s} session(s) active(s).`,
+      `État actuel : vérification en deux étapes ${m ? "activée" : "désactivée"}${s === null ? "." : ` · ${s} session(s) active(s).`}`,
     notYou: `Ce n'était pas vous ? Réinitialisez votre mot de passe sur ${RESET_URL} (« Mot de passe oublié »), fermez les autres sessions sur la page de sécurité et contactez le support.`,
     cta: "Vérifier la sécurité du compte",
     fallback: "Si le bouton ne fonctionne pas, copiez cette adresse :",
@@ -136,8 +136,10 @@ export function renderSecurityAlert(input: {
   locale: EmailLocale;
   name: string | null;
   at: Date;
-  mfaDevices: number;
-  activeSessions: number;
+  /** Two-step verification on (e-mail code, or a legacy authenticator). */
+  secondFactorOn: boolean;
+  /** Omitted from the e-mail when unknown. */
+  activeSessions: number | null;
 }): { subject: string; html: string; text: string } {
   const c = C[input.locale];
   const who = (input.name ?? "")
@@ -146,7 +148,7 @@ export function renderSecurityAlert(input: {
     .trim();
   const when = input.at.toISOString().replace("T", " ").slice(0, 16) + " UTC";
   const what = `${WHAT[input.event][input.locale]} (${when})`;
-  const state = c.state(input.mfaDevices, input.activeSessions);
+  const state = c.state(input.secondFactorOn, input.activeSessions);
   const greet = who ? `${c.hello}, ${who}!` : `${c.hello}!`;
   const body = [
     heading(c.title),
