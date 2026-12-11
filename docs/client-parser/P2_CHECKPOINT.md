@@ -54,3 +54,37 @@ The semantic result is identical (same semantic digest and same grenade digest).
 ## Central checkpoint
 
 `docs/CS2_PRO_CONTINUITY_CHECKPOINT.md` was not edited on this branch: `main` changed the same lines after `63d461bb`, and this PR is a draft stacked on #604. Register P2 there when the owner decides the merge order.
+
+## Consolidation with main (2026-12-11, owner mission "P1.1 + P2 Controlled Consolidation")
+
+| Item                       | Value                                                    |
+| -------------------------- | -------------------------------------------------------- |
+| `main` merged              | `91a613c0`, via P1.1                                     |
+| P1.1 head                  | `7bcad0bd`: merge `69e7535b` plus the consolidation note |
+| P2 merge                   | `4d4a153d`, then the consolidation documents             |
+| Conflicts                  | None                                                     |
+| Code changed by the merges | None                                                     |
+
+**CI on the consolidated heads.**
+
+- P1.1 `7bcad0bd`: 48843484247, 48843484240 and 48843484271.
+- P2 `4d4a153d`: 48843512413, 48843512327 and 48843512290.
+- All success; Quality Gates 5/5 jobs on attempt 1.
+
+**Re-run after consolidation (lab).**
+
+- F12: 980/984/985 on both artifacts.
+- C1 cross-demo in one WASM instance: equal.
+- Browser, 3 runs per demo: the semantic digests are identical to P1.1/P2 and the memory reproduces (cache 596, mirage 924, nuke 1215 MiB median).
+- Admission and cancellation: reproduced.
+
+**Documents.**
+
+- `CONSOLIDATION_INITIAL_AUDIT.md`
+- `COMMIT_GRAPH_AND_DEPENDENCY_AUDIT.md`
+- `P1_1_P2_SECURITY_AND_ISOLATION_AUDIT.md`
+- `P1_1_P2_INTEGRATION_READINESS.md` (overall status: **READY WITH DOCUMENTED LIMITATIONS**)
+- `BACKUP_RECOVERY_1_0_PLAN.md`
+- `P3_ADVANCED_MEMORY_OPTIMIZATION_PLAN.md`
+
+The two plans are planning only. Neither mission has started.
