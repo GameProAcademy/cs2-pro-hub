@@ -33,7 +33,7 @@ describe("instruction hierarchy", () => {
       ],
       INJECTIONS[3]!,
       "pt-BR",
-      { name: INJECTIONS[1]!, source: "nickname", useName: true },
+      { name: INJECTIONS[1]!, source: "PLAYER_NICKNAME", useName: true },
     );
     expect(msgs.filter((m) => m.role === "system")).toHaveLength(1);
     const system = msgs[0]!.content;
