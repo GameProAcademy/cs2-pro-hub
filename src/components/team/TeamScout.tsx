@@ -162,7 +162,7 @@ function StatTile({
       )}
       {...dataAttr}
     >
-      <span className="block truncate font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+      <span className="block truncate font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
         {label}
       </span>
       <span
@@ -188,9 +188,7 @@ function StatTile({
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-        {label}
-      </p>
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
       {children}
     </div>
   );
@@ -296,7 +294,7 @@ function PlayerCard({
             />
             {p.primaryRole ? (
               <span
-                className="absolute -bottom-2 left-1/2 max-w-[5.5rem] -translate-x-1/2 truncate rounded border border-primary/60 bg-card px-1.5 font-mono text-[10px] font-bold uppercase leading-4 tracking-wider text-primary"
+                className="absolute -bottom-2 left-1/2 max-w-[7rem] -translate-x-1/2 truncate rounded border border-primary/60 bg-card px-1.5 font-mono text-xs font-bold uppercase leading-5 tracking-wide text-primary"
                 data-scout-role-badge
               >
                 {roleLabel(p.primaryRole)}

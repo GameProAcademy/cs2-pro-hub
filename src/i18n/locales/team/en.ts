@@ -982,11 +982,11 @@ export const teamEn = {
   "team.scout.filter.day": "Day",
   "team.scout.filter.period": "Time of day",
   "team.scout.filter.sort": "Sort by",
-} as const;  "team.scout.card.why": "Why it fits",
+  "team.scout.card.why": "Why it fits",
   "team.scout.card.roles": "Roles",
   "team.scout.card.availability": "Availability",
   "team.scout.card.maps": "Maps",
   "team.scout.card.languages": "Languages",
   "team.scout.card.profile": "View profile",
   "team.scout.card.none": "Not set",
-
+} as const;
