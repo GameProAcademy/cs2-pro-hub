@@ -625,11 +625,11 @@ An unpatched upstream build with current GameTracking and protoc 34 fails (`/tmp
 
 Validated commit: `eb1500c5`.
 
-| Workflow                            | Run                                                                                   | Result                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| P1.1 Browser WASM 0.42.2 Provenance | [48746249478](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249478) | success — two rebuilds = committed `7b56a1ef…`, `p11Wrapper` recorded |
-| Quality Gates                       | [48746249353](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249353) | CI_QG_RESULT                                                          |
-| Queue Semantics Probe               | [48746249386](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249386) | CI_QS_RESULT                                                          |
+| Workflow                            | Run                                                                                   | Result                                                                                                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1.1 Browser WASM 0.42.2 Provenance | [48746249478](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249478) | success — two rebuilds = committed `7b56a1ef…`, `p11Wrapper` recorded                                                                                                                                            |
+| Quality Gates                       | [48746249353](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249353) | success on attempt 1 — Web tests / lint / build, CS2 parser tests, Contract-sensitive parser tests, F553 R11.2 EXECUTION, Main required gates (includes the PostgreSQL concurrency test that cannot run locally) |
+| Queue Semantics Probe               | [48746249386](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249386) | success                                                                                                                                                                                                          |
 
 **Local checks on `eb1500c5`:**
 
