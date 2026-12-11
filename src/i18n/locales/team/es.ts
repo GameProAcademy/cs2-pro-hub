@@ -1000,4 +1000,11 @@ export const teamEs = {
   "team.scout.filter.day": "Día",
   "team.scout.filter.period": "Horario",
   "team.scout.filter.sort": "Ordenar por",
-} as const;
+} as const;  "team.scout.card.why": "Por qué encaja",
+  "team.scout.card.roles": "Funciones",
+  "team.scout.card.availability": "Disponibilidad",
+  "team.scout.card.maps": "Mapas",
+  "team.scout.card.languages": "Idiomas",
+  "team.scout.card.profile": "Ver perfil",
+  "team.scout.card.none": "No indicado",
+

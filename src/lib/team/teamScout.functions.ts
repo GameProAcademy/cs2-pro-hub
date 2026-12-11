@@ -69,6 +69,11 @@ export interface ScoutPlayer {
   favorite: boolean;
   favoriteNote: string;
   updatedAt: string;
+  /**
+   * UX mobile 1.0: the profile photo of a player with a PUBLIC profile (the same photo their
+   * public page shows), signed for 10 minutes. Only the player's own avatar file is ever signed.
+   */
+  avatarUrl?: string | null;
 }
 
 export interface ScoutPage {
@@ -166,10 +171,33 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
       scoreMax: (l?.["score_max"] as number | null) ?? null,
     };
     const visible = rows.filter((r) => prof.has(r["user_id"] as string)).slice(0, SCOUT_LIMIT);
-    const [{ loadPlayerDna }, { buildProScore }] = await Promise.all([
+    const [{ loadPlayerDna }, { buildProScore }, { ownAvatarPath }] = await Promise.all([
       import("@/lib/playerData.functions"),
       import("@/lib/proScore"),
+      import("@/lib/security/avatarPath"),
     ]);
+    // Photos: public-profile players only (the list above), own avatar file only (as on /p/:id).
+    const avatarUrls = new Map<string, string>();
+    if (visible.length) {
+      const { data: photoRows } = await admin
+        .from("profiles")
+        .select("id, avatar_url")
+        .in(
+          "id",
+          visible.map((r) => r["user_id"] as string),
+        );
+      await Promise.all(
+        ((photoRows ?? []) as Array<{ id: string; avatar_url: string | null }>).map(async (r) => {
+          if (!r.avatar_url || r.avatar_url !== ownAvatarPath(r.id)) return;
+          const signed = await admin.storage
+            .from("avatars")
+            .createSignedUrl(r.avatar_url, 600)
+            .catch(() => null);
+          const url = signed?.data?.signedUrl;
+          if (url) avatarUrls.set(r.id, url);
+        }),
+      );
+    }
     const players: ScoutPlayer[] = await Promise.all(
       visible.map(async (r) => {
         const uid = r["user_id"] as string;
@@ -208,6 +236,7 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
           favorite: fav.has(uid),
           favoriteNote: fav.get(uid) ?? "",
           updatedAt: String(r["updated_at"] ?? ""),
+          avatarUrl: avatarUrls.get(uid) ?? null,
         };
       }),
     );

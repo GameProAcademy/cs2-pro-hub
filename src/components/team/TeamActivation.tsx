@@ -8,6 +8,7 @@ import { CheckCircle2, Clock, Crown, Shield, Users, XCircle } from "lucide-react
 import { useState, type ReactNode } from "react";
 
 import { CountrySelect } from "@/components/team/CountrySelect";
+import { LanguageName } from "@/components/team/LanguageName";
 import { useT, type TranslationKey } from "@/i18n";
 import { regionOfCountry, type TeamRegion } from "@/lib/team/teamRegions";
 import {
@@ -225,13 +226,14 @@ function RequestForm({ existing }: { existing: ActivationRequestView | null }) {
                   })
                 }
                 className={cn(
-                  "min-h-9 rounded-md border px-3 text-xs font-semibold uppercase tracking-wide",
+                  "min-h-9 rounded-md border px-3 text-sm font-medium",
                   on
                     ? "border-primary bg-primary/15 text-foreground"
                     : "border-border text-muted-foreground",
                 )}
+                data-team-language={l}
               >
-                {l}
+                <LanguageName code={l} />
               </button>
             );
           })}

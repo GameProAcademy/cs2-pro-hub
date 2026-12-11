@@ -1,19 +1,21 @@
 /**
- * Team Scout filters (UX mobile 1.0).
+ * Team Scout filters (UX mobile 1.0 + desktop follow-up).
  *
- * Desktop (md+): the original grid of selects, unchanged.
- * Phone/tablet (< md): one compact "Filtrar jogadores" button (with the number of active filters)
- * that opens a bottom-sheet modal with every existing filter as visual controls — chips for role,
- * region, language, map, day and time of day, a segmented control for the sort and a switch for
- * the shortlist. The modal edits a draft; "Aplicar filtros" commits it, "Limpar filtros" restores
- * the defaults at once, reopening shows the current selection. Same values, same query: the
- * filters object is exactly the one the selects produce.
+ * Every width: one "Filtrar jogadores" button (with the number of active filters) and the active
+ * filters as removable chips; the full set lives in a modal — a bottom sheet on phones, a
+ * centered dialog from `md` up. Role, region, language (flag + name), map, day and time of day are
+ * chips (lime when selected, "any" first), the sort is a segmented control and the shortlist a
+ * switch. The modal edits a draft: "Aplicar filtros" commits it, "Limpar filtros" restores and
+ * applies the defaults, reopening shows what is applied. Same values and query as before: the
+ * filters object is exactly the one the old selects produced, with only existing options.
  */
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { LanguageName } from "@/components/team/LanguageName";
 import { useT, type TranslationKey } from "@/i18n";
+import { mapDisplayName } from "@/lib/cs2/maps";
 import { TEAM_LANGUAGES, TEAM_REGIONS } from "@/lib/team/teamCore";
 import { CS2_MAPS, FINDER_ROLES, PERIODS } from "@/lib/team/teamFinder.functions";
 import type { ScoutFilters } from "@/lib/team/teamScout.functions";
@@ -47,8 +49,27 @@ export function activeScoutFilters(f: ScoutUiFilters): number {
   );
 }
 
-const field =
-  "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
+type ChipKey = "role" | "region" | "language" | "map" | "day" | "period" | "favoritesOnly";
+
+/** The applied filters as [key, label] pairs, in the modal's order (for the removable chips). */
+function useActiveChips() {
+  const t = useT();
+  return (f: ScoutUiFilters): Array<[ChipKey, ReactNode]> => {
+    const out: Array<[ChipKey, ReactNode]> = [];
+    if (f.role)
+      out.push([
+        "role",
+        t(f.role === "coach" ? "team.coach" : (`team.role.${f.role}` as TranslationKey)),
+      ]);
+    if (f.region) out.push(["region", t(`team.region.${f.region}` as TranslationKey)]);
+    if (f.language) out.push(["language", <LanguageName key="l" code={f.language} />]);
+    if (f.map) out.push(["map", mapDisplayName(f.map)]);
+    if (f.day !== null) out.push(["day", t(`team.dayFull.${f.day}` as TranslationKey)]);
+    if (f.period) out.push(["period", t(`team.period.${f.period}` as TranslationKey)]);
+    if (f.favoritesOnly) out.push(["favoritesOnly", t("team.scout.favoritesOnly")]);
+    return out;
+  };
+}
 
 /** A selectable chip; the selected one is lime (design-system primary). */
 function Chip({
@@ -68,7 +89,7 @@ function Chip({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-10 items-center justify-center rounded-md border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         wide && "w-full",
         on
           ? "border-primary bg-primary/15 text-primary"
@@ -104,7 +125,7 @@ function OneOf<T extends string | number>({
   value: T | null;
   options: readonly T[];
   anyLabel: string;
-  label: (v: T) => string;
+  label: (v: T) => ReactNode;
   onChange: (v: T | null) => void;
   cols?: string;
 }) {
@@ -122,13 +143,23 @@ function OneOf<T extends string | number>({
   );
 }
 
-function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilters) => void }) {
+export function ScoutFilterBar({
+  f,
+  setF,
+}: {
+  f: ScoutUiFilters;
+  setF: (f: ScoutUiFilters) => void;
+}) {
   const t = useT();
+  const chipsOf = useActiveChips();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ScoutUiFilters>(f);
   const active = activeScoutFilters(f);
+  const chips = chipsOf(f);
   const put = <K extends keyof ScoutUiFilters>(k: K, v: ScoutUiFilters[K]) =>
     setDraft((d) => ({ ...d, [k]: v }));
+  const remove = (k: ChipKey) =>
+    setF({ ...f, [k]: k === "favoritesOnly" ? false : SCOUT_START[k] } as ScoutUiFilters);
   return (
     <DialogPrimitive.Root
       open={open}
@@ -138,11 +169,11 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
         setOpen(v);
       }}
     >
-      <div className="flex items-center gap-2 md:hidden" data-scout-filters-mobile>
+      <div className="flex flex-wrap items-center gap-2" data-scout-filters-bar>
         <DialogPrimitive.Trigger asChild>
           <button
             type="button"
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-foreground hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-foreground hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none"
             data-scout-filter-button
           >
             <SlidersHorizontal className="size-4 text-primary" aria-hidden />
@@ -158,15 +189,46 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
             ) : null}
           </button>
         </DialogPrimitive.Trigger>
+        <span className="hidden text-sm text-muted-foreground sm:inline" data-scout-sort-label>
+          {t("team.scout.filter.sort")}:{" "}
+          <span className="font-semibold text-foreground">
+            {t(`team.scout.sort.${f.sort}` as TranslationKey)}
+          </span>
+        </span>
+        {chips.length ? (
+          <ul className="flex w-full flex-wrap gap-2" data-scout-active-chips>
+            {chips.map(([k, label]) => (
+              <li key={k}>
+                <button
+                  type="button"
+                  onClick={() => remove(k)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 pl-3 pr-2 text-xs font-semibold text-foreground hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-scout-active-chip={k}
+                >
+                  {label}
+                  <X className="size-3.5 text-primary" aria-hidden />
+                  <span className="sr-only">{t("team.scout.filter.clear")}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:hidden" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-xl focus:outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300 md:hidden"
+          className={cn(
+            // phones: bottom sheet
+            "fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-xl focus:outline-none",
+            "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300",
+            // md+: centered dialog
+            "md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:max-h-[85vh] md:w-[min(44rem,calc(100vw-4rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border",
+            "md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=closed]:zoom-out-95 md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:zoom-in-95",
+          )}
           data-scout-filter-modal
         >
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3 md:px-6">
             <DialogPrimitive.Title className="font-display text-lg font-bold uppercase tracking-wide text-foreground">
               {t("team.scout.filter.title")}
             </DialogPrimitive.Title>
@@ -177,7 +239,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
               <X className="size-5" aria-hidden />
             </DialogPrimitive.Close>
           </div>
-          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
+          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
             <Group label={t("team.scout.filter.role")}>
               <OneOf
                 value={draft.role}
@@ -196,7 +258,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
                 anyLabel={t("team.finder.anyRegion")}
                 label={(r) => t(`team.region.${r}` as TranslationKey)}
                 onChange={(v) => put("region", v as ScoutUiFilters["region"])}
-                cols="grid-cols-2"
+                cols="grid-cols-2 md:grid-cols-3"
               />
             </Group>
             <Group label={t("team.scout.filter.language")}>
@@ -204,7 +266,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
                 value={draft.language}
                 options={TEAM_LANGUAGES}
                 anyLabel={t("team.finder.anyLanguage")}
-                label={(l) => l}
+                label={(l) => <LanguageName code={l} />}
                 onChange={(v) => put("language", v as ScoutUiFilters["language"])}
               />
             </Group>
@@ -213,28 +275,30 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
                 value={draft.map}
                 options={CS2_MAPS}
                 anyLabel={t("team.finder.anyMap")}
-                label={(m) => m}
+                label={(m) => mapDisplayName(m)}
                 onChange={(v) => put("map", v as ScoutUiFilters["map"])}
               />
             </Group>
-            <Group label={t("team.scout.filter.day")}>
-              <OneOf
-                value={draft.day}
-                options={DAYS}
-                anyLabel={t("team.finder.anyDay")}
-                label={(d) => t(`team.dayFull.${d}` as TranslationKey)}
-                onChange={(v) => put("day", v as ScoutUiFilters["day"])}
-              />
-            </Group>
-            <Group label={t("team.scout.filter.period")}>
-              <OneOf
-                value={draft.period}
-                options={PERIODS}
-                anyLabel={t("team.finder.anyPeriod")}
-                label={(p) => t(`team.period.${p}` as TranslationKey)}
-                onChange={(v) => put("period", v as ScoutUiFilters["period"])}
-              />
-            </Group>
+            <div className="grid gap-5 md:grid-cols-2">
+              <Group label={t("team.scout.filter.day")}>
+                <OneOf
+                  value={draft.day}
+                  options={DAYS}
+                  anyLabel={t("team.finder.anyDay")}
+                  label={(d) => t(`team.dayFull.${d}` as TranslationKey)}
+                  onChange={(v) => put("day", v as ScoutUiFilters["day"])}
+                />
+              </Group>
+              <Group label={t("team.scout.filter.period")}>
+                <OneOf
+                  value={draft.period}
+                  options={PERIODS}
+                  anyLabel={t("team.finder.anyPeriod")}
+                  label={(p) => t(`team.period.${p}` as TranslationKey)}
+                  onChange={(v) => put("period", v as ScoutUiFilters["period"])}
+                />
+              </Group>
+            </div>
             <Group label={t("team.scout.filter.sort")}>
               <div
                 className="grid grid-cols-3 gap-1 rounded-md border border-border p-1"
@@ -249,7 +313,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
                     aria-checked={draft.sort === s}
                     onClick={() => put("sort", s)}
                     className={cn(
-                      "min-h-10 rounded px-2 text-xs font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "min-h-10 rounded px-2 text-xs font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm",
                       draft.sort === s
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground",
@@ -284,7 +348,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
               </button>
             </label>
           </div>
-          <div className="grid grid-cols-2 gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="grid grid-cols-2 gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:flex md:justify-end md:px-6 md:pb-4">
             <button
               type="button"
               onClick={() => {
@@ -292,7 +356,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
                 setDraft(SCOUT_START);
                 setF(SCOUT_START);
               }}
-              className="min-h-11 rounded-md border border-border px-3 text-sm font-semibold text-foreground hover:border-primary/50"
+              className="min-h-11 rounded-md border border-border px-4 text-sm font-semibold text-foreground hover:border-primary/50"
               data-scout-filter-clear
             >
               {t("team.scout.filter.clear")}
@@ -303,7 +367,7 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
                 setF(draft);
                 setOpen(false);
               }}
-              className="min-h-11 rounded-md border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground"
+              className="min-h-11 rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
               data-scout-filter-apply
             >
               {t("team.scout.filter.apply")}
@@ -312,129 +376,5 @@ function MobileFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilter
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
-  );
-}
-
-/** Desktop: the original selects (unchanged values and behaviour). */
-function DesktopFilters({ f, setF }: { f: ScoutUiFilters; setF: (f: ScoutUiFilters) => void }) {
-  const t = useT();
-  const sel = <K extends keyof ScoutUiFilters>(k: K, v: string) =>
-    setF({ ...f, [k]: v === "" ? null : (v as ScoutUiFilters[K]) });
-  return (
-    <div className="hidden gap-2 md:grid md:grid-cols-2 lg:grid-cols-4" data-scout-filters>
-      <select
-        className={field}
-        value={f.role ?? ""}
-        onChange={(e) => sel("role", e.target.value)}
-        aria-label={t("team.finder.rolesWanted")}
-      >
-        <option value="">{t("team.finder.anyRole")}</option>
-        {FINDER_ROLES.map((r) => (
-          <option key={r} value={r}>
-            {t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey))}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.region ?? ""}
-        onChange={(e) => sel("region", e.target.value)}
-        aria-label={t("team.act.f.region")}
-      >
-        <option value="">{t("team.finder.anyRegion")}</option>
-        {TEAM_REGIONS.map((r) => (
-          <option key={r} value={r}>
-            {t(`team.region.${r}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.language ?? ""}
-        onChange={(e) => sel("language", e.target.value)}
-        aria-label={t("team.pub.row.languages")}
-      >
-        <option value="">{t("team.finder.anyLanguage")}</option>
-        {TEAM_LANGUAGES.map((l) => (
-          <option key={l} value={l}>
-            {l}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.map ?? ""}
-        onChange={(e) => sel("map", e.target.value)}
-        aria-label={t("team.lft.maps")}
-      >
-        <option value="">{t("team.finder.anyMap")}</option>
-        {CS2_MAPS.map((m) => (
-          <option key={m} value={m}>
-            {m}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.day ?? ""}
-        onChange={(e) => setF({ ...f, day: e.target.value === "" ? null : Number(e.target.value) })}
-        aria-label={t("team.lft.days")}
-      >
-        <option value="">{t("team.finder.anyDay")}</option>
-        {DAYS.map((d) => (
-          <option key={d} value={d}>
-            {t(`team.dayFull.${d}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.period ?? ""}
-        onChange={(e) => sel("period", e.target.value)}
-        aria-label={t("team.finder.period")}
-      >
-        <option value="">{t("team.finder.anyPeriod")}</option>
-        {PERIODS.map((p) => (
-          <option key={p} value={p}>
-            {t(`team.period.${p}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={field}
-        value={f.sort}
-        onChange={(e) => setF({ ...f, sort: e.target.value as ScoutUiFilters["sort"] })}
-        aria-label={t("team.scout.sort")}
-      >
-        {SORTS.map((s) => (
-          <option key={s} value={s}>
-            {t(`team.scout.sort.${s}` as TranslationKey)}
-          </option>
-        ))}
-      </select>
-      <label className="flex min-h-10 items-center gap-2 text-sm text-foreground">
-        <input
-          type="checkbox"
-          checked={f.favoritesOnly}
-          onChange={(e) => setF({ ...f, favoritesOnly: e.target.checked })}
-        />
-        {t("team.scout.favoritesOnly")}
-      </label>
-    </div>
-  );
-}
-
-export function ScoutFilterBar({
-  f,
-  setF,
-}: {
-  f: ScoutUiFilters;
-  setF: (f: ScoutUiFilters) => void;
-}) {
-  return (
-    <>
-      <MobileFilters f={f} setF={setF} />
-      <DesktopFilters f={f} setF={setF} />
-    </>
   );
 }

@@ -1012,4 +1012,11 @@ export const teamFr = {
   "team.scout.filter.day": "Jour",
   "team.scout.filter.period": "Créneau",
   "team.scout.filter.sort": "Trier par",
-} as const;
+} as const;  "team.scout.card.why": "Pourquoi ça colle",
+  "team.scout.card.roles": "Rôles",
+  "team.scout.card.availability": "Disponibilités",
+  "team.scout.card.maps": "Cartes",
+  "team.scout.card.languages": "Langues",
+  "team.scout.card.profile": "Voir le profil",
+  "team.scout.card.none": "Non renseigné",
+
