@@ -51,12 +51,17 @@ export function StartPanelCard() {
   }
 
   return (
-    <fieldset className="mt-5 border-t border-border pt-4" data-start-panel={value}>
-      <legend className="font-display text-sm font-semibold uppercase tracking-wide">
+    // PX 2.0 fechamento: same section-title treatment as "Foto de perfil" (AvatarCard embedded),
+    // no rule behind the title — both are parts of the one Preferências card.
+    <section className="mt-6 space-y-3" data-start-panel={value} aria-labelledby="start-panel-title">
+      <p
+        id="start-panel-title"
+        className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground"
+      >
         {t("px2.start.title")}
-      </legend>
-      <p className="mt-1 text-sm text-muted-foreground">{t("px2.start.hint")}</p>
-      <div className="mt-3 grid gap-2" role="radiogroup" aria-label={t("px2.start.title")}>
+      </p>
+      <p className="text-sm text-muted-foreground">{t("px2.start.hint")}</p>
+      <div className="grid gap-2" role="radiogroup" aria-labelledby="start-panel-title">
         {OPTIONS.map((o) => {
           const on = value === o.value;
           return (
@@ -94,6 +99,6 @@ export function StartPanelCard() {
           <span className="text-destructive">{t("px2.start.error")}</span>
         ) : null}
       </p>
-    </fieldset>
+    </section>
   );
 }

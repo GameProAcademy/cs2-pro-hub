@@ -1,8 +1,11 @@
 /**
- * PX 2.0 — the first /dashboard visit after a sign-in opens the team panel when the player chose
- * it AND the server still says they are a member. One use per sign-in (the marker is consumed
- * before anything else), failures keep the personal dashboard, and the login itself never waits
- * for this. A stale "team" choice of someone who is no longer a member is reset to "personal".
+ * PX 2.0 — after a sign-in (password, FACEIT, e-mail link; with or without the MFA step), the
+ * FIRST authenticated page consumes the one-use marker. Only when that page is /dashboard (the
+ * default landing) does the team panel open — and only if the player chose it AND the server
+ * still says they are a member. A login that lands elsewhere (returnTo, a new FACEIT account on
+ * /profile) consumes the marker without redirecting, so no later visit can be redirected.
+ * Failures keep the personal dashboard; the login never waits for this. A stale "team" choice of
+ * someone who is no longer a member is reset to "personal".
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -19,11 +22,11 @@ import {
 import { getMyTeamState } from "@/lib/team/teamCore.functions";
 import { teamNavMode } from "@/lib/team/teamNav";
 
-export function useStartPanelRedirect(): void {
+export function useStartPanelRedirect(pathname: string): void {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   useEffect(() => {
-    if (!consumeSignIn()) return;
+    if (!consumeSignIn() || pathname !== "/dashboard") return;
     let alive = true;
     void (async () => {
       try {
@@ -50,5 +53,7 @@ export function useStartPanelRedirect(): void {
     return () => {
       alive = false;
     };
-  }, [navigate, queryClient]);
+    // Mount-only: the marker is consumed by the first page; later renders must not re-run this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
