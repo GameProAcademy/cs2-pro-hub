@@ -1390,6 +1390,10 @@ export const en: Dictionary = {
   "mfa.legacyRemoveHint":
     "Your account still has the old method (authenticator app). To remove it, enter a current code from the app.",
   "mfa.legacyCodeLabel": "6-digit code from the authenticator app",
+  "captcha.checking": "Checking security...",
+  "captcha.interaction": "Complete the security check to continue.",
+  "captcha.expired": "The verification expired. Please try again.",
+  "captcha.timeout": "The security check could not be completed. Please try again.",
   "captcha.failed":
     "The anti-bot check did not complete. Reload the page and try again. If you use a blocker or VPN, allow challenges.cloudflare.com.",
 };

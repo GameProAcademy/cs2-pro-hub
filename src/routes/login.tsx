@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FaceitIcon } from "@/components/brand/BrandIcons";
 import { AuthLayout } from "@/components/layout/AuthLayout";
@@ -64,6 +64,8 @@ function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // Security Program Phase 3 — Turnstile; verified by the auth server (Lovable Cloud CAPTCHA).
   const loginCaptcha = useTurnstile("login");
+  // PX 2.0: one submit at a time, even on a fast double click (state updates are async).
+  const inFlight = useRef(false);
   const resetCaptcha = useTurnstile("password_reset");
   // Mission 2 — automatic sign-in: a session already persisted by Supabase Auth (persistSession +
   // autoRefreshToken) goes straight to the app. getUser() checks it with the Auth server, so a
@@ -113,7 +115,16 @@ function LoginPage() {
 
   async function handleSignIn(event: React.FormEvent) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || inFlight.current) return;
+    inFlight.current = true;
+    try {
+      await signIn();
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
+  async function signIn() {
     setError(null);
     setNotice(null);
 
@@ -121,14 +132,19 @@ function LoginPage() {
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
     if (!password) return setError(t("login.passwordRequired"));
 
-    if (loginCaptcha.enabled && !loginCaptcha.token && !loginCaptcha.failed)
-      return setError(t("captcha.required"));
-
     setLoading(true);
+    // PX 2.0: wait for the security check instead of asking to "confirm" a challenge that is not
+    // on screen; only a real interaction / expiry / timeout is reported.
+    const cap = await loginCaptcha.obtain();
+    if (!cap.proceed) {
+      setLoading(false);
+      if (cap.messageKey !== "captcha.interaction") loginCaptcha.reset();
+      return setError(t(cap.messageKey));
+    }
     const { data, error: signInError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
-      ...(loginCaptcha.token ? { options: { captchaToken: loginCaptcha.token } } : {}),
+      ...(cap.token ? { options: { captchaToken: cap.token } } : {}),
     });
     loginCaptcha.reset();
 
@@ -176,13 +192,16 @@ function LoginPage() {
 
     if (!email.trim()) return setError(t("login.emailRequired"));
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
-    if (resetCaptcha.enabled && !resetCaptcha.token && !resetCaptcha.failed)
-      return setError(t("captcha.required"));
-
     setLoading(true);
+    const cap = await resetCaptcha.obtain();
+    if (!cap.proceed) {
+      setLoading(false);
+      if (cap.messageKey !== "captcha.interaction") resetCaptcha.reset();
+      return setError(t(cap.messageKey));
+    }
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
-      ...(resetCaptcha.token ? { captchaToken: resetCaptcha.token } : {}),
+      ...(cap.token ? { captchaToken: cap.token } : {}),
     });
     resetCaptcha.reset();
     setLoading(false);
@@ -275,9 +294,12 @@ function LoginPage() {
         {isForgot ? resetCaptcha.widget : loginCaptcha.widget}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading
-            ? isForgot
-              ? t("login.forgotSending")
-              : t("login.loading")
+            ? (isForgot ? resetCaptcha : loginCaptcha).status === "pending" ||
+              (isForgot ? resetCaptcha : loginCaptcha).status === "loading"
+              ? t("captcha.checking")
+              : isForgot
+                ? t("login.forgotSending")
+                : t("login.loading")
             : isForgot
               ? t("login.forgotSubmit")
               : t("login.submit")}
