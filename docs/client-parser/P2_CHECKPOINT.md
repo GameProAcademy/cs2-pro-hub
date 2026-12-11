@@ -8,7 +8,8 @@
 | State | See the gate matrix in `P2_MEMORY_OPTIMIZATION_REPORT.md` §11 |
 | Branch | `feat/p2-browser-parser-memory-optimization` |
 | Base | P1.1 checkpoint `63d461bb` (PR #604, draft, **not merged**, not modified). Not `main`, because P1.1 is not in `main`. |
-| PR | Draft to `main`; the link is in the report's §12. Its diff includes the P1.1 commits until #604 is decided. |
+| PR | [#612](https://github.com/GameProAcademy/cs2-pro-hub/pull/612), draft to `main`. Its diff includes the P1.1 commits until #604 is decided. |
+| CI (code head `9fe14d71`) | Provenance 48824663101, Quality Gates 48824663034 (5/5 jobs) and Queue Semantics Probe 48824663109: all success |
 | WASM artifact | `public/client-parser/demoparser2/0.42.2/demoparser2_bg.wasm` = `871bf0625ffa18c7b2f282cd8fe6dba93aaa6b9c42b85453fa950bf40174858f` (3,324,974 B) |
 | JS glue | `c1fd45519bb5cf8dabd27f5e69317a1f5f5a27635b2cca235d43299ff35f8b4c` (27,278 B) |
 | Patches | A9.1 (hermetic build) + `p11Wrapper` (F12) + `p2Wrapper` (compact grenade export) + `p2Core` (list_props memoization; 3 edits in `second_pass/{entities,parser_settings}.rs`) |

@@ -309,7 +309,28 @@ New or changed tests:
 
 ## 12. Commits, PR, workflows
 
-COMMITS_PLACEHOLDER
+**PR:** [#612](https://github.com/GameProAcademy/cs2-pro-hub/pull/612), draft, base `main`, head branch `feat/p2-browser-parser-memory-optimization`. Not merged. #604 unchanged at `63d461bb`.
+
+**P2 commits** (after the P1.1 base `63d461bb`):
+
+| Commit | Content |
+| --- | --- |
+| `8aae78af` | Laboratory benchmark harness, per-phase step diagnostics, baseline report |
+| `10c878d7` | Compact grenade transport (B1) and list_props memoization (C1); WASM `871bf062…` |
+| `f039f4ac` | Reusable BYOB read buffer (B2) |
+| `2f4c3341` | Admission control |
+| `9fe14d71` | Benchmark results, this report, checkpoint |
+| this commit | CI results recorded (documentation only) |
+
+**Workflows on `9fe14d71`** (code head):
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| P1.1 Browser WASM 0.42.2 Provenance | [48824663101](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48824663101) | success. Verifier `PASS`, `problems: []`. Both CI rebuilds equal the committed wasm `871bf062…` and js `c1fd4551…`; `p2Wrapper` and `p2Core` recorded. |
+| Quality Gates | [48824663034](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48824663034) | success on attempt 1. All 5 jobs pass: Web tests / lint / build, CS2 parser tests, Contract-sensitive parser tests, F553 R11.2 EXECUTION, Main required gates. |
+| Queue Semantics Probe | [48824663109](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48824663109) | success |
+
+CI for the documentation commit that records these runs is in the PR body: a commit cannot contain its own run ids.
 
 ## 13. Base of this PR (dependency on #604)
 
