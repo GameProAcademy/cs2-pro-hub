@@ -110,7 +110,28 @@ describe("wiring", () => {
     const hook = read("src/components/team/useStartPanelRedirect.ts");
     expect(hook.indexOf("consumeSignIn()")).toBeLessThan(hook.indexOf("getMyTeamState()"));
     expect(hook).toContain('teamNavMode(toNavInput(state)) === "member"');
-    expect(read("src/routes/_authenticated/dashboard.tsx")).toContain("useStartPanelRedirect();");
+    // PX 2.0 fechamento: the first authenticated page consumes the marker; only /dashboard redirects.
+    expect(read("src/components/layout/AppShell.tsx")).toContain(
+      "useStartPanelRedirect(pathname);",
+    );
+    expect(hook).toContain('if (!consumeSignIn() || pathname !== "/dashboard") return;');
+    // Every sign-in path marks it after the session exists (password, FACEIT, e-mail link);
+    // the MFA step comes after the marker and the 10-minute TTL covers it.
+    for (const f of ["src/routes/auth/faceit.tsx", "src/routes/auth/link.tsx"]) {
+      const src = read(f);
+      expect(src.indexOf("markSignIn();")).toBeGreaterThan(src.indexOf("verifyOtp("));
+      expect(src.indexOf("markSignIn();")).toBeLessThan(src.indexOf("mfaStep()) ==="));
+    }
+    // Same section-title treatment as "Foto de perfil"; no fieldset rule behind the title.
+    const panel = read("src/components/profile/StartPanelCard.tsx");
+    expect(panel).not.toContain("<fieldset");
+    expect(panel).not.toContain("<legend");
+    expect(panel).toContain(
+      'className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground"',
+    );
+    expect(read("src/components/profile/AvatarCard.tsx")).toContain(
+      '<p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">',
+    );
   });
 
   it("texts exist in the five languages", async () => {
