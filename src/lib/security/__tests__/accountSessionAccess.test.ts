@@ -12,8 +12,12 @@ vi.mock("@tanstack/react-start", () => ({
   createMiddleware: () => ({ middleware: () => ({ server: (fn: unknown) => fn }) }),
 }));
 
-const { assertActiveAccount, ACTIVE_ACCOUNT_EXEMPT, ACCOUNT_INACTIVE_ERROR } =
-  await import("@/lib/security/requireActiveAccount");
+const {
+  assertActiveAccount,
+  ACTIVE_ACCOUNT_EXEMPT,
+  UPLOAD_ACCESS_MODULES,
+  ACCOUNT_INACTIVE_ERROR,
+} = await import("@/lib/security/requireActiveAccount");
 
 const ROOT = process.cwd();
 const MIGRATION = readFileSync(
@@ -70,9 +74,16 @@ describe("every authenticated server function checks the account", () => {
     expect(plain.sort()).toEqual([...ACTIVE_ACCOUNT_EXEMPT].sort());
   });
 
-  it("the exceptions are exactly the sign-in / reactivation / upload / second-step modules", () => {
+  it("the exceptions are exactly the sign-in / reactivation / second-step modules", () => {
     for (const f of ACTIVE_ACCOUNT_EXEMPT) expect(files).toContain(f);
-    expect(ACTIVE_ACCOUNT_EXEMPT).toHaveLength(5);
+    expect(ACTIVE_ACCOUNT_EXEMPT).toHaveLength(2);
+  });
+
+  it("the upload pipeline requires a live 'full' or 'reactivation' session (Phase 6)", () => {
+    const using = files.filter((f) =>
+      readFileSync(join(ROOT, f), "utf8").includes("middleware([requireUploadAccess])"),
+    );
+    expect(using.sort()).toEqual([...UPLOAD_ACCESS_MODULES].sort());
   });
 
   it("the active-account middleware is used widely (no silent regression)", () => {

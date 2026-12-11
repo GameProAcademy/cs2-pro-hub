@@ -110,3 +110,11 @@ Autorização do dono: o prompt "Execução total — final hardening" (item 10)
 - As chaves de tradução protegidas e o SSR da caixa de envio, do modal e das etapas ficaram idênticos (`keys` e `ssr` do fixture sem diferença).
 - A faixa de identidade estava em `DataSourcesBoard.tsx`, que não é protegido. Só o bloco visual saiu; o grafo de identidade e a classificação continuam calculados.
 - Comando: `UPDATE_UPLOAD_PROTECTION=1 npx vitest run src/lib/__tests__/uploadProtectedFlows.test.tsx`.
+
+## 2026-12-10 — upload protection fixture regenerated (owner authorization)
+
+PROMPT MESTRE 2/2 (Advanced Defense) §1.6: the owner expressly unfroze `/upload` for the security
+work of Phase 6. Regenerated with `UPDATE_UPLOAD_PROTECTION=1` after: per-player reservation limits
+(G1) mapped to two new player messages (`pipeline.error.UPLOAD_RATE_LIMITED`,
+`pipeline.error.UPLOAD_CONCURRENCY_LIMIT`, 5 languages), the server file checks mapped in
+`src/lib/pipeline/client.ts` (`enqueueChecked`). No other protected message or markup changed.

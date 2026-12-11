@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireUploadAccess } from "@/lib/security/requireActiveAccount";
 
 export const verifyClientParserResult = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireUploadAccess])
   .inputValidator((input: unknown) => input)
   .handler(async ({ data }) => {
     if (process.env["VITE_CLIENT_DEM_PARSER_POC_ENABLED"] !== "true") {

@@ -1366,6 +1366,10 @@ export const ptPT: Dictionary = {
   "sessions.endedOne": "Sessão terminada.",
   "sessions.endedOthers": "As outras sessões foram terminadas.",
   "sessions.error": "Não foi possível concluir agora. Tente novamente.",
+  "pipeline.error.UPLOAD_RATE_LIMITED":
+    "Enviou demasiadas demos em pouco tempo. Aguarde um pouco e tente novamente (limite: 20 por hora, 60 por dia).",
+  "pipeline.error.UPLOAD_CONCURRENCY_LIMIT":
+    "Já tem 5 demos a ser enviadas ou processadas. Espere que alguma termine para enviar outra.",
   "mfa.title": "Verificação em dois passos",
   "mfa.subtitle":
     "Além da palavra-passe, o início de sessão pede um código de 6 dígitos enviado para o seu e-mail.",

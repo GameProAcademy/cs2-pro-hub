@@ -1370,6 +1370,10 @@ export const fr: Dictionary = {
   "sessions.endedOne": "Session fermée.",
   "sessions.endedOthers": "Les autres sessions ont été fermées.",
   "sessions.error": "Impossible de terminer pour le moment. Réessayez.",
+  "pipeline.error.UPLOAD_RATE_LIMITED":
+    "Vous avez envoyé beaucoup de démos en peu de temps. Patientez un peu et réessayez (limite : 20 par heure, 60 par jour).",
+  "pipeline.error.UPLOAD_CONCURRENCY_LIMIT":
+    "Vous avez déjà 5 démos en cours d'envoi ou de traitement. Attendez qu'une se termine pour en envoyer une autre.",
   "mfa.title": "Vérification en deux étapes",
   "mfa.subtitle":
     "En plus du mot de passe, la connexion demande un code à 6 chiffres envoyé à votre adresse e-mail.",

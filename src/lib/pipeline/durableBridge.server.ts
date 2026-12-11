@@ -86,6 +86,21 @@ export function authenticateDurableWorker(request: Request): Response | null {
     !supplied ||
     !timingSafeEqual(digest(expected), digest(supplied))
   ) {
+    // Security Program Phase 9: failed worker authentication is recorded (best effort; never
+    // the supplied value). A wrong secret from the real worker shows up here first.
+    void import("@/lib/security/securityEvents.server")
+      .then(async ({ recordSecurityEvent, securityClientHash }) =>
+        recordSecurityEvent({
+          type: "worker.auth_failed",
+          severity: "warning",
+          outcome: "denied",
+          source: "worker",
+          resource: new URL(request.url).pathname.slice(0, 120),
+          clientHash: await securityClientHash(request.headers),
+          context: { scheme: scheme ? scheme.slice(0, 10).toLowerCase() : "none" },
+        }),
+      )
+      .catch(() => undefined);
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   return null;
