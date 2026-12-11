@@ -8,6 +8,7 @@ import { useState } from "react";
 import { PublicProfileToggle } from "@/components/profile/PublicProfileToggle";
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
 import { useT, type TranslationKey } from "@/i18n";
+import { LanguageName } from "@/components/common/LanguageName";
 import {
   COMPETITIVE_GOALS,
   TEAM_LANGUAGES,
@@ -242,13 +243,14 @@ function Form({
                 aria-pressed={d.languages.includes(l)}
                 onClick={() => setD((d) => ({ ...d, languages: toggle(d.languages, l) }))}
                 className={cn(
-                  "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
+                  "min-h-9 rounded border px-2 text-xs font-semibold",
                   d.languages.includes(l)
                     ? "border-primary bg-primary/15 text-foreground"
                     : "border-border text-muted-foreground",
                 )}
+                data-team-language={l}
               >
-                {l}
+                <LanguageName code={l} />
               </button>
             ))}
           </div>

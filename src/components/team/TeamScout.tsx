@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Star } from "lucide-react";
 import { useState } from "react";
 
+import { useLanguageNames } from "@/components/common/LanguageName";
 import { DayChips, PeriodChips, RoleChips } from "@/components/team/FinderChips";
 import { SCOUT_START, ScoutFilterBar, type ScoutUiFilters } from "@/components/team/ScoutFilters";
 import { useT, type TranslationKey } from "@/i18n";
@@ -179,6 +180,7 @@ function PlayerCard({
     },
   });
   const roles = [p.primaryRole, ...p.secondaryRoles].filter((r): r is string => !!r);
+  const languageNames = useLanguageNames();
   return (
     <li className="space-y-3 rounded-xl border border-border bg-card p-4" data-scout-player>
       {/* UX mobile 1.0 — the header is a grid, not a wrapping flex row (whose `flex-1` name column
@@ -240,7 +242,7 @@ function PlayerCard({
         <PeriodChips periods={p.periods} />
       </div>
       <p className="text-xs text-muted-foreground">
-        {[p.languages.join(", "), p.maps.join(", ")].filter(Boolean).join(" · ")}
+        {[languageNames(p.languages), p.maps.join(", ")].filter(Boolean).join(" · ")}
         {p.wantsStarter ? ` · ${t("team.lft.wantsStarter")}` : ""}
         {p.wantsSubstitute ? ` · ${t("team.lft.wantsSubstitute")}` : ""}
       </p>
@@ -388,6 +390,7 @@ function TryoutRow({ r }: { r: TeamTryoutRow }) {
 
 function ScoutCompare({ players }: { players: ScoutPlayer[] }) {
   const t = useT();
+  const languageNames = useLanguageNames();
   const role = (r: string | null) =>
     r ? t(r === "coach" ? "team.coach" : (`team.role.${r}` as TranslationKey)) : "—";
   const rows: Array<[string, (p: ScoutPlayer) => string]> = [
@@ -395,7 +398,7 @@ function ScoutCompare({ players }: { players: ScoutPlayer[] }) {
     [t("team.scout.fit"), (p) => (p.fit.fit === null ? "—" : `${p.fit.fit}%`)],
     [t("team.lft.primaryRole"), (p) => role(p.primaryRole)],
     [t("team.lft.secondaryRoles"), (p) => p.secondaryRoles.map(role).join(", ") || "—"],
-    [t("team.pub.row.languages"), (p) => p.languages.join(", ") || "—"],
+    [t("team.pub.row.languages"), (p) => languageNames(p.languages) || "—"],
     [t("team.lft.maps"), (p) => p.maps.join(", ") || "—"],
     [
       t("team.lft.days"),

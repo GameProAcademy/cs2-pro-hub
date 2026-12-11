@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
 import { useT, type TranslationKey } from "@/i18n";
+import { LanguageName } from "@/components/common/LanguageName";
 import { TEAM_LANGUAGES, type TeamErrorCode } from "@/lib/team/teamCore";
 import {
   CS2_MAPS,
@@ -191,13 +192,14 @@ function ListingEditor({
             aria-pressed={l.languages.includes(x)}
             onClick={() => setL((l) => ({ ...l, languages: toggle(l.languages, x) }))}
             className={cn(
-              "min-h-9 rounded border px-2 text-xs font-semibold uppercase",
+              "min-h-9 rounded border px-2 text-xs font-semibold",
               l.languages.includes(x)
                 ? "border-primary bg-primary/15 text-foreground"
                 : "border-border text-muted-foreground",
             )}
+            data-team-language={x}
           >
-            {x}
+            <LanguageName code={x} />
           </button>
         ))}
       </div>
