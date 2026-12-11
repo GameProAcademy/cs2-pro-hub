@@ -17,7 +17,7 @@ import { parseFaceitHandover } from "@/lib/faceit/faceitLogin";
  * password login applies.
  */
 export const Route = createFileRoute("/auth/faceit")({
-  head: () => ({ meta: [{ title: "FACEIT — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "FACEIT — CS2 PRO INSIGHTS" }] }),
   component: FaceitHandoverPage,
 });
 

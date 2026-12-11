@@ -84,7 +84,7 @@ export const ptPT: Dictionary = {
   ...m3PtPT,
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO AI COACH",
+  "brand.ariaLabel": "CS2 PRO INSIGHTS",
   "brand.tagline": "Análise de desempenho e treino para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
@@ -489,7 +489,7 @@ export const ptPT: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Voltar ao produto",
   "admin.overview.title": "Visão geral",
-  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO AI COACH.",
+  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO INSIGHTS.",
   "admin.users.title": "Utilizadores",
   "admin.users.subtitle": "Gestão de contas, roles e estados.",
   "admin.audit.title": "Registo de auditoria",
@@ -1373,8 +1373,7 @@ export const ptPT: Dictionary = {
   "mfa.title": "Verificação em dois passos",
   "mfa.subtitle":
     "Além da palavra-passe, o início de sessão pede um código de 6 dígitos enviado para o seu e-mail.",
-  "mfa.optional":
-    "É opcional. Sem ela, a sua conta continua a funcionar normalmente — incluindo contas de administrador.",
+  "mfa.optional": "É opcional, para mais segurança.",
   "mfa.strengthNote":
     "Protege contra quem descobriu apenas a sua palavra-passe. Não equivale a uma chave de segurança física: proteja também o acesso ao seu e-mail.",
   "mfa.toggleLabel": "Código por e-mail ao iniciar sessão",

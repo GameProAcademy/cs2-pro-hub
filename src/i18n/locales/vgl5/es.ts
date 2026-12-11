@@ -370,6 +370,7 @@ export const vgl5Es = {
   "vgl52.greeting.morning": "Buenos días.",
   "vgl52.greeting.afternoon": "Buenas tardes.",
   "vgl52.greeting.evening": "Buenas noches.",
+  "vgl52.greeting.night": "Buena madrugada.",
   "vgl52.greeting.ready": "¿Listo para ver tus métricas?",
   "vgl52.gc.title": "Cuenta Gamers Club",
   "vgl52.gc.subtitle": "Enlace a tu perfil público de Gamers Club",

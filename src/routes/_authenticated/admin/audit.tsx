@@ -12,12 +12,12 @@ import { listAuditLogs } from "@/lib/admin.functions";
 export const Route = createFileRoute("/_authenticated/admin/audit")({
   head: () => ({
     meta: [
-      { title: "Audit Log — Administração CS2 PRO AI COACH" },
+      { title: "Audit Log — Administração CS2 PRO INSIGHTS" },
       {
         name: "description",
-        content: "Histórico das ações administrativas realizadas na plataforma CS2 PRO AI COACH.",
+        content: "Histórico das ações administrativas realizadas na plataforma CS2 PRO INSIGHTS.",
       },
-      { property: "og:title", content: "Audit Log — Administração CS2 PRO AI COACH" },
+      { property: "og:title", content: "Audit Log — Administração CS2 PRO INSIGHTS" },
       { property: "og:description", content: "Rastreabilidade das operações administrativas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -6,7 +6,7 @@ import { normalizePublicId } from "@/lib/publicProfile/publicProfile";
 /** VGL 5.0 — public player profile (no session needed). `?vs=` compares with another public id. */
 export const Route = createFileRoute("/p/$publicId")({
   head: () => ({
-    meta: [{ title: "Perfil público — CS2 PRO AI COACH" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Perfil público — CS2 PRO INSIGHTS" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (search: Record<string, unknown>): { vs?: string } => {
     const vs = normalizePublicId(search["vs"]);

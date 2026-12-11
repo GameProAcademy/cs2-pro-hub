@@ -21,7 +21,7 @@ import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.funct
  * existing reports system.
  */
 export const Route = createFileRoute("/_authenticated/support")({
-  head: () => ({ meta: [{ title: "Tutorial e Suporte — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Tutorial e Suporte — CS2 PRO INSIGHTS" }] }),
   component: SupportPage,
 });
 

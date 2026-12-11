@@ -17,16 +17,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/admin/pipeline")({
   head: () => ({
     meta: [
-      { title: "Pipeline de demos — Administração CS2 PRO AI COACH" },
+      { title: "Pipeline de demos — Administração CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Monitoramento dos jobs de processamento de demos, qualidade da extração e retenção de arquivos.",
       },
-      { property: "og:title", content: "Pipeline de demos — Administração CS2 PRO AI COACH" },
+      { property: "og:title", content: "Pipeline de demos — Administração CS2 PRO INSIGHTS" },
       {
         property: "og:description",
-        content: "Observabilidade do processamento de demos do CS2 PRO AI COACH.",
+        content: "Observabilidade do processamento de demos do CS2 PRO INSIGHTS.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

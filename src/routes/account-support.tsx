@@ -14,7 +14,7 @@ import { sendAccountSupportMessage } from "@/lib/support/accountSupport.function
  * (2026-12-10). The person cannot sign in, so the in-app support page is out of reach.
  */
 export const Route = createFileRoute("/account-support")({
-  head: () => ({ meta: [{ title: "Suporte — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Suporte — CS2 PRO INSIGHTS" }] }),
   component: AccountSupportPage,
 });
 

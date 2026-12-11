@@ -38,13 +38,13 @@ export const Route = createFileRoute("/_authenticated/upload")({
   },
   head: () => ({
     meta: [
-      { title: "Analisar meu jogo — CS2 PRO AI COACH" },
+      { title: "Analisar meu jogo — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Envie a demo .dem de uma partida sua de CS2 para gerar diagnóstico e plano de treino.",
       },
-      { property: "og:title", content: "Analisar meu jogo — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Analisar meu jogo — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Envie a demo .dem de uma partida sua para análise de performance.",

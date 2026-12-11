@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/matches_/$matchId")({
     stringify: (p) => ({ matchId: p.matchId }),
   },
   validateSearch: parseRoomSearch,
-  head: () => ({ meta: [{ title: "Partida — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Partida — CS2 PRO INSIGHTS" }] }),
   component: MatchRoomPage,
 });
 

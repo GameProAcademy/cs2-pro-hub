@@ -9,7 +9,7 @@ import { useT } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/calendar")({
-  head: () => ({ meta: [{ title: "Calendário — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Calendário — CS2 PRO INSIGHTS" }] }),
   // `?new=1` (dashboard "Agendar evento") opens the calendar's own "Novo evento" form.
   validateSearch: (search: Record<string, unknown>): { new?: 1 } =>
     search["new"] === 1 || search["new"] === "1" ? { new: 1 } : {},

@@ -15,13 +15,13 @@ import { getPlayerDna } from "@/services/playerService";
 export const Route = createFileRoute("/_authenticated/player-dna")({
   head: () => ({
     meta: [
-      { title: "Player DNA — CS2 PRO AI COACH" },
+      { title: "Player DNA — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Seu perfil competitivo em 10 dimensões: aim, duelos, sobrevivência, posicionamento, utilitário e mais.",
       },
-      { property: "og:title", content: "Player DNA — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Player DNA — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "O mapa completo do seu estilo de jogo em Counter-Strike 2.",

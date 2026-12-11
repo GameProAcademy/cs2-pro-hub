@@ -1,6 +1,6 @@
 /** NAV 1.0 + PWA Install 2.0 (en). */
 export const nav1En = {
-  "nav1.cat.player": "Player experience",
+  "nav1.cat.player": "PLAYER",
   "nav1.cat.competitive": "Competitive",
   "nav1.cat.personal": "Personal space",
   "nav1.cat.support": "Support",
@@ -12,6 +12,7 @@ export const nav1En = {
   "nav1.team.toggle": "Show or hide {group}",
   "nav1.account.label": "Account",
   "nav1.account.id": "ID {id}",
+  "nav1.account.noNick": "Player",
   "nav1.account.toggle": "Open account options",
   "nav1.sidebar.collapse": "Collapse menu",
   "nav1.sidebar.expand": "Expand menu",

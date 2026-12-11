@@ -24,13 +24,13 @@ export const Route = createFileRoute("/_authenticated/coach")({
   },
   head: () => ({
     meta: [
-      { title: "AI Coach — CS2 PRO AI COACH" },
+      { title: "AI Coach — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Converse com o AI Coach sobre seus pontos de melhoria, decisões de round e plano de treino.",
       },
-      { property: "og:title", content: "AI Coach — CS2 PRO AI COACH" },
+      { property: "og:title", content: "AI Coach — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Interface de conversa com o coach de performance de CS2.",

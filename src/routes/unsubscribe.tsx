@@ -14,7 +14,7 @@ import { tokenFromHash, unsubscribeReminders } from "@/lib/account/emailLinks.fu
  */
 export const Route = createFileRoute("/unsubscribe")({
   ssr: false,
-  head: () => ({ meta: [{ title: "CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "CS2 PRO INSIGHTS" }] }),
   component: UnsubscribePage,
 });
 

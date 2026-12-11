@@ -64,12 +64,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
-      { title: "Command Center — Administração CS2 PRO AI COACH" },
+      { title: "Command Center — Administração CS2 PRO INSIGHTS" },
       {
         name: "description",
-        content: "Painel administrativo do CS2 PRO AI COACH: usuários, roles, status e auditoria.",
+        content: "Painel administrativo do CS2 PRO INSIGHTS: usuários, roles, status e auditoria.",
       },
-      { property: "og:title", content: "Administração — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Administração — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Gestão segura de usuários e permissões da plataforma.",

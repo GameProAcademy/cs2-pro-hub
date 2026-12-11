@@ -133,13 +133,18 @@ describe("wiring", () => {
     const d = read("src/routes/_authenticated/dashboard.tsx");
     expect(d).toContain("<GreetingHeader />");
     // The player's in-game nickname first (player profile), then account names.
-    expect(d).toContain("player?.nickname?.trim() || account?.nickname?.trim()");
+    // The player's in-game nickname first (player profile), then account names — one shared rule.
+    expect(d).toContain("canonicalNick(player, account)");
+    expect(read("src/lib/playerNick.ts")).toContain(
+      "player?.nickname?.trim() || account?.nickname?.trim() || null",
+    );
     expect(d).toContain("useEffect(() => setPeriod(dayPeriod(new Date().getHours())), [])");
+    // PX 2.0: 00:00–04:59 is "night" (Boa madrugada).
     expect([dayPeriod(8), dayPeriod(14), dayPeriod(21), dayPeriod(3)]).toEqual([
       "morning",
       "afternoon",
       "evening",
-      "evening",
+      "night",
     ]);
   });
 

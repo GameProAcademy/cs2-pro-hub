@@ -5,12 +5,12 @@ import { PageHeader } from "@/components/common/PageHeader";
 export const Route = createFileRoute("/_authenticated/client-parser-poc")({
   head: () => ({
     meta: [
-      { title: "Client Parser POC — CS2 PRO AI COACH" },
+      { title: "Client Parser POC — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content: "POC isolada de processamento local de demos CS2, sem upload do arquivo.",
       },
-      { property: "og:title", content: "Client Parser POC — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Client Parser POC — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Teste local e isolado do parser de demos CS2 no navegador.",

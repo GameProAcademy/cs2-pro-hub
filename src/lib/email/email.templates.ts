@@ -68,7 +68,12 @@ interface AuthCopy {
 }
 
 export type AuthTemplateId =
-  "confirm_signup" | "magic_link" | "invite" | "recovery" | "email_change" | "reauthentication";
+  | "confirm_signup"
+  | "magic_link"
+  | "invite"
+  | "recovery"
+  | "email_change"
+  | "reauthentication";
 
 const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
   "pt-BR": {
@@ -77,7 +82,7 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
       preheader: "Falta um clique para ativar sua conta.",
       title: "Confirme seu e-mail",
       intro:
-        "Você criou uma conta no CS2 PRO AI COACH. Confirme seu e-mail para começar a analisar suas partidas.",
+        "Você criou uma conta no CS2 PRO INSIGHTS. Confirme seu e-mail para começar a analisar suas partidas.",
       cta: "Confirmar e-mail",
       fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
       security: "O link expira em pouco tempo e só pode ser usado uma vez.",
@@ -97,10 +102,10 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
     },
     invite: {
       subject: "Você foi convidado — GamePro",
-      preheader: "Seu acesso ao CS2 PRO AI COACH está pronto.",
+      preheader: "Seu acesso ao CS2 PRO INSIGHTS está pronto.",
       title: "Você foi convidado",
       intro:
-        "Um administrador criou um acesso para você no CS2 PRO AI COACH. Defina sua senha para começar.",
+        "Um administrador criou um acesso para você no CS2 PRO INSIGHTS. Defina sua senha para começar.",
       cta: "Aceitar convite",
       fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
       security: "O convite expira em pouco tempo e só pode ser usado uma vez.",
@@ -148,7 +153,7 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
       preheader: "One click away from activating your account.",
       title: "Confirm your email",
       intro:
-        "You created a CS2 PRO AI COACH account. Confirm your email to start analysing your matches.",
+        "You created a CS2 PRO INSIGHTS account. Confirm your email to start analysing your matches.",
       cta: "Confirm email",
       fallbackIntro: "If the button does not work, copy and paste this address into your browser:",
       security: "The link expires shortly and can only be used once.",
@@ -168,10 +173,10 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
     },
     invite: {
       subject: "You have been invited — GamePro",
-      preheader: "Your CS2 PRO AI COACH access is ready.",
+      preheader: "Your CS2 PRO INSIGHTS access is ready.",
       title: "You have been invited",
       intro:
-        "An administrator created an access for you on CS2 PRO AI COACH. Set your password to begin.",
+        "An administrator created an access for you on CS2 PRO INSIGHTS. Set your password to begin.",
       cta: "Accept invitation",
       fallbackIntro: "If the button does not work, copy and paste this address into your browser:",
       security: "The invitation expires shortly and can only be used once.",
@@ -217,7 +222,7 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
       preheader: "Falta un clic para activar tu cuenta.",
       title: "Confirma tu correo",
       intro:
-        "Creaste una cuenta en CS2 PRO AI COACH. Confirma tu correo para empezar a analizar tus partidas.",
+        "Creaste una cuenta en CS2 PRO INSIGHTS. Confirma tu correo para empezar a analizar tus partidas.",
       cta: "Confirmar correo",
       fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
       security: "El enlace caduca en poco tiempo y solo se puede usar una vez.",
@@ -238,10 +243,10 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
     },
     invite: {
       subject: "Has sido invitado — GamePro",
-      preheader: "Tu acceso a CS2 PRO AI COACH está listo.",
+      preheader: "Tu acceso a CS2 PRO INSIGHTS está listo.",
       title: "Has sido invitado",
       intro:
-        "Un administrador creó un acceso para ti en CS2 PRO AI COACH. Define tu contraseña para empezar.",
+        "Un administrador creó un acceso para ti en CS2 PRO INSIGHTS. Define tu contraseña para empezar.",
       cta: "Aceptar invitación",
       fallbackIntro: "Si el botón no funciona, copia y pega esta dirección en tu navegador:",
       security: "La invitación caduca en poco tiempo y solo se puede usar una vez.",
@@ -286,7 +291,7 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
       preheader: "Plus qu’un clic pour activer votre compte.",
       title: "Confirmez votre e-mail",
       intro:
-        "Vous avez créé un compte CS2 PRO AI COACH. Confirmez votre e-mail pour commencer à analyser vos matchs.",
+        "Vous avez créé un compte CS2 PRO INSIGHTS. Confirmez votre e-mail pour commencer à analyser vos matchs.",
       cta: "Confirmer l’e-mail",
       fallbackIntro:
         "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
@@ -308,10 +313,10 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
     },
     invite: {
       subject: "Vous êtes invité — GamePro",
-      preheader: "Votre accès à CS2 PRO AI COACH est prêt.",
+      preheader: "Votre accès à CS2 PRO INSIGHTS est prêt.",
       title: "Vous êtes invité",
       intro:
-        "Un administrateur vous a créé un accès à CS2 PRO AI COACH. Définissez votre mot de passe pour commencer.",
+        "Un administrateur vous a créé un accès à CS2 PRO INSIGHTS. Définissez votre mot de passe pour commencer.",
       cta: "Accepter l’invitation",
       fallbackIntro:
         "Si le bouton ne fonctionne pas, copiez et collez cette adresse dans votre navigateur :",
@@ -364,7 +369,7 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
       preheader: "Falta um clique para ativar a sua conta.",
       title: "Confirme o seu e-mail",
       intro:
-        "Criou uma conta no CS2 PRO AI COACH. Confirme o seu e-mail para começar a analisar as suas partidas.",
+        "Criou uma conta no CS2 PRO INSIGHTS. Confirme o seu e-mail para começar a analisar as suas partidas.",
       cta: "Confirmar e-mail",
       fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
       security: "A ligação expira em pouco tempo e só pode ser usada uma vez.",
@@ -385,10 +390,10 @@ const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
     },
     invite: {
       subject: "Foi convidado — GamePro",
-      preheader: "O seu acesso ao CS2 PRO AI COACH está pronto.",
+      preheader: "O seu acesso ao CS2 PRO INSIGHTS está pronto.",
       title: "Foi convidado",
       intro:
-        "Um administrador criou um acesso para si no CS2 PRO AI COACH. Defina a sua palavra-passe para começar.",
+        "Um administrador criou um acesso para si no CS2 PRO INSIGHTS. Defina a sua palavra-passe para começar.",
       cta: "Aceitar convite",
       fallbackIntro: "Se o botão não funcionar, copie e cole este endereço no navegador:",
       security: "O convite expira em pouco tempo e só pode ser usado uma vez.",

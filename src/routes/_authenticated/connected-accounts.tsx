@@ -58,7 +58,7 @@ export const Route = createFileRoute("/_authenticated/connected-accounts")({
     parseConnectionSearch(search),
   head: () => ({
     meta: [
-      { title: "Contas Conectadas — CS2 PRO AI COACH" },
+      { title: "Contas Conectadas — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:

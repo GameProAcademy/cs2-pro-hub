@@ -9,7 +9,7 @@ import { useT } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/settings")({
-  head: () => ({ meta: [{ title: "Configurações do time — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Configurações do time — CS2 PRO INSIGHTS" }] }),
   component: TeamSettingsPage,
 });
 

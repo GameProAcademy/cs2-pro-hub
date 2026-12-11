@@ -18,7 +18,7 @@ import { mfaStep } from "@/lib/security/mfa";
  */
 export const Route = createFileRoute("/auth/link")({
   ssr: false,
-  head: () => ({ meta: [{ title: "CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "CS2 PRO INSIGHTS" }] }),
   component: EmailLinkPage,
 });
 

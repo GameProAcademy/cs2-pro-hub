@@ -39,13 +39,13 @@ import { useTurnstile } from "@/components/security/Turnstile";
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Criar conta — CS2 PRO AI COACH" },
+      { title: "Criar conta — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
-          "Crie sua conta no CS2 PRO AI COACH para analisar suas partidas de CS2 e receber um plano de treinamento.",
+          "Crie sua conta no CS2 PRO INSIGHTS para analisar suas partidas de CS2 e receber um plano de treinamento.",
       },
-      { property: "og:title", content: "Criar conta — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Criar conta — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Cadastre-se para transformar seus dados de partida em evolução competitiva.",
