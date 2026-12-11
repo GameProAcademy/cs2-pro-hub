@@ -969,4 +969,17 @@ export const teamEn = {
   "team.notify.event_removed.body": "{subject} was removed from {team}'s calendar.",
   "team.notify.board_created.title": "New play in the Lab",
   "team.notify.board_created.body": "{subject} was created in {team}'s tactical Lab.",
-} as const;
+} as const;  "team.scout.filter.open": "Filter players",
+  "team.scout.filter.active": "{n} active filters",
+  "team.scout.filter.title": "Filters",
+  "team.scout.filter.close": "Close filters",
+  "team.scout.filter.clear": "Clear filters",
+  "team.scout.filter.apply": "Apply filters",
+  "team.scout.filter.role": "Role",
+  "team.scout.filter.region": "Region",
+  "team.scout.filter.language": "Language",
+  "team.scout.filter.map": "Map",
+  "team.scout.filter.day": "Day",
+  "team.scout.filter.period": "Time of day",
+  "team.scout.filter.sort": "Sort by",
+

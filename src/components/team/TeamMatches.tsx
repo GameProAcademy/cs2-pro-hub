@@ -35,11 +35,19 @@ export function TeamMatches({ teamId }: { teamId: string }) {
   const rows = q.data?.ok ? q.data.data : [];
   return (
     <div className="space-y-4" data-team-matches>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t("team.matches.rule")}</p>
+      {/* UX mobile 1.0: text on top at full width, button below (full width) on phones; side by
+          side from `sm` up. The old `flex-wrap` + `flex-1` (basis 0) squeezed the text into a
+          narrow column next to the button instead of wrapping. */}
+      <div
+        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center"
+        data-team-matches-rule
+      >
+        <p className="text-sm text-muted-foreground sm:min-w-0 sm:flex-1">
+          {t("team.matches.rule")}
+        </p>
         <button
           type="button"
-          className={cn(btn, "border-primary text-primary")}
+          className={cn(btn, "w-full shrink-0 border-primary text-primary sm:w-auto")}
           onClick={() => detect.mutate()}
           disabled={detect.isPending}
           data-detect-matches
