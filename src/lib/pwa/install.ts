@@ -8,13 +8,17 @@
  */
 
 export const PWA_DISMISSED_KEY = "cs2pro.pwa.inviteDismissedAt";
+/** When the invite was first shown on this browser (starts the 30-day window). */
+export const PWA_FIRST_SHOWN_KEY = "cs2pro.pwa.inviteFirstShownAt";
 export const PWA_DISMISS_COUNT_KEY = "cs2pro.pwa.inviteDismissCount";
 export const PWA_VISITS_KEY = "cs2pro.pwa.visits";
 /** Legacy flag (VGL 5.1) that used to mean "installed"; cleared, never read as proof. */
 export const PWA_LEGACY_INSTALLED_KEY = "cs2pro.pwa.installed";
 const DAY = 24 * 60 * 60 * 1000;
-/** After the 1st close the invite returns in 7 days, after the 2nd in 30, after the 3rd never. */
-export const PWA_REMIND_AFTER_MS = [7 * DAY, 30 * DAY] as const;
+/** Advanced Defense UX §1.4: after a close the invite returns every 3 days… */
+export const PWA_REMIND_EVERY_MS = 3 * DAY;
+/** …for at most 30 days counted from the first time it was shown (or until installed). */
+export const PWA_INVITE_WINDOW_MS = 30 * DAY;
 /** The invite never appears on the first visit. */
 export const PWA_MIN_VISITS = 2;
 
@@ -121,24 +125,24 @@ const int = (v: string | null) => {
 };
 
 /**
- * Whether the invite may appear now: never when installed or when this browser cannot install
- * at all; never on the first visit; after a close, again only after 7 days, then 30 days, and
- * never after the third close (the menu entry stays). Invalid stored values count as "never".
+ * Whether the invite may appear now (Advanced Defense UX §1.4): never when installed or when this
+ * browser cannot install at all; never on the first visit; at the first eligible visit it shows;
+ * after each close it returns 3 days later; it stops for good 30 days after it was first shown.
+ * Stored values that are invalid or in the future are treated as "not set" (fail open to one
+ * showing, never to an endless loop: the 30-day window starts again only if storage is cleared).
  */
 export function shouldShowInvite(args: {
   now: number;
   state: PwaInstallState;
   visits: number;
   dismissedAt: string | null;
-  dismissCount: string | null;
+  firstShownAt: string | null;
 }): boolean {
   if (args.state !== "installable" && args.state !== "manual_install_required") return false;
   if (args.visits < PWA_MIN_VISITS) return false;
-  const count = int(args.dismissCount);
+  const first = int(args.firstShownAt);
+  if (first > 0 && first <= args.now && args.now - first >= PWA_INVITE_WINDOW_MS) return false;
   const at = int(args.dismissedAt);
-  if (count === 0 && at === 0) return true;
-  if (count >= 3) return false;
   if (at === 0 || at > args.now) return true;
-  const wait = PWA_REMIND_AFTER_MS[Math.min(Math.max(count, 1), 2) - 1]!;
-  return args.now - at >= wait;
+  return args.now - at >= PWA_REMIND_EVERY_MS;
 }

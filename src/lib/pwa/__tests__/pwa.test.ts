@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   PWA_MIN_VISITS,
-  PWA_REMIND_AFTER_MS,
+  PWA_INVITE_WINDOW_MS,
+  PWA_REMIND_EVERY_MS,
   detectPlatform,
   installState,
   shouldShowInvite,
@@ -125,8 +126,8 @@ describe("banner frequency", () => {
     now,
     state: "manual_install_required" as const,
     visits: 2,
-    dismissedAt: null,
-    dismissCount: null,
+    dismissedAt: null as string | null,
+    firstShownAt: null as string | null,
   };
   it("never on the first visit; never when installed or unsupported", () => {
     expect(shouldShowInvite({ ...base, visits: 1 })).toBe(false);
@@ -136,20 +137,36 @@ describe("banner frequency", () => {
     expect(shouldShowInvite({ ...base, state: "unsupported" })).toBe(false);
     expect(shouldShowInvite({ ...base, state: "unknown" })).toBe(false);
   });
-  it("after closing: 7 days, then 30 days, then never", () => {
+  it("after closing: again every 3 days, for at most 30 days from the first showing", () => {
     const day = 24 * 3600_000;
     const at = (d: number) => String(now - d * day);
-    expect(shouldShowInvite({ ...base, dismissedAt: at(6), dismissCount: "1" })).toBe(false);
-    expect(shouldShowInvite({ ...base, dismissedAt: at(7), dismissCount: "1" })).toBe(true);
-    expect(shouldShowInvite({ ...base, dismissedAt: at(29), dismissCount: "2" })).toBe(false);
-    expect(shouldShowInvite({ ...base, dismissedAt: at(30), dismissCount: "2" })).toBe(true);
-    expect(shouldShowInvite({ ...base, dismissedAt: at(400), dismissCount: "3" })).toBe(false);
-    expect(PWA_REMIND_AFTER_MS).toEqual([7 * day, 30 * day]);
+    const first = at(10);
+    // Closed earlier than 3 days ago: hidden; 3+ days ago: shown again (several cycles).
+    expect(shouldShowInvite({ ...base, firstShownAt: first, dismissedAt: at(2) })).toBe(false);
+    expect(shouldShowInvite({ ...base, firstShownAt: first, dismissedAt: at(3) })).toBe(true);
+    expect(shouldShowInvite({ ...base, firstShownAt: at(27), dismissedAt: at(3) })).toBe(true);
+    // 30 days after the first showing it stops for good, closed or not.
+    expect(shouldShowInvite({ ...base, firstShownAt: at(30), dismissedAt: at(5) })).toBe(false);
+    expect(shouldShowInvite({ ...base, firstShownAt: at(45), dismissedAt: null })).toBe(false);
+    // Installed at any moment: never again.
+    expect(shouldShowInvite({ ...base, state: "installed", firstShownAt: at(1) })).toBe(false);
+    expect(PWA_REMIND_EVERY_MS).toBe(3 * day);
+    expect(PWA_INVITE_WINDOW_MS).toBe(30 * day);
     expect(PWA_MIN_VISITS).toBe(2);
   });
+  it("the 30-day window starts when the invite is first shown and closing never counts as installed", () => {
+    const hook = read("src/lib/pwa/usePwaInstall.ts");
+    expect(hook).toMatch(
+      /if \(show && !\(Number\.isFinite\(first\)[^\n]*\n\s*write\(PWA_FIRST_SHOWN_KEY, String\(now\)\)/,
+    );
+    const dismiss = hook.slice(hook.indexOf("export function dismissInvite"));
+    expect(dismiss.slice(0, 400)).not.toContain("installed: true");
+  });
   it("garbage or future timestamps count as never closed", () => {
-    for (const v of ["abc", "-1", String(now + 1000)])
+    for (const v of ["abc", "-1", String(now + 1000)]) {
       expect(shouldShowInvite({ ...base, dismissedAt: v })).toBe(true);
+      expect(shouldShowInvite({ ...base, firstShownAt: v })).toBe(true);
+    }
   });
 });
 

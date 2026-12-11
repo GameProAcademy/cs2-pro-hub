@@ -13,6 +13,7 @@ import { useSyncExternalStore } from "react";
 import {
   PWA_DISMISSED_KEY,
   PWA_DISMISS_COUNT_KEY,
+  PWA_FIRST_SHOWN_KEY,
   PWA_LEGACY_INSTALLED_KEY,
   PWA_VISITS_KEY,
   detectPlatform,
@@ -97,14 +98,19 @@ function platformNow(): PwaPlatform {
   });
 }
 
-function inviteDecision(): boolean {
-  return shouldShowInvite({
-    now: Date.now(),
+function inviteDecision(now: number = Date.now()): boolean {
+  const show = shouldShowInvite({
+    now,
     state: installState(state),
     visits: Number(read(PWA_VISITS_KEY)) || 0,
     dismissedAt: read(PWA_DISMISSED_KEY),
-    dismissCount: read(PWA_DISMISS_COUNT_KEY),
+    firstShownAt: read(PWA_FIRST_SHOWN_KEY),
   });
+  // The 30-day window starts the first time the invite is actually shown.
+  const first = Number(read(PWA_FIRST_SHOWN_KEY));
+  if (show && !(Number.isFinite(first) && first > 0 && first <= now))
+    write(PWA_FIRST_SHOWN_KEY, String(now));
+  return show;
 }
 
 /** Chromium: is this web app installed in this browser profile? null when the API is missing. */
@@ -183,7 +189,7 @@ export async function promptInstall(): Promise<"accepted" | "dismissed" | "unava
   }
 }
 
-/** Closing the invite: 7 days, then 30 days, then never (the menu entry stays). */
+/** Closing the invite: it returns every 3 days within 30 days of the first showing (menu stays). */
 export function dismissInvite(now: number = Date.now()): void {
   write(PWA_DISMISSED_KEY, String(now));
   write(PWA_DISMISS_COUNT_KEY, String((Number(read(PWA_DISMISS_COUNT_KEY)) || 0) + 1));
