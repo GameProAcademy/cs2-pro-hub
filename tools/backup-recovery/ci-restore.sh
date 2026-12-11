@@ -67,14 +67,16 @@ PY
   docker image inspect "$image" --format '{{.Id}}' > "$work/image-config-digest.txt"
   docker save "$image" | gzip -1 > "$work/cs2pro-worker-restore-${commit:0:12}.tar.gz"
   sha256sum "$work/cs2pro-worker-restore-${commit:0:12}.tar.gz" > "$work/image-tarball.sha256"
+  image_digest="$(cat "$work/image-config-digest.txt")"; tarball_sha="$(cut -d' ' -f1 "$work/image-tarball.sha256")"
   image_status="PASS"; image_seconds=$(python3 -c "print(round($(t)-$r,1))"); start_seconds=$(python3 -c "print(round($i1-$i0,1))")
 else
-  image_status="NOT_RUN"; image_seconds=None; start_seconds=None
+  image_status="NOT_RUN"; image_seconds=None; start_seconds=None; image_digest=""; tarball_sha=""
 fi
 python3 - "$work/drill-summary.json" <<PY
 import json, sys
 json.dump({"commit": "$commit", "backupSeconds": round($b-$s, 1), "restoreAndValidateSeconds": round($r-$b, 1),
            "image": "$image_status", "imageBuildAndCheckSeconds": $image_seconds,
-           "imageStartToHealthySeconds": $start_seconds}, open(sys.argv[1], "w"), indent=2)
+           "imageStartToHealthySeconds": $start_seconds, "imageConfigDigest": "$image_digest",
+           "imageTarballSha256": "$tarball_sha"}, open(sys.argv[1], "w"), indent=2)
 PY
 cat "$work/drill-summary.json"
