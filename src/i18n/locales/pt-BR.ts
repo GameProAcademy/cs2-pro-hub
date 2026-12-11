@@ -1416,6 +1416,10 @@ export const ptBR = {
   "mfa.legacyRemoveHint":
     "Sua conta ainda tem o método antigo (app autenticador). Para removê-lo, digite um código atual do app.",
   "mfa.legacyCodeLabel": "Código de 6 dígitos do app autenticador",
+  "captcha.checking": "Verificando segurança...",
+  "captcha.interaction": "Conclua a verificação de segurança para continuar.",
+  "captcha.expired": "A verificação expirou. Tente novamente.",
+  "captcha.timeout": "Não foi possível concluir a verificação de segurança. Tente novamente.",
   "captcha.failed":
     "A verificação anti-robô não foi concluída. Atualize a página e tente de novo. Se usar bloqueador ou VPN, libere challenges.cloudflare.com.",
 } as const;

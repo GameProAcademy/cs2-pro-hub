@@ -1422,6 +1422,10 @@ export const fr: Dictionary = {
   "mfa.legacyRemoveHint":
     "Votre compte a encore l'ancienne méthode (application d'authentification). Pour la retirer, saisissez un code actuel de l'application.",
   "mfa.legacyCodeLabel": "Code à 6 chiffres de l'application d'authentification",
+  "captcha.checking": "Vérification de sécurité...",
+  "captcha.interaction": "Terminez la vérification de sécurité pour continuer.",
+  "captcha.expired": "La vérification a expiré. Réessayez.",
+  "captcha.timeout": "La vérification de sécurité n’a pas pu aboutir. Réessayez.",
   "captcha.failed":
     "La vérification anti-robot n'a pas abouti. Rechargez la page et réessayez. Si vous utilisez un bloqueur ou un VPN, autorisez challenges.cloudflare.com.",
 };

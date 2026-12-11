@@ -115,10 +115,14 @@ function RegisterPage() {
     if (password.length < MIN_PASSWORD_LENGTH) return setError(t("register.passwordMin"));
     if (password !== confirm) return setError(t("register.passwordMismatch"));
     if (!termsAccepted) return setError(t("m3.legal.termsRequired" as TranslationKey));
-    if (captcha.enabled && !captcha.token && !captcha.failed)
-      return setError(t("captcha.required"));
-
     setLoading(true);
+    // PX 2.0: wait for the security check; report only a real interaction / expiry / timeout.
+    const cap = await captcha.obtain();
+    if (!cap.proceed) {
+      setLoading(false);
+      if (cap.messageKey !== "captcha.interaction") captcha.reset();
+      return setError(t(cap.messageKey));
+    }
     // Missão 3 (F2): advisory ban check (generic answer, never which indicator); the binding
     // enforcement happens at sign-in on the server.
     const pre = await signupPrecheck({ data: { email: email.trim(), termsAccepted } }).catch(
@@ -134,7 +138,7 @@ function RegisterPage() {
       email: email.trim(),
       password,
       options: {
-        ...(captcha.token ? { captchaToken: captcha.token } : {}),
+        ...(cap.token ? { captchaToken: cap.token } : {}),
         emailRedirectTo: window.location.origin,
         data: {
           display_name: name.trim() || nickname.trim() || email.split("@")[0],
