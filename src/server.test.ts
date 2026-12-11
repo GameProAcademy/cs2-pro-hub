@@ -59,3 +59,40 @@ describe("attestation runtime secret bindings", () => {
     expect(process.env[HMAC_NAME]).toBeUndefined();
   });
 });
+
+describe("Security Program Phase 8 — security headers", () => {
+  it("adds anti-framing, base/object restrictions, permissions and COOP on production hosts", async () => {
+    const { withSecurityHeaders } = await import("./server");
+    const res = withSecurityHeaders(
+      new Request("https://gamepro.network/login"),
+      new Response("ok", { headers: { "content-type": "text/html" } }),
+    );
+    expect(res.headers.get("content-security-policy")).toBe(
+      "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+    );
+    expect(res.headers.get("x-frame-options")).toBe("DENY");
+    expect(res.headers.get("permissions-policy")).toContain("camera=()");
+    expect(res.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
+    expect(await res.text()).toBe("ok");
+  });
+  it("never touches the Lovable preview host or an existing value", async () => {
+    const { withSecurityHeaders } = await import("./server");
+    const preview = withSecurityHeaders(
+      new Request("https://id-preview--x.lovable.app/"),
+      new Response("ok"),
+    );
+    expect(preview.headers.get("x-frame-options")).toBeNull();
+    const kept = withSecurityHeaders(
+      new Request("https://www.gamepro.network/"),
+      new Response("ok", { headers: { "X-Frame-Options": "SAMEORIGIN" } }),
+    );
+    expect(kept.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  });
+  it("works on immutable (fetched) responses", async () => {
+    const { withSecurityHeaders } = await import("./server");
+    const immutable = Response.redirect("https://gamepro.network/login", 302);
+    const res = withSecurityHeaders(new Request("https://gamepro.network/x"), immutable);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("x-frame-options")).toBe("DENY");
+  });
+});
