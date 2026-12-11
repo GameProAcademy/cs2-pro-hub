@@ -10,6 +10,8 @@ if (roots.length === 0)
 const forbidden = [
   "gamepro-client-parser-poc",
   "clientParser.worker",
+  "clientParser.step.worker",
+  "gamepro-client-parser-step",
   "CLIENT_DEM_PARSER_WASM_BINARY_URL",
 ];
 const files = [];

@@ -1,12 +1,13 @@
-export const CLIENT_PARSER_SCHEMA_VERSION = 2 as const;
-export const CLIENT_PARSER_MANIFEST_VERSION = 2 as const;
-export const CLIENT_PARSER_CONTRACT_VERSION = 4 as const;
+export const CLIENT_PARSER_SCHEMA_VERSION = 3 as const;
+export const CLIENT_PARSER_MANIFEST_VERSION = 3 as const;
+export const CLIENT_PARSER_CONTRACT_VERSION = 5 as const;
 export const CLIENT_PARSER_CATALOG_VERSION = 5 as const;
 export const CLIENT_PARSER_NAME = "demoparser2" as const;
-export const CLIENT_PARSER_VERSION = "0.42.0" as const;
+export const CLIENT_PARSER_VERSION = "0.42.2" as const;
 export const CLIENT_PARSER_RUNTIME = "wasm-browser-worker" as const;
+/** P1.1: CI-pinned build of upstream tag v0.42.2 with the hermetic A9.1 patches. */
 export const CLIENT_PARSER_BUILD_IDENTITY =
-  "upstream-source-artifact:demoparser2@0.42.0:d3767705dc5846d73ed29db50eaeda58778dc934" as const;
+  "ci-pinned-build:demoparser2@0.42.2:dd71c09b32fb7ada7597bd83390a2ec3d3cd3812:a91-hermetic-patches" as const;
 
 export const CLIENT_EVENT_SAMPLE_LIMIT = 1_000;
 export const CLIENT_GRENADE_SAMPLE_LIMIT = 256;
@@ -14,6 +15,8 @@ export const CLIENT_TICK_PROBE_LIMIT = 4_096;
 export const CLIENT_PLAYER_LIMIT = 128;
 export const CLIENT_EVENT_INVENTORY_LIMIT = 1_024;
 export const CLIENT_RESULT_MAX_BYTES = 2 * 1024 * 1024;
+/** Node budget of an envelope accepted by the server validator (shared by worker and validator). */
+export const CLIENT_RESULT_MAX_NODES = 20_000;
 /** Conservative POC ceiling; this is not a production or 400 MB support claim. */
 export const CLIENT_DEMO_MAX_BYTES = 128 * 1024 * 1024;
 /** Terminal ceiling for an unresponsive browser Worker; not a performance claim. */
@@ -52,6 +55,11 @@ export type ClientParsedEventStatus =
 
 export interface ClientPlayerInventory {
   status: Exclude<ClientObservationStatus, "NOT_PRESENT">;
+  /**
+   * P1.1: player identity (SteamID, names, slots) stays server-authoritative
+   * (Python parse_player_info on Railway). The browser never infers identity.
+   */
+  identityAuthority: "SERVER";
   count: number | null;
   players: Array<{
     steamId: string | null;
@@ -225,8 +233,9 @@ export interface ClientRoundEvidence {
 }
 
 export interface ClientTickDomainEvidence {
-  source: "header_probe";
-  provenance: "demoparser2.parseHeader+parseTicks";
+  /** P1.1: v0.42.2 headers carry no playback_ticks, so the probe is bounded by event ticks. */
+  source: "header_probe" | "event_tick_probe";
+  provenance: "demoparser2.parseHeader+parseTicks" | "demoparser2.parseEvents+parseTicks";
   firstTick: number | null;
   lastTick: number | null;
   tickCount: number | null;
@@ -260,6 +269,12 @@ export interface ClientFieldMatrixSummary {
 
 export interface ClientEventDiscoveryEvidence {
   status: "AVAILABLE" | "PARSE_FAILED";
+  /**
+   * P1.1 (P1-F11): `discoveredEventsRaw` and `discoveredEventNamesInOrder` hold the parser
+   * list in normalized order (all items, duplicates kept); the parser's own order is not
+   * stable between instances and is never digested.
+   */
+  orderNormalization: "UTF16_CODE_UNIT_ASC";
   discoveredEventsRaw: string[];
   discoveredEventCount: number;
   discoveredEventNamesInOrder: string[];
@@ -336,8 +351,39 @@ export interface ClientParserArtifactProvenance {
   reason: string | null;
 }
 
+/**
+ * P1.1 processing outcome. COMPLETE only when every required result exists (see
+ * clientParser.execution.ts, CLIENT_REQUIRED_RESULTS); PARTIAL carries the failures and
+ * is never delivered as a success. FAILED and CANCELLED never produce a result.
+ */
+export type ClientProcessingStatus = "COMPLETE" | "PARTIAL";
+
+export interface ClientParseFailure {
+  stage: string;
+  api: string;
+  requirement: string;
+  code: ClientParserErrorCode;
+  /** Identifier-shaped parser error name only (e.g. EntityNotFound); never free text. */
+  parserErrorKind: string | null;
+  eventName: string | null;
+}
+
 export interface ClientParseResult {
   schemaVersion: typeof CLIENT_PARSER_SCHEMA_VERSION;
+  processingStatus: ClientProcessingStatus;
+  failures: ClientParseFailure[];
+  updatedFieldInventory: {
+    status: "AVAILABLE" | "PARSE_FAILED";
+    orderNormalization: "UTF16_CODE_UNIT_ASC";
+    /**
+     * P1.1-F12: entity property names updated in the demo, as Python list_updated_fields
+     * returns them. The pinned artifact patches the WASM wrapper (parse_ents true, returns
+     * uniq_prop_names) — verified equal to Python 0.42.2 on 3 real demos. This is a property
+     * inventory; the event inventory lives only in eventDiscovery.
+     */
+    semantics: "UPDATED_PROPERTY_NAMES";
+    fields: string[];
+  };
   parser: {
     name: typeof CLIENT_PARSER_NAME;
     version: typeof CLIENT_PARSER_VERSION;
@@ -399,6 +445,8 @@ export interface ClientParseResult {
     workerStartupMs: number;
     wasmLoadMs: number;
     memory: { status: "OBSERVED" | "UNAVAILABLE"; usedBytes: number | null };
+    /** P1.1 G8: disposable step Workers of this parse (telemetry, outside the digest). */
+    stepWorkers?: { created: number; terminated: number; maxConcurrent: number };
   };
   resultDigest: string;
 }
@@ -424,6 +472,7 @@ export interface ClientParserManifest {
   capabilityClassifications: ClientCapabilityClassification[];
   coverage: ClientParseResult["coverage"];
   semanticStatus: ClientParseResult["semanticStatus"];
+  processingStatus: ClientProcessingStatus;
   resultDigest: string;
   manifestDigest: string;
   generatedAt: string;
@@ -464,4 +513,5 @@ export type ClientParserErrorCode =
   | "CLIENT_CONTRACT_MISMATCH"
   | "CLIENT_PARSER_IDENTITY_MISMATCH"
   | "CLIENT_RESULT_DIGEST_MISMATCH"
+  | "CLIENT_PARSE_PARTIAL"
   | "CLIENT_CANCELLED";

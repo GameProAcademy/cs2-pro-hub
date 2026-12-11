@@ -16,6 +16,7 @@ export const CLIENT_RUNTIME_EXPORT_NAMES = [
   "parseEvent",
   "parseEvents",
   "parseGrenades",
+  "parseGrenadesColumns",
   "parseChatMessages",
   "parseHeader",
   "parsePlayerInfo",
@@ -23,37 +24,49 @@ export const CLIENT_RUNTIME_EXPORT_NAMES = [
   "listUpdatedFields",
 ] as const;
 
+/**
+ * P1.1: the calls the browser pipeline actually makes. parseEvents (one pass) replaces
+ * one parseEvent per event; parseGrenadesColumns (A9.1 export, same ParserInputs as
+ * parseGrenades) replaces the row-major table. parsePlayerInfo is not exported by the
+ * upstream WASM wrapper: identity stays server-side.
+ */
 export const CLIENT_REQUIRED_RUNTIME_EXPORTS = [
   "parseHeader",
   "listGameEvents",
-  "parseEvent",
+  "listUpdatedFields",
+  "parseEvents",
+  "parseGrenadesColumns",
   "parseTicks",
 ] as const;
 
-export const CLIENT_WASM_BINDING_URL = "/client-parser/demoparser2/0.42.0/demoparser2.js" as const;
+export const CLIENT_WASM_ARTIFACT_DIRECTORY = "/client-parser/demoparser2/0.42.2" as const;
+export const CLIENT_WASM_BINDING_URL = "/client-parser/demoparser2/0.42.2/demoparser2.js" as const;
 export const CLIENT_WASM_BINARY_URL =
-  "/client-parser/demoparser2/0.42.0/demoparser2_bg.wasm" as const;
+  "/client-parser/demoparser2/0.42.2/demoparser2_bg.wasm" as const;
 export const CLIENT_WASM_BINDING_SHA256 =
-  "d59a85ff33d36387f0fb814991f3b83bd0166eee7b7f4e761aa34ee05d9af756" as const;
+  "08d78db4e8fa9b2557d248b5cf9910c2a3b4ddace50dff14e121e01a351b968a" as const;
 export const CLIENT_WASM_BINARY_SHA256 =
-  "43c57d499e0acf126bc318b6b552082bf3dfe476b1208efadd922ef2326e8c4f" as const;
+  "7b56a1efc39e10b6b22f05d4bdbd4c74f8ad2d107daaee85ef83d9b42b7e725b" as const;
+export const CLIENT_WASM_BINARY_BYTES = 3_278_679;
 
 export const CLIENT_PARSER_ARTIFACT_PROVENANCE: ClientParserArtifactProvenance = {
   status: "VERIFIED",
   sourceRepository: "https://github.com/LaihoE/demoparser",
-  sourceCommit: "d3767705dc5846d73ed29db50eaeda58778dc934",
-  sourceTag: "v0.42.0",
-  buildTool: "wasm-pack (upstream version unpinned; checked-in source artifact)",
+  sourceCommit: "dd71c09b32fb7ada7597bd83390a2ec3d3cd3812",
+  sourceTag: "v0.42.2",
+  buildTool: "wasm-pack 0.13.1 + wasm-bindgen-cli 0.2.100 (pinned, CI)",
   buildTarget: "wasm32-unknown-unknown",
   wasmBindgenTarget: "no-modules",
-  buildToolchain: "upstream toolchain unpinned; Cargo.lock resolves wasm-bindgen 0.2.100",
-  buildCommand: "wasm-pack build --out-dir www/pkg --target no-modules",
-  artifactSize: 3_056_821,
+  buildToolchain: "rustc 1.91.1; cargo --locked; scripts/a91/wasm_patches.py (hermetic)",
+  buildCommand:
+    "python scripts/client-parser/build_demoparser2_wasm_0422.py (wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked)",
+  artifactSize: CLIENT_WASM_BINARY_BYTES,
   bindingUrl: CLIENT_WASM_BINDING_URL,
   wasmUrl: CLIENT_WASM_BINARY_URL,
   wasmBindingSha256: CLIENT_WASM_BINDING_SHA256,
   wasmBinarySha256: CLIENT_WASM_BINARY_SHA256,
-  reason: "verified_from_exact_upstream_commit; bit_reproducibility_partial_due_unpinned_toolchain",
+  reason:
+    "rebuilt_twice_by_ci_from_pinned_upstream_tag_and_toolchain; committed_bytes_verified_by_p11_wasm_0422_provenance_workflow",
 };
 
 export function inspectRuntimeSurface(runtime: Record<string, unknown>): ClientRuntimeSurface {
@@ -113,7 +126,8 @@ export function playerInventoryFromRuntime(
   bytes: Uint8Array,
 ): ClientPlayerInventory {
   const parser = runtime["parsePlayerInfo"];
-  if (typeof parser !== "function") return { status: "UNAVAILABLE", count: null, players: [] };
+  if (typeof parser !== "function")
+    return { status: "UNAVAILABLE", identityAuthority: "SERVER", count: null, players: [] };
   try {
     const players = rows(parser(bytes))
       .slice(0, CLIENT_PLAYER_LIMIT)
@@ -125,10 +139,10 @@ export function playerInventoryFromRuntime(
         participantId: safeString(row["participant_id"]),
         teamNumber: safeNumber(row["team_number"] ?? row["teamNumber"]),
       }));
-    return { status: "AVAILABLE", count: players.length, players };
+    return { status: "AVAILABLE", identityAuthority: "SERVER", count: players.length, players };
   } catch (error) {
     throwIfFatalWasmError(error);
-    return { status: "PARSE_FAILED", count: null, players: [] };
+    return { status: "PARSE_FAILED", identityAuthority: "SERVER", count: null, players: [] };
   }
 }
 
