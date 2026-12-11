@@ -113,7 +113,9 @@ describe("wiring", () => {
     expect(hook.indexOf("consumeSignIn()")).toBeLessThan(hook.indexOf("getMyTeamState()"));
     expect(hook).toContain('teamNavMode(toNavInput(state)) === "member"');
     // PX 2.0 fechamento: the first authenticated page consumes the marker; only /dashboard redirects.
-    expect(read("src/components/layout/AppShell.tsx")).toContain("useStartPanelRedirect(pathname);");
+    expect(read("src/components/layout/AppShell.tsx")).toContain(
+      "useStartPanelRedirect(pathname);",
+    );
     expect(hook).toContain('if (!consumeSignIn() || pathname !== "/dashboard") return;');
     // Every sign-in path marks it after the session exists (password, FACEIT, e-mail link);
     // the MFA step comes after the marker and the 10-minute TTL covers it.

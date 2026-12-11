@@ -53,7 +53,11 @@ export function StartPanelCard() {
   return (
     // PX 2.0 fechamento: same section-title treatment as "Foto de perfil" (AvatarCard embedded),
     // no rule behind the title — both are parts of the one Preferências card.
-    <section className="mt-6 space-y-3" data-start-panel={value} aria-labelledby="start-panel-title">
+    <section
+      className="mt-6 space-y-3"
+      data-start-panel={value}
+      aria-labelledby="start-panel-title"
+    >
       <p
         id="start-panel-title"
         className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground"
