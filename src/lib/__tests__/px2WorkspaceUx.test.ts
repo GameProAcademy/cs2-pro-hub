@@ -86,7 +86,13 @@ describe("AppShell wiring", () => {
     expect(shell).toContain(
       'const member = !!state && teamNavMode(toNavInput(state)) === "member";',
     );
-    expect(shell).toMatch(/if \(!member\) \{[\s\S]{0,200}void navigate\(\{ to: "\/team" \}\);/);
+    expect(shell).toMatch(/if \(!member\) \{[\s\S]{0,300}void navigate\(\{ to: "\/team" \}\);/);
+    // feedback starts at once: the leave animation runs while membership is read
+    const enter = shell.slice(shell.indexOf("async function enterTimes"));
+    expect(enter.indexOf("const leave = leaveInSequence(items")).toBeLessThan(
+      enter.indexOf("await Promise.race("),
+    );
+    expect(enter).toContain("for (const a of item.getAnimations()) a.cancel();");
     // the workspace itself still renders from the server state only
     expect(shell).toContain(
       '!compact && active?.id === "team" && teamNav.mode === "member" ? teamNav.state?.team : null',

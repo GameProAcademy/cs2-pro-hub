@@ -574,23 +574,34 @@ function MainNav({
     if (leaving.current) return;
     leaving.current = true;
     const startPath = window.location.pathname;
-    let state = queryClient.getQueryData<MyTeamState>(MY_TEAM_STATE_KEY) ?? null;
-    if (!state)
-      state = await Promise.race([
-        queryClient
-          .fetchQuery({ queryKey: MY_TEAM_STATE_KEY, queryFn: () => getMyTeamState() })
-          .catch(() => null),
-        new Promise<null>((r) => setTimeout(() => r(null), 800)),
-      ]);
-    const member = !!state && teamNavMode(toNavInput(state)) === "member";
-    if (!member) {
-      // No workspace to hand over to: a plain navigation (the main menu stays as it is).
+    const items = [...el.querySelectorAll('[data-px2-fx="main"]')];
+    const cached = queryClient.getQueryData<MyTeamState>(MY_TEAM_STATE_KEY) ?? null;
+    if (cached && teamNavMode(toNavInput(cached)) !== "member") {
       leaving.current = false;
       onNavigate?.();
       void navigate({ to: "/team" });
       return;
     }
-    await leaveInSequence([...el.querySelectorAll('[data-px2-fx="main"]')], { x: -10 });
+    // Feedback starts at once; membership (if not cached yet) is read while the items leave.
+    const leave = leaveInSequence(items, { x: -10 });
+    const state =
+      cached ??
+      (await Promise.race([
+        queryClient
+          .fetchQuery({ queryKey: MY_TEAM_STATE_KEY, queryFn: () => getMyTeamState() })
+          .catch(() => null),
+        new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+      ]));
+    const member = !!state && teamNavMode(toNavInput(state)) === "member";
+    if (!member) {
+      // No workspace to hand over to: restore the menu and navigate plainly.
+      for (const item of items) for (const a of item.getAnimations()) a.cancel();
+      leaving.current = false;
+      onNavigate?.();
+      void navigate({ to: "/team" });
+      return;
+    }
+    await leave;
     if (window.location.pathname !== startPath) return;
     const from = rectOf(el.querySelector('[data-nav-area="team"] a'));
     if (from) setHandOver({ kind: "enter", from, drawer });
