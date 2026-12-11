@@ -90,10 +90,8 @@ describe("wiring", () => {
     expect(shell).toContain(
       "<TeamSections items={items} section={section} onNavigate={onNavigate} workspace />",
     );
-    const css = read("src/styles.css");
-    expect(css).toMatch(
-      /prefers-reduced-motion: reduce\)\s*\{\s*\.px2-team-enter\s*\{\s*animation: none;/,
-    );
+    // PX 2.0 fechamento: no CSS entrance replayed on every page — hand-over only (see px2WorkspaceUx).
+    expect(read("src/styles.css")).not.toContain("px2-team-enter");
   });
 
   it("the team logo is signed server-side for the caller's own team", () => {
