@@ -62,13 +62,7 @@ export function useTurnstileSiteKey(): { siteKey: string | null; pending: boolea
  * only appears when Cloudflare really asks for it (`before-interactive-callback`).
  */
 export type TurnstileStatus =
-  | "idle"
-  | "loading"
-  | "pending"
-  | "success"
-  | "interaction_required"
-  | "expired"
-  | "error";
+  "idle" | "loading" | "pending" | "success" | "interaction_required" | "expired" | "error";
 
 export type TurnstileOutcome =
   | { proceed: true; token: string | null }
@@ -169,12 +163,12 @@ export function useTurnstile(action: string) {
     (waitMs = TURNSTILE_WAIT_MS): Promise<TurnstileOutcome> =>
       new Promise((resolve) => {
         const enabled = !!siteKey;
-        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timer: { id?: ReturnType<typeof setTimeout> } = {};
         const check = () => {
           const d = turnstileDecision({ enabled, ...live.current });
           if (d === "wait") return false;
           waiters.current.delete(check);
-          if (timer) clearTimeout(timer);
+          if (timer.id) clearTimeout(timer.id);
           if (d === "proceed")
             resolve({ proceed: true, token: enabled ? live.current.token : null });
           else
@@ -186,7 +180,7 @@ export function useTurnstile(action: string) {
         };
         if (check()) return;
         waiters.current.add(check);
-        timer = setTimeout(() => {
+        timer.id = setTimeout(() => {
           waiters.current.delete(check);
           resolve({ proceed: false, messageKey: "captcha.timeout" });
         }, waitMs);
