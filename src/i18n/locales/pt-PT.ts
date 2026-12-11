@@ -13,6 +13,7 @@ import { vglxPtPT } from "./vglx/pt-PT";
 import { vgl71PtPT } from "./vgl71/pt-PT";
 import { mi13PtPT } from "./mi13/pt-PT";
 import { nav1PtPT } from "./nav1/pt-PT";
+import { px2PtPT } from "./px2/pt-PT";
 import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
 import { m2PtPT } from "./m2/pt-PT";
 import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
@@ -69,6 +70,7 @@ export const ptPT: Dictionary = {
   ...vgl71PtPT,
   ...mi13PtPT,
   ...nav1PtPT,
+  ...px2PtPT,
   ...tutorialStepsPtPT,
   ...m2PtPT,
   ...guidedAcademyPtPT,

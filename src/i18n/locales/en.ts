@@ -13,6 +13,7 @@ import { vglxEn } from "./vglx/en";
 import { vgl71En } from "./vgl71/en";
 import { mi13En } from "./mi13/en";
 import { nav1En } from "./nav1/en";
+import { px2En } from "./px2/en";
 import { tutorialStepsEn } from "./tutorialSteps/en";
 import { m2En } from "./m2/en";
 import { guidedAcademyEn } from "./guidedAcademy/en";
@@ -69,6 +70,7 @@ export const en: Dictionary = {
   ...vgl71En,
   ...mi13En,
   ...nav1En,
+  ...px2En,
   ...tutorialStepsEn,
   ...m2En,
   ...guidedAcademyEn,

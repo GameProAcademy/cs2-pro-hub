@@ -14,6 +14,7 @@ import { authErrorKey, fetchAccountStatus, isCaptchaError, isValidEmail } from "
 import { SafeForm } from "@/components/common/SafeForm";
 import { FACEIT_LOGIN_REASONS, type FaceitLoginReason } from "@/lib/faceit/faceitLogin";
 import { getAdminSessionProbe } from "@/lib/admin.functions";
+import { markSignIn } from "@/lib/startPanel";
 import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
 import { mfaStep } from "@/lib/security/mfa";
 import { finishSignIn } from "@/lib/security/postSignIn";
@@ -153,6 +154,10 @@ function LoginPage() {
       setError(t(authErrorKey(signInError?.message)));
       return;
     }
+
+    // PX 2.0: "Painel inicial" — the first dashboard visit after THIS sign-in may open the team
+    // panel (server-checked there). A marker only: it decides nothing about access.
+    markSignIn();
 
     // Security Program Phase 2 — optional MFA: an account that enabled it confirms the 6-digit
     // code on /mfa before anything else (the database serves nothing to this AAL1 session).

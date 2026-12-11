@@ -13,6 +13,7 @@ import { vglxFr } from "./vglx/fr";
 import { vgl71Fr } from "./vgl71/fr";
 import { mi13Fr } from "./mi13/fr";
 import { nav1Fr } from "./nav1/fr";
+import { px2Fr } from "./px2/fr";
 import { tutorialStepsFr } from "./tutorialSteps/fr";
 import { m2Fr } from "./m2/fr";
 import { guidedAcademyFr } from "./guidedAcademy/fr";
@@ -69,6 +70,7 @@ export const fr: Dictionary = {
   ...vgl71Fr,
   ...mi13Fr,
   ...nav1Fr,
+  ...px2Fr,
   ...tutorialStepsFr,
   ...m2Fr,
   ...guidedAcademyFr,
