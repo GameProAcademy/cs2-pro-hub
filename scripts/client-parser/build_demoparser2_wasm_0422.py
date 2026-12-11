@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""P1.1 — pinned, hermetic build of the browser demoparser2 WASM artifact (v0.42.2).
+
+What this script guarantees, and what it does not:
+
+* Source: upstream https://github.com/LaihoE/demoparser at the exact commit of tag
+  v0.42.2 (``dd71c09b...``). Both the checked-out commit and the tag object are
+  verified before anything is built; a moved tag or a different commit fails closed.
+* Patches: exactly ``scripts/a91/wasm_patches.apply_all`` (the A9.1 recipe that was
+  executed on the real 473,748,061-byte demo). Those patches make the build hermetic:
+  the generated protobuf sources committed upstream are used byte for byte and the
+  build scripts that would clone GameTracking-CS2 HEAD and invoke protoc become no-ops.
+* Toolchain: rustc, wasm-pack and wasm-bindgen versions are checked against the pins
+  below. A mismatch fails closed unless ``--allow-unpinned-toolchain`` is passed, and
+  then the output is marked ``UNPINNED_LOCAL_BUILD`` and must never be committed.
+* Dependencies: ``cargo --locked`` against the upstream ``src/wasm/Cargo.lock``.
+* Paths: the source and cargo-home prefixes are remapped so the build directory does
+  not leak into the binary.
+
+Bit-for-bit reproducibility is claimed only for what CI demonstrates: two CI builds
+with the pinned toolchain producing the same SHA-256 as the committed artifact.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "a91"))
+import wasm_patches  # noqa: E402
+
+REPOSITORY = "https://github.com/LaihoE/demoparser.git"
+UPSTREAM_TAG = "v0.42.2"
+UPSTREAM_COMMIT = "dd71c09b32fb7ada7597bd83390a2ec3d3cd3812"
+PINS = {
+    "rustc": "1.91.1",
+    "wasm-pack": "0.13.1",
+    "wasm-bindgen": "0.2.100",
+}
+REQUIRED_EXPORTS = (
+    "parseHeader",
+    "listGameEvents",
+    "listUpdatedFields",
+    "parseEvents",
+    "parseGrenadesColumns",
+    "parseGrenadesColumnsCompact",
+    "parseTicks",
+)
+
+
+def apply_p11_wrapper_patches(work: pathlib.Path) -> dict[str, object]:
+    """P1.1 F12: make the WASM `listUpdatedFields` wrapper return what Python
+    `list_updated_fields` returns (the parser core is not touched).
+
+    Upstream v0.42.2 wrapper (src/wasm/src/lib.rs) builds ParserInputs with
+    `parse_ents: false` and returns `output.game_events_counter` (the game-event names,
+    i.e. the same items as listGameEvents). The Python wrapper (src/python/src/lib.rs,
+    `list_updated_fields`) uses `parse_ents: true` and returns `output.uniq_prop_names`.
+    These two exact edits align the WASM wrapper with the Python one. Fail closed if the
+    pinned text is not found exactly once inside listUpdatedFields.
+    """
+    source_path = work / "src" / "wasm" / "src" / "lib.rs"
+    source = source_path.read_text()
+    start = source.find("pub fn listUpdatedFields(")
+    end = source.find("#[wasm_bindgen]", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("p11_list_updated_fields_not_found")
+    body = source[start:end]
+    edits = (
+        ("        parse_ents: false,\n", "        parse_ents: true,\n"),
+        (
+            "    let v = Vec::from_iter(output.game_events_counter.iter());\n",
+            "    let v = output.uniq_prop_names.clone();\n",
+        ),
+    )
+    for old, new in edits:
+        if body.count(old) != 1:
+            raise RuntimeError(f"p11_wrapper_patch_target_mismatch:{old.strip()}")
+        body = body.replace(old, new, 1)
+    source_path.write_text(source[:start] + body + source[end:])
+    return {
+        "listUpdatedFieldsMirrorsPython": True,
+        "listUpdatedFieldsEdits": ["parse_ents: false -> true", "game_events_counter -> uniq_prop_names"],
+        "parserCoreTouched": False,
+    }
+
+
+P2_CORE_EDITS = (
+    (
+        "src/parser/src/second_pass/parser_settings.rs",
+        "    pub uniq_prop_names: AHashSet<String>,\n",
+        "    pub uniq_prop_names: AHashSet<String>,\n"
+        "    /// P2: raw field names already examined by list_props (memo of a pure function).\n"
+        "    pub p2_listed_raw_names: AHashSet<String>,\n",
+    ),
+    (
+        "src/parser/src/second_pass/parser_settings.rs",
+        "            uniq_prop_names: AHashSet::default(),\n",
+        "            uniq_prop_names: AHashSet::default(),\n"
+        "            p2_listed_raw_names: AHashSet::default(),\n",
+    ),
+    (
+        "src/parser/src/second_pass/entities.rs",
+        "                if let Field::Value(_v) = field {\n"
+        "                    if should_emit_prop_to_listen(&_v.full_name) {\n"
+        "                        self.uniq_prop_names.insert(convert_weapon_prefix_to_general(&_v.full_name));\n"
+        "                    }\n"
+        "                }\n",
+        "                if let Field::Value(_v) = field {\n"
+        "                    // P2: should_emit_prop_to_listen and convert_weapon_prefix_to_general are\n"
+        "                    // pure functions of full_name and the insert is idempotent, so each raw\n"
+        "                    // name is examined once instead of on every decoded update.\n"
+        "                    if !self.p2_listed_raw_names.contains(_v.full_name.as_str()) {\n"
+        "                        self.p2_listed_raw_names.insert(_v.full_name.clone());\n"
+        "                        if should_emit_prop_to_listen(&_v.full_name) {\n"
+        "                            self.uniq_prop_names.insert(convert_weapon_prefix_to_general(&_v.full_name));\n"
+        "                        }\n"
+        "                    }\n"
+        "                }\n",
+    ),
+)
+
+
+def apply_p2_core_patches(work: pathlib.Path) -> dict[str, object]:
+    """P2 time (F12 cost): `list_props` bookkeeping in the parser core.
+
+    With list_props, every decoded entity field update re-ran should_emit_prop_to_listen
+    and convert_weapon_prefix_to_general (string splits, joins and allocations) and hashed
+    the result into a set: on a 416 MB demo the native single-threaded parse goes from
+    5.6 s (list_props false) to 37.8 s (list_props true). Both functions depend only on
+    the field's full name and the insert is idempotent, so memoizing on the raw name
+    yields exactly the same set. Three exact edits in two parser-core files; fail closed if
+    any target text is not found exactly once.
+    """
+    touched: list[str] = []
+    for relative, old, new in P2_CORE_EDITS:
+        path = work / relative
+        source = path.read_text()
+        if source.count(old) != 1:
+            raise RuntimeError(f"p2_core_patch_target_mismatch:{relative}")
+        path.write_text(source.replace(old, new, 1))
+        touched.append(relative)
+    return {
+        "function": "apply_p2_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+        "files": sorted(set(touched)),
+        "edits": len(P2_CORE_EDITS),
+        "parserCoreTouched": True,
+        "semantics": "memoization of pure functions; same uniq_prop_names set (verified against Python 0.42.2 on 3 demos)",
+        "reason": "P2 F12 cost: listUpdatedFields time",
+    }
+
+
+P2_COMPACT_SOURCE = pathlib.Path(__file__).with_name("p2_grenade_columns_compact.rs")
+
+
+def apply_p2_wrapper_patches(work: pathlib.Path) -> dict[str, object]:
+    """P2 memory: add `parseGrenadesColumnsCompact`, a wrapper-only twin of
+    `parseGrenadesColumns` (same ParserInputs, same parse, same columns) whose result
+    crosses to JS as typed arrays and string dictionaries instead of one JS value per
+    cell, releasing the demo bytes and each encoded column early inside WASM.
+
+    The function is appended verbatim from p2_grenade_columns_compact.rs; nothing else in
+    src/wasm/src/lib.rs and nothing under src/parser (the parser core) is changed.
+    Fails closed if the export already exists or if the anchors it relies on are absent.
+    """
+    source_path = work / "src" / "wasm" / "src" / "lib.rs"
+    source = source_path.read_text()
+    if "parseGrenadesColumnsCompact" in source:
+        raise RuntimeError("p2_compact_already_present")
+    for anchor_text in ("pub fn parseGrenadesColumns(", "fn a91_mark(", "fn a91_rows<"):
+        if source.count(anchor_text) != 1:
+            raise RuntimeError(f"p2_anchor_mismatch:{anchor_text}")
+    addition = P2_COMPACT_SOURCE.read_text()
+    source_path.write_text(source.rstrip("\n") + "\n" + addition)
+    return {
+        "function": "apply_p2_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+        "addedExport": "parseGrenadesColumnsCompact",
+        "source": "scripts/client-parser/p2_grenade_columns_compact.rs",
+        "sourceSha256": hashlib.sha256(addition.encode()).hexdigest(),
+        "parserCoreTouched": False,
+        "reason": "P2 G8: same grenade column table, compact transport, early release of the demo bytes and of each column",
+    }
+
+
+def run(*args: str, cwd: pathlib.Path | None = None, env: dict[str, str] | None = None) -> str:
+    print("+", " ".join(args), flush=True)
+    return subprocess.run(
+        args, cwd=cwd, env=env, check=True, text=True, stdout=subprocess.PIPE
+    ).stdout.strip()
+
+
+def sha256(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def tool_version(command: list[str], pattern: str) -> str | None:
+    try:
+        output = subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    match = re.search(pattern, output)
+    return match.group(1) if match else None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--work-dir", default="/tmp/cs2pro-demoparser-0422")
+    parser.add_argument("--out-dir", required=True)
+    parser.add_argument("--allow-unpinned-toolchain", action="store_true")
+    options = parser.parse_args()
+
+    tools = {
+        "rustc": tool_version(["rustc", "--version"], r"rustc (\d+\.\d+\.\d+)"),
+        "wasm-pack": tool_version(["wasm-pack", "--version"], r"wasm-pack (\d+\.\d+\.\d+)"),
+        "wasm-bindgen": tool_version(["wasm-bindgen", "--version"], r"wasm-bindgen (\d+\.\d+\.\d+)"),
+    }
+    mismatched = {name: value for name, value in tools.items() if value != PINS[name]}
+    if mismatched and not options.allow_unpinned_toolchain:
+        print(json.dumps({"status": "BLOCKED", "reason": "toolchain_not_pinned", "observed": tools, "pins": PINS}))
+        return 1
+
+    work = pathlib.Path(options.work_dir).resolve()
+    out = pathlib.Path(options.out_dir).resolve()
+    shutil.rmtree(work, ignore_errors=True)
+    run("git", "clone", "--quiet", "--filter=blob:none", REPOSITORY, str(work))
+    run("git", "checkout", "--quiet", "--detach", UPSTREAM_COMMIT, cwd=work)
+    head = run("git", "rev-parse", "HEAD", cwd=work)
+    tag_commit = run("git", "rev-list", "-n", "1", UPSTREAM_TAG, cwd=work)
+    if head != UPSTREAM_COMMIT or tag_commit != UPSTREAM_COMMIT:
+        print(json.dumps({"status": "BLOCKED", "reason": "upstream_identity_mismatch", "head": head, "tag": tag_commit}))
+        return 1
+
+    patches = wasm_patches.apply_all(work)
+    if patches.get("gametrackingNetworkRequired") is not False or patches.get("protocRequired") is not False:
+        print(json.dumps({"status": "BLOCKED", "reason": "build_not_hermetic", "patches": patches}))
+        return 1
+    patches = {**patches, "p11Wrapper": apply_p11_wrapper_patches(work)}
+    patches = {**patches, "p2Wrapper": apply_p2_wrapper_patches(work)}
+    patches = {**patches, "p2Core": apply_p2_core_patches(work)}
+
+    cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo")).resolve()
+    rustflags = [
+        "-C", "link-arg=-z", "-C", "link-arg=stack-size=8388608",
+        f"--remap-path-prefix={work}=/demoparser",
+        f"--remap-path-prefix={cargo_home}=/cargo",
+    ]
+    config = work / ".cargo" / "config.toml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(
+        "[target.wasm32-unknown-unknown]\nrustflags = " + json.dumps(rustflags) + "\n"
+    )
+
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    env = dict(os.environ, SOURCE_DATE_EPOCH="0", CARGO_INCREMENTAL="0")
+    run(
+        "wasm-pack", "build", "src/wasm", "--target", "no-modules", "--release",
+        "--out-dir", str(out), "--mode", "no-install", "--", "--locked",
+        cwd=work, env=env,
+    )
+    binding = out / "demoparser2.js"
+    wasm = out / "demoparser2_bg.wasm"
+    text = binding.read_text()
+    missing = [name for name in REQUIRED_EXPORTS if f"__exports.{name} = function" not in text]
+    if missing:
+        print(json.dumps({"status": "BLOCKED", "reason": "required_export_missing", "missing": missing}))
+        return 1
+    shutil.copyfile(work / "LICENSE", out / "LICENSE") if (work / "LICENSE").is_file() else None
+    for extra in (".gitignore", "package.json", "demoparser2.d.ts", "demoparser2_bg.wasm.d.ts"):
+        (out / extra).unlink(missing_ok=True)
+
+    report = {
+        "status": "BUILT" if not mismatched else "UNPINNED_LOCAL_BUILD",
+        "upstream": {"repository": REPOSITORY, "tag": UPSTREAM_TAG, "commit": UPSTREAM_COMMIT},
+        "patches": patches,
+        "toolchain": tools,
+        "pins": PINS,
+        "rustflags": ["-C link-arg=-z", "-C link-arg=stack-size=8388608", "--remap-path-prefix <src>=/demoparser", "--remap-path-prefix <cargo>=/cargo"],
+        "command": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked",
+        "binding": {"file": "demoparser2.js", "bytes": binding.stat().st_size, "sha256": sha256(binding)},
+        "wasm": {"file": "demoparser2_bg.wasm", "bytes": wasm.stat().st_size, "sha256": sha256(wasm)},
+    }
+    (out / "build-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

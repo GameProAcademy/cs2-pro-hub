@@ -10,6 +10,7 @@ import {
   CLIENT_PARSER_RUNTIME,
   CLIENT_PARSER_SCHEMA_VERSION,
   CLIENT_PARSER_VERSION,
+  CLIENT_RESULT_MAX_NODES,
   CLIENT_PLAYER_LIMIT,
   CLIENT_RESULT_MAX_BYTES,
   CLIENT_TICK_PROBE_LIMIT,
@@ -57,7 +58,7 @@ const FORBIDDEN_KEYS = new Set([
 ]);
 const MAX_DEPTH = 12;
 const MAX_OBJECT_KEYS = 256;
-const MAX_NODES = 20_000;
+const MAX_NODES = CLIENT_RESULT_MAX_NODES;
 
 export interface ClientParserValidationDecision {
   accepted: boolean;
@@ -117,6 +118,16 @@ function inspectShape(value: unknown): ClientParserErrorCode | null {
   return null;
 }
 
+function isCodeUnitSorted(values: unknown[]): boolean {
+  for (let index = 1; index < values.length; index += 1) {
+    const previous = values[index - 1];
+    const current = values[index];
+    if (typeof previous !== "string" || typeof current !== "string" || previous > current)
+      return false;
+  }
+  return values.every((value) => typeof value === "string");
+}
+
 function fail(reasonCode: ClientParserErrorCode): ClientParserValidationDecision {
   return { accepted: false, canonicalAdmission: "BLOCKED", persisted: false, reasonCode };
 }
@@ -137,6 +148,14 @@ export function validateClientParserResult(value: unknown): ClientParserValidati
   const result = envelope.result;
   const manifest = envelope.manifest;
   if (!result || !manifest) return fail("CLIENT_RESULT_INVALID");
+  // P1.1: only a COMPLETE result without failures can be accepted; PARTIAL never passes.
+  if (
+    result.processingStatus !== "COMPLETE" ||
+    manifest.processingStatus !== "COMPLETE" ||
+    !Array.isArray(result.failures) ||
+    result.failures.length !== 0
+  )
+    return fail("CLIENT_PARSE_PARTIAL");
   if (
     result.schemaVersion !== CLIENT_PARSER_SCHEMA_VERSION ||
     manifest.manifestVersion !== CLIENT_PARSER_MANIFEST_VERSION ||
@@ -223,8 +242,8 @@ export function validateClientParserResult(value: unknown): ClientParserValidati
       ),
     ) ||
     result.parser.artifact?.status !== "VERIFIED" ||
-    result.parser.artifact.sourceCommit !== "d3767705dc5846d73ed29db50eaeda58778dc934" ||
-    result.parser.artifact.sourceTag !== "v0.42.0" ||
+    result.parser.artifact.sourceCommit !== CLIENT_PARSER_ARTIFACT_PROVENANCE.sourceCommit ||
+    result.parser.artifact.sourceTag !== CLIENT_PARSER_ARTIFACT_PROVENANCE.sourceTag ||
     result.parser.artifact.artifactSize !== CLIENT_PARSER_ARTIFACT_PROVENANCE.artifactSize ||
     result.parser.artifact.wasmBinarySha256 !==
       CLIENT_PARSER_ARTIFACT_PROVENANCE.wasmBinarySha256 ||
@@ -272,7 +291,10 @@ export function validateClientParserResult(value: unknown): ClientParserValidati
   if (result.tickProbe.samples.length > CLIENT_TICK_PROBE_LIMIT)
     return fail("CLIENT_RESULT_TOO_LARGE");
   if (
-    result.playerInventory.count !== result.playerInventory.players.length ||
+    // UNAVAILABLE (identity is server-side) carries count null and no players.
+    (result.playerInventory.status === "AVAILABLE"
+      ? result.playerInventory.count !== result.playerInventory.players.length
+      : result.playerInventory.count !== null || result.playerInventory.players.length !== 0) ||
     result.eventDiscovery.discoveredEventCount !==
       result.eventDiscovery.discoveredEventsRaw.length ||
     result.eventDiscovery.discoveredEventCount !==
@@ -309,8 +331,21 @@ export function validateClientParserResult(value: unknown): ClientParserValidati
     result.tickDomainEvidence.probeType !== "FIRST_MIDDLE_LAST" ||
     result.tickDomainEvidence.authoritativeDomain !== false ||
     result.tickDomainEvidence.headerPlaybackTicks !== result.tickDomainEvidence.tickCount ||
-    result.tickDomainEvidence.provenance !== "demoparser2.parseHeader+parseTicks" ||
-    result.tickDomainEvidence.source !== "header_probe" ||
+    result.tickDomainEvidence.provenance !== "demoparser2.parseEvents+parseTicks" ||
+    result.tickDomainEvidence.source !== "event_tick_probe" ||
+    result.eventDiscovery.orderNormalization !== "UTF16_CODE_UNIT_ASC" ||
+    !isCodeUnitSorted(result.eventDiscovery.discoveredEventsRaw) ||
+    result.eventDiscovery.discoveredEventNamesInOrder.join("\u0000") !==
+      result.eventDiscovery.discoveredEventsRaw.join("\u0000") ||
+    result.updatedFieldInventory?.orderNormalization !== "UTF16_CODE_UNIT_ASC" ||
+    result.updatedFieldInventory.semantics !== "UPDATED_PROPERTY_NAMES" ||
+    // F12 guard: a property inventory equal to the event inventory is the pre-P1.1 wrapper.
+    (result.updatedFieldInventory.fields.length > 0 &&
+      result.updatedFieldInventory.fields.join("\u0000") ===
+        result.eventDiscovery.discoveredEventsRaw.join("\u0000")) ||
+    !Array.isArray(result.updatedFieldInventory.fields) ||
+    !isCodeUnitSorted(result.updatedFieldInventory.fields) ||
+    result.playerInventory.identityAuthority !== "SERVER" ||
     result.parsedEventInventory.some(
       (item) =>
         typeof item.name !== "string" ||
