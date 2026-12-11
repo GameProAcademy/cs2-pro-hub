@@ -228,7 +228,15 @@ function TeamSections({
               className="flex min-h-8 w-full items-center gap-2 rounded px-2 text-left font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:text-muted-foreground/80"
             >
               <span className="text-primary/80">{g.index}</span>
-              <span className="min-w-0 flex-1 truncate">{t(g.labelKey)}</span>
+              {/* PX 2.0: the workspace never cuts a group name (e.g. "Elenco e recrutamento"). */}
+              <span
+                className={cn(
+                  "min-w-0 flex-1",
+                  workspace ? "whitespace-normal py-1 leading-tight" : "truncate",
+                )}
+              >
+                {t(g.labelKey)}
+              </span>
               <ChevronDown
                 className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")}
                 aria-hidden
