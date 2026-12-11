@@ -18,10 +18,10 @@ export async function verifyCurrentPassword(input: {
   email: string;
   password: string;
   captchaToken?: string | null;
-}): Promise<boolean> {
+}): Promise<"ok" | "wrong" | "captcha"> {
   const url = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
   const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
-  if (!url || !key) return false;
+  if (!url || !key) return "wrong";
   const client = createClient(url, key, {
     auth: {
       persistSession: false,
@@ -45,7 +45,7 @@ export async function verifyCurrentPassword(input: {
     password: input.password,
     ...(input.captchaToken ? { options: { captchaToken: input.captchaToken } } : {}),
   });
-  if (error) return false;
+  if (error) return (error.message ?? "").toLowerCase().includes("captcha") ? "captcha" : "wrong";
   await client.auth.signOut({ scope: "local" }).catch(() => undefined);
-  return true;
+  return "ok";
 }

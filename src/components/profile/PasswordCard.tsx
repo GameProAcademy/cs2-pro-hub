@@ -116,9 +116,9 @@ export function PasswordCard({ className }: { className?: string } = {}) {
       captchaToken: captcha.token,
     });
     captcha.reset();
-    if (!passwordOk) {
+    if (passwordOk !== "ok") {
       setLoading(false);
-      setError(t("security.errorWrongCurrent"));
+      setError(t(passwordOk === "captcha" ? "captcha.failed" : "security.errorWrongCurrent"));
       return;
     }
 
