@@ -175,3 +175,33 @@ describe('group 04 is "Elenco" in five languages', () => {
     expect(read(`src/i18n/locales/nav1/${loc}.ts`)).toContain(`"nav1.team.roster": "${label}",`);
   });
 });
+
+describe("a frozen animation never holds the navigation", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("leaveInSequence resolves after the expected time even if the animations never finish", async () => {
+    vi.useFakeTimers();
+    const { leaveInSequence, LEAVE_MARGIN_MS, T } =
+      await import("@/components/layout/teamWorkspaceTransition");
+    const finishes: number[] = [];
+    // A hidden tab: animations exist but their `finished` promise never settles.
+    const fake = (i: number) => {
+      const el = Object.create(HTMLElement.prototype) as HTMLElement;
+      el.animate = (() => ({
+        finished: new Promise(() => {}),
+        finish: () => finishes.push(i),
+      })) as unknown as HTMLElement["animate"];
+      return el;
+    };
+    const g = globalThis as { HTMLElement?: unknown };
+    const hadHtmlElement = "HTMLElement" in g;
+    if (!hadHtmlElement) g.HTMLElement = class {};
+    let resolved = false;
+    void leaveInSequence([fake(0), fake(1), fake(2)], { x: -10 }).then(() => (resolved = true));
+    await vi.advanceTimersByTimeAsync(2 * T.leaveStep + T.leave + LEAVE_MARGIN_MS - 1);
+    expect(resolved).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(resolved).toBe(true);
+    expect(finishes).toEqual([0, 1, 2]); // jumped to the end, no half-faded menu left behind
+  });
+});
