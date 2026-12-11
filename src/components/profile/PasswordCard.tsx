@@ -92,12 +92,15 @@ export function PasswordCard({ className }: { className?: string } = {}) {
       return;
     }
 
-    if (captcha.enabled && !captcha.token && !captcha.failed) {
-      setError(t("captcha.required"));
+    setLoading(true);
+    // PX 2.0: wait for the security check; report only a real interaction / expiry / timeout.
+    const cap = await captcha.obtain();
+    if (!cap.proceed) {
+      setLoading(false);
+      if (cap.messageKey !== "captcha.interaction") captcha.reset();
+      setError(t(cap.messageKey));
       return;
     }
-
-    setLoading(true);
 
     const { data: userData } = await supabase.auth.getUser();
     const email = userData.user?.email;
@@ -113,7 +116,7 @@ export function PasswordCard({ className }: { className?: string } = {}) {
     const passwordOk = await verifyCurrentPassword({
       email,
       password: current,
-      captchaToken: captcha.token,
+      captchaToken: cap.token,
     });
     captcha.reset();
     if (passwordOk !== "ok") {

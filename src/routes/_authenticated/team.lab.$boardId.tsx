@@ -7,7 +7,7 @@ import { BoardScreen } from "@/components/team/TacticalLab";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/team/lab/$boardId")({
-  head: () => ({ meta: [{ title: "Tactical Lab — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Tactical Lab — CS2 PRO INSIGHTS" }] }),
   component: TeamBoardPage,
 });
 

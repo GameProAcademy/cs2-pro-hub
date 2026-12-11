@@ -7,7 +7,7 @@
  * in every server function (`resolveAdmin` / `requireMaster`); nothing here grants access.
  *
  * The brand keeps its official symbol and words on one line; the administrative role is a
- * separate chip, so "ADMINISTRAÇÃO / MASTER ADMIN" never competes with "CS2 PRO / AI COACH".
+ * separate chip, so "ADMINISTRAÇÃO / MASTER ADMIN" never competes with "CS2 PRO / INSIGHTS".
  */
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";

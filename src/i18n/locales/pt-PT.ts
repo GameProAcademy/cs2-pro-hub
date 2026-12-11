@@ -13,6 +13,7 @@ import { vglxPtPT } from "./vglx/pt-PT";
 import { vgl71PtPT } from "./vgl71/pt-PT";
 import { mi13PtPT } from "./mi13/pt-PT";
 import { nav1PtPT } from "./nav1/pt-PT";
+import { px2PtPT } from "./px2/pt-PT";
 import { tutorialStepsPtPT } from "./tutorialSteps/pt-PT";
 import { m2PtPT } from "./m2/pt-PT";
 import { guidedAcademyPtPT } from "./guidedAcademy/pt-PT";
@@ -69,6 +70,7 @@ export const ptPT: Dictionary = {
   ...vgl71PtPT,
   ...mi13PtPT,
   ...nav1PtPT,
+  ...px2PtPT,
   ...tutorialStepsPtPT,
   ...m2PtPT,
   ...guidedAcademyPtPT,
@@ -84,7 +86,7 @@ export const ptPT: Dictionary = {
   ...m3PtPT,
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO AI COACH",
+  "brand.ariaLabel": "CS2 PRO INSIGHTS",
   "brand.tagline": "Análise de desempenho e treino para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
@@ -489,7 +491,7 @@ export const ptPT: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Voltar ao produto",
   "admin.overview.title": "Visão geral",
-  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO AI COACH.",
+  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO INSIGHTS.",
   "admin.users.title": "Utilizadores",
   "admin.users.subtitle": "Gestão de contas, roles e estados.",
   "admin.audit.title": "Registo de auditoria",
@@ -1373,8 +1375,7 @@ export const ptPT: Dictionary = {
   "mfa.title": "Verificação em dois passos",
   "mfa.subtitle":
     "Além da palavra-passe, o início de sessão pede um código de 6 dígitos enviado para o seu e-mail.",
-  "mfa.optional":
-    "É opcional. Sem ela, a sua conta continua a funcionar normalmente — incluindo contas de administrador.",
+  "mfa.optional": "É opcional, para mais segurança.",
   "mfa.strengthNote":
     "Protege contra quem descobriu apenas a sua palavra-passe. Não equivale a uma chave de segurança física: proteja também o acesso ao seu e-mail.",
   "mfa.toggleLabel": "Código por e-mail ao iniciar sessão",
@@ -1419,6 +1420,10 @@ export const ptPT: Dictionary = {
   "mfa.legacyRemoveHint":
     "A sua conta ainda tem o método antigo (aplicação autenticadora). Para o remover, introduza um código atual da aplicação.",
   "mfa.legacyCodeLabel": "Código de 6 dígitos da aplicação autenticadora",
+  "captcha.checking": "A verificar a segurança...",
+  "captcha.interaction": "Conclua a verificação de segurança para continuar.",
+  "captcha.expired": "A verificação expirou. Tente novamente.",
+  "captcha.timeout": "Não foi possível concluir a verificação de segurança. Tente novamente.",
   "captcha.failed":
     "A verificação anti-robô não foi concluída. Atualize a página e tente novamente. Se usar bloqueador ou VPN, permita challenges.cloudflare.com.",
 };

@@ -10,6 +10,7 @@ import { checkSignIn } from "@/lib/account/accountLifecycle.functions";
 import { consumeEmailSignIn, tokenFromHash } from "@/lib/account/emailLinks.functions";
 import { fetchAccountStatus } from "@/lib/auth";
 import { mfaStep } from "@/lib/security/mfa";
+import { markSignIn } from "@/lib/startPanel";
 
 /**
  * One-click sign-in from an account e-mail (2026-12-10). The token arrives in the URL FRAGMENT
@@ -18,7 +19,7 @@ import { mfaStep } from "@/lib/security/mfa";
  */
 export const Route = createFileRoute("/auth/link")({
   ssr: false,
-  head: () => ({ meta: [{ title: "CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "CS2 PRO INSIGHTS" }] }),
   component: EmailLinkPage,
 });
 
@@ -53,6 +54,8 @@ function EmailLinkPage() {
         setFailure("invalid");
         return;
       }
+      // PX 2.0 "Painel inicial": a marker only — access is decided by the server later.
+      markSignIn();
       // Optional MFA: an e-mail link replaces the password, never the second factor.
       if ((await mfaStep()) === "verify") return navigate({ to: "/mfa", replace: true });
       const verdict = await checkSignIn()

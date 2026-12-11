@@ -1,7 +1,7 @@
 /**
  * pt-BR is the source of truth for the translation contract.
  * Every other locale file must satisfy `Dictionary` (= typeof ptBR).
- * Brand names (GamePro, CS2 PRO, AI COACH) are never translated.
+ * Brand names (GamePro, CS2 PRO, INSIGHTS) are never translated.
  */
 import { catalogPtBR } from "./catalog/pt-BR";
 import { demoFlowPtBR } from "./demoFlow/pt-BR";
@@ -17,6 +17,7 @@ import { vglxPtBR } from "./vglx/pt-BR";
 import { vgl71PtBR } from "./vgl71/pt-BR";
 import { mi13PtBR } from "./mi13/pt-BR";
 import { nav1PtBR } from "./nav1/pt-BR";
+import { px2PtBR } from "./px2/pt-BR";
 import { tutorialStepsPtBR } from "./tutorialSteps/pt-BR";
 import { m2PtBR } from "./m2/pt-BR";
 import { guidedAcademyPtBR } from "./guidedAcademy/pt-BR";
@@ -73,6 +74,7 @@ export const ptBR = {
   ...vgl71PtBR,
   ...mi13PtBR,
   ...nav1PtBR,
+  ...px2PtBR,
   ...tutorialStepsPtBR,
   ...m2PtBR,
   ...guidedAcademyPtBR,
@@ -88,7 +90,7 @@ export const ptBR = {
   ...m3PtBR,
   ...scorePtBR,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO AI COACH",
+  "brand.ariaLabel": "CS2 PRO INSIGHTS",
   "brand.tagline": "Análise de performance e treinamento para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
@@ -491,7 +493,7 @@ export const ptBR = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Voltar ao produto",
   "admin.overview.title": "Visão geral",
-  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO AI COACH.",
+  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO INSIGHTS.",
   "admin.users.title": "Usuários",
   "admin.users.subtitle": "Gestão de contas, roles e status.",
   "admin.audit.title": "Audit Log",
@@ -1371,8 +1373,7 @@ export const ptBR = {
     "Você já tem 5 demos sendo enviadas ou processadas. Espere alguma terminar para enviar outra.",
   "mfa.title": "Verificação em duas etapas",
   "mfa.subtitle": "Além da senha, o login pede um código de 6 dígitos enviado para seu e-mail.",
-  "mfa.optional":
-    "É opcional. Sem ela, sua conta continua funcionando normalmente — inclusive contas de administrador.",
+  "mfa.optional": "É opcional, para mais segurança.",
   "mfa.strengthNote":
     "Protege contra quem descobriu só a sua senha. Não equivale a uma chave de segurança física: proteja também o acesso ao seu e-mail.",
   "mfa.toggleLabel": "Código por e-mail ao entrar",
@@ -1416,6 +1417,10 @@ export const ptBR = {
   "mfa.legacyRemoveHint":
     "Sua conta ainda tem o método antigo (app autenticador). Para removê-lo, digite um código atual do app.",
   "mfa.legacyCodeLabel": "Código de 6 dígitos do app autenticador",
+  "captcha.checking": "Verificando segurança...",
+  "captcha.interaction": "Conclua a verificação de segurança para continuar.",
+  "captcha.expired": "A verificação expirou. Tente novamente.",
+  "captcha.timeout": "Não foi possível concluir a verificação de segurança. Tente novamente.",
   "captcha.failed":
     "A verificação anti-robô não foi concluída. Atualize a página e tente de novo. Se usar bloqueador ou VPN, libere challenges.cloudflare.com.",
 } as const;

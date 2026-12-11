@@ -133,13 +133,18 @@ describe("wiring", () => {
     const d = read("src/routes/_authenticated/dashboard.tsx");
     expect(d).toContain("<GreetingHeader />");
     // The player's in-game nickname first (player profile), then account names.
-    expect(d).toContain("player?.nickname?.trim() || account?.nickname?.trim()");
+    // The player's in-game nickname first (player profile), then account names — one shared rule.
+    expect(d).toContain("canonicalNick(player, account)");
+    expect(read("src/lib/playerNick.ts")).toContain(
+      "player?.nickname?.trim() || account?.nickname?.trim() || null",
+    );
     expect(d).toContain("useEffect(() => setPeriod(dayPeriod(new Date().getHours())), [])");
+    // PX 2.0: 00:00–04:59 is "night" (Boa madrugada).
     expect([dayPeriod(8), dayPeriod(14), dayPeriod(21), dayPeriod(3)]).toEqual([
       "morning",
       "afternoon",
       "evening",
-      "evening",
+      "night",
     ]);
   });
 
@@ -209,5 +214,35 @@ describe("five languages", () => {
     for (const l of LOCALES)
       for (const k of keys)
         expect((dictionaries[l] as Record<string, string>)[k], `${l} ${k}`).toBeTruthy();
+  });
+});
+
+describe("PX 2.0 fechamento — the 00:00–04:59 greeting has its own words", () => {
+  it("never reuses the evening greeting", async () => {
+    const expected: Record<string, string> = {
+      "pt-BR": "Boa madrugada.",
+      "pt-PT": "Boa madrugada.",
+      en: "Good early morning.",
+      es: "Buena madrugada.",
+      fr: "Bonne fin de nuit.",
+    };
+    for (const [loc, text] of Object.entries(expected)) {
+      const src = readFileSync(`src/i18n/locales/vgl5/${loc}.ts`, "utf8");
+      expect(src).toContain(`"vgl52.greeting.night": "${text}",`);
+      const evening = /"vgl52\.greeting\.evening":\s*"([^"]+)"/.exec(src)?.[1];
+      expect(evening).toBeTruthy();
+      expect(evening).not.toBe(text);
+    }
+  });
+});
+
+describe("PX 2.0 fechamento — an open page follows the clock", () => {
+  it("one timeout lands just after the next boundary (04:59:30 → 05:00)", async () => {
+    const { msUntilNextPeriod, dayPeriod: period } = await import("@/lib/greeting");
+    const at = new Date(2026, 11, 11, 4, 59, 30);
+    const ms = msUntilNextPeriod(at);
+    expect(ms).toBe(30_500);
+    expect(period(new Date(at.getTime() + ms).getHours())).toBe("morning");
+    expect(msUntilNextPeriod(new Date(2026, 11, 11, 23, 0, 0))).toBe(3_600_500);
   });
 });

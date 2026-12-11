@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FaceitIcon } from "@/components/brand/BrandIcons";
 import { AuthLayout } from "@/components/layout/AuthLayout";
@@ -14,6 +14,7 @@ import { authErrorKey, fetchAccountStatus, isCaptchaError, isValidEmail } from "
 import { SafeForm } from "@/components/common/SafeForm";
 import { FACEIT_LOGIN_REASONS, type FaceitLoginReason } from "@/lib/faceit/faceitLogin";
 import { getAdminSessionProbe } from "@/lib/admin.functions";
+import { markSignIn } from "@/lib/startPanel";
 import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
 import { mfaStep } from "@/lib/security/mfa";
 import { finishSignIn } from "@/lib/security/postSignIn";
@@ -21,13 +22,13 @@ import { finishSignIn } from "@/lib/security/postSignIn";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Entrar — CS2 PRO AI COACH" },
+      { title: "Entrar — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
-          "Acesse o CS2 PRO AI COACH e acompanhe sua análise de performance em Counter-Strike 2.",
+          "Acesse o CS2 PRO INSIGHTS e acompanhe sua análise de performance em Counter-Strike 2.",
       },
-      { property: "og:title", content: "Entrar — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Entrar — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Plataforma de análise de performance e treinamento personalizado para CS2.",
@@ -64,6 +65,8 @@ function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // Security Program Phase 3 — Turnstile; verified by the auth server (Lovable Cloud CAPTCHA).
   const loginCaptcha = useTurnstile("login");
+  // PX 2.0: one submit at a time, even on a fast double click (state updates are async).
+  const inFlight = useRef(false);
   const resetCaptcha = useTurnstile("password_reset");
   // Mission 2 — automatic sign-in: a session already persisted by Supabase Auth (persistSession +
   // autoRefreshToken) goes straight to the app. getUser() checks it with the Auth server, so a
@@ -113,7 +116,16 @@ function LoginPage() {
 
   async function handleSignIn(event: React.FormEvent) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || inFlight.current) return;
+    inFlight.current = true;
+    try {
+      await signIn();
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
+  async function signIn() {
     setError(null);
     setNotice(null);
 
@@ -121,14 +133,19 @@ function LoginPage() {
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
     if (!password) return setError(t("login.passwordRequired"));
 
-    if (loginCaptcha.enabled && !loginCaptcha.token && !loginCaptcha.failed)
-      return setError(t("captcha.required"));
-
     setLoading(true);
+    // PX 2.0: wait for the security check instead of asking to "confirm" a challenge that is not
+    // on screen; only a real interaction / expiry / timeout is reported.
+    const cap = await loginCaptcha.obtain();
+    if (!cap.proceed) {
+      setLoading(false);
+      if (cap.messageKey !== "captcha.interaction") loginCaptcha.reset();
+      return setError(t(cap.messageKey));
+    }
     const { data, error: signInError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
-      ...(loginCaptcha.token ? { options: { captchaToken: loginCaptcha.token } } : {}),
+      ...(cap.token ? { options: { captchaToken: cap.token } } : {}),
     });
     loginCaptcha.reset();
 
@@ -137,6 +154,10 @@ function LoginPage() {
       setError(t(authErrorKey(signInError?.message)));
       return;
     }
+
+    // PX 2.0: "Painel inicial" — the first dashboard visit after THIS sign-in may open the team
+    // panel (server-checked there). A marker only: it decides nothing about access.
+    markSignIn();
 
     // Security Program Phase 2 — optional MFA: an account that enabled it confirms the 6-digit
     // code on /mfa before anything else (the database serves nothing to this AAL1 session).
@@ -176,13 +197,16 @@ function LoginPage() {
 
     if (!email.trim()) return setError(t("login.emailRequired"));
     if (!isValidEmail(email)) return setError(t("login.emailInvalid"));
-    if (resetCaptcha.enabled && !resetCaptcha.token && !resetCaptcha.failed)
-      return setError(t("captcha.required"));
-
     setLoading(true);
+    const cap = await resetCaptcha.obtain();
+    if (!cap.proceed) {
+      setLoading(false);
+      if (cap.messageKey !== "captcha.interaction") resetCaptcha.reset();
+      return setError(t(cap.messageKey));
+    }
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
-      ...(resetCaptcha.token ? { captchaToken: resetCaptcha.token } : {}),
+      ...(cap.token ? { captchaToken: cap.token } : {}),
     });
     resetCaptcha.reset();
     setLoading(false);
@@ -275,9 +299,12 @@ function LoginPage() {
         {isForgot ? resetCaptcha.widget : loginCaptcha.widget}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading
-            ? isForgot
-              ? t("login.forgotSending")
-              : t("login.loading")
+            ? (isForgot ? resetCaptcha : loginCaptcha).status === "pending" ||
+              (isForgot ? resetCaptcha : loginCaptcha).status === "loading"
+              ? t("captcha.checking")
+              : isForgot
+                ? t("login.forgotSending")
+                : t("login.loading")
             : isForgot
               ? t("login.forgotSubmit")
               : t("login.submit")}

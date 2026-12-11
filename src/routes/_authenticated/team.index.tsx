@@ -14,7 +14,7 @@ import { useT, type TranslationKey } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/")({
-  head: () => ({ meta: [{ title: "Meu time — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Meu time — CS2 PRO INSIGHTS" }] }),
   // Missão 3 (F13): set when a member was sent here from /teams or /team/activate.
   validateSearch: (search: Record<string, unknown>): { notice?: "already-member" } =>
     search["notice"] === "already-member" ? { notice: "already-member" } : {},

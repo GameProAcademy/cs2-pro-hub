@@ -86,7 +86,7 @@ export function isSourceImplemented(source: DataSource): boolean {
  * - IDENTITY (`player_identities`): "we know this external identity belongs to
  *   this player". `is_verified` is backend/admin controlled and guarded by
  *   `guard_identity_verification()`; a player can never self-verify.
- * - CONNECTION (`player_connections`): "the player authorised CS2 PRO AI COACH
+ * - CONNECTION (`player_connections`): "the player authorised CS2 PRO INSIGHTS
  *   to access this account". Players may only create a `pending` connection and
  *   delete their own; every other state transition is server-side.
  */

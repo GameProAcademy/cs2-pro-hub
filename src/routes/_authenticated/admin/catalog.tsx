@@ -24,7 +24,7 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/catalog")({
   head: () => ({
     meta: [
-      { title: "Catálogo de cursos — Administração CS2 PRO AI COACH" },
+      { title: "Catálogo de cursos — Administração CS2 PRO INSIGHTS" },
       {
         name: "description",
         content: "Manutenção do catálogo de cursos e aulas usado pelo treinamento e pelo AI Coach.",

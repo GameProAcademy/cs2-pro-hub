@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/replay")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: "Replay 2D — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Replay 2D — CS2 PRO INSIGHTS" }] }),
   component: ReplayPage,
 });
 

@@ -44,7 +44,7 @@ export function renderEmailLayout({
         <tr>
           <td style="padding:0 4px 18px;font-family:${T.fontFamily};font-size:18px;font-weight:800;letter-spacing:1px;color:${T.textPrimary};">
             <span style="color:${T.primary};">GAME</span>PRO
-            <span style="display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:2px;color:${T.textMuted};">CS2 PRO AI COACH</span>
+            <span style="display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:2px;color:${T.textMuted};">CS2 PRO INSIGHTS</span>
           </td>
         </tr>
         <tr>

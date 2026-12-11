@@ -50,6 +50,8 @@ export interface MyTeamSummary {
   tag: string | null;
   status: TeamStatus;
   myRole: "owner" | "coach" | "player";
+  /** PX 2.0: signed URL of the official logo (short-lived), null when the team has none. */
+  logoUrl: string | null;
   /** The caller's own permissions (owner has all). Display only: every RPC re-checks them. */
   perms: TeamNavPerms;
 }
@@ -99,7 +101,9 @@ export const getMyTeamState = createServerFn({ method: "GET" })
     const [member, request, profile] = await Promise.all([
       db
         .from("team_members")
-        .select("admin_role, is_coach, permissions, team:teams(id, slug, name, tag, status)")
+        .select(
+          "admin_role, is_coach, permissions, team:teams(id, slug, name, tag, status, logo_path)",
+        )
         .eq("user_id", context.userId)
         .is("left_at", null)
         .maybeSingle(),
@@ -113,6 +117,12 @@ export const getMyTeamState = createServerFn({ method: "GET" })
       db.from("player_profiles").select("id").eq("user_id", context.userId).maybeSingle(),
     ]);
     const t = member.data?.team as Record<string, unknown> | null | undefined;
+    // PX 2.0: the sidebar team card shows the official logo (own team only, signed like the
+    // team pages do); a missing or unsignable logo falls back to the team initials.
+    const logoPath = (t?.["logo_path"] as string | null | undefined) ?? null;
+    const logoUrl = logoPath
+      ? ((await teamMedia([], logoPath).catch(() => null))?.logo ?? null)
+      : null;
     return {
       team: t
         ? {
@@ -122,6 +132,7 @@ export const getMyTeamState = createServerFn({ method: "GET" })
             tag: (t["tag"] as string | null) ?? null,
             status: t["status"] as TeamStatus,
             myRole: member.data.admin_role,
+            logoUrl,
             perms: navPerms(
               member.data.admin_role as string,
               member.data.is_coach === true,

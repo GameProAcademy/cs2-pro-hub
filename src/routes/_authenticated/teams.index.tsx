@@ -10,7 +10,7 @@ import { getMyTeamState } from "@/lib/team/teamCore.functions";
 
 /** CS2 PRO TIMES — "Buscar Times" (Team Finder). */
 export const Route = createFileRoute("/_authenticated/teams/")({
-  head: () => ({ meta: [{ title: "Buscar Times — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Buscar Times — CS2 PRO INSIGHTS" }] }),
   component: TeamsFinderPage,
 });
 
