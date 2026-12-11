@@ -6,6 +6,8 @@
 - direct reading into WASM memory is integrated;
 - the measured peak of the browser tab was **not** reduced compared with P1. The P1 laboratory used one separate Worker per call; this version uses a fresh instance inside a single Worker, and garbage collection does not reclaim the previous instance in time (§10).
 
+Complementary hardening (end of this document): F12 is now PASS; F17 is classified, and WASM/Python event parity is not total; G8 stays PARTIAL with one Worker per call, because the peak was still not reduced.
+
 | Item                           | Value                                                                |
 | ------------------------------ | -------------------------------------------------------------------- |
 | Scope                          | P1.1 only. No P2 work                                                |
@@ -393,3 +395,304 @@ These are outside the repository and contain no demo bytes.
 | G12 Isolated PR, not merged                     | PASS                                                                                   | #604                                                                                     |
 | G13 Complete P1.1 report                        | PASS                                                                                   | this document                                                                            |
 | G14 No change to Lovable, Railway or production | PASS                                                                                   | —                                                                                        |
+
+## P1.1 COMPLEMENTARY HARDENING — G8 / F12 / F17
+
+Complementary mission on PR #604 only. Commits `2f928cc2` (F12) and `eb1500c5` (G8). No merge, no deploy, no P2.
+
+### A. Resumo executivo
+
+**Final status: PARTIAL.**
+
+| Item | Result                                                                                                                                                                                                                                                   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F12  | **PASS.** WASM `listUpdatedFields` now returns property names, equal to Python 0.42.2 on 3 demos (980/980, 984/984, 985/985).                                                                                                                            |
+| F17  | **Cause proven and formally classified.** It is an upstream parser bug (accumulated `server_cvar` fields) that Python expands into duplicate rows. The unique records are equal. **Event parity WASM/Python is not total**: raw row counts still differ. |
+| G8   | **PARTIAL.** One disposable Worker per parser call is implemented and lifecycle-tested: no orphan Workers, cancellation works, cleanup is proven. The measured peak was **not** reduced.                                                                 |
+
+**G8 detail.**
+
+- Measured peak, same instrument and demo: 1915–2036 MiB renderer now, against 1920–2084 MiB before.
+- The memory improvement required by the gate is therefore not proven.
+- Total time roughly doubled. This is the cost of F12, which now parses entities.
+
+### B. G8 — memory and Worker lifecycle
+
+**Previous architecture** (`d4980133`):
+
+- one parser Worker;
+- a fresh WASM instance per call, inside that same Worker;
+- the demo read directly into WASM memory in 8 MiB blocks (`preloadBlobIntoWasm`).
+
+Earlier instances were released only by garbage collection.
+
+**Final architecture** (`eb1500c5`):
+
+- **Coordinator Worker.** `clientParser.worker.ts` does INIT, hash verification and validation. It holds no demo bytes in WASM: it has no `preloadBlobIntoWasm`, and `largeDemArchitecture.test.ts` asserts this.
+- **Step Workers.** Each API call runs in its own classic step Worker (`clientParser.step.worker.ts`), created by `ClientStepRunner` (`clientParser.stepProtocol.ts`).
+- **What a step Worker does:**
+  - compiles or receives the verified Module (falls back to the verified bytes if the Module cannot be cloned);
+  - reads the `File` directly into its own WASM memory;
+  - runs exactly one call and refuses a second;
+  - summarizes the grenade column table locally (`summarize: "COLUMN_TABLE"`, `clientParser.columns.ts`), so the full table is never cloned to the coordinator;
+  - is terminated on every path.
+- **Concurrency.** At most one step Worker is alive. `run()` rejects a second one with `CLIENT_WORKER_FAILED`.
+
+**Transfer and copies:**
+
+- the demo `File` is sent by structured clone. A `File` is a reference to a Blob, not a byte copy;
+- the step Worker reads it in 8 MiB slices directly into WASM memory, with no `.arrayBuffer()` of the whole demo (asserted in `largeDemArchitecture.test.ts`);
+- no `ArrayBuffer` of the demo is transferred. The only buffer sent is the verified WASM binary (3.28 MB), on the clone fallback.
+
+**Lifecycle tests.** `src/lib/client-parser/__tests__/clientParser.stepRunner.test.ts`, 12 tests, all passing:
+
+| Path                                          | Test                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Success; late and duplicated messages ignored | terminates the step Worker after success and ignores late or duplicated messages                       |
+| Parser error                                  | terminates after a parser error and keeps only the identifier-shaped kind                              |
+| TRAP / MEMORY / PROTOCOL                      | 3 tests mapping to `CLIENT_WASM_RUNTIME_TRAP`, `CLIENT_WASM_MEMORY_FAILURE` and `CLIENT_WORKER_FAILED` |
+| Worker `error` / `messageerror`               | terminates on Worker error and on message error                                                        |
+| Timeout                                       | terminates on timeout (`CLIENT_PARSE_TIMEOUT`)                                                         |
+| Cancellation                                  | terminates a running step on abort; a late result is ignored                                           |
+| No unlimited Workers                          | never runs two step Workers at once                                                                    |
+| Module clone failure                          | falls back to the verified bytes once                                                                  |
+| Worker creation failure                       | settles and counts a step whose Worker cannot be created                                               |
+| Coordinator wiring                            | abort on CANCEL and in `finally`                                                                       |
+
+Also changed:
+
+- `clientParser.execution.test.ts`: the in-step column summary equals the previous coordinator-side summary;
+- `scripts/verify-browser-parser-build.mjs`: now also forbids `clientParser.step.worker` and `gamepro-client-parser-step` in the production bundle.
+
+**Measurements.** Laboratory build `/tmp/p12/vitelab`. `dist` keeps the 128 MiB limit; `dist-large` raises it in the laboratory only.
+
+- Driver `/tmp/p12/vrun.mjs`: Playwright with Chrome for Testing 158.0.8127.107, headless.
+- Host: Ubuntu 24.04.5, 2 vCPU, 7.8 GiB RAM, no swap; no custom JS heap flags.
+- Instrument: `/proc` RSS of the Chrome processes, sampled every second. The renderer includes all dedicated Workers of the page. The total is all Chrome processes. All values are in MiB (2^20).
+- "Workers" counts come from `result.performance.stepWorkers`. "Live after" is `page.workers().length` after settling.
+- Raw results: `/tmp/p12/results/G_*.json`. The previous architecture's results are `/tmp/p11/results/F_*.json`, from the **same driver and instrument**.
+
+| Run                                                                | Demo (bytes) | Build       | Result                | Wall   | listUpdatedFields | Renderer peak | Total peak | After settle | WASM memory (last step) | Workers created/terminated/max | Live after | OOM / crash |
+| ------------------------------------------------------------------ | ------------ | ----------- | --------------------- | ------ | ----------------- | ------------- | ---------- | ------------ | ----------------------- | ------------------------------ | ---------- | ----------- |
+| G cache run1                                                       | 112,183,291  | prod limit  | COMPLETE              | 29.8 s | 15.5 s            | 801           | 1580       | 1138         | 262,930,432             | 6/6/1                          | 0          | no          |
+| G cache run2                                                       | 112,183,291  | prod limit  | COMPLETE              | 30.4 s | 15.7 s            | 770           | 1577       | 1164         | 262,930,432             | 6/6/1                          | 0          | no          |
+| G cache cancel @1.2 s (HASHING, reading)                           | 112,183,291  | prod limit  | CANCELLED             | 1.2 s  | —                 | 216           | 1028       | 951          | —                       | —                              | 0          | no          |
+| G cache cancel @10 s (listUpdatedFields step, parsing)             | 112,183,291  | prod limit  | CANCELLED             | 10.0 s | —                 | 337           | 1149       | 953          | —                       | —                              | 0          | no          |
+| G mirage reject                                                    | 266,523,128  | prod limit  | CLIENT_DEMO_TOO_LARGE | 0 s    | —                 | 125           | 911        | 908          | —                       | —                              | 0          | no          |
+| G mirage run1                                                      | 266,523,128  | lab         | COMPLETE              | 61.0 s | 30.0 s            | 1543          | 2345       | 1410         | 610,271,232             | 6/6/1                          | 0          | no          |
+| G nuke run1                                                        | 415,821,339  | lab         | COMPLETE              | 92.6 s | 45.9 s            | 1915          | 2724       | 1356         | 988,872,704             | 6/6/1                          | 0          | no          |
+| G nuke run2                                                        | 415,821,339  | lab         | COMPLETE              | 91.7 s | 44.9 s            | 2036          | 2837       | 1472         | 988,872,704             | 6/6/1                          | 0          | no          |
+| G nuke cancel @85 s (grenade step: parse and column normalization) | 415,821,339  | lab         | CANCELLED             | 85.0 s | —                 | 993           | 1773       | 1060         | —                       | —                              | 0          | no          |
+| G nuke, A/B without in-step summary, run1                          | 415,821,339  | lab variant | COMPLETE              | 97.8 s | 48.4 s            | 1792          | 2571       | 1648         | 988,872,704             | 6/6/1                          | 0          | no          |
+| G nuke, A/B without in-step summary, run2                          | 415,821,339  | lab variant | COMPLETE              | 96.8 s | 47.3 s            | 1753          | 2553       | 1671         | 988,872,704             | 6/6/1                          | 0          | no          |
+
+A cancelled run returns no result, so `stepWorkers` is absent. Cleanup is proven by "live after = 0" and by the RSS returning to baseline.
+
+**Same instrument, previous architecture** (`/tmp/p11/results/F_*`, P1.1 head `d4980133`, without the F12 entity parse):
+
+| Demo   | Wall        | listUpdatedFields | Renderer peak | Total peak | After settle |
+| ------ | ----------- | ----------------- | ------------- | ---------- | ------------ |
+| cache  | 13.6–13.7 s | 0.2–0.3 s         | 725–745       | 1504–1518  | 1105–1109    |
+| mirage | 32.5 s      | 0.6 s             | 1443          | 2246       | 1290         |
+| nuke   | 48.4–49.0 s | 0.9 s             | 1920–2084     | 2729–2863  | 1394–1441    |
+
+**Reading the numbers (proven facts):**
+
+- **Peak not reduced on nuke.** The renderer peak was 1915–2036 MiB with step Workers against 1920–2084 MiB before.
+- **Slightly higher on smaller demos.** Cache and mirage are 4–10 % higher.
+- **Where the peak occurs.** The RSS timeline of G nuke run1 puts the peak in the grenade step (`parseGrenadesColumns`, stage BUILDING_RESULT). The renderer grows from ~550 to ~1890 MiB while a single step Worker holds ~989 MB of WASM memory and builds the column table.
+- **Why one Worker per call cannot lower it.** The peak is bound by the single largest call. No two parser instances coexist in either architecture at that moment. Splitting calls into separate Workers therefore does not lower the maximum.
+- **The in-step summary did not lower the peak.** A/B variant: 1753–1792 MiB without it against 1915–2036 MiB with it, n=2 each. With n=2 and this spread, no direction is proven. The variant was built only in the laboratory; the code was restored, and the branch keeps the in-step summary.
+- **Settled memory is also not proven lower.** After-settle RSS on nuke: 1356–1472 against 1394–1441.
+- **Time almost doubled.** `listUpdatedFields` rose from 0.2–0.9 s to 15.5–48.4 s. That is the F12 change (entity parse, §C), not the Worker model. The memory comparison is confounded the same way: the step runs now include the entity-parse step.
+
+**Not comparable (kept separate):**
+
+- The P1 laboratory figures (1.81 GiB for "Worker per call + arrayBuffer", 1.37 GiB for the grenade step alone) came from a different driver and different instrumentation. They are not compared with the table above.
+- `memory.usedBytes` is WASM linear memory (`memory.buffer.byteLength`), not process RSS. It is not compared with RSS.
+
+**Gate conclusion — G8: PARTIAL.**
+
+| Requirement                                               | State       |
+| --------------------------------------------------------- | ----------- |
+| Isolation                                                 | PASS        |
+| Lifecycle tests                                           | PASS        |
+| No orphan Workers                                         | PASS        |
+| Cancellation during reading, parsing and normalization    | PASS        |
+| Cleanup                                                   | PASS        |
+| Memory measured and compared                              | PASS        |
+| Real improvement, or a verifiable technical justification | **not met** |
+
+The improvement is not proven. The measurement shows the peak is set by the largest single call. Reducing it needs either less memory inside that call (upstream parser/output format) or admission limits, which is P2 scope. P1.1 does not do this.
+
+### C. F12 — `listUpdatedFields`
+
+**Original difference.** WASM returned game-event names; Python returned property names.
+
+**Cause** (proven from the v0.42.2 source):
+
+- WASM wrapper `src/wasm/src/lib.rs` `listUpdatedFields` builds `ParserInputs` with `parse_ents: false` and returns `output.game_events_counter`.
+- Python `src/python/src/lib.rs:158` `list_updated_fields` uses `parse_ents: true` and returns `output.uniq_prop_names`.
+- The parser core is the same; only the wrappers differ.
+
+**Change:**
+
+- `scripts/client-parser/build_demoparser2_wasm_0422.py` `apply_p11_wrapper_patches` makes two exact edits, only inside the `listUpdatedFields` body:
+  - `parse_ents: false` → `true`;
+  - `game_events_counter` → `uniq_prop_names`.
+- It fails closed if the text differs. `parserCoreTouched: false` is recorded in `artifact-manifest.json` `patches.p11Wrapper`.
+- There is no renaming, no fixed list, no derivation from event names and no heuristic.
+- A laboratory build with only the return-value edit returned 0 names (`/tmp/p12/f12_results.txt`), so both edits are required.
+
+**Artifact:**
+
+- `demoparser2_bg.wasm`: 3,278,679 B, sha256 `7b56a1efc39e10b6b22f05d4bdbd4c74f8ad2d107daaee85ef83d9b42b7e725b`.
+- JS glue unchanged: `08d78db4…968a`.
+- Two local builds were identical, and both CI rebuilds of run 48746249478 produced the same hash.
+
+**Final contract:**
+
+- `updatedFieldInventory.semantics = "UPDATED_PROPERTY_NAMES"` (`clientParser.types.ts`).
+- The server validator (`clientParser.validator.server.ts`):
+  - requires that value;
+  - rejects an inventory whose non-empty `fields` equal `eventDiscovery.discoveredEventsRaw`, which is the old F12 shape.
+
+**Equality with Python 0.42.2** (`/tmp/p12/f12_final_artifact.txt`):
+
+| Demo          | WASM | Python | Only WASM | Only Python |
+| ------------- | ---- | ------ | --------- | ----------- |
+| cache 112 MB  | 980  | 980    | 0         | 0           |
+| mirage 266 MB | 984  | 984    | 0         | 0           |
+| nuke 416 MB   | 985  | 985    | 0         | 0           |
+
+**Cost.** The call now parses entities, as Python does:
+
+- browser, single-threaded: 15.5–15.7 s on cache and 44.9–48.4 s on nuke;
+- Python: 4.82 s on cache, multithreaded on 2 CPUs.
+
+**Consumers audited.** `updatedFieldInventory` is read only by:
+
+- the server validator;
+- the client-parser tests.
+
+No product module reads it. The Metrics Engine and the CANONICAL/RAW/HOT contracts are unchanged.
+
+**Conclusion — F12: PASS.**
+
+### D. F17 — `server_cvar` event count
+
+**Original comparison.** The total event rows differed. On cache, Python had 11,219 and WASM 9,566 (difference 1,653). The difference was 2,556 on mirage and 1,653 on nuke. The whole difference is `server_cvar`.
+
+**Cause** (proven):
+
+- Upstream `src/parser/src/second_pass/game_events.rs` `create_custom_event_parse_convars` declares `let mut fields = vec![]` before the `for var in &convars.cvars` loop. The k-th `server_cvar` event therefore carries the name/value/tick fields of cvars 1..k.
+- Python `series_from_event` flattens every field into rows. A packet with n cvars yields n(n+1)/2 rows.
+- The WASM serializer (`Serialize for GameEvent`, `game_events.rs:1656`) writes a map where repeated keys overwrite each other. The result is one row per cvar, with the correct current cvar.
+- Parsing mode is not the cause. A native Rust A/B with the same inputs as Python (`/tmp/p12/f17_ab.txt`) gave the same `server_cvar` count in ForceSingleThreaded, Normal and ForceMultiThreaded: 212 / 90 / 62.
+
+**Counts** (`/tmp/p12/f17_summary.json`):
+
+| Demo   | Python rows | Python unique records | WASM rows (= unique) | Python duplicate rows | Duplicates at | Max copies |
+| ------ | ----------- | --------------------- | -------------------- | --------------------- | ------------- | ---------- |
+| cache  | 1865        | 212                   | 212                  | 1653 = 58·59/2 − 58   | tick −1 only  | 58         |
+| mirage | 2646        | 90                    | 90                   | 2556 = 72·73/2 − 72   | tick −1 only  | 72         |
+| nuke   | 1715        | 62                    | 62                   | 1653 = 58·59/2 − 58   | tick −1 only  | 58         |
+
+- The unique record sets are equal on all three demos.
+- WASM `parseEvents` equals `parseEvent("server_cvar")`.
+
+**Changes.** None:
+
+- no Python rows removed;
+- no WASM rows added;
+- upstream not patched. Fixing the accumulation is a parser-core change, outside P1.1.
+
+An unpatched upstream build with current GameTracking and protoc 34 fails (`/tmp/p12/ab2/build.log`). This is one more reason to keep the pinned, hermetic build.
+
+**Impact:**
+
+- `docs/reference/parser_field_reviews.json:787`: `server_cvar` has `consumers: []` and status `IGNORED_APPROVED`.
+- `services/cs2-demo-parser/raw_evidence.py:189` keeps it only as RAW evidence.
+- No metric, score or product module consumes it.
+
+**Conclusion — F17: classified, not equivalent.**
+
+- The cause is proven and the unique content is equal.
+- **Raw event parity between WASM and Python is not total.** Row counts for `server_cvar` differ by design of the two serializers.
+- Any future comparison must deduplicate `server_cvar` explicitly, or the parser must be fixed upstream.
+
+### E. CI e qualidade
+
+Validated commit: `eb1500c5`.
+
+| Workflow                            | Run                                                                                   | Result                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| P1.1 Browser WASM 0.42.2 Provenance | [48746249478](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249478) | success — two rebuilds = committed `7b56a1ef…`, `p11Wrapper` recorded |
+| Quality Gates                       | [48746249353](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249353) | CI_QG_RESULT                                                          |
+| Queue Semantics Probe               | [48746249386](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/48746249386) | CI_QS_RESULT                                                          |
+
+**Local checks on `eb1500c5`:**
+
+| Check                                                             | Result                                                  |
+| ----------------------------------------------------------------- | ------------------------------------------------------- |
+| `npx tsc --noEmit`                                                | PASS                                                    |
+| `npx eslint .`                                                    | 0 errors, 123 warnings (same count as before, none new) |
+| `npx vitest run` (full suite)                                     | 4573 passed, 2 skipped, 1 failed                        |
+| `npx vitest run src/lib/client-parser`                            | 245/245                                                 |
+| `npx vite build` + `node scripts/verify-browser-parser-build.mjs` | `H3E91_BROWSER_PARSER_SEALED:783`                       |
+
+- **The full-suite failure** is `uploadLifecycleConcurrency.integration.test.ts`. It fails only because `initdb` is missing for user `lovable` on this host (exit 127). It passes in CI; see Quality Gates.
+- **Production bundle.**
+  - `.output` contains no `clientParser.step.worker` and no `gamepro-client-parser-step`.
+  - `demoparser2_bg` appears only in the server static-asset index of `public/` files, which were already present in P1.1.
+  - The laboratory bundles in `/tmp/p12/vitelab` are separate and were never built into the repository.
+
+**Limitations:**
+
+- measurements on one 2-vCPU host, n = 1–2 per configuration;
+- headless Chrome for Testing only;
+- no Firefox or Safari.
+
+### F. Segurança e escopo
+
+**Not done:**
+
+- no merge;
+- no deploy;
+- no production change;
+- no Lovable action or message;
+- no Railway change;
+- no migration;
+- no production database access;
+- no change to the Python parser or production worker;
+- no Metrics Engine or CANONICAL/RAW/HOT contract change;
+- no P2.
+
+**Preserved:**
+
+- `CLIENT_DEMO_MAX_BYTES` stays 128 MiB (mirage rejected with `CLIENT_DEMO_TOO_LARGE`);
+- `demoparser2` was not replaced;
+- no new demo was downloaded, and the 473,748,061-byte demo was not recovered.
+
+**Preserved P1.1 fixes:**
+
+- provenance and reproducibility (re-verified in CI);
+- false-COMPLETE fix and the 7 outcomes;
+- ordering and normalization;
+- digest exclusions;
+- `grenade_entity_id`;
+- inventory validation;
+- server-side identity;
+- POC dev-only;
+- Worker absent from the production bundle;
+- extension compatibility (no change to the extension or its message contract).
+
+### G. Matriz final
+
+| Gate                              | Estado anterior         | Estado final                      | Evidência                                                     | Pendência                                                                                                                                   |
+| --------------------------------- | ----------------------- | --------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1–G7, G9–G14                     | PASS                    | PASS                              | §20; CI runs above                                            | —                                                                                                                                           |
+| G8 Memory and Worker lifecycle    | PARTIAL                 | **PARTIAL**                       | §B; `/tmp/p12/results/G_*`; `clientParser.stepRunner.test.ts` | Peak not reduced; it is set by the largest single call (~989 MB WASM in the grenade step). Needs in-call reduction or admission limits (P2) |
+| F12 `listUpdatedFields` semantics | Divergent (event names) | **PASS**                          | §C; `/tmp/p12/f12_final_artifact.txt`; run 48746249478        | Cost: +15–48 s per demo for the entity parse                                                                                                |
+| F17 `server_cvar` rows            | Unexplained difference  | **Classified — parity not total** | §D; `/tmp/p12/f17_summary.json`, `/tmp/p12/f17_ab.txt`        | Upstream accumulation bug; fix would be a parser-core change outside P1.1                                                                   |
+| P1.1 overall                      | PARTIAL                 | **PARTIAL**                       | this section                                                  | G8                                                                                                                                          |
