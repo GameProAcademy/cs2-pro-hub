@@ -65,6 +65,23 @@ describe("synthetic lifecycle mechanics, never DEM/parity proof", () => {
     Object.defineProperty(large, "size", { value: CLIENT_DEMO_MAX_BYTES + 1 });
     await expect(service.parse(large)).rejects.toMatchObject({ code: "CLIENT_DEMO_TOO_LARGE" });
   });
+  it("P2: admits one heavy parse per page; a second service is refused until the first settles", async () => {
+    const first = new ClientParserService();
+    const second = new ClientParserService();
+    const running = first.parse(file());
+    const firstAssertion = expect(running).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+    expect(SyntheticWorker.instances).toHaveLength(1);
+    await expect(second.parse(file())).rejects.toMatchObject({ code: "CLIENT_PARSER_BUSY" });
+    expect(SyntheticWorker.instances).toHaveLength(1);
+    first.cancel();
+    await firstAssertion;
+    const retry = second.parse(file());
+    const retryAssertion = expect(retry).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+    expect(SyntheticWorker.instances).toHaveLength(2);
+    second.cancel();
+    await retryAssertion;
+    expect(worker().terminate).toHaveBeenCalledOnce();
+  });
   it("settles constructor failure and permits a fresh retry", async () => {
     vi.stubGlobal(
       "Worker",
