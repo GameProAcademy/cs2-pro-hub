@@ -1,0 +1,246 @@
+{
+  "artifacts": [
+    {
+      "bytes": 7991,
+      "path": "code/code-manifest.json",
+      "sha256": "a6cd8cf73659187e1b35569bba1d583d07ad34207aa743fbca7991a7e00971cc"
+    },
+    {
+      "bytes": 11581332,
+      "path": "code/repository.bundle",
+      "sha256": "8a9d151968b3e81388f389f4ae45a285d9588835c77fcf59d4ed39060872a33f"
+    },
+    {
+      "bytes": 3969,
+      "path": "config/railway-config.json",
+      "sha256": "313e258a7f5bac1c61f9ab9ad1ebecb572d2aa809e80823c62553408a865109a"
+    },
+    {
+      "bytes": 4833,
+      "path": "dependencies/dependency-manifest.json",
+      "sha256": "5248145594d4c44d284416c783370085beee1e39873be14ae3395f3d462ca249"
+    },
+    {
+      "bytes": 3156,
+      "path": "dependencies/requirements.lock.txt",
+      "sha256": "2a34a9e833ede42a574c894d8486d24844faa8afaeb1bc935de260d67d448d69"
+    },
+    {
+      "bytes": 13427,
+      "path": "dependencies/wheelhouse/annotated_types-0.8.0-py3-none-any.whl",
+      "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+    },
+    {
+      "bytes": 134521,
+      "path": "dependencies/wheelhouse/anyio-4.16.0-py3-none-any.whl",
+      "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+    },
+    {
+      "bytes": 127913,
+      "path": "dependencies/wheelhouse/certifi-2026.11.20-py3-none-any.whl",
+      "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+    },
+    {
+      "bytes": 126163,
+      "path": "dependencies/wheelhouse/click-8.5.1-py3-none-any.whl",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+    },
+    {
+      "bytes": 4404681,
+      "path": "dependencies/wheelhouse/demoparser2-0.42.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "20ec9d21daf51c6d634cf544b931fedff584dcc8d0173405c1fc07015abe6bca"
+    },
+    {
+      "bytes": 94843,
+      "path": "dependencies/wheelhouse/fastapi-0.115.6-py3-none-any.whl",
+      "sha256": "e9240b29e36fa8f4bb7290316988e90c381e5092e0cbe84e7818cc3713bcf305"
+    },
+    {
+      "bytes": 37515,
+      "path": "dependencies/wheelhouse/h11-0.16.0-py3-none-any.whl",
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+    },
+    {
+      "bytes": 78784,
+      "path": "dependencies/wheelhouse/httpcore-1.0.9-py3-none-any.whl",
+      "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+    },
+    {
+      "bytes": 552848,
+      "path": "dependencies/wheelhouse/httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "sha256": "3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1"
+    },
+    {
+      "bytes": 73517,
+      "path": "dependencies/wheelhouse/httpx-0.28.1-py3-none-any.whl",
+      "sha256": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+    },
+    {
+      "bytes": 69583,
+      "path": "dependencies/wheelhouse/idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+    },
+    {
+      "bytes": 15720599,
+      "path": "dependencies/wheelhouse/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507"
+    },
+    {
+      "bytes": 12031410,
+      "path": "dependencies/wheelhouse/pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "028490c8ac2e03e18c9b08b7f3612e149b03570209bcf741d23833a7a5377ab2"
+    },
+    {
+      "bytes": 1031193,
+      "path": "dependencies/wheelhouse/polars-2.2.0-py3-none-any.whl",
+      "sha256": "892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f"
+    },
+    {
+      "bytes": 52143061,
+      "path": "dependencies/wheelhouse/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9"
+    },
+    {
+      "bytes": 55043763,
+      "path": "dependencies/wheelhouse/pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9"
+    },
+    {
+      "bytes": 494865,
+      "path": "dependencies/wheelhouse/pydantic-2.14.4-py3-none-any.whl",
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc"
+    },
+    {
+      "bytes": 2264846,
+      "path": "dependencies/wheelhouse/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d"
+    },
+    {
+      "bytes": 92853,
+      "path": "dependencies/wheelhouse/python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    },
+    {
+      "bytes": 23266,
+      "path": "dependencies/wheelhouse/python_dotenv-1.2.4-py3-none-any.whl",
+      "sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+    },
+    {
+      "bytes": 849249,
+      "path": "dependencies/wheelhouse/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0"
+    },
+    {
+      "bytes": 73225,
+      "path": "dependencies/wheelhouse/starlette-0.41.3-py3-none-any.whl",
+      "sha256": "44cedb2b7c77a9de33a8b74b2b90e9f50d11fcf25d8270ea525ad71a25374ff7"
+    },
+    {
+      "bytes": 80199,
+      "path": "dependencies/wheelhouse/tqdm-4.70.1-py3-none-any.whl",
+      "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+    },
+    {
+      "bytes": 45571,
+      "path": "dependencies/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    {
+      "bytes": 14874,
+      "path": "dependencies/wheelhouse/typing_inspection-0.4.5-py3-none-any.whl",
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+    },
+    {
+      "bytes": 348210,
+      "path": "dependencies/wheelhouse/tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "bytes": 62315,
+      "path": "dependencies/wheelhouse/uvicorn-0.34.0-py3-none-any.whl",
+      "sha256": "023dc038422502fa28a09c7a30bf2b6991512da7dcdb8fd35fe57cfc154126f4"
+    },
+    {
+      "bytes": 4532597,
+      "path": "dependencies/wheelhouse/uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "090865d8ce7a03986755a3ce711b7dd0d4b44eb14ab74368b717f3fad1180208"
+    },
+    {
+      "bytes": 458353,
+      "path": "dependencies/wheelhouse/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1"
+    },
+    {
+      "bytes": 226321,
+      "path": "dependencies/wheelhouse/websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "sha256": "9ae1429ee9e52b139167ed0169757806a27ed7307e942e8c62037a9184e9843b"
+    }
+  ],
+  "backupId": "br1-20261211-4f7466ec",
+  "baseImage": "docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b",
+  "commit": "4f7466ec448ed5736ca337224890cd56aae10b85",
+  "components": {
+    "excluded": {
+      "database": "Lovable Cloud; no access from this tool",
+      "productionImage": "lives in the Railway registry; a reproduced image is built by CI",
+      "secrets": "values never stored here; see SECRETS_RECOVERY_PROCEDURE.md",
+      "storage": "demos bucket; no access from this tool"
+    },
+    "included": [
+      "code",
+      "dependencies",
+      "config"
+    ]
+  },
+  "configuration": {
+    "railwayProject": "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4",
+    "service": "cs2-demo-parser",
+    "valuesCaptured": false
+  },
+  "createdAt": "2026-12-11T21:50:44Z",
+  "demoparser2": "0.42.2",
+  "dependencies": {
+    "annotated-types": "0.8.0",
+    "anyio": "4.16.0",
+    "certifi": "2026.11.20",
+    "click": "8.5.1",
+    "demoparser2": "0.42.2",
+    "fastapi": "0.115.6",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httptools": "0.9.0",
+    "httpx": "0.28.1",
+    "idna": "3.20",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "polars": "2.2.0",
+    "polars-runtime-32": "2.2.0",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "python-dateutil": "4.0.0",
+    "python-dotenv": "1.2.4",
+    "pyyaml": "6.0.4",
+    "starlette": "0.41.3",
+    "tqdm": "4.70.1",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.5",
+    "tzdata": "2026.6",
+    "uvicorn": "0.34.0",
+    "uvloop": "0.23.0",
+    "watchfiles": "1.3.0",
+    "websockets": "17.4"
+  },
+  "productionImage": {
+    "configDigest": "sha256:c3a2fcba8332035220fedbdc0d1c1b882732d989281a8ec9486aaf8aff045cfc",
+    "manifestDigest": "sha256:10ece6806aee6426ddc2bfd52991ed3ed2c2edab1fe059ea0b79b44a7f5e04fd",
+    "platform": "linux/amd64",
+    "reference": "production-dpsjc.railway-registry.com/706fa246-a263-484f-a986-c74516be862b:c372485e-b6b4-4209-8c6b-c4d16678b52d"
+  },
+  "python": "3.12",
+  "repository": "https://github.com/GameProAcademy/cs2-pro-hub",
+  "schema": "cs2pro.br.backup-manifest.v1",
+  "validation": {
+    "state": "CREATED_NOT_RESTORED"
+  }
+}
