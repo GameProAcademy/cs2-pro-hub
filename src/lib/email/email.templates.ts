@@ -68,12 +68,7 @@ interface AuthCopy {
 }
 
 export type AuthTemplateId =
-  | "confirm_signup"
-  | "magic_link"
-  | "invite"
-  | "recovery"
-  | "email_change"
-  | "reauthentication";
+  "confirm_signup" | "magic_link" | "invite" | "recovery" | "email_change" | "reauthentication";
 
 const AUTH_COPY: Record<AuthLocale, Record<AuthTemplateId, AuthCopy>> = {
   "pt-BR": {

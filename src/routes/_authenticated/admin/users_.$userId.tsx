@@ -35,8 +35,7 @@ function AdminUserPage() {
     queryFn: () => getAdminUserDetail({ data: { userId } }),
   });
   const profile = detail.data?.profile as
-    | { display_name: string | null; nickname: string | null; email: string | null }
-    | undefined;
+    { display_name: string | null; nickname: string | null; email: string | null } | undefined;
   const name = profile ? profile.display_name || profile.nickname || profile.email : null;
 
   return (
