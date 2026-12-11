@@ -9,6 +9,7 @@ import {
 } from "../clientParser.stepProtocol";
 import { ClientParserError } from "../clientParser.errors";
 import { readFileSync } from "node:fs";
+import { sanitizeStepPhases } from "../clientParser.stepProtocol";
 
 class FakeWorker implements StepWorkerLike {
   onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
@@ -83,7 +84,12 @@ describe("P1.1 step Worker lifecycle", () => {
       durationMs: 3,
       wasmMemoryBytes: 64,
     });
-    await expect(pending).resolves.toEqual({ value: 42, durationMs: 3, wasmMemoryBytes: 64 });
+    await expect(pending).resolves.toEqual({
+      value: 42,
+      durationMs: 3,
+      wasmMemoryBytes: 64,
+      phases: null,
+    });
     // Handlers detached: a late duplicate cannot reach anything.
     expect(worker.onmessage).toBeNull();
     expect(worker.terminated).toBe(1);
@@ -240,5 +246,40 @@ describe("P1.1 step Worker lifecycle", () => {
     expect(worker).toContain("timeoutMs: CLIENT_PARSE_TIMEOUT_MS");
     const step = readFileSync(new URL("../clientParser.step.worker.ts", import.meta.url), "utf8");
     expect(step).toContain("if (used) {");
+  });
+
+  it("passes per-phase diagnostics through only when every field is finite (P2)", async () => {
+    const phases = {
+      startedAt: 1,
+      instantiatedAt: 2,
+      wasmBytesAfterInstantiate: 65_536,
+      preloadedAt: 3,
+      wasmBytesAfterPreload: 131_072,
+      callEndedAt: 4,
+      wasmBytesAfterCall: 196_608,
+      summarizedAt: 5,
+      parserPages: [5, 10, 3, 2, 3, 0, 3],
+    };
+    expect(sanitizeStepPhases(phases)).toEqual(phases);
+    expect(sanitizeStepPhases({ ...phases, parserPages: "x" })).toEqual({
+      ...phases,
+      parserPages: null,
+    });
+    expect(sanitizeStepPhases({ ...phases, callEndedAt: Number.NaN })).toBeNull();
+    expect(sanitizeStepPhases({ ...phases, preloadedAt: -1 })).toBeNull();
+    expect(sanitizeStepPhases(null)).toBeNull();
+    const { runner, workers, call } = setup();
+    const pending = runner.run(call);
+    const worker = workers[0]!;
+    worker.reply({
+      type: "STEP_RESULT",
+      stepId: worker.stepId,
+      value: 1,
+      durationMs: 1,
+      wasmMemoryBytes: 1,
+      phases,
+    });
+    await expect(pending).resolves.toMatchObject({ phases });
+    expect(worker.terminated).toBe(1);
   });
 });

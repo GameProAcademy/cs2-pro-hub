@@ -24,6 +24,29 @@ export interface ClientStepRequest {
   summarize?: "COLUMN_TABLE";
 }
 
+/**
+ * P2 — per-phase diagnostics of one step (measurements only; never part of a result
+ * digest or envelope). Times are epoch milliseconds so a laboratory driver can align them
+ * with process RSS samples; byte counts are `WebAssembly.Memory.buffer.byteLength` of the
+ * step's own instance (linear memory never shrinks, so each value is also the peak so far).
+ * `parserPages` is the parser's own memory probe when the artifact exports one:
+ * [stage, rows, pagesNow, pagesAtCallStart, pagesAfterParse, pagesAfterRowMajor,
+ * pagesAfterSerialization] in 64 KiB pages.
+ */
+export interface ClientStepPhases {
+  startedAt: number;
+  instantiatedAt: number;
+  wasmBytesAfterInstantiate: number;
+  preloadedAt: number;
+  wasmBytesAfterPreload: number;
+  callEndedAt: number;
+  wasmBytesAfterCall: number;
+  summarizedAt: number;
+  parserPages: number[] | null;
+  /** How the value crossed from WASM: per-cell JS values, or the P2 compact columns. */
+  transport?: "VALUES" | "COMPACT";
+}
+
 export type ClientStepResponse =
   | {
       type: "STEP_RESULT";
@@ -31,6 +54,7 @@ export type ClientStepResponse =
       value: unknown;
       durationMs: number;
       wasmMemoryBytes: number;
+      phases?: ClientStepPhases;
     }
   | {
       type: "STEP_ERROR";
@@ -75,6 +99,43 @@ export interface ClientStepOutcome {
   value: unknown;
   durationMs: number;
   wasmMemoryBytes: number;
+  phases: ClientStepPhases | null;
+}
+
+const PHASE_NUMBERS = [
+  "startedAt",
+  "instantiatedAt",
+  "wasmBytesAfterInstantiate",
+  "preloadedAt",
+  "wasmBytesAfterPreload",
+  "callEndedAt",
+  "wasmBytesAfterCall",
+  "summarizedAt",
+] as const;
+
+/** Keeps diagnostics only when every field is a finite, non-negative number. */
+export function sanitizeStepPhases(value: unknown): ClientStepPhases | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  for (const key of PHASE_NUMBERS) {
+    const field = item[key];
+    if (typeof field !== "number" || !Number.isFinite(field) || field < 0) return null;
+  }
+  const pages = item["parserPages"];
+  const parserPages =
+    Array.isArray(pages) &&
+    pages.length <= 16 &&
+    pages.every((page) => Number.isSafeInteger(page) && (page as number) >= 0)
+      ? (pages as number[]).slice()
+      : null;
+  const out = {} as Record<string, number>;
+  for (const key of PHASE_NUMBERS) out[key] = item[key] as number;
+  const transport = item["transport"];
+  return {
+    ...(out as unknown as Omit<ClientStepPhases, "parserPages" | "transport">),
+    parserPages,
+    ...(transport === "VALUES" || transport === "COMPACT" ? { transport } : {}),
+  };
 }
 
 /** Error carrying the step Worker's classification back into the coordinator. */
@@ -161,6 +222,7 @@ export class ClientStepRunner {
             value: result.value,
             durationMs: Number.isFinite(result.durationMs) ? result.durationMs : 0,
             wasmMemoryBytes: Number.isFinite(result.wasmMemoryBytes) ? result.wasmMemoryBytes : 0,
+            phases: sanitizeStepPhases(result.phases),
           });
         } else if (message.type === "STEP_ERROR") {
           const failure = message as Extract<ClientStepResponse, { type: "STEP_ERROR" }>;
