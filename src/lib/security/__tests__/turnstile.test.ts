@@ -168,3 +168,30 @@ describe("PX 2.0 — verification states (no false challenge message)", () => {
         expect(d[k], k).toBeTruthy();
   });
 });
+
+describe("PX 2.0 fechamento — site key still loading", () => {
+  it("a submit waits while the key is read, then follows the widget", async () => {
+    const { turnstileDecision } = await import("@/components/security/Turnstile");
+    // No key yet and the query still pending: never proceed without protection.
+    expect(
+      turnstileDecision({ enabled: false, keyPending: true, status: "idle", token: null }),
+    ).toBe("wait");
+    // Key read and Turnstile not configured: nothing to verify.
+    expect(
+      turnstileDecision({ enabled: false, keyPending: false, status: "idle", token: null }),
+    ).toBe("proceed");
+    // Key read, widget still checking: wait.
+    expect(
+      turnstileDecision({ enabled: true, keyPending: false, status: "pending", token: null }),
+    ).toBe("wait");
+  });
+
+  it("obtain() reads the key at decision time and re-checks when it arrives", () => {
+    const src = readFileSync("src/components/security/Turnstile.tsx", "utf8");
+    expect(src).toContain("keyPending: keyState.current.keyPending");
+    expect(src).toContain("const enabled = !!keyState.current.siteKey;");
+    expect(src).toMatch(
+      /useEffect\(\(\) => \{\s*keyState\.current = \{ siteKey, keyPending \};\s*for \(const w of waiters\.current\) w\(\);\s*\}, \[siteKey, keyPending\]\);/,
+    );
+  });
+});

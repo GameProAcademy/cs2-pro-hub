@@ -79,7 +79,10 @@ export function turnstileDecision(input: {
   enabled: boolean;
   status: TurnstileStatus;
   token: string | null;
+  /** PX 2.0 fechamento: the site key is still being read — never send an unprotected request. */
+  keyPending?: boolean;
 }): "proceed" | "wait" | "interaction" | "expired" {
+  if (input.keyPending) return "wait";
   if (!input.enabled) return "proceed";
   if (input.token) return "proceed";
   // Script blocked / widget error: send without a token — the auth server still decides (it
@@ -104,6 +107,12 @@ export function useTurnstile(action: string) {
     status: "idle",
   });
   const waiters = useRef(new Set<() => void>());
+  // Read by a waiting submit: the site key may arrive after the click.
+  const keyState = useRef({ siteKey, keyPending });
+  useEffect(() => {
+    keyState.current = { siteKey, keyPending };
+    for (const w of waiters.current) w();
+  }, [siteKey, keyPending]);
 
   const update = useCallback((next: { token?: string | null; status: TurnstileStatus }) => {
     live.current = {
@@ -162,10 +171,14 @@ export function useTurnstile(action: string) {
   const obtain = useCallback(
     (waitMs = TURNSTILE_WAIT_MS): Promise<TurnstileOutcome> =>
       new Promise((resolve) => {
-        const enabled = !!siteKey;
         const timer: { id?: ReturnType<typeof setTimeout> } = {};
         const check = () => {
-          const d = turnstileDecision({ enabled, ...live.current });
+          const enabled = !!keyState.current.siteKey;
+          const d = turnstileDecision({
+            enabled,
+            keyPending: keyState.current.keyPending,
+            ...live.current,
+          });
           if (d === "wait") return false;
           waiters.current.delete(check);
           if (timer.id) clearTimeout(timer.id);
@@ -185,7 +198,7 @@ export function useTurnstile(action: string) {
           resolve({ proceed: false, messageKey: "captcha.timeout" });
         }, waitMs);
       }),
-    [siteKey],
+    [],
   );
 
   const widget = siteKey ? (
