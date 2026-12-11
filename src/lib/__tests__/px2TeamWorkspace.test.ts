@@ -123,10 +123,10 @@ describe("wiring", () => {
       expect(src.indexOf("markSignIn();")).toBeLessThan(src.indexOf("mfaStep()) ==="));
     }
     // Same section-title treatment as "Foto de perfil"; no fieldset rule behind the title.
-    const card = read("src/components/profile/StartPanelCard.tsx");
-    expect(card).not.toContain("<fieldset");
-    expect(card).not.toContain("<legend");
-    expect(card).toContain(
+    const panel = read("src/components/profile/StartPanelCard.tsx");
+    expect(panel).not.toContain("<fieldset");
+    expect(panel).not.toContain("<legend");
+    expect(panel).toContain(
       'className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground"',
     );
     expect(read("src/components/profile/AvatarCard.tsx")).toContain(
