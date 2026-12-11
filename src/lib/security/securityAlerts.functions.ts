@@ -28,7 +28,11 @@ export const notifySecurityChange = createServerFn({ method: "POST" })
       }
     ).rpc("my_security_overview");
     if (error || !overview || typeof overview !== "object") return { status: "skipped" };
-    const o = overview as { mfaDevices?: number; activeSessions?: number };
+    const o = overview as {
+      mfaDevices?: number;
+      emailSecondFactor?: boolean;
+      activeSessions?: number;
+    };
     const { resolveRecipient } = await import("@/lib/email/email.events.server");
     const r = await resolveRecipient(context.userId);
     if (!r) return { status: "skipped" };
@@ -39,7 +43,7 @@ export const notifySecurityChange = createServerFn({ method: "POST" })
       locale: r.locale,
       name: r.name,
       at: now,
-      mfaDevices: Number(o.mfaDevices ?? 0),
+      secondFactorOn: o.emailSecondFactor === true || Number(o.mfaDevices ?? 0) > 0,
       activeSessions: Number(o.activeSessions ?? 0),
     });
     const bucket = Math.floor(now.getTime() / 600_000);

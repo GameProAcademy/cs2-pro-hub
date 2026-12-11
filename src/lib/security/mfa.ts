@@ -1,20 +1,31 @@
 /**
- * CS2 PRO Security Program — Phase 2: OPTIONAL multi-factor authentication (TOTP), client side.
+ * CS2 PRO Security Program — OPTIONAL two-step verification, client side.
  *
- * MFA is voluntary for everyone (owner decision): an account without a verified factor never sees
- * a second-factor step. The client only ROUTES on the assurance level; the enforcement is the
- * server's: `caller_account_access()` returns `mfa_required` for an AAL1 session of an account
- * with a verified factor (RLS, PostgREST hook and `requireActiveAccount` all refuse it).
+ * Advanced Defense §1.2: the method is a 6-digit code sent to the account's e-mail (server
+ * functions in `secondFactor.functions.ts`). The legacy authenticator-app (TOTP) helpers below
+ * only let an account that still has an old factor sign in once and remove it.
+ *
+ * The client only ROUTES; the enforcement is the database's: `caller_account_access()` returns
+ * `mfa_required` for a session that has not completed the step (RLS, PostgREST pre-request hook,
+ * storage policies and `requireActiveAccount` all refuse it).
  */
+import type { TranslationKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import type { SecondFactorFailure } from "@/lib/security/secondFactor.functions";
 
 export type MfaStep = "none" | "verify";
 
-/** True when the account opted into MFA and this session has not verified the second factor yet. */
+/** The database's own answer for this session: `MFA_REQUIRED` from the pre-request hook. */
+export const MFA_REQUIRED_DB_ERROR = "MFA_REQUIRED";
+
+/**
+ * Whether this session still owes the second step. Asked to the DATABASE (one tiny read): the
+ * pre-request hook answers `MFA_REQUIRED` for an account that enabled the step (e-mail code or a
+ * legacy authenticator) until this session verified it. Any other outcome → "none".
+ */
 export async function mfaStep(): Promise<MfaStep> {
-  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (error || !data) return "none";
-  return data.nextLevel === "aal2" && data.currentLevel !== "aal2" ? "verify" : "none";
+  const { error } = await supabase.from("profiles").select("id").limit(1);
+  return error?.message === MFA_REQUIRED_DB_ERROR ? "verify" : "none";
 }
 
 /** Only digits, exactly six: what every authenticator app shows for TOTP. */
@@ -53,4 +64,24 @@ export async function verifyTotp(factorId: string, code: string): Promise<boolea
     code,
   });
   return !error;
+}
+
+/** The message for each server answer (never a raw server string). */
+export function secondFactorErrorKey(reason: SecondFactorFailure): TranslationKey {
+  switch (reason) {
+    case "invalid":
+    case "expired":
+    case "used":
+    case "superseded":
+    case "too_many":
+    case "locked":
+    case "rate_limited":
+    case "cooldown":
+    case "email_failed":
+      return `mfa.err.${reason}` as TranslationKey;
+    case "no_code":
+      return "mfa.err.expired";
+    default:
+      return "mfa.errorGeneric";
+  }
 }

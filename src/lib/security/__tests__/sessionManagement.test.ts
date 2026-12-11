@@ -59,7 +59,7 @@ describe("takeover alerts", () => {
           locale,
           name: "Ana<script>",
           at: new Date("2026-12-10T20:00:00Z"),
-          mfaDevices: 1,
+          secondFactorOn: true,
           activeSessions: 2,
         });
         expect(m.text).toContain("2026-12-10 20:00 UTC");
@@ -80,9 +80,9 @@ describe("takeover alerts", () => {
   });
   it("fire after password change, MFA changes and ending sessions", () => {
     expect(read("src/components/profile/PasswordCard.tsx")).toContain('event: "password_changed"');
-    const mfa = read("src/components/security/MfaCard.tsx");
-    expect(mfa).toContain('event: "mfa_enabled"');
-    expect(mfa).toContain('event: "mfa_disabled"');
+    // Advanced Defense §1.2: the server sends it after a verified enable / disable code.
+    const sf = read("src/lib/security/secondFactor.functions.ts");
+    expect(sf).toContain('event: purpose === "enable" ? "mfa_enabled" : "mfa_disabled"');
     expect(read("src/components/security/SessionsCard.tsx")).toContain('event: "sessions_ended"');
   });
 });

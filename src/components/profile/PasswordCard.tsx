@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ChartCard } from "@/components/common/ChartCard";
@@ -16,7 +15,7 @@ import {
   type PasswordFormError,
 } from "@/lib/password";
 import { notifySecurityChange } from "@/lib/security/securityAlerts.functions";
-import { listTotpFactors, mfaStep, normalizeTotp, verifyTotp } from "@/lib/security/mfa";
+import { verifyCurrentPassword } from "@/lib/security/verifyCurrentPassword";
 import { cn } from "@/lib/utils";
 
 const ERROR_KEYS: Record<Exclude<PasswordFormError, null>, TranslationKey> = {
@@ -30,8 +29,9 @@ const ERROR_KEYS: Record<Exclude<PasswordFormError, null>, TranslationKey> = {
  * Change password from inside the app.
  *
  * Security model (only officially supported Supabase Auth mechanisms):
- * 1. the current password is re-verified with `signInWithPassword`, so a
- *    hijacked open session cannot silently take over the account;
+ * 1. the current password is re-verified with `signInWithPassword` on an isolated in-memory
+ *    client (`verifyCurrentPassword`), so a hijacked open session cannot silently take over the
+ *    account — and this session is never replaced;
  * 2. `supabase.auth.reauthenticate()` is then requested. When the project has
  *    Secure password change enabled, Supabase emails a one-time nonce and the
  *    update only completes with `updateUser({ password, nonce })`. The email
@@ -44,7 +44,7 @@ const ERROR_KEYS: Record<Exclude<PasswordFormError, null>, TranslationKey> = {
  * Passwords live only in local component state: never persisted, logged, put in
  * a URL, in storage, in metadata or in the audit log.
  */
-export function PasswordCard() {
+export function PasswordCard({ className }: { className?: string } = {}) {
   const t = useT();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -55,11 +55,6 @@ export function PasswordCard() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
-  // Optional MFA (Security Program Phase 2): the re-authentication below opens a new AAL1 session,
-  // so an account with two-step verification also confirms a current code here.
-  const [totp, setTotp] = useState("");
-  const factors = useQuery({ queryKey: ["security", "mfa-factors"], queryFn: listTotpFactors });
-  const verifiedFactors = (factors.data ?? []).filter((f) => f.status === "verified");
 
   // Security Program Phase 3 — the re-authentication is a password sign-in, which the auth server
   // protects with CAPTCHA once the owner enables it.
@@ -72,7 +67,6 @@ export function PasswordCard() {
     setNext("");
     setConfirm("");
     setNonce("");
-    setTotp("");
     setStage("form");
     setResendSuccess(false);
   }
@@ -103,12 +97,6 @@ export function PasswordCard() {
       return;
     }
 
-    const totpCode = verifiedFactors.length > 0 ? normalizeTotp(totp) : null;
-    if (verifiedFactors.length > 0 && !totpCode) {
-      setError(t("mfa.errorCode"));
-      return;
-    }
-
     setLoading(true);
 
     const { data: userData } = await supabase.auth.getUser();
@@ -120,33 +108,18 @@ export function PasswordCard() {
     }
 
     // Re-authentication: proves the person at the keyboard knows the current
-    // password. A failure here never reveals anything beyond "incorrect".
-    const { error: reauthError } = await supabase.auth.signInWithPassword({
+    // password. A failure here never reveals anything beyond "incorrect". It runs on an isolated
+    // client, so this (already verified) session is kept — no second-step prompt mid-change.
+    const passwordOk = await verifyCurrentPassword({
       email,
       password: current,
-      ...(captcha.token ? { options: { captchaToken: captcha.token } } : {}),
+      captchaToken: captcha.token,
     });
     captcha.reset();
-    if (reauthError) {
+    if (!passwordOk) {
       setLoading(false);
       setError(t("security.errorWrongCurrent"));
       return;
-    }
-
-    if ((await mfaStep()) === "verify") {
-      let ok = false;
-      for (const f of verifiedFactors) {
-        if (totpCode && (await verifyTotp(f.id, totpCode))) {
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) {
-        setLoading(false);
-        setTotp("");
-        setError(t("mfa.errorCode"));
-        return;
-      }
     }
 
     // Official secure-password-change path: Supabase issues a one-time nonce by
@@ -219,7 +192,7 @@ export function PasswordCard() {
   }
 
   return (
-    <ChartCard title={t("security.title")} showDemoTag={false}>
+    <ChartCard title={t("security.title")} showDemoTag={false} className={cn("h-full", className)}>
       <p className="text-xs leading-relaxed text-muted-foreground">{t("security.subtitle")}</p>
 
       {stage === "form" ? (
@@ -271,21 +244,6 @@ export function PasswordCard() {
               disabled={loading}
             />
           </div>
-
-          {verifiedFactors.length > 0 ? (
-            <div className="space-y-2">
-              <Label htmlFor="password-mfa-code">{t("mfa.codeLabel")}</Label>
-              <Input
-                id="password-mfa-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={7}
-                value={totp}
-                onChange={(e) => setTotp(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-          ) : null}
 
           {error ? (
             <p

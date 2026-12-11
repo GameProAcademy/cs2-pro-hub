@@ -1349,40 +1349,6 @@ export const ptPT: Dictionary = {
   "real.dna.flagYes": "Sim",
   "real.dna.flagNo": "Não",
   "captcha.required": "Confirme a verificação anti-robô e tente novamente.",
-  "mfa.title": "Verificação em dois passos",
-  "mfa.subtitle":
-    "Além da palavra-passe, o início de sessão pede um código de 6 dígitos da sua aplicação autenticadora (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).",
-  "mfa.optional":
-    "É opcional. Sem ela, a sua conta continua a funcionar normalmente — incluindo contas de administrador.",
-  "mfa.statusOn": "Ativada",
-  "mfa.statusOff": "Desativada",
-  "mfa.enable": "Ativar verificação em dois passos",
-  "mfa.addBackup": "Adicionar dispositivo de reserva",
-  "mfa.backupHint":
-    "Recomendado: registe um segundo dispositivo (reserva). Se perder o principal, entre com o código do de reserva.",
-  "mfa.mainDevice": "Dispositivo principal",
-  "mfa.backupDevice": "Dispositivo de reserva",
-  "mfa.remove": "Remover",
-  "mfa.scanQr":
-    "Leia o código QR com a aplicação autenticadora e introduza o código de 6 dígitos que aparecer.",
-  "mfa.qrAlt": "Código QR para a aplicação autenticadora",
-  "mfa.secretLabel": "Não consegue ler? Introduza esta chave na aplicação:",
-  "mfa.codeLabel": "Código de 6 dígitos da aplicação autenticadora",
-  "mfa.confirmEnable": "Confirmar e ativar",
-  "mfa.cancel": "Cancelar",
-  "mfa.enabledOk": "Verificação em dois passos ativada.",
-  "mfa.disableConfirm":
-    "Para remover, confirme com um código atual da sua aplicação autenticadora.",
-  "mfa.disabledOk": "Dispositivo removido.",
-  "mfa.errorCode": "Código inválido ou expirado. Verifique a aplicação e tente novamente.",
-  "mfa.errorGeneric": "Não foi possível concluir agora. Tente novamente.",
-  "mfa.challengeTitle": "Verificação em dois passos",
-  "mfa.challengeSubtitle":
-    "Introduza o código de 6 dígitos da sua aplicação autenticadora para concluir o início de sessão.",
-  "mfa.verify": "Verificar",
-  "mfa.signOut": "Sair e voltar ao início de sessão",
-  "mfa.lostDevice":
-    "Perdeu o dispositivo? Use o código do dispositivo de reserva. Sem nenhum dos dois, contacte o suporte da GamePro pela página de suporte da conta.",
   "secpage.eyebrow": "Conta",
   "secpage.title": "Segurança da conta",
   "secpage.desc":
@@ -1400,4 +1366,53 @@ export const ptPT: Dictionary = {
   "sessions.endedOne": "Sessão terminada.",
   "sessions.endedOthers": "As outras sessões foram terminadas.",
   "sessions.error": "Não foi possível concluir agora. Tente novamente.",
+  "mfa.title": "Verificação em dois passos",
+  "mfa.subtitle":
+    "Além da palavra-passe, o início de sessão pede um código de 6 dígitos enviado para o seu e-mail.",
+  "mfa.optional":
+    "É opcional. Sem ela, a sua conta continua a funcionar normalmente — incluindo contas de administrador.",
+  "mfa.strengthNote":
+    "Protege contra quem descobriu apenas a sua palavra-passe. Não equivale a uma chave de segurança física: proteja também o acesso ao seu e-mail.",
+  "mfa.toggleLabel": "Código por e-mail ao iniciar sessão",
+  "mfa.statusOn": "Ativada",
+  "mfa.statusOff": "Desativada",
+  "mfa.sending": "A enviar o código…",
+  "mfa.enableIntro":
+    "Para ativar, introduza o código que enviámos para {email}. É válido durante 10 minutos.",
+  "mfa.disableIntro":
+    "Para desativar, confirme com o código que enviámos para {email}. É válido durante 10 minutos.",
+  "mfa.codeLabel": "Código de 6 dígitos do e-mail",
+  "mfa.confirmEnable": "Confirmar e ativar",
+  "mfa.confirmDisable": "Confirmar e desativar",
+  "mfa.cancel": "Cancelar",
+  "mfa.resend": "Reenviar código",
+  "mfa.resendIn": "Reenviar dentro de {s} s",
+  "mfa.enabledOk": "Verificação em dois passos ativada.",
+  "mfa.disabledOk": "Verificação em dois passos desativada.",
+  "mfa.err.invalid": "Código incorreto. Verifique o e-mail e tente novamente.",
+  "mfa.err.expired": "Este código expirou. Peça um novo.",
+  "mfa.err.used": "Este código já foi utilizado. Peça um novo.",
+  "mfa.err.superseded":
+    "Este código foi substituído por um mais recente. Use o último que enviámos.",
+  "mfa.err.too_many": "Demasiadas tentativas com este código. Peça um novo.",
+  "mfa.err.locked": "Demasiadas tentativas erradas. Por segurança, aguarde 15 minutos.",
+  "mfa.err.rate_limited": "Demasiados códigos pedidos. Aguarde um pouco antes de pedir outro.",
+  "mfa.err.cooldown": "Aguarde alguns segundos para pedir outro código.",
+  "mfa.err.email_failed":
+    "Não foi possível enviar o e-mail agora. Nada foi desbloqueado; tente novamente dentro de instantes.",
+  "mfa.errorGeneric": "Não foi possível concluir agora. Tente novamente.",
+  "mfa.challengeTitle": "Verificação em dois passos",
+  "mfa.challengeSubtitle":
+    "Enviámos um código de 6 dígitos para {email}. Introduza-o para concluir o início de sessão.",
+  "mfa.verify": "Verificar",
+  "mfa.signOut": "Sair e voltar ao início de sessão",
+  "mfa.noEmail":
+    "Não chegou? Verifique o spam e use “Reenviar código”. Se perdeu o acesso ao e-mail, contacte o suporte da GamePro pela página de suporte da conta.",
+  "mfa.legacyTitle": "Código da aplicação autenticadora (método antigo)",
+  "mfa.legacyHint":
+    "Esta conta ainda usa a aplicação autenticadora antiga. Introduza o código da aplicação; depois, no Perfil, troque pela verificação por e-mail.",
+  "mfa.legacyRemove": "Remover a aplicação autenticadora antiga",
+  "mfa.legacyRemoveHint":
+    "A sua conta ainda tem o método antigo (aplicação autenticadora). Para o remover, introduza um código atual da aplicação.",
+  "mfa.legacyCodeLabel": "Código de 6 dígitos da aplicação autenticadora",
 };

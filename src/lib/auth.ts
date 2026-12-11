@@ -38,12 +38,14 @@ export function signUpErrorKey(message: string | undefined): TranslationKey {
  */
 export async function fetchAccountStatus(
   userId: string,
-): Promise<"active" | "inactive" | "unknown"> {
+): Promise<"active" | "inactive" | "mfa" | "unknown"> {
   const { data, error } = await supabase
     .from("profiles")
     .select("status")
     .eq("id", userId)
     .maybeSingle();
+  // Two-step verification pending for this session (database pre-request hook).
+  if (error?.message === "MFA_REQUIRED") return "mfa";
   if (error || !data || (data.status !== "active" && data.status !== "inactive")) return "unknown";
   return data.status;
 }

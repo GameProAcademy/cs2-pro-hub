@@ -88,24 +88,33 @@ describe("optional MFA — client", () => {
       const check = Math.max(src.indexOf("checkSignIn()"), src.indexOf("finishSignIn("));
       expect(check, f).toBeGreaterThan(mfa);
     }
-    // /mfa itself runs the same fail-closed sign-in check after the code.
-    expect(read("src/routes/mfa.tsx")).toContain("finishSignIn(userId, returnTo)");
+    // The step is detected by the DATABASE (hook answer), not by a client-side flag.
+    expect(read("src/lib/security/mfa.ts")).toMatch(/error\?\.message === MFA_REQUIRED_DB_ERROR/);
+    expect(read("src/routes/mfa.tsx")).toContain("finishSignIn(data.user.id, returnTo)");
     expect(read("src/lib/security/postSignIn.ts")).toContain("checkSignIn()");
   });
 
   it("the authenticated area sends a pending second step to /mfa instead of signing out", () => {
     const src = read("src/routes/_authenticated/route.tsx");
-    expect(src).toMatch(/mfaStep\(\)\) === "verify"\) return \{ user: null, mfa: true/);
+    expect(src).toMatch(/if \(status === "mfa"\) return \{ user: null, mfa: true as const \};/);
+    expect(src.indexOf('status === "mfa"')).toBeLessThan(src.indexOf("supabase.auth.signOut()"));
     expect(src).toContain('<NavigateOnce to="/mfa"');
+    expect(read("src/lib/auth.ts")).toContain(
+      'if (error?.message === "MFA_REQUIRED") return "mfa";',
+    );
   });
 
-  it("turning MFA off needs a current code first; the password change asks for it too", () => {
+  it("legacy authenticator factors can only be removed with a current app code; password change keeps the session", () => {
     const card = read("src/components/security/MfaCard.tsx");
-    const proof = card.indexOf("if (!proven)");
-    const unenroll = card.indexOf("mfa.unenroll({\n        factorId: mode.factorId");
+    const proof = card.indexOf("await verifyTotp(f.id, value)");
+    const unenroll = card.indexOf("supabase.auth.mfa.unenroll({ factorId: f.id })");
     expect(proof).toBeGreaterThan(0);
     expect(unenroll).toBeGreaterThan(proof);
-    expect(read("src/components/profile/PasswordCard.tsx")).toMatch(/mfaStep\(\)\) === "verify"/);
+    // No authenticator enrolment is offered any more.
+    expect(card).not.toContain("mfa.enroll(");
+    const pw = read("src/components/profile/PasswordCard.tsx");
+    expect(pw).toContain("verifyCurrentPassword(");
+    expect(pw).not.toContain("supabase.auth.signInWithPassword(");
   });
 
   it("no app code can read or change another account's factors (no admin MFA API)", () => {
@@ -119,7 +128,7 @@ describe("optional MFA — client", () => {
     expect(isSetupAllowedPath("/settings/security")).toBe(true);
     for (const l of ["pt-BR", "pt-PT", "en", "es", "fr"]) {
       const dict = read(`src/i18n/locales/${l}.ts`);
-      for (const k of ["mfa.optional", "mfa.challengeTitle", "mfa.lostDevice", "secpage.title"])
+      for (const k of ["mfa.optional", "mfa.challengeTitle", "mfa.noEmail", "secpage.title"])
         expect(dict, `${l} ${k}`).toContain(`"${k}"`);
     }
   });
