@@ -687,6 +687,14 @@
   }
 }
 
+/* UX mobile 1.0 — reduced motion: the mobile drawer and its overlay open and close at once. */
+@media (prefers-reduced-motion: reduce) {
+  [data-mobile-menu],
+  [data-mobile-menu-overlay] {
+    animation: none !important;
+  }
+}
+
 /* UX mobile 1.0 — a list item entering: small rise + fade (notifications panel). The animation
    belongs to the element: re-renders do not restart it, new elements simply appear. */
 @keyframes ux-rise {
