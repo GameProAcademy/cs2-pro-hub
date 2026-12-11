@@ -51,7 +51,8 @@ import { MY_TEAM_STATE_KEY, toNavInput, useTeamNav } from "@/components/team/use
 import {
   T as FX,
   arriveInSequence,
-  drawerHandOverPending,
+  clearDrawerTarget,
+  drawerOpenOnMount,
   glideFrom,
   leaveInSequence,
   rectOf,
@@ -368,16 +369,18 @@ function TeamWorkspace({
     const el = root.current;
     if (!h || !el) return;
     const title = el.querySelector<HTMLElement>('[data-px2-fx="title"]');
-    glideFrom(title, h.from);
+    glideFrom(title, h.from, h.elapsed);
     arriveInSequence(
       [...el.querySelectorAll('[data-px2-fx="back"], [data-px2-fx="card"]')],
       { y: -6 },
       FX.arriveDelay,
+      h.elapsed,
     );
     arriveInSequence(
       [...el.querySelectorAll('[data-px2-fx="group"]')],
       { y: 8 },
       FX.arriveDelay + 2 * FX.arriveStep,
+      h.elapsed,
     );
     if (document.activeElement === document.body) title?.focus({ preventScroll: true });
   }, []);
@@ -402,7 +405,7 @@ function TeamWorkspace({
       // The user went somewhere else meanwhile: that navigation wins.
       if (window.location.pathname !== startPath) return;
       const from = rectOf(el.querySelector('[data-px2-fx="title"]'));
-      if (from) setHandOver({ kind: "exit", from, drawer });
+      if (from) setHandOver({ kind: "exit", from, drawer }, "/dashboard");
       void navigate({ to: "/dashboard" });
     });
   }
@@ -542,8 +545,13 @@ function MainNav({
     const el = root.current;
     if (!h || !el) return;
     const link = el.querySelector<HTMLElement>('[data-nav-area="team"] a');
-    glideFrom(link, h.from);
-    arriveInSequence([...el.querySelectorAll('[data-px2-fx="main"]')], { x: -10 }, FX.arriveDelay);
+    glideFrom(link, h.from, h.elapsed);
+    arriveInSequence(
+      [...el.querySelectorAll('[data-px2-fx="main"]')],
+      { x: -10 },
+      FX.arriveDelay,
+      h.elapsed,
+    );
     if (document.activeElement === document.body) link?.focus({ preventScroll: true });
   }, []);
 
@@ -575,26 +583,37 @@ function MainNav({
     if (leaving.current) return;
     leaving.current = true;
     const startPath = window.location.pathname;
-    let state = queryClient.getQueryData<MyTeamState>(MY_TEAM_STATE_KEY) ?? null;
-    if (!state)
-      state = await Promise.race([
-        queryClient
-          .fetchQuery({ queryKey: MY_TEAM_STATE_KEY, queryFn: () => getMyTeamState() })
-          .catch(() => null),
-        new Promise<null>((r) => setTimeout(() => r(null), 800)),
-      ]);
-    const member = !!state && teamNavMode(toNavInput(state)) === "member";
-    if (!member) {
-      // No workspace to hand over to: a plain navigation (the main menu stays as it is).
+    const items = [...el.querySelectorAll('[data-px2-fx="main"]')];
+    const cached = queryClient.getQueryData<MyTeamState>(MY_TEAM_STATE_KEY) ?? null;
+    if (cached && teamNavMode(toNavInput(cached)) !== "member") {
       leaving.current = false;
       onNavigate?.();
       void navigate({ to: "/team" });
       return;
     }
-    await leaveInSequence([...el.querySelectorAll('[data-px2-fx="main"]')], { x: -10 });
+    // Feedback starts at once; membership (if not cached yet) is read while the items leave.
+    const leave = leaveInSequence(items, { x: -10 });
+    const state =
+      cached ??
+      (await Promise.race([
+        queryClient
+          .fetchQuery({ queryKey: MY_TEAM_STATE_KEY, queryFn: () => getMyTeamState() })
+          .catch(() => null),
+        new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+      ]));
+    const member = !!state && teamNavMode(toNavInput(state)) === "member";
+    if (!member) {
+      // No workspace to hand over to: restore the menu and navigate plainly.
+      for (const item of items) for (const a of item.getAnimations()) a.cancel();
+      leaving.current = false;
+      onNavigate?.();
+      void navigate({ to: "/team" });
+      return;
+    }
+    await leave;
     if (window.location.pathname !== startPath) return;
     const from = rectOf(el.querySelector('[data-nav-area="team"] a'));
-    if (from) setHandOver({ kind: "enter", from, drawer });
+    if (from) setHandOver({ kind: "enter", from, drawer }, "/team");
     void navigate({ to: "/team" });
   }
 
@@ -994,10 +1013,15 @@ function SidebarContent({
 
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useT();
-  // PX 2.0 fechamento: a Times hand-over started in the drawer finishes in the drawer.
-  const [mobileOpen, setMobileOpen] = useState(drawerHandOverPending);
-  const [compact, setCompact] = useCompactSidebar();
+  // PX 2.0 fechamento: a Times hand-over started in the drawer finishes in the drawer — also
+  // when the router swaps this page's own <AppShell> in after the route code has loaded.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [mobileOpen, setMobileOpenState] = useState(() => drawerOpenOnMount(pathname));
+  const setMobileOpen = (open: boolean) => {
+    if (!open) clearDrawerTarget();
+    setMobileOpenState(open);
+  };
+  const [compact, setCompact] = useCompactSidebar();
   const navigating = useRouterState({ select: (s) => s.status === "pending" });
   // PX 2.0 "Painel inicial": the first authenticated page after a sign-in consumes the marker.
   useStartPanelRedirect(pathname);
