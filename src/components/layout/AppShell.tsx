@@ -145,6 +145,12 @@ function useCompactSidebar(): [boolean, (v: boolean) => void] {
  */
 let lastOpenTeamGroup: TeamGroupId | null = null;
 
+/** UX mobile 1.0: the desktop sidebar plays the main-menu entrance once per page load. */
+let mainIntroPlayed = false;
+/** The drawer slides in first (~280 ms); its items start arriving while it settles. */
+const MAIN_INTRO_DELAY_DRAWER = 140;
+const MAIN_INTRO_DELAY = 60;
+
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function SectionLink({
@@ -172,13 +178,9 @@ function SectionLink({
             "font-semibold text-foreground before:absolute before:-left-[9px] before:top-1.5 before:h-6 before:w-0.5 before:rounded-full before:bg-primary",
         )}
       >
-        <span
-          aria-hidden
-          className={cn(
-            "size-1.5 shrink-0 rotate-45 rounded-[1px]",
-            on ? "bg-primary" : "bg-transparent",
-          )}
-        />
+        {/* UX mobile 1.0: the vertical lime line alone marks the selected sub-item (no diamond);
+            the spacer keeps every label at the same position. */}
+        <span aria-hidden className="size-1.5 shrink-0" data-nav-section-spacer />
         {t(sec.labelKey)}
       </Link>
     </li>
@@ -547,7 +549,22 @@ function MainNav({
   useIsoLayoutEffect(() => {
     const h = takeHandOver("exit", drawer);
     const el = root.current;
-    if (!h || !el) return;
+    if (!el) return;
+    if (!h) {
+      // UX mobile 1.0 — opening: the main items arrive one by one, top to bottom. Every time the
+      // drawer opens (its content mounts on open); on the desktop sidebar once per page load —
+      // never again on a page change (each page remounts the sidebar). Not with reduced motion.
+      const play = drawer || !mainIntroPlayed;
+      mainIntroPlayed = true;
+      if (play && !reducedMotion())
+        arriveInSequence(
+          [...el.querySelectorAll("[data-nav-area]")],
+          { y: -6 },
+          drawer ? MAIN_INTRO_DELAY_DRAWER : MAIN_INTRO_DELAY,
+        );
+      return;
+    }
+    mainIntroPlayed = true;
     const link = el.querySelector<HTMLElement>('[data-nav-area="team"] a');
     glideFrom(link, h.from, h.elapsed);
     arriveInSequence(
@@ -962,7 +979,10 @@ function SidebarContent({
             className={cn(
               "w-full justify-start gap-2",
               compact && "justify-center px-0",
-              isOnPath(pathname, "/support") && ACTIVE_ITEM,
+              // UX mobile 1.0: inactive = the same grey as every other inactive menu item.
+              isOnPath(pathname, "/support")
+                ? ACTIVE_ITEM
+                : "font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
             )}
           >
             <Link
@@ -1024,8 +1044,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   // when the router swaps this page's own <AppShell> in after the route code has loaded.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpenState] = useState(() => drawerOpenOnMount(pathname));
+  // Opened by a hand-over on mount: already on screen, so it must not slide in again.
+  const [drawerFromHandOver, setDrawerFromHandOver] = useState(mobileOpen);
   const setMobileOpen = (open: boolean) => {
     if (!open) clearDrawerTarget();
+    setDrawerFromHandOver(false);
     setMobileOpenState(open);
   };
   const [compact, setCompact] = useCompactSidebar();
@@ -1071,11 +1094,27 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Mobile drawer — Radix Dialog: Esc closes, focus is trapped while open and returns to
             the menu button on close (UX-1 M-4 / R-20). */}
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm lg:hidden" />
+            {/* UX mobile 1.0: slide + fade in from the left, the reverse on close. Radix keeps the
+                drawer mounted until the exit animation ends (no early unmount, no stuck overlay).
+                A drawer reopened by a Times hand-over appears without sliding in again. */}
+            <DialogPrimitive.Overlay
+              className={cn(
+                "fixed inset-0 z-50 bg-background/80 backdrop-blur-sm lg:hidden",
+                "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-200",
+                !drawerFromHandOver &&
+                  "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300",
+              )}
+              data-mobile-menu-overlay
+            />
             <DialogPrimitive.Content
               aria-describedby={undefined}
               data-mobile-menu
-              className="fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] border-r border-sidebar-border bg-sidebar focus:outline-none lg:hidden"
+              className={cn(
+                "fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] border-r border-sidebar-border bg-sidebar focus:outline-none lg:hidden",
+                "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=closed]:fade-out-0 data-[state=closed]:duration-200 data-[state=closed]:ease-in",
+                !drawerFromHandOver &&
+                  "data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=open]:fade-in-0 data-[state=open]:duration-300 data-[state=open]:ease-out",
+              )}
             >
               <DialogPrimitive.Title className="sr-only">
                 {t("nav.mainLabel")}
