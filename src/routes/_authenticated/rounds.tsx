@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/rounds")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: "Rounds — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Rounds — CS2 PRO INSIGHTS" }] }),
   component: RoundsPage,
 });
 

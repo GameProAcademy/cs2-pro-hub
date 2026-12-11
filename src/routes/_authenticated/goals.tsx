@@ -8,7 +8,7 @@ import { useT } from "@/i18n";
 import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
 
 export const Route = createFileRoute("/_authenticated/goals")({
-  head: () => ({ meta: [{ title: "Objetivos — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Objetivos — CS2 PRO INSIGHTS" }] }),
   component: GoalsPage,
 });
 

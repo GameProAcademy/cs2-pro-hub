@@ -17,7 +17,7 @@ import { getAdminUserDetail } from "@/lib/admin.functions";
 export const Route = createFileRoute("/_authenticated/admin/users_/$userId")({
   head: () => ({
     meta: [
-      { title: "Usuário — Administração CS2 PRO AI COACH" },
+      { title: "Usuário — Administração CS2 PRO INSIGHTS" },
       { name: "robots", content: "noindex" },
     ],
   }),

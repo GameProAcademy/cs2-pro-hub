@@ -13,6 +13,7 @@ import { vglxEn } from "./vglx/en";
 import { vgl71En } from "./vgl71/en";
 import { mi13En } from "./mi13/en";
 import { nav1En } from "./nav1/en";
+import { px2En } from "./px2/en";
 import { tutorialStepsEn } from "./tutorialSteps/en";
 import { m2En } from "./m2/en";
 import { guidedAcademyEn } from "./guidedAcademy/en";
@@ -69,6 +70,7 @@ export const en: Dictionary = {
   ...vgl71En,
   ...mi13En,
   ...nav1En,
+  ...px2En,
   ...tutorialStepsEn,
   ...m2En,
   ...guidedAcademyEn,
@@ -84,7 +86,7 @@ export const en: Dictionary = {
   ...m3En,
   ...scoreEn,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO AI COACH",
+  "brand.ariaLabel": "CS2 PRO INSIGHTS",
   "brand.tagline": "Performance analytics and training for Counter-Strike 2",
 
   "nav.mainLabel": "Main navigation",
@@ -483,7 +485,7 @@ export const en: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Back to app",
   "admin.overview.title": "Overview",
-  "admin.overview.subtitle": "Real numbers from the CS2 PRO AI COACH platform.",
+  "admin.overview.subtitle": "Real numbers from the CS2 PRO INSIGHTS platform.",
   "admin.users.title": "Users",
   "admin.users.subtitle": "Account, role and status management.",
   "admin.audit.title": "Audit log",
@@ -1346,8 +1348,7 @@ export const en: Dictionary = {
     "You already have 5 demos uploading or processing. Wait for one to finish before sending another.",
   "mfa.title": "Two-step verification",
   "mfa.subtitle": "Besides your password, signing in asks for a 6-digit code sent to your email.",
-  "mfa.optional":
-    "It is optional. Without it your account keeps working normally — administrator accounts included.",
+  "mfa.optional": "It is optional, for extra security.",
   "mfa.strengthNote":
     "It protects against someone who only has your password. It is not equivalent to a physical security key: keep your email account secure too.",
   "mfa.toggleLabel": "Email code at sign-in",
@@ -1390,6 +1391,10 @@ export const en: Dictionary = {
   "mfa.legacyRemoveHint":
     "Your account still has the old method (authenticator app). To remove it, enter a current code from the app.",
   "mfa.legacyCodeLabel": "6-digit code from the authenticator app",
+  "captcha.checking": "Checking security...",
+  "captcha.interaction": "Complete the security check to continue.",
+  "captcha.expired": "The verification expired. Please try again.",
+  "captcha.timeout": "The security check could not be completed. Please try again.",
   "captcha.failed":
     "The anti-bot check did not complete. Reload the page and try again. If you use a blocker or VPN, allow challenges.cloudflare.com.",
 };

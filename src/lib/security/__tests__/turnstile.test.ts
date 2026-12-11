@@ -66,12 +66,21 @@ describe("verifyTurnstileToken", () => {
 
 describe("wiring", () => {
   it("sign-in, sign-up, reset and the password re-authentication pass the token to the auth server", () => {
-    expect(read("src/routes/login.tsx")).toMatch(
-      /options: \{ captchaToken: loginCaptcha\.token \}/,
-    );
-    expect(read("src/routes/login.tsx")).toMatch(/captchaToken: resetCaptcha\.token/);
-    expect(read("src/routes/register.tsx")).toMatch(/captchaToken: captcha\.token/);
-    expect(read("src/components/profile/PasswordCard.tsx")).toMatch(/captchaToken: captcha\.token/);
+    // PX 2.0: the token comes from obtain() (waits for the invisible check), never stale state.
+    const login = read("src/routes/login.tsx");
+    expect(login).toMatch(/const cap = await loginCaptcha\.obtain\(\);/);
+    expect(login).toMatch(/options: \{ captchaToken: cap\.token \}/);
+    expect(login).toMatch(/const cap = await resetCaptcha\.obtain\(\);/);
+    expect(read("src/routes/register.tsx")).toMatch(/captchaToken: cap\.token/);
+    expect(read("src/components/profile/PasswordCard.tsx")).toMatch(/captchaToken: cap\.token/);
+    expect(read("src/routes/account-support.tsx")).toMatch(/captchaToken: cap\.token/);
+    for (const f of [
+      "src/routes/login.tsx",
+      "src/routes/register.tsx",
+      "src/components/profile/PasswordCard.tsx",
+      "src/routes/account-support.tsx",
+    ])
+      expect(read(f), f).not.toContain('"captcha.required"');
   });
   it("the public support form verifies server-side and only an outage is tolerated", () => {
     const src = read("src/lib/support/accountSupport.functions.ts");
@@ -101,6 +110,88 @@ describe("auth-server CAPTCHA refusals are reported as such", () => {
     expect(read("src/lib/security/verifyCurrentPassword.ts")).toContain('? "captcha" : "wrong"');
     expect(read("src/components/profile/PasswordCard.tsx")).toContain(
       'passwordOk === "captcha" ? "captcha.failed"',
+    );
+  });
+});
+
+describe("PX 2.0 — verification states (no false challenge message)", () => {
+  it("decides from the real widget state", async () => {
+    const { turnstileDecision } = await import("@/components/security/Turnstile");
+    const d = (
+      status: Parameters<typeof turnstileDecision>[0]["status"],
+      token: string | null = null,
+    ) => turnstileDecision({ enabled: true, status, token });
+    // nothing configured → nothing to verify
+    expect(turnstileDecision({ enabled: false, status: "idle", token: null })).toBe("proceed");
+    // invisible approval → proceed with the token
+    expect(d("success", "tok")).toBe("proceed");
+    // still checking → WAIT (never "confirm the challenge")
+    expect(d("loading")).toBe("wait");
+    expect(d("pending")).toBe("wait");
+    expect(d("idle")).toBe("wait");
+    // Cloudflare really shows a challenge → ask for it
+    expect(d("interaction_required")).toBe("interaction");
+    // expired / interaction timeout → say it expired
+    expect(d("expired")).toBe("expired");
+    // script blocked / widget error → the auth server decides (and refuses when enforced)
+    expect(d("error")).toBe("proceed");
+  });
+  it("the widget wires every Cloudflare callback and shows the hint only on interaction", () => {
+    const src = read("src/components/security/Turnstile.tsx");
+    for (const cb of [
+      '"before-interactive-callback"',
+      '"after-interactive-callback"',
+      '"expired-callback"',
+      '"timeout-callback"',
+      '"error-callback"',
+      '"unsupported-callback"',
+    ])
+      expect(src, cb).toContain(cb);
+    expect(src).toContain('status === "interaction_required" ? (');
+    expect(src).toContain("TURNSTILE_WAIT_MS = 15_000");
+  });
+  it("texts exist in the five languages", async () => {
+    const dicts = await Promise.all([
+      import("@/i18n/locales/pt-BR").then((m) => m.ptBR as Record<string, string>),
+      import("@/i18n/locales/en").then((m) => m.en as Record<string, string>),
+      import("@/i18n/locales/es").then((m) => m.es as Record<string, string>),
+      import("@/i18n/locales/fr").then((m) => m.fr as Record<string, string>),
+      import("@/i18n/locales/pt-PT").then((m) => m.ptPT as Record<string, string>),
+    ]);
+    for (const d of dicts)
+      for (const k of [
+        "captcha.checking",
+        "captcha.interaction",
+        "captcha.expired",
+        "captcha.timeout",
+      ])
+        expect(d[k], k).toBeTruthy();
+  });
+});
+
+describe("PX 2.0 fechamento — site key still loading", () => {
+  it("a submit waits while the key is read, then follows the widget", async () => {
+    const { turnstileDecision } = await import("@/components/security/Turnstile");
+    // No key yet and the query still pending: never proceed without protection.
+    expect(
+      turnstileDecision({ enabled: false, keyPending: true, status: "idle", token: null }),
+    ).toBe("wait");
+    // Key read and Turnstile not configured: nothing to verify.
+    expect(
+      turnstileDecision({ enabled: false, keyPending: false, status: "idle", token: null }),
+    ).toBe("proceed");
+    // Key read, widget still checking: wait.
+    expect(
+      turnstileDecision({ enabled: true, keyPending: false, status: "pending", token: null }),
+    ).toBe("wait");
+  });
+
+  it("obtain() reads the key at decision time and re-checks when it arrives", () => {
+    const src = readFileSync("src/components/security/Turnstile.tsx", "utf8");
+    expect(src).toContain("keyPending: keyState.current.keyPending");
+    expect(src).toContain("const enabled = !!keyState.current.siteKey;");
+    expect(src).toMatch(
+      /useEffect\(\(\) => \{\s*keyState\.current = \{ siteKey, keyPending \};\s*for \(const w of waiters\.current\) w\(\);\s*\}, \[siteKey, keyPending\]\);/,
     );
   });
 });

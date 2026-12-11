@@ -15,7 +15,7 @@ import { acceptInviteToken, getInvitePreview } from "@/lib/team/teamInvites.func
  */
 export const Route = createFileRoute("/team/invite/$token")({
   head: () => ({
-    meta: [{ title: "Convite de time — CS2 PRO AI COACH" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Convite de time — CS2 PRO INSIGHTS" }, { name: "robots", content: "noindex" }],
   }),
   component: InviteLanding,
 });

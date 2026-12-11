@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * CS2 PRO AI COACH — Design System
+ * CS2 PRO INSIGHTS — Design System
  * Dark-first, esports analytics. All colors in oklch, semantic tokens only.
  */
 
@@ -686,3 +686,4 @@
     animation: none;
   }
 }
+

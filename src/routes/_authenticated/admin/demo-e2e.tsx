@@ -25,16 +25,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/admin/demo-e2e")({
   head: () => ({
     meta: [
-      { title: "E2E de demo real — Administração CS2 PRO AI COACH" },
+      { title: "E2E de demo real — Administração CS2 PRO INSIGHTS" },
       {
         name: "description",
         content:
           "Execução controlada do pipeline real de uma demo .dem com evidência de banco, veredito estrito e prova de idempotência.",
       },
-      { property: "og:title", content: "E2E de demo real — Administração CS2 PRO AI COACH" },
+      { property: "og:title", content: "E2E de demo real — Administração CS2 PRO INSIGHTS" },
       {
         property: "og:description",
-        content: "Prova end-to-end do pipeline real de demos do CS2 PRO AI COACH.",
+        content: "Prova end-to-end do pipeline real de demos do CS2 PRO INSIGHTS.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

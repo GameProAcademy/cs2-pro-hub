@@ -14,7 +14,7 @@ import { useT } from "@/i18n";
  * its server-side rate limit (one message every 10 minutes). Nothing new is sent or stored.
  */
 export const Route = createFileRoute("/_authenticated/admin/support")({
-  head: () => ({ meta: [{ title: "E-mail e suporte — Administração CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "E-mail e suporte — Administração CS2 PRO INSIGHTS" }] }),
   component: AdminSupportPage,
 });
 

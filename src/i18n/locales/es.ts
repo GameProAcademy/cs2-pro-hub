@@ -13,6 +13,7 @@ import { vglxEs } from "./vglx/es";
 import { vgl71Es } from "./vgl71/es";
 import { mi13Es } from "./mi13/es";
 import { nav1Es } from "./nav1/es";
+import { px2Es } from "./px2/es";
 import { tutorialStepsEs } from "./tutorialSteps/es";
 import { m2Es } from "./m2/es";
 import { guidedAcademyEs } from "./guidedAcademy/es";
@@ -69,6 +70,7 @@ export const es: Dictionary = {
   ...vgl71Es,
   ...mi13Es,
   ...nav1Es,
+  ...px2Es,
   ...tutorialStepsEs,
   ...m2Es,
   ...guidedAcademyEs,
@@ -84,7 +86,7 @@ export const es: Dictionary = {
   ...m3Es,
   ...scoreEs,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO AI COACH",
+  "brand.ariaLabel": "CS2 PRO INSIGHTS",
   "brand.tagline": "Análisis de rendimiento y entrenamiento para Counter-Strike 2",
 
   "nav.mainLabel": "Navegación principal",
@@ -489,7 +491,7 @@ export const es: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Volver al producto",
   "admin.overview.title": "Visión general",
-  "admin.overview.subtitle": "Números reales de la plataforma CS2 PRO AI COACH.",
+  "admin.overview.subtitle": "Números reales de la plataforma CS2 PRO INSIGHTS.",
   "admin.users.title": "Usuarios",
   "admin.users.subtitle": "Gestión de cuentas, roles y estados.",
   "admin.audit.title": "Registro de auditoría",
@@ -1373,8 +1375,7 @@ export const es: Dictionary = {
   "mfa.title": "Verificación en dos pasos",
   "mfa.subtitle":
     "Además de la contraseña, el inicio de sesión pide un código de 6 dígitos enviado a tu correo electrónico.",
-  "mfa.optional":
-    "Es opcional. Sin ella, tu cuenta sigue funcionando con normalidad, incluidas las cuentas de administrador.",
+  "mfa.optional": "Es opcional, para mayor seguridad.",
   "mfa.strengthNote":
     "Protege frente a quien solo conoce tu contraseña. No equivale a una llave de seguridad física: protege también el acceso a tu correo.",
   "mfa.toggleLabel": "Código por correo al iniciar sesión",
@@ -1419,6 +1420,10 @@ export const es: Dictionary = {
   "mfa.legacyRemoveHint":
     "Tu cuenta aún tiene el método antiguo (app autenticadora). Para quitarlo, introduce un código actual de la app.",
   "mfa.legacyCodeLabel": "Código de 6 dígitos de la app autenticadora",
+  "captcha.checking": "Verificando seguridad...",
+  "captcha.interaction": "Completa la verificación de seguridad para continuar.",
+  "captcha.expired": "La verificación caducó. Inténtalo de nuevo.",
+  "captcha.timeout": "No se pudo completar la verificación de seguridad. Inténtalo de nuevo.",
   "captcha.failed":
     "La verificación anti-bots no se completó. Recarga la página e inténtalo de nuevo. Si usas un bloqueador o VPN, permite challenges.cloudflare.com.",
 };

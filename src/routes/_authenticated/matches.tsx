@@ -21,12 +21,12 @@ import { getMatches } from "@/services/playerService";
 export const Route = createFileRoute("/_authenticated/matches")({
   head: () => ({
     meta: [
-      { title: "Minhas Partidas — CS2 PRO AI COACH" },
+      { title: "Minhas Partidas — CS2 PRO INSIGHTS" },
       {
         name: "description",
         content: "Histórico de partidas analisadas com mapa, resultado, ADR, KAST e rating.",
       },
-      { property: "og:title", content: "Minhas Partidas — CS2 PRO AI COACH" },
+      { property: "og:title", content: "Minhas Partidas — CS2 PRO INSIGHTS" },
       {
         property: "og:description",
         content: "Todo o seu histórico competitivo de CS2 em uma tabela consolidada.",

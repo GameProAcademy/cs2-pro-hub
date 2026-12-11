@@ -14,7 +14,8 @@ export function useLogoRouteKey(): string {
 }
 
 /**
- * Product brand: GamePro symbol + "CS2 PRO" (primary) / "AI COACH" (descriptor).
+ * Product brand: GamePro symbol + "CS2 PRO" (primary) / "INSIGHTS" (descriptor; PX 2.0, was
+ * "AI COACH" — same 8 monospace characters, so the lockup keeps its exact width and height).
  * Brand words are intentionally never translated.
  */
 export function Brand({
@@ -60,7 +61,7 @@ export function Brand({
             CS2 PRO
           </span>
           <span className="-mt-px block font-mono text-xs uppercase leading-none tracking-[0.24em] text-primary">
-            AI COACH
+            INSIGHTS
           </span>
         </span>
       ) : null}

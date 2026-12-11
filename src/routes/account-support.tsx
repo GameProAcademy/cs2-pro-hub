@@ -14,7 +14,7 @@ import { sendAccountSupportMessage } from "@/lib/support/accountSupport.function
  * (2026-12-10). The person cannot sign in, so the in-app support page is out of reach.
  */
 export const Route = createFileRoute("/account-support")({
-  head: () => ({ meta: [{ title: "Suporte — CS2 PRO AI COACH" }] }),
+  head: () => ({ meta: [{ title: "Suporte — CS2 PRO INSIGHTS" }] }),
   component: AccountSupportPage,
 });
 
@@ -29,6 +29,9 @@ function AccountSupportPage() {
   >("idle");
   // Security Program Phase 3 — Turnstile (only when the owner configured the site key).
   const captcha = useTurnstile("account_support");
+  const [captchaKey, setCaptchaKey] = useState<
+    "captcha.interaction" | "captcha.expired" | "captcha.timeout"
+  >("captcha.timeout");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -40,11 +43,15 @@ function AccountSupportPage() {
       setState("invalid");
       return;
     }
-    if (captcha.enabled && !captcha.token && !captcha.failed) {
+    setState("sending");
+    // PX 2.0: wait for the security check instead of reporting a challenge that is not shown.
+    const cap = await captcha.obtain();
+    if (!cap.proceed) {
+      if (cap.messageKey !== "captcha.interaction") captcha.reset();
+      setCaptchaKey(cap.messageKey);
       setState("captcha");
       return;
     }
-    setState("sending");
     const r = await sendAccountSupportMessage({
       data: {
         name,
@@ -52,7 +59,7 @@ function AccountSupportPage() {
         message,
         locale,
         ...(form.website ? { website: form.website } : {}),
-        ...(captcha.token ? { captchaToken: captcha.token } : {}),
+        ...(cap.token ? { captchaToken: cap.token } : {}),
       },
     }).catch(() => ({ ok: false as const, reason: "failed" as const }));
     captcha.reset();
@@ -120,7 +127,7 @@ function AccountSupportPage() {
         {captcha.widget}
         {state === "captcha" ? (
           <p className="text-sm text-destructive" role="alert">
-            {t("captcha.required")}
+            {t(captchaKey)}
           </p>
         ) : null}
         {state === "invalid" || state === "rate_limited" || state === "failed" ? (
