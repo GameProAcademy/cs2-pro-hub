@@ -174,11 +174,9 @@ describe("shell wiring", () => {
     expect(shell).toContain("<DesktopNavSearch />");
     expect(search).toContain('placeholder={t("nav1.search.placeholder")}');
     const header = shell.slice(shell.indexOf("<header"), shell.indexOf("</header>"));
-    const upload = header.slice(
-      header.indexOf('to="/upload"') - 200,
-      header.indexOf('to="/upload"'),
-    );
-    expect(upload).toContain("lg:hidden");
+    // Advanced Defense UX §1.3: no upload shortcut in the header at any width (mobile reaches
+    // /upload through the menu, the Dashboard and the pending-action banner).
+    expect(header).not.toContain('to="/upload"');
     expect(shell).toContain('data-tutorial-id="nav-upload"');
     expect(shell).toContain('variant="default"');
   });
@@ -197,7 +195,17 @@ describe("shell wiring", () => {
     expect(logo).toContain('to="/dashboard"');
     expect(logo).toContain("key={pathname}");
     const css = read("src/styles.css");
-    expect(css).toContain("animation: nav1-logo-enter 380ms");
+    // Advanced Defense UX §1.5: slower entrance (1.1 s) after a short delay, desktop + mobile.
+    expect(css).toContain(
+      "animation: nav1-logo-enter 1100ms cubic-bezier(0.22, 0.9, 0.24, 1) 180ms both",
+    );
+    expect(logo).toContain("useLogoRouteKey()");
+    const brand = read("src/components/layout/Brand.tsx");
+    expect(brand).toMatch(/return useRouterState\(\{ select: \(s\) => s\.location\.pathname \}\)/);
+    expect(brand).toMatch(
+      /key=\{routeKey\}[\s\S]{0,200}className="nav1-logo-enter size-7 object-contain"/,
+    );
+    expect(shell).toMatch(/compact=\{compact\}\s*animated\s*\/>/);
     expect(css).toMatch(
       /prefers-reduced-motion: reduce\)\s*\{\s*\.nav1-logo-enter\s*\{\s*animation: none;/,
     );
