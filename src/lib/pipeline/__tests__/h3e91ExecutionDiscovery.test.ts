@@ -23,6 +23,10 @@ const executablePatterns = [
   /\bparser\.(?:parseTicks|parseEvent|parseHeader|parseEvents|parseGrenades|parsePlayerInfo)\s*\(/g,
   /\bparser\.parse_(?:ticks|event|events|header|grenades|player_info)\s*\(/g,
   /\bnew Worker\(new URL\("\.\/clientParser\.worker\.ts"/g,
+  // P1.1: the browser Worker invokes the WASM API dynamically (fresh instance per call);
+  // the orchestration call and the dynamic invocation are both execution sites.
+  /\bawait executeClientParse\s*\(/g,
+  /\(fn as \(\.\.\.input: unknown\[\]\) => unknown\)\(preloaded/g,
 ];
 
 // All matching sites must be classified. References/definitions are intentionally

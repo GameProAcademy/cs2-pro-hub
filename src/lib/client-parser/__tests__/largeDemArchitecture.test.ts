@@ -15,12 +15,21 @@ describe("large DEM architecture guards", () => {
     expect(service).toContain("file,");
   });
 
-  it("keeps the sole whole-file conversion in the parser input adapter", () => {
+  it("never materializes the whole demo as a JS buffer in the parser Worker (P1.1)", () => {
     const adapter = read("../clientParser.input.ts");
     const parserWorker = read("../clientParser.worker.ts");
+    const glue = read("../clientParser.wasmGlue.ts");
+    const execution = read("../clientParser.execution.ts");
+    // The legacy contiguous adapter keeps its single conversion, but the Worker no longer uses it.
     expect(adapter.match(/file\.arrayBuffer\(\)/g)).toHaveLength(1);
     expect(parserWorker).not.toContain("file.arrayBuffer()");
-    expect(parserWorker).toContain("readContiguousDemoInput");
+    expect(parserWorker).not.toContain("readContiguousDemoInput");
+    expect(parserWorker).toContain("preloadBlobIntoWasm(bindgen, file, assertActive)");
+    // The only file read is 8 MiB slices written straight into WASM memory.
+    expect(glue).toContain("blob.slice(offset, end).arrayBuffer()");
+    expect(glue).not.toMatch(/blob\.arrayBuffer\(\)/);
+    expect(glue).toContain("CLIENT_DIRECT_READ_CHUNK_BYTES = 8 * 1024 * 1024");
+    expect(execution).not.toMatch(/\.arrayBuffer\(/);
   });
 
   it("hashes slices in a Worker without returning raw bytes", () => {

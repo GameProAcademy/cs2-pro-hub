@@ -128,30 +128,37 @@ describe("A9.1 isolated harness mechanics — never real execution evidence", ()
     );
   });
   it("executes the worker's exact tick-call expression with five mock arguments", () => {
-    const source = readFileSync("src/lib/client-parser/clientParser.worker.ts", "utf8");
-    const expression = source.match(
-      /parser\.parseTicks\(bytes,\s*\[\.\.\.CLIENT_TICK_PROPERTIES\],\s*probeTicks,\s*\[\],\s*false\)/,
+    // P1.1: the browser tick call lives in clientParser.execution.ts (arguments 2..5) and the
+    // Worker host prepends the preloaded demo (argument 1).
+    const execution = readFileSync("src/lib/client-parser/clientParser.execution.ts", "utf8");
+    const worker = readFileSync("src/lib/client-parser/clientParser.worker.ts", "utf8");
+    const argsExpression = execution.match(
+      /\[\s*\[\.\.\.CLIENT_RUNTIME_TICK_PROPERTIES\],\s*new Int32Array\(probeTicks\),\s*\[\],\s*false,?\s*\]/,
     )?.[0];
-    expect(expression).toBeDefined();
-    if (!expression) throw new Error("WORKER_TICK_SIGNATURE_REGRESSION");
-    const bytes = new Uint8Array([1]);
-    const ticks = new Int32Array([0, 10]);
+    const callExpression = worker.match(
+      /\(fn as \(\.\.\.input: unknown\[\]\) => unknown\)\(preloaded, \.\.\.args\)/,
+    )?.[0];
+    expect(argsExpression).toBeDefined();
+    expect(callExpression).toBeDefined();
+    if (!argsExpression || !callExpression) throw new Error("WORKER_TICK_SIGNATURE_REGRESSION");
+    const preloaded = { __gameproPreloaded: true, ptr: 8, length: 1 };
     let observed: unknown[] = [];
-    const parser = {
-      parseTicks: (...args: unknown[]) => {
-        observed = args;
-        return [];
-      },
+    const fn = (...input: unknown[]) => {
+      observed = input;
+      return [];
     };
-    // Evaluate only the actual call expression, not the worker or a DEM parser.
-    new Function("parser", "bytes", "CLIENT_TICK_PROPERTIES", "probeTicks", `return ${expression}`)(
-      parser,
-      bytes,
-      ["health"],
-      ticks,
-    );
-    expect(observed).toEqual([bytes, ["health"], ticks, [], false]);
-    expect(source).toMatch(/wantedPlayers\?: unknown\[\]/);
+    const args = new Function(
+      "CLIENT_RUNTIME_TICK_PROPERTIES",
+      "probeTicks",
+      `return ${argsExpression}`,
+    )(["health"], [0, 10]) as unknown[];
+    new Function(
+      "fn",
+      "preloaded",
+      "args",
+      `return ${callExpression.replace(" as (...input: unknown[]) => unknown", "")}`,
+    )(fn, preloaded, args);
+    expect(observed).toEqual([preloaded, ["health"], new Int32Array([0, 10]), [], false]);
   });
   it("keeps the real DEM gate read-only and requires a reviewed PR for promotion", () => {
     const workflow = readFileSync(

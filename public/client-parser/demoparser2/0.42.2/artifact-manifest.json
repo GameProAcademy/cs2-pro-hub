@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "status": "CI_REBUILT_AND_VERIFIED",
+  "statusMeaning": "The bytes below were produced by scripts/client-parser/build_demoparser2_wasm_0422.py from the pinned upstream tag and toolchain, and are re-verified on every change by .github/workflows/p11-wasm-0422-provenance.yml (two independent CI builds must equal these files). It says nothing about parser parity, which is P3.",
+  "repository": "https://github.com/LaihoE/demoparser",
+  "sourceTag": "v0.42.2",
+  "sourceCommit": "dd71c09b32fb7ada7597bd83390a2ec3d3cd3812",
+  "target": "wasm32-unknown-unknown",
+  "wasmBindgenTarget": "no-modules",
+  "toolchain": {
+    "rustc": "1.91.1",
+    "wasm-pack": "0.13.1",
+    "wasm-bindgen": "0.2.100"
+  },
+  "buildScript": "scripts/client-parser/build_demoparser2_wasm_0422.py",
+  "buildCommand": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked",
+  "buildDirectory": "/tmp/cs2pro-demoparser-0422",
+  "rustflags": [
+    "-C link-arg=-z",
+    "-C link-arg=stack-size=8388608",
+    "--remap-path-prefix <src>=/demoparser",
+    "--remap-path-prefix <cargo>=/cargo"
+  ],
+  "patches": {
+    "script": "scripts/a91/wasm_patches.py",
+    "function": "apply_all",
+    "hermeticGeneratedSources": true,
+    "protocRequired": false,
+    "gametrackingNetworkRequired": false,
+    "addedExports": ["parseGrenadesColumns", "a91MemoryProbe", "a91SyntheticGrenadeTable"]
+  },
+  "binding": {
+    "file": "demoparser2.js",
+    "bytes": 23568,
+    "sha256": "08d78db4e8fa9b2557d248b5cf9910c2a3b4ddace50dff14e121e01a351b968a"
+  },
+  "wasm": {
+    "file": "demoparser2_bg.wasm",
+    "bytes": 3278355,
+    "sha256": "1a98a22b315cafc3628f5c693d804fe868b853da21b397ed7a297553e51af9f6"
+  },
+  "reproducibility": {
+    "status": "BIT_IDENTICAL_IN_CI_AND_LOCAL",
+    "evidence": "CI run 48723932069 (GitHub Actions ubuntu-24.04, rustup rustc 1.91.1): build 1 == build 2 == these files. A local conda-forge rustc 1.91.1 build in the same build directory produced the same bytes.",
+    "caveat": "Bytes depend on the build directory: Cargo's metadata hash of path dependencies includes their location, so a different directory yields different symbol hashes. The build directory is therefore pinned."
+  },
+  "supersedes": {
+    "directory": "public/client-parser/demoparser2/0.42.0",
+    "reason": "P1-F1: that binary is upstream's stale prebuilt src/wasm/www/pkg (last changed in commit ac0f69e, 2025-03-02, before v0.37.0) and fails with EntityNotFound on current demos. It is kept only because the A9.1 laboratory tooling reads its manifest; the browser runtime no longer loads it."
+  },
+  "declaredExports": [
+    "a91MemoryProbe",
+    "a91SyntheticGrenadeTable",
+    "listGameEvents",
+    "listUpdatedFields",
+    "parseEvent",
+    "parseEvents",
+    "parseGrenades",
+    "parseGrenadesColumns",
+    "parseHeader",
+    "parseTicks"
+  ],
+  "notExported": ["parsePlayerInfo", "parseChatMessages"],
+  "license": "MIT"
+}

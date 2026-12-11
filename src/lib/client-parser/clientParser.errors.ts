@@ -1,9 +1,24 @@
-import type { ClientParserErrorCode } from "./clientParser.types";
+import type { ClientParserEnvelope, ClientParserErrorCode } from "./clientParser.types";
 
 export class ClientParserError extends Error {
-  constructor(readonly code: ClientParserErrorCode) {
+  /** Stage at which the error happened (P1.1); a fixed protocol stage name, never free text. */
+  constructor(
+    readonly code: ClientParserErrorCode,
+    readonly stage: string | null = null,
+  ) {
     super(code);
     this.name = "ClientParserError";
+  }
+}
+
+/**
+ * P1.1: a PARTIAL result is never resolved as a success. The service rejects with this
+ * error, which still carries the envelope and its failures for diagnosis.
+ */
+export class ClientParserPartialError extends ClientParserError {
+  constructor(readonly envelope: ClientParserEnvelope) {
+    super("CLIENT_PARSE_PARTIAL", null);
+    this.name = "ClientParserPartialError";
   }
 }
 
