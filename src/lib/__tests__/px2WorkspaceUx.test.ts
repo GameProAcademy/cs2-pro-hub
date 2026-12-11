@@ -22,7 +22,10 @@ describe("hand-over (one use, right instance, short-lived)", () => {
   it("is taken by the matching kind and sidebar instance, never replayed on a later page", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
-    setHandOver({ kind: "enter", from: { top: 300, left: 12 }, drawer: false }, "/team");
+    setHandOver(
+      { kind: "enter", from: { top: 300, left: 12 }, drawer: false, keyboard: false },
+      "/team",
+    );
     expect(takeHandOver("exit", false)).toBeNull();
     expect(takeHandOver("enter", true)).toBeNull(); // the drawer is not the desktop sidebar
     expect(takeHandOver("enter", false)).toMatchObject({
@@ -40,7 +43,10 @@ describe("hand-over (one use, right instance, short-lived)", () => {
   it("a stale hand-over is dropped", () => {
     vi.useFakeTimers();
     vi.setSystemTime(2_000_000);
-    setHandOver({ kind: "exit", from: { top: 150, left: 12 }, drawer: true }, "/dashboard");
+    setHandOver(
+      { kind: "exit", from: { top: 150, left: 12 }, drawer: true, keyboard: false },
+      "/dashboard",
+    );
     vi.setSystemTime(2_000_000 + 5_000);
     expect(takeHandOver("exit", true)).toBeNull();
   });
@@ -48,14 +54,20 @@ describe("hand-over (one use, right instance, short-lived)", () => {
   it("the drawer reopens only on the destination page, until the user closes it", () => {
     vi.useFakeTimers();
     vi.setSystemTime(3_000_000);
-    setHandOver({ kind: "enter", from: { top: 444, left: 12 }, drawer: true }, "/team");
+    setHandOver(
+      { kind: "enter", from: { top: 444, left: 12 }, drawer: true, keyboard: false },
+      "/team",
+    );
     expect(drawerOpenOnMount("/dashboard")).toBe(false);
     expect(drawerOpenOnMount("/team")).toBe(true);
     expect(drawerOpenOnMount("/team")).toBe(true); // a second mount of the same page too
     clearDrawerTarget();
     expect(drawerOpenOnMount("/team")).toBe(false);
     // desktop hand-overs never open the drawer
-    setHandOver({ kind: "enter", from: { top: 444, left: 12 }, drawer: false }, "/team");
+    setHandOver(
+      { kind: "enter", from: { top: 444, left: 12 }, drawer: false, keyboard: false },
+      "/team",
+    );
     expect(drawerOpenOnMount("/team")).toBe(false);
   });
 
@@ -101,8 +113,13 @@ describe("AppShell wiring", () => {
     }
     expect(enter).toMatch(/!el \|\|\s*compact \|\|/);
     expect(shell.match(/setHandOver\(/g)).toHaveLength(2);
-    expect(shell).toContain('setHandOver({ kind: "enter", from, drawer }, "/team")');
-    expect(shell).toContain('setHandOver({ kind: "exit", from, drawer }, "/dashboard")');
+    expect(shell).toContain('setHandOver({ kind: "enter", from, drawer, keyboard }, "/team")');
+    expect(shell).toContain('setHandOver({ kind: "exit", from, drawer, keyboard }, "/dashboard")');
+    // focus follows only a keyboard activation (no ring left behind after a mouse click)
+    expect(shell.match(/const keyboard = e\.detail === 0;/g)).toHaveLength(2);
+    expect(
+      shell.match(/if \(h\.keyboard && document\.activeElement === document\.body\)/g),
+    ).toHaveLength(2);
     expect(shell).toContain("useState(() => drawerOpenOnMount(pathname))");
     expect(shell).toContain("if (!open) clearDrawerTarget();");
     expect(shell).toContain('takeHandOver("enter", drawer)');

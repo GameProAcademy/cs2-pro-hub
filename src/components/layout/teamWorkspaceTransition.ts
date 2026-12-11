@@ -23,6 +23,8 @@ export type HandOver = {
   from: { top: number; left: number };
   /** Which sidebar instance plays the second half (desktop aside vs mobile drawer). */
   drawer: boolean;
+  /** Started from the keyboard: focus follows to the new title/link (never for mouse/touch). */
+  keyboard: boolean;
   at: number;
 };
 
