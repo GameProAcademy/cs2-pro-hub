@@ -148,4 +148,82 @@ describe("P1.1 isolated glue", () => {
       ),
     ).rejects.toThrow("CLIENT_CANCELLED");
   });
+
+  it("P2: reuses one buffer through a BYOB reader and never slices the Blob", async () => {
+    const bindgen = loadFactory()();
+    await bindgen({ module_or_path: new WebAssembly.Module(wasmBytes) });
+    const size = CLIENT_DIRECT_READ_CHUNK_BYTES + 4099;
+    const bytes = new Uint8Array(size);
+    for (let i = 0; i < size; i += 1) bytes[i] = (i * 7 + 3) & 0xff;
+    const requestedBuffers: number[] = [];
+    let offset = 0;
+    const blob = {
+      size,
+      slice: () => {
+        throw new Error("slice must not be used when BYOB is available");
+      },
+      stream: () =>
+        new ReadableStream({
+          type: "bytes",
+          pull(controller) {
+            const request = controller.byobRequest;
+            if (!request?.view) throw new Error("expected a BYOB request");
+            if (offset >= size) {
+              controller.close();
+              request.respond(0);
+              return;
+            }
+            const view = request.view as Uint8Array;
+            // Record the size now: the respond() below transfers (detaches) this buffer.
+            requestedBuffers.push(view.buffer.byteLength);
+            // Deliver less than asked sometimes, as real streams may.
+            const n = Math.min(view.byteLength, size - offset, 3 * 1024 * 1024);
+            view.set(bytes.subarray(offset, offset + n));
+            offset += n;
+            request.respond(n);
+          },
+        }),
+    } as unknown as Blob;
+    const preloaded = await preloadBlobIntoWasm(bindgen, blob);
+    const view = new Uint8Array(bindgen.__gameproMemory().buffer, preloaded.ptr, size);
+    expect(Buffer.from(view).equals(Buffer.from(bytes))).toBe(true);
+    // Every read lands in the one 8 MiB buffer, transferred back and forth.
+    expect(requestedBuffers.length).toBeGreaterThan(2);
+    for (const size of requestedBuffers) expect(size).toBe(CLIENT_DIRECT_READ_CHUNK_BYTES);
+  });
+
+  it("P2: falls back to Blob.slice when no BYOB reader exists, and fails closed on a short stream", async () => {
+    const bindgen = loadFactory()();
+    await bindgen({ module_or_path: new WebAssembly.Module(wasmBytes) });
+    const bytes = new Uint8Array(1000).map((_, i) => i & 0xff);
+    const real = new Blob([bytes]);
+    const noByob = {
+      size: real.size,
+      slice: (a: number, b: number) => real.slice(a, b),
+      stream: () => ({
+        getReader: () => {
+          throw new TypeError("byob unsupported");
+        },
+        cancel: () => Promise.resolve(),
+      }),
+    } as unknown as Blob;
+    const preloaded = await preloadBlobIntoWasm(bindgen, noByob);
+    const view = new Uint8Array(bindgen.__gameproMemory().buffer, preloaded.ptr, 1000);
+    expect(Buffer.from(view).equals(Buffer.from(bytes))).toBe(true);
+    const short = {
+      size: 2000,
+      slice: () => real,
+      stream: () =>
+        new ReadableStream({
+          type: "bytes",
+          start(controller) {
+            controller.enqueue(new Uint8Array(10));
+            controller.close();
+          },
+        }),
+    } as unknown as Blob;
+    await expect(preloadBlobIntoWasm(bindgen, short)).rejects.toMatchObject({
+      code: "CLIENT_DEMO_INVALID",
+    });
+  });
 });
