@@ -338,7 +338,11 @@ export function validateClientParserResult(value: unknown): ClientParserValidati
     result.eventDiscovery.discoveredEventNamesInOrder.join("\u0000") !==
       result.eventDiscovery.discoveredEventsRaw.join("\u0000") ||
     result.updatedFieldInventory?.orderNormalization !== "UTF16_CODE_UNIT_ASC" ||
-    result.updatedFieldInventory.upstreamSemantics !== "WASM_RETURNS_GAME_EVENT_NAMES" ||
+    result.updatedFieldInventory.semantics !== "UPDATED_PROPERTY_NAMES" ||
+    // F12 guard: a property inventory equal to the event inventory is the pre-P1.1 wrapper.
+    (result.updatedFieldInventory.fields.length > 0 &&
+      result.updatedFieldInventory.fields.join("\u0000") ===
+        result.eventDiscovery.discoveredEventsRaw.join("\u0000")) ||
     !Array.isArray(result.updatedFieldInventory.fields) ||
     !isCodeUnitSorted(result.updatedFieldInventory.fields) ||
     result.playerInventory.identityAuthority !== "SERVER" ||

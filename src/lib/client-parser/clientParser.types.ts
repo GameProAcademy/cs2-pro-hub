@@ -376,11 +376,12 @@ export interface ClientParseResult {
     status: "AVAILABLE" | "PARSE_FAILED";
     orderNormalization: "UTF16_CODE_UNIT_ASC";
     /**
-     * P1.1 finding: the upstream WASM listUpdatedFields returns the game-event counter keys
-     * (same items as listGameEvents), not the property names Python list_updated_fields
-     * returns. Recorded as-is; never compared to Python as equal.
+     * P1.1-F12: entity property names updated in the demo, as Python list_updated_fields
+     * returns them. The pinned artifact patches the WASM wrapper (parse_ents true, returns
+     * uniq_prop_names) — verified equal to Python 0.42.2 on 3 real demos. This is a property
+     * inventory; the event inventory lives only in eventDiscovery.
      */
-    upstreamSemantics: "WASM_RETURNS_GAME_EVENT_NAMES";
+    semantics: "UPDATED_PROPERTY_NAMES";
     fields: string[];
   };
   parser: {
@@ -444,6 +445,8 @@ export interface ClientParseResult {
     workerStartupMs: number;
     wasmLoadMs: number;
     memory: { status: "OBSERVED" | "UNAVAILABLE"; usedBytes: number | null };
+    /** P1.1 G8: disposable step Workers of this parse (telemetry, outside the digest). */
+    stepWorkers?: { created: number; terminated: number; maxConcurrent: number };
   };
   resultDigest: string;
 }

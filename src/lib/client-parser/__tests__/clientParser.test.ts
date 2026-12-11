@@ -78,7 +78,7 @@ function result(): ClientParseResult {
     updatedFieldInventory: {
       status: "AVAILABLE",
       orderNormalization: "UTF16_CODE_UNIT_ASC",
-      upstreamSemantics: "WASM_RETURNS_GAME_EVENT_NAMES",
+      semantics: "UPDATED_PROPERTY_NAMES",
       fields: ["health"],
     },
     parser: {

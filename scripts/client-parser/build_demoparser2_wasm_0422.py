@@ -55,6 +55,43 @@ REQUIRED_EXPORTS = (
 )
 
 
+def apply_p11_wrapper_patches(work: pathlib.Path) -> dict[str, object]:
+    """P1.1 F12: make the WASM `listUpdatedFields` wrapper return what Python
+    `list_updated_fields` returns (the parser core is not touched).
+
+    Upstream v0.42.2 wrapper (src/wasm/src/lib.rs) builds ParserInputs with
+    `parse_ents: false` and returns `output.game_events_counter` (the game-event names,
+    i.e. the same items as listGameEvents). The Python wrapper (src/python/src/lib.rs,
+    `list_updated_fields`) uses `parse_ents: true` and returns `output.uniq_prop_names`.
+    These two exact edits align the WASM wrapper with the Python one. Fail closed if the
+    pinned text is not found exactly once inside listUpdatedFields.
+    """
+    source_path = work / "src" / "wasm" / "src" / "lib.rs"
+    source = source_path.read_text()
+    start = source.find("pub fn listUpdatedFields(")
+    end = source.find("#[wasm_bindgen]", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("p11_list_updated_fields_not_found")
+    body = source[start:end]
+    edits = (
+        ("        parse_ents: false,\n", "        parse_ents: true,\n"),
+        (
+            "    let v = Vec::from_iter(output.game_events_counter.iter());\n",
+            "    let v = output.uniq_prop_names.clone();\n",
+        ),
+    )
+    for old, new in edits:
+        if body.count(old) != 1:
+            raise RuntimeError(f"p11_wrapper_patch_target_mismatch:{old.strip()}")
+        body = body.replace(old, new, 1)
+    source_path.write_text(source[:start] + body + source[end:])
+    return {
+        "listUpdatedFieldsMirrorsPython": True,
+        "listUpdatedFieldsEdits": ["parse_ents: false -> true", "game_events_counter -> uniq_prop_names"],
+        "parserCoreTouched": False,
+    }
+
+
 def run(*args: str, cwd: pathlib.Path | None = None, env: dict[str, str] | None = None) -> str:
     print("+", " ".join(args), flush=True)
     return subprocess.run(
@@ -111,6 +148,7 @@ def main() -> int:
     if patches.get("gametrackingNetworkRequired") is not False or patches.get("protocRequired") is not False:
         print(json.dumps({"status": "BLOCKED", "reason": "build_not_hermetic", "patches": patches}))
         return 1
+    patches = {**patches, "p11Wrapper": apply_p11_wrapper_patches(work)}
 
     cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo")).resolve()
     rustflags = [

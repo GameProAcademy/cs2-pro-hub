@@ -46,8 +46,8 @@ export const CLIENT_WASM_BINARY_URL =
 export const CLIENT_WASM_BINDING_SHA256 =
   "08d78db4e8fa9b2557d248b5cf9910c2a3b4ddace50dff14e121e01a351b968a" as const;
 export const CLIENT_WASM_BINARY_SHA256 =
-  "1a98a22b315cafc3628f5c693d804fe868b853da21b397ed7a297553e51af9f6" as const;
-export const CLIENT_WASM_BINARY_BYTES = 3_278_355;
+  "7b56a1efc39e10b6b22f05d4bdbd4c74f8ad2d107daaee85ef83d9b42b7e725b" as const;
+export const CLIENT_WASM_BINARY_BYTES = 3_278_679;
 
 export const CLIENT_PARSER_ARTIFACT_PROVENANCE: ClientParserArtifactProvenance = {
   status: "VERIFIED",

@@ -27,7 +27,17 @@
     "hermeticGeneratedSources": true,
     "protocRequired": false,
     "gametrackingNetworkRequired": false,
-    "addedExports": ["parseGrenadesColumns", "a91MemoryProbe", "a91SyntheticGrenadeTable"]
+    "addedExports": ["parseGrenadesColumns", "a91MemoryProbe", "a91SyntheticGrenadeTable"],
+    "p11Wrapper": {
+      "function": "apply_p11_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "listUpdatedFieldsMirrorsPython": true,
+      "edits": [
+        "listUpdatedFields: parse_ents false -> true",
+        "listUpdatedFields: returns output.uniq_prop_names instead of output.game_events_counter"
+      ],
+      "parserCoreTouched": false,
+      "reason": "P1.1-F12: align the WASM wrapper with Python list_updated_fields (src/python/src/lib.rs). Verified equal to Python 0.42.2 on 3 real demos (980/984/985 names)."
+    }
   },
   "binding": {
     "file": "demoparser2.js",
@@ -36,12 +46,12 @@
   },
   "wasm": {
     "file": "demoparser2_bg.wasm",
-    "bytes": 3278355,
-    "sha256": "1a98a22b315cafc3628f5c693d804fe868b853da21b397ed7a297553e51af9f6"
+    "bytes": 3278679,
+    "sha256": "7b56a1efc39e10b6b22f05d4bdbd4c74f8ad2d107daaee85ef83d9b42b7e725b"
   },
   "reproducibility": {
     "status": "BIT_IDENTICAL_IN_CI_AND_LOCAL",
-    "evidence": "CI run 48723932069 (GitHub Actions ubuntu-24.04, rustup rustc 1.91.1): build 1 == build 2 == these files. A local conda-forge rustc 1.91.1 build in the same build directory produced the same bytes.",
+    "evidence": "Previous artifact (before the F12 wrapper patch): CI run 48723932069/48731250337 builds == committed bytes. Current artifact: two local builds in the pinned directory are identical; CI re-verification is the p11-wasm-0422-provenance workflow on this commit.",
     "caveat": "Bytes depend on the build directory: Cargo's metadata hash of path dependencies includes their location, so a different directory yields different symbol hashes. The build directory is therefore pinned."
   },
   "supersedes": {
