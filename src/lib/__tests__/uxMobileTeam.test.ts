@@ -48,13 +48,19 @@ describe("/team/scout filters", () => {
     );
   });
 
-  it("phones: one button + bottom-sheet modal; desktop keeps the selects", () => {
-    expect(ui).toContain('className="flex items-center gap-2 md:hidden" data-scout-filters-mobile');
-    expect(ui).toContain(
-      'className="hidden gap-2 md:grid md:grid-cols-2 lg:grid-cols-4" data-scout-filters',
-    );
+  it("every width: one button (+ clear) and a modal — bottom sheet on phones, centred from md", () => {
+    expect(ui).toContain("data-scout-filters-bar");
+    expect(ui).not.toContain("md:hidden");
+    expect(ui).not.toContain("<select");
+    expect(ui).toContain("md:left-1/2 md:top-1/2");
+    expect(ui).toContain("data-[state=open]:slide-in-from-bottom");
     expect(scout).toContain("<ScoutFilterBar f={f} setF={setF} />");
     expect(scout).not.toContain("<select");
+  });
+
+  it("languages as flag + name, maps with their display names", () => {
+    expect(ui).toContain("label={(l) => <LanguageName code={l} />}");
+    expect(ui).toContain("label={(m) => mapDisplayName(m)}");
   });
 
   it("modal: title, close, every existing filter as visual controls, clear and apply", () => {
@@ -126,5 +132,23 @@ describe("/team/scout player card", () => {
     expect(scout).toContain(
       "col-span-2 min-h-10 border-primary bg-primary text-primary-foreground sm:col-span-1",
     );
+  });
+});
+
+describe("language buttons always show flag + name (never the bare code)", () => {
+  it.each([
+    "src/components/team/TeamRecruit.tsx",
+    "src/components/team/LftEditor.tsx",
+    "src/components/team/TeamActivation.tsx",
+  ])("%s", (f) => {
+    const src = read(f);
+    expect(src).toMatch(/<LanguageName code=\{(x|l)\} \/>/);
+    expect(src).not.toMatch(/>\s*\{(x|l)\}\s*<\/button>/);
+  });
+
+  it("the shared component uses the same source as team settings and the Team Finder", () => {
+    const c = read("src/components/common/LanguageName.tsx");
+    expect(c).toContain("languageOption(code, intlTag)");
+    expect(c).toContain("<CountryFlag code={o.flagCountry} />");
   });
 });
