@@ -31,7 +31,7 @@
 | cache112 (owner demo) | 112,183,291 | digests | 181 s | 1,805 MiB | 2,427 MiB | 1,088 MiB | grenades 293 MiB, ticks 204 MiB |
 | cache112, cancelled at 60 s | 112,183,291 | HOT | 60 s → `CLIENT_CANCELLED` | 908 MiB | 1,527 MiB | — | — |
 
-Further runs (`hot_test60_r3`, `hot_cache112_r1`, and the > 128 MiB lab demos in `official-lab-large`) are listed in §6 when finished.
+See §6 for the repeat runs, the > 128 MiB lab demos and the release measurements.
 
 ### Node host (same browser code; Pyodide + the same WASM)
 
@@ -66,9 +66,21 @@ The CPython server process uses the same order of memory (1.56 GiB for cache112;
 2. Free each call's JSON string before decoding the next (already per-call; measure after 1).
 3. Lower the Worker's start memory by loading only the pandas modules the official code imports (needs a Pyodide package rebuild; measure first).
 
-## 6. Additional runs
+## 6. Additional runs (real Chrome 158; HOT only; idle total ≈ 788 MiB)
 
-(Filled in from `/tmp/bp/p7/*.json` when the queue finishes; see §7 of `P7_SECURITY_COMPATIBILITY.md`.)
+| Run | Demo bytes | Wall | Run stage | Peak renderer | Peak total | Pyodide heap at end | Renderer / total 10 s after settle (+GC) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| hot_test60_r2 | 60,601,900 | 86 s | 78 s | 1,308 MiB | 1,928 MiB | 794 MiB | 217 / 835 MiB |
+| hot_test60_r3 | 60,601,900 | 84 s | 76 s | 1,497 MiB | 2,118 MiB | 794 MiB | 217 / 835 MiB |
+| hot_cache112_r1 | 112,183,291 | 135 s | 127 s | 1,801 MiB | 2,423 MiB | 1,086 MiB | 216 / 834 MiB |
+| hot_faceit266 (lab limit only) | 266,523,128 | 356 s | 344 s | 3,211 MiB | 3,848 MiB | 1,748 MiB | 217 / 842 MiB |
+| hot_nuke415 (lab limit only) | 415,821,339 | 479 s | 464 s | 4,355 MiB | 4,989 MiB | 2,330 MiB | 219 / 841 MiB |
+| final_chrome_test60 (final code, digests) | 60,601,900 | 113 s | 105 s | 1,338 MiB | 1,958 MiB | — | 230 / 849 MiB |
+| final_cancel_cache112 (cancel at 60 s) | 112,183,291 | 60 s → `CLIENT_CANCELLED` | — | 947 MiB | 1,565 MiB | — | **223 / 839 MiB** |
+
+**Memory is returned after every run, including cancel:** 10 s after the Worker is terminated the renderer is back to ≈ 220 MiB and the total to idle + ≈ 50 MiB.
+
+Above 128 MiB the peak grows to 3–4.4 GiB renderer; the 128 MiB gate stays the right production limit for 8 GiB machines.
 
 ## 7. Verdict
 
@@ -78,4 +90,4 @@ The CPython server process uses the same order of memory (1.56 GiB for cache112;
 | 128 MiB gate | **PASS** (unchanged; unit test) |
 | Demo never whole in the JS heap | **PASS** (implemented, tested with synthetic input) |
 | True streaming | **NOT IMPLEMENTED** (blocked by the parser core design; documented, no fake claim) |
-| Memory released after cancel | see §6 (the first cancel run sampled only 1.4 s after cancel: renderer still at 847 MiB; Worker terminated; release not yet measured) |
+| Memory released after run and after cancel | **PASS** (real Chrome, §6) |

@@ -27,7 +27,7 @@ The F17 `server_cvar` row counts, the grenade row counts and the `list_updated_f
 
 ## 2. Fix: `p3Wrapper` (wrapper only; the parser core is untouched)
 
-`scripts/client-parser/p3_official_frames.rs` is appended to the wrapper by `build_demoparser2_wasm_0422.py` (`apply_p3_wrapper_patches`, fail-closed anchors). It adds six exports:
+`scripts/client-parser/p3_official_frames.rs` is appended to the wrapper by `build_demoparser2_wasm_0422.py --variant browser-official` (`apply_p3_wrapper_patches`, fail-closed anchors). The default `--variant production` does not apply it and refuses to emit any of these exports, so the production artifact under `public/client-parser/demoparser2/0.42.2/` stays byte-identical to `main` (`871bf062…`, rebuilt and verified with `verify_demoparser2_wasm_0422.py`: PASS). It adds six exports:
 
 | Export | Mirrors (Python binding) |
 | --- | --- |
@@ -40,14 +40,15 @@ The F17 `server_cvar` row counts, the grenade row counts and the `list_updated_f
 
 - Frames are column-major: `{columns, kinds, data, emptyList}`. u64 values travel as decimal strings, so they stay exact.
 - **ParsingMode::Normal on wasm32.** rayon-core 1.12.1 cannot spawn threads on wasm32, so `default_global_registry` falls back to a one-thread pool on the current thread (`registry.rs` l.200–217). The multi-threaded *algorithm* then runs sequentially, with the same chunking and the same ordered combination as native.
-- **Every earlier export is unchanged.** Old artifact `871bf062…` and new artifact `6531cebe…` give identical digests for `listGameEvents`, `listUpdatedFields`, `parseEvents`, `parseTicks` and `parseHeader` on `test_demo.dem`.
+- **Every earlier export is unchanged** (lab evidence: the production artifact `871bf062…` and the first experimental artifact `6531cebe…` gave identical digests for `listGameEvents`, `listUpdatedFields`, `parseEvents`, `parseTicks` and `parseHeader` on `test_demo.dem`). Production does not use the experimental artifact at all.
 
 **Artifact.**
 
-- Files: `demoparser2_bg.wasm` `6531cebe395a3d800c1ac92fc7b44148bafc501c3525ad2c7a713ab4eba76013` (3,374,735 B) and `demoparser2.js` `d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6` (32,192 B).
+- Location: `scripts/browser-official/artifact/demoparser2-0.42.2/` (lab only; copied by `vite.official.lab.config.mjs`; never in `public/`).
+- Files (final): `demoparser2_bg.wasm` `8ab86140a4128f01edabcd577fe0ea8b607a329945516dc9ba70cc6576594c47` (3,375,518 B) and `demoparser2.js` `d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6` (32,192 B). Frames source `p3_official_frames.rs` SHA-256 `f90b19c4…`. The earlier `6531cebe…` lacked only the error tags and the event length check.
 - Two local builds with the pinned toolchain (rustc 1.91.1, wasm-pack 0.13.1, wasm-bindgen 0.2.100, build directory `/tmp/cs2pro-demoparser-0422`) are byte-identical.
 - The bytes depend on the build directory: two builds in different directories differed. This was already documented in `artifact-manifest.json`.
-- CI rebuilds and verifies them (`p11-wasm-0422-provenance.yml`).
+- CI (`p11-wasm-0422-provenance.yml`) rebuilds and verifies the **production** artifact; it is unchanged by this branch. The experimental artifact is verified locally (2 identical builds) and pinned in `browserOfficial.constants.ts` + `browserOfficial.bridge.test.ts`; adding it to CI provenance is a next step.
 
 ## 3. The `demoparser2` shim (`src/lib/browser-official/python/demoparser2/__init__.py`)
 
@@ -76,6 +77,10 @@ The shim is the same Python surface the official code imports:
 | `panic` (WASM trap) | `PanicException` (a `BaseException`, like pyo3's) | — |
 | `memory` | `MemoryError` | re-raised: process failure, not "no data" |
 | `cancelled` | `KeyboardInterrupt` | re-raised |
+| `value` (tag `[[value]]`) | `ValueError` in `parse_event`/`parse_grenades`, `Exception` in `parse_ticks` | mirrors the native mapping of a name-resolution error. Note: `rm_user_friendly_names` never fails (`parser_settings.rs` l.170–181), so this path is unreachable on both builds; unknown names fail later as plain `Exception` on both |
+| `panic` (tag `[[panic]]`) | `PanicException` | event keys with series of different lengths: native `DataFrame` construction panics; the frame does the same (review finding 8) |
+
+The constructor raises `Exception('FileNotFound("No such file or directory (os error 2)"). File name: <path>')`, the native text (`create_mmap` → `DemoParserError::FileNotFound`, Display = Debug), not `FileNotFoundError` (review finding 6).
 
 ## 4. Invalid, incomplete and corrupted files (official classification, unchanged)
 
@@ -92,10 +97,10 @@ The browser runs `demo_integrity.validate_demo_structure` and `parser.classify_p
 
 | Test | Result |
 | --- | --- |
-| `src/lib/client-parser/__tests__/clientParser.wasmGlue.test.ts` | Updated so the "no `parsePlayerInfo` in the envelope runtime" rule checks the exact export name (`parsePlayerInfoFrame` exists for the new runner only). New test: declared exports equal the binding's |
-| All 15 client-parser test files | 274/274 PASS |
-| `src/lib/browser-official/__tests__/browserOfficial.bridge.test.ts` | 6 tests, including the real pinned WASM on synthetic bytes |
-| `scripts/browser-official/tests/test_demoparser2_shim.py` | 8 tests (CPython + pandas) |
+| `src/lib/client-parser/__tests__/clientParser.wasmGlue.test.ts` | **unchanged from `main`** (an earlier relaxation was reverted when the P3 exports moved out of the production artifact) |
+| All 15 client-parser test files | 273/273 PASS (the same files as the base) |
+| `src/lib/browser-official/__tests__/browserOfficial.bridge.test.ts` | 6 tests, including the real pinned experimental WASM (SHA-256 and size asserted) on synthetic bytes, and the error tags |
+| `scripts/browser-official/tests/test_demoparser2_shim.py` | 9 tests (CPython + pandas), including the native constructor error and the error-class mapping |
 
 ## 6. Known limitations
 
