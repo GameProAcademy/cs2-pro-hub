@@ -216,7 +216,17 @@ describe("public team header (player-profile pattern)", () => {
     expect(html).toContain('data-public-language="pt"');
     expect(html).toContain('data-public-team-type="competitive"');
     expect(html).toContain('data-public-recruiting="true"');
+    // UX 1.1: a visitor (no session) sees "Quero fazer parte deste time" next to the badge
+    expect(html).toContain('data-team-join-cta="join"');
+    expect(html).toContain("Quero fazer parte deste time");
     expect(html).toContain('data-public-team-logo="default"');
+  });
+
+  it("UX 1.1: a team that is not recruiting offers 'Entrar em contato com o time' instead", () => {
+    const html = render(publicTeam({ recruiting: false }));
+    expect(html).toContain('data-team-join-cta="contact"');
+    expect(html).toContain("Entrar em contato com o time");
+    expect(html).not.toContain('data-team-join-cta="join"');
   });
 
   it("custom banner wins; without it the same automatic map as the dashboard", () => {

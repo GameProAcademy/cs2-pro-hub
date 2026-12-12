@@ -992,4 +992,16 @@ export const teamEn = {
   "team.tryout.card.result": "Result",
   "team.tryout.card.status": "Tryout status",
   "team.finder.viewTeam": "View team",
+  "team.cta.join": "I want to join this team",
+  "team.cta.contact": "Contact the team",
+  "team.cta.joinBody":
+    "To apply to {team}, first create your CS2 PRO account and set up your player profile. That is what the team uses to review your role, availability and performance.",
+  "team.cta.contactBody":
+    "{team} is not recruiting right now. To contact the team, first create your CS2 PRO account and set up your player profile.",
+  "team.cta.step.account": "Create your free CS2 PRO account",
+  "team.cta.step.profile": "Set up your player profile (roles, maps, schedule)",
+  "team.cta.step.apply": "Find the team in Find Teams and apply",
+  "team.cta.step.contact": "Find the team in Find Teams and follow it for openings",
+  "team.cta.register": "Create my account",
+  "team.cta.login": "I already have an account",
 } as const;

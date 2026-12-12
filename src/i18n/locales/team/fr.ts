@@ -1022,4 +1022,16 @@ export const teamFr = {
   "team.tryout.card.result": "Résultat",
   "team.tryout.card.status": "Statut du tryout",
   "team.finder.viewTeam": "Voir l’équipe",
+  "team.cta.join": "Je veux rejoindre cette équipe",
+  "team.cta.contact": "Contacter l’équipe",
+  "team.cta.joinBody":
+    "Pour postuler chez {team}, crée d’abord ton compte CS2 PRO et ton profil de joueur. C’est avec lui que l’équipe évalue ton rôle, ta disponibilité et tes performances.",
+  "team.cta.contactBody":
+    "{team} ne recrute pas pour le moment. Pour contacter l’équipe, crée d’abord ton compte CS2 PRO et ton profil de joueur.",
+  "team.cta.step.account": "Crée ton compte CS2 PRO gratuit",
+  "team.cta.step.profile": "Crée ton profil de joueur (rôles, cartes, horaires)",
+  "team.cta.step.apply": "Trouve l’équipe dans Trouver une équipe et postule",
+  "team.cta.step.contact": "Trouve l’équipe dans Trouver une équipe et suis ses ouvertures",
+  "team.cta.register": "Créer mon compte",
+  "team.cta.login": "J’ai déjà un compte",
 } as const;
