@@ -86,6 +86,15 @@ jobs:
           bash tools/data-layer-recovery/lab/run_lab.sh 2>&1 | tee "$RUNNER_TEMP/dlr-lab.log"
       - name: Assert the laboratory results
         run: python3 tools/data-layer-recovery/lab/assert_lab.py "$RUNNER_TEMP/dlr-lab/lab-summary.json"
+      - name: A2 owner scripts on the synthetic archive (run_a2.sh + negative_tests.sh)
+        run: |
+          set -euo pipefail
+          export DLR_SOURCE_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)"
+          L="$RUNNER_TEMP/dlr-lab"
+          bash tools/data-layer-recovery/a2/run_a2.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" 2>&1 | tee "$RUNNER_TEMP/a2.log"
+          bash tools/data-layer-recovery/a2/negative_tests.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" "$RUNNER_TEMP/a2-neg" || true
+          python3 tools/data-layer-recovery/a2/assert_a2_ci.py "$RUNNER_TEMP/a2/shareable/a2-summary.json" "$RUNNER_TEMP/a2-neg/negative-tests.json"
+          docker rm -f dlr-a2-target > /dev/null
       - name: Collect reports (JSON only; no archive, no object files)
         if: always()
         run: |
@@ -94,6 +103,9 @@ jobs:
           cp -- *.json "$RUNNER_TEMP/evidence/" 2>/dev/null || true
           for d in restore1 restore2; do [ -f "$d/restore-report.json" ] && cp "$d/restore-report.json" "$RUNNER_TEMP/evidence/$d-report.json"; done
           rm -f "$RUNNER_TEMP/evidence/seed.json"
+          mkdir -p "$RUNNER_TEMP/evidence/a2"
+          cp "$RUNNER_TEMP"/a2/shareable/*.json "$RUNNER_TEMP/evidence/a2/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/a2-neg/negative-tests.json" "$RUNNER_TEMP/evidence/a2/" 2>/dev/null || true
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:

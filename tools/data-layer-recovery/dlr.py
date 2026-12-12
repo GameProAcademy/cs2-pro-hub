@@ -16,7 +16,11 @@ Safety rules enforced here (tests in tests/test_dlr.py):
   * Values that look like credentials are refused in any JSON this tool writes.
 
 Commands
-  compose          print the read-only inventory SQL (summary | objects | rowcounts)
+  compose          print the read-only inventory SQL, wrapped in a READ ONLY transaction
+                   (summary | objects | rowcounts | objects-rows | rowcounts-rows for CSV export)
+  detect-format    identify an export file (custom | tar | directory | gzip | plain-sql)
+  post-restore-check  safety state of a restored copy (pg_cron, pg_net, authenticator, secrets present)
+  scan-reports     refuse to call a report shareable if it holds credentials or personal data patterns
   ingest           validate a JSON result of the composed SQL and save it as an inventory file
   inventory        run the inventory against a LOCAL database and save it
   compare          compare two inventories (structure, optionally row counts) -> report
@@ -48,6 +52,8 @@ SCHEMA_INVENTORY = "cs2pro.dlr.inventory.v1"
 SCHEMA_MANIFEST = "cs2pro.dlr.archive-manifest.v1"
 SCHEMA_REPORT = "cs2pro.dlr.report.v1"
 FINGERPRINT_SCHEMAS = ("public", "pgmq", "private", "storage")
+# Row counts also cover auth (accounts must survive a restore) and storage (object metadata). Counts only.
+ROWCOUNT_SCHEMAS = ("public", "pgmq", "private", "auth", "storage")
 # Objects in these schemas are created by the platform (Supabase storage-api, pg extensions);
 # a difference there is reported but is not a recovery failure by itself.
 PLATFORM_KEY_PREFIXES = ("storage.",)
@@ -189,6 +195,16 @@ def _guarded(relation: str, inner_sql: str) -> str:
             f"(xpath('/row/j/text()', query_to_xml('{inner_sql}', false, true, '')))[1]::text::json END)")
 
 
+READ_ONLY_BEGIN = "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;"
+
+
+def guard(sql: str) -> str:
+    """Wrap a composed query in a READ ONLY transaction: PostgreSQL itself then rejects any write,
+    whatever role the session has (the audit tool's session could write; verified 2026-12-12 that a
+    READ ONLY transaction reports transaction_read_only = on in that tool)."""
+    return f"{READ_ONLY_BEGIN} {' '.join(sql.split())}; COMMIT;"
+
+
 def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category: str | None = None) -> str:
     """Return one read-only SELECT that yields a single JSON value.
 
@@ -204,13 +220,21 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
         return ("WITH " + objects_cte(schemas)
                 + " SELECT coalesce(json_object_agg(category || ' ' || key, hash ORDER BY category, key), '{}')"
                 + f" AS objects FROM objects{where}")
+    if kind == "objects-rows":
+        return ("WITH " + objects_cte(schemas)
+                + " SELECT category, key, hash FROM objects ORDER BY category, key COLLATE \"C\"")
+    if kind == "rowcounts-rows":
+        return ("SELECT n.nspname || '.' || c.relname AS relation, (xpath('/row/c/text()', query_to_xml(format("
+                "'SELECT count(*) AS c FROM %I.%I', n.nspname, c.relname), false, true, '')))[1]::text::bigint AS row_count "
+                "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('r','p') "
+                f"AND n.nspname = ANY ({_schemas_literal(ROWCOUNT_SCHEMAS)}) ORDER BY 1")
     if kind == "rowcounts":
         return (
             "SELECT coalesce(json_object_agg(n.nspname || '.' || c.relname, "
             "(xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', n.nspname, c.relname),"
             " false, true, '')))[1]::text::bigint ORDER BY n.nspname, c.relname), '{}') AS rowcounts "
             "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
-            f"WHERE c.relkind IN ('r','p') AND n.nspname = ANY ({_schemas_literal(('public', 'pgmq', 'private'))})"
+            f"WHERE c.relkind IN ('r','p') AND n.nspname = ANY ({_schemas_literal(ROWCOUNT_SCHEMAS)})"
         )
     if kind in ("summary", "full"):
         schema_counts = (
@@ -244,6 +268,7 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
             "SELECT json_build_object("
             "'serverVersion', current_setting('server_version'),"
             "'searchPath', current_setting('search_path'),"
+            "'readAt', now(),"
             "'serverVersionNum', current_setting('server_version_num')::int,"
             "'databaseBytes', pg_database_size(current_database()),"
             "'extensions', (SELECT json_object_agg(extname, extversion ORDER BY extname) FROM pg_extension),"
@@ -368,7 +393,8 @@ def compare(source: dict[str, Any], target: dict[str, Any], rowcounts: bool,
                                "targetTotal": sum(v for v in tr.values() if isinstance(v, int)),
                                "ignored": list(ignore_row_tables)}
         rows_ok = not diff
-    report["result"] = "PASS" if structure_ok and rows_ok else "FAIL"
+    paths_ok = sp_s is None or sp_t is None or sp_s == sp_t
+    report["result"] = "PASS" if structure_ok and rows_ok and paths_ok else "FAIL"
     return report
 
 
@@ -424,12 +450,18 @@ def toc_summary(entries: list[dict[str, str]]) -> dict[str, Any]:
 def archive_manifest(archive: Path, out: Path, label: str, source_inventory: Path | None) -> dict[str, Any]:
     if not archive.is_file():
         raise DlrError("archive not found")
-    header, entries, _ = toc(archive)
+    fmt = detect_format(archive)
+    if fmt == "unknown":
+        raise DlrError("archive is not a readable pg_dump custom/tar/directory archive, gzip or SQL script")
     manifest: dict[str, Any] = {
-        "schema": SCHEMA_MANIFEST, "label": label, "createdAt": now_utc(),
+        "schema": SCHEMA_MANIFEST, "label": label, "createdAt": now_utc(), "format": fmt,
+        "restorable": fmt in RESTORABLE_FORMATS,
         "archive": {"fileName": archive.name, "bytes": archive.stat().st_size, "sha256": sha256_file(archive)},
-        "header": header, "toc": toc_summary(entries),
+        "header": None, "toc": None,
     }
+    if fmt in RESTORABLE_FORMATS:
+        header, entries, _ = toc(archive)
+        manifest["header"], manifest["toc"] = header, toc_summary(entries)
     if source_inventory is not None:
         inv = load_json(source_inventory)
         validate_inventory(inv)
@@ -450,10 +482,180 @@ def verify_archive(archive: Path, manifest_path: Path) -> dict[str, Any]:
         raise DlrError("archive size differs from the manifest")
     if sha256_file(archive) != expected.get("sha256"):
         raise DlrError("archive SHA-256 differs from the manifest")
+    fmt = detect_format(archive)
+    if fmt != manifest.get("format", "custom"):
+        raise DlrError("archive format differs from the manifest")
+    if fmt not in RESTORABLE_FORMATS:
+        return {"ok": True, "sha256": expected["sha256"], "bytes": expected["bytes"], "format": fmt,
+                "restorable": False, "entries": None}
     _, entries, _ = toc(archive)
     if toc_summary(entries) != manifest.get("toc"):
         raise DlrError("archive table of contents differs from the manifest")
-    return {"ok": True, "sha256": expected["sha256"], "bytes": expected["bytes"], "entries": len(entries)}
+    return {"ok": True, "sha256": expected["sha256"], "bytes": expected["bytes"], "format": fmt,
+            "restorable": True, "entries": len(entries)}
+
+
+# ----------------------------------------------------------------- archive format
+def detect_format(path: Path) -> str:
+    """Identify an export without reading its data: custom | tar | directory | gzip | plain-sql | unknown.
+
+    Only custom, tar and directory archives are restorable with pg_restore. A gzip file must be
+    inspected by the owner (it may wrap a custom archive or plain SQL); plain SQL is not supported by
+    `restore` on purpose: a script cannot be filtered entry by entry (pg_cron jobs would run).
+    """
+    if path.is_dir():
+        return "directory" if (path / "toc.dat").is_file() else "unknown"
+    with path.open("rb") as f:
+        head = f.read(512)
+    if head[:5] == b"PGDMP":
+        return "custom"
+    if len(head) >= 262 and head[257:262] == b"ustar":
+        return "tar"
+    if head[:2] == b"\x1f\x8b":
+        return "gzip"
+    text = head.decode("utf-8", errors="replace")
+    if text.lstrip().startswith(("--", "SET ", "CREATE ", "\\connect", "SELECT pg_catalog")):
+        return "plain-sql"
+    return "unknown"
+
+
+RESTORABLE_FORMATS = ("custom", "tar", "directory")
+
+# ----------------------------------------------------------------- restore error classification
+# Every pg_restore error must fall in a class; an error in no class, or in a "critical" class, fails
+# the restore. Order matters: the first matching class wins. Patterns see the error line plus the
+# two following lines (pg_restore prints the failing command there), after redaction.
+ERROR_CLASSES: tuple[tuple[str, str, bool], ...] = (
+    # (class, regex, acceptable)
+    ("extension: pg_cron only exists in the database named by cron.database_name (expected)",
+     r'extension "pg_cron"|schema "cron"|cron\.|pg_cron', True),
+    ("platform: Lovable platform role absent outside Lovable (expected)",
+     r'role "sandbox_exec" does not exist', True),
+    ("harmless: object pre-created by the Supabase image (expected)",
+     r'(schema|extension) "[a-z_]+" already exists', True),
+    ("data: a row could not be loaded", r"COPY failed|violates|invalid input syntax|out of range", False),
+    ("structural: a relation, type or function is missing", r"does not exist", False),
+    ("version: unsupported by this server", r"unsupported|unrecognized|not supported", False),
+)
+_REDACTIONS = (
+    (re.compile(r"(Key \([^)]*\))=\([^)]*\)"), r"\1=(<redacted>)"),
+    (re.compile(r"(DETAIL|CONTEXT|LINE \d+):.*"), r"\1: <redacted>"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "<redacted-email>"),
+    (re.compile(r"'[^']{24,}'"), "'<redacted-literal>'"),
+)
+
+
+def redact(text: str) -> str:
+    for pattern, repl in _REDACTIONS:
+        text = pattern.sub(repl, text)
+    return re.sub(r"\s+", " ", text)[:300]
+
+
+def classify_restore_errors(lines: list[str], extra_allowed: tuple[str, ...] = ()) -> dict[str, Any]:
+    classes: dict[str, int] = {}
+    blocking: list[str] = []
+    errors = 0
+    for i, ln in enumerate(lines):
+        if "error:" not in ln.lower() or ln.lower().startswith("pg_restore: warning"):
+            continue
+        errors += 1
+        context = redact(" ".join(lines[i:i + 3]))
+        for name, pattern, ok in ERROR_CLASSES:
+            if re.search(pattern, context):
+                classes[name] = classes.get(name, 0) + 1
+                if not ok:
+                    blocking.append(f"[{name}] {context}")
+                break
+        else:
+            if any(re.search(x, context) for x in extra_allowed):
+                classes["operator-allowed (see report)"] = classes.get("operator-allowed (see report)", 0) + 1
+            else:
+                classes["unclassified"] = classes.get("unclassified", 0) + 1
+                blocking.append(f"[unclassified] {context}")
+    return {"errorCount": errors, "byClass": classes, "blocking": blocking[:40], "blockingCount": len(blocking)}
+
+
+# ----------------------------------------------------------------- post-restore safety checks
+POST_RESTORE_SQL = """
+SELECT json_build_object(
+ 'database', current_database(),
+ 'serverVersion', current_setting('server_version'),
+ 'pgCronInstalled', EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron'),
+ 'cronJobRows', CASE WHEN to_regclass('cron.job') IS NULL THEN NULL ELSE
+     (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM cron.job', false, true, '')))[1]::text::int END,
+ 'cronDatabaseName', current_setting('cron.database_name', true),
+ 'pgNetInstalled', EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_net'),
+ 'pgNetQueuedRequests', CASE WHEN to_regclass('net.http_request_queue') IS NULL THEN NULL ELSE
+     (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM net.http_request_queue', false, true, '')))[1]::text::int END,
+ 'pgNetDatabaseName', current_setting('pg_net.database_name', true),
+ 'authenticatorPreRequest', (SELECT bool_or(x LIKE 'pgrst.db_pre_request=%') FROM pg_db_role_setting s, unnest(s.setconfig) x
+     WHERE s.setrole = (SELECT oid FROM pg_roles WHERE rolname = 'authenticator')),
+ 'preRequestFunctionPresent', to_regprocedure('public.pgrst_check_request()') IS NOT NULL,
+ 'databaseSettingKeys', (SELECT coalesce(json_agg(split_part(x, '=', 1) ORDER BY 1), '[]') FROM pg_db_role_setting s, unnest(s.setconfig) x
+     WHERE s.setrole = 0 AND s.setdatabase = (SELECT oid FROM pg_database WHERE datname = current_database())),
+ 'schedulerSecretRows', CASE WHEN to_regclass('private.pipeline_scheduler_secret') IS NULL THEN NULL ELSE
+     (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM private.pipeline_scheduler_secret', false, true, '')))[1]::text::int END,
+ 'vaultSecretRows', CASE WHEN to_regclass('vault.secrets') IS NULL THEN NULL ELSE
+     (xpath('/row/c/text()', query_to_xml('SELECT count(*) AS c FROM vault.secrets', false, true, '')))[1]::text::int END,
+ 'checkedAt', now())
+"""
+
+
+def post_restore_check(dsn: str, require_pre_request: bool = False) -> dict[str, Any]:
+    """Safety state of a restored copy. Never prints values, only presence and counts."""
+    require_local_dsn(dsn)
+    s = psql_json(dsn, " ".join(POST_RESTORE_SQL.split()))
+    problems = []
+    if s["pgCronInstalled"] and (s["cronJobRows"] or 0) > 0:
+        problems.append("pg_cron jobs present in the restored database: they could call production")
+    if s["database"] == (s.get("cronDatabaseName") or "postgres"):
+        problems.append("restored into the database pg_cron serves; restore into a separate database")
+    if (s["pgNetQueuedRequests"] or 0) > 0:
+        problems.append("pg_net has queued outbound requests")
+    if require_pre_request and s["preRequestFunctionPresent"] and not s["authenticatorPreRequest"]:
+        problems.append("authenticator has no pgrst.db_pre_request: the session check would be off")
+    notes = []
+    if s["schedulerSecretRows"]:
+        notes.append("the copy contains the production pipeline scheduler secret: keep it local, drop the database after the drill")
+    if s["vaultSecretRows"]:
+        notes.append("vault rows restored; they are encrypted with the source project's key and unusable here")
+    return {"schema": SCHEMA_REPORT, "kind": "post-restore-check", "createdAt": now_utc(), "state": s,
+            "problems": problems, "notes": notes, "result": "PASS" if not problems else "FAIL"}
+
+
+# ----------------------------------------------------------------- report scanning
+PERSONAL_PATTERNS = (
+    ("email", re.compile(r"[\w.+-]+@[\w-]+\.(?!invalid\b)[a-z]{2,}", re.I)),
+    ("bcrypt hash", re.compile(r"\$2[aby]\$\d\d\$[./A-Za-z0-9]{20,}")),
+    ("argon/scrypt hash", re.compile(r"\$(argon2(id|i|d)?|scrypt)\$")),
+    ("ipv4 address", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),
+)
+
+
+def scan_reports(paths: list[Path]) -> dict[str, Any]:
+    """Refuse to call a report shareable if it contains credentials or personal data patterns."""
+    hits = []
+    for path in paths:
+        text = path.read_text(errors="replace")
+        for pattern in SECRET_PATTERNS:
+            if pattern.search(text):
+                hits.append({"file": path.name, "kind": "credential-like"})
+        for kind, pattern in PERSONAL_PATTERNS:
+            if pattern.search(text):
+                hits.append({"file": path.name, "kind": kind})
+    return {"schema": SCHEMA_REPORT, "kind": "scan", "files": [p.name for p in paths], "hits": hits,
+            "result": "PASS" if not hits else "FAIL"}
+
+
+def sanitize_reconcile(report: dict[str, Any]) -> dict[str, Any]:
+    """Counts only: job ids and message ids stay in the local, protected report."""
+    obs = report["observed"]
+    return {"schema": SCHEMA_REPORT, "kind": "reconcile-sanitized", "createdAt": report["createdAt"],
+            "counts": {k: (len(v) if isinstance(v, list) else v) for k, v in obs.items() if k != "readAt"},
+            "findings": report["findings"], "proposedActionCounts":
+                {a: sum(1 for x in report["proposedActions"] if x["action"] == a)
+                 for a in sorted({x["action"] for x in report["proposedActions"]})},
+            "result": report["result"]}
 
 
 # ----------------------------------------------------------------- restore
@@ -465,6 +667,9 @@ def restore(archive: Path, manifest_path: Path, target_dsn: str, workdir: Path,
     require_tool("psql")
     started = time.monotonic()
     verification = verify_archive(archive, manifest_path)
+    if not verification["restorable"]:
+        raise DlrError(f"archive format '{verification['format']}' is not restorable by this tool: stop, do not "
+                       "improvise; see DATABASE_RESTORE_RUNBOOK.md 'Unsupported format'")
     workdir.mkdir(parents=True, exist_ok=True)
     if any(workdir.iterdir()):
         raise DlrError("restore workdir must be empty (no overwrite)")
@@ -490,23 +695,15 @@ def restore(archive: Path, manifest_path: Path, target_dsn: str, workdir: Path,
                                "-d", target_dsn, str(archive)], stdout=fh, stderr=subprocess.STDOUT, timeout=7200)
     restore_seconds = round(time.monotonic() - t0, 2)
     lines = log.read_text(errors="replace").splitlines()
-    errors = [ln for ln in lines if "error:" in ln.lower() and not ln.lower().startswith("pg_restore: warning")]
-    patterns = [re.compile(x) for x in allowed_errors]
-    unexpected = []
-    for i, ln in enumerate(lines):
-        if ln not in errors:
-            continue
-        context = " ".join(lines[i:i + 3])  # pg_restore prints the failing command on the next lines
-        if not any(pt.search(context) for pt in patterns):
-            unexpected.append(re.sub(r"\s+", " ", context)[:300])
+    classified = classify_restore_errors(lines, allowed_errors)
     report = {"schema": SCHEMA_REPORT, "kind": "restore", "createdAt": now_utc(),
               "archive": verification, "excludedData": sorted(dropped),
-              "pgRestoreExitCode": proc.returncode, "errorCount": len(errors),
-              "allowedErrorPatterns": list(allowed_errors), "unexpectedErrorCount": len(unexpected),
-              "unexpectedErrors": unexpected[:40],
-              "errorsSample": [re.sub(r"\s+", " ", e)[:240] for e in errors[:40]],
+              "pgRestoreExitCode": proc.returncode, "errorCount": classified["errorCount"],
+              "errorsByClass": classified["byClass"], "blockingErrorCount": classified["blockingCount"],
+              "blockingErrors": classified["blocking"], "extraAllowedPatterns": list(allowed_errors),
+              "unexpectedErrorCount": classified["blockingCount"],
               "timings": {"restoreSeconds": restore_seconds, "totalSeconds": round(time.monotonic() - started, 2)}}
-    report["result"] = "PASS" if not unexpected else "FAIL"
+    report["result"] = "PASS" if not classified["blockingCount"] else "FAIL"
     write_json_new(workdir / "restore-report.json", report)
     return report
 
@@ -677,8 +874,14 @@ def storage_check(dsn: str, objects_dir: Path, bucket: str = "demos") -> dict[st
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    c = sub.add_parser("compose"); c.add_argument("kind", choices=["summary", "objects", "rowcounts"])
+    c = sub.add_parser("compose")
+    c.add_argument("kind", choices=["summary", "objects", "rowcounts", "objects-rows", "rowcounts-rows"])
     c.add_argument("--category")
+    c.add_argument("--no-guard", action="store_true", help="omit the READ ONLY transaction wrapper")
+    df = sub.add_parser("detect-format"); df.add_argument("--archive", type=Path, required=True)
+    pc = sub.add_parser("post-restore-check"); pc.add_argument("--dsn", required=True)
+    pc.add_argument("--require-pre-request", action="store_true"); pc.add_argument("--out", type=Path)
+    sc = sub.add_parser("scan-reports"); sc.add_argument("files", type=Path, nargs="+")
     g = sub.add_parser("ingest"); g.add_argument("--summary", type=Path, required=True)
     g.add_argument("--objects", type=Path, required=True); g.add_argument("--rowcounts", type=Path)
     g.add_argument("--label", required=True); g.add_argument("--out", type=Path, required=True)
@@ -697,6 +900,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--workdir", type=Path, required=True); r.add_argument("--jobs", type=int, default=2)
     r.add_argument("--allow-error", action="append", default=[], help="regex of an expected pg_restore error")
     q = sub.add_parser("reconcile"); q.add_argument("--dsn", required=True); q.add_argument("--out", type=Path)
+    q.add_argument("--sanitized-out", type=Path, help="counts only, safe to share")
     pr = sub.add_parser("pgmq-repair"); pr.add_argument("--dsn", required=True)
     pr.add_argument("--queue", default="demo_parse"); pr.add_argument("--min-next-id", type=int, default=0)
     pr.add_argument("--apply", action="store_true"); pr.add_argument("--out", type=Path)
@@ -706,10 +910,24 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     try:
         if args.cmd == "compose":
-            print(" ".join(compose(args.kind, category=args.category).split()))
+            sql = compose(args.kind, category=args.category)
+            print(" ".join(sql.split()) if args.no_guard else guard(sql))
+            return 0
+        if args.cmd == "detect-format":
+            print(json.dumps({"format": detect_format(args.archive),
+                              "restorable": detect_format(args.archive) in RESTORABLE_FORMATS}))
             return 0
         if args.cmd == "ingest":
             def first(path: Path) -> Any:
+                if path.suffix.lower() == ".csv":
+                    import csv
+                    with path.open(newline="") as fh:
+                        rows = list(csv.DictReader(fh))
+                    if rows and {"category", "key", "hash"} <= set(rows[0]):
+                        return {f"{r['category']} {r['key']}": r["hash"] for r in rows}
+                    if rows and {"relation", "row_count"} <= set(rows[0]):
+                        return {r["relation"]: int(r["row_count"]) for r in rows}
+                    raise DlrError(f"{path.name}: unrecognised CSV columns")
                 data = load_json(path)
                 # Accept either the bare value or a query-tool result {"rows":[{"<col>": value}]}.
                 if isinstance(data, dict) and "rows" in data:
@@ -736,10 +954,20 @@ def main(argv: list[str] | None = None) -> int:
             result = reconcile(args.dsn)
             if args.out:
                 write_json_new(args.out, result)
+            if args.sanitized_out:
+                write_json_new(args.sanitized_out, sanitize_reconcile(result))
+            if args.out or args.sanitized_out:
+                result = sanitize_reconcile(result)  # never print job ids to the terminal or a log
         elif args.cmd == "pgmq-repair":
             result = pgmq_repair(args.dsn, args.queue, args.min_next_id, args.apply, args.owner)
             if args.out:
                 write_json_new(args.out, result)
+        elif args.cmd == "post-restore-check":
+            result = post_restore_check(args.dsn, args.require_pre_request)
+            if args.out:
+                write_json_new(args.out, result)
+        elif args.cmd == "scan-reports":
+            result = scan_reports(args.files)
         elif args.cmd == "storage-check":
             result = storage_check(args.dsn, args.objects_dir)
             if args.out:

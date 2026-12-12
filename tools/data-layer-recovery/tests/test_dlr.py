@@ -196,6 +196,54 @@ class PureTests(unittest.TestCase):
         self.assertEqual((r["result"], r["equivalentAfterNormalisation"]), ("PASS", ["constraint public.t.c"]))
         self.assertEqual(dlr.compare(a, c, False)["result"], "FAIL")
 
+    def test_guarded_sql_is_a_read_only_transaction(self):
+        for kind in ("summary", "objects", "rowcounts", "objects-rows", "rowcounts-rows"):
+            sql = dlr.guard(dlr.compose(kind))
+            self.assertTrue(sql.startswith("BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;"))
+            self.assertTrue(sql.endswith("; COMMIT;"))
+
+    def test_restore_error_classification_and_redaction(self):
+        lines = [
+            'pg_restore: error: could not execute query: ERROR:  extension "pg_cron" must be loaded via shared_preload_libraries',
+            "Command was: CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;",
+            'pg_restore: error: could not execute query: ERROR:  role "sandbox_exec" does not exist',
+            "Command was: GRANT SELECT ON TABLE public.x TO sandbox_exec;",
+            'pg_restore: error: COPY failed for table "profiles": ERROR:  duplicate key value violates unique constraint "p_key"',
+            "DETAIL:  Key (email)=(someone@example.com) already exists.",
+            'pg_restore: error: could not execute query: ERROR:  something nobody expected',
+        ]
+        r = dlr.classify_restore_errors(lines)
+        self.assertEqual(r["errorCount"], 4)
+        self.assertEqual(r["blockingCount"], 2)
+        joined = " ".join(r["blocking"])
+        self.assertNotIn("someone@example.com", joined)
+        self.assertIn("[unclassified]", joined)
+        self.assertIn("[data: a row could not be loaded]", joined)
+        self.assertEqual(dlr.classify_restore_errors(lines[:4])["blockingCount"], 0)
+
+    def test_scan_reports_and_sanitized_reconcile(self):
+        with tempfile.TemporaryDirectory() as d:
+            ok, bad, hashf = Path(d) / "ok.json", Path(d) / "bad.json", Path(d) / "h.json"
+            ok.write_text(json.dumps({"user": "j_live@lab.invalid", "count": 3}))
+            bad.write_text(json.dumps({"user": "player@gmail.com"}))
+            hashf.write_text("$2a$10$" + "a" * 53)
+            self.assertEqual(dlr.scan_reports([ok])["result"], "PASS")
+            self.assertEqual(dlr.scan_reports([bad])["result"], "FAIL")
+            self.assertEqual(dlr.scan_reports([hashf])["hits"][0]["kind"], "bcrypt hash")
+        rep = {"createdAt": "t", "observed": {"pendingWithoutMessage": ["00000000-0000-0000-0000-0000000000b2"],
+               "jobsByStatus": {"pending": 1}, "readAt": "x"}, "findings": ["pendingWithoutMessage"],
+               "proposedActions": [{"job": "00000000-0000-0000-0000-0000000000b2", "action": "redispatch"}],
+               "result": "ACTION_REQUIRED"}
+        san = json.dumps(dlr.sanitize_reconcile(rep))
+        self.assertNotIn("0000000000b2", san)
+        self.assertIn('"pendingWithoutMessage": 1', san)
+
+    def test_compare_fails_on_different_search_path(self):
+        a = self._inv({"table public.a": "1"})
+        b = self._inv({"table public.a": "1"})
+        a["summary"]["searchPath"], b["summary"]["searchPath"] = '"$user", public, extensions', "public"
+        self.assertEqual(dlr.compare(a, b, False)["result"], "FAIL")
+
     def test_cli_returns_nonzero_and_json_on_error(self):
         out = subprocess.run([sys.executable, str(HERE.parent / "dlr.py"), "verify-archive", "--archive",
                               "/nonexistent.dump", "--manifest", "/nonexistent.json"], capture_output=True, text=True)
@@ -300,6 +348,58 @@ class DatabaseTests(unittest.TestCase):
         cmp = dlr.compare(json.loads(self.src_inv.read_text()), json.loads(inv.read_text()), True)
         self.assertEqual(cmp["result"], "FAIL")
         self.assertIn("public.demo_jobs", cmp["rowcounts"]["differences"])
+
+    def test_formats_detected_and_non_restorable_refused(self):
+        tar = self.tmp / "src.tar"
+        plain = self.tmp / "src.sql"
+        gz = self.tmp / "src.dump.gz"
+        subprocess.run(["pg_dump", "-Ft", "-d", self.c.dsn(), "-f", str(tar)], check=True)
+        subprocess.run(["pg_dump", "-Fp", "-d", self.c.dsn(), "-f", str(plain)], check=True)
+        import gzip
+        gz.write_bytes(gzip.compress(self.dump.read_bytes()))
+        self.assertEqual([dlr.detect_format(x) for x in (self.dump, tar, gz, plain)],
+                         ["custom", "tar", "gzip", "plain-sql"])
+        mt = dlr.archive_manifest(tar, self.tmp / "tar.manifest.json", "tar", None)
+        self.assertTrue(mt["restorable"])
+        self.assertTrue(dlr.verify_archive(tar, self.tmp / "tar.manifest.json")["ok"])
+        mg = dlr.archive_manifest(gz, self.tmp / "gz.manifest.json", "gz", None)
+        self.assertEqual((mg["format"], mg["restorable"], mg["toc"]), ("gzip", False, None))
+        self.c.sql("postgres", "create database r7")
+        with self.assertRaisesRegex(dlr.DlrError, "not restorable"):
+            dlr.restore(gz, self.tmp / "gz.manifest.json", self.c.dsn("r7"), self.tmp / "w7")
+
+    def test_guard_rejects_writes(self):
+        out = subprocess.run(["psql", "-X", "-Atq", "-d", self.c.dsn(), "-c",
+                              dlr.guard("INSERT INTO public.matches VALUES (gen_random_uuid())")],
+                             capture_output=True, text=True)
+        self.assertIn("read-only transaction", out.stderr)
+
+    def test_post_restore_check(self):
+        self.c.sql("postgres", "create database r8")
+        r = dlr.post_restore_check(self.c.dsn("r8"))
+        self.assertEqual(r["result"], "PASS", r)
+        self.assertIn("restore into a separate database", " ".join(dlr.post_restore_check(self.c.dsn())["problems"]))
+        self.c.sql("r8", "create schema net; create table net.http_request_queue (id int); insert into net.http_request_queue values (1)")
+        self.assertIn("pg_net has queued outbound requests", dlr.post_restore_check(self.c.dsn("r8"))["problems"])
+
+    def test_ingest_csv_exports(self):
+        objs = self.tmp / "objects.csv"
+        rows = self.tmp / "rowcounts.csv"
+        src = json.loads(self.src_inv.read_text())
+        with objs.open("w") as f:
+            f.write("category,key,hash\n")
+            for k, v in src["objects"].items():
+                cat, key = k.split(" ", 1)
+                f.write(f'{cat},"{key}",{v}\n')
+        with rows.open("w") as f:
+            f.write("relation,row_count\n" + "".join(f"{k},{v}\n" for k, v in src["rowcounts"].items()))
+        summ = self.tmp / "summary.json"
+        summ.write_text(json.dumps(src["summary"]))
+        out = self.tmp / "ingested.json"
+        rc = dlr.main(["ingest", "--summary", str(summ), "--objects", str(objs), "--rowcounts", str(rows),
+                       "--label", "csv", "--out", str(out)])
+        self.assertEqual(rc, 0)
+        self.assertEqual(dlr.compare(src, json.loads(out.read_text()), True)["result"], "PASS")
 
     def test_pgmq_repair_restores_identity_sequence_and_registration(self):
         """Mirrors production: the restored queue table has rows but no identity and no registration."""
