@@ -137,7 +137,9 @@ export async function runBrowserOfficialParse(
     const message = await new Promise<
       Extract<import("./browserOfficial.protocol").OfficialWorkerMessage, { type: "RESULT" }>
     >((resolve, reject) => {
+      // Module Worker: Pyodide 314 refuses classic Workers.
       const current = new Worker(new URL("./browserOfficial.worker.ts", import.meta.url), {
+        type: "module",
         name: "gamepro-browser-official-parser",
       });
       worker = current;
@@ -177,6 +179,8 @@ export async function runBrowserOfficialParse(
                   : data.stage === "WASM"
                     ? "CLIENT_WASM_LOAD_FAILED"
                     : "CLIENT_PARSE_FAILED",
+              // Diagnostic: a fixed stage name + an identifier-shaped kind, never free text.
+              `${data.stage}:${data.kind}`,
             ),
           );
         else resolve(data);

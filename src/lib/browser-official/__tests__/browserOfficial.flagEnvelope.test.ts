@@ -144,7 +144,7 @@ describe("browser official envelope", () => {
     await expect(build(hot({ contract_version: 2 }))).rejects.toMatchObject({
       code: "ENVELOPE_CONTRACT_MISMATCH",
     });
-    const missing = hot();
+    const missing: Record<string, unknown> = hot();
     delete missing["rounds"];
     await expect(build(missing)).rejects.toMatchObject({ code: "HOT_SECTION_MISSING" });
     await expect(build(hot({ rounds: ["x".repeat(9 * 1024 * 1024)] }))).rejects.toMatchObject({

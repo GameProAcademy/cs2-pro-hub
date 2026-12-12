@@ -1,5 +1,6 @@
 /**
- * P5 — the browser Worker of the official-pipeline runner (classic Worker: importScripts).
+ * P5 — the browser Worker of the official-pipeline runner (module Worker: Pyodide 314 refuses
+ * classic Workers).
  *
  * One run per Worker; the service terminates it at the end, on timeout and on cancel (the
  * only reliable way to stop CPU-bound Python). Steps, each fail-closed:
@@ -40,7 +41,6 @@ type PyodideInstance = PyodideLike & {
 };
 
 type WorkerScope = typeof globalThis & {
-  importScripts(...urls: string[]): void;
   loadPyodide?: (options: {
     indexURL: string;
     stdout?: (s: string) => void;
@@ -118,16 +118,19 @@ async function run(request: OfficialRunRequest) {
   const t1 = performance.now();
 
   stage("PYODIDE");
+  let loadPyodide: NonNullable<WorkerScope["loadPyodide"]>;
   try {
-    scope.importScripts(base + "pyodide.js");
+    const mod = (await import(/* @vite-ignore */ base + "pyodide.mjs")) as {
+      loadPyodide?: WorkerScope["loadPyodide"];
+    };
+    if (typeof mod.loadPyodide !== "function") throw new Error("PyodideUnavailable");
+    loadPyodide = mod.loadPyodide;
   } catch {
     throw new StageError("PYODIDE", "PyodideScriptFailed");
   }
-  if (typeof scope.loadPyodide !== "function")
-    throw new StageError("PYODIDE", "PyodideUnavailable");
   let py: PyodideInstance;
   try {
-    py = await scope.loadPyodide({ indexURL: base, stdout: () => {}, stderr: () => {} });
+    py = await loadPyodide({ indexURL: base, stdout: () => {}, stderr: () => {} });
   } catch {
     throw new StageError("PYODIDE", "PyodideLoadFailed");
   }
@@ -157,7 +160,7 @@ async function run(request: OfficialRunRequest) {
       }),
     );
     try {
-      scope.importScripts(glueUrl);
+      await import(/* @vite-ignore */ glueUrl);
     } finally {
       URL.revokeObjectURL(glueUrl);
     }
