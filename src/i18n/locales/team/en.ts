@@ -989,4 +989,6 @@ export const teamEn = {
   "team.scout.card.languages": "Languages",
   "team.scout.card.profile": "View profile",
   "team.scout.card.none": "Not set",
+  "team.tryout.card.result": "Result",
+  "team.tryout.card.status": "Tryout status",
 } as const;

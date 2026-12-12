@@ -116,9 +116,9 @@ describe("/team/scout filters", () => {
 
 describe("/team/scout player card", () => {
   const scout = read("src/components/team/TeamScout.tsx");
-  it("header grid: phones photo·identity·star then the two tiles; md: photo·identity·tiles·star", () => {
+  it("header grid follows the card width: photo·identity·star then the tiles; wide: one row", () => {
     expect(scout).toContain("[grid-template-areas:'photo_id_star''stats_stats_stats']");
-    expect(scout).toContain("md:[grid-template-areas:'photo_id_stats_star']");
+    expect(scout).toContain("@3xl:[grid-template-areas:'photo_id_stats_star']");
     expect(scout).toContain(
       'className="grid grid-cols-2 gap-2 [grid-area:stats]" data-scout-metrics',
     );
@@ -126,8 +126,8 @@ describe("/team/scout player card", () => {
   });
 
   it("photo, role badge, flags, labelled sections, fit meter and breakdown", () => {
-    expect(scout).toContain("source={p.avatarUrl ?? null}");
-    expect(scout).toContain("data-scout-role-badge");
+    expect(scout).toMatch(/<HudPhoto\s+src=\{p\.avatarUrl\}\s+name=\{nick\}/);
+    expect(read("src/components/team/HudCard.tsx")).toContain("data-hud-badge");
     expect(scout).toContain("<CountryFlag code={p.country} />");
     expect(scout).toContain("<LanguageName code={l} />");
     expect(scout).toContain("meter={p.fit.fit}");
@@ -139,20 +139,63 @@ describe("/team/scout player card", () => {
   it("touch-size actions; invite full width on phones; compare keeps its limit", () => {
     expect(scout).toContain("data-scout-actions");
     expect(scout).toContain(
-      "col-span-2 min-h-10 border-primary bg-primary px-5 text-primary-foreground sm:col-span-1",
+      "col-span-2 min-h-10 border-primary bg-primary px-5 text-primary-foreground @lg:col-span-1",
     );
     expect(scout).toContain("disabled={!compared && compareFull}");
   });
 });
 
-describe("players' photos", () => {
+describe("UX 1.1 — players' nick and photo always shown to the team", () => {
   const fns = read("src/lib/team/teamScout.functions.ts");
-  it("signed server-side, own avatar file only, public-profile players only", () => {
-    expect(fns).toContain("if (!r.avatar_url || r.avatar_url !== ownAvatarPath(r.id)) return;");
-    expect(fns).toContain('.from("avatars")');
-    expect(fns).toContain("avatarUrl: avatarUrls.get(uid) ?? null,");
-    // the list the photos come from is filtered to public profiles
+  const finder = read("src/lib/team/teamFinder.functions.ts");
+  const ident = read("src/lib/team/playerIdentity.server.ts");
+  it("one server helper: canonical nick, own avatar file only, signed 10 min", () => {
+    expect(ident).toContain('import { canonicalNick } from "@/lib/playerNick";');
+    expect(ident).toContain("if (a?.avatar_url && a.avatar_url === ownAvatarPath(id)) {");
+    expect(ident).toContain('.from("avatars")');
+    expect(ident).toContain(".createSignedUrl(a.avatar_url, 600)");
+    // only nick and photo URL leave the helper
+    expect(ident).toMatch(
+      /export interface PlayerIdentity \{[^}]*nickname: string;[^}]*avatarUrl: string \| null;\s*\}/,
+    );
+  });
+  it("scout, tryouts and applications use it", () => {
+    expect(fns).toContain("avatarUrl: identity.get(uid)?.avatarUrl ?? null,");
+    expect(fns).toContain(
+      'nickname: identity.get(uid)?.nickname || ((p["nickname"] as string | null) ?? ""),',
+    );
+    expect(fns).toContain('avatarUrl: identity.get(r["user_id"] as string)?.avatarUrl ?? null,');
+    expect(finder).toContain(
+      'avatarUrl: identity.get(a["applicant_user_id"] as string)?.avatarUrl ?? null,',
+    );
+    // who is LISTED in the scout is unchanged: LFT on and a public profile
     expect(fns).toContain('.eq("public_profile", true)');
+  });
+});
+
+describe("UX 1.1 — two cards per row; tryout and application cards", () => {
+  const scout = read("src/components/team/TeamScout.tsx");
+  const recruit = read("src/components/team/TeamRecruit.tsx");
+  const hud = read("src/components/team/HudCard.tsx");
+  it("player, tryout and application lists are two columns on desktop", () => {
+    expect(scout).toContain('<ul className="grid gap-3 xl:grid-cols-2" data-scout-list>');
+    expect(scout).toContain('<ul className="grid gap-3 xl:grid-cols-2" data-tryout-list>');
+    expect(recruit).toContain('<ul className="grid gap-3 xl:grid-cols-2" data-application-list>');
+  });
+  it("cards are size containers, so their layout follows the card width", () => {
+    expect(hud).toContain('"@container group/card relative min-w-0 overflow-hidden rounded-xl');
+  });
+  it("tryout card: photo with role badge, nick, date, result and status groups", () => {
+    expect(scout).toContain("<HudPhoto src={r.avatarUrl} name={r.nickname}");
+    expect(scout).toContain("data-tryout-nick");
+    expect(scout).toContain("<time dateTime={r.scheduledAt}>");
+    expect(scout).toContain('t("team.tryout.card.result")');
+    expect(scout).toContain('t("team.tryout.card.status")');
+    expect(scout).toContain("aria-pressed={r.status === st}");
+  });
+  it("application card: photo and nick side by side", () => {
+    expect(recruit).toContain("<HudPhoto src={a.applicant.avatarUrl} name={nick} size={56} />");
+    expect(recruit).toContain("data-application-nick");
   });
 });
 

@@ -6,12 +6,12 @@
  */
 import { compareFull, toggleCompare } from "@/lib/team/scoutCompare";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Star } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { CalendarClock, Check, ChevronDown, Star } from "lucide-react";
+import { useState } from "react";
 
 import { CountryFlag } from "@/components/common/CountryFlag";
-import { UserAvatar } from "@/components/common/UserAvatar";
 import { DayChips, PeriodChips, RoleChips } from "@/components/team/FinderChips";
+import { HudCard, HudPhoto, Section, StatTile } from "@/components/team/HudCard";
 import { LanguageName } from "@/components/team/LanguageName";
 import { SCOUT_START, ScoutFilterBar, type ScoutUiFilters } from "@/components/team/ScoutFilters";
 import { useT, type TranslationKey } from "@/i18n";
@@ -139,67 +139,13 @@ function FitWhy({ p }: { p: ScoutPlayer }) {
   );
 }
 
-/** A HUD stat tile (score / affinity). */
-function StatTile({
-  label,
-  value,
-  meter,
-  accent = false,
-  dataAttr,
-}: {
-  label: string;
-  value: string;
-  /** 0–100: draws a lime bar under the value. */
-  meter?: number | null;
-  accent?: boolean;
-  dataAttr: Record<string, string>;
-}) {
-  return (
-    <div
-      className={cn(
-        "relative min-w-0 overflow-hidden rounded-lg border px-3 py-2",
-        accent ? "border-primary/50 bg-primary/10" : "border-border bg-background/40",
-      )}
-      {...dataAttr}
-    >
-      <span className="block truncate font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-        {label}
-      </span>
-      <span
-        className={cn(
-          "block font-display text-2xl font-bold leading-tight tabular-nums",
-          accent ? "text-primary" : "text-foreground",
-        )}
-      >
-        {value}
-      </span>
-      {meter !== undefined ? (
-        <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-border">
-          <span
-            className="block h-full rounded-full bg-primary"
-            style={{ width: `${Math.max(0, Math.min(100, meter ?? 0))}%` }}
-          />
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-function Section({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      {children}
-    </div>
-  );
-}
-
 /**
  * Scout player card — CS2 gamer layout (UX mobile 1.0 follow-up): photo with the main role, nick,
  * status, region and country flag; HUD tiles for CS2 PRO Score and Afinidade (with a meter);
  * roles, availability, maps and languages (flag + name) as labelled sections; the fit breakdown
- * collapsible; touch-size actions. Phones: photo · identity · star, then the two tiles side by
- * side; from `md`: photo · identity · tiles · star in one header row. Data and actions unchanged.
+ * collapsible; touch-size actions. UX 1.1: the layout follows the card's own width (container
+ * queries), so the cards sit two per row on desktop: photo · nick · star, then the two tiles; a
+ * wide card (one column) puts the tiles in the header row. Data and actions unchanged.
  */
 function PlayerCard({
   p,
@@ -266,45 +212,26 @@ function PlayerCard({
   const nick = p.nickname || `${t("team.member.unnamed")} ${p.publicId}`;
   const none = <span className="text-sm text-muted-foreground">{t("team.scout.card.none")}</span>;
   return (
-    <li
-      className="group/card relative overflow-hidden rounded-xl border border-border bg-card bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_7%,transparent),transparent_42%)] transition-colors hover:border-primary/40"
-      data-scout-player
+    <HudCard
+      edge={p.fit.fit === null ? 0.25 : 0.25 + (p.fit.fit / 100) * 0.75}
+      attrs={{ "data-scout-player": "" }}
     >
-      {/* HUD accents: a lime edge whose strength follows the affinity, and a corner bracket. */}
-      <span
-        aria-hidden
-        className="absolute inset-y-0 left-0 w-1 bg-primary"
-        style={{ opacity: p.fit.fit === null ? 0.25 : 0.25 + (p.fit.fit / 100) * 0.75 }}
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-2 top-2 size-6 rounded-tr-md border-r-2 border-t-2 border-primary/50"
-      />
-      <div className="space-y-4 p-4 pl-5 md:p-5 md:pl-6">
+      <div className="space-y-4 p-4 pl-5 @2xl:p-5 @2xl:pl-6">
         <div
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 [grid-template-areas:'photo_id_star''stats_stats_stats'] md:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)_auto] md:gap-4 md:[grid-template-areas:'photo_id_stats_star']"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 [grid-template-areas:'photo_id_star''stats_stats_stats'] @3xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)_auto] @3xl:gap-4 @3xl:[grid-template-areas:'photo_id_stats_star']"
           data-scout-card-head
         >
-          <div className="relative [grid-area:photo]">
-            <UserAvatar
-              source={p.avatarUrl ?? null}
+          <div className="[grid-area:photo]">
+            <HudPhoto
+              src={p.avatarUrl}
               name={nick}
-              size={64}
-              className="ring-2 ring-primary/40 ring-offset-2 ring-offset-card"
+              badge={p.primaryRole ? roleLabel(p.primaryRole) : null}
             />
-            {p.primaryRole ? (
-              <span
-                className="absolute -bottom-2 left-1/2 max-w-[7rem] -translate-x-1/2 truncate rounded border border-primary/60 bg-card px-1.5 font-mono text-xs font-bold uppercase leading-5 tracking-wide text-primary"
-                data-scout-role-badge
-              >
-                {roleLabel(p.primaryRole)}
-              </span>
-            ) : null}
           </div>
           <div className="min-w-0 [grid-area:id]">
             <a
               href={`/p/${p.publicId}`}
-              className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary md:text-xl"
+              className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary @2xl:text-xl"
               data-scout-nick
             >
               {nick}
@@ -363,7 +290,7 @@ function PlayerCard({
           </button>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2" data-scout-card-body>
+        <div className="grid gap-4 @xl:grid-cols-2" data-scout-card-body>
           <Section label={t("team.scout.card.roles")}>
             {roles.length ? (
               <RoleChips roles={roles} selected={p.primaryRole ? [p.primaryRole] : []} />
@@ -434,14 +361,14 @@ function PlayerCard({
 
         {/* Touch-size actions; phones: Convidar full width, then Comparar and Marcar tryout. */}
         <div
-          className="grid grid-cols-2 gap-2 border-t border-border/70 pt-4 sm:flex sm:flex-wrap sm:items-center"
+          className="grid grid-cols-2 gap-2 border-t border-border/70 pt-4 @lg:flex @lg:flex-wrap @lg:items-center"
           data-scout-actions
         >
           <button
             type="button"
             className={cn(
               btn,
-              "col-span-2 min-h-10 border-primary bg-primary px-5 text-primary-foreground sm:col-span-1",
+              "col-span-2 min-h-10 border-primary bg-primary px-5 text-primary-foreground @lg:col-span-1",
             )}
             onClick={() => invite.mutate()}
             disabled={invite.isPending}
@@ -457,7 +384,7 @@ function PlayerCard({
               btn,
               "min-h-10 inline-flex items-center justify-center gap-2",
               compared ? "border-primary bg-primary/15 text-primary" : "border-border",
-              canTryout ? "" : "col-span-2 sm:col-span-1",
+              canTryout ? "" : "col-span-2 @lg:col-span-1",
             )}
             data-scout-compare
           >
@@ -483,7 +410,7 @@ function PlayerCard({
           ) : null}
           <a
             href={`/p/${p.publicId}`}
-            className="col-span-2 inline-flex min-h-10 items-center justify-center text-sm font-semibold text-muted-foreground hover:text-primary sm:col-span-1 sm:ml-auto"
+            className="col-span-2 inline-flex min-h-10 items-center justify-center text-sm font-semibold text-muted-foreground hover:text-primary @lg:col-span-1 @lg:ml-auto"
           >
             {t("team.scout.card.profile")} →
           </a>
@@ -512,11 +439,11 @@ function PlayerCard({
         {done ? <p className="text-sm text-primary">{done}</p> : null}
         <ErrorLine code={error} />
       </div>
-    </li>
+    </HudCard>
   );
 }
 
-function TryoutRow({ r }: { r: TeamTryoutRow }) {
+function TryoutCard({ r }: { r: TeamTryoutRow }) {
   const t = useT();
   const qc = useQueryClient();
   const [notes, setNotes] = useState(r.notes);
@@ -537,58 +464,115 @@ function TryoutRow({ r }: { r: TeamTryoutRow }) {
         ? (setError(null), void qc.invalidateQueries({ queryKey: ["team", "tryouts"] }))
         : setError(x.error),
   });
+  const roleLabel = (x: string) =>
+    t(x === "coach" ? "team.coach" : (`team.role.${x}` as TranslationKey));
+  const resultTone =
+    r.result === "approved"
+      ? "border-primary/60 bg-primary/10 text-primary"
+      : r.result === "rejected"
+        ? "border-destructive/60 bg-destructive/10 text-destructive"
+        : "border-border text-muted-foreground";
+  const nickEl = r.publicId ? (
+    <a
+      href={`/p/${r.publicId}`}
+      className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary"
+      data-tryout-nick
+    >
+      {r.nickname}
+    </a>
+  ) : (
+    <span
+      className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground"
+      data-tryout-nick
+    >
+      {r.nickname}
+    </span>
+  );
   return (
-    <li className="space-y-2 rounded-lg border border-border p-3" data-tryout={r.status}>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="font-semibold text-foreground">{r.nickname}</span>
-        <span className="text-muted-foreground">{new Date(r.scheduledAt).toLocaleString()}</span>
-        {r.role ? <RoleChips roles={[r.role]} selected={[r.role]} /> : null}
-        <span
-          className="rounded-full border border-primary/50 px-3 py-1 text-xs font-semibold uppercase text-primary"
-          data-tryout-result={r.result}
-        >
-          {t(`team.tryout.result.${r.result}` as TranslationKey)}
-        </span>
-        <span className="ml-auto rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase">
-          {t(`team.tryout.status.${r.status}` as TranslationKey)}
-        </span>
+    <HudCard
+      edge={r.result === "approved" ? 1 : r.result === "rejected" ? 0.25 : 0.55}
+      attrs={{ "data-tryout": r.status, "data-tryout-card": "" }}
+    >
+      <div className="space-y-4 p-4 pl-5">
+        {/* Photo · nick · date, with the result and the status on the right. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 pr-6">
+          <HudPhoto src={r.avatarUrl} name={r.nickname} badge={r.role ? roleLabel(r.role) : null} />
+          <div className="min-w-0 space-y-1.5">
+            {nickEl}
+            <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <CalendarClock className="size-4 text-primary" aria-hidden />
+              <time dateTime={r.scheduledAt}>{new Date(r.scheduledAt).toLocaleString()}</time>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <span
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-wide",
+                  resultTone,
+                )}
+                data-tryout-result={r.result}
+              >
+                {t(`team.tryout.result.${r.result}` as TranslationKey)}
+              </span>
+              <span className="rounded-full border border-border px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-foreground">
+                {t(`team.tryout.status.${r.status}` as TranslationKey)}
+              </span>
+            </div>
+          </div>
+        </div>
+        <input
+          className={field}
+          value={notes}
+          maxLength={1000}
+          placeholder={t("team.tryout.notes")}
+          aria-label={t("team.tryout.notes")}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+        <Section label={t("team.tryout.card.result")}>
+          <div className="grid grid-cols-2 gap-2">
+            {(["approved", "rejected"] as const).map((res) => (
+              <button
+                key={res}
+                type="button"
+                className={cn(
+                  btn,
+                  "min-h-10",
+                  res === "approved"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border",
+                )}
+                onClick={() => result.mutate(res)}
+                disabled={result.isPending || r.result !== "pending"}
+              >
+                {t(`team.tryout.do.${res}` as TranslationKey)}
+              </button>
+            ))}
+          </div>
+        </Section>
+        <Section label={t("team.tryout.card.status")}>
+          <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4" role="group">
+            {(["done", "no_show", "cancelled", "scheduled"] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                aria-pressed={r.status === st}
+                className={cn(
+                  btn,
+                  "min-h-10 px-2",
+                  r.status === st
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border text-foreground",
+                )}
+                onClick={() => upd.mutate(st)}
+                disabled={upd.isPending}
+              >
+                {t(`team.tryout.status.${st}` as TranslationKey)}
+              </button>
+            ))}
+          </div>
+        </Section>
+        <ErrorLine code={error} />
       </div>
-      <input
-        className={field}
-        value={notes}
-        maxLength={1000}
-        placeholder={t("team.tryout.notes")}
-        onChange={(e) => setNotes(e.target.value)}
-      />
-      <div className="flex flex-wrap gap-2">
-        {(["approved", "rejected"] as const).map((res) => (
-          <button
-            key={res}
-            type="button"
-            className={cn(
-              btn,
-              res === "approved" ? "border-primary text-primary" : "border-border",
-            )}
-            onClick={() => result.mutate(res)}
-            disabled={result.isPending || r.result !== "pending"}
-          >
-            {t(`team.tryout.do.${res}` as TranslationKey)}
-          </button>
-        ))}
-        {(["done", "no_show", "cancelled", "scheduled"] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={cn(btn, "border-border", r.status === s && "border-primary text-primary")}
-            onClick={() => upd.mutate(s)}
-            disabled={upd.isPending}
-          >
-            {t(`team.tryout.status.${s}` as TranslationKey)}
-          </button>
-        ))}
-      </div>
-      <ErrorLine code={error} />
-    </li>
+    </HudCard>
   );
 }
 
@@ -683,7 +667,7 @@ export function TeamScout({ teamId }: { teamId: string }) {
       {q.isLoading ? (
         <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
       ) : page?.players.length ? (
-        <ul className="space-y-3" data-scout-list>
+        <ul className="grid gap-3 xl:grid-cols-2" data-scout-list>
           {page.players.map((p) => (
             <PlayerCard
               key={p.publicId}
@@ -706,9 +690,9 @@ export function TeamScout({ teamId }: { teamId: string }) {
         <section className="space-y-3" data-tryouts>
           <h2 className="text-lg font-semibold text-foreground">{t("team.tryout.title")}</h2>
           {tryouts.data?.ok && tryouts.data.data.length ? (
-            <ul className="space-y-2">
+            <ul className="grid gap-3 xl:grid-cols-2" data-tryout-list>
               {tryouts.data.data.map((r) => (
-                <TryoutRow key={r.id} r={r} />
+                <TryoutCard key={r.id} r={r} />
               ))}
             </ul>
           ) : (

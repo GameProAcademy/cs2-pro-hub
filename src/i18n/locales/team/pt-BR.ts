@@ -1008,4 +1008,6 @@ export const teamPtBR = {
   "team.scout.card.languages": "Idiomas",
   "team.scout.card.profile": "Ver perfil",
   "team.scout.card.none": "Não informado",
+  "team.tryout.card.result": "Resultado",
+  "team.tryout.card.status": "Status do tryout",
 } as const;

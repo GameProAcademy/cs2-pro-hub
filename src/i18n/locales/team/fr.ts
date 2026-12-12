@@ -1019,4 +1019,6 @@ export const teamFr = {
   "team.scout.card.languages": "Langues",
   "team.scout.card.profile": "Voir le profil",
   "team.scout.card.none": "Non renseigné",
+  "team.tryout.card.result": "Résultat",
+  "team.tryout.card.status": "Statut du tryout",
 } as const;

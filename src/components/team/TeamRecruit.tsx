@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
+import { HudCard, HudPhoto } from "@/components/team/HudCard";
 import { LanguageName } from "@/components/team/LanguageName";
 import { useT, type TranslationKey } from "@/i18n";
 import { TEAM_LANGUAGES, type TeamErrorCode } from "@/lib/team/teamCore";
@@ -258,93 +259,103 @@ function ApplicationCard({ a }: { a: TeamApplicationRow }) {
     },
   });
   const open = ["sent", "viewed", "in_review", "tryout_invited"].includes(a.status);
+  const nick = a.applicant.nickname || t("team.member.unnamed");
   const btn = "min-h-9 rounded-md border px-3 text-sm font-semibold disabled:opacity-50";
   return (
-    <li
-      className="space-y-3 rounded-xl border border-border bg-card p-4"
-      data-application={a.status}
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        {a.applicant.publicId ? (
-          <a
-            href={`/p/${a.applicant.publicId}`}
-            className="font-semibold text-foreground hover:text-primary"
-          >
-            {a.applicant.nickname ?? t("team.member.unnamed")}
-          </a>
-        ) : (
-          <span className="font-semibold text-foreground">
-            {a.applicant.nickname ?? t("team.member.unnamed")}
-          </span>
-        )}
-        <RoleChips roles={[a.role]} selected={[a.role]} />
-        <span className="ml-auto rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase">
-          {t(`team.app.status.${a.status}` as TranslationKey)}
-        </span>
-      </div>
-      <p className="whitespace-pre-line text-sm text-foreground">{a.message}</p>
-      {a.experience ? <p className="text-sm text-muted-foreground">{a.experience}</p> : null}
-      <div className="flex flex-wrap gap-4">
-        <DayChips days={a.days} />
-        <PeriodChips periods={a.periods} />
-      </div>
-      {open ? (
-        <>
-          <input
-            className={field}
-            placeholder={t("team.rec.notePlaceholder")}
-            value={note}
-            maxLength={500}
-            onChange={(e) => setNote(e.target.value)}
-          />
-          <div className="flex flex-wrap gap-2">
-            {a.status === "sent" ? (
+    <HudCard edge={open ? 0.8 : 0.3} attrs={{ "data-application": a.status }}>
+      <div className="space-y-3 p-4 pl-5">
+        {/* UX 1.1: photo and nick always beside each other (playerIdentity.server.ts). */}
+        <div className="flex items-start gap-3 pr-6">
+          <HudPhoto src={a.applicant.avatarUrl} name={nick} size={56} />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            {a.applicant.publicId ? (
+              <a
+                href={`/p/${a.applicant.publicId}`}
+                className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary"
+                data-application-nick
+              >
+                {nick}
+              </a>
+            ) : (
+              <span
+                className="block break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground"
+                data-application-nick
+              >
+                {nick}
+              </span>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <RoleChips roles={[a.role]} selected={[a.role]} />
+              <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase">
+                {t(`team.app.status.${a.status}` as TranslationKey)}
+              </span>
+            </div>
+          </div>
+        </div>
+        <p className="whitespace-pre-line text-sm text-foreground">{a.message}</p>
+        {a.experience ? <p className="text-sm text-muted-foreground">{a.experience}</p> : null}
+        <div className="flex flex-wrap gap-4">
+          <DayChips days={a.days} />
+          <PeriodChips periods={a.periods} />
+        </div>
+        {open ? (
+          <>
+            <input
+              className={field}
+              placeholder={t("team.rec.notePlaceholder")}
+              value={note}
+              maxLength={500}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            <div className="flex flex-wrap gap-2">
+              {a.status === "sent" ? (
+                <button
+                  type="button"
+                  className={cn(btn, "border-border")}
+                  onClick={() => decide.mutate("viewed")}
+                >
+                  {t("team.rec.markViewed")}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={cn(btn, "border-border")}
-                onClick={() => decide.mutate("viewed")}
+                onClick={() => decide.mutate("in_review")}
               >
-                {t("team.rec.markViewed")}
+                {t("team.rec.inReview")}
               </button>
-            ) : null}
-            <button
-              type="button"
-              className={cn(btn, "border-border")}
-              onClick={() => decide.mutate("in_review")}
-            >
-              {t("team.rec.inReview")}
-            </button>
-            <button
-              type="button"
-              className={cn(btn, "border-border")}
-              onClick={() => decide.mutate("tryout_invited")}
-            >
-              {t("team.rec.tryout")}
-            </button>
-            <button
-              type="button"
-              className={cn(btn, "border-primary/60 text-primary")}
-              onClick={() => decide.mutate("accepted")}
-              data-application-accept
-            >
-              {t("team.rec.accept")}
-            </button>
-            <button
-              type="button"
-              className={cn(btn, "border-destructive/60 text-destructive")}
-              onClick={() => decide.mutate("rejected")}
-            >
-              {t("team.rec.reject")}
-            </button>
-          </div>
-        </>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`team.err.${error}` as TranslationKey)}
-        </p>
-      ) : null}
-    </li>
+              <button
+                type="button"
+                className={cn(btn, "border-border")}
+                onClick={() => decide.mutate("tryout_invited")}
+              >
+                {t("team.rec.tryout")}
+              </button>
+              <button
+                type="button"
+                className={cn(btn, "border-primary/60 text-primary")}
+                onClick={() => decide.mutate("accepted")}
+                data-application-accept
+              >
+                {t("team.rec.accept")}
+              </button>
+              <button
+                type="button"
+                className={cn(btn, "border-destructive/60 text-destructive")}
+                onClick={() => decide.mutate("rejected")}
+              >
+                {t("team.rec.reject")}
+              </button>
+            </div>
+          </>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t(`team.err.${error}` as TranslationKey)}
+          </p>
+        ) : null}
+      </div>
+    </HudCard>
   );
 }
 
@@ -382,7 +393,7 @@ export function TeamRecruit({ teamId }: { teamId: string }) {
             {t("team.rec.applications")}
           </h2>
           {apps.data?.ok && apps.data.data.length ? (
-            <ul className="space-y-3">
+            <ul className="grid gap-3 xl:grid-cols-2" data-application-list>
               {apps.data.data.map((a) => (
                 <ApplicationCard key={a.id} a={a} />
               ))}

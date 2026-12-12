@@ -567,7 +567,8 @@ export const cancelApplication = createServerFn({ method: "POST" })
 
 export interface TeamApplicationRow {
   id: string;
-  applicant: { nickname: string | null; publicId: string | null };
+  /** UX 1.1: nick (canonical) and photo always shown to the team (playerIdentity.server.ts). */
+  applicant: { nickname: string | null; publicId: string | null; avatarUrl: string | null };
   role: FinderRole;
   message: string;
   experience: string;
@@ -600,13 +601,19 @@ export const listTeamApplications = createServerFn({ method: "GET" })
       .limit(100);
     const rows = (apps ?? []) as Array<Record<string, unknown>>;
     const ids = rows.map((a) => a["applicant_user_id"] as string);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profiles } = ids.length
-      ? await (supabaseAdmin as Db)
-          .from("player_profiles")
-          .select("user_id, nickname, public_id, public_profile")
-          .in("user_id", ids)
-      : { data: [] };
+    const [{ supabaseAdmin }, { loadPlayerIdentities }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/team/playerIdentity.server"),
+    ]);
+    const [{ data: profiles }, identity] = await Promise.all([
+      ids.length
+        ? (supabaseAdmin as Db)
+            .from("player_profiles")
+            .select("user_id, nickname, public_id, public_profile")
+            .in("user_id", ids)
+        : Promise.resolve({ data: [] }),
+      loadPlayerIdentities(supabaseAdmin as Db, ids),
+    ]);
     const p = new Map(
       ((profiles ?? []) as Array<Record<string, unknown>>).map((x) => [x["user_id"] as string, x]),
     );
@@ -617,7 +624,10 @@ export const listTeamApplications = createServerFn({ method: "GET" })
         return {
           id: a["id"] as string,
           applicant: {
-            nickname: (pr?.["nickname"] as string | null) ?? null,
+            nickname:
+              identity.get(a["applicant_user_id"] as string)?.nickname ||
+              ((pr?.["nickname"] as string | null) ?? null),
+            avatarUrl: identity.get(a["applicant_user_id"] as string)?.avatarUrl ?? null,
             publicId: pr?.["public_profile"]
               ? ((pr?.["public_id"] as string | null) ?? null)
               : null,
