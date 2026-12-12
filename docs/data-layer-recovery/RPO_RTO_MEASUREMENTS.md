@@ -38,3 +38,34 @@
 | Database (L1) | 24 h | 1 h |
 | Database (independent, L2 monthly) | 31 days | 4 h |
 | Demo files | Option A: no objective. Option B: 7 days. | Option B: 4 h |
+
+## A2 measurements (real export): pending
+
+The A2 run records, per stage:
+- inventory;
+- export start;
+- export ready;
+- download done;
+- manifest;
+- encryption;
+- copy 1;
+- copy 2;
+- target start;
+- restore;
+- PGMQ repair;
+- inventory + compare;
+- reconcile;
+- probes;
+- total.
+
+The script writes the machine stages to `shareable/a2-summary.json`. The owner supplies the panel and copy times.
+
+| | Value |
+| --- | --- |
+| Lovable automatic backup: latest point (owner-verified) | — |
+| Independent export: point in time | — |
+| Interval between independent exports | — (none before A2) |
+| Last point effectively recoverable outside Lovable | — |
+| Real restore time / total recovery time | — |
+
+**The lab's seconds for a 2.3 MB archive are not extrapolated to production.**

@@ -4,8 +4,20 @@
 
 | Evidence | What it proves | Status |
 | --- | --- | --- |
-| **Laboratory (CI)** | The backup → restore → repair → validate → reconcile procedure works on this schema, built from the repository migrations, using production's exact PGMQ layout and synthetic in-flight state. | **PASS**: run 48919914983 on `58f3cf50`, 23/23 assertions |
+| **Laboratory (CI)** | The backup → restore → repair → validate → reconcile procedure works on this schema, built from the repository migrations, using production's exact PGMQ layout and synthetic in-flight state. | **PASS**: see "CI evidence" below |
 | **Real production export** | The same on the real Lovable export | **NOT TESTED**: needs owner action A2 (personal data, writes into production Storage) |
+
+## CI evidence (verified on GitHub, 2026-12-12)
+
+| Run | Head | Tool code | Result | Artifact |
+| --- | --- | --- | --- | --- |
+| 48919914983 | `58f3cf50` | first fully green lab | 23/23 PASS | — |
+| **48920704521** | **`f398497f`** | identical tool code to `58f3cf50` (`git diff 58f3cf50 f398497f` touches `docs/` only) | **23/23 PASS**; Quality Gates 48920704527 success | 16593128504 |
+| 48924800210 | `57e527d6` | A2 tooling added | lab 23/23 PASS; `a2/run_a2.sh` all checks PASS except the expected `reconcileConsistent`; negative tests 15/15. Scan flagged an image version tag as an IPv4 address (false positive, fixed in `e2915c6b`). | 16594759686 |
+
+Earlier lab runs on this branch (`8a194f8c` … `d7910786`) failed while the procedure was being developed. Their causes and fixes are recorded in the commit history.
+
+**Figures in this report** are from run **48920704521** unless stated otherwise.
 
 ## Laboratory
 
@@ -16,7 +28,7 @@
 | Workflow | `.github/workflows/data-layer-recovery-lab.yml` |
 | Script | `tools/data-layer-recovery/lab/run_lab.sh` |
 | Assertions | `lab/assert_lab.py` |
-| Evidence artifact | 16593113343, JSON only, 423 KB, 30 days. Contains no archive and no files. |
+| Evidence artifact | 16593128504 (run 48920704521), JSON only, 423 KB, 30 days. Contains no archive and no files. |
 | Source | Supabase CLI 2.118.0 local stack: PostgreSQL **17.6**, pgmq **1.5.1**, both equal to production. Schema built only from `supabase/migrations` (279). |
 | Target | A separate container from the same image, `docker run --network none` (network mode `none` confirmed), reached through a Unix socket. The restore went into fresh databases `recovery` and `recovery2`. |
 | Credentials | Local stack defaults only. No secrets in the workflow. Nothing connects to Lovable, Railway or production Storage. |
@@ -42,9 +54,9 @@
 | Item | Value |
 | --- | --- |
 | Command | `pg_dump -Fc -Z 6` as `supabase_admin` |
-| Archive | 2,277,768 B, sha256 `7bb0ab67024c5ae3d176e31fde93176e2d9825eb…` |
+| Archive | 2,277,819 B, sha256 `065ceb90e6b2248a9c1b99ef61d28c56340eef11…` |
 | Table of contents | 3,062 entries; dumped from 17.6, format CUSTOM, gzip |
-| Dump time | 0.31 s |
+| Dump time | 0.44 s |
 | Manifest | `dlr.py archive-manifest`, linked to the source inventory (2,837 objects, row counts) |
 | `verify-archive` | OK |
 
@@ -59,7 +71,7 @@
 
 | Step | Result |
 | --- | --- |
-| `dlr.py restore` into empty `recovery` | `pg_restore` exit 0, **0 errors**, 1.22 s |
+| `dlr.py restore` into empty `recovery` | `pg_restore` exit 0, **0 errors**, 1.32 s |
 | pg_cron / pg_net in the copy | `pg_cron` **absent**, `net.http_request_queue` **absent**: no scheduled job can run |
 | Compare source vs restored, before repair | **FAIL** (correctly):<br>• rows identical in every table except `pgmq.meta` (1 → 0);<br>• 1 strict difference, `grant pgmq.meta` (owner became `supabase_admin`) |
 | Queue state before repair | 5 messages and identity kept. **Registration missing** (`meta` 0). **Sequence position lost** (`last_value` NULL). |
@@ -131,17 +143,17 @@ All results are lab results.
 
 | Stage | Seconds |
 | --- | --- |
-| Dump | 0.31 |
-| Target start (fresh container) | 7.24 |
-| Restore | 1.22 |
-| Validation (inventory + compare) | 0.26 |
-| Storage copy / restore | 0.01 / 0.06 |
+| Dump | 0.44 |
+| Target start (fresh container) | 6.19 |
+| Restore | 1.32 |
+| Validation (inventory + compare) | 0.35 |
+| Storage copy / restore | 0.02 / 0.08 |
 
 For production scale, see `RPO_RTO_MEASUREMENTS.md`.
 
 ## 9. Unit tests
 
-`tools/data-layer-recovery/tests/test_dlr.py`: 21 tests, run in the CI job "Recovery tool tests" and locally with a throwaway PostgreSQL 16. They cover:
+`tools/data-layer-recovery/tests/test_dlr.py`: 29 tests (21 before A2), run in the CI job "Recovery tool tests" and locally with a throwaway PostgreSQL 16. They cover:
 - non-local DSN refused;
 - DSN with a password refused;
 - composed SQL is read-only;
@@ -162,3 +174,31 @@ For production scale, see `RPO_RTO_MEASUREMENTS.md`.
 - storage check (missing, size, hash, path escape);
 - storage unavailable;
 - PGMQ repair (dry run, apply, idempotent, incomplete restore refused, remote refused, injection refused).
+
+A2 additions:
+- READ ONLY guard on every composed query (a guarded write is rejected by PostgreSQL);
+- format detection (custom / tar / gzip / plain SQL), with non-restorable formats refused;
+- restore error classification and redaction (no e-mail or key values leak);
+- report scanner (e-mail, bcrypt, IPv4; image tags not flagged);
+- sanitized reconciliation without ids;
+- compare fails on a different search path;
+- post-restore check;
+- CSV ingest.
+
+## A2 scripts on the synthetic archive (CI)
+
+`a2/run_a2.sh` and `a2/negative_tests.sh` run in CI after the lab, against the lab archive, as an owner would run them.
+
+The 15 negative tests:
+- corrupted, truncated, incompatible manifest, divergent hash;
+- restore into a non-empty database, reused workdir;
+- interrupted restore detected;
+- PGMQ repair on an incomplete restore refused;
+- sequence below archived ids repaired;
+- missing extension detected as blocking;
+- different session search path fails;
+- remote DSN refused, DSN with a password refused;
+- overwrite refused;
+- original archive untouched.
+
+This proves the owner scripts. It is **not** evidence about a real export (`A2_REAL_EXPORT_VALIDATION.md`).

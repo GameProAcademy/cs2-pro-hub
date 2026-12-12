@@ -8,7 +8,8 @@
 | Branch / PR | `feat/data-layer-backup-recovery-1-0` from `main` `df3960fa` / **Draft #625** |
 | Related | #619 (worker Backup & Recovery 1.0, Draft, not merged). No code dependency: #625 is based on `main` and only refers to #619's documents. |
 | Production touched | **No**. Lovable read-only `SELECT`s only (`SECURITY_AND_PRIVACY_AUDIT.md` §1); Railway untouched; no export |
-| Lab | CI "Data Layer Recovery Lab", run 48919914983: 23/23 assertions PASS |
+| Lab | CI "Data Layer Recovery Lab": 23/23 PASS on `f398497f` (run 48920704521). A2 scripts proven on the synthetic archive (run 48924800210 and later). |
+| **A2 (real export)** | **BLOCKED: waiting for the owner** to generate and download the export (`A2_REAL_EXPORT_VALIDATION.md`). Nothing real has been exported, verified or restored. |
 | **Overall status** | **PARTIAL** |
 
 ## Classification
@@ -28,9 +29,24 @@
 
 **Not READY.** The database backup and the Storage copy are BLOCKED on owner actions, and no real backup has been restored.
 
+## A2 progress
+
+| Step | Status |
+| --- | --- |
+| Phase 0: PR audit, export order fixed (nothing is deleted), CI evidence reconciled | done |
+| Phase 1: tool reviewed and extended for real exports; READ ONLY guard; 29 unit tests | done |
+| Phase 2–3: owner guide, manifest and two-copy procedure | ready, **not executed** |
+| Phase 4–9: real restore, comparison, reconciliation, probes, negative tests, RPO/RTO | scripts ready and proven on the synthetic archive; **waiting for the export** |
+| Phase 10: M1 investigation | done (`M1_MIGRATION_LEDGER_INVESTIGATION.md`) |
+
 ## Key findings
 
-1. **M1.** The migration ledger (271) does not identify the schema. 11 repository migrations are absent from it, yet applied. Object comparison: 36/318 functions and 1 constraint differ; the pipeline functions are identical.
+1. **M1.** The migration ledger (271) does not identify the schema. 11 repository migrations are absent from it, yet applied. Object comparison: 36/318 functions and 1 constraint differ.
+   - 32 differ only in comments or whitespace;
+   - 1 differs in attributes;
+   - **3 are real code differences never committed:** `save_player_profile`, `apply_board_ops`, `verify_pipeline_cron_secret`.
+
+   The queue and claim functions are identical. Re-applying the 11 versions would replace the production cron authentication function.
 2. **Q1.** A logical dump does not carry `pgmq.meta` or the queue's sequence position (extension members). The fix is `pgmq-repair`.
 3. **C1.** An export carries 11 active pg_cron jobs and the scheduler secret. A careless restore would call production. The tool excludes them.
 4. **R1.** Role and database settings are not in an export. `authenticator`'s `pgrst.db_pre_request` (the session check) must be reapplied after a restore.

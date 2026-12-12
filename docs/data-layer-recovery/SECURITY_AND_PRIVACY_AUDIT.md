@@ -21,6 +21,13 @@
 | 20 | Extension membership, owners and ACLs of the pgmq objects and `private.pipeline_scheduler_secret` | catalog `SELECT` (the secret's **value was not read**) |
 | 21 | Session `search_path`; **keys only** of database and role settings | catalog `SELECT` |
 
+**A2 phase (2026-12-12, later session):**
+
+| # | What | Kind |
+| --- | --- | --- |
+| 22 | Test of the guard: `BEGIN TRANSACTION READ ONLY; SELECT current_setting('transaction_read_only') …; COMMIT;` | it returned `on`. From then on every query ran inside a READ ONLY transaction. |
+| 23–25 | M1: `md5(prosrc)`, whitespace/comment-insensitive md5s and attributes (volatility, `SECURITY DEFINER`, `search_path`) of the 36 divergent functions | catalog `SELECT`, READ ONLY. No function text was read. |
+
 **Not done:** no `INSERT`, `UPDATE`, `DELETE`, DDL, `pgmq.send/read/pop/archive`, export, backup, restore or Storage access. No message was sent to the Lovable agent.
 
 ### Railway
@@ -59,5 +66,7 @@ None in this mission. The empty project `br-a5-recovery-drill-temp` is untouched
 | Export file leaks (personal data, password hashes) | medium | high | Client-side encryption, two owner-held copies, delete the export from Lovable Storage, never share |
 | Demo files lost with Storage | low | medium (results stay in the database) | A3 decision |
 | Backup copies outlive the retention promise | medium with Option B | legal/privacy | Deletion propagation (`STORAGE_BACKUP_RUNBOOK.md` §4) |
-| The read-only query tool can write | present | high if misused | Discipline here. A role restricted to `default_transaction_read_only` (`supabase_read_only_user` exists in production) is the right tool for future audits. |
+| The read-only query tool can write | present | high if misused | **Mitigated without touching production:** `dlr.py compose` wraps every query in `BEGIN TRANSACTION … READ ONLY … COMMIT`, so PostgreSQL itself rejects writes. Verified in that tool, and unit-tested (a guarded INSERT fails). A dedicated read-only role (`supabase_read_only_user` exists) remains the better long-term tool; that is an owner decision. |
+| A restored copy holds the production scheduler secret and personal data | certain during A2 | high | It stays on the owner's machine, in a `--network none` container. `post-restore-check` reports presence only. The database is dropped after the drill. |
+| Restore errors could echo row values | possible | medium | Errors are redacted (key values, `DETAIL`/`CONTEXT` lines, e-mails, long literals) before any report |
 | Vault secrets not portable | certain | medium | Owner re-creates secrets after a project move (A1 + Lovable secrets) |

@@ -31,37 +31,29 @@ Checklist of names (no values):
 
 ## A2: Lovable Cloud database: confirm backups, export, restore drill
 
+**Status: BLOCKED, waiting for the owner.** The full step-by-step guide is in `A2_REAL_EXPORT_VALIDATION.md`.
+
 | | |
 | --- | --- |
-| What | (1) Confirm L1 backups. (2) Run one export. (3) Restore it in a disposable database with the provided tools. (4) Share only the non-personal reports. |
-| Where | Lovable project → More → Database → Manage → Backups / Settings; a local machine with Docker |
+| What | Confirm L1 backups; take a read-only inventory **immediately before** the export; export; download; manifest; **two encrypted copies, each verified**; restore and validate with `a2/run_a2.sh` and `a2/negative_tests.sh`; share only the scanned `shareable/` reports |
+| Where | Lovable → More → Database → Manage → Backups / SQL / Settings; your own computer (Docker, PostgreSQL 17 client, Supabase CLI) |
 | Who / permission | Owner, or someone who can manage project settings |
-| Risk | The export contains **all personal data, including password hashes**, and is saved into production Storage. Treat it as a secret. |
-| Done when | See below |
+| Risk | The export contains **all personal data, including password hashes**, and the production scheduler secret. It never leaves your machine. |
+| Done when | `run_a2.sh` verdict is PASS, or every failed check is explained; negative tests 15/15; scan PASS; both copies verified |
 
-Steps:
-1. **Backups page.** Write down:
-   - backups enabled (yes/no);
-   - number of restore points;
-   - latest backup time (UTC).
-2. **Inventory** (read-only SQL in Manage → SQL): run `dlr.py compose summary`, `compose objects` and `compose rowcounts`, then save the three results.
-3. **Export.** Settings → Export project data → Export data → Start export. Download the file from More → Storage, on your encrypted machine only.
-4. **Delete the copy in Storage.** After step 6 succeeds, delete the export object from Lovable Storage.
-5. **Manifest:** `dlr.py ingest …` then `dlr.py archive-manifest …` (`DATABASE_BACKUP_RUNBOOK.md` §1).
-6. **Restore drill:**
-   - `supabase start` in an empty folder, then `CREATE DATABASE recovery`;
-   - `dlr.py restore …`;
-   - reapply database settings (`DATABASE_RESTORE_RUNBOOK.md` §4.1);
-   - `dlr.py pgmq-repair … --min-next-id 143 --apply`, using the latest value from your inventory;
-   - `dlr.py inventory … --rowcounts`, then `dlr.py compare … --rowcounts`, then `dlr.py reconcile …`.
-7. **Encrypt and store** the export twice (`DATABASE_BACKUP_RUNBOOK.md` §5).
-8. **Share only** `restore-report.json`, `compare.json`, `reconcile.json` and the timings. They contain counts and hashes, no rows.
-9. **Delete** the local restored database.
-
-**Done when** all three hold:
-- `compare.result` is PASS;
-- `reconcile.result` is CONSISTENT, or the findings are explained;
-- two encrypted copies exist with their SHA-256 recorded.
+**Official order. Nothing is deleted:**
+1. Confirm backups (metadata only; never click Restore).
+2. Inventory immediately before the export (`dlr.py compose …`, READ ONLY).
+3. Request the export in the panel.
+4. Download it to your trusted machine.
+5. Manifest and SHA-256.
+6. `verify-archive`.
+7. Two independent encrypted copies.
+8. Verify both copies.
+9. Restore one copy in the isolated environment.
+10. Run all the tests.
+11. Record the evidence.
+12. **Only afterwards**, and as a separate decision of yours, you may delete the temporary export object from Lovable Storage. It is not part of A2 and not authorized by it.
 
 ## A3: Demo storage policy: choose A or B
 

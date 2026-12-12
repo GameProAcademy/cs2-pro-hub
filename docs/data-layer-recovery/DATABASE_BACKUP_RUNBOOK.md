@@ -12,38 +12,25 @@ Only L2 gives a copy that survives the loss of the Lovable project. L1 lives ins
 
 ## 1. Monthly independent export (owner, step by step)
 
-1. **Open the backups page.** Lovable → open the project → **More → Database → Manage → Backups**. Note three things:
-   - backups enabled (yes/no);
-   - number of restore points;
-   - date and time of the latest one (UTC).
+Follow `A2_REAL_EXPORT_VALIDATION.md` (owner guide). The order is mandatory.
 
-   Record them in `OWNER_ACTIONS.md` A2. This proves L1 is live.
-2. **Take a read-only inventory.** In **Manage → SQL**, paste the output of:
+1. **Confirm backups.** In the Backups page, record: enabled, number of restore points, latest (UTC), retention, alerts. Never click Restore.
+2. **Inventory immediately before the export.** Run in Manage → SQL:
+   - `dlr.py compose summary`
+   - `compose objects-rows` (or `objects`)
+   - `compose rowcounts-rows` (or `rowcounts`)
 
-   ```bash
-   python3 tools/data-layer-recovery/dlr.py compose summary
-   ```
-
-   Run it, copy the result to `source-summary.json`. Then do the same with `compose objects` → `source-objects.json` and `compose rowcounts` → `source-rowcounts.json`. All three are `SELECT`-only.
-
-   Run all three **just before** the export, so the inventory and the archive describe the same moment. The objects query returns one JSON value of about 3,000 short entries.
-3. **Start the export.** **Manage → Settings → Export project data → Export data → Start export.** Wait for the e-mail.
-4. **Download.** Download the archive from **More → Storage**, to the encrypted workstation only. Do not open it in any online tool. Do not send it to Claude, ChatGPT, GitHub or e-mail.
-5. **Write the manifest**, locally:
-
-   ```bash
-   python3 tools/data-layer-recovery/dlr.py ingest --summary source-summary.json --objects source-objects.json \
-     --rowcounts source-rowcounts.json --label prod-YYYYMMDD --out prod-YYYYMMDD.inventory.json
-   python3 tools/data-layer-recovery/dlr.py archive-manifest --archive <export file> \
-     --source-inventory prod-YYYYMMDD.inventory.json --label prod-YYYYMMDD --out prod-YYYYMMDD.manifest.json
-   ```
-
-   The manifest holds size, SHA-256, the table of contents summary and the inventory link. It contains no data.
-6. **Encrypt and store** in two places the owner controls (§5).
-7. **Remove the copy from Lovable Storage.** Once both copies are verified, delete the export object from Lovable Storage through the panel, so the production project does not keep a full copy of itself.
-8. **Restore drill.** Follow `DATABASE_RESTORE_RUNBOOK.md` with this archive, at least once per quarter.
-
-**Only non-personal results are shared:** the restore report and the compare report. They hold counts and hashes, no rows.
+   Every composed query is wrapped in `BEGIN TRANSACTION … READ ONLY … COMMIT`, so PostgreSQL rejects any write. Then run `dlr.py ingest`. Record the time.
+3. **Export.** Settings → Export project data → Export data → Start export. Record start and ready times.
+4. **Download** to the encrypted workstation only. `dlr.py detect-format` must say `custom`, `tar` or `directory`; otherwise stop.
+5. **Manifest and SHA-256:** `dlr.py archive-manifest --source-inventory …`.
+6. **Verify:** `dlr.py verify-archive`.
+7. **Two independent encrypted copies** (§5).
+8. **Verify both copies.** Decrypt each to a temporary path, `sha256sum` equal to the manifest, `verify-archive`, then delete the temporary file.
+9. **Restore drill** on one copy: `a2/run_a2.sh` (`DATABASE_RESTORE_RUNBOOK.md`).
+10. **All tests:** `a2/negative_tests.sh`.
+11. **Record the evidence:** the shareable reports, only after the scan says PASS.
+12. **Only then**, as a separate owner decision outside A2, the temporary export object may be deleted from Lovable Storage.
 
 ## 2. What the archive contains and does not contain
 
