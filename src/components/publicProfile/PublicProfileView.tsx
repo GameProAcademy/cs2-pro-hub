@@ -9,12 +9,12 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import fallbackSymbol from "@/assets/gamepro-symbol.png";
 import { DnaRadarA, type RadarAxis } from "@/components/charts/DnaRadarA";
+import { FaceitIcon, GamersClubMark, SteamIcon } from "@/components/brand/BrandIcons";
 import { CountryFlag } from "@/components/common/CountryFlag";
 import { GameIcon } from "@/components/common/GameIcon";
 import { Cs2Mask, MapArt, MapEmblem } from "@/components/cs2/Cs2Art";
 import { DIMENSION_ART } from "@/lib/cs2/assets";
 import {
-  countryName,
   isPlatformCode,
   isTeamRoleCode,
   platformLabelKey,
@@ -130,13 +130,55 @@ function topDimension(p: PublicProfile) {
   return top && top.value >= 65 ? top : null;
 }
 
+const ACCOUNTS = [
+  { id: "steam", label: "Steam", Mark: SteamIcon, color: "text-[#66c0f4]" },
+  { id: "gamersclub", label: "Gamers Club", Mark: GamersClubMark, color: "" },
+  { id: "faceit", label: "FACEIT", Mark: FaceitIcon, color: "text-[#ff5500]" },
+] as const;
+
+/**
+ * UX 1.1 — Steam, Gamers Club and FACEIT marks: in colour when the player connected the account,
+ * dimmed when not. Only three booleans come from the server (connectedAccounts.ts).
+ */
+function ConnectedAccounts({ connected }: { connected: PublicProfile["identity"]["connected"] }) {
+  const { t } = useI18n();
+  return (
+    <Tag data-public-accounts>
+      <span className="inline-flex items-center gap-2">
+        {ACCOUNTS.map(({ id, label, Mark, color }) => {
+          const on = connected?.[id] === true;
+          const state = t(on ? "conacc.state.connected" : "conacc.state.notConnected");
+          return (
+            <span
+              key={id}
+              role="img"
+              aria-label={`${label}: ${state}`}
+              title={`${label}: ${state}`}
+              className="inline-flex"
+              data-public-account={id}
+              data-connected={on ? "1" : "0"}
+            >
+              <Mark
+                className={cn(
+                  "size-4 shrink-0",
+                  on ? color : "opacity-35 grayscale",
+                  id === "gamersclub" && !on && "brightness-75",
+                )}
+              />
+            </span>
+          );
+        })}
+      </span>
+    </Tag>
+  );
+}
+
 /** VGL 5.1 (Frente 3): the player's identity over the art of their best map. */
 function Hero({ p }: { p: PublicProfile }) {
-  const { t, intlTag } = useI18n();
+  const { t } = useI18n();
   const name = p.identity.nickname ?? p.identity.publicId;
   const top = topDimension(p);
-  const country = p.identity.country;
-  const flag = country;
+  const flag = p.identity.country;
   const platform = p.identity.platform;
   const role = p.identity.role;
   return (
@@ -182,12 +224,8 @@ function Hero({ p }: { p: PublicProfile }) {
                 {name}
               </h1>
               <div className="mt-3 flex flex-wrap gap-1.5" data-public-tags>
-                {country ? (
-                  <Tag data-public-country={country}>
-                    <CountryFlag code={flag} />
-                    {countryName(country, intlTag)}
-                  </Tag>
-                ) : null}
+                {/* UX 1.1: the flag stays on the photo; the chip shows the connected accounts. */}
+                <ConnectedAccounts connected={p.identity.connected} />
                 {platform ? (
                   <Tag tone="brand" data-public-platform={platform}>
                     <GameIcon name="crosshair" className="size-3" />

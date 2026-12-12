@@ -211,7 +211,8 @@ describe("public team header (player-profile pattern)", () => {
     expect(html).toContain("Zabumba Test Squad");
     expect(html).toContain("data-public-team-tag");
     expect(html).toContain('data-public-region="south_america"');
-    expect(html).toContain('data-public-country="BR"');
+    // UX 1.1: the country is the flag on the team photo, not a chip
+    expect(html).not.toContain("data-public-country");
     expect(html).toContain('data-public-language="pt"');
     expect(html).toContain('data-public-team-type="competitive"');
     expect(html).toContain('data-public-recruiting="true"');

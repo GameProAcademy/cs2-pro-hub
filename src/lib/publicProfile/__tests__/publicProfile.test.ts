@@ -166,9 +166,10 @@ describe("server boundary (source guards)", () => {
 
   it("public read selects only whitelisted columns and requires public_profile = true", () => {
     const select =
-      /\.select\("([^"]+)"\)[\s\S]{0,400}?\.eq\(isLegacyPublicId/.exec(publicFn)?.[1] ?? "";
+      /\.select\(\s*"([^"]+)",?\s*\)[\s\S]{0,400}?\.eq\(isLegacyPublicId/.exec(publicFn)?.[1] ?? "";
     expect(select.split(/,\s*/).sort()).toEqual(
       [
+        "id",
         "country",
         "main_platform",
         "nickname",
@@ -180,7 +181,15 @@ describe("server boundary (source guards)", () => {
       ].sort(),
     );
     expect(publicFn).toContain('.eq("public_profile", true)');
-    expect(publicFn).not.toMatch(/email|faceit_|steam_id|gamersclub_|coach_/);
+    expect(publicFn).not.toMatch(/email|faceit_|steam_id|coach_/);
+    // UX 1.1: Gamers Club is read in ONE place and only reduced to a boolean (connectedAccounts.ts).
+    expect(publicFn.match(/gamersclub_/g)?.length).toBe(2);
+    expect(publicFn).toMatch(
+      /\.from\("player_profiles"\)\s*\.select\("gamersclub_profile_url"\)\s*\.eq\("id", player\.id\)/,
+    );
+    expect(publicFn).toContain(
+      "(gcLink?.data?.gamersclub_profile_url as string | null | undefined) ?? null,",
+    );
     expect(fn).not.toMatch(/from\("profiles"\)\.select\("[^"]*email/);
   });
 
