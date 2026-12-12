@@ -12,6 +12,7 @@ import { useState } from "react";
 import { ProfileTag as Tag } from "@/components/publicProfile/ProfileTag";
 import { ShareBar } from "@/components/publicProfile/ShareBar";
 import { TeamBannerArt } from "@/components/team/TeamBannerArt";
+import { TeamJoinCta } from "@/components/team/TeamJoinCta";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { fill } from "@/lib/format";
 import { CountryFlag } from "@/components/common/CountryFlag";
@@ -286,23 +287,30 @@ export function PublicTeamHero({ team }: { team: PublicTeam }) {
               </div>
             </div>
           </div>
-          <span
-            className={cn(
-              "inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-wide",
-              team.recruiting
-                ? "border-primary/60 bg-primary/10 text-primary"
-                : "border-border bg-background/60 text-muted-foreground",
-            )}
-            data-public-recruiting={team.recruiting}
+          <div
+            className="flex shrink-0 flex-col items-start gap-2 sm:items-end"
+            data-public-team-status
           >
-            {team.recruiting ? (
-              <span
-                aria-hidden
-                className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse"
-              />
-            ) : null}
-            {team.recruiting ? t("team.pub.recruiting") : t("team.pub.notRecruiting")}
-          </span>
+            <span
+              className={cn(
+                "inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-wide",
+                team.recruiting
+                  ? "border-primary/60 bg-primary/10 text-primary"
+                  : "border-border bg-background/60 text-muted-foreground",
+              )}
+              data-public-recruiting={team.recruiting}
+            >
+              {team.recruiting ? (
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse"
+                />
+              ) : null}
+              {team.recruiting ? t("team.pub.recruiting") : t("team.pub.notRecruiting")}
+            </span>
+            {/* UX 1.1: visitors without an account — how to join / contact this team. */}
+            <TeamJoinCta team={team} />
+          </div>
         </div>
       </TeamBannerArt>
     </header>
