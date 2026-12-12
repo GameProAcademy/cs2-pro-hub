@@ -141,9 +141,18 @@ def require_local_dsn(dsn: str) -> str:
     raise DlrError("refusing a non-local database host: this tool never connects to production")
 
 
-def psql_json(dsn: str, sql: str, timeout: int = 600) -> Any:
+# Object definitions printed by the catalog (pg_get_constraintdef, pg_get_viewdef, ...) omit schema
+# names that are on the search_path, so a fingerprint depends on the session's search_path.
+# Inventories always run with production's session search_path for role postgres (read 2026-12-12).
+CANONICAL_SEARCH_PATH = '"$user", public, extensions'
+
+
+def psql_json(dsn: str, sql: str, timeout: int = 600, search_path: str | None = None) -> Any:
+    env = dict(os.environ)
+    if search_path is not None:
+        env["PGOPTIONS"] = (env.get("PGOPTIONS", "") + " -c search_path=" + search_path.replace(" ", "\\ ")).strip()
     out = subprocess.run(["psql", "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-d", dsn, "-c", sql],
-                         capture_output=True, text=True, timeout=timeout)
+                         capture_output=True, text=True, timeout=timeout, env=env)
     if out.returncode != 0:
         raise DlrError("psql failed: " + out.stderr.strip().splitlines()[-1][:300] if out.stderr.strip()
                        else "psql failed")
@@ -234,6 +243,7 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
             " AS digest FROM objects GROUP BY category) "
             "SELECT json_build_object("
             "'serverVersion', current_setting('server_version'),"
+            "'searchPath', current_setting('search_path'),"
             "'serverVersionNum', current_setting('server_version_num')::int,"
             "'databaseBytes', pg_database_size(current_database()),"
             "'extensions', (SELECT json_object_agg(extname, extversion ORDER BY extname) FROM pg_extension),"
@@ -286,9 +296,10 @@ def build_inventory(label: str, summary: Any, objects: Any, rowcounts: Any | Non
 def inventory_local(dsn: str, label: str, out: Path, rowcounts: bool) -> dict[str, Any]:
     require_tool("psql")
     require_local_dsn(dsn)
-    summary = psql_json(dsn, " ".join(compose("summary").split()))
-    objects = psql_json(dsn, compose("objects"))
-    counts = psql_json(dsn, compose("rowcounts")) if rowcounts else None
+    # One statement = one snapshot: the category digests describe exactly the objects returned.
+    summary = psql_json(dsn, compose("full"), search_path=CANONICAL_SEARCH_PATH)
+    objects = summary.pop("objects")
+    counts = psql_json(dsn, compose("rowcounts"), search_path=CANONICAL_SEARCH_PATH) if rowcounts else None
     inv = build_inventory(label, summary, objects, counts, origin="local")
     write_json_new(out, inv)
     return inv
@@ -319,6 +330,7 @@ def compare(source: dict[str, Any], target: dict[str, Any], rowcounts: bool,
         sc = source["summary"]["categories"].get(cat, {"count": 0, "digest": None})
         tc = target["summary"]["categories"].get(cat, {"count": 0, "digest": None})
         per_category[cat] = {"source": sc["count"], "target": tc["count"], "equal": sc["digest"] == tc["digest"]}
+    sp_s, sp_t = source["summary"].get("searchPath"), target["summary"].get("searchPath")
     ext_s, ext_t = source["summary"]["extensions"], target["summary"]["extensions"]
     extensions = {name: {"source": ext_s.get(name), "target": ext_t.get(name)}
                   for name in sorted(set(ext_s) | set(ext_t)) if ext_s.get(name) != ext_t.get(name)}
@@ -332,6 +344,7 @@ def compare(source: dict[str, Any], target: dict[str, Any], rowcounts: bool,
         "categories": per_category,
         "strictDifferences": strict, "platformDifferences": platform,
         "extensionDifferences": extensions,
+        "searchPath": {"source": sp_s, "target": sp_t, "equal": sp_s == sp_t},
     }
     structure_ok = not any(strict.values())
     rows_ok = True

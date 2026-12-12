@@ -144,7 +144,7 @@ note targetNetwork "\"$(docker inspect -f '{{.HostConfig.NetworkMode}}' dlr-targ
 note targetServer "\"$(psql -X -Atq -h "$WORK/sock" -U supabase_admin -d postgres -c 'show server_version')\""
 tpsql() { psql -X -Atq -v ON_ERROR_STOP=1 -h "$WORK/sock" -U supabase_admin -d "$1" -c "$2"; }
 DBSET=$(spsql "select coalesce(string_agg(quote_literal(x), ','), '') from pg_db_role_setting s, unnest(s.setconfig) x where s.setrole = 0 and s.setdatabase = (select oid from pg_database where datname = current_database())")
-note sourceDatabaseSettings "$(spsql "select coalesce(json_agg(x), '[]') from pg_db_role_setting s, unnest(s.setconfig) x where s.setrole = 0 and s.setdatabase = (select oid from pg_database where datname = current_database())")"
+note sourceDatabaseSettingKeys "$(spsql "select coalesce(json_agg(split_part(x, '=', 1)), '[]') from pg_db_role_setting s, unnest(s.setconfig) x where s.setrole = 0 and s.setdatabase = (select oid from pg_database where datname = current_database())")"
 apply_db_settings() {  # pg_dump archives do not contain ALTER DATABASE ... SET; reapply the source's
   python3 - "$1" "$DBSET" <<'PY' > dbset.sql
 import sys
