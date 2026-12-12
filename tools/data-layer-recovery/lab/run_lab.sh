@@ -76,7 +76,8 @@ for k, v in sorted(d["objects"].items()):
 PY
 
 echo "== 2. synthetic in-flight state"
-python3 "$HERE/seed_inflight.py" --host "$SRC_HOST" --port "$SRC_PORT" --objects-dir "$WORK/objects" --out seed.json
+python3 "$HERE/seed_inflight.py" --host "$SRC_HOST" --port "$SRC_PORT" --objects-dir "$WORK/objects" --out seed.json | tee seed.out
+note pgmqMembership "$(python3 -c "import json;print(json.dumps(json.load(open('seed.json'))['_pgmqMembership']))")"
 python3 "$TOOL" inventory --dsn "$SRC_DSN" --label lab-source --out inv-source.json --rowcounts
 python3 "$TOOL" reconcile --dsn "$SRC_DSN" --out reconcile-source.json > /dev/null || true
 
@@ -161,7 +162,20 @@ python3 "$TOOL" compare --source inv-source.json --target inv-restored.json --ro
 T1=$(t); note validationSeconds "$(dt "$T0" "$T1")"
 note compare "$(python3 -c "import json;r=json.load(open('compare-restored.json'));print(json.dumps({'result':r['result'],'objects':r['objects'],'strict':{k:len(v) for k,v in r['strictDifferences'].items()},'strictSample':{k:v[:10] for k,v in r['strictDifferences'].items()},'platform':{k:len(v) for k,v in r['platformDifferences'].items()},'extensionDifferences':r['extensionDifferences'],'rowDiff':r['rowcounts']['differences'],'rowsSource':r['rowcounts']['sourceTotal'],'rowsTarget':r['rowcounts']['targetTotal']}))")"
 note cronInRestored "\"$(tpsql recovery "select coalesce((select extversion from pg_extension where extname='pg_cron'),'absent')")\""
-note netQueuedInRestored "$(tpsql recovery "select case when to_regclass('net.http_request_queue') is null then -1 else (select count(*) from net.http_request_queue) end")"
+if [ "$(tpsql recovery "select to_regclass('net.http_request_queue') is not null")" = t ]; then
+  note netQueuedInRestored "$(tpsql recovery 'select count(*) from net.http_request_queue')"; else note netQueuedInRestored '"absent"'; fi
+
+echo "== 7b. PGMQ after a plain restore, then the post-restore repair"
+# A plain restore cannot carry extension members: prove the break, then repair and re-validate.
+# The dispatch trigger sends with pgmq.send; try it in a transaction that is rolled back.
+if tpsql recovery "begin; select pgmq.send('demo_parse', '{\"probe\": true}'::jsonb); rollback;" > /dev/null 2> enqueue-before-repair.err; then
+  note enqueueBeforeRepair '"worked"'; else note enqueueBeforeRepair "\"failed: $(tail -1 enqueue-before-repair.err | tr -d '\"' | cut -c1-160)\""; fi
+MINID=$(python3 -c "import json;d=json.load(open('inv-source.json'));print(max([0]+[int(v) for v in (d['summary'].get('pgmqSequences') or {}).values() if v is not None]))")
+python3 "$TOOL" pgmq-repair --dsn "$TGT_DSN" --queue demo_parse --min-next-id "$MINID" --apply --out pgmq-repair.json > /dev/null
+note pgmqRepair "$(python3 -c "import json;r=json.load(open('pgmq-repair.json'));print(json.dumps({k:r[k] for k in ('before','after','steps','nextId')}))")"
+python3 "$TOOL" inventory --dsn "$TGT_DSN" --label lab-restored-repaired --out inv-restored-repaired.json --rowcounts
+python3 "$TOOL" compare --source inv-source.json --target inv-restored-repaired.json --rowcounts --out compare-repaired.json > /dev/null || true
+note compareAfterRepair "$(python3 -c "import json;r=json.load(open('compare-repaired.json'));print(json.dumps({'result':r['result'],'strict':{k:v[:10] for k,v in r['strictDifferences'].items()},'platform':{k:len(v) for k,v in r['platformDifferences'].items()},'rowDiff':r['rowcounts']['differences']}))")"
 
 echo "== 8. reconciliation on the restored database (lab recovery actions)"
 python3 "$TOOL" reconcile --dsn "$TGT_DSN" --out reconcile-restored-before.json > /dev/null || true
@@ -234,6 +248,7 @@ cat restore-again.out
 tpsql postgres "create database recovery2"
 TGT2_DSN="postgresql://supabase_admin@/recovery2?host=$WORK/sock"
 python3 "$TOOL" restore --archive lab.dump --manifest lab.manifest.json --target-dsn "$TGT2_DSN" --workdir restore2 "${ALLOW[@]}" > /dev/null || true
+python3 "$TOOL" pgmq-repair --dsn "$TGT2_DSN" --queue demo_parse --min-next-id "$MINID" --apply --out pgmq-repair-2.json > /dev/null
 python3 "$TOOL" inventory --dsn "$TGT2_DSN" --label lab-restored-2 --out inv-restored-2.json --rowcounts
 python3 "$TOOL" compare --source inv-source.json --target inv-restored-2.json --rowcounts --out compare-restored-2.json > /dev/null || true
 note secondRestore "$(python3 -c "import json;r=json.load(open('compare-restored-2.json'));x=json.load(open('restore2/restore-report.json'));print(json.dumps({'restore':x['result'],'compare':r['result']}))")"

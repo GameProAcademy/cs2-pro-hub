@@ -292,6 +292,38 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(cmp["result"], "FAIL")
         self.assertIn("public.demo_jobs", cmp["rowcounts"]["differences"])
 
+    def test_pgmq_repair_restores_identity_sequence_and_registration(self):
+        """Mirrors production: the restored queue table has rows but no identity and no registration."""
+        self.c.sql("postgres", "create database r6")
+        self.c.sql("r6", "create schema pgmq; create table pgmq.meta (queue_name text primary key,"
+                         " is_partitioned boolean not null, is_unlogged boolean not null,"
+                         " created_at timestamptz not null default now());"
+                         " create table pgmq.q_demo_parse (msg_id bigint primary key, read_ct int not null default 0,"
+                         " enqueued_at timestamptz not null default now(), vt timestamptz not null default now(),"
+                         " message jsonb);"
+                         " create table pgmq.a_demo_parse (msg_id bigint primary key, message jsonb);"
+                         " insert into pgmq.q_demo_parse(msg_id, message) values (7, '{}'), (9, '{}');"
+                         " insert into pgmq.a_demo_parse values (140, '{}')")
+        plan = dlr.pgmq_repair(self.c.dsn("r6"), "demo_parse", min_next_id=143)
+        self.assertFalse(plan["applied"])
+        self.assertEqual(plan["highestUsedId"], 143)
+        self.assertEqual(len(plan["steps"]), 3)
+        with self.assertRaises(subprocess.CalledProcessError):  # dry run changed nothing: still no identity
+            self.c.sql("r6", "insert into pgmq.q_demo_parse(message) values ('{}')")
+        done = dlr.pgmq_repair(self.c.dsn("r6"), "demo_parse", min_next_id=143, apply=True)
+        self.assertEqual(done["after"], {"identity": "a", "registered": True})
+        self.assertEqual(self.c.sql("r6", "insert into pgmq.q_demo_parse(message) values ('{}') returning msg_id"), "144")
+        again = dlr.pgmq_repair(self.c.dsn("r6"), "demo_parse", apply=True)  # idempotent
+        self.assertEqual(len(again["steps"]), 1)  # only the sequence position is re-asserted
+        self.assertEqual(self.c.sql("r6", "insert into pgmq.q_demo_parse(message) values ('{}') returning msg_id"), "145")
+        self.c.sql("r6", "drop table pgmq.a_demo_parse")
+        with self.assertRaisesRegex(dlr.DlrError, "incomplete"):
+            dlr.pgmq_repair(self.c.dsn("r6"), "demo_parse", apply=True)
+        with self.assertRaises(dlr.DlrError):
+            dlr.pgmq_repair("postgresql://u@db.example.com/x", "demo_parse")
+        with self.assertRaises(dlr.DlrError):
+            dlr.pgmq_repair(self.c.dsn("r6"), "x; drop table y")
+
     def test_reconcile_detects_queue_and_job_anomalies(self):
         r = dlr.reconcile(self.c.dsn())
         o = r["observed"]

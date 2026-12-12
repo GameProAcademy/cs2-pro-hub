@@ -20,8 +20,13 @@ def main(path: str) -> int:
     add("restored copy has no pg_cron", s.get("cronInRestored") == "absent")
     add("target container has no network", s.get("targetNetwork") == "none")
     c = s.get("compare", {})
-    add("structure identical to the source (strict objects)", c.get("result") == "PASS" and not any(c.get("strict", {}).values()))
-    add("row counts identical to the source", c.get("rowDiff") == {})
+    add("plain restore: row counts identical to the source", c.get("rowDiff") == {})
+    add("plain restore leaves the queue unusable (production layout)", str(s.get("enqueueBeforeRepair", "")).startswith("failed"))
+    pr = s.get("pgmqRepair", {})
+    add("pgmq repair restores identity and registration", pr.get("after") == {"identity": "a", "registered": True})
+    ca = s.get("compareAfterRepair", {})
+    add("after repair: structure and rows identical to the source",
+        ca.get("result") == "PASS" and not any(ca.get("strict", {}).values()) and ca.get("rowDiff") == {})
     r = s.get("reconcile", {})
     add("source anomalies detected", SEEDED <= set(r.get("sourceFindings", [])))
     add("same anomalies after restore (state preserved, queue included)",

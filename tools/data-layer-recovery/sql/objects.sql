@@ -16,8 +16,11 @@ raw_objects AS (
     AND NOT (n.nspname = 'pgmq' AND (c.relname LIKE 'q\_%' OR c.relname LIKE 'a\_%'))
   UNION ALL
   SELECT 'queue', n.nspname || '.' || c.relname,
-         md5((SELECT string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod), ',' ORDER BY a.attname)
-              FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped))
+         md5((SELECT string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod) || ':identity='
+                                || a.attidentity::text || ':' || coalesce(pg_get_expr(d.adbin, d.adrelid), ''),
+                                ',' ORDER BY a.attname)
+              FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+              WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped))
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind IN ('r', 'p') AND n.nspname = 'pgmq' AND (c.relname LIKE 'q\_%' OR c.relname LIKE 'a\_%')
   UNION ALL

@@ -72,7 +72,28 @@ def main() -> int:
         job = json.loads(q(f"select public.enqueue_demo_job('{upload}', '{user}')"))["job_id"]
         return {"user": user, "upload": upload, "job": job, "path": path, "bytes": len(data), "sha256": sha}
 
-    ids: dict[str, dict] = {}
+    # Reproduce PRODUCTION's PGMQ extension membership (read-only audit 2026-12-12): the queue and
+    # archive tables are ordinary tables, while pgmq.meta and the identity sequence of the queue
+    # table are extension members. pgmq versions differ here, and membership decides what a
+    # logical dump carries, so the lab copies production's layout, not the local stack's default.
+    member = "exists (select 1 from pg_depend d where d.objid = '{}'::regclass and d.deptype = 'e')"
+    before = json.loads(q("select json_build_object('q', " + member.format("pgmq.q_demo_parse") + ", 'a', "
+                          + member.format("pgmq.a_demo_parse") + ", 'seq', " + member.format("pgmq.q_demo_parse_msg_id_seq")
+                          + ", 'meta', " + member.format("pgmq.meta") + ")"))
+    if before["q"]:
+        q("alter extension pgmq drop table pgmq.q_demo_parse")
+    if before["a"]:
+        q("alter extension pgmq drop table pgmq.a_demo_parse")
+    if not before["seq"]:
+        q("alter extension pgmq add sequence pgmq.q_demo_parse_msg_id_seq")
+    if not before["meta"]:
+        q("alter extension pgmq add table pgmq.meta")
+    after = json.loads(q("select json_build_object('q', " + member.format("pgmq.q_demo_parse") + ", 'a', "
+                         + member.format("pgmq.a_demo_parse") + ", 'seq', " + member.format("pgmq.q_demo_parse_msg_id_seq")
+                         + ", 'meta', " + member.format("pgmq.meta") + ")"))
+    if after != {"q": False, "a": False, "seq": True, "meta": True}:
+        raise SystemExit(f"could not reproduce production pgmq membership: {after}")
+    ids: dict[str, dict] = {"_pgmqMembership": {"localDefault": before, "asProduction": after}}
     for label in ("J_LIVE", "J_STALE"):
         ids[label] = new_job(label)
     for label in ("J_LIVE", "J_STALE"):
@@ -101,7 +122,8 @@ def main() -> int:
     stray.write_bytes(b"synthetic-unreferenced")
     ids["UNREFERENCED"] = {"path": "unreferenced/stray.dem"}
     a.out.write_text(json.dumps(ids, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({"ok": True, "seeded": sorted(ids)}))
+    print(json.dumps({"ok": True, "seeded": sorted(k for k in ids if not k.startswith("_")),
+                      "pgmqMembership": ids["_pgmqMembership"]}))
     return 0
 
 

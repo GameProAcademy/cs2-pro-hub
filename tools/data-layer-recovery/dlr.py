@@ -23,6 +23,7 @@ Commands
   archive-manifest describe a pg_dump custom-format archive: size, SHA-256, TOC summary
   verify-archive   re-check an archive against its manifest
   restore          verified restore of an archive into an EMPTY LOCAL database
+  pgmq-repair      restore the PGMQ queue identity, sequence position and registration (LOCAL target)
   reconcile        read-only demo_jobs / PGMQ / storage-reference consistency report (LOCAL)
   storage-check    compare a directory of objects with the database references (LOCAL)
 """
@@ -225,6 +226,8 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
             "''active'', active, ''commandMd5'', md5(command)) ORDER BY jobname), ''{}'')::text AS j FROM cron.job")
         queues = _guarded(
             "pgmq.meta", "SELECT coalesce(json_agg(queue_name ORDER BY queue_name), ''[]'')::text AS j FROM pgmq.meta")
+        pgmq_sequences = ("(SELECT coalesce(json_object_agg(sequencename, last_value ORDER BY sequencename), '{}')"
+                          " FROM pg_sequences WHERE schemaname = 'pgmq')")
         return (
             "WITH " + objects_cte(schemas) + ", "
             "cat AS (SELECT category, count(*) AS n, md5(string_agg(key || '=' || hash, ',' ORDER BY key COLLATE \"C\"))"
@@ -239,7 +242,8 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
             " ORDER BY category) FROM cat),"
             "'migrations', " + migrations + ","
             "'cronJobs', " + cron + ","
-            "'queues', " + queues +
+            "'queues', " + queues + ","
+            "'pgmqSequences', " + pgmq_sequences +
             (",'objects', (SELECT json_object_agg(category || ' ' || key, hash) FROM objects)" if kind == "full" else "") +
             ") AS summary")
     raise DlrError(f"unknown kind: {kind}")
@@ -485,6 +489,61 @@ def restore(archive: Path, manifest_path: Path, target_dsn: str, workdir: Path,
     return report
 
 
+# ----------------------------------------------------------------- pgmq post-restore repair
+def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False) -> dict[str, Any]:
+    """Make a restored PGMQ queue usable again, in a LOCAL restore target only.
+
+    A logical dump does not carry extension-member objects. In production (read 2026-12-12) the
+    registry `pgmq.meta` and the identity sequence of `pgmq.q_<queue>` are extension members, so a
+    restore has the queue tables and their rows but no identity on `msg_id`, no sequence position and
+    no registration. This repairs exactly that, idempotently:
+      1. `msg_id` becomes GENERATED ALWAYS AS IDENTITY again (if it is not);
+      2. the sequence restarts above every id ever used (live queue, archive, `min_next_id` from the
+         manifest), so no message id is ever reused;
+      3. the queue is registered in `pgmq.meta` (if it is not).
+    Without apply=True it only reports what it would do.
+    """
+    require_local_dsn(dsn)
+    if not re.fullmatch(r"[a-z_][a-z0-9_]*", queue):
+        raise DlrError("invalid queue name")
+    q, a = f"q_{queue}", f"a_{queue}"
+    registered = _guarded("pgmq.meta", f"SELECT (count(*) > 0)::text::json::text AS j FROM pgmq.meta "
+                                       f"WHERE queue_name = ''{queue}''")
+    state = psql_json(dsn, (
+        "SELECT json_build_object("
+        f"'queueTable', to_regclass('pgmq.{q}') IS NOT NULL, 'archiveTable', to_regclass('pgmq.{a}') IS NOT NULL, "
+        f"'identity', (SELECT attidentity::text FROM pg_attribute WHERE attrelid = to_regclass('pgmq.{q}') "
+        "AND attname = 'msg_id'), "
+        f"'registered', coalesce({registered}, 'false'::json), "
+        "'extension', (SELECT extversion FROM pg_extension WHERE extname = 'pgmq'))"))
+    if not state["queueTable"] or not state["archiveTable"]:
+        raise DlrError("queue or archive table missing after restore: restore is incomplete, repair refused")
+    used = psql_json(dsn, f"SELECT json_build_object('q', (SELECT coalesce(max(msg_id), 0) FROM pgmq.{q}), "
+                          f"'a', (SELECT coalesce(max(msg_id), 0) FROM pgmq.{a}))")
+    highest = max(int(used["q"]), int(used["a"]), int(min_next_id))
+    steps = []
+    if state["identity"] not in ("a", "d"):
+        steps.append(f"ALTER TABLE pgmq.{q} ALTER COLUMN msg_id ADD GENERATED ALWAYS AS IDENTITY")
+    steps.append(f"SELECT setval(pg_get_serial_sequence('pgmq.{q}', 'msg_id'), {highest + 1}, false)")
+    if state["registered"] is not True:
+        steps.append("INSERT INTO pgmq.meta (queue_name, is_partitioned, is_unlogged) "
+                     f"VALUES ('{queue}', false, false) ON CONFLICT DO NOTHING")
+    report: dict[str, Any] = {"schema": SCHEMA_REPORT, "kind": "pgmq-repair", "createdAt": now_utc(),
+                              "queue": queue, "before": state, "highestUsedId": highest,
+                              "nextId": highest + 1, "steps": steps, "applied": False}
+    if apply:
+        out = subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-d", dsn,
+                              "-c", "; ".join(steps)], capture_output=True, text=True)
+        if out.returncode != 0:
+            raise DlrError("pgmq repair failed: " + (out.stderr.strip().splitlines() or [""])[-1][:300])
+        report["applied"] = True
+        report["after"] = psql_json(dsn, (
+            "SELECT json_build_object('identity', (SELECT attidentity::text FROM pg_attribute WHERE attrelid = "
+            f"'pgmq.{q}'::regclass AND attname = 'msg_id'), 'registered', (SELECT count(*) > 0 FROM pgmq.meta "
+            f"WHERE queue_name = '{queue}'))"))
+    return report
+
+
 # ----------------------------------------------------------------- reconcile
 RECONCILE_SQL = """
 WITH j AS (SELECT * FROM public.demo_jobs),
@@ -604,6 +663,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--workdir", type=Path, required=True); r.add_argument("--jobs", type=int, default=2)
     r.add_argument("--allow-error", action="append", default=[], help="regex of an expected pg_restore error")
     q = sub.add_parser("reconcile"); q.add_argument("--dsn", required=True); q.add_argument("--out", type=Path)
+    pr = sub.add_parser("pgmq-repair"); pr.add_argument("--dsn", required=True)
+    pr.add_argument("--queue", default="demo_parse"); pr.add_argument("--min-next-id", type=int, default=0)
+    pr.add_argument("--apply", action="store_true"); pr.add_argument("--out", type=Path)
     s = sub.add_parser("storage-check"); s.add_argument("--dsn", required=True)
     s.add_argument("--objects-dir", type=Path, required=True); s.add_argument("--out", type=Path)
     args = p.parse_args(argv)
@@ -637,6 +699,10 @@ def main(argv: list[str] | None = None) -> int:
                              tuple(args.allow_error))
         elif args.cmd == "reconcile":
             result = reconcile(args.dsn)
+            if args.out:
+                write_json_new(args.out, result)
+        elif args.cmd == "pgmq-repair":
+            result = pgmq_repair(args.dsn, args.queue, args.min_next_id, args.apply)
             if args.out:
                 write_json_new(args.out, result)
         elif args.cmd == "storage-check":
