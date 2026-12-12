@@ -13,6 +13,11 @@ const forbidden = [
   "clientParser.step.worker",
   "gamepro-client-parser-step",
   "CLIENT_DEM_PARSER_WASM_BINARY_URL",
+  // P3-P8 browser official-pipeline runner (lab/flag-gated; never in a production bundle).
+  "gamepro-browser-official-parser",
+  "browserOfficial.worker",
+  "cs2pro.browser-official-run/1",
+  "cs2pro_browser_runner",
 ];
 const files = [];
 const walk = (directory) => {
