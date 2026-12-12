@@ -1006,8 +1006,10 @@ export const teamPtPT = {
   "team.finder.viewTeam": "Ver equipa",
   "team.cta.join": "Quero fazer parte desta equipa",
   "team.cta.contact": "Entrar em contacto com a equipa",
-  "team.cta.joinBody": "Para te candidatares à {team}, cria primeiro a tua conta no CS2 PRO e monta o teu perfil de jogador. É com ele que a equipa avalia a tua função, disponibilidade e desempenho.",
-  "team.cta.contactBody": "A {team} não está a recrutar agora. Para entrar em contacto com a equipa, cria primeiro a tua conta no CS2 PRO e monta o teu perfil de jogador.",
+  "team.cta.joinBody":
+    "Para te candidatares à {team}, cria primeiro a tua conta no CS2 PRO e monta o teu perfil de jogador. É com ele que a equipa avalia a tua função, disponibilidade e desempenho.",
+  "team.cta.contactBody":
+    "A {team} não está a recrutar agora. Para entrar em contacto com a equipa, cria primeiro a tua conta no CS2 PRO e monta o teu perfil de jogador.",
   "team.cta.step.account": "Cria a tua conta gratuita no CS2 PRO",
   "team.cta.step.profile": "Monta o teu perfil de jogador (funções, mapas, horários)",
   "team.cta.step.apply": "Encontra a equipa em Procurar equipas e candidata-te",
