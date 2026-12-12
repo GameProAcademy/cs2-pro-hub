@@ -1,0 +1,117 @@
+{
+  "artifact": "demoparser2 0.42.2 browser-official variant (EXPERIMENTAL, laboratory only; never under public/)",
+  "binding": {
+    "bytes": 46665,
+    "file": "demoparser2.js",
+    "sha256": "b3e99c939bb1ae1cc9e73cb96bdb903afd8f5068aa63dd49640016eff29ac919"
+  },
+  "command": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked (via build_demoparser2_wasm_0422.py --variant browser-official --work-dir /tmp/cs2pro-demoparser-0422)",
+  "patches": {
+    "gametrackingNetworkRequired": false,
+    "hermeticBuildScripts": true,
+    "hermeticGeneratedSources": true,
+    "lazyWasmInstantProfiling": true,
+    "memoryStageProbeExport": true,
+    "p11Wrapper": {
+      "listUpdatedFieldsEdits": [
+        "parse_ents: false -> true",
+        "game_events_counter -> uniq_prop_names"
+      ],
+      "listUpdatedFieldsMirrorsPython": true,
+      "parserCoreTouched": false
+    },
+    "p2Core": {
+      "edits": 3,
+      "files": [
+        "src/parser/src/second_pass/entities.rs",
+        "src/parser/src/second_pass/parser_settings.rs"
+      ],
+      "function": "apply_p2_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": true,
+      "reason": "P2 F12 cost: listUpdatedFields time",
+      "semantics": "memoization of pure functions; same uniq_prop_names set (verified against Python 0.42.2 on 3 demos)"
+    },
+    "p2Wrapper": {
+      "addedExport": "parseGrenadesColumnsCompact",
+      "function": "apply_p2_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": false,
+      "reason": "P2 G8: same grenade column table, compact transport, early release of the demo bytes and of each column",
+      "source": "scripts/client-parser/p2_grenade_columns_compact.rs",
+      "sourceSha256": "773afb56d86d1150e56cbf0b888796de2f778fd21c0cde388c4d45e5656d9ee8"
+    },
+    "p3Wrapper": {
+      "addedExports": [
+        "parseEventFrame",
+        "parseTicksFrame",
+        "parseGrenadesFrame",
+        "parsePlayerInfoFrame",
+        "listUpdatedFieldsNormal",
+        "listGameEventsNormal"
+      ],
+      "function": "apply_p3_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": false,
+      "parsingMode": "Normal (as the Python binding)",
+      "reason": "P3: the official Python parser runs in the browser against frames equal to the Python binding's",
+      "source": "scripts/client-parser/p3_official_frames.rs",
+      "sourceSha256": "70dfbe948d4b98d16c5e9a4470cd57f645bb821e65e63dbb781f95b569f8f3a2"
+    },
+    "parseGrenadesColumnsExport": true,
+    "parseGrenadesProjectiles": true,
+    "parseGrenadesProjectilesReason": "Mirror pinned Python parse_grenades ParserInputs; source-level A9.1 parity remediation.",
+    "parseHeaderErrorPropagation": true,
+    "parseHeaderParseProjectiles": false,
+    "protocRequired": false,
+    "streamCore": {
+      "baseSha256": {
+        "src/parser/src/first_pass/mod.rs": "18a403ffa43095af970dfc0273d96d008f2b414c0558972b3092bedd60c5ffcc",
+        "src/parser/src/first_pass/parser.rs": "ea408aa4ce23fbb78c1754131066f343c64b3b3aea925f47b631b80afe065072",
+        "src/parser/src/parse_demo.rs": "3710a0e327595fa22cd7642a592f7f0e846de1f25592248cef4cdf5723c506ca",
+        "src/parser/src/second_pass/parser.rs": "ef9266ed91f6b1894e0ac1340a3d6651f5b7c466eb04effc25d5aa6c2daf10ab"
+      },
+      "function": "apply_stream_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": "append-only (stream.rs + *_stream methods)",
+      "reason": "Performance hardening: the demo is read through a bounded window, never whole in memory",
+      "sourceSha256": {
+        "first_pass_append.rs": "098852ae0d1f83d8c58d1a8061cf4b08754f3c5c1b1c341305ce19cc5a417416",
+        "parse_demo_append.rs": "34599881197bb9dad7701dd42a56ae585253d7d950fb6c175d1a174fa1bbe3cf",
+        "second_pass_append.rs": "72655c0f763b75832c7484256cde173259e73e84eb68f9693a0b3eb7e9134b87",
+        "stream.rs": "a42dc3105a90fc5637fce74b9ea620b1fddcbbec541f505ad745744cbd08db97"
+      },
+      "sources": "scripts/client-parser/stream_core/",
+      "upstreamLinesEdited": 0
+    },
+    "syntheticGrenadeTableExport": true,
+    "wasmStackBytes": 8388608
+  },
+  "pins": {
+    "rustc": "1.91.1",
+    "wasm-bindgen": "0.2.100",
+    "wasm-pack": "0.13.1"
+  },
+  "productionArtifactUnchanged": "public/client-parser/demoparser2/0.42.2 (the P1.1 artifact of PRs #604/#612; main itself ships only 0.42.0) is not changed by this branch: byte-identical to the merge base 395e11f0 and to PR #629 head 0e9223b6; the production variant of the same script rebuilds it exactly (verify_demoparser2_wasm_0422.py PASS)",
+  "repository": "https://github.com/LaihoE/demoparser.git",
+  "reproducibility": {
+    "builds": 2,
+    "identical": true,
+    "note": "builds in the fixed work dir /tmp/cs2pro-demoparser-0422 are byte-identical; bytes depend on the build directory (path prefix remapping is partial)"
+  },
+  "rustflags": [
+    "-C link-arg=-z",
+    "-C link-arg=stack-size=8388608",
+    "--remap-path-prefix <src>=/demoparser",
+    "--remap-path-prefix <cargo>=/cargo"
+  ],
+  "sourceCommit": "dd71c09b32fb7ada7597bd83390a2ec3d3cd3812",
+  "sourceTag": "v0.42.2",
+  "toolchain": {
+    "rustc": "1.91.1",
+    "wasm-bindgen": "0.2.100",
+    "wasm-pack": "0.13.1"
+  },
+  "variant": "browser-official",
+  "wasm": {
+    "bytes": 3450249,
+    "file": "demoparser2_bg.wasm",
+    "sha256": "bf6e0d34c45a58a4bc02702197335ddfaeda54203630add7e370434c0cffa6bc"
+  }
+}

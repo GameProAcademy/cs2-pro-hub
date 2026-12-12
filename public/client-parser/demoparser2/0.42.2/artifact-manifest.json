@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "status": "CI_REBUILT_AND_VERIFIED",
+  "statusMeaning": "The bytes below were produced by scripts/client-parser/build_demoparser2_wasm_0422.py from the pinned upstream tag and toolchain, and are re-verified on every change by .github/workflows/p11-wasm-0422-provenance.yml (two independent CI builds must equal these files). It says nothing about parser parity, which is P3.",
+  "repository": "https://github.com/LaihoE/demoparser",
+  "sourceTag": "v0.42.2",
+  "sourceCommit": "dd71c09b32fb7ada7597bd83390a2ec3d3cd3812",
+  "target": "wasm32-unknown-unknown",
+  "wasmBindgenTarget": "no-modules",
+  "toolchain": {
+    "rustc": "1.91.1",
+    "wasm-pack": "0.13.1",
+    "wasm-bindgen": "0.2.100"
+  },
+  "buildScript": "scripts/client-parser/build_demoparser2_wasm_0422.py",
+  "buildCommand": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked",
+  "buildDirectory": "/tmp/cs2pro-demoparser-0422",
+  "rustflags": [
+    "-C link-arg=-z",
+    "-C link-arg=stack-size=8388608",
+    "--remap-path-prefix <src>=/demoparser",
+    "--remap-path-prefix <cargo>=/cargo"
+  ],
+  "patches": {
+    "script": "scripts/a91/wasm_patches.py",
+    "function": "apply_all",
+    "hermeticGeneratedSources": true,
+    "protocRequired": false,
+    "gametrackingNetworkRequired": false,
+    "addedExports": [
+      "parseGrenadesColumns",
+      "a91MemoryProbe",
+      "a91SyntheticGrenadeTable",
+      "parseGrenadesColumnsCompact"
+    ],
+    "p11Wrapper": {
+      "function": "apply_p11_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "listUpdatedFieldsMirrorsPython": true,
+      "edits": [
+        "listUpdatedFields: parse_ents false -> true",
+        "listUpdatedFields: returns output.uniq_prop_names instead of output.game_events_counter"
+      ],
+      "parserCoreTouched": false,
+      "reason": "P1.1-F12: align the WASM wrapper with Python list_updated_fields (src/python/src/lib.rs). Verified equal to Python 0.42.2 on 3 real demos (980/984/985 names)."
+    },
+    "p2Wrapper": {
+      "addedExport": "parseGrenadesColumnsCompact",
+      "function": "apply_p2_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": false,
+      "reason": "P2 G8: same grenade column table, compact transport, early release of the demo bytes and of each column",
+      "source": "scripts/client-parser/p2_grenade_columns_compact.rs",
+      "sourceSha256": "773afb56d86d1150e56cbf0b888796de2f778fd21c0cde388c4d45e5656d9ee8"
+    },
+    "p2Core": {
+      "edits": 3,
+      "files": [
+        "src/parser/src/second_pass/entities.rs",
+        "src/parser/src/second_pass/parser_settings.rs"
+      ],
+      "function": "apply_p2_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": true,
+      "reason": "P2 F12 cost: listUpdatedFields time",
+      "semantics": "memoization of pure functions; same uniq_prop_names set (verified against Python 0.42.2 on 3 demos)"
+    }
+  },
+  "binding": {
+    "bytes": 27278,
+    "file": "demoparser2.js",
+    "sha256": "c1fd45519bb5cf8dabd27f5e69317a1f5f5a27635b2cca235d43299ff35f8b4c"
+  },
+  "wasm": {
+    "bytes": 3324974,
+    "file": "demoparser2_bg.wasm",
+    "sha256": "871bf0625ffa18c7b2f282cd8fe6dba93aaa6b9c42b85453fa950bf40174858f"
+  },
+  "reproducibility": {
+    "status": "BIT_IDENTICAL_IN_CI_AND_LOCAL",
+    "evidence": "P2 artifact (F12 wrapper patch + P2 compact grenade transport + P2 list_props memoization): two local builds in the pinned directory are byte-identical (wasm 871bf062\u2026, js c1fd4551\u2026); CI re-verification is the p11-wasm-0422-provenance workflow on this commit. Earlier artifacts: P1.1 7b56a1ef\u2026 (CI 48784080515), P1 1a98a22b\u2026 (CI 48731250337).",
+    "caveat": "Bytes depend on the build directory: Cargo's metadata hash of path dependencies includes their location, so a different directory yields different symbol hashes. The build directory is therefore pinned."
+  },
+  "supersedes": {
+    "directory": "public/client-parser/demoparser2/0.42.0",
+    "reason": "P1-F1: that binary is upstream's stale prebuilt src/wasm/www/pkg (last changed in commit ac0f69e, 2025-03-02, before v0.37.0) and fails with EntityNotFound on current demos. It is kept only because the A9.1 laboratory tooling reads its manifest; the browser runtime no longer loads it."
+  },
+  "declaredExports": [
+    "a91MemoryProbe",
+    "a91SyntheticGrenadeTable",
+    "listGameEvents",
+    "listUpdatedFields",
+    "parseEvent",
+    "parseEvents",
+    "parseGrenades",
+    "parseGrenadesColumns",
+    "parseHeader",
+    "parseTicks"
+  ],
+  "notExported": [
+    "parsePlayerInfo",
+    "parseChatMessages"
+  ],
+  "license": "MIT"
+}
