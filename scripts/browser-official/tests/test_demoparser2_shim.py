@@ -408,3 +408,68 @@ class BinaryTransportTest(unittest.TestCase):
             self.assertEqual(self.mod._BATCH.frames, {})
         finally:
             sys.modules.pop("parser", None)
+
+
+class HardeningReviewTest(BinaryTransportTest):
+    """Fixes from the independent review (io failures, batch fallback, -0.0 audit)."""
+
+    def test_host_read_failure_is_a_base_exception(self):
+        err = b"GPE1" + json.dumps({"error": "read", "errorKind": "io"}).encode()
+        self.bridge.binary["parseTicksFrame"] = err
+        with self.assertRaises(self.mod.HostReadFailure):
+            self.parser.parse_ticks(["X"])
+        self.assertFalse(issubclass(self.mod.HostReadFailure, Exception))
+
+    def test_failed_batch_falls_back_to_individual_calls(self):
+        official = types.ModuleType("parser")
+        official._POSITION_EVENTS = set()
+        official._EVENT_POSITION_PROPS = ("X",)
+        sys.modules["parser"] = official
+        try:
+            ev = {"columns": ["tick"], "kinds": ["i32"], "data": [[1]], "emptyList": False}
+            self.bridge.replies["listGameEventsNormal"] = {"value": ["a_event", "b_event"], "error": None}
+            self.bridge.binary["parseEventFrames"] = b"GPE1" + json.dumps(
+                {"error": "oom", "errorKind": "memory"}).encode()
+            self.bridge.binary["parseEventFrame"] = encode_gpf1(ev)
+            self.parser.list_game_events()
+            self.parser.parse_event("a_event")
+            self.parser.parse_event("b_event")
+            singles = [a["event_name"] for m, a in self.bridge.binary_calls if m == "parseEventFrame"]
+            self.assertEqual(singles, ["a_event", "b_event"])
+            # ...but a cancelled batch still ends the run.
+            self.mod._BATCH.done_groups = set()
+            self.bridge.binary["parseEventFrames"] = b"GPE1" + json.dumps(
+                {"error": "c", "errorKind": "cancelled"}).encode()
+            with self.assertRaises(KeyboardInterrupt):
+                self.parser.parse_event("a_event")
+        finally:
+            sys.modules.pop("parser", None)
+
+    def test_audit_detects_signed_zero(self):
+        import numpy as np
+        import pandas as pd
+
+        a = pd.DataFrame({"x": np.array([-0.0, 1.0], dtype="float32")})
+        b = pd.DataFrame({"x": np.array([0.0, 1.0], dtype="float32")})
+        self.assertFalse(self.mod._same_frame(a, b))
+        self.assertTrue(self.mod._same_frame(a, a.copy()))
+
+    def test_audit_compares_a_batched_frame_with_its_own_call(self):
+        official = types.ModuleType("parser")
+        official._POSITION_EVENTS = set()
+        official._EVENT_POSITION_PROPS = ("X",)
+        sys.modules["parser"] = official
+        try:
+            self.mod.TRANSPORT = "audit"
+            ev = {"columns": ["tick"], "kinds": ["i32"], "data": [[1]], "emptyList": False}
+            other = {"columns": ["tick"], "kinds": ["i32"], "data": [[2]], "emptyList": False}
+            self.bridge.replies["listGameEventsNormal"] = {"value": ["a_event", "b_event"], "error": None}
+            self.bridge.binary["parseEventFrames"] = lambda args: encode_bundle(
+                [(n, 0, encode_gpf1(ev)) for n in args["event_names"]])
+            self.bridge.binary["parseEventFrame"] = encode_gpf1(other)
+            self.bridge.replies["parseEventFrame"] = {"value": other, "error": None}
+            self.parser.list_game_events()
+            with self.assertRaises(self.mod.PanicException):
+                self.parser.parse_event("a_event")
+        finally:
+            sys.modules.pop("parser", None)

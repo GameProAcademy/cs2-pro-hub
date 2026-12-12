@@ -126,7 +126,9 @@ export async function buildBrowserOfficialEnvelope(
               ? "CLIENT_WASM_MEMORY_FAILURE"
               : type === "KeyboardInterrupt"
                 ? "CLIENT_CANCELLED"
-                : "CLIENT_PARSE_FAILED";
+                : type === "HostReadFailure"
+                  ? "CLIENT_WORKER_FAILED"
+                  : "CLIENT_PARSE_FAILED";
     throw new BrowserOfficialResultError(code);
   }
   const hot = run.hot;

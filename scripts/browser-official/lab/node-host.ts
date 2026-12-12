@@ -168,6 +168,11 @@ export async function runInNode(
       .digest("hex")
       .slice(0, 12)}`,
     runtime: "pyodide-wasm-browser",
+    // Laboratory: IDENTITY_FILE reuses the identity of an earlier run (the official code only
+    // echoes it into the outputs), so an existing CPython reference stays comparable.
+    ...(process.env["IDENTITY_FILE"]
+      ? (JSON.parse(readFileSync(process.env["IDENTITY_FILE"], "utf8")) as OfficialRunIdentity)
+      : {}),
   };
   try {
     const out = await runOfficialPipeline(

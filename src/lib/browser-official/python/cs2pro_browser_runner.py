@@ -99,6 +99,8 @@ def run(demo_path: str, demo_sha256: str, demo_size: int, identity_json: str, co
     if transport not in ("binary", "json", "audit"):
         raise ValueError("transport")
     demoparser2.TRANSPORT = transport
+    if hasattr(demoparser2, "PROFILE"):
+        demoparser2.PROFILE.clear()
     prof = _Profile(bool(profile))
     identity = json.loads(identity_json)
     prof.mark("run:start")
@@ -160,7 +162,8 @@ def run(demo_path: str, demo_sha256: str, demo_size: int, identity_json: str, co
     del parsed, raw_evidence
     prof.mark("output:start")
     if profile:
-        out["profile"] = {"transport": transport, "stages": prof.stop()}
+        out["profile"] = {"transport": transport, "stages": prof.stop(),
+                          "calls": list(getattr(demoparser2, "PROFILE", []))}
     if output_path:
         with open(output_path, "w", encoding="utf-8") as handle:
             json.dump(out, handle, default=_default, sort_keys=True, allow_nan=True)

@@ -313,9 +313,7 @@ fn p3_inputs<'a>(
 }
 
 /// Mirror of the Python `DemoParser.parse_event(event_name, *, player, other)`.
-#[wasm_bindgen]
-pub fn parseEventFrame(
-    file: Vec<u8>,
+fn parseEventFrame_inner(input: P3Input,
     event_name: String,
     wanted_player_props: Option<Vec<JsValue>>,
     wanted_other_props: Option<Vec<JsValue>>,
@@ -348,19 +346,16 @@ pub fn parseEventFrame(
         fallback_bytes: None,
     };
     let mut parser = Parser::new(settings, parser::parse_demo::ParsingMode::Normal);
-    let output = match parser.parse_demo(&file) {
+    let output = match p3_run(&mut parser, input) {
         Ok(output) => output,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
-    drop(file);
     p3_to_js(&p3_frame_from_events(&output.game_events)?)
 }
 
 /// Mirror of the Python `DemoParser.parse_ticks(wanted_props, *, players, ticks)`
 /// (prop_states is not supported here; the official parser never passes it).
-#[wasm_bindgen]
-pub fn parseTicksFrame(
-    file: Vec<u8>,
+fn parseTicksFrame_inner(input: P3Input,
     wanted_props: Option<Vec<JsValue>>,
     wanted_ticks: Option<Vec<i32>>,
     wanted_players: Option<Vec<JsValue>>,
@@ -399,19 +394,16 @@ pub fn parseTicksFrame(
         fallback_bytes: None,
     };
     let mut parser = Parser::new(settings, parser::parse_demo::ParsingMode::Normal);
-    let output = match parser.parse_demo(&file) {
+    let output = match p3_run(&mut parser, input) {
         Ok(output) => output,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
-    drop(file);
     let prop_infos = output.prop_controller.prop_infos.clone();
     p3_to_js(&p3_frame_from_df(prop_infos, &*output.df, true))
 }
 
 /// Mirror of the Python `DemoParser.parse_grenades(*, extra, grenades)`.
-#[wasm_bindgen]
-pub fn parseGrenadesFrame(
-    file: Vec<u8>,
+fn parseGrenadesFrame_inner(input: P3Input,
     extra: Option<Vec<JsValue>>,
     grenades: Option<bool>,
 ) -> Result<JsValue, JsError> {
@@ -442,11 +434,10 @@ pub fn parseGrenadesFrame(
         fallback_bytes: None,
     };
     let mut parser = Parser::new(settings, parser::parse_demo::ParsingMode::Normal);
-    let output = match parser.parse_demo(&file) {
+    let output = match p3_run(&mut parser, input) {
         Ok(output) => output,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
-    drop(file);
     let prop_infos = output.prop_controller.prop_infos.clone();
     p3_to_js(&p3_frame_from_df(prop_infos, &*output.df, false))
 }
@@ -813,7 +804,10 @@ fn p3_bin_from_df<S: std::hash::BuildHasher>(
     with_extended: bool,
 ) -> Option<Vec<u8>> {
     use parser::second_pass::variants::VarVec;
+    // Exact size of the fixed-width and string sections, reserved once: no doubling growth
+    // (and no old+new copy during a reallocation) inside the WASM memory.
     let mut bin = P3Bin::new();
+    bin.buf.reserve(p3_df_bin_bytes(&prop_infos, df));
     for prop_info in prop_infos {
         let column = match df.get(&prop_info.id) {
             Some(c) => c,
@@ -849,6 +843,38 @@ fn p3_bin_from_df<S: std::hash::BuildHasher>(
         }
     }
     Some(bin.finish())
+}
+
+/// Upper bound of the GPF1 bytes of the fixed-width/string columns of p3_bin_from_df
+/// (headers, validity, data, padding). JSON columns are not counted (they grow the buffer).
+fn p3_df_bin_bytes<S: std::hash::BuildHasher>(
+    prop_infos: &[parser::first_pass::prop_controller::PropInfo],
+    df: &std::collections::HashMap<u32, parser::second_pass::variants::PropColumn, S>,
+) -> usize {
+    use parser::second_pass::variants::VarVec;
+    let pad = |n: usize| (n + 7) / 8 * 8;
+    let mut total = 24usize;
+    for prop_info in prop_infos {
+        let column = match df.get(&prop_info.id) {
+            Some(c) => c,
+            None => continue,
+        };
+        let head = pad(4 + prop_info.prop_friendly_name.len() + 1 + 1 + 2 + 4 + 8);
+        let (len, data) = match &column.data {
+            Some(VarVec::F32(d)) => (d.len(), pad(d.len() * 4)),
+            Some(VarVec::I32(d)) => (d.len(), pad(d.len() * 4)),
+            Some(VarVec::U32(d)) => (d.len(), pad(d.len() * 4)),
+            Some(VarVec::U64(d)) => (d.len(), pad(d.len() * 8)),
+            Some(VarVec::Bool(d)) => (d.len(), pad(d.len())),
+            Some(VarVec::String(d)) => (
+                d.len(),
+                pad((d.len() + 1) * 4) + pad(d.iter().map(|x| x.as_ref().map_or(0, |t| t.len())).sum()),
+            ),
+            _ => (0, 0),
+        };
+        total += head + pad(len) + data;
+    }
+    total
 }
 
 /// "unsupported" marker: the shim falls back to the JSON frame export for this call.
@@ -1005,8 +1031,11 @@ fn parseTicksFrameBin_inner(input: P3Input,
         Ok(output) => output,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
-    let prop_infos = output.prop_controller.prop_infos.clone();
-    Ok(p3_bin_from_df(prop_infos, &*output.df, true).unwrap_or_else(p3_bin_unsupported))
+    // Keep only what the frame needs; every other output structure is freed before encoding.
+    let parser::parse_demo::DemoOutput { df, prop_controller, .. } = { output };
+    let prop_infos = prop_controller.prop_infos.clone();
+    drop(prop_controller);
+    Ok(p3_bin_from_df(prop_infos, &*df, true).unwrap_or_else(p3_bin_unsupported))
 }
 
 /// parse_grenades as GPF1.
@@ -1045,8 +1074,11 @@ fn parseGrenadesFrameBin_inner(input: P3Input,
         Ok(output) => output,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
-    let prop_infos = output.prop_controller.prop_infos.clone();
-    Ok(p3_bin_from_df(prop_infos, &*output.df, false).unwrap_or_else(p3_bin_unsupported))
+    // Keep only what the frame needs; every other output structure is freed before encoding.
+    let parser::parse_demo::DemoOutput { df, prop_controller, .. } = { output };
+    let prop_infos = prop_controller.prop_infos.clone();
+    drop(prop_controller);
+    Ok(p3_bin_from_df(prop_infos, &*df, false).unwrap_or_else(p3_bin_unsupported))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1265,4 +1297,37 @@ pub fn parseGrenadesFrameBin(file: Vec<u8>, extra: Option<Vec<JsValue>>, grenade
 #[wasm_bindgen]
 pub fn parseGrenadesFrameBinStream(source: &JsValue, extra: Option<Vec<JsValue>>, grenades: Option<bool>) -> Result<Vec<u8>, JsValue> {
     p3_stream(source, |input| parseGrenadesFrameBin_inner(input, extra, grenades))
+}
+
+#[wasm_bindgen]
+pub fn parseEventFrame(file: Vec<u8>, event_name: String, wanted_player_props: Option<Vec<JsValue>>, wanted_other_props: Option<Vec<JsValue>>) -> Result<JsValue, JsError> {
+    parseEventFrame_inner(P3Input::File(file), event_name, wanted_player_props, wanted_other_props)
+}
+
+/// Streaming input (JSON frame; used by the GPU1 fallback and the json/audit transports).
+#[wasm_bindgen]
+pub fn parseEventFrameStream(source: &JsValue, event_name: String, wanted_player_props: Option<Vec<JsValue>>, wanted_other_props: Option<Vec<JsValue>>) -> Result<JsValue, JsValue> {
+    p3_stream(source, |input| parseEventFrame_inner(input, event_name, wanted_player_props, wanted_other_props))
+}
+
+#[wasm_bindgen]
+pub fn parseTicksFrame(file: Vec<u8>, wanted_props: Option<Vec<JsValue>>, wanted_ticks: Option<Vec<i32>>, wanted_players: Option<Vec<JsValue>>) -> Result<JsValue, JsError> {
+    parseTicksFrame_inner(P3Input::File(file), wanted_props, wanted_ticks, wanted_players)
+}
+
+/// Streaming input (JSON frame; used by the GPU1 fallback and the json/audit transports).
+#[wasm_bindgen]
+pub fn parseTicksFrameStream(source: &JsValue, wanted_props: Option<Vec<JsValue>>, wanted_ticks: Option<Vec<i32>>, wanted_players: Option<Vec<JsValue>>) -> Result<JsValue, JsValue> {
+    p3_stream(source, |input| parseTicksFrame_inner(input, wanted_props, wanted_ticks, wanted_players))
+}
+
+#[wasm_bindgen]
+pub fn parseGrenadesFrame(file: Vec<u8>, extra: Option<Vec<JsValue>>, grenades: Option<bool>) -> Result<JsValue, JsError> {
+    parseGrenadesFrame_inner(P3Input::File(file), extra, grenades)
+}
+
+/// Streaming input (JSON frame; used by the GPU1 fallback and the json/audit transports).
+#[wasm_bindgen]
+pub fn parseGrenadesFrameStream(source: &JsValue, extra: Option<Vec<JsValue>>, grenades: Option<bool>) -> Result<JsValue, JsValue> {
+    p3_stream(source, |input| parseGrenadesFrame_inner(input, extra, grenades))
 }

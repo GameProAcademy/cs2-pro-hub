@@ -40,8 +40,16 @@ def same(a, b) -> bool:
 
 
 def main() -> int:
-    ref = json.load(open(sys.argv[1]))
-    got = json.load(open(sys.argv[2]))
+    try:
+        ref = json.load(open(sys.argv[1]))
+        got = json.load(open(sys.argv[2]))
+    except (OSError, ValueError) as exc:
+        # A missing or unreadable run is FAILED (the comparison itself could not run).
+        report = {"schema": "cs2pro.browser-official-comparison/1", "verdict": "FAILED",
+                  "reason": type(exc).__name__}
+        json.dump(report, open(sys.argv[3], "w"), indent=1, sort_keys=True)
+        print(json.dumps(report))
+        return 1
     diffs: Counter[str] = Counter()
     cells = Counter()
 
@@ -102,14 +110,22 @@ def main() -> int:
             "objectiveEvents": len(hot.get("objective_events") or []),
         },
         "timingsMs": {"cpython": ref.get("timings_ms"), "browser": got.get("timings_ms")},
-        # Two failed runs that fail the same way are not evidence of equivalence.
+        "errorTypes": {"cpython": ref.get("error_type"), "browser": got.get("error_type")},
+        # EQUIVALENT: both runs ok and no semantic difference. DIFFERENT: a semantic
+        # difference, or only one run ok. NOT_COMPARABLE: both runs failed (sameFailure tells
+        # whether with the same official exception class) - never evidence of equivalence.
         "verdict": (
-            "EQUIVALENT" if not semantic and ref.get("ok") is True and got.get("ok") is True
-            else "DIVERGENT" if semantic else "NOT_COMPARABLE"
+            ("EQUIVALENT" if not semantic else "DIFFERENT")
+            if ref.get("ok") is True and got.get("ok") is True
+            else "DIFFERENT" if (ref.get("ok") is True) != (got.get("ok") is True)
+            else "NOT_COMPARABLE"
         ),
+        "sameFailure": (ref.get("ok") is not True and got.get("ok") is not True
+                        and ref.get("error_type") == got.get("error_type")),
     }
     json.dump(report, open(sys.argv[3], "w"), indent=1, sort_keys=True)
-    print(json.dumps({k: report[k] for k in ("verdict", "leafCellsCompared", "semanticDifferences", "environmentDifferences")}))
+    print(json.dumps({k: report[k] for k in ("verdict", "leafCellsCompared", "semanticDifferences",
+                                             "environmentDifferences", "sameFailure", "errorTypes")}))
     return 0 if report["verdict"] == "EQUIVALENT" else 1
 
 

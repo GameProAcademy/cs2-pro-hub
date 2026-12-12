@@ -147,7 +147,30 @@ await page.waitForFunction(
   null,
   { timeout: 3 * 60 * 60 * 1000, polling: 1000 },
 );
-const wallMs = Date.now() - t0;
+let wallMs = Date.now() - t0;
+// REPROCESS=1: after the first run settles (typically a cancel), select the same file again
+// in the same page and wait for a second, complete run (cancel -> reprocess).
+let firstRun = null;
+if (process.env.REPROCESS === "1") {
+  firstRun = await page.evaluate(() => ({
+    status: window.__lab.status,
+    code: window.__lab.code ?? null,
+  }));
+  await page.evaluate(() => {
+    const el = document.getElementById("demo");
+    el.value = "";
+  });
+  await page.setInputFiles("#demo", demo);
+  await page
+    .waitForFunction(() => window.__lab.status === "running", null, { timeout: 60_000 })
+    .catch(() => {});
+  await page.waitForFunction(
+    () => window.__lab.status === "done" || window.__lab.status === "error",
+    null,
+    { timeout: 3 * 60 * 60 * 1000, polling: 1000 },
+  );
+  wallMs = Date.now() - t0;
+}
 await new Promise((r) => setTimeout(r, 1500));
 const afterProcs = scan();
 // Release check: the Worker is terminated when the run settles (done, error or cancel);
@@ -186,6 +209,7 @@ const report = {
   },
   status: lab.status,
   code: lab.code,
+  firstRun,
   stages: lab.stages,
   wallMs,
   memory: {

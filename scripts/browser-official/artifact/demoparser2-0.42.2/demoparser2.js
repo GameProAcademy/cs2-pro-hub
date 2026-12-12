@@ -173,6 +173,38 @@ let wasm_bindgen;
         return takeFromExternrefTable0(ret[0]);
     };
 
+    /**
+     * parse_header (the upstream `parseHeader` export: FirstPassParser::parse_header_only) as a
+     * streaming call.
+     * @param {any} source
+     * @returns {any}
+     */
+    __exports.parseHeaderStream = function(source) {
+        const ret = wasm.parseHeaderStream(source);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * @param {Uint8Array} file
+     * @param {any[] | null} [extra]
+     * @param {boolean | null} [grenades]
+     * @returns {any}
+     */
+    __exports.parseGrenadesFrame = function(file, extra, grenades) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        const ret = wasm.parseGrenadesFrame(ptr0, len0, ptr1, len1, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
     let cachedUint32ArrayMemory0 = null;
 
     function getUint32ArrayMemory0() {
@@ -181,37 +213,6 @@ let wasm_bindgen;
         }
         return cachedUint32ArrayMemory0;
     }
-
-    function passArray32ToWasm0(arg, malloc) {
-        const ptr = malloc(arg.length * 4, 4) >>> 0;
-        getUint32ArrayMemory0().set(arg, ptr / 4);
-        WASM_VECTOR_LEN = arg.length;
-        return ptr;
-    }
-    /**
-     * Mirror of the Python `DemoParser.parse_ticks(wanted_props, *, players, ticks)`
-     * (prop_states is not supported here; the official parser never passes it).
-     * @param {Uint8Array} file
-     * @param {any[] | null} [wanted_props]
-     * @param {Int32Array | null} [wanted_ticks]
-     * @param {any[] | null} [wanted_players]
-     * @returns {any}
-     */
-    __exports.parseTicksFrame = function(file, wanted_props, wanted_ticks, wanted_players) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(wanted_props) ? 0 : passArrayJsValueToWasm0(wanted_props, wasm.__wbindgen_malloc);
-        var len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(wanted_ticks) ? 0 : passArray32ToWasm0(wanted_ticks, wasm.__wbindgen_malloc);
-        var len2 = WASM_VECTOR_LEN;
-        var ptr3 = isLikeNone(wanted_players) ? 0 : passArrayJsValueToWasm0(wanted_players, wasm.__wbindgen_malloc);
-        var len3 = WASM_VECTOR_LEN;
-        const ret = wasm.parseTicksFrame(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
 
     function getArrayU32FromWasm0(ptr, len) {
         ptr = ptr >>> 0;
@@ -305,48 +306,6 @@ let wasm_bindgen;
     };
 
     /**
-     * Streaming input (the demo is read through `source`, never whole in memory).
-     * @param {any} source
-     * @returns {any}
-     */
-    __exports.parsePlayerInfoFrameStream = function(source) {
-        const ret = wasm.parsePlayerInfoFrameStream(source);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
-
-    function getArrayU8FromWasm0(ptr, len) {
-        ptr = ptr >>> 0;
-        return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
-    }
-    /**
-     * @param {Uint8Array} file
-     * @param {string} event_name
-     * @param {any[] | null} [wanted_player_props]
-     * @param {any[] | null} [wanted_other_props]
-     * @returns {Uint8Array}
-     */
-    __exports.parseEventFrameBin = function(file, event_name, wanted_player_props, wanted_other_props) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
-        var len2 = WASM_VECTOR_LEN;
-        var ptr3 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
-        var len3 = WASM_VECTOR_LEN;
-        const ret = wasm.parseEventFrameBin(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v5 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v5;
-    };
-
-    /**
      * @param {Uint8Array} file
      * @returns {any}
      */
@@ -360,24 +319,165 @@ let wasm_bindgen;
         return takeFromExternrefTable0(ret[0]);
     };
 
+    function getArrayU8FromWasm0(ptr, len) {
+        ptr = ptr >>> 0;
+        return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
+    }
     /**
-     * @param {Uint8Array} file
-     * @param {any[] | null} [extra]
-     * @param {boolean | null} [grenades]
+     * Streaming input (the demo is read through `source`, never whole in memory).
+     * @param {any} source
+     * @param {any[] | null} [event_names]
+     * @param {any[] | null} [wanted_player_props]
+     * @param {any[] | null} [wanted_other_props]
      * @returns {Uint8Array}
      */
-    __exports.parseGrenadesFrameBin = function(file, extra, grenades) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+    __exports.parseEventFramesBinStream = function(source, event_names, wanted_player_props, wanted_other_props) {
+        var ptr0 = isLikeNone(event_names) ? 0 : passArrayJsValueToWasm0(event_names, wasm.__wbindgen_malloc);
+        var len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
         var len1 = WASM_VECTOR_LEN;
-        const ret = wasm.parseGrenadesFrameBin(ptr0, len0, ptr1, len1, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
+        var ptr2 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.parseEventFramesBinStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
         if (ret[3]) {
             throw takeFromExternrefTable0(ret[2]);
         }
-        var v3 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v3;
+        return v4;
+    };
+
+    /**
+     * Streaming input (the demo is read through `source`, never whole in memory).
+     * @param {any} source
+     * @param {string} event_name
+     * @param {any[] | null} [wanted_player_props]
+     * @param {any[] | null} [wanted_other_props]
+     * @returns {Uint8Array}
+     */
+    __exports.parseEventFrameBinStream = function(source, event_name, wanted_player_props, wanted_other_props) {
+        const ptr0 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.parseEventFrameBinStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v4;
+    };
+
+    /**
+     * Streaming input (JSON frame; used by the GPU1 fallback and the json/audit transports).
+     * @param {any} source
+     * @param {string} event_name
+     * @param {any[] | null} [wanted_player_props]
+     * @param {any[] | null} [wanted_other_props]
+     * @returns {any}
+     */
+    __exports.parseEventFrameStream = function(source, event_name, wanted_player_props, wanted_other_props) {
+        const ptr0 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.parseEventFrameStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    function passArray32ToWasm0(arg, malloc) {
+        const ptr = malloc(arg.length * 4, 4) >>> 0;
+        getUint32ArrayMemory0().set(arg, ptr / 4);
+        WASM_VECTOR_LEN = arg.length;
+        return ptr;
+    }
+    /**
+     * Streaming input (the demo is read through `source`, never whole in memory).
+     * @param {any} source
+     * @param {any[] | null} [wanted_props]
+     * @param {Int32Array | null} [wanted_ticks]
+     * @param {any[] | null} [wanted_players]
+     * @returns {Uint8Array}
+     */
+    __exports.parseTicksFrameBinStream = function(source, wanted_props, wanted_ticks, wanted_players) {
+        var ptr0 = isLikeNone(wanted_props) ? 0 : passArrayJsValueToWasm0(wanted_props, wasm.__wbindgen_malloc);
+        var len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_ticks) ? 0 : passArray32ToWasm0(wanted_ticks, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_players) ? 0 : passArrayJsValueToWasm0(wanted_players, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.parseTicksFrameBinStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v4;
+    };
+
+    /**
+     * Builds a grenade-shaped table of `rows` synthetic rows (same eight columns
+     * and value types as collect_projectiles) next to `ballast_bytes` standing in
+     * for the DEM copy, then serializes it either row-major (the upstream
+     * parseGrenades path: soa_to_aos + to_value) or column-major. No DEM involved.
+     * @param {number} rows
+     * @param {number} ballast_bytes
+     * @param {boolean} columns
+     * @returns {any}
+     */
+    __exports.a91SyntheticGrenadeTable = function(rows, ballast_bytes, columns) {
+        const ret = wasm.a91SyntheticGrenadeTable(rows, ballast_bytes, columns);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Streaming input (JSON frame; used by the GPU1 fallback and the json/audit transports).
+     * @param {any} source
+     * @param {any[] | null} [extra]
+     * @param {boolean | null} [grenades]
+     * @returns {any}
+     */
+    __exports.parseGrenadesFrameStream = function(source, extra, grenades) {
+        var ptr0 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+        var len0 = WASM_VECTOR_LEN;
+        const ret = wasm.parseGrenadesFrameStream(source, ptr0, len0, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Streaming input (JSON frame; used by the GPU1 fallback and the json/audit transports).
+     * @param {any} source
+     * @param {any[] | null} [wanted_props]
+     * @param {Int32Array | null} [wanted_ticks]
+     * @param {any[] | null} [wanted_players]
+     * @returns {any}
+     */
+    __exports.parseTicksFrameStream = function(source, wanted_props, wanted_ticks, wanted_players) {
+        var ptr0 = isLikeNone(wanted_props) ? 0 : passArrayJsValueToWasm0(wanted_props, wasm.__wbindgen_malloc);
+        var len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_ticks) ? 0 : passArray32ToWasm0(wanted_ticks, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_players) ? 0 : passArrayJsValueToWasm0(wanted_players, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.parseTicksFrameStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
     };
 
     /**
@@ -406,21 +506,23 @@ let wasm_bindgen;
     };
 
     /**
-     * Builds a grenade-shaped table of `rows` synthetic rows (same eight columns
-     * and value types as collect_projectiles) next to `ballast_bytes` standing in
-     * for the DEM copy, then serializes it either row-major (the upstream
-     * parseGrenades path: soa_to_aos + to_value) or column-major. No DEM involved.
-     * @param {number} rows
-     * @param {number} ballast_bytes
-     * @param {boolean} columns
-     * @returns {any}
+     * @param {Uint8Array} file
+     * @param {any[] | null} [extra]
+     * @param {boolean | null} [grenades]
+     * @returns {Uint8Array}
      */
-    __exports.a91SyntheticGrenadeTable = function(rows, ballast_bytes, columns) {
-        const ret = wasm.a91SyntheticGrenadeTable(rows, ballast_bytes, columns);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
+    __exports.parseGrenadesFrameBin = function(file, extra, grenades) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        const ret = wasm.parseGrenadesFrameBin(ptr0, len0, ptr1, len1, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
         }
-        return takeFromExternrefTable0(ret[0]);
+        var v3 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v3;
     };
 
     /**
@@ -439,35 +541,10 @@ let wasm_bindgen;
     /**
      * Streaming input (the demo is read through `source`, never whole in memory).
      * @param {any} source
-     * @param {any[] | null} [event_names]
-     * @param {any[] | null} [wanted_player_props]
-     * @param {any[] | null} [wanted_other_props]
-     * @returns {Uint8Array}
-     */
-    __exports.parseEventFramesBinStream = function(source, event_names, wanted_player_props, wanted_other_props) {
-        var ptr0 = isLikeNone(event_names) ? 0 : passArrayJsValueToWasm0(event_names, wasm.__wbindgen_malloc);
-        var len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
-        var len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
-        var len2 = WASM_VECTOR_LEN;
-        const ret = wasm.parseEventFramesBinStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v4;
-    };
-
-    /**
-     * @param {Uint8Array} file
      * @returns {any}
      */
-    __exports.listUpdatedFieldsNormal = function(file) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.listUpdatedFieldsNormal(ptr0, len0);
+    __exports.parsePlayerInfoFrameStream = function(source) {
+        const ret = wasm.parsePlayerInfoFrameStream(source);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -500,30 +577,6 @@ let wasm_bindgen;
     };
 
     /**
-     * Mirror of the Python `DemoParser.parse_event(event_name, *, player, other)`.
-     * @param {Uint8Array} file
-     * @param {string} event_name
-     * @param {any[] | null} [wanted_player_props]
-     * @param {any[] | null} [wanted_other_props]
-     * @returns {any}
-     */
-    __exports.parseEventFrame = function(file, event_name, wanted_player_props, wanted_other_props) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
-        var len2 = WASM_VECTOR_LEN;
-        var ptr3 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
-        var len3 = WASM_VECTOR_LEN;
-        const ret = wasm.parseEventFrame(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
-
-    /**
      * @param {Uint8Array} file
      * @param {any[] | null} [wanted_props]
      * @param {Int32Array | null} [wanted_ticks]
@@ -548,31 +601,22 @@ let wasm_bindgen;
     };
 
     /**
-     * Streaming input (the demo is read through `source`, never whole in memory).
-     * @param {any} source
-     * @param {any[] | null} [extra]
-     * @param {boolean | null} [grenades]
-     * @returns {Uint8Array}
-     */
-    __exports.parseGrenadesFrameBinStream = function(source, extra, grenades) {
-        var ptr0 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
-        var len0 = WASM_VECTOR_LEN;
-        const ret = wasm.parseGrenadesFrameBinStream(source, ptr0, len0, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v2;
-    };
-
-    /**
-     * Streaming input (the demo is read through `source`, never whole in memory).
-     * @param {any} source
+     * @param {Uint8Array} file
+     * @param {any[] | null} [wanted_props]
+     * @param {Int32Array | null} [wanted_ticks]
+     * @param {any[] | null} [wanted_players]
      * @returns {any}
      */
-    __exports.listUpdatedFieldsNormalStream = function(source) {
-        const ret = wasm.listUpdatedFieldsNormalStream(source);
+    __exports.parseTicksFrame = function(file, wanted_props, wanted_ticks, wanted_players) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_props) ? 0 : passArrayJsValueToWasm0(wanted_props, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_ticks) ? 0 : passArray32ToWasm0(wanted_ticks, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        var ptr3 = isLikeNone(wanted_players) ? 0 : passArrayJsValueToWasm0(wanted_players, wasm.__wbindgen_malloc);
+        var len3 = WASM_VECTOR_LEN;
+        const ret = wasm.parseTicksFrame(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -580,126 +624,28 @@ let wasm_bindgen;
     };
 
     /**
-     * Streaming input (the demo is read through `source`, never whole in memory).
-     * @param {any} source
+     * @param {Uint8Array} file
      * @param {string} event_name
      * @param {any[] | null} [wanted_player_props]
      * @param {any[] | null} [wanted_other_props]
      * @returns {Uint8Array}
      */
-    __exports.parseEventFrameBinStream = function(source, event_name, wanted_player_props, wanted_other_props) {
-        const ptr0 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    __exports.parseEventFrameBin = function(file, event_name, wanted_player_props, wanted_other_props) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
-        var len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        const ptr1 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
         var len2 = WASM_VECTOR_LEN;
-        const ret = wasm.parseEventFrameBinStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr3 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        var len3 = WASM_VECTOR_LEN;
+        const ret = wasm.parseEventFrameBin(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
         if (ret[3]) {
             throw takeFromExternrefTable0(ret[2]);
         }
-        var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        var v5 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v4;
-    };
-
-    /**
-     * @param {Uint8Array} file
-     * @returns {any}
-     */
-    __exports.parseHeader = function(file) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.parseHeader(ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
-
-    /**
-     * Streaming input (the demo is read through `source`, never whole in memory).
-     * @param {any} source
-     * @param {any[] | null} [wanted_props]
-     * @param {Int32Array | null} [wanted_ticks]
-     * @param {any[] | null} [wanted_players]
-     * @returns {Uint8Array}
-     */
-    __exports.parseTicksFrameBinStream = function(source, wanted_props, wanted_ticks, wanted_players) {
-        var ptr0 = isLikeNone(wanted_props) ? 0 : passArrayJsValueToWasm0(wanted_props, wasm.__wbindgen_malloc);
-        var len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(wanted_ticks) ? 0 : passArray32ToWasm0(wanted_ticks, wasm.__wbindgen_malloc);
-        var len1 = WASM_VECTOR_LEN;
-        var ptr2 = isLikeNone(wanted_players) ? 0 : passArrayJsValueToWasm0(wanted_players, wasm.__wbindgen_malloc);
-        var len2 = WASM_VECTOR_LEN;
-        const ret = wasm.parseTicksFrameBinStream(source, ptr0, len0, ptr1, len1, ptr2, len2);
-        if (ret[3]) {
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v4;
-    };
-
-    /**
-     * parse_header (the upstream `parseHeader` export: FirstPassParser::parse_header_only) as a
-     * streaming call.
-     * @param {any} source
-     * @returns {any}
-     */
-    __exports.parseHeaderStream = function(source) {
-        const ret = wasm.parseHeaderStream(source);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
-
-    /**
-     * @param {Uint8Array} fileBytes
-     * @returns {any}
-     */
-    __exports.listGameEvents = function(fileBytes) {
-        const ptr0 = passArray8ToWasm0(fileBytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.listGameEvents(ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
-
-    /**
-     * @param {Uint8Array} file
-     * @returns {any}
-     */
-    __exports.parsePlayerInfoFrame = function(file) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.parsePlayerInfoFrame(ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
-    };
-
-    /**
-     * Mirror of the Python `DemoParser.parse_grenades(*, extra, grenades)`.
-     * @param {Uint8Array} file
-     * @param {any[] | null} [extra]
-     * @param {boolean | null} [grenades]
-     * @returns {any}
-     */
-    __exports.parseGrenadesFrame = function(file, extra, grenades) {
-        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
-        var len1 = WASM_VECTOR_LEN;
-        const ret = wasm.parseGrenadesFrame(ptr0, len0, ptr1, len1, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
+        return v5;
     };
 
     /**
@@ -725,6 +671,117 @@ let wasm_bindgen;
         var v5 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
         return v5;
+    };
+
+    /**
+     * @param {Uint8Array} file
+     * @returns {any}
+     */
+    __exports.parseHeader = function(file) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.parseHeader(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * @param {Uint8Array} file
+     * @param {string} event_name
+     * @param {any[] | null} [wanted_player_props]
+     * @param {any[] | null} [wanted_other_props]
+     * @returns {any}
+     */
+    __exports.parseEventFrame = function(file, event_name, wanted_player_props, wanted_other_props) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        var ptr3 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        var len3 = WASM_VECTOR_LEN;
+        const ret = wasm.parseEventFrame(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * @param {Uint8Array} file
+     * @returns {any}
+     */
+    __exports.listUpdatedFieldsNormal = function(file) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.listUpdatedFieldsNormal(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * @param {Uint8Array} fileBytes
+     * @returns {any}
+     */
+    __exports.listGameEvents = function(fileBytes) {
+        const ptr0 = passArray8ToWasm0(fileBytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.listGameEvents(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Streaming input (the demo is read through `source`, never whole in memory).
+     * @param {any} source
+     * @returns {any}
+     */
+    __exports.listUpdatedFieldsNormalStream = function(source) {
+        const ret = wasm.listUpdatedFieldsNormalStream(source);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * @param {Uint8Array} file
+     * @returns {any}
+     */
+    __exports.parsePlayerInfoFrame = function(file) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.parsePlayerInfoFrame(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Streaming input (the demo is read through `source`, never whole in memory).
+     * @param {any} source
+     * @param {any[] | null} [extra]
+     * @param {boolean | null} [grenades]
+     * @returns {Uint8Array}
+     */
+    __exports.parseGrenadesFrameBinStream = function(source, extra, grenades) {
+        var ptr0 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+        var len0 = WASM_VECTOR_LEN;
+        const ret = wasm.parseGrenadesFrameBinStream(source, ptr0, len0, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v2;
     };
 
     async function __wbg_load(module, imports) {

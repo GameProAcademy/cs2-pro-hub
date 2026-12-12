@@ -1,9 +1,9 @@
 {
   "artifact": "demoparser2 0.42.2 browser-official variant (EXPERIMENTAL, laboratory only; never under public/)",
   "binding": {
-    "bytes": 44107,
+    "bytes": 46665,
     "file": "demoparser2.js",
-    "sha256": "f5239ed9e280cc96a2d220a95308282bd9aa65b2d8dee8c69a8ff6f6115d7910"
+    "sha256": "b3e99c939bb1ae1cc9e73cb96bdb903afd8f5068aa63dd49640016eff29ac919"
   },
   "command": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked (via build_demoparser2_wasm_0422.py --variant browser-official --work-dir /tmp/cs2pro-demoparser-0422)",
   "patches": {
@@ -53,7 +53,7 @@
       "parsingMode": "Normal (as the Python binding)",
       "reason": "P3: the official Python parser runs in the browser against frames equal to the Python binding's",
       "source": "scripts/client-parser/p3_official_frames.rs",
-      "sourceSha256": "5bfab7c777f3529be4c7c54aa842e49008a8da55f16788cddf4d9c157a17854f"
+      "sourceSha256": "35c6cbcf5655ef44e8f13bfb78da0506f53bc0b1d8d51a1a887034394006161e"
     },
     "parseGrenadesColumnsExport": true,
     "parseGrenadesProjectiles": true,
@@ -88,11 +88,11 @@
     "wasm-bindgen": "0.2.100",
     "wasm-pack": "0.13.1"
   },
-  "productionArtifactUnchanged": "public/client-parser/demoparser2/0.42.2 is byte-identical to main; the production variant of the same script rebuilds it exactly (verify_demoparser2_wasm_0422.py PASS)",
+  "productionArtifactUnchanged": "public/client-parser/demoparser2/0.42.2 (the P1.1 artifact of PRs #604/#612; main itself ships only 0.42.0) is not changed by this branch: byte-identical to the merge base 395e11f0 and to PR #629 head 0e9223b6; the production variant of the same script rebuilds it exactly (verify_demoparser2_wasm_0422.py PASS)",
   "repository": "https://github.com/LaihoE/demoparser.git",
   "reproducibility": {
-    "builds": 1,
-    "identical": null,
+    "builds": 2,
+    "identical": true,
     "note": "builds in the fixed work dir /tmp/cs2pro-demoparser-0422 are byte-identical; bytes depend on the build directory (path prefix remapping is partial)"
   },
   "rustflags": [
@@ -110,8 +110,8 @@
   },
   "variant": "browser-official",
   "wasm": {
-    "bytes": 3438675,
+    "bytes": 3448707,
     "file": "demoparser2_bg.wasm",
-    "sha256": "7f2e99e7fb89af7c46f5d617f7259c29c4260b3eb6a758b699b0045f18a6250b"
+    "sha256": "f7f290af1622494fb7332b168e957fba8e5fdf2bdc0fc877b10bfbea981073ee"
   }
 }

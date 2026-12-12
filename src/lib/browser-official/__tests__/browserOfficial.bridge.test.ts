@@ -380,7 +380,41 @@ describe("browser official bridge", () => {
       }),
       [],
     );
-    expect(JSON.parse(short.call("parseHeader", "{}")).error).toBeTruthy();
+    const shortReply = JSON.parse(short.call("parseHeader", "{}"));
+    expect(shortReply.error).toBeTruthy();
+    // ... it is a host read failure ("io" -> HostReadFailure, which ends the run) and it is
+    // sticky: every later call of this run fails the same way, binary calls included.
+    expect(shortReply.errorKind).toBe("io");
+    expect(JSON.parse(short.call("listGameEventsNormal", "{}")).errorKind).toBe("io");
+    const blob = short.callBinary(
+      "parseTicksFrame",
+      JSON.stringify({ props: ["X"], ticks: null, players: null }),
+    );
+    expect(new TextDecoder().decode(blob.subarray(0, 4))).toBe("GPE1");
+    expect(JSON.parse(new TextDecoder().decode(blob.subarray(4))).errorKind).toBe("io");
+    // A throwing read (file moved or changed) is the same failure.
+    const unreadable = createOfficialBridge(
+      host(make, demo, {
+        input: "stream",
+        readDemoChunk: () => {
+          throw new DOMException("NotReadableError", "NotReadableError");
+        },
+      }),
+      [],
+    );
+    expect(JSON.parse(unreadable.call("parseHeader", "{}")).errorKind).toBe("io");
+    // The budget is also enforced INSIDE a streaming call, at every window read.
+    let heapNow = 0;
+    const budgeted = createOfficialBridge(
+      host(make, demo, {
+        input: "stream",
+        memoryBudgetBytes: 64 * 1024 * 1024,
+        pythonHeapBytes: () => heapNow,
+      }),
+      [],
+    );
+    heapNow = 63 * 1024 * 1024; // under budget at call start; over it once the instance exists
+    expect(JSON.parse(budgeted.call("listGameEventsNormal", "{}")).errorKind).toBe("memory");
   });
 
   it("enforces the memory budget at call start and end (fail-closed as memory)", () => {

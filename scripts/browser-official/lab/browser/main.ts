@@ -36,7 +36,11 @@ input.addEventListener("change", async () => {
         : {}),
       ...(params.get("input") === "preload" ? { input: "preload" as const } : {}),
       ...(params.get("profile") === "1" ? { profile: true } : {}),
-      ...(params.get("budget") === "none" ? { memoryBudgetBytes: null } : {}),
+      ...(params.get("budget") === "none"
+        ? { memoryBudgetBytes: null }
+        : /^\d+$/.test(params.get("budget") ?? "")
+          ? { memoryBudgetBytes: Number(params.get("budget")) }
+          : {}),
       signal: controller.signal,
       onStage: (stage) => lab.stages.push([stage, Math.round(performance.now() - t0)]),
       env: { ...(import.meta.env as Record<string, unknown>) },

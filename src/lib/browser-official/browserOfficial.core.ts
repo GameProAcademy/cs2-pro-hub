@@ -94,7 +94,14 @@ export async function verifyOfficialSources(sources: OfficialSources): Promise<v
  * Digest of the browser-side runner: shim, runner, bridge protocol and the WASM artifact.
  * Any change gives a new build_revision and a new idempotency key.
  */
-export async function runnerDigest(wasmSha256: string, bindingSha256: string): Promise<string> {
+export async function runnerDigest(
+  wasmSha256: string,
+  bindingSha256: string,
+  mode: { transport: "binary" | "json" | "audit"; input: "stream" | "preload" } = {
+    transport: "binary",
+    input: "stream",
+  },
+): Promise<string> {
   return sha256Hex(
     [
       `shim:${SHIM_SHA256}`,
@@ -102,6 +109,10 @@ export async function runnerDigest(wasmSha256: string, bindingSha256: string): P
       `bridge:${BRIDGE_PROTOCOL_VERSION}`,
       `wasm:${wasmSha256}`,
       `glue:${bindingSha256}`,
+      // Transport and input mode are part of what produced the result (GPF1 vs JSON can
+      // differ on -0.0; streaming vs preload is another code path).
+      `transport:${mode.transport}`,
+      `input:${mode.input}`,
     ].join("\n"),
   );
 }

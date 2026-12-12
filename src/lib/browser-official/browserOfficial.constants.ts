@@ -59,9 +59,9 @@ export const OFFICIAL_MODULE_SHA256: Readonly<Record<OfficialModule, string>> = 
  * build_revision and the idempotency key.
  */
 export const SHIM_SHA256 =
-  "74aacfa39045bb8df053965a4b53518589d6291ffe96bd71b9b3a123b820b034" as const;
+  "436e29d8c7339e1264e1a0ac65487f7ae82b7a6ebde82b6b77451a0d5e0b7dfa" as const;
 export const RUNNER_SHA256 =
-  "f72a87ab203a5a2d8eb295bf24544529da6f4ed7414c48ddf407d290353db72f" as const;
+  "6f1506f347a70199512e984f5c7b5a071cb5f62ff1a21fc66bed8be7722dc0b6" as const;
 export const BRIDGE_PROTOCOL_VERSION = 2 as const;
 
 /**
@@ -72,10 +72,10 @@ export const BRIDGE_PROTOCOL_VERSION = 2 as const;
  */
 export const BROWSER_OFFICIAL_WASM_PATH = "/browser-official/demoparser2/0.42.2/" as const;
 export const BROWSER_OFFICIAL_BINDING_SHA256 =
-  "f5239ed9e280cc96a2d220a95308282bd9aa65b2d8dee8c69a8ff6f6115d7910" as const;
+  "b3e99c939bb1ae1cc9e73cb96bdb903afd8f5068aa63dd49640016eff29ac919" as const;
 export const BROWSER_OFFICIAL_WASM_SHA256 =
-  "7f2e99e7fb89af7c46f5d617f7259c29c4260b3eb6a758b699b0045f18a6250b" as const;
-export const BROWSER_OFFICIAL_WASM_BYTES = 3_438_675 as const;
+  "f7f290af1622494fb7332b168e957fba8e5fdf2bdc0fc877b10bfbea981073ee" as const;
+export const BROWSER_OFFICIAL_WASM_BYTES = 3_448_707 as const;
 
 /** Pyodide release used by the runner (CPython 3.14.2 on Emscripten). */
 export const PYODIDE_VERSION = "314.0.8" as const;

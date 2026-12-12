@@ -70,6 +70,12 @@ def _bridge():
     return gpBridge
 
 
+class HostReadFailure(BaseException):
+    """The host could not read the demo (file moved/changed, short read, I/O error). Not a
+    property of the demo: like MemoryError/KeyboardInterrupt it must end the run, never be
+    recorded as "this stream has no data" (the official parser catches Exception)."""
+
+
 class PanicException(BaseException):
     """Stand-in for pyo3_runtime.PanicException: a Rust panic (WASM trap) is a
     BaseException, as under the native build, so the official code treats it the same way."""
@@ -89,6 +95,8 @@ def _raise(error, kind, value_error=Exception):
         raise KeyboardInterrupt("cancelled by the host")
     if kind == "value":
         raise value_error(str(error))
+    if kind == "io":
+        raise HostReadFailure(str(error))
     raise Exception(str(error))
 
 
@@ -106,12 +114,28 @@ def _probe(label: str) -> None:
         probe(label)
 
 
+# Laboratory memory attribution (only when the runner started tracemalloc): for every API
+# call, the peak of Python allocations BEFORE it (official code since the previous call),
+# DURING it (bridge call + frame decode) and the live total after it.
+PROFILE: list = []
+
+
+def _mark(label: str) -> None:
+    import tracemalloc
+
+    if not tracemalloc.is_tracing():
+        return
+    current, peak = tracemalloc.get_traced_memory()
+    PROFILE.append({"label": label, "current": current, "peak_since_last": peak})
+    tracemalloc.reset_peak()
+
+
 def _binary_available() -> bool:
     return TRANSPORT in ("binary", "audit") and hasattr(_bridge(), "callBinary")
 
 
 def _call_binary(method: str, *, value_error: type = Exception, **args):
-    """Returns a numpy uint8 array (16-byte aligned copy of the result) or None for GPU1."""
+    """Returns a numpy uint8 array (a copy of the result in the Python heap) or None for GPU1."""
     import numpy as np
 
     proxy = _bridge().callBinary(method, json.dumps(args))
@@ -380,7 +404,9 @@ def _frame_bin(buf, *, order: str, start=0, end=None):
 
 
 def _same_frame(a, b) -> bool:
-    """Audit transport: equal type, columns, dtypes and values (NaN == NaN)."""
+    """Audit transport: equal type, columns, dtypes and values (NaN == NaN), and the same
+    sign bit in every float cell (assert_frame_equal treats -0.0 == 0.0)."""
+    import numpy as np
     import pandas as pd
 
     if isinstance(a, list) or isinstance(b, list):
@@ -390,11 +416,23 @@ def _same_frame(a, b) -> bool:
                                       check_column_type=True, check_index_type=True)
     except AssertionError:
         return False
+    for name in a.columns:
+        if a[name].dtype.kind == "f":
+            if not np.array_equal(np.signbit(a[name].to_numpy()), np.signbit(b[name].to_numpy())):
+                return False
     return True
 
 
 def _frame_call(json_method, order, *, value_error=Exception, **args):
     """One frame API call through the selected transport (binary with JSON fallback)."""
+    _mark(f"before:{json_method}")
+    try:
+        return _frame_call_inner(json_method, order, value_error=value_error, **args)
+    finally:
+        _mark(f"decoded:{json_method}")
+
+
+def _frame_call_inner(json_method, order, *, value_error=Exception, **args):
     if _binary_available():
         buf = _call_binary(json_method, value_error=value_error, **args)
         if buf is not None:
@@ -461,7 +499,13 @@ class _EventBatch:
         names = groups[group_key]
         if len(names) < 2:
             return None
-        buf = _call_binary("parseEventFrames", event_names=names, player=list(player), other=list(other))
+        try:
+            buf = _call_binary("parseEventFrames", event_names=names, player=list(player), other=list(other))
+        except (PanicException, MemoryError, Exception):  # noqa: BLE001
+            # A failure of the one batched pass is not attributed to this event: every event
+            # of the group is read with its own call instead (exactly as without batching).
+            # Cancellation (KeyboardInterrupt) and host read failures still end the run.
+            return None
         if buf is None:
             return None
         for entry_name, status, start, end in _read_bundle(buf):
@@ -553,14 +597,20 @@ class DemoParser:
         name = str(event_name)
         player = list(player or [])
         other = list(other or [])
-        if TRANSPORT != "audit":
-            hit = _BATCH.take(name, player, other)
-            if hit is not None:
-                kind, data, start, end = hit
-                if kind == "error":
-                    tagged = data.startswith("[[panic]]")
-                    _raise(data[len("[[panic]]"):] if tagged else data, "panic" if tagged else "error")
-                return _frame_bin(data, order="sorted", start=start, end=end)
+        hit = _BATCH.take(name, player, other)
+        if hit is not None:
+            kind, data, start, end = hit
+            if kind == "error":
+                tagged = data.startswith("[[panic]]")
+                _raise(data[len("[[panic]]"):] if tagged else data, "panic" if tagged else "error")
+            frame = _frame_bin(data, order="sorted", start=start, end=end)
+            if TRANSPORT == "audit":
+                # Batched frame vs its own call (which itself compares binary vs JSON).
+                single = _frame_call("parseEventFrame", "sorted", value_error=ValueError,
+                                     event_name=name, player=player, other=other)
+                if not _same_frame(frame, single):
+                    raise PanicException(f"GPB1 audit: batched frame differs from its own call ({name})")
+            return frame
         return _frame_call("parseEventFrame", "sorted", value_error=ValueError,
                            event_name=name, player=player, other=other)
 

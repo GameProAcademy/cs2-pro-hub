@@ -82,4 +82,18 @@ describe("browser official runner pins", () => {
       expect(asset.bytes).toBeGreaterThan(0);
     }
   });
+
+  it("binds the transport and the input mode into the runner digest (idempotency)", async () => {
+    const { runnerDigest } = await import("../browserOfficial.core");
+    const base = await runnerDigest("a".repeat(64), "b".repeat(64));
+    expect(
+      await runnerDigest("a".repeat(64), "b".repeat(64), { transport: "binary", input: "stream" }),
+    ).toBe(base);
+    expect(
+      await runnerDigest("a".repeat(64), "b".repeat(64), { transport: "json", input: "stream" }),
+    ).not.toBe(base);
+    expect(
+      await runnerDigest("a".repeat(64), "b".repeat(64), { transport: "binary", input: "preload" }),
+    ).not.toBe(base);
+  });
 });

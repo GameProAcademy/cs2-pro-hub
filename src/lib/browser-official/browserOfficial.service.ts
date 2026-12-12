@@ -149,7 +149,10 @@ export async function runBrowserOfficialParse(
       wasmSha256: BROWSER_OFFICIAL_WASM_SHA256,
     };
     const sourcesDigest = await officialSourcesDigest();
-    const runner = await runnerDigest(assets.wasmSha256, assets.bindingSha256);
+    const runner = await runnerDigest(assets.wasmSha256, assets.bindingSha256, {
+      transport: options.transport ?? "binary",
+      input: options.input ?? "stream",
+    });
     const identity: OfficialRunIdentity = {
       name: "demoparser2",
       version: "0.42.2",

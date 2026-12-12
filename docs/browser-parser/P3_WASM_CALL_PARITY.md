@@ -27,7 +27,7 @@ The F17 `server_cvar` row counts, the grenade row counts and the `list_updated_f
 
 ## 2. Fix: `p3Wrapper` (wrapper only; the parser core is untouched)
 
-`scripts/client-parser/p3_official_frames.rs` is appended to the wrapper by `build_demoparser2_wasm_0422.py --variant browser-official` (`apply_p3_wrapper_patches`, fail-closed anchors). The default `--variant production` does not apply it and refuses to emit any of these exports, so the production artifact under `public/client-parser/demoparser2/0.42.2/` stays byte-identical to `main` (`871bf062…`, rebuilt and verified with `verify_demoparser2_wasm_0422.py`: PASS). It adds six exports:
+`scripts/client-parser/p3_official_frames.rs` is appended to the wrapper by `build_demoparser2_wasm_0422.py --variant browser-official` (`apply_p3_wrapper_patches`, fail-closed anchors). The default `--variant production` does not apply it and refuses to emit any of these exports, so the production artifact under `public/client-parser/demoparser2/0.42.2/` stays byte-identical to the merge base `395e11f0` (`871bf062…`; this is the P1.1 artifact of PRs #604/#612 — `main` itself ships only `0.42.0`; correction from the hardening review), rebuilt and verified with `verify_demoparser2_wasm_0422.py`: PASS). It adds six exports:
 
 | Export | Mirrors (Python binding) |
 | --- | --- |

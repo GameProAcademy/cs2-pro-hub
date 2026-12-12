@@ -57,6 +57,9 @@ export interface OfficialBridgeHost {
 /** Exports that also exist as `<name>Stream(source, ...)` in the experimental artifact. */
 const STREAM_EXPORTS = new Set<string>([
   "parseHeader",
+  "parseEventFrame",
+  "parseTicksFrame",
+  "parseGrenadesFrame",
   "listGameEventsNormal",
   "listUpdatedFieldsNormal",
   "parsePlayerInfoFrame",
@@ -86,7 +89,7 @@ export interface BridgeCallRecord {
   /** Streaming reader: reads, bytes read, resident window bytes, largest frame. */
   stream: { reads: number; bytesRead: number; windowBytes: number; largestFrame: number } | null;
   error: string | null;
-  errorKind: "panic" | "memory" | "cancelled" | "value" | "error" | null;
+  errorKind: "panic" | "memory" | "cancelled" | "value" | "io" | "error" | null;
 }
 
 export interface BridgeProbe {
@@ -159,7 +162,11 @@ export function encodeBridgeValue(value: unknown): string {
   );
 }
 
-function preload(bindgen: IsolatedBindgen, host: OfficialBridgeHost) {
+function preload(
+  bindgen: IsolatedBindgen,
+  host: OfficialBridgeHost,
+  read: (offset: number, length: number) => Uint8Array = (o, l) => host.readDemoChunk(o, l),
+) {
   const length = host.demoSize;
   const ptr = bindgen.__gameproAllocFile(length);
   if (!Number.isSafeInteger(ptr) || ptr <= 0)
@@ -167,8 +174,7 @@ function preload(bindgen: IsolatedBindgen, host: OfficialBridgeHost) {
   for (let offset = 0; offset < length; offset += CLIENT_DIRECT_READ_CHUNK_BYTES) {
     host.assertActive();
     const want = Math.min(CLIENT_DIRECT_READ_CHUNK_BYTES, length - offset);
-    const chunk = host.readDemoChunk(offset, want);
-    if (chunk.byteLength !== want) throw new ClientParserError("CLIENT_DEMO_INVALID");
+    const chunk = read(offset, want);
     // Re-read the buffer every block: a grow would detach an older view.
     new Uint8Array(bindgen.__gameproMemory().buffer, ptr + offset, want).set(chunk);
   }
@@ -216,9 +222,18 @@ function batchArguments(args: Record<string, unknown>): unknown[] {
   ];
 }
 
+/** The host could not read the demo (not a property of the demo; ends the run). */
+class HostReadError extends Error {
+  constructor() {
+    super("the demo could not be read by the host");
+    this.name = "HostReadError";
+  }
+}
+
 function errorKindOf(error: unknown, message: string): BridgeCallRecord["errorKind"] {
   const tagged = /^\[\[(value|panic)\]\]/.exec(message);
   if (tagged) return tagged[1] as "value" | "panic";
+  if (error instanceof HostReadError) return "io";
   if (error instanceof ClientParserError)
     return error.code === "CLIENT_CANCELLED"
       ? "cancelled"
@@ -250,6 +265,8 @@ export function createOfficialBridge(
   records: BridgeCallRecord[],
   probes?: BridgeProbe[],
 ): OfficialBridge {
+  const budget = host.memoryBudgetBytes ?? null;
+  const overBudget = (bytes: number) => budget !== null && bytes > budget;
   const heap = () => {
     try {
       return host.pythonHeapBytes?.() ?? null;
@@ -291,21 +308,44 @@ export function createOfficialBridge(
    * One fresh instance and one export call; the instance is dropped afterwards. The demo
    * reaches the parser through a bounded streaming source (default) or is preloaded whole.
    */
+  // A host read failure (file moved or changed, short read, I/O error) is sticky: this and
+  // every later call fail as "io" (HostReadFailure in Python, a BaseException the official
+  // parser does not catch), so a partly unreadable demo can never become "no data".
+  let hostReadFailed = false;
+  const readChunk = (offset: number, length: number): Uint8Array => {
+    if (hostReadFailed) throw new HostReadError();
+    let chunk: Uint8Array;
+    try {
+      chunk = host.readDemoChunk(offset, length);
+    } catch {
+      hostReadFailed = true;
+      throw new HostReadError();
+    }
+    if (chunk.byteLength !== length) {
+      hostReadFailed = true;
+      throw new HostReadError();
+    }
+    return chunk;
+  };
+  // Memory of the demoparser2 instance of the call in progress (for the in-call budget).
+  let activeMemory: (() => number) | null = null;
   const source = {
     size: host.demoSize,
     read(offset: number, length: number): Uint8Array {
       host.assertActive(); // a cancelled run stops inside the parse, at the next window
-      const chunk = host.readDemoChunk(offset, length);
-      if (chunk.byteLength !== length) throw new ClientParserError("CLIENT_DEMO_INVALID");
-      return chunk;
+      // In-call budget: checked at every window read, i.e. while the parse runs.
+      if (overBudget((heap() ?? 0) + (activeMemory?.() ?? 0)))
+        throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
+      return readChunk(offset, length);
     },
   };
-  const budget = host.memoryBudgetBytes ?? null;
-  const overBudget = (bytes: number) => budget !== null && bytes > budget;
   const invoke = (exportName: string, callArgs: unknown[], record: BridgeCallRecord) => {
+    if (hostReadFailed) throw new HostReadError();
     if (overBudget(record.pythonHeapBeforeBytes ?? 0))
       throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
     let bindgen: IsolatedBindgen | null = host.instantiate();
+    const instance = bindgen;
+    activeMemory = () => instance.__gameproMemory().buffer.byteLength;
     const exports = bindgen as unknown as Record<string, unknown>;
     const streamName = `${exportName}Stream`;
     const streaming = (host.input ?? "stream") === "stream" && STREAM_EXPORTS.has(exportName);
@@ -318,19 +358,25 @@ export function createOfficialBridge(
       try {
         raw = (fn as (...input: unknown[]) => unknown)(source, ...callArgs);
       } finally {
-        // Reader statistics are kept by the instance even when the call fails.
-        const stats = (exports["streamStats"] as (() => ArrayLike<number>) | undefined)?.();
-        if (stats && stats.length === 4)
-          record.stream = {
-            reads: Number(stats[0]),
-            bytesRead: Number(stats[1]),
-            windowBytes: Number(stats[2]),
-            largestFrame: Number(stats[3]),
-          };
+        activeMemory = null;
+        // Reader statistics of the instance (set when the parse returned, also on a parse
+        // error; absent after a trap). Never allowed to replace the call's own error.
+        try {
+          const stats = (exports["streamStats"] as (() => ArrayLike<number>) | undefined)?.();
+          if (stats && stats.length === 4 && Number(stats[0]) > 0)
+            record.stream = {
+              reads: Number(stats[0]),
+              bytesRead: Number(stats[1]),
+              windowBytes: Number(stats[2]),
+              largestFrame: Number(stats[3]),
+            };
+        } catch {
+          /* trapped instance: no statistics */
+        }
       }
     } else {
       const preloadStart = host.now();
-      const file = preload(bindgen, host);
+      const file = preload(bindgen, host, readChunk);
       record.preloadMs = host.now() - preloadStart;
       raw = (fn as (...input: unknown[]) => unknown)(file, ...callArgs);
     }

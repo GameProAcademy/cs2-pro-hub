@@ -127,6 +127,7 @@ describe("browser official envelope", () => {
       ["UnsupportedDemoError", "CLIENT_DEMO_UNSUPPORTED"],
       ["MemoryError", "CLIENT_WASM_MEMORY_FAILURE"],
       ["KeyboardInterrupt", "CLIENT_CANCELLED"],
+      ["HostReadFailure", "CLIENT_WORKER_FAILED"],
       ["ValueError", "CLIENT_PARSE_FAILED"],
     ])
       await expect(

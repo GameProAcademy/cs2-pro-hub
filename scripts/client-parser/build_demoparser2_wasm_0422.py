@@ -71,6 +71,9 @@ BROWSER_OFFICIAL_EXPORTS = (
     "parseGrenadesFrameBin",
     # Streaming input (performance hardening): the demo is read through a JS source.
     "parseHeaderStream",
+    "parseEventFrameStream",
+    "parseTicksFrameStream",
+    "parseGrenadesFrameStream",
     "listGameEventsNormalStream",
     "listUpdatedFieldsNormalStream",
     "parsePlayerInfoFrameStream",
