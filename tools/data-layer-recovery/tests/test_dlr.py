@@ -73,6 +73,7 @@ alter table public.demo_jobs enable row level security;
 create policy own on public.demo_jobs for select using (true);
 create index demo_jobs_status_idx on public.demo_jobs(status);
 create function public.touch(x int) returns int language sql as 'select x';
+create procedure public.p_noop() language sql as 'select 1';  -- NULL result type: must stay in the digest
 """
 
 
