@@ -80,3 +80,29 @@ describe("selected state and support colour", () => {
     );
   });
 });
+
+describe("UX 1.1 — Times workspace sub-items match the main menu sub-list", () => {
+  const ws = shell.slice(
+    shell.indexOf("function TeamSections"),
+    shell.indexOf("function AreaLink"),
+  );
+
+  it("group items and loose items sit on a left rule inside the workspace", () => {
+    expect(shell).toContain(
+      'const WORKSPACE_SUBLIST = "mb-1 ml-4 mt-0.5 border-l border-sidebar-border pl-2";',
+    );
+    expect(ws).toContain('cn("space-y-0.5", workspace && WORKSPACE_SUBLIST)');
+    expect(ws.match(/workspace && WORKSPACE_SUBLIST/g)?.length).toBe(2);
+  });
+
+  it("the animated clipping box wraps the list, so the lime marker on the rule is not cut", () => {
+    expect(ws).toMatch(
+      /<div className="min-h-0 overflow-hidden">\s*<ul\s+className=\{cn\("space-y-0\.5", workspace && WORKSPACE_SUBLIST\)\}/,
+    );
+    expect(ws).not.toContain("min-h-0 space-y-0.5 overflow-hidden");
+  });
+
+  it("no diamond anywhere in the shell (sidebar and the phone section bar)", () => {
+    expect(shell).not.toContain("rotate-45");
+  });
+});

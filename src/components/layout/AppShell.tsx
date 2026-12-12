@@ -188,6 +188,12 @@ function SectionLink({
 }
 
 /**
+ * UX 1.1: the sub-items of the Times workspace use the main menu's sub-list design — a thin
+ * vertical rule on the left, and the selected item marked by the lime segment on that rule.
+ */
+const WORKSPACE_SUBLIST = "mb-1 ml-4 mt-0.5 border-l border-sidebar-border pl-2";
+
+/**
  * NAV 1.0 §4.2 — Times as five collapsible groups (only the features the server authorized;
  * empty groups disappear). Without a team, the contextual player list stays flat.
  */
@@ -227,7 +233,7 @@ function TeamSections({
       data-team-nav={workspace ? "workspace" : ""}
     >
       {loose.length ? (
-        <ul className="space-y-0.5" data-px2-fx="group">
+        <ul className={cn("space-y-0.5", workspace && WORKSPACE_SUBLIST)} data-px2-fx="group">
           {loose.map((sec) => (
             <SectionLink key={sec.to} sec={sec} on={section === sec.to} onNavigate={onNavigate} />
           ))}
@@ -270,16 +276,23 @@ function TeamSections({
                 open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
               )}
             >
-              <ul className="min-h-0 space-y-0.5 overflow-hidden">
-                {g.items.map((sec) => (
-                  <SectionLink
-                    key={sec.to}
-                    sec={sec}
-                    on={section === sec.to}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </ul>
+              {/* The clipping box (needed by the 0fr ↔ 1fr animation) wraps the list, so the lime
+                  marker drawn on the list's left rule is never cut off. */}
+              <div className="min-h-0 overflow-hidden">
+                <ul
+                  className={cn("space-y-0.5", workspace && WORKSPACE_SUBLIST)}
+                  data-team-sublist={g.id}
+                >
+                  {g.items.map((sec) => (
+                    <SectionLink
+                      key={sec.to}
+                      sec={sec}
+                      on={section === sec.to}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         );
@@ -736,9 +749,6 @@ function AreaSections({ compact = false }: { compact?: boolean }) {
                   on && "border-primary/50 bg-primary/10 font-semibold text-foreground",
                 )}
               >
-                {on ? (
-                  <span aria-hidden className="size-1.5 rotate-45 rounded-[1px] bg-primary" />
-                ) : null}
                 {t(sec.labelKey)}
               </Link>
             </li>
