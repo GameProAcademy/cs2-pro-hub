@@ -60,7 +60,9 @@ const timer = setInterval(() => {
 }, 100);
 const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(String(e).slice(0, 300)));
-await page.goto(`${base}/?parsed=${parsed === "0" ? 0 : 1}&digests=${parsed === "digests" ? 1 : 0}`);
+await page.goto(
+  `${base}/?parsed=${parsed === "0" ? 0 : 1}&digests=${parsed === "digests" ? 1 : 0}`,
+);
 const idle = scan().reduce((s, p) => s + p.rss, 0);
 await page.setInputFiles("#demo", demo);
 if (cancelAfterMs)
