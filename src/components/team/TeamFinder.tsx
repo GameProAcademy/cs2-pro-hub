@@ -4,10 +4,14 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Crown, GraduationCap, Shield, UserRound } from "lucide-react";
+import { Crown, GraduationCap, UserRound } from "lucide-react";
 import { useState } from "react";
 
+import { CountryFlag } from "@/components/common/CountryFlag";
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
+import { HudCard, HudPhoto, Section, StatTile } from "@/components/team/HudCard";
+import { LanguageName } from "@/components/team/LanguageName";
+import { TeamBannerArt } from "@/components/team/TeamBannerArt";
 import { FinderFilterBar } from "@/components/team/FinderFilterPanel";
 import { LftEditor } from "@/components/team/LftEditor";
 import {
@@ -18,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useT, type TranslationKey } from "@/i18n";
+import { mapDisplayName } from "@/lib/cs2/maps";
 import { type TeamErrorCode } from "@/lib/team/teamCore";
 import {
   applyToTeam,
@@ -42,10 +47,7 @@ function Slots({ team }: { team: FinderTeam }) {
   const t = useT();
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {t("team.finder.members")}
-      </p>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5" data-finder-slots>
         {Array.from({ length: 5 }, (_, i) => (
           <span
             key={i}
@@ -224,6 +226,13 @@ function ApplyDialog({ team, onClose }: { team: FinderTeam; onClose: () => void 
   );
 }
 
+/**
+ * UX 1.1 — the team card of "Buscar Times" in the same CS2 HUD language as the scout player card:
+ * the team logo (always: the GamePro symbol without one) with a recruiting badge, the name and
+ * tag, region / country flag / type, the team's banner (or its map art) behind the header, HUD
+ * tiles for openings and the required CS2 PRO Score, labelled sections (roles wanted, training
+ * days, maps, languages with flags, members) and touch-size actions. Same data and actions.
+ */
 function TeamCard({
   team,
   onApply,
@@ -236,112 +245,169 @@ function TeamCard({
   const t = useT();
   const l = team.listing;
   const open = team.recruiting && l !== null;
+  const openings = l
+    ? [
+        l.starterSlots ? `${l.starterSlots} ${t("team.roster.starters")}` : null,
+        l.substituteSlots ? `${l.substituteSlots} ${t("team.roster.subs")}` : null,
+        l.coachSlot ? t("team.coach") : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  const score =
+    l && (l.scoreMin !== null || l.scoreMax !== null)
+      ? `${l.scoreMin ?? 0}–${l.scoreMax ?? 100}`
+      : "—";
   return (
-    <li
-      className="grid gap-4 rounded-xl border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]"
-      data-finder-team={team.slug}
-    >
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
-            {team.logoUrl ? (
-              <img src={team.logoUrl} alt="" className="size-full object-cover" />
-            ) : (
-              <Shield className="size-5 text-primary" aria-hidden />
-            )}
-          </span>
-          <div className="min-w-0">
+    <HudCard edge={open ? 0.9 : 0.3} attrs={{ "data-finder-team": team.slug }}>
+      <TeamBannerArt
+        bannerUrl={team.bannerUrl ?? null}
+        seed={team.slug}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-32 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
+      <div className="relative space-y-4 p-4 pl-5 @2xl:p-5 @2xl:pl-6">
+        <div
+          className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 pr-6 [grid-template-areas:'photo_id''stats_stats'] @3xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)] @3xl:gap-4 @3xl:[grid-template-areas:'photo_id_stats']"
+          data-finder-card-head
+        >
+          <div className="[grid-area:photo]">
+            <HudPhoto
+              src={team.logoUrl}
+              name={team.name}
+              square
+              badge={open ? t("team.pub.recruiting") : null}
+            />
+          </div>
+          <div className="min-w-0 [grid-area:id]">
             <a
               href={`/t/${team.slug}`}
-              className="block truncate font-display text-xl font-bold uppercase text-foreground hover:text-primary"
+              className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary @2xl:text-xl"
+              data-finder-team-name
             >
               {team.name}
-              {team.tag ? <span className="ml-1 text-muted-foreground">[{team.tag}]</span> : null}
+              {team.tag ? <span className="ml-1.5 text-muted-foreground">[{team.tag}]</span> : null}
             </a>
-            <span
-              className={cn(
-                "inline-flex items-center rounded border px-2 py-0.5 text-xs font-bold uppercase",
-                open ? "border-primary/60 text-primary" : "border-border text-muted-foreground",
-              )}
-              data-finder-open={open}
-            >
-              {open ? t("team.pub.recruiting") : t("team.finder.readOnly")}
-            </span>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide",
+                  open ? "text-primary" : "text-muted-foreground",
+                )}
+                data-finder-open={open}
+              >
+                <span
+                  aria-hidden
+                  className={cn("size-1.5 rounded-full", open ? "bg-primary" : "bg-border")}
+                />
+                {open ? t("team.pub.recruiting") : t("team.finder.readOnly")}
+              </span>
+              {team.region ? (
+                <span className="uppercase tracking-wide">
+                  {t(`team.region.${team.region}` as TranslationKey)}
+                </span>
+              ) : null}
+              {team.country ? (
+                <span className="inline-flex items-center gap-1">
+                  <CountryFlag code={team.country} />
+                  <span className="uppercase">{team.country}</span>
+                </span>
+              ) : null}
+              {team.teamType ? (
+                <span className="uppercase tracking-wide">
+                  {t(`team.goal.${team.teamType}` as TranslationKey)}
+                </span>
+              ) : null}
+            </div>
+            {team.description ? (
+              <p className="mt-1.5 line-clamp-3 break-words text-sm text-foreground">
+                {team.description}
+              </p>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-2 gap-2 [grid-area:stats]" data-finder-metrics>
+            <StatTile
+              label={t("team.finder.openings")}
+              value={open && openings ? openings : "—"}
+              accent={open}
+            />
+            <StatTile label="CS2 PRO Score" value={open ? score : "—"} />
           </div>
         </div>
-        <Slots team={team} />
-        <p className="text-xs text-muted-foreground">
-          {[
-            team.region ? t(`team.region.${team.region}` as TranslationKey) : null,
-            team.country,
-            team.languages.join(" · ") || null,
-            team.teamType ? t(`team.goal.${team.teamType}` as TranslationKey) : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-      </div>
-      <div className="space-y-3">
-        {team.description ? <p className="text-sm text-foreground">{team.description}</p> : null}
-        {open ? (
-          <>
-            <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                {t("team.finder.rolesWanted")}
-              </p>
+
+        <div className="grid gap-4 @xl:grid-cols-2" data-finder-card-body>
+          <Section label={t("team.finder.members")}>
+            <Slots team={team} />
+          </Section>
+          {open ? (
+            <Section label={t("team.finder.rolesWanted")}>
               <RoleChips selected={l!.roles} />
-            </div>
-            <div className="flex flex-wrap gap-4">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  {t("team.lft.days")}
-                </p>
+            </Section>
+          ) : null}
+          {open ? (
+            <Section label={t("team.lft.days")}>
+              <div className="flex flex-wrap gap-2">
                 <DayChips days={l!.days} />
                 <PeriodChips periods={l!.periods} />
               </div>
-              <div className="space-y-1 text-sm">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  {t("team.finder.openings")}
-                </p>
-                <p className="text-foreground">
-                  {[
-                    l!.starterSlots ? `${l!.starterSlots} ${t("team.roster.starters")}` : null,
-                    l!.substituteSlots ? `${l!.substituteSlots} ${t("team.roster.subs")}` : null,
-                    l!.coachSlot ? t("team.coach") : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                {l!.scoreMin !== null || l!.scoreMax !== null ? (
-                  <p className="text-muted-foreground">
-                    CS2 PRO Score {l!.scoreMin ?? 0}–{l!.scoreMax ?? 100}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-            <div className="flex justify-end">
-              {team.applied ? (
-                <span className="text-sm font-semibold text-primary">
-                  {t("team.finder.applied")}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!canApply}
-                  onClick={onApply}
-                  className="min-h-10 rounded-md bg-primary px-5 text-sm font-bold uppercase text-primary-foreground disabled:opacity-50"
-                  data-finder-apply
-                >
-                  {t("team.finder.apply")}
-                </button>
-              )}
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("team.finder.fullHint")}</p>
-        )}
+            </Section>
+          ) : null}
+          {open && l!.maps.length ? (
+            <Section label={t("team.lft.maps")}>
+              <ul className="flex flex-wrap gap-1.5">
+                {l!.maps.map((m) => (
+                  <li
+                    key={m}
+                    className="rounded border border-border px-2 py-1 font-mono text-xs font-semibold uppercase tracking-wide text-foreground"
+                  >
+                    {mapDisplayName(m)}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+          {team.languages.length ? (
+            <Section label={t("team.scout.card.languages")}>
+              <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-foreground">
+                {team.languages.map((code) => (
+                  <li key={code}>
+                    <LanguageName code={code} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+        </div>
+
+        <div
+          className="grid grid-cols-2 gap-2 border-t border-border/70 pt-4 @lg:flex @lg:flex-wrap @lg:items-center"
+          data-finder-actions
+        >
+          {!open ? (
+            <p className="col-span-2 text-sm text-muted-foreground">{t("team.finder.fullHint")}</p>
+          ) : team.applied ? (
+            <span className="col-span-2 inline-flex min-h-10 items-center text-sm font-semibold text-primary @lg:col-span-1">
+              {t("team.finder.applied")}
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={!canApply}
+              onClick={onApply}
+              className="col-span-2 min-h-10 rounded-md bg-primary px-5 text-sm font-bold uppercase text-primary-foreground disabled:opacity-50 @lg:col-span-1"
+              data-finder-apply
+            >
+              {t("team.finder.apply")}
+            </button>
+          )}
+          <a
+            href={`/t/${team.slug}`}
+            className="col-span-2 inline-flex min-h-10 items-center justify-center text-sm font-semibold text-muted-foreground hover:text-primary @lg:col-span-1 @lg:ml-auto"
+          >
+            {t("team.finder.viewTeam")} →
+          </a>
+        </div>
       </div>
-    </li>
+    </HudCard>
   );
 }
 
@@ -378,6 +444,7 @@ function MyApplicationsList() {
           key={a.id}
           className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4"
         >
+          <HudPhoto src={a.teamLogoUrl ?? null} name={a.teamName} size={44} square />
           <a
             href={`/t/${a.teamSlug}`}
             className="min-w-0 flex-1 truncate font-semibold text-foreground hover:text-primary"
@@ -484,7 +551,7 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
                   {t("team.finder.empty")}
                 </p>
               ) : (
-                <ul className="space-y-4">
+                <ul className="grid gap-3 2xl:grid-cols-2" data-finder-list>
                   {shown.map((team) => (
                     <TeamCard
                       key={team.slug}
@@ -534,6 +601,7 @@ function MyTryouts() {
       <ul className="space-y-1 text-sm">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-3">
+            <HudPhoto src={r.teamLogoUrl ?? null} name={r.teamName} size={40} square />
             <a
               href={`/t/${r.teamSlug}`}
               className="font-semibold text-foreground hover:text-primary"

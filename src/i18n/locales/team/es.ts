@@ -1009,4 +1009,5 @@ export const teamEs = {
   "team.scout.card.none": "No indicado",
   "team.tryout.card.result": "Resultado",
   "team.tryout.card.status": "Estado del tryout",
+  "team.finder.viewTeam": "Ver equipo",
 } as const;

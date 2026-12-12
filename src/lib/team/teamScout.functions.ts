@@ -430,6 +430,8 @@ export interface MyTryoutRow {
   id: string;
   teamName: string;
   teamSlug: string;
+  /** UX 1.1: the team logo (signed 10 min). */
+  teamLogoUrl?: string | null;
   scheduledAt: string;
   status: string;
 }
@@ -441,18 +443,27 @@ export const listMyTryouts = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await (supabaseAdmin as Db)
       .from("team_tryouts")
-      .select("id, scheduled_at, status, team:teams(name, slug)")
+      .select("id, scheduled_at, status, team:teams(name, slug, logo_path)")
       .eq("user_id", context.userId)
       .order("scheduled_at", { ascending: false })
       .limit(30);
-    return ((data ?? []) as Array<Record<string, unknown>>).map((r) => {
-      const t = r["team"] as { name: string; slug: string } | null;
-      return {
-        id: r["id"] as string,
-        teamName: t?.name ?? "",
-        teamSlug: t?.slug ?? "",
-        scheduledAt: r["scheduled_at"] as string,
-        status: r["status"] as string,
-      };
-    });
+    return Promise.all(
+      ((data ?? []) as Array<Record<string, unknown>>).map(async (r) => {
+        const t = r["team"] as { name: string; slug: string; logo_path: string | null } | null;
+        const signed = t?.logo_path
+          ? await (supabaseAdmin as Db).storage
+              .from("team-media")
+              .createSignedUrl(t.logo_path, 600)
+              .catch(() => null)
+          : null;
+        return {
+          id: r["id"] as string,
+          teamName: t?.name ?? "",
+          teamSlug: t?.slug ?? "",
+          teamLogoUrl: signed?.data?.signedUrl ?? null,
+          scheduledAt: r["scheduled_at"] as string,
+          status: r["status"] as string,
+        };
+      }),
+    );
   });

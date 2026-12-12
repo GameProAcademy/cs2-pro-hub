@@ -991,4 +991,5 @@ export const teamEn = {
   "team.scout.card.none": "Not set",
   "team.tryout.card.result": "Result",
   "team.tryout.card.status": "Tryout status",
+  "team.finder.viewTeam": "View team",
 } as const;
