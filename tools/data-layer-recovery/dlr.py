@@ -180,7 +180,11 @@ def _guarded(relation: str, inner_sql: str) -> str:
 
 
 def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category: str | None = None) -> str:
-    """Return one read-only SELECT that yields a single JSON value."""
+    """Return one read-only SELECT that yields a single JSON value.
+
+    `full` is `summary` plus the object map, taken in ONE statement (one snapshot), so the category
+    digests always describe exactly the objects returned with them.
+    """
     if kind == "objects":
         where = ""
         if category is not None:
@@ -198,7 +202,7 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
             "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
             f"WHERE c.relkind IN ('r','p') AND n.nspname = ANY ({_schemas_literal(('public', 'pgmq', 'private'))})"
         )
-    if kind == "summary":
+    if kind in ("summary", "full"):
         schema_counts = (
             "(SELECT json_object_agg(s.nspname, json_build_object("
             " 'tables', (SELECT count(*) FROM pg_class c WHERE c.relnamespace = s.oid AND c.relkind IN ('r','p')),"
@@ -236,6 +240,7 @@ def compose(kind: str, schemas: tuple[str, ...] = FINGERPRINT_SCHEMAS, category:
             "'migrations', " + migrations + ","
             "'cronJobs', " + cron + ","
             "'queues', " + queues +
+            (",'objects', (SELECT json_object_agg(category || ' ' || key, hash) FROM objects)" if kind == "full" else "") +
             ") AS summary")
     raise DlrError(f"unknown kind: {kind}")
 

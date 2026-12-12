@@ -47,6 +47,24 @@ note pgmqVersion "\"$(spsql "select extversion from pg_extension where extname='
 note clientVersion "\"$(pg_restore --version)\""
 
 echo "== 1. inventory of the schema built from the repository migrations"
+# Platform services (storage-api, auth) may still be migrating their own schemas after start:
+# wait until the structural fingerprint is stable for 3 consecutive reads (max 120 s).
+python3 - "$TOOL" "$SRC_DSN" <<'PY'
+import json, subprocess, sys, time
+tool, dsn = sys.argv[1:3]
+sql = subprocess.run(["python3", tool, "compose", "summary"], capture_output=True, text=True, check=True).stdout
+prev, stable = None, 0
+for _ in range(60):
+    out = subprocess.run(["psql", "-X", "-Atq", "-d", dsn, "-c", sql], capture_output=True, text=True)
+    cur = json.dumps(json.loads(out.stdout)["categories"], sort_keys=True) if out.returncode == 0 else None
+    stable = stable + 1 if cur is not None and cur == prev else 0
+    prev = cur
+    if stable >= 2:
+        print("schema stable"); break
+    time.sleep(2)
+else:
+    print("schema did not settle in 120 s"); sys.exit(1)
+PY
 python3 "$TOOL" inventory --dsn "$SRC_DSN" --label lab-migrations-built --out inv-migrations.json
 python3 - <<'PY'
 import json
