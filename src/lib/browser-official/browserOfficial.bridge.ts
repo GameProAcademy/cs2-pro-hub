@@ -19,7 +19,13 @@ import {
   CLIENT_DIRECT_READ_CHUNK_BYTES,
   type IsolatedBindgen,
 } from "@/lib/client-parser/clientParser.wasmGlue";
-import { BRIDGE_METHODS, type BridgeMethod } from "./browserOfficial.constants";
+import {
+  BRIDGE_BINARY_EXPORTS,
+  BRIDGE_LIMITS,
+  BRIDGE_METHODS,
+  type BridgeBinaryMethod,
+  type BridgeMethod,
+} from "./browserOfficial.constants";
 
 export interface OfficialBridgeHost {
   /** A fresh, initialized glue/instance (synchronous, e.g. factory() + initSync). */
@@ -30,21 +36,75 @@ export interface OfficialBridgeHost {
   now(): number;
   /** Throws when the run was cancelled (checked before every call and every block). */
   assertActive(): void;
+  /** Current size of the Python (Pyodide) linear memory, for the call log. */
+  pythonHeapBytes?(): number | null;
+  /**
+   * "stream" (default): the parser reads the demo through a JS source in bounded windows
+   * (`<export>Stream`), so the demo is never copied whole into WASM memory. "preload": the
+   * whole demo is copied into each fresh instance first (the P3 path; kept for A/B audits).
+   */
+  input?: "stream" | "preload";
+  /**
+   * Memory budget of the parser in this Worker: Python linear memory + the demoparser2
+   * instance of the call. Checked when a call starts (Python memory alone) and when it
+   * returns (both); over budget the call fails as "memory" (MemoryError in Python, which the
+   * official parser re-raises): the run stops with CLIENT_WASM_MEMORY_FAILURE instead of
+   * crashing the tab. Null/undefined = no budget (laboratory measurements).
+   */
+  memoryBudgetBytes?: number | null;
 }
 
+/** Exports that also exist as `<name>Stream(source, ...)` in the experimental artifact. */
+const STREAM_EXPORTS = new Set<string>([
+  "parseHeader",
+  "listGameEventsNormal",
+  "listUpdatedFieldsNormal",
+  "parsePlayerInfoFrame",
+  "parseEventFrameBin",
+  "parseEventFramesBin",
+  "parseTicksFrameBin",
+  "parseGrenadesFrameBin",
+]);
+
 export interface BridgeCallRecord {
-  method: BridgeMethod;
+  method: BridgeMethod | BridgeBinaryMethod;
+  transport: "json" | "binary";
   eventName: string | null;
+  /** Number of events read in one batched call (parseEventFrames), else null. */
+  batchSize: number | null;
   durationMs: number;
   preloadMs: number;
   wasmMemoryBytes: number | null;
   resultChars: number;
+  /** Bytes handed to Python by a binary call. */
+  resultBytes: number;
+  /** Pyodide linear memory when the call starts and when its result is returned. */
+  pythonHeapBeforeBytes: number | null;
+  pythonHeapAfterBytes: number | null;
+  /** "stream" or "preload" (how the demo reached the parser). */
+  input: "stream" | "preload";
+  /** Streaming reader: reads, bytes read, resident window bytes, largest frame. */
+  stream: { reads: number; bytesRead: number; windowBytes: number; largestFrame: number } | null;
   error: string | null;
   errorKind: "panic" | "memory" | "cancelled" | "value" | "error" | null;
 }
 
+export interface BridgeProbe {
+  label: string;
+  atMs: number;
+  pythonHeapBytes: number | null;
+}
+
 export interface OfficialBridge {
   call(method: string, argsJson: string): string;
+  /**
+   * GPF1 transport: a Uint8Array holding a GPF1 frame, a GPB1 bundle, "GPU1" (this frame
+   * has a column kind the binary writer does not encode: use `call`) or "GPE1" + JSON
+   * {error, errorKind}.
+   */
+  callBinary(method: string, argsJson: string): Uint8Array;
+  /** Laboratory memory probe called by the runner/shim at named points. */
+  probe(label: string): void;
 }
 
 const LIMITS = {
@@ -146,10 +206,147 @@ function callArguments(method: BridgeMethod, args: Record<string, unknown>): unk
   }
 }
 
+function batchArguments(args: Record<string, unknown>): unknown[] {
+  const names = strings(args["event_names"], BRIDGE_LIMITS.batchEvents, "event_names");
+  if (names.length === 0) throw new BridgeArgumentError("event_names");
+  return [
+    names,
+    strings(args["player"] ?? [], LIMITS.propCount, "player"),
+    strings(args["other"] ?? [], LIMITS.propCount, "other"),
+  ];
+}
+
+function errorKindOf(error: unknown, message: string): BridgeCallRecord["errorKind"] {
+  const tagged = /^\[\[(value|panic)\]\]/.exec(message);
+  if (tagged) return tagged[1] as "value" | "panic";
+  if (error instanceof ClientParserError)
+    return error.code === "CLIENT_CANCELLED"
+      ? "cancelled"
+      : error.code === "CLIENT_WASM_MEMORY_FAILURE"
+        ? "memory"
+        : "error";
+  if (
+    error instanceof RangeError ||
+    /out of memory|Maximum memory size|allocation failed/i.test(message)
+  )
+    return "memory";
+  if (error instanceof WebAssembly.RuntimeError || /unreachable|RuntimeError/.test(message))
+    return "panic";
+  return "error";
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof BridgeArgumentError
+    ? `invalid bridge argument: ${error.message}`
+    : error instanceof Error
+      ? `${error.name === "Error" ? "" : `${error.name}: `}${error.message}`
+      : String(error);
+}
+
+const ENCODER = new TextEncoder();
+
 export function createOfficialBridge(
   host: OfficialBridgeHost,
   records: BridgeCallRecord[],
+  probes?: BridgeProbe[],
 ): OfficialBridge {
+  const heap = () => {
+    try {
+      return host.pythonHeapBytes?.() ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const newRecord = (method: BridgeCallRecord["method"], transport: "json" | "binary") => {
+    const record: BridgeCallRecord = {
+      method,
+      transport,
+      eventName: null,
+      batchSize: null,
+      durationMs: 0,
+      preloadMs: 0,
+      wasmMemoryBytes: null,
+      resultChars: 0,
+      resultBytes: 0,
+      pythonHeapBeforeBytes: heap(),
+      pythonHeapAfterBytes: null,
+      input: "preload",
+      stream: null,
+      error: null,
+      errorKind: null,
+    };
+    records.push(record);
+    return record;
+  };
+  const parseArgs = (argsJson: string) => {
+    host.assertActive();
+    if (typeof argsJson !== "string" || argsJson.length > LIMITS.argsChars)
+      throw new BridgeArgumentError("args");
+    const args = JSON.parse(argsJson) as Record<string, unknown>;
+    if (!args || typeof args !== "object" || Array.isArray(args))
+      throw new BridgeArgumentError("args");
+    return args;
+  };
+  /**
+   * One fresh instance and one export call; the instance is dropped afterwards. The demo
+   * reaches the parser through a bounded streaming source (default) or is preloaded whole.
+   */
+  const source = {
+    size: host.demoSize,
+    read(offset: number, length: number): Uint8Array {
+      host.assertActive(); // a cancelled run stops inside the parse, at the next window
+      const chunk = host.readDemoChunk(offset, length);
+      if (chunk.byteLength !== length) throw new ClientParserError("CLIENT_DEMO_INVALID");
+      return chunk;
+    },
+  };
+  const budget = host.memoryBudgetBytes ?? null;
+  const overBudget = (bytes: number) => budget !== null && bytes > budget;
+  const invoke = (exportName: string, callArgs: unknown[], record: BridgeCallRecord) => {
+    if (overBudget(record.pythonHeapBeforeBytes ?? 0))
+      throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
+    let bindgen: IsolatedBindgen | null = host.instantiate();
+    const exports = bindgen as unknown as Record<string, unknown>;
+    const streamName = `${exportName}Stream`;
+    const streaming = (host.input ?? "stream") === "stream" && STREAM_EXPORTS.has(exportName);
+    const fn = exports[streaming ? streamName : exportName];
+    if (typeof fn !== "function")
+      throw new Error(`export missing from the WASM build: ${streaming ? streamName : exportName}`);
+    let raw: unknown;
+    if (streaming) {
+      record.input = "stream";
+      try {
+        raw = (fn as (...input: unknown[]) => unknown)(source, ...callArgs);
+      } finally {
+        // Reader statistics are kept by the instance even when the call fails.
+        const stats = (exports["streamStats"] as (() => ArrayLike<number>) | undefined)?.();
+        if (stats && stats.length === 4)
+          record.stream = {
+            reads: Number(stats[0]),
+            bytesRead: Number(stats[1]),
+            windowBytes: Number(stats[2]),
+            largestFrame: Number(stats[3]),
+          };
+      }
+    } else {
+      const preloadStart = host.now();
+      const file = preload(bindgen, host);
+      record.preloadMs = host.now() - preloadStart;
+      raw = (fn as (...input: unknown[]) => unknown)(file, ...callArgs);
+    }
+    record.wasmMemoryBytes = bindgen.__gameproMemory().buffer.byteLength;
+    bindgen = null; // the instance and its linear memory become unreachable here
+    if (overBudget((heap() ?? 0) + record.wasmMemoryBytes))
+      throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
+    return raw;
+  };
+  const fail = (record: BridgeCallRecord, error: unknown) => {
+    const message = messageOf(error);
+    const tagged = /^\[\[(value|panic)\]\]/.exec(message);
+    record.error = (tagged ? message.slice(tagged[0].length) : message).slice(0, LIMITS.errorChars);
+    record.errorKind = errorKindOf(error, message);
+    return { value: null, error: record.error, errorKind: record.errorKind };
+  };
   return {
     call(method: string, argsJson: string): string {
       if (!(BRIDGE_METHODS as readonly string[]).includes(method))
@@ -159,77 +356,72 @@ export function createOfficialBridge(
           errorKind: "error",
         });
       const known = method as BridgeMethod;
-      const record: BridgeCallRecord = {
-        method: known,
-        eventName: null,
-        durationMs: 0,
-        preloadMs: 0,
-        wasmMemoryBytes: null,
-        resultChars: 0,
-        error: null,
-        errorKind: null,
-      };
-      records.push(record);
+      const record = newRecord(known, "json");
       const started = host.now();
       try {
-        host.assertActive();
-        if (typeof argsJson !== "string" || argsJson.length > LIMITS.argsChars)
-          throw new BridgeArgumentError("args");
-        const args = JSON.parse(argsJson) as Record<string, unknown>;
-        if (!args || typeof args !== "object" || Array.isArray(args))
-          throw new BridgeArgumentError("args");
+        const args = parseArgs(argsJson);
         if (known === "parseEventFrame" && typeof args["event_name"] === "string")
           record.eventName = args["event_name"].slice(0, LIMITS.nameChars);
-        const callArgs = callArguments(known, args);
-        let bindgen: IsolatedBindgen | null = host.instantiate();
-        const fn = bindgen[known];
-        if (typeof fn !== "function")
-          throw new Error(`export missing from the WASM build: ${known}`);
-        const preloadStart = host.now();
-        const file = preload(bindgen, host);
-        record.preloadMs = host.now() - preloadStart;
-        const raw = (fn as (...input: unknown[]) => unknown)(file, ...callArgs);
-        record.wasmMemoryBytes = bindgen.__gameproMemory().buffer.byteLength;
-        bindgen = null; // the instance and its linear memory become unreachable here
+        const raw = invoke(known, callArguments(known, args), record);
         const text = encodeBridgeValue({ value: toPlainParserValue(raw), error: null });
         record.resultChars = text.length;
+        if (text.length > BRIDGE_LIMITS.resultBytes)
+          throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
         return text;
       } catch (error) {
         // The kind tells the shim which Python exception the native build would raise:
         // "panic" -> PanicException (a BaseException, like pyo3's), "memory" -> MemoryError
         // and "cancelled" -> KeyboardInterrupt (the official parser re-raises both, so the
         // run ends instead of recording "this stream has no data"), "error" -> Exception.
-        const message =
-          error instanceof BridgeArgumentError
-            ? `invalid bridge argument: ${error.message}`
-            : error instanceof Error
-              ? `${error.name === "Error" ? "" : `${error.name}: `}${error.message}`
-              : String(error);
-        const tagged = /^\[\[(value|panic)\]\]/.exec(message);
-        record.error = (tagged ? message.slice(tagged[0].length) : message).slice(
-          0,
-          LIMITS.errorChars,
-        );
-        const kind = tagged
-          ? (tagged[1] as "value" | "panic")
-          : error instanceof ClientParserError
-            ? error.code === "CLIENT_CANCELLED"
-              ? "cancelled"
-              : error.code === "CLIENT_WASM_MEMORY_FAILURE"
-                ? "memory"
-                : "error"
-            : error instanceof RangeError ||
-                /out of memory|Maximum memory size|allocation failed/i.test(message)
-              ? "memory"
-              : error instanceof WebAssembly.RuntimeError ||
-                  /unreachable|RuntimeError/.test(message)
-                ? "panic"
-                : "error";
-        record.errorKind = kind;
-        return JSON.stringify({ value: null, error: record.error, errorKind: kind });
+        return JSON.stringify(fail(record, error));
       } finally {
         record.durationMs = host.now() - started;
+        record.pythonHeapAfterBytes = heap();
       }
+    },
+    callBinary(method: string, argsJson: string): Uint8Array {
+      const errorBlob = (payload: unknown) => {
+        const body = ENCODER.encode(JSON.stringify(payload));
+        const out = new Uint8Array(4 + body.byteLength);
+        out.set(ENCODER.encode("GPE1"), 0);
+        out.set(body, 4);
+        return out;
+      };
+      if (!Object.prototype.hasOwnProperty.call(BRIDGE_BINARY_EXPORTS, method))
+        return errorBlob({
+          error: `unsupported bridge method: ${String(method).slice(0, 64)}`,
+          errorKind: "error",
+        });
+      const known = method as BridgeBinaryMethod;
+      const record = newRecord(known, "binary");
+      const started = host.now();
+      try {
+        const args = parseArgs(argsJson);
+        let callArgs: unknown[];
+        if (known === "parseEventFrames") {
+          callArgs = batchArguments(args);
+          record.batchSize = (callArgs[0] as string[]).length;
+        } else {
+          if (known === "parseEventFrame" && typeof args["event_name"] === "string")
+            record.eventName = args["event_name"].slice(0, LIMITS.nameChars);
+          callArgs = callArguments(known, args);
+        }
+        const raw = invoke(BRIDGE_BINARY_EXPORTS[known], callArgs, record);
+        if (!(raw instanceof Uint8Array)) throw new Error("binary export returned no bytes");
+        record.resultBytes = raw.byteLength;
+        if (raw.byteLength > BRIDGE_LIMITS.resultBytes)
+          throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
+        return raw;
+      } catch (error) {
+        return errorBlob(fail(record, error));
+      } finally {
+        record.durationMs = host.now() - started;
+        record.pythonHeapAfterBytes = heap();
+      }
+    },
+    probe(label: string): void {
+      if (!probes || probes.length >= 10_000) return;
+      probes.push({ label: String(label).slice(0, 96), atMs: host.now(), pythonHeapBytes: heap() });
     },
   };
 }

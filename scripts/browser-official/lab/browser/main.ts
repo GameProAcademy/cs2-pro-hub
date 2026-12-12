@@ -30,6 +30,13 @@ input.addEventListener("change", async () => {
     const result = await runBrowserOfficialParse(file, {
       includeParsed: params.get("parsed") === "1",
       digestsOnly: params.get("digests") === "1",
+      // Laboratory A/B: ?transport=json|audit, ?input=preload, ?profile=1, ?budget=none
+      ...(params.get("transport")
+        ? { transport: params.get("transport") as "binary" | "json" | "audit" }
+        : {}),
+      ...(params.get("input") === "preload" ? { input: "preload" as const } : {}),
+      ...(params.get("profile") === "1" ? { profile: true } : {}),
+      ...(params.get("budget") === "none" ? { memoryBudgetBytes: null } : {}),
       signal: controller.signal,
       onStage: (stage) => lab.stages.push([stage, Math.round(performance.now() - t0)]),
       env: { ...(import.meta.env as Record<string, unknown>) },
@@ -40,6 +47,8 @@ input.addEventListener("change", async () => {
       timings: result.timings,
       pyodideHeapBytes: result.pyodideHeapBytes,
       calls: result.calls,
+      probes: result.probes,
+      stageMemory: result.stageMemory,
     };
     lab.runnerJson = result.runnerJson;
     lab.status = "done";

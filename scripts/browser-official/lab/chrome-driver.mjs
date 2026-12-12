@@ -43,9 +43,80 @@ function scan() {
 const browser = await chromium.launchPersistentContext(profile, {
   executablePath: process.env.CHROME ?? "/usr/bin/google-chrome",
   headless: true,
-  args: ["--no-sandbox", "--disable-dev-shm-usage", "--js-flags=--expose-gc"],
+  args: [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--js-flags=--expose-gc",
+    `--remote-debugging-port=${process.env.CDP_PORT ?? 9333}`,
+  ],
 });
 const page = browser.pages()[0] ?? (await browser.newPage());
+
+// V8 heap of the page and of its Worker, from a second (raw) DevTools connection with flat
+// sessions: Runtime.getHeapUsage per target. WASM linear memories and other ArrayBuffer
+// backing stores are NOT part of usedSize (reported separately as backingStorageSize when
+// the browser provides it). Methodology: docs/browser-parser/P1_MEMORY_PROFILE.md.
+const jsHeap = { page: [], worker: [] };
+let cdpClose = () => {};
+try {
+  const version = await (
+    await fetch(`http://127.0.0.1:${process.env.CDP_PORT ?? 9333}/json/version`)
+  ).json();
+  const ws = new WebSocket(version.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = reject;
+  });
+  let nextId = 1;
+  const pending = new Map();
+  const sessions = { page: null, worker: null };
+  const send = (method, params = {}, sessionId) =>
+    new Promise((resolve) => {
+      const id = nextId++;
+      pending.set(id, resolve);
+      ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg.result ?? { error: msg.error });
+      pending.delete(msg.id);
+    } else if (
+      msg.method === "Target.attachedToTarget" &&
+      msg.params.targetInfo.type === "worker"
+    ) {
+      sessions.worker = msg.params.sessionId;
+      send("Runtime.runIfWaitingForDebugger", {}, sessions.worker);
+    }
+  };
+  const targets = await send("Target.getTargets");
+  const pageTarget = targets.targetInfos.find((t) => t.type === "page");
+  const attached = await send("Target.attachToTarget", {
+    targetId: pageTarget.targetId,
+    flatten: true,
+  });
+  sessions.page = attached.sessionId;
+  await send(
+    "Target.setAutoAttach",
+    { autoAttach: true, waitForDebuggerOnStart: false, flatten: true },
+    sessions.page,
+  );
+  const heapTimer = setInterval(async () => {
+    const at = Date.now() - t0;
+    for (const which of ["page", "worker"]) {
+      if (!sessions[which]) continue;
+      const usage = await send("Runtime.getHeapUsage", {}, sessions[which]);
+      if (usage && typeof usage.usedSize === "number")
+        jsHeap[which].push([at, usage.usedSize, usage.totalSize, usage.backingStorageSize ?? null]);
+    }
+  }, 250);
+  cdpClose = () => {
+    clearInterval(heapTimer);
+    ws.close();
+  };
+} catch (error) {
+  console.error("CDP heap sampling unavailable:", String(error));
+}
 const samples = [];
 let peakTotal = 0,
   peakRenderer = 0;
@@ -61,7 +132,8 @@ const timer = setInterval(() => {
 const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(String(e).slice(0, 300)));
 await page.goto(
-  `${base}/?parsed=${parsed === "0" ? 0 : 1}&digests=${parsed === "digests" ? 1 : 0}`,
+  `${base}/?parsed=${parsed === "0" ? 0 : 1}&digests=${parsed === "digests" ? 1 : 0}` +
+    (process.env.LAB_QUERY ? `&${process.env.LAB_QUERY}` : ""),
 );
 const idle = scan().reduce((s, p) => s + p.rss, 0);
 await page.setInputFiles("#demo", demo);
@@ -100,6 +172,7 @@ if (lab.status === "done" && parsed !== "0") {
   fs.closeSync(fd);
 }
 const ua = await page.evaluate(() => navigator.userAgent);
+cdpClose();
 await browser.close();
 fs.rmSync(profile, { recursive: true, force: true });
 const report = {
@@ -126,6 +199,15 @@ const report = {
       .filter((p) => p.type === "renderer")
       .reduce((s, p) => s + p.rss, 0),
   },
+  jsHeap: {
+    method:
+      "CDP Runtime.getHeapUsage (usedSize = V8 heap; excludes WASM/ArrayBuffer backing stores), 250 ms",
+    peakPageUsedBytes: Math.max(0, ...jsHeap.page.map((x) => x[1])),
+    peakWorkerUsedBytes: Math.max(0, ...jsHeap.worker.map((x) => x[1])),
+    page: jsHeap.page.filter((_, i) => i % 4 === 0),
+    worker: jsHeap.worker.filter((_, i) => i % 4 === 0),
+  },
+  query: process.env.LAB_QUERY ?? "",
   summary: lab.summary,
   consoleErrors,
   samples: samples.filter((_, i) => i % 10 === 0),
@@ -139,6 +221,7 @@ console.log(
     wallS: Math.round(wallMs / 1000),
     peakRendererMiB: Math.round(peakRenderer / 2 ** 20),
     peakTotalMiB: Math.round(peakTotal / 2 ** 20),
+    peakWorkerJsHeapMiB: Math.round(Math.max(0, ...jsHeap.worker.map((x) => x[1])) / 2 ** 20),
     timings: lab.summary?.timings,
     consoleErrors,
   }),

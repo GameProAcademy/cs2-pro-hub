@@ -18,7 +18,11 @@ import {
   CLIENT_GLUE_FACTORY_GLOBAL,
   type IsolatedBindgen,
 } from "@/lib/client-parser/clientParser.wasmGlue";
-import { createOfficialBridge, type BridgeCallRecord } from "./browserOfficial.bridge";
+import {
+  createOfficialBridge,
+  type BridgeCallRecord,
+  type BridgeProbe,
+} from "./browserOfficial.bridge";
 import {
   PYODIDE_PACKAGE_WHEELS,
   PYODIDE_RUNTIME_ASSETS,
@@ -26,6 +30,7 @@ import {
 } from "./browserOfficial.constants";
 import { runOfficialPipeline, type PyodideLike } from "./browserOfficial.core";
 import type {
+  OfficialMemorySnapshot,
   OfficialRunRequest,
   OfficialWorkerMessage,
   OfficialWorkerStage,
@@ -95,9 +100,26 @@ function post(message: OfficialWorkerMessage) {
   scope.postMessage(message);
 }
 
+let pyRef: PyodideInstance | null = null;
+
+function memory(): OfficialMemorySnapshot {
+  const jsHeap = (performance as unknown as { memory?: { usedJSHeapSize?: number } }).memory;
+  return {
+    pythonHeapBytes: pyRef?._module?.HEAP8?.length ?? null,
+    workerJsHeapBytes: typeof jsHeap?.usedJSHeapSize === "number" ? jsHeap.usedJSHeapSize : null,
+  };
+}
+
 async function run(request: OfficialRunRequest) {
   const t0 = performance.now();
-  const stage = (s: OfficialWorkerStage) => post({ type: "STAGE", runId: request.runId, stage: s });
+  const stage = (s: OfficialWorkerStage) =>
+    post({
+      type: "STAGE",
+      runId: request.runId,
+      stage: s,
+      atMs: performance.now() - t0,
+      memory: memory(),
+    });
   if (typeof scope.FileReaderSync !== "function")
     throw new StageError("MOUNT", "FileReaderSyncUnavailable");
 
@@ -175,6 +197,7 @@ async function run(request: OfficialRunRequest) {
   } finally {
     scope.fetch = networkFetch;
   }
+  pyRef = py;
   const t2 = performance.now();
 
   stage("PACKAGES");
@@ -217,6 +240,7 @@ async function run(request: OfficialRunRequest) {
   const file = new File([request.file], "demo.dem");
   const reader = new scope.FileReaderSync();
   const records: BridgeCallRecord[] = [];
+  const probes: BridgeProbe[] = [];
   scope.gpBridge = createOfficialBridge(
     {
       instantiate() {
@@ -231,8 +255,12 @@ async function run(request: OfficialRunRequest) {
       demoSize: file.size,
       now: () => performance.now(),
       assertActive() {},
+      pythonHeapBytes: () => py._module?.HEAP8?.length ?? null,
+      input: request.input === "preload" ? "preload" : "stream",
+      memoryBudgetBytes: request.memoryBudgetBytes,
     },
     records,
+    probes,
   );
   try {
     py.FS.mkdirTree("/demo");
@@ -254,6 +282,8 @@ async function run(request: OfficialRunRequest) {
         identity: request.identity,
         includeParsed: request.includeParsed,
         digestsOnly: request.digestsOnly === true,
+        transport: request.transport ?? "binary",
+        profile: request.profile === true,
       },
       records,
       () => performance.now(),
@@ -269,6 +299,7 @@ async function run(request: OfficialRunRequest) {
     runId: request.runId,
     json,
     calls: records,
+    probes,
     timings: {
       assetsMs: t1 - t0,
       pyodideMs: t2 - t1,

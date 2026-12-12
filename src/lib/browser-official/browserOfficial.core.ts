@@ -53,6 +53,10 @@ export interface OfficialRunInput {
   outputPath?: string;
   /** Laboratory: with includeParsed, return digest trees instead of the full outputs. */
   digestsOnly?: boolean;
+  /** Frame transport of the shim: "binary" (GPF1, default), "json" or "audit" (both). */
+  transport?: "binary" | "json" | "audit";
+  /** Laboratory: Python memory profile per stage (tracemalloc). */
+  profile?: boolean;
 }
 
 export interface OfficialRunOutput {
@@ -180,6 +184,8 @@ export async function runOfficialPipeline(
     input.includeParsed,
     input.outputPath ?? null,
     input.digestsOnly === true,
+    input.transport ?? "binary",
+    input.profile === true,
   );
   if (typeof json !== "string") throw new Error("runner returned no JSON text");
   return { json, calls: records, durationMs: now() - started };

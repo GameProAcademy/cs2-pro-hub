@@ -58,6 +58,8 @@ function host(
     demoSize: demo.byteLength,
     now: () => 0,
     assertActive: () => {},
+    // The preload path (P3) is exercised here; the streaming path has its own tests.
+    input: "preload" as const,
     ...extra,
   });
 }
@@ -278,5 +280,141 @@ describe("browser official bridge", () => {
       expect(reply.errorKind, `${method}: ${String(reply.error)}`).toBe("error");
       expect(String(reply.error), method).not.toContain("[[");
     }
+  });
+
+  it("streams the demo to the real WASM: same answers as the preload path, cancellable inside a call", () => {
+    const artifact = (p: string) =>
+      new URL(
+        `../../../../scripts/browser-official/artifact/demoparser2-0.42.2/${p}`,
+        import.meta.url,
+      );
+    const binding = readFileSync(artifact("demoparser2.js")).toString("utf8");
+    const module = new WebAssembly.Module(readFileSync(artifact("demoparser2_bg.wasm")));
+    const context = vm.createContext({
+      crypto: globalThis.crypto,
+      TextDecoder,
+      TextEncoder,
+      WebAssembly,
+      console,
+      Object,
+      Array,
+      Uint8Array,
+      Int32Array,
+      Error,
+      Map,
+    });
+    context["globalThis"] = context;
+    context["self"] = context;
+    vm.runInContext(buildIsolatedGlueSource(binding), context);
+    const factory = context[CLIENT_GLUE_FACTORY_GLOBAL] as () => IsolatedBindgen;
+    const make = () => {
+      const bindgen = factory();
+      (bindgen as unknown as { initSync: (i: { module: WebAssembly.Module }) => void }).initSync({
+        module,
+      });
+      return bindgen;
+    };
+    // A CS2 header followed by bytes that are not a demo: both paths must fail the same way.
+    const demo = new Uint8Array(20 * 1024 * 1024);
+    demo.set(new TextEncoder().encode("PBDEMS2\0"), 0);
+    for (let i = 16; i < demo.length; i += 1) demo[i] = (i * 2654435761) >>> 24;
+    const preloadRecords: BridgeCallRecord[] = [];
+    const streamRecords: BridgeCallRecord[] = [];
+    const preloadHost = host(make, demo);
+    const streamHost = host(make, demo, { input: "stream" });
+    const preload = createOfficialBridge(preloadHost, preloadRecords);
+    const stream = createOfficialBridge(streamHost, streamRecords);
+    const calls: Array<[string, Record<string, unknown>]> = [
+      ["parseHeader", {}],
+      ["listGameEventsNormal", {}],
+      ["listUpdatedFieldsNormal", {}],
+      ["parsePlayerInfoFrame", {}],
+    ];
+    for (const [method, args] of calls)
+      expect(stream.call(method, JSON.stringify(args)), method).toBe(
+        preload.call(method, JSON.stringify(args)),
+      );
+    const binaryCalls: Array<[string, Record<string, unknown>]> = [
+      ["parseEventFrame", { event_name: "player_death", player: ["X"], other: [] }],
+      ["parseEventFrames", { event_names: ["player_death", "round_end"], player: [], other: [] }],
+      ["parseTicksFrame", { props: ["team_num"], ticks: [1], players: null }],
+      ["parseGrenadesFrame", { extra: null, grenades: true }],
+    ];
+    const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+    for (const [method, args] of binaryCalls)
+      expect(text(stream.callBinary(method, JSON.stringify(args))), method).toBe(
+        text(preload.callBinary(method, JSON.stringify(args))),
+      );
+    expect(streamRecords.every((r) => r.input === "stream" && r.stream !== null)).toBe(true);
+    expect(preloadRecords.every((r) => r.input === "preload" && r.stream === null)).toBe(true);
+    // The stream reads inside the file, in windows of at most 8 MiB (no frame here is larger),
+    // and never preloads the whole demo.
+    expect(streamHost.reads.length).toBeGreaterThan(0);
+    for (const [offset, length] of streamHost.reads) {
+      expect(offset + length).toBeLessThanOrEqual(demo.length);
+      expect(length).toBeLessThanOrEqual(CLIENT_DIRECT_READ_CHUNK_BYTES);
+    }
+    for (const record of streamRecords)
+      expect(record.stream!.windowBytes).toBeLessThanOrEqual(CLIENT_DIRECT_READ_CHUNK_BYTES);
+    // Cancel inside a call: the source throws at its next read; the call fails as "cancelled"
+    // even though the core would otherwise treat missing bytes as the end of the demo.
+    let reads = 0;
+    const cancelling = createOfficialBridge(
+      host(make, demo, {
+        input: "stream",
+        assertActive: () => {
+          reads += 1;
+          if (reads > 1) throw new ClientParserError("CLIENT_CANCELLED"); // 1 = call start
+        },
+      }),
+      [],
+    );
+    const reply = JSON.parse(cancelling.call("listGameEventsNormal", "{}"));
+    expect(reply.errorKind).toBe("cancelled");
+    // A short read is never taken as the end of the demo.
+    const short = createOfficialBridge(
+      host(make, demo, {
+        input: "stream",
+        readDemoChunk: (offset: number, length: number) =>
+          demo.slice(offset, offset + Math.max(0, length - 1)),
+      }),
+      [],
+    );
+    expect(JSON.parse(short.call("parseHeader", "{}")).error).toBeTruthy();
+  });
+
+  it("enforces the memory budget at call start and end (fail-closed as memory)", () => {
+    const demo = new Uint8Array(1024);
+    const api = { parseHeader: () => ({ a: "b" }) };
+    let pythonHeap = 100;
+    const make = () => fakeBindgen(api, 1 << 20); // 1 MiB instance memory
+    const records: BridgeCallRecord[] = [];
+    const bridge = createOfficialBridge(
+      host(make, demo, {
+        memoryBudgetBytes: (1 << 20) + 200,
+        pythonHeapBytes: () => pythonHeap,
+      }),
+      records,
+    );
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).value).toEqual({ a: "b" });
+    pythonHeap = 300; // instance (1 MiB) + Python heap now exceed the budget after the call
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).errorKind).toBe("memory");
+    pythonHeap = (1 << 20) + 201; // Python memory alone over budget: refused before instantiating
+    const before = records.length;
+    let instances = 0;
+    const counting = createOfficialBridge(
+      host(
+        () => {
+          instances += 1;
+          return make();
+        },
+        demo,
+        { memoryBudgetBytes: (1 << 20) + 200, pythonHeapBytes: () => pythonHeap },
+      ),
+      records,
+    );
+    expect(JSON.parse(counting.call("parseHeader", "{}")).errorKind).toBe("memory");
+    expect(instances).toBe(0);
+    expect(records.length).toBe(before + 1);
   });
 });

@@ -21,7 +21,7 @@ import re
 import sys
 from collections import Counter
 
-EXCLUDED = ("$.timings_ms",)
+EXCLUDED = ("$.timings_ms", "$.profile")  # wall-clock and laboratory memory profile
 ENVIRONMENT = re.compile(
     r"installed_runtime_surface\.(module_path|runtime_surface_digest)$|"
     r"forensic_contract_v2\.(catalog_digest|capability_inventory_digest|unsigned_contract_digest|deterministic_digest)$|"

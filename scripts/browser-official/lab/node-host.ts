@@ -16,6 +16,7 @@ import {
 import {
   createOfficialBridge,
   type BridgeCallRecord,
+  type BridgeProbe,
 } from "@/lib/browser-official/browserOfficial.bridge";
 import {
   officialSourcesDigest,
@@ -84,6 +85,7 @@ export function nodeGlueFactory(): {
 export interface NodeRunResult {
   json: string | Uint8Array;
   calls: BridgeCallRecord[];
+  probes: BridgeProbe[];
   durationMs: number;
   loadMs: number;
   peakRssBytes: number;
@@ -96,6 +98,8 @@ export async function runInNode(
   wheelsDir: string,
   includeParsed: boolean,
   digestsOnly = false,
+  transport: "binary" | "json" | "audit" = "binary",
+  profile = false,
 ): Promise<NodeRunResult> {
   const loadStart = Date.now();
   const { loadPyodide } = await import(pathToFileURL(path.join(pyodideDir, "pyodide.mjs")).href);
@@ -108,12 +112,20 @@ export async function runInNode(
   const { factory, module } = nodeGlueFactory();
   const fd = openSync(demoPath, "r");
   const size = fstatSync(fd).size;
-  const demoBytes = readFileSync(demoPath);
-  const demoSha256 = (await import("node:crypto"))
-    .createHash("sha256")
-    .update(demoBytes)
-    .digest("hex");
+  // Streamed SHA-256 (8 MiB blocks): the demo is never held whole in this process.
+  const hasher = createHash("sha256");
+  {
+    const block = new Uint8Array(8 * 1024 * 1024);
+    for (let offset = 0; offset < size;) {
+      const n = readSync(fd, block, 0, Math.min(block.length, size - offset), offset);
+      if (n <= 0) throw new Error("short read while hashing the demo");
+      hasher.update(block.subarray(0, n));
+      offset += n;
+    }
+  }
+  const demoSha256 = hasher.digest("hex");
   const records: BridgeCallRecord[] = [];
+  const probes: BridgeProbe[] = [];
   let peak = process.memoryUsage().rss;
   const bridge = createOfficialBridge(
     {
@@ -134,8 +146,14 @@ export async function runInNode(
       demoSize: size,
       now: () => Date.now(),
       assertActive() {},
+      input: process.env["INPUT"] === "preload" ? "preload" : "stream",
+      pythonHeapBytes: () => {
+        peak = Math.max(peak, process.memoryUsage().rss);
+        return (py as { _module?: { HEAP8?: { length: number } } })._module?.HEAP8?.length ?? null;
+      },
     },
     records,
+    probes,
   );
   (globalThis as unknown as { gpBridge: unknown }).gpBridge = bridge;
   py.FS.mkdirTree("/demo");
@@ -162,6 +180,8 @@ export async function runInNode(
         identity,
         includeParsed,
         digestsOnly,
+        transport,
+        profile,
         ...(includeParsed ? { outputPath: "/tmp/runner-output.json" } : {}),
       },
       records,
@@ -173,6 +193,7 @@ export async function runInNode(
     return {
       ...out,
       json,
+      probes,
       loadMs,
       identity,
       peakRssBytes: Math.max(peak, process.memoryUsage().rss),

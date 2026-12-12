@@ -59,10 +59,10 @@ export const OFFICIAL_MODULE_SHA256: Readonly<Record<OfficialModule, string>> = 
  * build_revision and the idempotency key.
  */
 export const SHIM_SHA256 =
-  "9d5405d6a5b129e3617de34533f77f8560e1f9ab1e561c48ca26d28d78fd1b9f" as const;
+  "74aacfa39045bb8df053965a4b53518589d6291ffe96bd71b9b3a123b820b034" as const;
 export const RUNNER_SHA256 =
-  "39c792dbc8da9ead1b4da777ee28c7fca2b786de69680e939e4284a44c6bd4a9" as const;
-export const BRIDGE_PROTOCOL_VERSION = 1 as const;
+  "f72a87ab203a5a2d8eb295bf24544529da6f4ed7414c48ddf407d290353db72f" as const;
+export const BRIDGE_PROTOCOL_VERSION = 2 as const;
 
 /**
  * The experimental demoparser2 0.42.2 artifact with the P3 frame exports (built with
@@ -72,10 +72,10 @@ export const BRIDGE_PROTOCOL_VERSION = 1 as const;
  */
 export const BROWSER_OFFICIAL_WASM_PATH = "/browser-official/demoparser2/0.42.2/" as const;
 export const BROWSER_OFFICIAL_BINDING_SHA256 =
-  "d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6" as const;
+  "f5239ed9e280cc96a2d220a95308282bd9aa65b2d8dee8c69a8ff6f6115d7910" as const;
 export const BROWSER_OFFICIAL_WASM_SHA256 =
-  "8ab86140a4128f01edabcd577fe0ea8b607a329945516dc9ba70cc6576594c47" as const;
-export const BROWSER_OFFICIAL_WASM_BYTES = 3_375_518 as const;
+  "7f2e99e7fb89af7c46f5d617f7259c29c4260b3eb6a758b699b0045f18a6250b" as const;
+export const BROWSER_OFFICIAL_WASM_BYTES = 3_438_675 as const;
 
 /** Pyodide release used by the runner (CPython 3.14.2 on Emscripten). */
 export const PYODIDE_VERSION = "314.0.8" as const;
@@ -159,3 +159,34 @@ export const BRIDGE_METHODS = [
   "parsePlayerInfoFrame",
 ] as const;
 export type BridgeMethod = (typeof BRIDGE_METHODS)[number];
+
+/**
+ * GPF1 binary transport (performance hardening): the frame methods answered as packed arrays
+ * (`gpBridge.callBinary`) instead of JSON text. `parseEventFrames` reads several parse_event
+ * calls that share their props in ONE pass over the demo (GPB1 bundle of GPF1 frames).
+ * The JSON methods above stay available (compatibility adapter and A/B audits).
+ */
+export const BRIDGE_BINARY_EXPORTS = {
+  parseEventFrame: "parseEventFrameBin",
+  parseEventFrames: "parseEventFramesBin",
+  parseTicksFrame: "parseTicksFrameBin",
+  parseGrenadesFrame: "parseGrenadesFrameBin",
+} as const;
+export type BridgeBinaryMethod = keyof typeof BRIDGE_BINARY_EXPORTS;
+
+/**
+ * Default memory budget of the parser in the Worker (Python linear memory + the demoparser2
+ * instance of the current call), enforced by the bridge at every call boundary. Set from the
+ * measured peaks (docs/browser-parser/PERFORMANCE_HARDENING_TRACKER.md): demos within the
+ * 128 MiB admission gate stay well below it; above it the run fails closed with
+ * CLIENT_WASM_MEMORY_FAILURE instead of exhausting the tab.
+ */
+export const BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES = 2 * 1024 * 1024 * 1024;
+
+/** Explicit bounds of the bridge (one call in flight; nothing is queued). */
+export const BRIDGE_LIMITS = {
+  /** Largest result one call may hand to Python (binary bytes or JSON characters). */
+  resultBytes: 512 * 1024 * 1024,
+  /** Event names in one batched parseEventFrames call. */
+  batchEvents: 1_024,
+} as const;

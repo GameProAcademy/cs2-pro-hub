@@ -154,3 +154,257 @@ class ShimTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------------------------------------
+# GPF1 binary transport (performance hardening). The encoder below is a test-only mirror of
+# P3Bin in scripts/client-parser/p3_official_frames.rs; the real WASM output is checked
+# against the JSON frames on real demos by TRANSPORT=audit runs (docs/browser-parser).
+# ---------------------------------------------------------------------------------------------
+import struct  # noqa: E402
+
+_CODES = {"bool": 1, "u32": 2, "i32": 3, "f32": 4, "u64": 5, "str": 6, "null": 7}
+_FMT = {"u32": "<I", "i32": "<i", "f32": "<f", "u64": "<Q"}
+
+
+def _pad(buf):
+    while len(buf) % 8:
+        buf.append(0)
+
+
+def encode_gpf1(value):
+    """JSON frame dict (columns/kinds/data/emptyList) -> GPF1 bytes."""
+    buf = bytearray(b"GPF1" + struct.pack("<IIIII", 1, 1 if value.get("emptyList") else 0, 0, 0, 0))
+    if value.get("emptyList"):
+        return bytes(buf)
+    rows = 0
+    for name, kind, cells in zip(value["columns"], value["kinds"], value["data"]):
+        missing = any(c is None for c in cells) or kind == "null" and len(cells) > 0
+        code = _CODES.get(kind, 8)
+        sub = b"" if code != 8 else kind.encode()
+        nb = name.encode()
+        buf += struct.pack("<I", len(nb)) + nb + bytes([code, 1 if missing else 0]) + struct.pack("<H", len(sub)) + sub
+        buf += struct.pack("<I", len(cells))
+        _pad(buf)
+        if missing:
+            buf += bytes(0 if (c is None or kind == "null") else 1 for c in cells)
+            _pad(buf)
+        if kind == "bool":
+            buf += bytes(1 if c is True else 0 for c in cells)
+            _pad(buf)
+        elif kind in _FMT:
+            for c in cells:
+                v = 0 if c is None else (int(c) if kind != "f32" else _float_cell(c))
+                buf += struct.pack(_FMT[kind], v)
+            _pad(buf)
+        elif kind == "str":
+            offsets, data, off = [0], bytearray(), 0
+            for c in cells:
+                if c is not None:
+                    data += c.encode()
+                    off += len(c.encode())
+                offsets.append(off)
+            buf += b"".join(struct.pack("<I", o) for o in offsets)
+            _pad(buf)
+            buf += data
+            _pad(buf)
+        elif kind == "null":
+            pass
+        else:
+            text = json.dumps(cells).encode()
+            buf += struct.pack("<I", len(text)) + text
+            _pad(buf)
+        rows = max(rows, len(cells))
+    struct.pack_into("<II", buf, 12, len(value["columns"]), rows)
+    return bytes(buf)
+
+
+def _float_cell(c):
+    if isinstance(c, dict):
+        return {"nan": math.nan, "inf": math.inf, "-inf": -math.inf}[c["$f"]]
+    return float(c)
+
+
+def encode_bundle(entries):
+    out = bytearray(b"GPB1" + struct.pack("<II", 1, len(entries)))
+    for name, status, payload in entries:
+        nb = name.encode()
+        out += struct.pack("<I", len(nb)) + nb + bytes([status]) + struct.pack("<I", len(payload)) + payload
+        _pad(out)
+    return bytes(out)
+
+
+class FakeJsBytes:
+    """What Pyodide hands Python for a JS Uint8Array (byteLength, assign_to, destroy)."""
+
+    def __init__(self, data: bytes):
+        self.data = data
+        self.byteLength = len(data)
+
+    def assign_to(self, target):
+        target[:] = memoryview(self.data).cast("B") if self.data else target[:0]
+
+    def destroy(self):
+        pass
+
+
+class FakeBinaryBridge(FakeBridge):
+    def __init__(self):
+        super().__init__()
+        self.binary = {}
+        self.binary_calls = []
+
+    def callBinary(self, method, args_json):
+        args = json.loads(args_json)
+        self.binary_calls.append((method, args))
+        reply = self.binary[method]
+        return FakeJsBytes(reply(args) if callable(reply) else reply)
+
+
+RICH = {
+    "columns": ["tick", "flag", "maybe_flag", "x", "maybe_x", "sid", "maybe_sid", "name", "maybe_name", "u", "nothing",
+                "pos"],
+    "kinds": ["i32", "bool", "bool", "f32", "f32", "u64", "u64", "str", "str", "u32", "null", "pyxyz"],
+    "data": [
+        [1, 2, 3],
+        [True, False, True],
+        [True, None, False],
+        [0.5, {"$f": "nan"}, -1.25],
+        [None, 2.5, {"$f": "inf"}],
+        ["76561198000000001", "18446744073709551615", "1"],
+        ["76561198000000001", None, "3"],
+        ["a", "bé", ""],
+        [None, "x", "x"],
+        [7, 8, 4294967295],
+        [None, None, None],
+        [[1.0, 2.0, {"$f": "nan"}], None, [0.0, -0.5, 3.0]],
+    ],
+    "emptyList": False,
+}
+
+
+class BinaryTransportTest(unittest.TestCase):
+    def setUp(self):
+        self.bridge = FakeBinaryBridge()
+        self.mod = load(self.bridge)
+        self.demo = tempfile.NamedTemporaryFile(suffix=".dem", delete=False)
+        self.demo.write(b"PBDEMS2\0")
+        self.demo.close()
+        self.parser = self.mod.DemoParser(self.demo.name)
+
+    def _same(self, a, b):
+        import pandas as pd
+
+        pd.testing.assert_frame_equal(a, b, check_exact=True, check_dtype=True)
+        self.assertEqual(list(a.columns), list(b.columns))
+
+    def test_binary_frame_equals_json_frame_for_every_kind(self):
+        import numpy as np
+
+        blob = np.frombuffer(encode_gpf1(RICH), dtype=np.uint8).copy()
+        for order in ("sorted", "inserted"):
+            self._same(self.mod._frame_bin(blob, order=order), self.mod._frame(RICH, order=order))
+
+    def test_ticks_and_grenades_use_binary_when_offered(self):
+        self.bridge.binary["parseTicksFrame"] = encode_gpf1(RICH)
+        self.bridge.replies["parseTicksFrame"] = {"value": RICH, "error": None}
+        got = self.parser.parse_ticks(["X"])
+        self.assertEqual([m for m, _ in self.bridge.binary_calls], ["parseTicksFrame"])
+        self.assertEqual(self.bridge.calls, [])
+        self._same(got, self.mod._frame(RICH, order="inserted"))
+
+    def test_unsupported_frame_falls_back_to_json(self):
+        self.bridge.binary["parseGrenadesFrame"] = b"GPU1"
+        self.bridge.replies["parseGrenadesFrame"] = {"value": RICH, "error": None}
+        got = self.parser.parse_grenades()
+        self.assertEqual([m for m, _ in self.bridge.calls], ["parseGrenadesFrame"])
+        self._same(got, self.mod._frame(RICH, order="inserted"))
+
+    def test_audit_transport_compares_both(self):
+        self.mod.TRANSPORT = "audit"
+        self.bridge.binary["parseTicksFrame"] = encode_gpf1(RICH)
+        self.bridge.replies["parseTicksFrame"] = {"value": RICH, "error": None}
+        self.parser.parse_ticks(["X"])
+        other = dict(RICH, data=[list(c) for c in RICH["data"]])
+        other["data"][0] = [1, 2, 4]
+        self.bridge.replies["parseTicksFrame"] = {"value": other, "error": None}
+        with self.assertRaises(self.mod.PanicException):
+            self.parser.parse_ticks(["X"])
+
+    def test_error_blob_raises_the_native_class(self):
+        err = b"GPE1" + json.dumps({"error": "boom", "errorKind": "memory"}).encode()
+        self.bridge.binary["parseTicksFrame"] = err
+        with self.assertRaises(MemoryError):
+            self.parser.parse_ticks(["X"])
+
+    def test_corrupt_blobs_stop_the_run(self):
+        import numpy as np
+
+        good = encode_gpf1(RICH)
+        bad = [
+            good[:-9],                       # truncated
+            b"GPX1" + good[4:],              # magic
+            good[:4] + struct.pack("<I", 2) + good[8:],  # version
+            good + b"\0" * 8,                # trailing bytes
+        ]
+        # str column whose offsets go backwards
+        sb = bytearray(encode_gpf1({"columns": ["s"], "kinds": ["str"], "data": [["ab", "c"]], "emptyList": False}))
+        at = sb.find(b"s\x06") + 12  # after name, kind, has_missing, subkind_len, length, pad
+        struct.pack_into("<I", sb, at + 4, 9)
+        bad.append(bytes(sb))
+        for i, blob in enumerate(bad):
+            with self.assertRaises(self.mod.PanicException, msg=str(i)):
+                self.mod._frame_bin(np.frombuffer(blob, dtype=np.uint8).copy(), order="sorted")
+        bool_bad = encode_gpf1({"columns": ["b"], "kinds": ["bool"], "data": [[True]], "emptyList": False})
+        bool_bad = bool_bad[:-8] + b"\x05" + bool_bad[-7:]
+        with self.assertRaises(self.mod.PanicException):
+            self.mod._frame_bin(np.frombuffer(bool_bad, dtype=np.uint8).copy(), order="sorted")
+
+    def test_event_batch_one_pass_per_props_group(self):
+        official = types.ModuleType("parser")
+        official._POSITION_EVENTS = {"player_death"}
+        official._EVENT_POSITION_PROPS = ("X", "Y", "Z")
+        sys.modules["parser"] = official
+        try:
+            ev = {"columns": ["tick"], "kinds": ["i32"], "data": [[5, 6]], "emptyList": False}
+            self.bridge.replies["listGameEventsNormal"] = {"value": ["round_end", "bomb_planted", "player_death",
+                                                                    "item_purchase", "item_sold"], "error": None}
+            self.bridge.binary["parseEventFrames"] = lambda args: encode_bundle(
+                [(n, 0, encode_gpf1(ev)) for n in args["event_names"]])
+            self.bridge.binary["parseEventFrame"] = encode_gpf1(ev)
+            self.parser.list_game_events()
+            self.parser.parse_event("bomb_planted")
+            self.parser.parse_event("round_end")
+            self.parser.parse_event("player_death", player=["X", "Y", "Z"])
+            self.parser.parse_event("item_purchase")
+            self.parser.parse_event("round_end", other=["game_phase"])  # other props: own call
+            batches = [a for m, a in self.bridge.binary_calls if m == "parseEventFrames"]
+            self.assertEqual([b["event_names"] for b in batches], [["bomb_planted", "round_end"]])
+            singles = [a["event_name"] for m, a in self.bridge.binary_calls if m == "parseEventFrame"]
+            # player_death is alone in its props group (no batch of one); item_purchase never batched.
+            self.assertEqual(singles, ["player_death", "item_purchase", "round_end"])
+            # A frame is handed out once; a second request is an individual call.
+            self.parser.parse_event("bomb_planted")
+            self.assertEqual(self.bridge.binary_calls[-1][1]["event_name"], "bomb_planted")
+        finally:
+            sys.modules.pop("parser", None)
+
+    def test_batch_is_dropped_by_any_other_call(self):
+        official = types.ModuleType("parser")
+        official._POSITION_EVENTS = set()
+        official._EVENT_POSITION_PROPS = ("X",)
+        sys.modules["parser"] = official
+        try:
+            ev = {"columns": ["tick"], "kinds": ["i32"], "data": [[1]], "emptyList": False}
+            self.bridge.replies["listGameEventsNormal"] = {"value": ["a_event", "b_event"], "error": None}
+            self.bridge.binary["parseEventFrames"] = lambda args: encode_bundle(
+                [(n, 0, encode_gpf1(ev)) for n in args["event_names"]])
+            self.bridge.binary["parseEventFrame"] = encode_gpf1(ev)
+            self.bridge.replies["parseHeader"] = {"value": {}, "error": None}
+            self.parser.list_game_events()
+            self.parser.parse_event("a_event")
+            self.assertEqual(len(self.mod._BATCH.frames), 1)
+            self.parser.parse_header()
+            self.assertEqual(self.mod._BATCH.frames, {})
+        finally:
+            sys.modules.pop("parser", None)

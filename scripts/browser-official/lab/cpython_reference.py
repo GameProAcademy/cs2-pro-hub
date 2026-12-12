@@ -51,4 +51,15 @@ sha = _h.hexdigest()
 digests_only = os.environ.get("DIGESTS_ONLY") == "1"
 text = cs2pro_browser_runner.run(demo, sha, pathlib.Path(demo).stat().st_size, identity, 1, True, None, digests_only)
 pathlib.Path(out).write_text(text)
+# Environment of the reference (versions only), next to the output.
+import importlib.metadata as _md  # noqa: E402
+import platform  # noqa: E402
+
+_env = {"python": platform.python_version(), "implementation": platform.python_implementation()}
+for _name in ("demoparser2", "pandas", "numpy", "polars", "pyarrow", "httpx"):
+    try:
+        _env[_name] = _md.version(_name)
+    except _md.PackageNotFoundError:
+        _env[_name] = None
+pathlib.Path(out + ".env.json").write_text(json.dumps(_env, sort_keys=True))
 print(json.dumps({"ok": json.loads(text)["ok"]}))

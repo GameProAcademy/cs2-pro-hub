@@ -64,6 +64,21 @@ BROWSER_OFFICIAL_EXPORTS = (
     "parsePlayerInfoFrame",
     "listUpdatedFieldsNormal",
     "listGameEventsNormal",
+    # GPF1 binary frames (performance hardening): same frames, packed arrays.
+    "parseEventFrameBin",
+    "parseEventFramesBin",
+    "parseTicksFrameBin",
+    "parseGrenadesFrameBin",
+    # Streaming input (performance hardening): the demo is read through a JS source.
+    "parseHeaderStream",
+    "listGameEventsNormalStream",
+    "listUpdatedFieldsNormalStream",
+    "parsePlayerInfoFrameStream",
+    "parseEventFrameBinStream",
+    "parseEventFramesBinStream",
+    "parseTicksFrameBinStream",
+    "parseGrenadesFrameBinStream",
+    "streamStats",
 )
 
 
@@ -240,6 +255,56 @@ def apply_p3_wrapper_patches(work: pathlib.Path) -> dict[str, object]:
     }
 
 
+STREAM_CORE_DIR = pathlib.Path(__file__).resolve().parent / "stream_core"
+# Core files as they are before the stream patch (after every earlier patch of this build).
+STREAM_CORE_BASES = {
+    "src/parser/src/first_pass/mod.rs": "18a403ffa43095af970dfc0273d96d008f2b414c0558972b3092bedd60c5ffcc",
+    "src/parser/src/first_pass/parser.rs": "ea408aa4ce23fbb78c1754131066f343c64b3b3aea925f47b631b80afe065072",
+    "src/parser/src/second_pass/parser.rs": "ef9266ed91f6b1894e0ac1340a3d6651f5b7c466eb04effc25d5aa6c2daf10ab",
+    "src/parser/src/parse_demo.rs": "3710a0e327595fa22cd7642a592f7f0e846de1f25592248cef4cdf5723c506ca",
+}
+
+
+def apply_stream_core_patches(work: pathlib.Path) -> dict[str, object]:
+    """Performance hardening (browser-official variant only): streaming demo input.
+
+    Adds parser/src/first_pass/stream.rs (DemoReader over a DemoSource) and APPENDS
+    `*_stream` methods to FirstPassParser, SecondPassParser and Parser. No upstream line is
+    edited: the whole-file functions stay as they are and the production variant never gets
+    this patch. Every base file must have its recorded SHA-256 (fail closed otherwise)."""
+    applied = {}
+    for rel, expected in STREAM_CORE_BASES.items():
+        actual = hashlib.sha256((work / rel).read_bytes()).hexdigest()
+        if actual != expected:
+            raise RuntimeError(f"stream_core_base_mismatch:{rel}:{actual}")
+    target = work / "src/parser/src/first_pass/stream.rs"
+    if target.exists():
+        raise RuntimeError("stream_core_already_present")
+    sources = {name: (STREAM_CORE_DIR / name).read_text() for name in (
+        "stream.rs", "first_pass_append.rs", "second_pass_append.rs", "parse_demo_append.rs")}
+    target.write_text(sources["stream.rs"])
+    mod_rs = work / "src/parser/src/first_pass/mod.rs"
+    mod_rs.write_text(mod_rs.read_text().rstrip("\n") + "\npub mod stream;\n")
+    for rel, name in (
+        ("src/parser/src/first_pass/parser.rs", "first_pass_append.rs"),
+        ("src/parser/src/second_pass/parser.rs", "second_pass_append.rs"),
+        ("src/parser/src/parse_demo.rs", "parse_demo_append.rs"),
+    ):
+        path = work / rel
+        path.write_text(path.read_text().rstrip("\n") + "\n" + sources[name])
+    for name, text in sources.items():
+        applied[name] = hashlib.sha256(text.encode()).hexdigest()
+    return {
+        "function": "apply_stream_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+        "sources": "scripts/client-parser/stream_core/",
+        "sourceSha256": applied,
+        "baseSha256": STREAM_CORE_BASES,
+        "upstreamLinesEdited": 0,
+        "parserCoreTouched": "append-only (stream.rs + *_stream methods)",
+        "reason": "Performance hardening: the demo is read through a bounded window, never whole in memory",
+    }
+
+
 def run(*args: str, cwd: pathlib.Path | None = None, env: dict[str, str] | None = None) -> str:
     print("+", " ".join(args), flush=True)
     return subprocess.run(
@@ -307,6 +372,7 @@ def main() -> int:
     patches = {**patches, "p2Wrapper": apply_p2_wrapper_patches(work)}
     patches = {**patches, "p2Core": apply_p2_core_patches(work)}
     if options.variant == "browser-official":
+        patches = {**patches, "streamCore": apply_stream_core_patches(work)}
         patches = {**patches, "p3Wrapper": apply_p3_wrapper_patches(work)}
 
     cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo")).resolve()

@@ -1,9 +1,9 @@
 {
   "artifact": "demoparser2 0.42.2 browser-official variant (EXPERIMENTAL, laboratory only; never under public/)",
   "binding": {
-    "bytes": 32192,
+    "bytes": 44107,
     "file": "demoparser2.js",
-    "sha256": "d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6"
+    "sha256": "f5239ed9e280cc96a2d220a95308282bd9aa65b2d8dee8c69a8ff6f6115d7910"
   },
   "command": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked (via build_demoparser2_wasm_0422.py --variant browser-official --work-dir /tmp/cs2pro-demoparser-0422)",
   "patches": {
@@ -53,7 +53,7 @@
       "parsingMode": "Normal (as the Python binding)",
       "reason": "P3: the official Python parser runs in the browser against frames equal to the Python binding's",
       "source": "scripts/client-parser/p3_official_frames.rs",
-      "sourceSha256": "f90b19c4dfe525da516404762c9d7ce85cf4c73929bb165fa190beeb15efccda"
+      "sourceSha256": "5bfab7c777f3529be4c7c54aa842e49008a8da55f16788cddf4d9c157a17854f"
     },
     "parseGrenadesColumnsExport": true,
     "parseGrenadesProjectiles": true,
@@ -61,6 +61,25 @@
     "parseHeaderErrorPropagation": true,
     "parseHeaderParseProjectiles": false,
     "protocRequired": false,
+    "streamCore": {
+      "baseSha256": {
+        "src/parser/src/first_pass/mod.rs": "18a403ffa43095af970dfc0273d96d008f2b414c0558972b3092bedd60c5ffcc",
+        "src/parser/src/first_pass/parser.rs": "ea408aa4ce23fbb78c1754131066f343c64b3b3aea925f47b631b80afe065072",
+        "src/parser/src/parse_demo.rs": "3710a0e327595fa22cd7642a592f7f0e846de1f25592248cef4cdf5723c506ca",
+        "src/parser/src/second_pass/parser.rs": "ef9266ed91f6b1894e0ac1340a3d6651f5b7c466eb04effc25d5aa6c2daf10ab"
+      },
+      "function": "apply_stream_core_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": "append-only (stream.rs + *_stream methods)",
+      "reason": "Performance hardening: the demo is read through a bounded window, never whole in memory",
+      "sourceSha256": {
+        "first_pass_append.rs": "098852ae0d1f83d8c58d1a8061cf4b08754f3c5c1b1c341305ce19cc5a417416",
+        "parse_demo_append.rs": "34599881197bb9dad7701dd42a56ae585253d7d950fb6c175d1a174fa1bbe3cf",
+        "second_pass_append.rs": "72655c0f763b75832c7484256cde173259e73e84eb68f9693a0b3eb7e9134b87",
+        "stream.rs": "a42dc3105a90fc5637fce74b9ea620b1fddcbbec541f505ad745744cbd08db97"
+      },
+      "sources": "scripts/client-parser/stream_core/",
+      "upstreamLinesEdited": 0
+    },
     "syntheticGrenadeTableExport": true,
     "wasmStackBytes": 8388608
   },
@@ -72,9 +91,9 @@
   "productionArtifactUnchanged": "public/client-parser/demoparser2/0.42.2 is byte-identical to main; the production variant of the same script rebuilds it exactly (verify_demoparser2_wasm_0422.py PASS)",
   "repository": "https://github.com/LaihoE/demoparser.git",
   "reproducibility": {
-    "builds": 2,
-    "identical": true,
-    "note": "two builds in the fixed work dir /tmp/cs2pro-demoparser-0422 are byte-identical; bytes depend on the build directory (path prefix remapping is partial)"
+    "builds": 1,
+    "identical": null,
+    "note": "builds in the fixed work dir /tmp/cs2pro-demoparser-0422 are byte-identical; bytes depend on the build directory (path prefix remapping is partial)"
   },
   "rustflags": [
     "-C link-arg=-z",
@@ -91,8 +110,8 @@
   },
   "variant": "browser-official",
   "wasm": {
-    "bytes": 3375518,
+    "bytes": 3438675,
     "file": "demoparser2_bg.wasm",
-    "sha256": "8ab86140a4128f01edabcd577fe0ea8b607a329945516dc9ba70cc6576594c47"
+    "sha256": "7f2e99e7fb89af7c46f5d617f7259c29c4260b3eb6a758b699b0045f18a6250b"
   }
 }

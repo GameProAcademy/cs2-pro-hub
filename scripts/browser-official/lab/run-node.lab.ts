@@ -17,6 +17,8 @@ it("runs the official pipeline on the demo", async () => {
     WHEELS_DIR,
     INCLUDE_PARSED === "1",
     process.env["DIGESTS_ONLY"] === "1",
+    (process.env["TRANSPORT"] as "binary" | "json" | "audit" | undefined) ?? "binary",
+    process.env["PROFILE"] === "1",
   );
   writeFileSync(OUT, result.json);
   writeFileSync(OUT + ".identity.json", JSON.stringify(result.identity));
@@ -25,6 +27,7 @@ it("runs the official pipeline on the demo", async () => {
     JSON.stringify(
       {
         calls: result.calls,
+        probes: result.probes,
         durationMs: result.durationMs,
         loadMs: result.loadMs,
         peakRssBytes: result.peakRssBytes,

@@ -21,6 +21,7 @@ import {
 import {
   BROWSER_OFFICIAL_BINDING_SHA256,
   BROWSER_OFFICIAL_CONTRACT_VERSION,
+  BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES,
   BROWSER_OFFICIAL_WASM_PATH,
   BROWSER_OFFICIAL_WASM_SHA256,
   PYODIDE_VERSION,
@@ -38,12 +39,13 @@ import {
 import { browserOfficialActivation, type BrowserOfficialEnv } from "./browserOfficial.flag";
 import {
   isOfficialWorkerMessage,
+  type OfficialMemorySnapshot,
   type OfficialRunRequest,
   type OfficialWorkerAssets,
   type OfficialWorkerStage,
   type OfficialWorkerTimings,
 } from "./browserOfficial.protocol";
-import type { BridgeCallRecord } from "./browserOfficial.bridge";
+import type { BridgeCallRecord, BridgeProbe } from "./browserOfficial.bridge";
 
 /** Terminal ceiling of one run (Pyodide load + ~58 full WASM passes); not a performance claim. */
 export const BROWSER_OFFICIAL_TIMEOUT_MS = 30 * 60 * 1000;
@@ -54,6 +56,9 @@ export interface BrowserOfficialRunResult {
   /** The full runner JSON (parse output + prepared evidence) only when requested (lab). */
   runnerJson: string | null;
   calls: BridgeCallRecord[];
+  probes: BridgeProbe[];
+  /** Memory measured inside the Worker when each stage started. */
+  stageMemory: { stage: OfficialWorkerStage; atMs: number; memory: OfficialMemorySnapshot }[];
   timings: OfficialWorkerTimings & { hashMs: number };
   pyodideHeapBytes: number | null;
 }
@@ -64,6 +69,12 @@ export interface BrowserOfficialRunOptions {
   includeParsed?: boolean;
   /** Laboratory: digest trees of the parse output instead of the full output. */
   digestsOnly?: boolean;
+  /** Laboratory A/B and profiling (defaults: binary frames, streaming input, no profile). */
+  transport?: "binary" | "json" | "audit";
+  input?: "stream" | "preload";
+  profile?: boolean;
+  /** Laboratory: override (null = no budget) of BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES. */
+  memoryBudgetBytes?: number | null;
   timeoutMs?: number;
   /** Laboratory: where the runtime is served from. The SHA-256 pins cannot be overridden. */
   assets?: Partial<
@@ -151,6 +162,7 @@ export async function runBrowserOfficialParse(
     // The awaits above are outside any abort listener: re-check before starting the Worker.
     if (options.signal?.aborted) throw new ClientParserError("CLIENT_CANCELLED");
     const runId = crypto.randomUUID();
+    const stageMemory: BrowserOfficialRunResult["stageMemory"] = [];
     const message = await new Promise<
       Extract<import("./browserOfficial.protocol").OfficialWorkerMessage, { type: "RESULT" }>
     >((resolve, reject) => {
@@ -185,6 +197,8 @@ export async function runBrowserOfficialParse(
         const data = event.data;
         if (!isOfficialWorkerMessage(data) || data.runId !== runId) return; // stale or foreign
         if (data.type === "STAGE") {
+          if (data.memory && stageMemory.length < 32)
+            stageMemory.push({ stage: data.stage, atMs: data.atMs ?? 0, memory: data.memory });
           options.onStage?.(data.stage);
           return;
         }
@@ -215,6 +229,13 @@ export async function runBrowserOfficialParse(
         assets,
         includeParsed: options.includeParsed === true,
         digestsOnly: options.digestsOnly === true,
+        memoryBudgetBytes:
+          options.memoryBudgetBytes === undefined
+            ? BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES
+            : options.memoryBudgetBytes,
+        ...(options.transport ? { transport: options.transport } : {}),
+        ...(options.input ? { input: options.input } : {}),
+        ...(options.profile ? { profile: true } : {}),
       };
       current.postMessage(request);
     });
@@ -235,6 +256,8 @@ export async function runBrowserOfficialParse(
       envelope,
       runnerJson: options.includeParsed ? message.json : null,
       calls: message.calls,
+      probes: message.probes ?? [],
+      stageMemory,
       timings: { ...message.timings, hashMs },
       pyodideHeapBytes: message.pyodideHeapBytes,
     };

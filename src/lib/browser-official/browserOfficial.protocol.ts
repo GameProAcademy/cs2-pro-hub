@@ -1,5 +1,5 @@
 /** Messages between BrowserOfficialParserService and browserOfficial.worker.ts. */
-import type { BridgeCallRecord } from "./browserOfficial.bridge";
+import type { BridgeCallRecord, BridgeProbe } from "./browserOfficial.bridge";
 import type { OfficialRunIdentity, OfficialSources } from "./browserOfficial.core";
 
 export interface OfficialWorkerAssets {
@@ -25,6 +25,21 @@ export interface OfficialRunRequest {
   includeParsed: boolean;
   /** Laboratory: with includeParsed, digest trees instead of the full outputs. */
   digestsOnly: boolean;
+  /** Laboratory A/B only (defaults: "binary" frames, "stream" input). */
+  transport?: "binary" | "json" | "audit";
+  input?: "stream" | "preload";
+  /** Laboratory: Python memory profile per stage (tracemalloc). */
+  profile?: boolean;
+  /** Parser memory budget enforced by the bridge; null = none (laboratory measurements). */
+  memoryBudgetBytes: number | null;
+}
+
+/** Memory at one point of the run, measured inside the Worker (bytes; null if unknown). */
+export interface OfficialMemorySnapshot {
+  /** Pyodide (Python) linear memory: high-water mark, never shrinks. */
+  pythonHeapBytes: number | null;
+  /** V8 heap of this Worker, where the engine exposes it (performance.memory), else null. */
+  workerJsHeapBytes: number | null;
 }
 
 export type OfficialWorkerStage =
@@ -40,12 +55,19 @@ export interface OfficialWorkerTimings {
 }
 
 export type OfficialWorkerMessage =
-  | { type: "STAGE"; runId: string; stage: OfficialWorkerStage }
+  | {
+      type: "STAGE";
+      runId: string;
+      stage: OfficialWorkerStage;
+      atMs?: number;
+      memory?: OfficialMemorySnapshot;
+    }
   | {
       type: "RESULT";
       runId: string;
       json: string;
       calls: BridgeCallRecord[];
+      probes?: BridgeProbe[];
       timings: OfficialWorkerTimings;
       pyodideHeapBytes: number | null;
       verifiedAssets: number;
