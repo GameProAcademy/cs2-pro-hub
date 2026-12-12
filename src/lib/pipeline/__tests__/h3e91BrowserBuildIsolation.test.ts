@@ -29,6 +29,22 @@ describe("R4.1 production bundle seal verifier", () => {
     expect(checkOutput('name: "gamepro-client-parser-poc"').status).not.toBe(0);
   });
 
+  it("rejects the browser official-pipeline runner in emitted output (P3-P8)", () => {
+    for (const marker of [
+      'new Worker(new URL("/assets/browserOfficial.worker-x.js"))',
+      'name: "gamepro-browser-official-parser"',
+      'schema: "cs2pro.browser-official-run/1"',
+      "import cs2pro_browser_runner",
+      'fetch("/browser-official/demoparser2/0.42.2/demoparser2_bg.wasm")',
+      "__exports.parseEventFrame = function",
+      "__exports.parsePlayerInfoFrame = function",
+    ]) {
+      const result = checkOutput(marker);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("H3E91_BROWSER_PARSER_IN_PRODUCTION_BUILD");
+    }
+  });
+
   it("does not claim sealing when no output exists", () => {
     const cwd = mkdtempSync(join(tmpdir(), "h3e91-no-build-"));
     try {
