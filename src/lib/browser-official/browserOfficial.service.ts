@@ -1,0 +1,220 @@
+/**
+ * P5/P8 — BrowserOfficialParserService: runs the official server pipeline on a local .dem in
+ * the user's browser and returns an UNTRUSTED envelope with the official HOT payload.
+ *
+ * Experimental and OFF by default (browserOfficial.flag.ts). Refuses production builds.
+ * Fallback: whenever this service refuses or fails, the caller keeps the official server
+ * path (upload -> PGMQ -> Railway parser); nothing here changes that path.
+ *
+ * Guards, in order (each one fail-closed, plain-language message via clientParseUserMessage):
+ *   flag -> size (CLIENT_DEMO_MAX_BYTES, unchanged 128 MiB) -> CS2 magic -> one heavy parse
+ *   per origin (shared slot with the P2 parser) -> SHA-256 (hash Worker) -> runner Worker
+ *   (timeout, cancellation = terminate) -> runner JSON -> envelope validation.
+ */
+import { ClientParserError } from "@/lib/client-parser/clientParser.errors";
+import { acquireClientParseSlot } from "@/lib/client-parser/clientParser.admission";
+import { hashLargeDemInWorker } from "@/lib/client-parser/largeDemHash";
+import {
+  CLIENT_WASM_BINARY_SHA256,
+  CLIENT_WASM_BINARY_URL,
+  CLIENT_WASM_BINDING_SHA256,
+  CLIENT_WASM_BINDING_URL,
+} from "@/lib/client-parser/clientParser.runtime";
+import {
+  CLIENT_DEMO_MAX_BYTES,
+  type ClientParserErrorCode,
+} from "@/lib/client-parser/clientParser.types";
+import { BROWSER_OFFICIAL_CONTRACT_VERSION, PYODIDE_VERSION } from "./browserOfficial.constants";
+import { officialSourcesDigest, type OfficialRunIdentity } from "./browserOfficial.core";
+import {
+  buildBrowserOfficialEnvelope,
+  BrowserOfficialResultError,
+  type BrowserOfficialEnvelope,
+} from "./browserOfficial.envelope";
+import { browserOfficialActivation, type BrowserOfficialEnv } from "./browserOfficial.flag";
+import {
+  isOfficialWorkerMessage,
+  type OfficialRunRequest,
+  type OfficialWorkerAssets,
+  type OfficialWorkerStage,
+  type OfficialWorkerTimings,
+} from "./browserOfficial.protocol";
+import type { BridgeCallRecord } from "./browserOfficial.bridge";
+
+/** Terminal ceiling of one run (Pyodide load + ~58 full WASM passes); not a performance claim. */
+export const BROWSER_OFFICIAL_TIMEOUT_MS = 30 * 60 * 1000;
+const CS2_MAGIC = [0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00]; // "PBDEMS2\0"
+
+export interface BrowserOfficialRunResult {
+  envelope: BrowserOfficialEnvelope;
+  /** The full runner JSON (parse output + prepared evidence) only when requested (lab). */
+  runnerJson: string | null;
+  calls: BridgeCallRecord[];
+  timings: OfficialWorkerTimings & { hashMs: number };
+  pyodideHeapBytes: number | null;
+}
+
+export interface BrowserOfficialRunOptions {
+  signal?: AbortSignal;
+  onStage?: (stage: OfficialWorkerStage | "ADMISSION" | "HASH") => void;
+  includeParsed?: boolean;
+  timeoutMs?: number;
+  assets?: Partial<OfficialWorkerAssets>;
+  env?: BrowserOfficialEnv;
+}
+
+export function defaultOfficialAssets(baseUrl: string): OfficialWorkerAssets {
+  const origin = new URL(baseUrl);
+  const at = (path: string) => new URL(path, origin).toString();
+  return {
+    pyodideBaseUrl: at(`/client-parser/pyodide/${PYODIDE_VERSION}/`),
+    wheelsBaseUrl: at(`/client-parser/pyodide/${PYODIDE_VERSION}/`),
+    bindingUrl: at(CLIENT_WASM_BINDING_URL),
+    wasmUrl: at(CLIENT_WASM_BINARY_URL),
+    bindingSha256: CLIENT_WASM_BINDING_SHA256,
+    wasmSha256: CLIENT_WASM_BINARY_SHA256,
+  };
+}
+
+async function hasCs2Magic(file: File): Promise<boolean> {
+  const head = new Uint8Array(await file.slice(0, CS2_MAGIC.length).arrayBuffer());
+  return head.length === CS2_MAGIC.length && CS2_MAGIC.every((byte, i) => head[i] === byte);
+}
+
+function codeOf(error: unknown): ClientParserErrorCode {
+  if (error instanceof ClientParserError) return error.code;
+  if (error instanceof BrowserOfficialResultError && /^CLIENT_[A-Z_]+$/.test(error.code))
+    return error.code as ClientParserErrorCode;
+  if (error instanceof BrowserOfficialResultError) return "CLIENT_RESULT_INVALID";
+  if (error instanceof DOMException && error.name === "AbortError") return "CLIENT_CANCELLED";
+  return "CLIENT_PARSE_FAILED";
+}
+
+export async function runBrowserOfficialParse(
+  file: File,
+  options: BrowserOfficialRunOptions = {},
+): Promise<BrowserOfficialRunResult> {
+  const env = options.env ?? (import.meta.env as unknown as BrowserOfficialEnv);
+  if (browserOfficialActivation(env).mode !== "lab")
+    throw new ClientParserError("CLIENT_PARSER_UNAVAILABLE");
+  options.onStage?.("ADMISSION");
+  if (!Number.isSafeInteger(file.size) || file.size <= 0)
+    throw new ClientParserError("CLIENT_DEMO_INVALID");
+  if (file.size > CLIENT_DEMO_MAX_BYTES) throw new ClientParserError("CLIENT_DEMO_TOO_LARGE");
+  if (!(await hasCs2Magic(file))) throw new ClientParserError("CLIENT_DEMO_INVALID");
+  if (options.signal?.aborted) throw new ClientParserError("CLIENT_CANCELLED");
+  const slot = acquireClientParseSlot();
+  let worker: Worker | null = null;
+  try {
+    if (!(await slot.lock)) throw new ClientParserError("CLIENT_PARSER_BUSY");
+    options.onStage?.("HASH");
+    const hashStart = performance.now();
+    let sha256: string;
+    try {
+      sha256 = (await hashLargeDemInWorker(file, options.signal ? { signal: options.signal } : {}))
+        .sha256;
+    } catch (error) {
+      throw error instanceof DOMException
+        ? new ClientParserError("CLIENT_CANCELLED")
+        : new ClientParserError("CLIENT_HASH_FAILED");
+    }
+    const hashMs = performance.now() - hashStart;
+    const assets = {
+      ...defaultOfficialAssets(globalThis.location?.href ?? "http://localhost/"),
+      ...options.assets,
+    };
+    const sourcesDigest = await officialSourcesDigest();
+    const identity: OfficialRunIdentity = {
+      name: "demoparser2",
+      version: "0.42.2",
+      revision: `browser-official:${sourcesDigest.slice(0, 16)}`,
+      semantic_revision: `browser-official:${sourcesDigest.slice(0, 16)}`,
+      build_revision: `pyodide-${PYODIDE_VERSION}+wasm:${assets.wasmSha256.slice(0, 12)}`,
+      runtime: "pyodide-wasm-browser",
+    };
+    const { OFFICIAL_SOURCES } = await import("./browserOfficial.sources");
+    const runId = crypto.randomUUID();
+    const message = await new Promise<
+      Extract<import("./browserOfficial.protocol").OfficialWorkerMessage, { type: "RESULT" }>
+    >((resolve, reject) => {
+      const current = new Worker(new URL("./browserOfficial.worker.ts", import.meta.url), {
+        name: "gamepro-browser-official-parser",
+      });
+      worker = current;
+      const timer = setTimeout(
+        () => reject(new ClientParserError("CLIENT_PARSE_TIMEOUT")),
+        options.timeoutMs ?? BROWSER_OFFICIAL_TIMEOUT_MS,
+      );
+      const abort = () => reject(new ClientParserError("CLIENT_CANCELLED"));
+      options.signal?.addEventListener("abort", abort, { once: true });
+      const settle = () => {
+        clearTimeout(timer);
+        options.signal?.removeEventListener("abort", abort);
+      };
+      current.onerror = () => {
+        settle();
+        reject(new ClientParserError("CLIENT_WORKER_FAILED"));
+      };
+      current.onmessageerror = () => {
+        settle();
+        reject(new ClientParserError("CLIENT_WORKER_FAILED"));
+      };
+      current.onmessage = (event: MessageEvent<unknown>) => {
+        const data = event.data;
+        if (!isOfficialWorkerMessage(data) || data.runId !== runId) return; // stale or foreign
+        if (data.type === "STAGE") {
+          options.onStage?.(data.stage);
+          return;
+        }
+        settle();
+        if (data.type === "ERROR")
+          reject(
+            new ClientParserError(
+              data.kind === "AssetIntegrityMismatch"
+                ? "CLIENT_WASM_INTEGRITY_MISMATCH"
+                : data.stage === "ASSETS" || data.stage === "PYODIDE" || data.stage === "PACKAGES"
+                  ? "CLIENT_WASM_ARTIFACT_UNAVAILABLE"
+                  : data.stage === "WASM"
+                    ? "CLIENT_WASM_LOAD_FAILED"
+                    : "CLIENT_PARSE_FAILED",
+            ),
+          );
+        else resolve(data);
+      };
+      const request: OfficialRunRequest = {
+        type: "RUN",
+        runId,
+        file,
+        demoSha256: sha256,
+        identity,
+        sources: OFFICIAL_SOURCES,
+        assets,
+        includeParsed: options.includeParsed === true,
+      };
+      current.postMessage(request);
+    });
+    const envelope = await buildBrowserOfficialEnvelope(
+      message.json,
+      { sha256, sizeBytes: file.size },
+      {
+        ...identity,
+        officialSourcesDigest: sourcesDigest,
+        wasmSha256: assets.wasmSha256,
+        pyodideVersion: PYODIDE_VERSION,
+        contractVersion: BROWSER_OFFICIAL_CONTRACT_VERSION,
+      },
+    );
+    return {
+      envelope,
+      runnerJson: options.includeParsed ? message.json : null,
+      calls: message.calls,
+      timings: { ...message.timings, hashMs },
+      pyodideHeapBytes: message.pyodideHeapBytes,
+    };
+  } catch (error) {
+    throw error instanceof ClientParserError ? error : new ClientParserError(codeOf(error));
+  } finally {
+    (worker as Worker | null)?.terminate();
+    slot.release();
+  }
+}
