@@ -13,6 +13,7 @@
  *  6. RUN      official parse_demo_file -> prepare_evidence -> build_hot_payload.
  * The demo never leaves this Worker: no network request carries it.
  */
+import { heapCapFor, patchPyodideHeapMax } from "./browserOfficial.heapCap";
 import {
   buildIsolatedGlueSource,
   CLIENT_GLUE_FACTORY_GLOBAL,
@@ -25,6 +26,8 @@ import {
 } from "./browserOfficial.bridge";
 import {
   PYODIDE_PACKAGE_WHEELS,
+  BRIDGE_LIMITS,
+  PYODIDE_ASM_HEAP_CAP_SHA256,
   PYODIDE_RUNTIME_ASSETS,
   type PinnedAsset,
 } from "./browserOfficial.constants";
@@ -42,7 +45,7 @@ type PyodideInstance = PyodideLike & {
     filesystems: { WORKERFS: unknown };
   };
   unpackArchive(buffer: ArrayBuffer | Uint8Array, format: string): void;
-  _module?: { HEAP8?: { length: number } };
+  _module?: { HEAP8?: { length: number }; cs2proHeapMax?: number };
 };
 
 type WorkerScope = typeof globalThis & {
@@ -146,6 +149,16 @@ async function run(request: OfficialRunRequest) {
   const t1 = performance.now();
 
   stage("PYODIDE");
+  // Heap cap (browserOfficial.heapCap.ts): patch the verified module text, then pin the result.
+  try {
+    const patched = new TextEncoder().encode(
+      patchPyodideHeapMax(new TextDecoder().decode(runtime.get("pyodide.asm.mjs")!)),
+    ).buffer as ArrayBuffer;
+    if ((await sha256(patched)) !== PYODIDE_ASM_HEAP_CAP_SHA256) throw new Error("pin");
+    runtime.set("pyodide.asm.mjs", patched);
+  } catch {
+    throw new StageError("PYODIDE", "AssetIntegrityMismatch");
+  }
   const verifiedByUrl = new Map<string, { bytes: ArrayBuffer; type: string }>([
     [
       base + "pyodide.asm.wasm",
@@ -198,6 +211,16 @@ async function run(request: OfficialRunRequest) {
     scope.fetch = networkFetch;
   }
   pyRef = py;
+  // Python may not grow past the run's memory budget minus the room of a demoparser2 instance
+  // the bridge may keep alive between calls ("bounded"/"reuse"; none under "fresh"), so the
+  // Python heap plus a kept instance stay within the budget. No budget: upstream 4 GiB limit.
+  const heapModule = py._module;
+  const keptRoom = request.instancePolicy === "fresh" ? 0 : BRIDGE_LIMITS.reuseInstanceBytes;
+  if (typeof request.memoryBudgetBytes === "number" && heapModule)
+    heapModule.cs2proHeapMax = heapCapFor(
+      request.memoryBudgetBytes - keptRoom,
+      heapModule.HEAP8?.length ?? 0,
+    );
   const t2 = performance.now();
 
   stage("PACKAGES");
@@ -258,6 +281,7 @@ async function run(request: OfficialRunRequest) {
       pythonHeapBytes: () => py._module?.HEAP8?.length ?? null,
       input: request.input === "preload" ? "preload" : "stream",
       memoryBudgetBytes: request.memoryBudgetBytes,
+      ...(request.instancePolicy ? { instancePolicy: request.instancePolicy } : {}),
       ...(request.labGcAfterCall
         ? { afterCall: () => (globalThis as { gc?: () => void }).gc?.() }
         : {}),

@@ -18,7 +18,7 @@ import {
   type BridgeCallRecord,
   type OfficialBridgeHost,
 } from "../browserOfficial.bridge";
-import { BRIDGE_METHODS } from "../browserOfficial.constants";
+import { BRIDGE_LIMITS, BRIDGE_METHODS } from "../browserOfficial.constants";
 import {
   buildIsolatedGlueSource,
   CLIENT_DIRECT_READ_CHUNK_BYTES,
@@ -60,6 +60,7 @@ function host(
     assertActive: () => {},
     // The preload path (P3) is exercised here; the streaming path has its own tests.
     input: "preload" as const,
+    instancePolicy: "fresh" as const,
     ...extra,
   });
 }
@@ -450,5 +451,121 @@ describe("browser official bridge", () => {
     expect(JSON.parse(counting.call("parseHeader", "{}")).errorKind).toBe("memory");
     expect(instances).toBe(0);
     expect(records.length).toBe(before + 1);
+  });
+
+  const withoutPolicy = (h: OfficialBridgeHost): OfficialBridgeHost => {
+    const { instancePolicy: _policy, ...rest } = h;
+    return rest;
+  };
+  it("reuses a small instance under the default policy and replaces it after a failed call", () => {
+    const demo = new Uint8Array(1024);
+    let calls = 0;
+    const api = {
+      parseHeader: () => {
+        calls += 1;
+        if (calls === 2) throw new WebAssembly.RuntimeError("unreachable");
+        return { a: String(calls) };
+      },
+    };
+    let instances = 0;
+    const records: BridgeCallRecord[] = [];
+    const bridge = createOfficialBridge(
+      withoutPolicy(
+        host(() => {
+          instances += 1;
+          return fakeBindgen(api);
+        }, demo),
+      ),
+      records,
+    );
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).value).toEqual({ a: "1" });
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).errorKind).toBe("panic"); // trap
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).value).toEqual({ a: "3" });
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).value).toEqual({ a: "4" });
+    // 1st call: new; 2nd: reused (and trapped, so dropped); 3rd: new; 4th: reused.
+    expect(instances).toBe(2);
+    expect(records.map((r) => r.instanceReused)).toEqual([false, true, false, true]);
+  });
+
+  it('"bounded" keeps an instance only while its memory is within the reuse limit', () => {
+    const demo = new Uint8Array(1024);
+    let instances = 0;
+    const records: BridgeCallRecord[] = [];
+    const api = { parseHeader: () => ({}) };
+    const bridge = createOfficialBridge(
+      host(
+        () => {
+          instances += 1;
+          return fakeBindgen(api, 1 << 20);
+        },
+        demo,
+        { instancePolicy: "bounded" },
+      ),
+      records,
+    );
+    for (let i = 0; i < 4; i++) bridge.call("parseHeader", "{}");
+    // A small instance is created once and serves all four calls.
+    expect(records.map((r) => r.instanceReused)).toEqual([false, true, true, true]);
+    expect(instances).toBe(1);
+  });
+  it('"bounded" releases an instance that grew past the reuse limit', () => {
+    const demo = new Uint8Array(1024);
+    const big = BRIDGE_LIMITS.reuseInstanceBytes + 65536;
+    let instances = 0;
+    const records: BridgeCallRecord[] = [];
+    const api = { parseHeader: () => ({}) };
+    const bridge = createOfficialBridge(
+      host(
+        () => {
+          instances += 1;
+          return fakeBindgen(api, instances === 1 ? big : 1 << 20);
+        },
+        demo,
+        { instancePolicy: "bounded" },
+      ),
+      records,
+    );
+    for (let i = 0; i < 3; i++) bridge.call("parseHeader", "{}");
+    // call 1: big instance, released; call 2: new small instance, kept; call 3: reused.
+    expect(records.map((r) => r.instanceReused)).toEqual([false, false, true]);
+    expect(instances).toBe(2);
+  });
+
+  it("a call that fails after the export returned does not hand its instance on", () => {
+    const demo = new Uint8Array(1024);
+    let instances = 0;
+    const records: BridgeCallRecord[] = [];
+    let heapBytes = 0;
+    let calls = 0;
+    const api = {
+      parseHeader: () => {
+        calls += 1;
+        heapBytes = calls === 2 ? 128 * 1024 * 1024 : 0; // Python grows during the 2nd call
+        return {};
+      },
+    };
+    const bridge = createOfficialBridge(
+      host(
+        () => {
+          instances += 1;
+          return fakeBindgen(api);
+        },
+        demo,
+        {
+          instancePolicy: "bounded",
+          memoryBudgetBytes: 64 * 1024 * 1024,
+          pythonHeapBytes: () => heapBytes,
+        },
+      ),
+      records,
+    );
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).error).toBeNull();
+    // 2nd: runs on the kept instance, then fails the post-call budget check.
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).errorKind).toBe("memory");
+    heapBytes = 0; // Python released the memory
+    expect(JSON.parse(bridge.call("parseHeader", "{}")).error).toBeNull();
+    // 3rd: a new instance, because the failed call did not keep its instance.
+    expect(records.map((r) => r.instanceReused)).toEqual([false, true, false]);
+    expect(instances).toBe(2);
   });
 });

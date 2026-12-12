@@ -27,6 +27,9 @@ import {
   type BridgeMethod,
 } from "./browserOfficial.constants";
 
+export type InstancePolicy = "fresh" | "reuse" | "bounded";
+export const DEFAULT_INSTANCE_POLICY: InstancePolicy = "bounded";
+
 export interface OfficialBridgeHost {
   /** A fresh, initialized glue/instance (synchronous, e.g. factory() + initSync). */
   instantiate(): IsolatedBindgen;
@@ -59,6 +62,19 @@ export interface OfficialBridgeHost {
    * PERFORMANCE_HARDENING_TRACKER.md, P1).
    */
   afterCall?(): void;
+  /**
+   * Lifetime of the demoparser2 instance (one call in flight at a time in every policy; a
+   * failed call never hands its instance to the next call, since a trap leaves it undefined).
+   * The parser keeps no state between calls (read-only regex cache, CS2_PROF counters,
+   * laboratory stage probes), so every policy yields the same frames (verified on real demos).
+   * - "fresh": a new instance per call; the old one is released to the engine's GC.
+   * - "reuse": one instance for the whole run. Its memory never shrinks, so the run holds the
+   *   high-water mark of every call (the ticks call) for its whole duration.
+   * - "bounded": reuse only while the instance stays within BRIDGE_LIMITS.reuseInstanceBytes;
+   *   a larger instance is released after its call, as in "fresh".
+   * The default is chosen from the Chrome A/B in PERFORMANCE_HARDENING_TRACKER.md (P1).
+   */
+  instancePolicy?: InstancePolicy;
 }
 
 /** Exports that also exist as `<name>Stream(source, ...)` in the experimental artifact. */
@@ -93,6 +109,8 @@ export interface BridgeCallRecord {
   pythonHeapAfterBytes: number | null;
   /** "stream" or "preload" (how the demo reached the parser). */
   input: "stream" | "preload";
+  /** True when the call ran on the instance of an earlier call ("reuse" or "bounded"). */
+  instanceReused: boolean;
   /** Streaming reader: reads, bytes read, resident window bytes, largest frame. */
   stream: { reads: number; bytesRead: number; windowBytes: number; largestFrame: number } | null;
   error: string | null;
@@ -295,6 +313,7 @@ export function createOfficialBridge(
       pythonHeapBeforeBytes: heap(),
       pythonHeapAfterBytes: null,
       input: "preload",
+      instanceReused: false,
       stream: null,
       error: null,
       errorKind: null,
@@ -346,11 +365,28 @@ export function createOfficialBridge(
       return readChunk(offset, length);
     },
   };
+  const policy: InstancePolicy = host.instancePolicy ?? DEFAULT_INSTANCE_POLICY;
+  const reuse = policy !== "fresh";
+  let kept: IsolatedBindgen | null = null;
   const invoke = (exportName: string, callArgs: unknown[], record: BridgeCallRecord) => {
     if (hostReadFailed) throw new HostReadError();
     if (overBudget(record.pythonHeapBeforeBytes ?? 0))
       throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
-    let bindgen: IsolatedBindgen | null = host.instantiate();
+    record.instanceReused = reuse && kept !== null;
+    let bindgen: IsolatedBindgen | null = (reuse && kept) || host.instantiate();
+    kept = null; // a call that throws never hands its instance to the next call
+    try {
+      return invokeOn(bindgen, exportName, callArgs, record);
+    } finally {
+      bindgen = null;
+    }
+  };
+  const invokeOn = (
+    bindgen: IsolatedBindgen,
+    exportName: string,
+    callArgs: unknown[],
+    record: BridgeCallRecord,
+  ) => {
     const instance = bindgen;
     activeMemory = () => instance.__gameproMemory().buffer.byteLength;
     const exports = bindgen as unknown as Record<string, unknown>;
@@ -388,14 +424,21 @@ export function createOfficialBridge(
       raw = (fn as (...input: unknown[]) => unknown)(file, ...callArgs);
     }
     record.wasmMemoryBytes = bindgen.__gameproMemory().buffer.byteLength;
-    bindgen = null; // the instance and its linear memory become unreachable here
     activeMemory = null;
     host.afterCall?.();
     if (overBudget((heap() ?? 0) + record.wasmMemoryBytes))
       throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
+    // Kept for the next call only after every check of this call passed; a later failure of
+    // the caller (result limits, conversion) drops it again in fail().
+    if (
+      policy === "reuse" ||
+      (policy === "bounded" && record.wasmMemoryBytes <= BRIDGE_LIMITS.reuseInstanceBytes)
+    )
+      kept = bindgen;
     return raw;
   };
   const fail = (record: BridgeCallRecord, error: unknown) => {
+    kept = null; // a failed call never hands its instance to the next call
     const message = messageOf(error);
     const tagged = /^\[\[(value|panic)\]\]/.exec(message);
     record.error = (tagged ? message.slice(tagged[0].length) : message).slice(0, LIMITS.errorChars);

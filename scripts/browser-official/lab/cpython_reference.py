@@ -61,5 +61,12 @@ for _name in ("demoparser2", "pandas", "numpy", "polars", "pyarrow", "httpx"):
         _env[_name] = _md.version(_name)
     except _md.PackageNotFoundError:
         _env[_name] = None
+try:  # peak resident set of this reference process (Linux: KiB), for the memory comparison
+    import resource  # noqa: E402
+
+    _rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # KiB on Linux, bytes on macOS
+    _env["maxrss_bytes"] = _rss if sys.platform == "darwin" else _rss * 1024
+except (ImportError, AttributeError):
+    _env["maxrss_bytes"] = None
 pathlib.Path(out + ".env.json").write_text(json.dumps(_env, sort_keys=True))
 print(json.dumps({"ok": json.loads(text)["ok"]}))

@@ -4,7 +4,15 @@
  * a file descriptor instead of FileReaderSync, NODEFS instead of WORKERFS.
  */
 import { createHash } from "node:crypto";
-import { closeSync, createReadStream, fstatSync, openSync, readFileSync, readSync } from "node:fs";
+import {
+  closeSync,
+  createReadStream,
+  fstatSync,
+  openSync,
+  readFileSync,
+  readSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
@@ -17,6 +25,7 @@ import {
   createOfficialBridge,
   type BridgeCallRecord,
   type BridgeProbe,
+  type InstancePolicy,
 } from "@/lib/browser-official/browserOfficial.bridge";
 import {
   officialSourcesDigest,
@@ -27,9 +36,11 @@ import {
 } from "@/lib/browser-official/browserOfficial.core";
 import {
   OFFICIAL_MODULES,
+  PYODIDE_ASM_HEAP_CAP_SHA256,
   PYODIDE_PACKAGE_WHEELS,
   type OfficialModule,
 } from "@/lib/browser-official/browserOfficial.constants";
+import { heapCapFor, patchPyodideHeapMax } from "@/lib/browser-official/browserOfficial.heapCap";
 
 const REPO = path.resolve(__dirname, "../../..");
 // The experimental browser-official artifact (P3 frame exports). Never under public/.
@@ -103,7 +114,24 @@ export async function runInNode(
 ): Promise<NodeRunResult> {
   const loadStart = Date.now();
   const { loadPyodide } = await import(pathToFileURL(path.join(pyodideDir, "pyodide.mjs")).href);
-  const py = await loadPyodide({ indexURL: pyodideDir + "/" });
+  // HEAP_CAP=<bytes>: the same in-memory heap-cap patch as the Worker, pinned the same way.
+  const heapCap = Number(process.env["HEAP_CAP"] ?? 0);
+  let createPyodideModule: unknown;
+  if (heapCap > 0) {
+    const patched = patchPyodideHeapMax(
+      readFileSync(path.join(pyodideDir, "pyodide.asm.mjs"), "utf8"),
+    );
+    if (createHash("sha256").update(patched).digest("hex") !== PYODIDE_ASM_HEAP_CAP_SHA256)
+      throw new Error("heap-cap patch does not match its pin");
+    const capped = path.join(pyodideDir, "pyodide.asm.capped.mjs");
+    writeFileSync(capped, patched);
+    createPyodideModule = (await import(pathToFileURL(capped).href)).default;
+  }
+  const py = await loadPyodide({
+    indexURL: pyodideDir + "/",
+    ...(createPyodideModule ? { createPyodideModule } : {}),
+  });
+  if (heapCap > 0) py._module.cs2proHeapMax = heapCapFor(heapCap, py._module.HEAP8.length);
   await py.loadPackage(
     PYODIDE_PACKAGE_WHEELS.map((wheel) => path.join(wheelsDir, wheel.file)),
     { checkIntegrity: false },
@@ -147,6 +175,9 @@ export async function runInNode(
       now: () => Date.now(),
       assertActive() {},
       input: process.env["INPUT"] === "preload" ? "preload" : "stream",
+      ...(["fresh", "reuse", "bounded"].includes(process.env["INSTANCES"] ?? "")
+        ? { instancePolicy: process.env["INSTANCES"] as InstancePolicy }
+        : {}),
       pythonHeapBytes: () => {
         peak = Math.max(peak, process.memoryUsage().rss);
         return (py as { _module?: { HEAP8?: { length: number } } })._module?.HEAP8?.length ?? null;

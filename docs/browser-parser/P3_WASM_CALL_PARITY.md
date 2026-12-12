@@ -6,13 +6,13 @@
 
 The F17 `server_cvar` row counts, the grenade row counts and the `list_updated_fields` set all had the same cause.
 
-| | Native Python binding (`src/python/src/lib.rs`, production) | Upstream WASM wrapper (`src/wasm/src/lib.rs`) |
-| --- | --- | --- |
-| Parsing mode | `ParsingMode::Normal` → multi-threaded second pass: one `SecondPassParser` per full packet, outputs combined in offset order | `ForceSingleThreaded` → one pass |
-| `parse_event` inputs | `only_header: true` | `only_header: false` |
-| Event result | pandas DataFrame built by `series_from_event`: every key of every event becomes a column, typed by its first value, missing cells as NaN/None, columns sorted | one JS object per row. Missing keys are absent; an `event_name` column is added |
-| `parse_grenades` extra props | `wanted_other_props` | `wanted_player_props` |
-| `parse_player_info` | exported | **not exported** |
+|                              | Native Python binding (`src/python/src/lib.rs`, production)                                                                                                   | Upstream WASM wrapper (`src/wasm/src/lib.rs`)                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Parsing mode                 | `ParsingMode::Normal` → multi-threaded second pass: one `SecondPassParser` per full packet, outputs combined in offset order                                  | `ForceSingleThreaded` → one pass                                                |
+| `parse_event` inputs         | `only_header: true`                                                                                                                                           | `only_header: false`                                                            |
+| Event result                 | pandas DataFrame built by `series_from_event`: every key of every event becomes a column, typed by its first value, missing cells as NaN/None, columns sorted | one JS object per row. Missing keys are absent; an `event_name` column is added |
+| `parse_grenades` extra props | `wanted_other_props`                                                                                                                                          | `wanted_player_props`                                                           |
+| `parse_player_info`          | exported                                                                                                                                                      | **not exported**                                                                |
 
 **Consequences.**
 
@@ -29,17 +29,17 @@ The F17 `server_cvar` row counts, the grenade row counts and the `list_updated_f
 
 `scripts/client-parser/p3_official_frames.rs` is appended to the wrapper by `build_demoparser2_wasm_0422.py --variant browser-official` (`apply_p3_wrapper_patches`, fail-closed anchors). The default `--variant production` does not apply it and refuses to emit any of these exports, so the production artifact under `public/client-parser/demoparser2/0.42.2/` stays byte-identical to the merge base `395e11f0` (`871bf062…`; this is the P1.1 artifact of PRs #604/#612 — `main` itself ships only `0.42.0`; correction from the hardening review), rebuilt and verified with `verify_demoparser2_wasm_0422.py`: PASS). It adds six exports:
 
-| Export | Mirrors (Python binding) |
-| --- | --- |
+| Export                                             | Mirrors (Python binding)                                                                                                                                                   |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `parseEventFrame(file, event_name, player, other)` | `parse_event`: same `ParserInputs`, `Normal` mode, `series_from_event` column assembly (including its `U32Vec → U64Vec` typing and its `[]` answer when there are no rows) |
-| `parseTicksFrame(file, props, ticks, players)` | `parse_ticks` (`prop_states` not supported; the official parser never passes it) |
-| `parseGrenadesFrame(file, extra, grenades)` | `parse_grenades` |
-| `parsePlayerInfoFrame(file)` | `parse_player_info` (`steamid`, `name`, `team_number`) |
-| `listUpdatedFieldsNormal(file)` | `list_updated_fields` |
-| `listGameEventsNormal(file)` | `list_game_events` |
+| `parseTicksFrame(file, props, ticks, players)`     | `parse_ticks` (`prop_states` not supported; the official parser never passes it)                                                                                           |
+| `parseGrenadesFrame(file, extra, grenades)`        | `parse_grenades`                                                                                                                                                           |
+| `parsePlayerInfoFrame(file)`                       | `parse_player_info` (`steamid`, `name`, `team_number`)                                                                                                                     |
+| `listUpdatedFieldsNormal(file)`                    | `list_updated_fields`                                                                                                                                                      |
+| `listGameEventsNormal(file)`                       | `list_game_events`                                                                                                                                                         |
 
 - Frames are column-major: `{columns, kinds, data, emptyList}`. u64 values travel as decimal strings, so they stay exact.
-- **ParsingMode::Normal on wasm32.** rayon-core 1.12.1 cannot spawn threads on wasm32, so `default_global_registry` falls back to a one-thread pool on the current thread (`registry.rs` l.200–217). The multi-threaded *algorithm* then runs sequentially, with the same chunking and the same ordered combination as native.
+- **ParsingMode::Normal on wasm32.** rayon-core 1.12.1 cannot spawn threads on wasm32, so `default_global_registry` falls back to a one-thread pool on the current thread (`registry.rs` l.200–217). The multi-threaded _algorithm_ then runs sequentially, with the same chunking and the same ordered combination as native.
 - **Every earlier export is unchanged** (lab evidence: the production artifact `871bf062…` and the first experimental artifact `6531cebe…` gave identical digests for `listGameEvents`, `listUpdatedFields`, `parseEvents`, `parseTicks` and `parseHeader` on `test_demo.dem`). Production does not use the experimental artifact at all.
 
 **Artifact.**
@@ -59,26 +59,26 @@ The shim is the same Python surface the official code imports:
 
 **Kind → dtype → record values.**
 
-| kind | dtype | record values |
-| --- | --- | --- |
-| `f32` | float32 | float, missing NaN |
-| `i32` / `u32` / `u64` | int32 / uint32 / uint64 | int; **any missing → float64**: every cell float, missing NaN |
-| `bool` | bool | **any missing → object**: True/False/None |
-| `str` | `str` (pandas 3) | missing NaN |
-| `null` | float64 | NaN |
-| `py*` (lists, xyz, stickers) | object, inserted first (last inserted first) | as is |
-| player info | UInt64 / string / Int32 (nullable) | missing None (native: pyarrow extension arrays, same records) |
+| kind                         | dtype                                        | record values                                                 |
+| ---------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| `f32`                        | float32                                      | float, missing NaN                                            |
+| `i32` / `u32` / `u64`        | int32 / uint32 / uint64                      | int; **any missing → float64**: every cell float, missing NaN |
+| `bool`                       | bool                                         | **any missing → object**: True/False/None                     |
+| `str`                        | `str` (pandas 3)                             | missing NaN                                                   |
+| `null`                       | float64                                      | NaN                                                           |
+| `py*` (lists, xyz, stickers) | object, inserted first (last inserted first) | as is                                                         |
+| player info                  | UInt64 / string / Int32 (nullable)           | missing None (native: pyarrow extension arrays, same records) |
 
 **Errors.** The host returns `errorKind`. The shim raises the same class the native build raises:
 
-| `errorKind` | Raised | Official parser behaviour |
-| --- | --- | --- |
-| `error` (parser `Err`) | `Exception` | recorded as evidence |
-| `panic` (WASM trap) | `PanicException` (a `BaseException`, like pyo3's) | — |
-| `memory` | `MemoryError` | re-raised: process failure, not "no data" |
-| `cancelled` | `KeyboardInterrupt` | re-raised |
+| `errorKind`               | Raised                                                                       | Official parser behaviour                                                                                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `error` (parser `Err`)    | `Exception`                                                                  | recorded as evidence                                                                                                                                                                                                                  |
+| `panic` (WASM trap)       | `PanicException` (a `BaseException`, like pyo3's)                            | —                                                                                                                                                                                                                                     |
+| `memory`                  | `MemoryError`                                                                | re-raised: process failure, not "no data"                                                                                                                                                                                             |
+| `cancelled`               | `KeyboardInterrupt`                                                          | re-raised                                                                                                                                                                                                                             |
 | `value` (tag `[[value]]`) | `ValueError` in `parse_event`/`parse_grenades`, `Exception` in `parse_ticks` | mirrors the native mapping of a name-resolution error. Note: `rm_user_friendly_names` never fails (`parser_settings.rs` l.170–181), so this path is unreachable on both builds; unknown names fail later as plain `Exception` on both |
-| `panic` (tag `[[panic]]`) | `PanicException` | event keys with series of different lengths: native `DataFrame` construction panics; the frame does the same (review finding 8) |
+| `panic` (tag `[[panic]]`) | `PanicException`                                                             | event keys with series of different lengths: native `DataFrame` construction panics; the frame does the same (review finding 8)                                                                                                       |
 
 The constructor raises `Exception('FileNotFound("No such file or directory (os error 2)"). File name: <path>')`, the native text (`create_mmap` → `DemoParserError::FileNotFound`, Display = Debug), not `FileNotFoundError` (review finding 6).
 
@@ -86,24 +86,24 @@ The constructor raises `Exception('FileNotFound("No such file or directory (os e
 
 The browser runs `demo_integrity.validate_demo_structure` and `parser.classify_parser_exception` unchanged, so it classifies exactly as the server does. Real Chrome 158:
 
-| Input | Result |
-| --- | --- |
-| CS:GO `HL2DEMO` header | `CLIENT_DEMO_INVALID` (the service's CS2 magic check, the same check as `app._require_cs2_magic`) |
-| 4 MB prefix of a real demo | `CLIENT_DEMO_CORRUPTED` (official `CorruptedDemoError`) |
-| empty file | `CLIENT_DEMO_INVALID` (unit test) |
-| > 128 MiB | `CLIENT_DEMO_TOO_LARGE` (limit unchanged; lab bundles may raise it, the repository constant never changes) |
+| Input                      | Result                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| CS:GO `HL2DEMO` header     | `CLIENT_DEMO_INVALID` (the service's CS2 magic check, the same check as `app._require_cs2_magic`)          |
+| 4 MB prefix of a real demo | `CLIENT_DEMO_CORRUPTED` (official `CorruptedDemoError`)                                                    |
+| empty file                 | `CLIENT_DEMO_INVALID` (unit test)                                                                          |
+| > 128 MiB                  | `CLIENT_DEMO_TOO_LARGE` (limit unchanged; lab bundles may raise it, the repository constant never changes) |
 
 ## 5. Tests
 
-| Test | Result |
-| --- | --- |
-| `src/lib/client-parser/__tests__/clientParser.wasmGlue.test.ts` | **unchanged from `main`** (an earlier relaxation was reverted when the P3 exports moved out of the production artifact) |
-| All 15 client-parser test files | 273/273 PASS (the same files as the base) |
+| Test                                                                | Result                                                                                                                  |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/client-parser/__tests__/clientParser.wasmGlue.test.ts`     | **unchanged from `main`** (an earlier relaxation was reverted when the P3 exports moved out of the production artifact) |
+| All 15 client-parser test files                                     | 273/273 PASS (the same files as the base)                                                                               |
 | `src/lib/browser-official/__tests__/browserOfficial.bridge.test.ts` | 6 tests, including the real pinned experimental WASM (SHA-256 and size asserted) on synthetic bytes, and the error tags |
-| `scripts/browser-official/tests/test_demoparser2_shim.py` | 9 tests (CPython + pandas), including the native constructor error and the error-class mapping |
+| `scripts/browser-official/tests/test_demoparser2_shim.py`           | 9 tests (CPython + pandas), including the native constructor error and the error-class mapping                          |
 
 ## 6. Known limitations
 
 - `parse_player_info` with a missing value returns `None`, as pandas nullable dtypes do. The native pyarrow-backed column yields the same record value under pandas 3; this is not observed on the lab demos.
 - `prop_states`, `parse_weapons`, `parse_skins`, `parse_item_drops`, `parse_voice` and `parse_events` raise `NotImplementedError`. The official parser does not call them.
-- WASM uses the multi-threaded *algorithm* on one thread. It is not faster than single-threaded (P4/P7 timings).
+- WASM uses the multi-threaded _algorithm_ on one thread. It is not faster than single-threaded (P4/P7 timings).

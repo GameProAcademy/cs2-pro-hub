@@ -6,10 +6,10 @@
 
 Two executions of the **same official code** (`services/cs2-demo-parser`, 10 modules pinned by SHA-256) on the same demo bytes:
 
-| Side | Runtime | demoparser2 |
-| --- | --- | --- |
-| Reference | CPython 3.x (`/tmp/bp/venv`), `scripts/browser-official/lab/cpython_reference.py` | native wheel 0.42.2 (the production library) |
-| Browser | Pyodide 314.0.8 (CPython 3.14.2 on WASM): Node host (`node-host.ts`) or real Chrome (lab page + `chrome-driver.mjs`) | the experimental WASM artifact through the shim and the bridge |
+| Side      | Runtime                                                                                                              | demoparser2                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Reference | CPython 3.x (`/tmp/bp/venv`), `scripts/browser-official/lab/cpython_reference.py`                                    | native wheel 0.42.2 (the production library)                   |
+| Browser   | Pyodide 314.0.8 (CPython 3.14.2 on WASM): Node host (`node-host.ts`) or real Chrome (lab page + `chrome-driver.mjs`) | the experimental WASM artifact through the shim and the bridge |
 
 Both run `cs2pro_browser_runner.run` (the app.py durable order): `parse_demo_file` → payload → `raw_evidence.prepare_evidence` → `hot_payload.build_hot_payload`. Output: the parse result, the prepared RAW evidence and the HOT payload.
 
@@ -23,27 +23,27 @@ Both run `cs2pro_browser_runner.run` (the app.py durable order): `parse_demo_fil
 
 ## 3. Results
 
-| Demo (label) | Bytes | Host | Mode | Leaves compared | Semantic diffs | Env diffs | Verdict | WASM artifact |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| test60 (upstream public `test_demo.dem`) | 60,601,900 | Node | full | 9,697,112 | 0 | 0 (14 without mirroring, all environment) | EQUIVALENT | `6531cebe…` |
-| cache112 | 112,183,291 | Node | full | 11,846,974 | 0 | 0 | EQUIVALENT | `6531cebe…` |
-| faceit266 | 266,523,128 | Node (lab limit) | digests | 216,496 | 0 | 0 | EQUIVALENT | `6531cebe…` |
-| demo2_362 | 362,213,168 | Node (lab limit) | digests | 225,469 | 0 | 0 | EQUIVALENT | `6531cebe…` |
-| mirage390 | 390,819,015 | Node (lab limit) | digests | 248,746 | 0 | 0 | EQUIVALENT | `6531cebe…` |
-| nuke415 | 415,821,339 | Node (lab limit) | digests | 217,799 | 0 | 0 | EQUIVALENT | **`8ab86140…` (final)** |
-| test60 | 60,601,900 | **Chrome 158** | digests | 214,575 | 0 | 0 | EQUIVALENT | `6531cebe…` |
-| cache112 | 112,183,291 | **Chrome 158** | digests | 188,810 | 0 | 0 | EQUIVALENT | `6531cebe…` |
+| Demo (label)                             | Bytes       | Host             | Mode    | Leaves compared | Semantic diffs | Env diffs                                 | Verdict    | WASM artifact           |
+| ---------------------------------------- | ----------- | ---------------- | ------- | --------------- | -------------- | ----------------------------------------- | ---------- | ----------------------- |
+| test60 (upstream public `test_demo.dem`) | 60,601,900  | Node             | full    | 9,697,112       | 0              | 0 (14 without mirroring, all environment) | EQUIVALENT | `6531cebe…`             |
+| cache112                                 | 112,183,291 | Node             | full    | 11,846,974      | 0              | 0                                         | EQUIVALENT | `6531cebe…`             |
+| faceit266                                | 266,523,128 | Node (lab limit) | digests | 216,496         | 0              | 0                                         | EQUIVALENT | `6531cebe…`             |
+| demo2_362                                | 362,213,168 | Node (lab limit) | digests | 225,469         | 0              | 0                                         | EQUIVALENT | `6531cebe…`             |
+| mirage390                                | 390,819,015 | Node (lab limit) | digests | 248,746         | 0              | 0                                         | EQUIVALENT | `6531cebe…`             |
+| nuke415                                  | 415,821,339 | Node (lab limit) | digests | 217,799         | 0              | 0                                         | EQUIVALENT | **`8ab86140…` (final)** |
+| test60                                   | 60,601,900  | **Chrome 158**   | digests | 214,575         | 0              | 0                                         | EQUIVALENT | `6531cebe…`             |
+| cache112                                 | 112,183,291 | **Chrome 158**   | digests | 188,810         | 0              | 0                                         | EQUIVALENT | `6531cebe…`             |
 
 `6531cebe…` and the final `8ab86140…` differ only in error paths (value/panic tags, event length check); success-path output is unchanged by construction. §5 lists the re-verification with the final code.
 
 HOT counts per demo (both sides equal):
 
-| Demo | rounds | players | combat events | utility events | objective events |
-| --- | --- | --- | --- | --- | --- |
-| test60 | 10 | 10 | 1,802 | 281 | 38 |
-| cache112 | 11 | **0** | 1,975 | 144 | 22 |
-| faceit266 | 23 | 10 | 4,358 | 846 | 66 |
-| demo2_362 | 28 | 10 | 5,103 | 1,092 | 87 |
+| Demo      | rounds | players | combat events | utility events | objective events |
+| --------- | ------ | ------- | ------------- | -------------- | ---------------- |
+| test60    | 10     | 10      | 1,802         | 281            | 38               |
+| cache112  | 11     | **0**   | 1,975         | 144            | 22               |
+| faceit266 | 23     | 10      | 4,358         | 846            | 66               |
+| demo2_362 | 28     | 10      | 5,103         | 1,092          | 87               |
 
 `players = 0` on cache112 is the **official** parser's output on that demo (CPython gives the same). It is a property of the demo or of the official code, not a browser divergence; it is listed for the owner (§6).
 
@@ -64,21 +64,21 @@ Real Chrome: build the lab (`vite.official.lab.config.mjs`, header), serve it wi
 
 Final WASM `8ab86140…`, pinned shim/runner, verified-bytes Pyodide loading in the Worker:
 
-| Demo | Host | Mode | Leaves | Semantic diffs | Env diffs | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| test60 | Node | full | 9,697,112 | 0 | 0 | EQUIVALENT |
-| cache112 | Node | full | 11,846,974 | 0 | 0 | EQUIVALENT |
-| nuke415 | Node | digests | 217,799 | 0 | 0 | EQUIVALENT |
-| test60 | **Chrome 158** (lab rebuilt from the final code; `build_revision pyodide-314.0.8+runner:a22faceff0076223`) | digests | 214,575 | 0 | 0 | EQUIVALENT |
+| Demo     | Host                                                                                                       | Mode    | Leaves     | Semantic diffs | Env diffs | Verdict    |
+| -------- | ---------------------------------------------------------------------------------------------------------- | ------- | ---------- | -------------- | --------- | ---------- |
+| test60   | Node                                                                                                       | full    | 9,697,112  | 0              | 0         | EQUIVALENT |
+| cache112 | Node                                                                                                       | full    | 11,846,974 | 0              | 0         | EQUIVALENT |
+| nuke415  | Node                                                                                                       | digests | 217,799    | 0              | 0         | EQUIVALENT |
+| test60   | **Chrome 158** (lab rebuilt from the final code; `build_revision pyodide-314.0.8+runner:a22faceff0076223`) | digests | 214,575    | 0              | 0         | EQUIVALENT |
 
 ## 6. Divergences found and fixed (history)
 
-| Divergence | Cause | Fix |
-| --- | --- | --- |
+| Divergence                                                                           | Cause                                                              | Fix                                                                    |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | `server_cvar` rows (F17), grenade rows 526,259 vs 517,048, updated fields 944 vs 994 | WASM used `ForceSingleThreaded`; native uses `ParsingMode::Normal` | P3 frames use `Normal` (rayon runs it on the current thread on wasm32) |
-| event columns/dtypes | WASM returned row objects | frames mirror `series_from_event` + pandas dtypes of `to_pandas()` |
-| `module_path` digests | different import path | environment-only; `MIRROR_MODULE_PATH` |
-| constructor exception class | shim raised `FileNotFoundError` | shim raises `Exception` with the native text |
+| event columns/dtypes                                                                 | WASM returned row objects                                          | frames mirror `series_from_event` + pandas dtypes of `to_pandas()`     |
+| `module_path` digests                                                                | different import path                                              | environment-only; `MIRROR_MODULE_PATH`                                 |
+| constructor exception class                                                          | shim raised `FileNotFoundError`                                    | shim raises `Exception` with the native text                           |
 
 ## 7. Limitations of this evidence
 

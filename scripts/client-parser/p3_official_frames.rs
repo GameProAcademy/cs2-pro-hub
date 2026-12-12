@@ -798,9 +798,12 @@ fn p3_frame_to_bin(frame: &P3Frame) -> Option<Vec<u8>> {
 }
 
 /// Same prop_infos loop as p3_frame_from_df, written straight to GPF1 (no column clones).
+/// The frame takes the columns BY VALUE: each column is freed as soon as it is written (or
+/// kept until its last use when prop_infos names the same id more than once), so the peak
+/// inside the instance is about one copy of the data, not the columns plus the blob.
 fn p3_bin_from_df<S: std::hash::BuildHasher>(
     prop_infos: Vec<parser::first_pass::prop_controller::PropInfo>,
-    df: &std::collections::HashMap<u32, parser::second_pass::variants::PropColumn, S>,
+    df: &mut std::collections::HashMap<u32, parser::second_pass::variants::PropColumn, S>,
     with_extended: bool,
 ) -> Option<Vec<u8>> {
     use parser::second_pass::variants::VarVec;
@@ -808,10 +811,27 @@ fn p3_bin_from_df<S: std::hash::BuildHasher>(
     // (and no old+new copy during a reallocation) inside the WASM memory.
     let mut bin = P3Bin::new();
     bin.buf.reserve(p3_df_bin_bytes(&prop_infos, df));
+    let mut uses: HashMap<u32, usize> = HashMap::default();
+    for prop_info in &prop_infos {
+        *uses.entry(prop_info.id).or_insert(0) += 1;
+    }
     for prop_info in prop_infos {
-        let column = match df.get(&prop_info.id) {
-            Some(c) => c,
-            None => continue,
+        let left = uses.get_mut(&prop_info.id).map(|n| {
+            *n -= 1;
+            *n
+        });
+        let owned;
+        let column = if left == Some(0) {
+            owned = match df.remove(&prop_info.id) {
+                Some(c) => c,
+                None => continue,
+            };
+            &owned
+        } else {
+            match df.get(&prop_info.id) {
+                Some(c) => c,
+                None => continue,
+            }
         };
         let name = prop_info.prop_friendly_name.as_str();
         match &column.data {
@@ -1032,10 +1052,10 @@ fn parseTicksFrameBin_inner(input: P3Input,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
     // Keep only what the frame needs; every other output structure is freed before encoding.
-    let parser::parse_demo::DemoOutput { df, prop_controller, .. } = { output };
+    let parser::parse_demo::DemoOutput { mut df, prop_controller, .. } = { output };
     let prop_infos = prop_controller.prop_infos.clone();
     drop(prop_controller);
-    Ok(p3_bin_from_df(prop_infos, &*df, true).unwrap_or_else(p3_bin_unsupported))
+    Ok(p3_bin_from_df(prop_infos, &mut *df, true).unwrap_or_else(p3_bin_unsupported))
 }
 
 /// parse_grenades as GPF1.
@@ -1075,10 +1095,10 @@ fn parseGrenadesFrameBin_inner(input: P3Input,
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
     // Keep only what the frame needs; every other output structure is freed before encoding.
-    let parser::parse_demo::DemoOutput { df, prop_controller, .. } = { output };
+    let parser::parse_demo::DemoOutput { mut df, prop_controller, .. } = { output };
     let prop_infos = prop_controller.prop_infos.clone();
     drop(prop_controller);
-    Ok(p3_bin_from_df(prop_infos, &*df, false).unwrap_or_else(p3_bin_unsupported))
+    Ok(p3_bin_from_df(prop_infos, &mut *df, false).unwrap_or_else(p3_bin_unsupported))
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -73,6 +73,8 @@ export interface BrowserOfficialRunOptions {
   transport?: "binary" | "json" | "audit";
   input?: "stream" | "preload";
   profile?: boolean;
+  /** Laboratory A/B: demoparser2 instance policy (default "bounded"). */
+  instancePolicy?: "fresh" | "reuse" | "bounded";
   /** Laboratory: force a GC after every bridge call (only where the engine exposes gc()). */
   labGcAfterCall?: boolean;
   /** Laboratory: override (null = no budget) of BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES. */
@@ -242,6 +244,7 @@ export async function runBrowserOfficialParse(
         ...(options.input ? { input: options.input } : {}),
         ...(options.profile ? { profile: true } : {}),
         ...(options.labGcAfterCall ? { labGcAfterCall: true } : {}),
+        ...(options.instancePolicy ? { instancePolicy: options.instancePolicy } : {}),
       };
       current.postMessage(request);
     });

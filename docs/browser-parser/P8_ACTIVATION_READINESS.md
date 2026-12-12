@@ -4,12 +4,12 @@
 
 ## 1. Feature flag and safe deactivation (`browserOfficial.flag.ts`)
 
-| Condition | Mode |
-| --- | --- |
-| Production build (`import.meta.env.PROD`) | **always OFF** (`PRODUCTION_BUILD`). The service also refuses `import.meta.env.PROD` unconditionally, before reading any caller-supplied env (review finding 2; test `refuses a production build even when the caller injects a lab env`). Turning it on in production needs a reviewed change of both |
-| `VITE_BROWSER_OFFICIAL_PARSER` ≠ `lab` | OFF (`FLAG_NOT_SET`, the default) |
-| `gamepro.browserParser.kill` in sessionStorage/localStorage (any value), or storage unavailable | OFF (`KILL_SWITCH`, fail-closed) |
-| Otherwise | `lab` |
+| Condition                                                                                       | Mode                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Production build (`import.meta.env.PROD`)                                                       | **always OFF** (`PRODUCTION_BUILD`). The service also refuses `import.meta.env.PROD` unconditionally, before reading any caller-supplied env (review finding 2; test `refuses a production build even when the caller injects a lab env`). Turning it on in production needs a reviewed change of both |
+| `VITE_BROWSER_OFFICIAL_PARSER` ≠ `lab`                                                          | OFF (`FLAG_NOT_SET`, the default)                                                                                                                                                                                                                                                                      |
+| `gamepro.browserParser.kill` in sessionStorage/localStorage (any value), or storage unavailable | OFF (`KILL_SWITCH`, fail-closed)                                                                                                                                                                                                                                                                       |
+| Otherwise                                                                                       | `lab`                                                                                                                                                                                                                                                                                                  |
 
 - **Bundle reachability.** The official sources (≈277 kB, `browserOfficial.sources.ts`) are loaded only by a dynamic import inside the service after the flag check. The Pyodide runtime and wheels (≈21 MB) are fetched only by the Worker. No product route imports the service.
 - **The product build is unchanged.** `vite.config.ts` is untouched and `public/` is byte-identical to the merge base `395e11f0` (`git diff --stat 395e11f0 -- public/` is empty).
@@ -27,18 +27,18 @@ No code on this branch changes that path. A future UI integration must show the 
 
 The service returns `ClientParserError` codes. They map to the existing plain-language messages (`clientParseUserMessage`).
 
-| Situation | Code | What the user sees / does |
-| --- | --- | --- |
-| Not a CS2 demo (CS:GO, random file, empty) | `CLIENT_DEMO_INVALID` | "Not a valid CS2 demo" → nothing to upload |
-| Truncated / corrupted | `CLIENT_DEMO_CORRUPTED` | Corrupted demo (official classification) |
-| Unsupported variant | `CLIENT_DEMO_UNSUPPORTED` | Server upload remains available |
-| > 128 MiB | `CLIENT_DEMO_TOO_LARGE` | Use the normal upload |
-| Another heavy parse running (tab/window) | `CLIENT_PARSER_BUSY` | Wait or use the upload |
-| Runtime files failed integrity | `CLIENT_WASM_INTEGRITY_MISMATCH` | Upload; also a monitoring signal |
-| Runtime unavailable (network, old browser) | `CLIENT_WASM_ARTIFACT_UNAVAILABLE` / `CLIENT_WASM_LOAD_FAILED` | Upload |
-| Out of memory | `CLIENT_WASM_MEMORY_FAILURE` | Upload |
-| Timeout (30 min) | `CLIENT_PARSE_TIMEOUT` | Upload |
-| User cancelled | `CLIENT_CANCELLED` | — |
+| Situation                                  | Code                                                           | What the user sees / does                  |
+| ------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------ |
+| Not a CS2 demo (CS:GO, random file, empty) | `CLIENT_DEMO_INVALID`                                          | "Not a valid CS2 demo" → nothing to upload |
+| Truncated / corrupted                      | `CLIENT_DEMO_CORRUPTED`                                        | Corrupted demo (official classification)   |
+| Unsupported variant                        | `CLIENT_DEMO_UNSUPPORTED`                                      | Server upload remains available            |
+| > 128 MiB                                  | `CLIENT_DEMO_TOO_LARGE`                                        | Use the normal upload                      |
+| Another heavy parse running (tab/window)   | `CLIENT_PARSER_BUSY`                                           | Wait or use the upload                     |
+| Runtime files failed integrity             | `CLIENT_WASM_INTEGRITY_MISMATCH`                               | Upload; also a monitoring signal           |
+| Runtime unavailable (network, old browser) | `CLIENT_WASM_ARTIFACT_UNAVAILABLE` / `CLIENT_WASM_LOAD_FAILED` | Upload                                     |
+| Out of memory                              | `CLIENT_WASM_MEMORY_FAILURE`                                   | Upload                                     |
+| Timeout (30 min)                           | `CLIENT_PARSE_TIMEOUT`                                         | Upload                                     |
+| User cancelled                             | `CLIENT_CANCELLED`                                             | —                                          |
 
 ## 4. Diagnostics, monitoring and version identification
 
@@ -61,12 +61,12 @@ The service returns `ClientParserError` codes. They map to the existing plain-la
 
 Each stage needs the owner's explicit approval and a reviewed PR. None is started.
 
-| Stage | Scope | Exit criteria |
-| --- | --- | --- |
-| 0 | Lab only (now) | P6 equivalence on more real demos. Firefox/Edge/Windows/macOS measurements (P7 gaps) |
-| 1 | Internal accounts, **preview only** (server parse stays authoritative), demos ≤ 128 MiB, desktop Chrome/Edge | The browser HOT equals the server HOT for ≥ 99 % of internal demos, compared with `compare.py` semantics: every leaf except the declared identity/environment fields (`parser.revision`/`build_revision`/`runtime`, `provenance` runtime-surface digests, `demo.upload_id`). A plain whole-HOT digest cannot be used: HOT carries the parser identity, which differs by design. No `CLIENT_WASM_MEMORY_FAILURE` on 8 GiB machines |
-| 2 | Opt-in users, preview | Same, plus measured bandwidth/storage savings. Server load unchanged |
-| 3 | Browser result accepted for non-competitive views with sampled server re-verification | Requires the backend endpoint, the trust strategy and contract states (P5 §5) |
+| Stage | Scope                                                                                                        | Exit criteria                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | Lab only (now)                                                                                               | P6 equivalence on more real demos. Firefox/Edge/Windows/macOS measurements (P7 gaps)                                                                                                                                                                                                                                                                                                                                              |
+| 1     | Internal accounts, **preview only** (server parse stays authoritative), demos ≤ 128 MiB, desktop Chrome/Edge | The browser HOT equals the server HOT for ≥ 99 % of internal demos, compared with `compare.py` semantics: every leaf except the declared identity/environment fields (`parser.revision`/`build_revision`/`runtime`, `provenance` runtime-surface digests, `demo.upload_id`). A plain whole-HOT digest cannot be used: HOT carries the parser identity, which differs by design. No `CLIENT_WASM_MEMORY_FAILURE` on 8 GiB machines |
+| 2     | Opt-in users, preview                                                                                        | Same, plus measured bandwidth/storage savings. Server load unchanged                                                                                                                                                                                                                                                                                                                                                              |
+| 3     | Browser result accepted for non-competitive views with sampled server re-verification                        | Requires the backend endpoint, the trust strategy and contract states (P5 §5)                                                                                                                                                                                                                                                                                                                                                     |
 
 ## 7. Rollback plan
 
@@ -77,8 +77,8 @@ Each stage needs the owner's explicit approval and a reviewed PR. None is starte
 
 ## 8. Operational documentation
 
-| Topic | Where |
-| --- | --- |
-| Reproduce the equivalence | `docs/browser-parser/P6_OFFICIAL_COMPARISON.md` §4 |
-| Build the lab | `scripts/browser-official/lab/vite.official.lab.config.mjs` (header) |
-| Pins | `src/lib/browser-official/browserOfficial.constants.ts`. A change to the official parser fails `browserOfficial.pins.test.ts` until P6 is re-run |
+| Topic                     | Where                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Reproduce the equivalence | `docs/browser-parser/P6_OFFICIAL_COMPARISON.md` §4                                                                                               |
+| Build the lab             | `scripts/browser-official/lab/vite.official.lab.config.mjs` (header)                                                                             |
+| Pins                      | `src/lib/browser-official/browserOfficial.constants.ts`. A change to the official parser fails `browserOfficial.pins.test.ts` until P6 is re-run |

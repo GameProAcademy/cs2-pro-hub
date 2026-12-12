@@ -53,7 +53,7 @@
       "parsingMode": "Normal (as the Python binding)",
       "reason": "P3: the official Python parser runs in the browser against frames equal to the Python binding's",
       "source": "scripts/client-parser/p3_official_frames.rs",
-      "sourceSha256": "35c6cbcf5655ef44e8f13bfb78da0506f53bc0b1d8d51a1a887034394006161e"
+      "sourceSha256": "70dfbe948d4b98d16c5e9a4470cd57f645bb821e65e63dbb781f95b569f8f3a2"
     },
     "parseGrenadesColumnsExport": true,
     "parseGrenadesProjectiles": true,
@@ -110,8 +110,8 @@
   },
   "variant": "browser-official",
   "wasm": {
-    "bytes": 3448707,
+    "bytes": 3450249,
     "file": "demoparser2_bg.wasm",
-    "sha256": "f7f290af1622494fb7332b168e957fba8e5fdf2bdc0fc877b10bfbea981073ee"
+    "sha256": "bf6e0d34c45a58a4bc02702197335ddfaeda54203630add7e370434c0cffa6bc"
   }
 }

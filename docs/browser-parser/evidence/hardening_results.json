@@ -1,3281 +1,3151 @@
 {
- "chrome": {
-  "c_binstrm_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 28471500,
-    "peakWorkerUsedBytes": 21955240
-   },
-   "maxInstanceBytes": 244187136,
-   "memory": {
-    "afterSettle10sRendererBytes": 232329216,
-    "afterSettle10sTotalBytes": 903766016,
-    "idleTotalBytes": 860086272,
-    "peakRendererBytes": 1706393600,
-    "peakTotalBytes": 2380566528,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0.10000000055879354,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
+  "chrome": {
+    "c_binstrm_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 28471500,
+        "peakWorkerUsedBytes": 21955240
+      },
+      "maxInstanceBytes": 244187136,
+      "memory": {
+        "afterSettle10sRendererBytes": 232329216,
+        "afterSettle10sTotalBytes": 903766016,
+        "idleTotalBytes": 860086272,
+        "peakRendererBytes": 1706393600,
+        "peakTotalBytes": 2380566528,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0.10000000055879354,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 162.6000000005588,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2505.600000000559,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6548.700000000186,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6601.700000000186,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6602.4000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 162.5,
+        "hashMs": 2390,
+        "packagesMs": 4043,
+        "pyodideMs": 2343.100000000559,
+        "runMs": 46759.10000000056,
+        "totalMs": 53360.800000000745,
+        "wasmMs": 53.09999999962747
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 56145
     },
-    {
-     "atMs": 162.6000000005588,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
+    "c_binstrm_faceit266": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 266523128,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 31580008,
+        "peakWorkerUsedBytes": 18428424
+      },
+      "maxInstanceBytes": 769392640,
+      "memory": {
+        "afterSettle10sRendererBytes": 236318720,
+        "afterSettle10sTotalBytes": 898314240,
+        "idleTotalBytes": 841637888,
+        "peakRendererBytes": 3581272064,
+        "peakTotalBytes": 4247736320,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 1557528576,
+      "query": "budget=none",
+      "stageMemory": [
+        {
+          "atMs": 0.09999999962747097,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 176.7000000011176,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2470.9000000003725,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6408.9000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6460.5999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6461.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 176.7000000011176,
+        "hashMs": 5931.300000000745,
+        "packagesMs": 3938,
+        "pyodideMs": 2294.199999999255,
+        "runMs": 157132.80000000075,
+        "totalMs": 163593.40000000037,
+        "wasmMs": 51.69999999925494
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 170231
     },
-    {
-     "atMs": 2505.600000000559,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
+    "c_binstrm_nuke415": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 415821339,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 37826252,
+        "peakWorkerUsedBytes": 20999192
+      },
+      "maxInstanceBytes": 1026555904,
+      "memory": {
+        "afterSettle10sRendererBytes": 231567360,
+        "afterSettle10sTotalBytes": 884121600,
+        "idleTotalBytes": 830058496,
+        "peakRendererBytes": 4879376384,
+        "peakTotalBytes": 5539520512,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 2184642560,
+      "query": "budget=none",
+      "stageMemory": [
+        {
+          "atMs": 0.2000000011175871,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 195.5,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2546.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6594.9000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6666.800000000745,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6668,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 195.5,
+        "hashMs": 9039.300000000745,
+        "packagesMs": 4048.7000000011176,
+        "pyodideMs": 2350.5999999996275,
+        "runMs": 230648.59999999963,
+        "totalMs": 237315.40000000037,
+        "wasmMs": 72
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 247228
     },
-    {
-     "atMs": 6548.700000000186,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
+    "c_binstrm_test60": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 60601900,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 35662768,
+        "peakWorkerUsedBytes": 23278508
+      },
+      "maxInstanceBytes": 217186304,
+      "memory": {
+        "afterSettle10sRendererBytes": 235450368,
+        "afterSettle10sTotalBytes": 883437568,
+        "idleTotalBytes": 828383232,
+        "peakRendererBytes": 1358413824,
+        "peakTotalBytes": 2008219648,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 736624640,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0.09999999962747097,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 200.3999999994412,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2591.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6651.399999999441,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6716.700000000186,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6717.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 200.3999999994412,
+        "hashMs": 1427.300000000745,
+        "packagesMs": 4060.399999999441,
+        "pyodideMs": 2390.600000000559,
+        "runMs": 45026.299999999814,
+        "totalMs": 51743,
+        "wasmMs": 65.30000000074506
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 54182
     },
-    {
-     "atMs": 6601.700000000186,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
+    "c_budget512_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 28047436,
+        "peakWorkerUsedBytes": 18445048
+      },
+      "maxInstanceBytes": 249757696,
+      "memory": {
+        "afterSettle10sRendererBytes": 232665088,
+        "afterSettle10sTotalBytes": 902877184,
+        "idleTotalBytes": 859697152,
+        "peakRendererBytes": 2130272256,
+        "peakTotalBytes": 2803150848,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "budget=536870912",
+      "stageMemory": [
+        {
+          "atMs": 0,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 175,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2648.800000000745,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6720.9000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6775.200000001118,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6776.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 175,
+        "hashMs": 2442.5999999996275,
+        "packagesMs": 4072.0999999996275,
+        "pyodideMs": 2473.800000000745,
+        "runMs": 48872.39999999851,
+        "totalMs": 55647.59999999963,
+        "wasmMs": 54.30000000074506
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 59159
     },
-    {
-     "atMs": 6602.4000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
+    "c_cancel1500_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": {
+        "code": "CLIENT_CANCELLED",
+        "status": "error"
+      },
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 26766508,
+        "peakWorkerUsedBytes": 18171768
+      },
+      "maxInstanceBytes": 244187136,
+      "memory": {
+        "afterSettle10sRendererBytes": 227307520,
+        "afterSettle10sTotalBytes": 875532288,
+        "idleTotalBytes": 830418944,
+        "peakRendererBytes": 1708646400,
+        "peakTotalBytes": 2359369728,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0.2000000011175871,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 190.2000000011176,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2746.800000000745,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 7057.200000001118,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 7112.4000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 7113.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 190.2000000011176,
+        "hashMs": 2553.5,
+        "packagesMs": 4310.4000000003725,
+        "pyodideMs": 2556.5999999996275,
+        "runMs": 47861,
+        "totalMs": 54973.40000000037,
+        "wasmMs": 55.19999999925494
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 60198
+    },
+    "c_cancel20000_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": {
+        "code": "CLIENT_CANCELLED",
+        "status": "error"
+      },
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 27106732,
+        "peakWorkerUsedBytes": 23435272
+      },
+      "maxInstanceBytes": 249757696,
+      "memory": {
+        "afterSettle10sRendererBytes": 234942464,
+        "afterSettle10sTotalBytes": 906809344,
+        "idleTotalBytes": 859693056,
+        "peakRendererBytes": 1711366144,
+        "peakTotalBytes": 2385260544,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0.09999999962747097,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 130,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2502.199999999255,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6552.9000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6597.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6597.699999999255,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 130,
+        "hashMs": 2602.699999999255,
+        "packagesMs": 4050.7000000011176,
+        "pyodideMs": 2372.199999999255,
+        "runMs": 48412.699999999255,
+        "totalMs": 55009.79999999888,
+        "wasmMs": 44.19999999925494
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 78198
+    },
+    "c_cancel50000_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": {
+        "code": "CLIENT_CANCELLED",
+        "status": "error"
+      },
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 27211708,
+        "peakWorkerUsedBytes": 18351044
+      },
+      "maxInstanceBytes": 244187136,
+      "memory": {
+        "afterSettle10sRendererBytes": 232615936,
+        "afterSettle10sTotalBytes": 902619136,
+        "idleTotalBytes": 857714688,
+        "peakRendererBytes": 1709031424,
+        "peakTotalBytes": 2380038144,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 140.80000000074506,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2466,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6438.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6546.5999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6548.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 140.7000000011176,
+        "hashMs": 2458.5,
+        "packagesMs": 3972.5,
+        "pyodideMs": 2325.2999999988824,
+        "runMs": 47771.90000000037,
+        "totalMs": 54318.5,
+        "wasmMs": 108.09999999962747
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 107178
+    },
+    "c_cancel6000_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": {
+        "code": "CLIENT_CANCELLED",
+        "status": "error"
+      },
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 28568776,
+        "peakWorkerUsedBytes": 18466852
+      },
+      "maxInstanceBytes": 249626624,
+      "memory": {
+        "afterSettle10sRendererBytes": 242139136,
+        "afterSettle10sTotalBytes": 915533824,
+        "idleTotalBytes": 863080448,
+        "peakRendererBytes": 1717514240,
+        "peakTotalBytes": 2393006080,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0.09999999962747097,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 134.7999999988824,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2564.89999999851,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6863.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6914.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6915.299999998882,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 134.7999999988824,
+        "hashMs": 3141.5,
+        "packagesMs": 4298.10000000149,
+        "pyodideMs": 2430.0999999996275,
+        "runMs": 50238,
+        "totalMs": 57152.5,
+        "wasmMs": 51.5
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 67186
+    },
+    "c_default_nuke415_large": {
+      "code": "CLIENT_WASM_MEMORY_FAILURE",
+      "consoleErrors": 0,
+      "demoBytes": 415821339,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 3939484,
+        "peakWorkerUsedBytes": 18155748
+      },
+      "maxInstanceBytes": 0,
+      "memory": {
+        "afterSettle10sRendererBytes": 239702016,
+        "afterSettle10sTotalBytes": 913498112,
+        "idleTotalBytes": 858685440,
+        "peakRendererBytes": 4804096000,
+        "peakTotalBytes": 5484945408,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": null,
+      "query": "",
+      "stageMemory": null,
+      "status": "error",
+      "timings": null,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 246218
+    },
+    "c_dig_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 24571728,
+        "peakWorkerUsedBytes": 18204044
+      },
+      "maxInstanceBytes": 244187136,
+      "memory": {
+        "afterSettle10sRendererBytes": 243572736,
+        "afterSettle10sTotalBytes": 914206720,
+        "idleTotalBytes": 859615232,
+        "peakRendererBytes": 1716510720,
+        "peakTotalBytes": 2391207936,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 190.29999999981374,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2665.2999999998137,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6682.0999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6732.799999999814,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6733.399999999441,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 190.19999999925494,
+        "hashMs": 2374.399999999441,
+        "packagesMs": 4016.7999999998137,
+        "pyodideMs": 2475.100000000559,
+        "runMs": 81587.79999999981,
+        "totalMs": 88320.59999999963,
+        "wasmMs": 50.700000000186265
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 91135
+    },
+    "c_dig_test60": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 60601900,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 35104240,
+        "peakWorkerUsedBytes": 18433348
+      },
+      "maxInstanceBytes": 212664320,
+      "memory": {
+        "afterSettle10sRendererBytes": 242470912,
+        "afterSettle10sTotalBytes": 912338944,
+        "idleTotalBytes": 849883136,
+        "peakRendererBytes": 1395552256,
+        "peakTotalBytes": 2067374080,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 736624640,
+      "query": "",
+      "stageMemory": [
+        {
+          "atMs": 0.10000000055879354,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 194.6000000005588,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2685.800000000745,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6928.600000000559,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6979.600000000559,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6980.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 194.6000000005588,
+        "hashMs": 1313.8999999994412,
+        "packagesMs": 4242.799999999814,
+        "pyodideMs": 2491.2000000001863,
+        "runMs": 71557.59999999963,
+        "totalMs": 78537.20000000019,
+        "wasmMs": 51
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 80190
+    },
+    "c_gc_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 28554532,
+        "peakWorkerUsedBytes": 18480644
+      },
+      "maxInstanceBytes": 244187136,
+      "memory": {
+        "afterSettle10sRendererBytes": 235253760,
+        "afterSettle10sTotalBytes": 898134016,
+        "idleTotalBytes": 848785408,
+        "peakRendererBytes": 1460436992,
+        "peakTotalBytes": 2125783040,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 799277056,
+      "query": "gc=1",
+      "stageMemory": [
+        {
+          "atMs": 0,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 165,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2783.4000000003725,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 7274.10000000149,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 7345.4000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 7346.60000000149,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 165,
+        "hashMs": 2626.7000000011176,
+        "packagesMs": 4490.700000001118,
+        "pyodideMs": 2618.4000000003725,
+        "runMs": 51705.40000000037,
+        "totalMs": 59050.800000000745,
+        "wasmMs": 71.29999999888241
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 62145
+    },
+    "c_gc_faceit266": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 266523128,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 32105344,
+        "peakWorkerUsedBytes": 18091884
+      },
+      "maxInstanceBytes": 760807424,
+      "memory": {
+        "afterSettle10sRendererBytes": 226856960,
+        "afterSettle10sTotalBytes": 893382656,
+        "idleTotalBytes": 852361216,
+        "peakRendererBytes": 3207401472,
+        "peakTotalBytes": 3876675584,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 1576140800,
+      "query": "budget=none&gc=1",
+      "stageMemory": [
+        {
+          "atMs": 0,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 181,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2571.7000000011176,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6763.60000000149,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6816.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6817.4000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 181,
+        "hashMs": 5902.0999999996275,
+        "packagesMs": 4191.9000000003725,
+        "pyodideMs": 2390.7000000011176,
+        "runMs": 162443.1000000015,
+        "totalMs": 169259.6000000015,
+        "wasmMs": 52.899999998509884
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 176224
+    },
+    "c_gc_nuke415": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 415821339,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 31657224,
+        "peakWorkerUsedBytes": 18484132
+      },
+      "maxInstanceBytes": 1026555904,
+      "memory": {
+        "afterSettle10sRendererBytes": 239779840,
+        "afterSettle10sTotalBytes": 890662912,
+        "idleTotalBytes": 830234624,
+        "peakRendererBytes": 4311838720,
+        "peakTotalBytes": 4970082304,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 2597978112,
+      "query": "budget=none&gc=1",
+      "stageMemory": [
+        {
+          "atMs": 0.19999999925494194,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 187.19999999925494,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2987.7999999988824,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 7199.699999999255,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 7250.89999999851,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 7251.699999999255,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 187.19999999925494,
+        "hashMs": 9076.300000000745,
+        "packagesMs": 4211.9000000003725,
+        "pyodideMs": 2800.5999999996275,
+        "runMs": 249830.70000000112,
+        "totalMs": 257081.59999999963,
+        "wasmMs": 51.19999999925494
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 267282
+    },
+    "c_jsonpre_cache112": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 112183291,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 28742892,
+        "peakWorkerUsedBytes": 239749772
+      },
+      "maxInstanceBytes": 301268992,
+      "memory": {
+        "afterSettle10sRendererBytes": 241340416,
+        "afterSettle10sTotalBytes": 915595264,
+        "idleTotalBytes": 860065792,
+        "peakRendererBytes": 1855197184,
+        "peakTotalBytes": 2532638720,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 1140588544,
+      "query": "transport=json&input=preload&budget=none",
+      "stageMemory": [
+        {
+          "atMs": 0.09999999962747097,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 181.09999999962747,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2557.5999999996275,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6644.4000000003725,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6696.700000000186,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6697.5,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 181.09999999962747,
+        "hashMs": 2416.899999999441,
+        "packagesMs": 4086.7000000001863,
+        "pyodideMs": 2376.5,
+        "runMs": 144029.2000000002,
+        "totalMs": 150725.90000000037,
+        "wasmMs": 52.40000000037253
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 154201
+    },
+    "c_jsonpre_nuke415": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 415821339,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 34187800,
+        "peakWorkerUsedBytes": 563341624
+      },
+      "maxInstanceBytes": 1268252672,
+      "memory": {
+        "afterSettle10sRendererBytes": 253521920,
+        "afterSettle10sTotalBytes": 928231424,
+        "idleTotalBytes": 860221440,
+        "peakRendererBytes": 5519486976,
+        "peakTotalBytes": 6207893504,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 2854682624,
+      "query": "transport=json&input=preload&budget=none",
+      "stageMemory": [
+        {
+          "atMs": 0,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 183.89999999850988,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2621.39999999851,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6407.699999999255,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6462.39999999851,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6463,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 183.89999999850988,
+        "hashMs": 8659,
+        "packagesMs": 3786.300000000745,
+        "pyodideMs": 2437.5,
+        "runMs": 513594.7000000011,
+        "totalMs": 520057.0999999996,
+        "wasmMs": 54.69999999925494
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 529344
+    },
+    "c_jsonpre_test60": {
+      "code": null,
+      "consoleErrors": 0,
+      "demoBytes": 60601900,
+      "firstRun": null,
+      "host": {
+        "cpus": 2,
+        "memGiB": 7.8,
+        "platform": "linux 6.18.44-fc-v1607"
+      },
+      "jsHeap": {
+        "peakPageUsedBytes": 32770988,
+        "peakWorkerUsedBytes": 179666524
+      },
+      "maxInstanceBytes": 235601920,
+      "memory": {
+        "afterSettle10sRendererBytes": 227110912,
+        "afterSettle10sTotalBytes": 874393600,
+        "idleTotalBytes": 827760640,
+        "peakRendererBytes": 1541763072,
+        "peakTotalBytes": 2192756736,
+        "processesAfter": 8
+      },
+      "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
+      "pyodideHeapBytes": 833486848,
+      "query": "transport=json&input=preload&budget=none",
+      "stageMemory": [
+        {
+          "atMs": 1,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "ASSETS"
+        },
+        {
+          "atMs": 189.90000000037253,
+          "memory": {
+            "pythonHeapBytes": null,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PYODIDE"
+        },
+        {
+          "atMs": 2622.7999999998137,
+          "memory": {
+            "pythonHeapBytes": 31457280,
+            "workerJsHeapBytes": null
+          },
+          "stage": "PACKAGES"
+        },
+        {
+          "atMs": 6551.5999999996275,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "WASM"
+        },
+        {
+          "atMs": 6603.799999999814,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "MOUNT"
+        },
+        {
+          "atMs": 6604.700000000186,
+          "memory": {
+            "pythonHeapBytes": 78512128,
+            "workerJsHeapBytes": null
+          },
+          "stage": "RUN"
+        }
+      ],
+      "status": "done",
+      "timings": {
+        "assetsMs": 189.90000000037253,
+        "hashMs": 1354.5,
+        "packagesMs": 3928.7999999998137,
+        "pyodideMs": 2432.899999999441,
+        "runMs": 90880.40000000037,
+        "totalMs": 97484.20000000019,
+        "wasmMs": 52.200000000186265
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "wallMs": 99275
     }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 162.5,
-    "hashMs": 2390,
-    "packagesMs": 4043,
-    "pyodideMs": 2343.100000000559,
-    "runMs": 46759.10000000056,
-    "totalMs": 53360.800000000745,
-    "wasmMs": 53.09999999962747
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 56145
   },
-  "c_binstrm_faceit266": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 266523128,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 31580008,
-    "peakWorkerUsedBytes": 18428424
-   },
-   "maxInstanceBytes": 769392640,
-   "memory": {
-    "afterSettle10sRendererBytes": 236318720,
-    "afterSettle10sTotalBytes": 898314240,
-    "idleTotalBytes": 841637888,
-    "peakRendererBytes": 3581272064,
-    "peakTotalBytes": 4247736320,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 1557528576,
-   "query": "budget=none",
-   "stageMemory": [
-    {
-     "atMs": 0.09999999962747097,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
+  "comparisons": {
+    "bin_vs_audit_test60": {
+      "counts": {
+        "combatEvents": 1802,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 38,
+        "players": 10,
+        "rounds": 10,
+        "utilityEvents": 281
+      },
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 176.7000000011176,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
+    "preload_strm_cache112": {
+      "counts": {
+        "combatEvents": 1975,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 22,
+        "players": 0,
+        "rounds": 11,
+        "utilityEvents": 144
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
     },
-    {
-     "atMs": 2470.9000000003725,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
+    "preload_strm_test60": {
+      "counts": {
+        "combatEvents": 1802,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 38,
+        "players": 10,
+        "rounds": 10,
+        "utilityEvents": 281
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
     },
-    {
-     "atMs": 6408.9000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
+    "ref_chrome_cache112": {
+      "counts": {
+        "combatEvents": 1975,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 22,
+        "players": 0,
+        "rounds": 11,
+        "utilityEvents": 144
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 6460.5999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
+    "ref_chrome_test60": {
+      "counts": {
+        "combatEvents": 1802,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 38,
+        "players": 10,
+        "rounds": 10,
+        "utilityEvents": 281
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 6461.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
+    "ref_faudit_cache112": {
+      "counts": {
+        "combatEvents": 1975,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 22,
+        "players": 0,
+        "rounds": 11,
+        "utilityEvents": 144
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_faudit_test60": {
+      "counts": {
+        "combatEvents": 1802,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 38,
+        "players": 10,
+        "rounds": 10,
+        "utilityEvents": 281
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_bitflip64": {
+      "counts": {
+        "combatEvents": 0,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 0,
+        "players": 0,
+        "rounds": 0,
+        "utilityEvents": 0
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 1372,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_cache112": {
+      "counts": {
+        "combatEvents": 1975,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 22,
+        "players": 0,
+        "rounds": 11,
+        "utilityEvents": 144
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_demo2_362": {
+      "counts": {
+        "combatEvents": 5103,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 87,
+        "players": 10,
+        "rounds": 28,
+        "utilityEvents": 1092
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 225469,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_faceit266": {
+      "counts": {
+        "combatEvents": 4358,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 66,
+        "players": 10,
+        "rounds": 23,
+        "utilityEvents": 846
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 216496,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_header16": {
+      "counts": {
+        "combatEvents": 0,
+        "hotSections": [],
+        "objectiveEvents": 0,
+        "players": 0,
+        "rounds": 0,
+        "utilityEvents": 0
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": "CorruptedDemoError",
+        "cpython": "CorruptedDemoError"
+      },
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "ref_fin_magic8": {
+      "counts": {
+        "combatEvents": 0,
+        "hotSections": [],
+        "objectiveEvents": 0,
+        "players": 0,
+        "rounds": 0,
+        "utilityEvents": 0
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": "CorruptedDemoError",
+        "cpython": "CorruptedDemoError"
+      },
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "ref_fin_mirage390": {
+      "counts": {
+        "combatEvents": 7872,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 125,
+        "players": 10,
+        "rounds": 34,
+        "utilityEvents": 1287
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 248746,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_nuke415": {
+      "counts": {
+        "combatEvents": 4201,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 71,
+        "players": 10,
+        "rounds": 24,
+        "utilityEvents": 1282
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 217799,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_test60": {
+      "counts": {
+        "combatEvents": 1802,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 38,
+        "players": 10,
+        "rounds": 10,
+        "utilityEvents": 281
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_fin_trunc50": {
+      "counts": {
+        "combatEvents": 0,
+        "hotSections": [],
+        "objectiveEvents": 0,
+        "players": 0,
+        "rounds": 0,
+        "utilityEvents": 0
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": "CorruptedDemoError",
+        "cpython": "CorruptedDemoError"
+      },
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "ref_fin_trunc90": {
+      "counts": {
+        "combatEvents": 0,
+        "hotSections": [],
+        "objectiveEvents": 0,
+        "players": 0,
+        "rounds": 0,
+        "utilityEvents": 0
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": "CorruptedDemoError",
+        "cpython": "CorruptedDemoError"
+      },
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "ref_fin_zero4k_at40": {
+      "counts": {
+        "combatEvents": 0,
+        "hotSections": [],
+        "objectiveEvents": 0,
+        "players": 0,
+        "rounds": 0,
+        "utilityEvents": 0
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": "CorruptedDemoError",
+        "cpython": "CorruptedDemoError"
+      },
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "ref_strm_cache112": {
+      "counts": {
+        "combatEvents": 1975,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 22,
+        "players": 0,
+        "rounds": 11,
+        "utilityEvents": 144
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_strm_demo2_362": {
+      "counts": {
+        "combatEvents": 5103,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 87,
+        "players": 10,
+        "rounds": 28,
+        "utilityEvents": 1092
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 225469,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_strm_faceit266": {
+      "counts": {
+        "combatEvents": 4358,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 66,
+        "players": 10,
+        "rounds": 23,
+        "utilityEvents": 846
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 216496,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_strm_mirage390": {
+      "counts": {
+        "combatEvents": 7872,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 125,
+        "players": 10,
+        "rounds": 34,
+        "utilityEvents": 1287
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 248746,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_strm_nuke415": {
+      "counts": {
+        "combatEvents": 4201,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 71,
+        "players": 10,
+        "rounds": 24,
+        "utilityEvents": 1282
+      },
+      "environmentDifferences": 0,
+      "errorTypes": {
+        "browser": null,
+        "cpython": null
+      },
+      "leafCellsCompared": 217799,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "ref_strm_test60": {
+      "counts": {
+        "combatEvents": 1802,
+        "hotSections": [
+          "aim_observations",
+          "combat_events",
+          "contract_version",
+          "demo",
+          "economy_snapshots",
+          "header",
+          "match_end_evidence",
+          "objective_events",
+          "parser",
+          "players",
+          "position_snapshots",
+          "provenance",
+          "quality",
+          "round_trajectories",
+          "rounds",
+          "schema_version",
+          "utility_events",
+          "warnings"
+        ],
+        "objectiveEvents": 38,
+        "players": 10,
+        "rounds": 10,
+        "utilityEvents": 281
+      },
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
     }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 176.7000000011176,
-    "hashMs": 5931.300000000745,
-    "packagesMs": 3938,
-    "pyodideMs": 2294.199999999255,
-    "runMs": 157132.80000000075,
-    "totalMs": 163593.40000000037,
-    "wasmMs": 51.69999999925494
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 170231
   },
-  "c_binstrm_nuke415": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 415821339,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 37826252,
-    "peakWorkerUsedBytes": 20999192
-   },
-   "maxInstanceBytes": 1026555904,
-   "memory": {
-    "afterSettle10sRendererBytes": 231567360,
-    "afterSettle10sTotalBytes": 884121600,
-    "idleTotalBytes": 830058496,
-    "peakRendererBytes": 4879376384,
-    "peakTotalBytes": 5539520512,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 2184642560,
-   "query": "budget=none",
-   "stageMemory": [
-    {
-     "atMs": 0.2000000011175871,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
+  "contract": {
+    "cache112": {
+      "contractGate": {
+        "code": "VALIDATION_ERROR",
+        "failedAt": "validateCanonicalMatch",
+        "ok": false
+      },
+      "counts": {
+        "canonicalEvents": null,
+        "canonicalParticipants": null,
+        "canonicalRoundPlayers": null,
+        "canonicalRounds": null,
+        "playersWithMetrics": 0
+      },
+      "digests": null,
+      "duplicateDetected": true,
+      "envelope": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "gaps": [
+        "job_id / message_id / attempt_number / worker_id (durable claim identity)",
+        "upload_id (the browser runner uses the placeholder 'browser-local')",
+        "user_id / storage prefix {user}/{upload}/attempt-{n}",
+        "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
+        "server parser identity (deployed revision/build revision) and execution attestation"
+      ],
+      "integrity": null,
+      "productionGate": {
+        "code": "PARSER_IDENTITY_MISMATCH",
+        "failedAt": "assertHotDemoPayload",
+        "ok": false
+      },
+      "referenceChain": {
+        "code": "VALIDATION_ERROR",
+        "ok": false
+      },
+      "verdict": "NOT_COMPARABLE"
     },
-    {
-     "atMs": 195.5,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
+    "demo2_362": {
+      "contractGate": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "counts": {
+        "canonicalEvents": 6002,
+        "canonicalParticipants": 10,
+        "canonicalRoundPlayers": 280,
+        "canonicalRounds": 28,
+        "playersWithMetrics": 10
+      },
+      "digests": {
+        "canonical": [
+          "c805d3f1764b739cef3cd4e0d64b6db4406030d32690496898cdad6127756ad8",
+          "c805d3f1764b739cef3cd4e0d64b6db4406030d32690496898cdad6127756ad8"
+        ],
+        "integrity": [
+          "4b698a2fa8a44a86ebfa5dd425c7d7f2b8eaf280a768818e235e703c68d0989e",
+          "4b698a2fa8a44a86ebfa5dd425c7d7f2b8eaf280a768818e235e703c68d0989e"
+        ],
+        "metrics": [
+          "c4b03113043fd56a381d42d0e33dc4ab5e2a5281c612bdcbe3d324395fe561bd",
+          "c4b03113043fd56a381d42d0e33dc4ab5e2a5281c612bdcbe3d324395fe561bd"
+        ]
+      },
+      "duplicateDetected": true,
+      "envelope": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "gaps": [
+        "job_id / message_id / attempt_number / worker_id (durable claim identity)",
+        "upload_id (the browser runner uses the placeholder 'browser-local')",
+        "user_id / storage prefix {user}/{upload}/attempt-{n}",
+        "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
+        "server parser identity (deployed revision/build revision) and execution attestation"
+      ],
+      "integrity": {
+        "eligible": true,
+        "status": "MATCH_COMPLETED"
+      },
+      "productionGate": {
+        "code": "PARSER_IDENTITY_MISMATCH",
+        "failedAt": "assertHotDemoPayload",
+        "ok": false
+      },
+      "referenceChain": {
+        "code": null,
+        "ok": true
+      },
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 2546.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
+    "faceit266": {
+      "contractGate": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "counts": {
+        "canonicalEvents": 5073,
+        "canonicalParticipants": 10,
+        "canonicalRoundPlayers": 230,
+        "canonicalRounds": 23,
+        "playersWithMetrics": 10
+      },
+      "digests": {
+        "canonical": [
+          "7d7e9ec875c67734e5bcbea26fa310efafa3c879bcb3b6df42a35c2c42a2a0b6",
+          "7d7e9ec875c67734e5bcbea26fa310efafa3c879bcb3b6df42a35c2c42a2a0b6"
+        ],
+        "integrity": [
+          "3124d98061dc2b1d241d0fccd97c04848ebdde7c5ce52ec0a6e18535b18ac6ed",
+          "3124d98061dc2b1d241d0fccd97c04848ebdde7c5ce52ec0a6e18535b18ac6ed"
+        ],
+        "metrics": [
+          "8044232596f15466f341b62e82b54d65d2af9efe5d2eb0206c36d05a655a1884",
+          "8044232596f15466f341b62e82b54d65d2af9efe5d2eb0206c36d05a655a1884"
+        ]
+      },
+      "duplicateDetected": true,
+      "envelope": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "gaps": [
+        "job_id / message_id / attempt_number / worker_id (durable claim identity)",
+        "upload_id (the browser runner uses the placeholder 'browser-local')",
+        "user_id / storage prefix {user}/{upload}/attempt-{n}",
+        "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
+        "server parser identity (deployed revision/build revision) and execution attestation"
+      ],
+      "integrity": {
+        "eligible": true,
+        "status": "MATCH_COMPLETED"
+      },
+      "productionGate": {
+        "code": "PARSER_IDENTITY_MISMATCH",
+        "failedAt": "assertHotDemoPayload",
+        "ok": false
+      },
+      "referenceChain": {
+        "code": null,
+        "ok": true
+      },
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 6594.9000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
+    "mirage390": {
+      "contractGate": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "counts": {
+        "canonicalEvents": 8933,
+        "canonicalParticipants": 10,
+        "canonicalRoundPlayers": 337,
+        "canonicalRounds": 34,
+        "playersWithMetrics": 10
+      },
+      "digests": {
+        "canonical": [
+          "63c7f670a7120712ccd39c6f972521e7c5b1b2ba699dd60bc7792d0bced593bd",
+          "63c7f670a7120712ccd39c6f972521e7c5b1b2ba699dd60bc7792d0bced593bd"
+        ],
+        "integrity": [
+          "d31c26c8b0d4cb5ee8aee00221cb0bef400f5094bde8fc92b235faecabf38dae",
+          "d31c26c8b0d4cb5ee8aee00221cb0bef400f5094bde8fc92b235faecabf38dae"
+        ],
+        "metrics": [
+          "c1092d44666d3d5baa2688627608b98b9fd081760ed054e4b6318d1f140824c3",
+          "c1092d44666d3d5baa2688627608b98b9fd081760ed054e4b6318d1f140824c3"
+        ]
+      },
+      "duplicateDetected": true,
+      "envelope": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "gaps": [
+        "job_id / message_id / attempt_number / worker_id (durable claim identity)",
+        "upload_id (the browser runner uses the placeholder 'browser-local')",
+        "user_id / storage prefix {user}/{upload}/attempt-{n}",
+        "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
+        "server parser identity (deployed revision/build revision) and execution attestation"
+      ],
+      "integrity": {
+        "eligible": true,
+        "status": "MATCH_COMPLETED"
+      },
+      "productionGate": {
+        "code": "PARSER_IDENTITY_MISMATCH",
+        "failedAt": "assertHotDemoPayload",
+        "ok": false
+      },
+      "referenceChain": {
+        "code": null,
+        "ok": true
+      },
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 6666.800000000745,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
+    "nuke415": {
+      "contractGate": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "counts": {
+        "canonicalEvents": 4772,
+        "canonicalParticipants": 10,
+        "canonicalRoundPlayers": 240,
+        "canonicalRounds": 24,
+        "playersWithMetrics": 10
+      },
+      "digests": {
+        "canonical": [
+          "431d7ec1e75ae613e2f036988f9659a4bade9ba859e1306423e1611841a1474c",
+          "431d7ec1e75ae613e2f036988f9659a4bade9ba859e1306423e1611841a1474c"
+        ],
+        "integrity": [
+          "c2793dc1d31fd5e35909adcdcea3e00b10e5ca19b6ea0260a70634946455091b",
+          "c2793dc1d31fd5e35909adcdcea3e00b10e5ca19b6ea0260a70634946455091b"
+        ],
+        "metrics": [
+          "baf8174951244a41cfb2eb704e4a02ef017e3255919ac3e7ef28d655da735f8c",
+          "baf8174951244a41cfb2eb704e4a02ef017e3255919ac3e7ef28d655da735f8c"
+        ]
+      },
+      "duplicateDetected": true,
+      "envelope": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "gaps": [
+        "job_id / message_id / attempt_number / worker_id (durable claim identity)",
+        "upload_id (the browser runner uses the placeholder 'browser-local')",
+        "user_id / storage prefix {user}/{upload}/attempt-{n}",
+        "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
+        "server parser identity (deployed revision/build revision) and execution attestation"
+      ],
+      "integrity": {
+        "eligible": false,
+        "status": "MATCH_LIFECYCLE_INCONSISTENT"
+      },
+      "productionGate": {
+        "code": "PARSER_IDENTITY_MISMATCH",
+        "failedAt": "assertHotDemoPayload",
+        "ok": false
+      },
+      "referenceChain": {
+        "code": null,
+        "ok": true
+      },
+      "verdict": "EQUIVALENT"
     },
-    {
-     "atMs": 6668,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
+    "test60": {
+      "contractGate": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "counts": {
+        "canonicalEvents": 2050,
+        "canonicalParticipants": 10,
+        "canonicalRoundPlayers": 99,
+        "canonicalRounds": 10,
+        "playersWithMetrics": 10
+      },
+      "digests": {
+        "canonical": [
+          "0f9a7b592819011858b58c616fbb5307e7a30828b7c5bf0af82fae7d14098b48",
+          "0f9a7b592819011858b58c616fbb5307e7a30828b7c5bf0af82fae7d14098b48"
+        ],
+        "integrity": [
+          "572585523ea663f7d4cacac5006a1c7c8d00f77910410790b64d27793eee3cc8",
+          "572585523ea663f7d4cacac5006a1c7c8d00f77910410790b64d27793eee3cc8"
+        ],
+        "metrics": [
+          "b9ed5ff38cfbd9e67dab2fdcd541cbfe073640d1df412c9008cce5f638f0f71b",
+          "b9ed5ff38cfbd9e67dab2fdcd541cbfe073640d1df412c9008cce5f638f0f71b"
+        ]
+      },
+      "duplicateDetected": true,
+      "envelope": {
+        "code": null,
+        "failedAt": null,
+        "ok": true
+      },
+      "gaps": [
+        "job_id / message_id / attempt_number / worker_id (durable claim identity)",
+        "upload_id (the browser runner uses the placeholder 'browser-local')",
+        "user_id / storage prefix {user}/{upload}/attempt-{n}",
+        "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
+        "server parser identity (deployed revision/build revision) and execution attestation"
+      ],
+      "integrity": {
+        "eligible": true,
+        "status": "MATCH_SURRENDER_COMPLETED"
+      },
+      "productionGate": {
+        "code": "PARSER_IDENTITY_MISMATCH",
+        "failedAt": "assertHotDemoPayload",
+        "ok": false
+      },
+      "referenceChain": {
+        "code": null,
+        "ok": true
+      },
+      "verdict": "EQUIVALENT"
     }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 195.5,
-    "hashMs": 9039.300000000745,
-    "packagesMs": 4048.7000000011176,
-    "pyodideMs": 2350.5999999996275,
-    "runMs": 230648.59999999963,
-    "totalMs": 237315.40000000037,
-    "wasmMs": 72
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 247228
   },
-  "c_binstrm_test60": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 60601900,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 35662768,
-    "peakWorkerUsedBytes": 23278508
-   },
-   "maxInstanceBytes": 217186304,
-   "memory": {
-    "afterSettle10sRendererBytes": 235450368,
-    "afterSettle10sTotalBytes": 883437568,
-    "idleTotalBytes": 828383232,
-    "peakRendererBytes": 1358413824,
-    "peakTotalBytes": 2008219648,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 736624640,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0.09999999962747097,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
+  "node": {
+    "audit_cache112": {
+      "calls": 104,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 301268992,
+      "maxPythonHeapBytes": 431947776,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1557000192,
+      "transports": ["binary", "json"],
+      "wallMs": 348708,
+      "wasmCallMs": 293104
     },
-    {
-     "atMs": 200.3999999994412,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
+    "audit_test60": {
+      "calls": 112,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 228982784,
+      "maxPythonHeapBytes": 748421120,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1525121024,
+      "transports": ["binary", "json"],
+      "wallMs": 182849,
+      "wasmCallMs": 127344
     },
-    {
-     "atMs": 2591.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
+    "bin_cache112": {
+      "calls": 11,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 301268992,
+      "maxPythonHeapBytes": 340721664,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1139707904,
+      "transports": ["binary", "json"],
+      "wallMs": 83005,
+      "wasmCallMs": 32834
     },
-    {
-     "atMs": 6651.399999999441,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
+    "bin_test60": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 230162432,
+      "maxPythonHeapBytes": 737411072,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1207701504,
+      "transports": ["binary", "json"],
+      "wallMs": 65498,
+      "wasmCallMs": 15468
     },
-    {
-     "atMs": 6716.700000000186,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
+    "faudit_cache112": {
+      "calls": 105,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 247398400,
+      "maxPythonHeapBytes": 432078848,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1507856384,
+      "transports": ["binary", "json"],
+      "wallMs": 285521,
+      "wasmCallMs": 229163
     },
-    {
-     "atMs": 6717.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
+    "faudit_test60": {
+      "calls": 113,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 212664320,
+      "maxPythonHeapBytes": 748486656,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1496293376,
+      "transports": ["binary", "json"],
+      "wallMs": 171107,
+      "wasmCallMs": 111195
+    },
+    "fin_bitflip64": {
+      "calls": 86,
+      "errors": 85,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 19202048,
+      "maxPythonHeapBytes": 54460416,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 535269376,
+      "transports": ["binary", "json"],
+      "wallMs": 14667,
+      "wasmCallMs": 13260
+    },
+    "fin_cache112": {
+      "calls": 11,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 244056064,
+      "maxPythonHeapBytes": 340721664,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1149558784,
+      "transports": ["binary", "json"],
+      "wallMs": 72308,
+      "wasmCallMs": 21288
+    },
+    "fin_demo2_362": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 810090496,
+      "maxPythonHeapBytes": 1570045952,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 2209005568,
+      "transports": ["binary", "json"],
+      "wallMs": 263909,
+      "wasmCallMs": 89247
+    },
+    "fin_faceit266": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 743243776,
+      "maxPythonHeapBytes": 1453785088,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 2061840384,
+      "transports": ["binary", "json"],
+      "wallMs": 221267,
+      "wasmCallMs": 66416
+    },
+    "fin_header16": {
+      "calls": 0,
+      "errors": 0,
+      "inputs": [],
+      "maxInstanceBytes": 0,
+      "maxPythonHeapBytes": 0,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 387145728,
+      "transports": [],
+      "wallMs": 127,
+      "wasmCallMs": 0
+    },
+    "fin_magic8": {
+      "calls": 0,
+      "errors": 0,
+      "inputs": [],
+      "maxInstanceBytes": 0,
+      "maxPythonHeapBytes": 0,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 378052608,
+      "transports": [],
+      "wallMs": 126,
+      "wasmCallMs": 0
+    },
+    "fin_mirage390": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 1228144640,
+      "maxPythonHeapBytes": 3118202880,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 3251372032,
+      "transports": ["binary", "json"],
+      "wallMs": 332616,
+      "wasmCallMs": 107989
+    },
+    "fin_nuke415": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 1025638400,
+      "maxPythonHeapBytes": 2597322752,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 3138125824,
+      "transports": ["binary", "json"],
+      "wallMs": 330873,
+      "wasmCallMs": 93539
+    },
+    "fin_test60": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 213778432,
+      "maxPythonHeapBytes": 737542144,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1172160512,
+      "transports": ["binary", "json"],
+      "wallMs": 67233,
+      "wasmCallMs": 12917
+    },
+    "fin_trunc50": {
+      "calls": 0,
+      "errors": 0,
+      "inputs": [],
+      "maxInstanceBytes": 0,
+      "maxPythonHeapBytes": 0,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 408252416,
+      "transports": [],
+      "wallMs": 262,
+      "wasmCallMs": 0
+    },
+    "fin_trunc90": {
+      "calls": 0,
+      "errors": 0,
+      "inputs": [],
+      "maxInstanceBytes": 0,
+      "maxPythonHeapBytes": 0,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 401444864,
+      "transports": [],
+      "wallMs": 382,
+      "wasmCallMs": 0
+    },
+    "fin_zero4k_at40": {
+      "calls": 0,
+      "errors": 0,
+      "inputs": [],
+      "maxInstanceBytes": 0,
+      "maxPythonHeapBytes": 0,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 411058176,
+      "transports": [],
+      "wallMs": 243,
+      "wasmCallMs": 0
+    },
+    "json_cache112": {
+      "calls": 54,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 301268992,
+      "maxPythonHeapBytes": 436404224,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1693626368,
+      "transports": ["json"],
+      "wallMs": 218619,
+      "wasmCallMs": 164410
+    },
+    "json_test60": {
+      "calls": 58,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 233504768,
+      "maxPythonHeapBytes": 833945600,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1369907200,
+      "transports": ["json"],
+      "wallMs": 115620,
+      "wasmCallMs": 62376
+    },
+    "prof2bin_cache112": {
+      "calls": 11,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 244187136,
+      "maxPythonHeapBytes": 686817280,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1622454272,
+      "transports": ["binary", "json"],
+      "wallMs": 221077,
+      "wasmCallMs": 21348
+    },
+    "prof2bin_test60": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 217186304,
+      "maxPythonHeapBytes": 1096089600,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1545674752,
+      "transports": ["binary", "json"],
+      "wallMs": 200376,
+      "wasmCallMs": 12565
+    },
+    "prof2json_cache112": {
+      "calls": 54,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 301268992,
+      "maxPythonHeapBytes": 742195200,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 2112679936,
+      "transports": ["json"],
+      "wallMs": 342730,
+      "wasmCallMs": 129341
+    },
+    "prof2json_test60": {
+      "calls": 58,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 228982784,
+      "maxPythonHeapBytes": 1125384192,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1835188224,
+      "transports": ["json"],
+      "wallMs": 259895,
+      "wasmCallMs": 66070
+    },
+    "profbin_test60": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 228982784,
+      "maxPythonHeapBytes": 1096024064,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1558671360,
+      "transports": ["binary", "json"],
+      "wallMs": 219241,
+      "wasmCallMs": 25532
+    },
+    "profjson_test60": {
+      "calls": 58,
+      "errors": 0,
+      "inputs": ["preload"],
+      "maxInstanceBytes": 228982784,
+      "maxPythonHeapBytes": 1150222336,
+      "maxWindowBytes": 0,
+      "peakRssBytes": 1711804416,
+      "transports": ["json"],
+      "wallMs": 265415,
+      "wasmCallMs": 73018
+    },
+    "strm_cache112": {
+      "calls": 11,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 323682304,
+      "maxPythonHeapBytes": 340721664,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1134514176,
+      "transports": ["binary", "json"],
+      "wallMs": 71972,
+      "wasmCallMs": 21314
+    },
+    "strm_demo2_362": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 935329792,
+      "maxPythonHeapBytes": 1570045952,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 2193043456,
+      "transports": ["binary", "json"],
+      "wallMs": 254729,
+      "wasmCallMs": 86020
+    },
+    "strm_faceit266": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 870776832,
+      "maxPythonHeapBytes": 1453588480,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 2067406848,
+      "transports": ["binary", "json"],
+      "wallMs": 218722,
+      "wasmCallMs": 64734
+    },
+    "strm_mirage390": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 1545994240,
+      "maxPythonHeapBytes": 3118727168,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 3270504448,
+      "transports": ["binary", "json"],
+      "wallMs": 324910,
+      "wasmCallMs": 104023
+    },
+    "strm_nuke415": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 1336410112,
+      "maxPythonHeapBytes": 2186084352,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 2730954752,
+      "transports": ["binary", "json"],
+      "wallMs": 341003,
+      "wasmCallMs": 98255
+    },
+    "strm_test60": {
+      "calls": 14,
+      "errors": 0,
+      "inputs": ["stream"],
+      "maxInstanceBytes": 236912640,
+      "maxPythonHeapBytes": 737476608,
+      "maxWindowBytes": 8388608,
+      "peakRssBytes": 1192357888,
+      "transports": ["binary", "json"],
+      "wallMs": 66462,
+      "wasmCallMs": 13189
     }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 200.3999999994412,
-    "hashMs": 1427.300000000745,
-    "packagesMs": 4060.399999999441,
-    "pyodideMs": 2390.600000000559,
-    "runMs": 45026.299999999814,
-    "totalMs": 51743,
-    "wasmMs": 65.30000000074506
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 54182
   },
-  "c_budget512_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 28047436,
-    "peakWorkerUsedBytes": 18445048
-   },
-   "maxInstanceBytes": 249757696,
-   "memory": {
-    "afterSettle10sRendererBytes": 232665088,
-    "afterSettle10sTotalBytes": 902877184,
-    "idleTotalBytes": 859697152,
-    "peakRendererBytes": 2130272256,
-    "peakTotalBytes": 2803150848,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "budget=536870912",
-   "stageMemory": [
-    {
-     "atMs": 0,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 175,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2648.800000000745,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6720.9000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6775.200000001118,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6776.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 175,
-    "hashMs": 2442.5999999996275,
-    "packagesMs": 4072.0999999996275,
-    "pyodideMs": 2473.800000000745,
-    "runMs": 48872.39999999851,
-    "totalMs": 55647.59999999963,
-    "wasmMs": 54.30000000074506
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 59159
-  },
-  "c_cancel1500_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": {
-    "code": "CLIENT_CANCELLED",
-    "status": "error"
-   },
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 26766508,
-    "peakWorkerUsedBytes": 18171768
-   },
-   "maxInstanceBytes": 244187136,
-   "memory": {
-    "afterSettle10sRendererBytes": 227307520,
-    "afterSettle10sTotalBytes": 875532288,
-    "idleTotalBytes": 830418944,
-    "peakRendererBytes": 1708646400,
-    "peakTotalBytes": 2359369728,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0.2000000011175871,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 190.2000000011176,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2746.800000000745,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 7057.200000001118,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 7112.4000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 7113.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 190.2000000011176,
-    "hashMs": 2553.5,
-    "packagesMs": 4310.4000000003725,
-    "pyodideMs": 2556.5999999996275,
-    "runMs": 47861,
-    "totalMs": 54973.40000000037,
-    "wasmMs": 55.19999999925494
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 60198
-  },
-  "c_cancel20000_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": {
-    "code": "CLIENT_CANCELLED",
-    "status": "error"
-   },
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 27106732,
-    "peakWorkerUsedBytes": 23435272
-   },
-   "maxInstanceBytes": 249757696,
-   "memory": {
-    "afterSettle10sRendererBytes": 234942464,
-    "afterSettle10sTotalBytes": 906809344,
-    "idleTotalBytes": 859693056,
-    "peakRendererBytes": 1711366144,
-    "peakTotalBytes": 2385260544,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0.09999999962747097,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 130,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2502.199999999255,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6552.9000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6597.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6597.699999999255,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 130,
-    "hashMs": 2602.699999999255,
-    "packagesMs": 4050.7000000011176,
-    "pyodideMs": 2372.199999999255,
-    "runMs": 48412.699999999255,
-    "totalMs": 55009.79999999888,
-    "wasmMs": 44.19999999925494
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 78198
-  },
-  "c_cancel50000_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": {
-    "code": "CLIENT_CANCELLED",
-    "status": "error"
-   },
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 27211708,
-    "peakWorkerUsedBytes": 18351044
-   },
-   "maxInstanceBytes": 244187136,
-   "memory": {
-    "afterSettle10sRendererBytes": 232615936,
-    "afterSettle10sTotalBytes": 902619136,
-    "idleTotalBytes": 857714688,
-    "peakRendererBytes": 1709031424,
-    "peakTotalBytes": 2380038144,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 140.80000000074506,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2466,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6438.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6546.5999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6548.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 140.7000000011176,
-    "hashMs": 2458.5,
-    "packagesMs": 3972.5,
-    "pyodideMs": 2325.2999999988824,
-    "runMs": 47771.90000000037,
-    "totalMs": 54318.5,
-    "wasmMs": 108.09999999962747
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 107178
-  },
-  "c_cancel6000_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": {
-    "code": "CLIENT_CANCELLED",
-    "status": "error"
-   },
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 28568776,
-    "peakWorkerUsedBytes": 18466852
-   },
-   "maxInstanceBytes": 249626624,
-   "memory": {
-    "afterSettle10sRendererBytes": 242139136,
-    "afterSettle10sTotalBytes": 915533824,
-    "idleTotalBytes": 863080448,
-    "peakRendererBytes": 1717514240,
-    "peakTotalBytes": 2393006080,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0.09999999962747097,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 134.7999999988824,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2564.89999999851,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6863.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6914.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6915.299999998882,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 134.7999999988824,
-    "hashMs": 3141.5,
-    "packagesMs": 4298.10000000149,
-    "pyodideMs": 2430.0999999996275,
-    "runMs": 50238,
-    "totalMs": 57152.5,
-    "wasmMs": 51.5
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 67186
-  },
-  "c_default_nuke415_large": {
-   "code": "CLIENT_WASM_MEMORY_FAILURE",
-   "consoleErrors": 0,
-   "demoBytes": 415821339,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 3939484,
-    "peakWorkerUsedBytes": 18155748
-   },
-   "maxInstanceBytes": 0,
-   "memory": {
-    "afterSettle10sRendererBytes": 239702016,
-    "afterSettle10sTotalBytes": 913498112,
-    "idleTotalBytes": 858685440,
-    "peakRendererBytes": 4804096000,
-    "peakTotalBytes": 5484945408,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": null,
-   "query": "",
-   "stageMemory": null,
-   "status": "error",
-   "timings": null,
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 246218
-  },
-  "c_dig_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 24571728,
-    "peakWorkerUsedBytes": 18204044
-   },
-   "maxInstanceBytes": 244187136,
-   "memory": {
-    "afterSettle10sRendererBytes": 243572736,
-    "afterSettle10sTotalBytes": 914206720,
-    "idleTotalBytes": 859615232,
-    "peakRendererBytes": 1716510720,
-    "peakTotalBytes": 2391207936,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 190.29999999981374,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2665.2999999998137,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6682.0999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6732.799999999814,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6733.399999999441,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 190.19999999925494,
-    "hashMs": 2374.399999999441,
-    "packagesMs": 4016.7999999998137,
-    "pyodideMs": 2475.100000000559,
-    "runMs": 81587.79999999981,
-    "totalMs": 88320.59999999963,
-    "wasmMs": 50.700000000186265
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 91135
-  },
-  "c_dig_test60": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 60601900,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 35104240,
-    "peakWorkerUsedBytes": 18433348
-   },
-   "maxInstanceBytes": 212664320,
-   "memory": {
-    "afterSettle10sRendererBytes": 242470912,
-    "afterSettle10sTotalBytes": 912338944,
-    "idleTotalBytes": 849883136,
-    "peakRendererBytes": 1395552256,
-    "peakTotalBytes": 2067374080,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 736624640,
-   "query": "",
-   "stageMemory": [
-    {
-     "atMs": 0.10000000055879354,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 194.6000000005588,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2685.800000000745,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6928.600000000559,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6979.600000000559,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6980.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 194.6000000005588,
-    "hashMs": 1313.8999999994412,
-    "packagesMs": 4242.799999999814,
-    "pyodideMs": 2491.2000000001863,
-    "runMs": 71557.59999999963,
-    "totalMs": 78537.20000000019,
-    "wasmMs": 51
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 80190
-  },
-  "c_gc_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 28554532,
-    "peakWorkerUsedBytes": 18480644
-   },
-   "maxInstanceBytes": 244187136,
-   "memory": {
-    "afterSettle10sRendererBytes": 235253760,
-    "afterSettle10sTotalBytes": 898134016,
-    "idleTotalBytes": 848785408,
-    "peakRendererBytes": 1460436992,
-    "peakTotalBytes": 2125783040,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 799277056,
-   "query": "gc=1",
-   "stageMemory": [
-    {
-     "atMs": 0,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 165,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2783.4000000003725,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 7274.10000000149,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 7345.4000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 7346.60000000149,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 165,
-    "hashMs": 2626.7000000011176,
-    "packagesMs": 4490.700000001118,
-    "pyodideMs": 2618.4000000003725,
-    "runMs": 51705.40000000037,
-    "totalMs": 59050.800000000745,
-    "wasmMs": 71.29999999888241
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 62145
-  },
-  "c_gc_faceit266": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 266523128,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 32105344,
-    "peakWorkerUsedBytes": 18091884
-   },
-   "maxInstanceBytes": 760807424,
-   "memory": {
-    "afterSettle10sRendererBytes": 226856960,
-    "afterSettle10sTotalBytes": 893382656,
-    "idleTotalBytes": 852361216,
-    "peakRendererBytes": 3207401472,
-    "peakTotalBytes": 3876675584,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 1576140800,
-   "query": "budget=none&gc=1",
-   "stageMemory": [
-    {
-     "atMs": 0,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 181,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2571.7000000011176,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6763.60000000149,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6816.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6817.4000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 181,
-    "hashMs": 5902.0999999996275,
-    "packagesMs": 4191.9000000003725,
-    "pyodideMs": 2390.7000000011176,
-    "runMs": 162443.1000000015,
-    "totalMs": 169259.6000000015,
-    "wasmMs": 52.899999998509884
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 176224
-  },
-  "c_gc_nuke415": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 415821339,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 31657224,
-    "peakWorkerUsedBytes": 18484132
-   },
-   "maxInstanceBytes": 1026555904,
-   "memory": {
-    "afterSettle10sRendererBytes": 239779840,
-    "afterSettle10sTotalBytes": 890662912,
-    "idleTotalBytes": 830234624,
-    "peakRendererBytes": 4311838720,
-    "peakTotalBytes": 4970082304,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 2597978112,
-   "query": "budget=none&gc=1",
-   "stageMemory": [
-    {
-     "atMs": 0.19999999925494194,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 187.19999999925494,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2987.7999999988824,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 7199.699999999255,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 7250.89999999851,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 7251.699999999255,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 187.19999999925494,
-    "hashMs": 9076.300000000745,
-    "packagesMs": 4211.9000000003725,
-    "pyodideMs": 2800.5999999996275,
-    "runMs": 249830.70000000112,
-    "totalMs": 257081.59999999963,
-    "wasmMs": 51.19999999925494
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 267282
-  },
-  "c_jsonpre_cache112": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 112183291,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 28742892,
-    "peakWorkerUsedBytes": 239749772
-   },
-   "maxInstanceBytes": 301268992,
-   "memory": {
-    "afterSettle10sRendererBytes": 241340416,
-    "afterSettle10sTotalBytes": 915595264,
-    "idleTotalBytes": 860065792,
-    "peakRendererBytes": 1855197184,
-    "peakTotalBytes": 2532638720,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 1140588544,
-   "query": "transport=json&input=preload&budget=none",
-   "stageMemory": [
-    {
-     "atMs": 0.09999999962747097,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 181.09999999962747,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2557.5999999996275,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6644.4000000003725,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6696.700000000186,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6697.5,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 181.09999999962747,
-    "hashMs": 2416.899999999441,
-    "packagesMs": 4086.7000000001863,
-    "pyodideMs": 2376.5,
-    "runMs": 144029.2000000002,
-    "totalMs": 150725.90000000037,
-    "wasmMs": 52.40000000037253
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 154201
-  },
-  "c_jsonpre_nuke415": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 415821339,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 34187800,
-    "peakWorkerUsedBytes": 563341624
-   },
-   "maxInstanceBytes": 1268252672,
-   "memory": {
-    "afterSettle10sRendererBytes": 253521920,
-    "afterSettle10sTotalBytes": 928231424,
-    "idleTotalBytes": 860221440,
-    "peakRendererBytes": 5519486976,
-    "peakTotalBytes": 6207893504,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 2854682624,
-   "query": "transport=json&input=preload&budget=none",
-   "stageMemory": [
-    {
-     "atMs": 0,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 183.89999999850988,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2621.39999999851,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6407.699999999255,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6462.39999999851,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6463,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 183.89999999850988,
-    "hashMs": 8659,
-    "packagesMs": 3786.300000000745,
-    "pyodideMs": 2437.5,
-    "runMs": 513594.7000000011,
-    "totalMs": 520057.0999999996,
-    "wasmMs": 54.69999999925494
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 529344
-  },
-  "c_jsonpre_test60": {
-   "code": null,
-   "consoleErrors": 0,
-   "demoBytes": 60601900,
-   "firstRun": null,
-   "host": {
-    "cpus": 2,
-    "memGiB": 7.8,
-    "platform": "linux 6.18.44-fc-v1607"
-   },
-   "jsHeap": {
-    "peakPageUsedBytes": 32770988,
-    "peakWorkerUsedBytes": 179666524
-   },
-   "maxInstanceBytes": 235601920,
-   "memory": {
-    "afterSettle10sRendererBytes": 227110912,
-    "afterSettle10sTotalBytes": 874393600,
-    "idleTotalBytes": 827760640,
-    "peakRendererBytes": 1541763072,
-    "peakTotalBytes": 2192756736,
-    "processesAfter": 8
-   },
-   "memoryMethod": "Linux /proc VmRSS of every Chrome process of the run profile, 100 ms sampling",
-   "pyodideHeapBytes": 833486848,
-   "query": "transport=json&input=preload&budget=none",
-   "stageMemory": [
-    {
-     "atMs": 1,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "ASSETS"
-    },
-    {
-     "atMs": 189.90000000037253,
-     "memory": {
-      "pythonHeapBytes": null,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PYODIDE"
-    },
-    {
-     "atMs": 2622.7999999998137,
-     "memory": {
-      "pythonHeapBytes": 31457280,
-      "workerJsHeapBytes": null
-     },
-     "stage": "PACKAGES"
-    },
-    {
-     "atMs": 6551.5999999996275,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "WASM"
-    },
-    {
-     "atMs": 6603.799999999814,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "MOUNT"
-    },
-    {
-     "atMs": 6604.700000000186,
-     "memory": {
-      "pythonHeapBytes": 78512128,
-      "workerJsHeapBytes": null
-     },
-     "stage": "RUN"
-    }
-   ],
-   "status": "done",
-   "timings": {
-    "assetsMs": 189.90000000037253,
-    "hashMs": 1354.5,
-    "packagesMs": 3928.7999999998137,
-    "pyodideMs": 2432.899999999441,
-    "runMs": 90880.40000000037,
-    "totalMs": 97484.20000000019,
-    "wasmMs": 52.200000000186265
-   },
-   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-   "wallMs": 99275
-  }
- },
- "comparisons": {
-  "bin_vs_audit_test60": {
-   "counts": {
-    "combatEvents": 1802,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 38,
-    "players": 10,
-    "rounds": 10,
-    "utilityEvents": 281
-   },
-   "environmentDifferences": 0,
-   "leafCellsCompared": 214575,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "preload_strm_cache112": {
-   "counts": {
-    "combatEvents": 1975,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 22,
-    "players": 0,
-    "rounds": 11,
-    "utilityEvents": 144
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 188810,
-   "sameFailure": false,
-   "semanticDifferencePaths": {
-    "$.hot.parser.build_revision": 1
-   },
-   "semanticDifferences": 1,
-   "verdict": "DIFFERENT"
-  },
-  "preload_strm_test60": {
-   "counts": {
-    "combatEvents": 1802,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 38,
-    "players": 10,
-    "rounds": 10,
-    "utilityEvents": 281
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 214575,
-   "sameFailure": false,
-   "semanticDifferencePaths": {
-    "$.hot.parser.build_revision": 1
-   },
-   "semanticDifferences": 1,
-   "verdict": "DIFFERENT"
-  },
-  "ref_chrome_cache112": {
-   "counts": {
-    "combatEvents": 1975,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 22,
-    "players": 0,
-    "rounds": 11,
-    "utilityEvents": 144
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 188810,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_chrome_test60": {
-   "counts": {
-    "combatEvents": 1802,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 38,
-    "players": 10,
-    "rounds": 10,
-    "utilityEvents": 281
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 214575,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_faudit_cache112": {
-   "counts": {
-    "combatEvents": 1975,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 22,
-    "players": 0,
-    "rounds": 11,
-    "utilityEvents": 144
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 188810,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_faudit_test60": {
-   "counts": {
-    "combatEvents": 1802,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 38,
-    "players": 10,
-    "rounds": 10,
-    "utilityEvents": 281
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 214575,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_bitflip64": {
-   "counts": {
-    "combatEvents": 0,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 0,
-    "players": 0,
-    "rounds": 0,
-    "utilityEvents": 0
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 1372,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_cache112": {
-   "counts": {
-    "combatEvents": 1975,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 22,
-    "players": 0,
-    "rounds": 11,
-    "utilityEvents": 144
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 188810,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_demo2_362": {
-   "counts": {
-    "combatEvents": 5103,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 87,
-    "players": 10,
-    "rounds": 28,
-    "utilityEvents": 1092
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 225469,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_faceit266": {
-   "counts": {
-    "combatEvents": 4358,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 66,
-    "players": 10,
-    "rounds": 23,
-    "utilityEvents": 846
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 216496,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_header16": {
-   "counts": {
-    "combatEvents": 0,
-    "hotSections": [],
-    "objectiveEvents": 0,
-    "players": 0,
-    "rounds": 0,
-    "utilityEvents": 0
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": "CorruptedDemoError",
-    "cpython": "CorruptedDemoError"
-   },
-   "leafCellsCompared": 3,
-   "sameFailure": true,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "NOT_COMPARABLE"
-  },
-  "ref_fin_magic8": {
-   "counts": {
-    "combatEvents": 0,
-    "hotSections": [],
-    "objectiveEvents": 0,
-    "players": 0,
-    "rounds": 0,
-    "utilityEvents": 0
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": "CorruptedDemoError",
-    "cpython": "CorruptedDemoError"
-   },
-   "leafCellsCompared": 3,
-   "sameFailure": true,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "NOT_COMPARABLE"
-  },
-  "ref_fin_mirage390": {
-   "counts": {
-    "combatEvents": 7872,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 125,
-    "players": 10,
-    "rounds": 34,
-    "utilityEvents": 1287
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 248746,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_nuke415": {
-   "counts": {
-    "combatEvents": 4201,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 71,
-    "players": 10,
-    "rounds": 24,
-    "utilityEvents": 1282
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 217799,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_test60": {
-   "counts": {
-    "combatEvents": 1802,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 38,
-    "players": 10,
-    "rounds": 10,
-    "utilityEvents": 281
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 214575,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_fin_trunc50": {
-   "counts": {
-    "combatEvents": 0,
-    "hotSections": [],
-    "objectiveEvents": 0,
-    "players": 0,
-    "rounds": 0,
-    "utilityEvents": 0
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": "CorruptedDemoError",
-    "cpython": "CorruptedDemoError"
-   },
-   "leafCellsCompared": 3,
-   "sameFailure": true,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "NOT_COMPARABLE"
-  },
-  "ref_fin_trunc90": {
-   "counts": {
-    "combatEvents": 0,
-    "hotSections": [],
-    "objectiveEvents": 0,
-    "players": 0,
-    "rounds": 0,
-    "utilityEvents": 0
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": "CorruptedDemoError",
-    "cpython": "CorruptedDemoError"
-   },
-   "leafCellsCompared": 3,
-   "sameFailure": true,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "NOT_COMPARABLE"
-  },
-  "ref_fin_zero4k_at40": {
-   "counts": {
-    "combatEvents": 0,
-    "hotSections": [],
-    "objectiveEvents": 0,
-    "players": 0,
-    "rounds": 0,
-    "utilityEvents": 0
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": "CorruptedDemoError",
-    "cpython": "CorruptedDemoError"
-   },
-   "leafCellsCompared": 3,
-   "sameFailure": true,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "NOT_COMPARABLE"
-  },
-  "ref_strm_cache112": {
-   "counts": {
-    "combatEvents": 1975,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 22,
-    "players": 0,
-    "rounds": 11,
-    "utilityEvents": 144
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 188810,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_strm_demo2_362": {
-   "counts": {
-    "combatEvents": 5103,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 87,
-    "players": 10,
-    "rounds": 28,
-    "utilityEvents": 1092
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 225469,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_strm_faceit266": {
-   "counts": {
-    "combatEvents": 4358,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 66,
-    "players": 10,
-    "rounds": 23,
-    "utilityEvents": 846
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 216496,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_strm_mirage390": {
-   "counts": {
-    "combatEvents": 7872,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 125,
-    "players": 10,
-    "rounds": 34,
-    "utilityEvents": 1287
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 248746,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_strm_nuke415": {
-   "counts": {
-    "combatEvents": 4201,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 71,
-    "players": 10,
-    "rounds": 24,
-    "utilityEvents": 1282
-   },
-   "environmentDifferences": 0,
-   "errorTypes": {
-    "browser": null,
-    "cpython": null
-   },
-   "leafCellsCompared": 217799,
-   "sameFailure": false,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  },
-  "ref_strm_test60": {
-   "counts": {
-    "combatEvents": 1802,
-    "hotSections": [
-     "aim_observations",
-     "combat_events",
-     "contract_version",
-     "demo",
-     "economy_snapshots",
-     "header",
-     "match_end_evidence",
-     "objective_events",
-     "parser",
-     "players",
-     "position_snapshots",
-     "provenance",
-     "quality",
-     "round_trajectories",
-     "rounds",
-     "schema_version",
-     "utility_events",
-     "warnings"
-    ],
-    "objectiveEvents": 38,
-    "players": 10,
-    "rounds": 10,
-    "utilityEvents": 281
-   },
-   "environmentDifferences": 0,
-   "leafCellsCompared": 214575,
-   "semanticDifferencePaths": {},
-   "semanticDifferences": 0,
-   "verdict": "EQUIVALENT"
-  }
- },
- "contract": {
-  "cache112": {
-   "contractGate": {
-    "code": "VALIDATION_ERROR",
-    "failedAt": "validateCanonicalMatch",
-    "ok": false
-   },
-   "counts": {
-    "canonicalEvents": null,
-    "canonicalParticipants": null,
-    "canonicalRoundPlayers": null,
-    "canonicalRounds": null,
-    "playersWithMetrics": 0
-   },
-   "digests": null,
-   "duplicateDetected": true,
-   "envelope": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "gaps": [
-    "job_id / message_id / attempt_number / worker_id (durable claim identity)",
-    "upload_id (the browser runner uses the placeholder 'browser-local')",
-    "user_id / storage prefix {user}/{upload}/attempt-{n}",
-    "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
-    "server parser identity (deployed revision/build revision) and execution attestation"
-   ],
-   "integrity": null,
-   "productionGate": {
-    "code": "PARSER_IDENTITY_MISMATCH",
-    "failedAt": "assertHotDemoPayload",
-    "ok": false
-   },
-   "referenceChain": {
-    "code": "VALIDATION_ERROR",
-    "ok": false
-   },
-   "verdict": "NOT_COMPARABLE"
-  },
-  "demo2_362": {
-   "contractGate": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "counts": {
-    "canonicalEvents": 6002,
-    "canonicalParticipants": 10,
-    "canonicalRoundPlayers": 280,
-    "canonicalRounds": 28,
-    "playersWithMetrics": 10
-   },
-   "digests": {
-    "canonical": [
-     "c805d3f1764b739cef3cd4e0d64b6db4406030d32690496898cdad6127756ad8",
-     "c805d3f1764b739cef3cd4e0d64b6db4406030d32690496898cdad6127756ad8"
-    ],
-    "integrity": [
-     "4b698a2fa8a44a86ebfa5dd425c7d7f2b8eaf280a768818e235e703c68d0989e",
-     "4b698a2fa8a44a86ebfa5dd425c7d7f2b8eaf280a768818e235e703c68d0989e"
-    ],
-    "metrics": [
-     "c4b03113043fd56a381d42d0e33dc4ab5e2a5281c612bdcbe3d324395fe561bd",
-     "c4b03113043fd56a381d42d0e33dc4ab5e2a5281c612bdcbe3d324395fe561bd"
-    ]
-   },
-   "duplicateDetected": true,
-   "envelope": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "gaps": [
-    "job_id / message_id / attempt_number / worker_id (durable claim identity)",
-    "upload_id (the browser runner uses the placeholder 'browser-local')",
-    "user_id / storage prefix {user}/{upload}/attempt-{n}",
-    "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
-    "server parser identity (deployed revision/build revision) and execution attestation"
-   ],
-   "integrity": {
-    "eligible": true,
-    "status": "MATCH_COMPLETED"
-   },
-   "productionGate": {
-    "code": "PARSER_IDENTITY_MISMATCH",
-    "failedAt": "assertHotDemoPayload",
-    "ok": false
-   },
-   "referenceChain": {
-    "code": null,
-    "ok": true
-   },
-   "verdict": "EQUIVALENT"
-  },
-  "faceit266": {
-   "contractGate": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "counts": {
-    "canonicalEvents": 5073,
-    "canonicalParticipants": 10,
-    "canonicalRoundPlayers": 230,
-    "canonicalRounds": 23,
-    "playersWithMetrics": 10
-   },
-   "digests": {
-    "canonical": [
-     "7d7e9ec875c67734e5bcbea26fa310efafa3c879bcb3b6df42a35c2c42a2a0b6",
-     "7d7e9ec875c67734e5bcbea26fa310efafa3c879bcb3b6df42a35c2c42a2a0b6"
-    ],
-    "integrity": [
-     "3124d98061dc2b1d241d0fccd97c04848ebdde7c5ce52ec0a6e18535b18ac6ed",
-     "3124d98061dc2b1d241d0fccd97c04848ebdde7c5ce52ec0a6e18535b18ac6ed"
-    ],
-    "metrics": [
-     "8044232596f15466f341b62e82b54d65d2af9efe5d2eb0206c36d05a655a1884",
-     "8044232596f15466f341b62e82b54d65d2af9efe5d2eb0206c36d05a655a1884"
-    ]
-   },
-   "duplicateDetected": true,
-   "envelope": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "gaps": [
-    "job_id / message_id / attempt_number / worker_id (durable claim identity)",
-    "upload_id (the browser runner uses the placeholder 'browser-local')",
-    "user_id / storage prefix {user}/{upload}/attempt-{n}",
-    "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
-    "server parser identity (deployed revision/build revision) and execution attestation"
-   ],
-   "integrity": {
-    "eligible": true,
-    "status": "MATCH_COMPLETED"
-   },
-   "productionGate": {
-    "code": "PARSER_IDENTITY_MISMATCH",
-    "failedAt": "assertHotDemoPayload",
-    "ok": false
-   },
-   "referenceChain": {
-    "code": null,
-    "ok": true
-   },
-   "verdict": "EQUIVALENT"
-  },
-  "mirage390": {
-   "contractGate": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "counts": {
-    "canonicalEvents": 8933,
-    "canonicalParticipants": 10,
-    "canonicalRoundPlayers": 337,
-    "canonicalRounds": 34,
-    "playersWithMetrics": 10
-   },
-   "digests": {
-    "canonical": [
-     "63c7f670a7120712ccd39c6f972521e7c5b1b2ba699dd60bc7792d0bced593bd",
-     "63c7f670a7120712ccd39c6f972521e7c5b1b2ba699dd60bc7792d0bced593bd"
-    ],
-    "integrity": [
-     "d31c26c8b0d4cb5ee8aee00221cb0bef400f5094bde8fc92b235faecabf38dae",
-     "d31c26c8b0d4cb5ee8aee00221cb0bef400f5094bde8fc92b235faecabf38dae"
-    ],
-    "metrics": [
-     "c1092d44666d3d5baa2688627608b98b9fd081760ed054e4b6318d1f140824c3",
-     "c1092d44666d3d5baa2688627608b98b9fd081760ed054e4b6318d1f140824c3"
-    ]
-   },
-   "duplicateDetected": true,
-   "envelope": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "gaps": [
-    "job_id / message_id / attempt_number / worker_id (durable claim identity)",
-    "upload_id (the browser runner uses the placeholder 'browser-local')",
-    "user_id / storage prefix {user}/{upload}/attempt-{n}",
-    "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
-    "server parser identity (deployed revision/build revision) and execution attestation"
-   ],
-   "integrity": {
-    "eligible": true,
-    "status": "MATCH_COMPLETED"
-   },
-   "productionGate": {
-    "code": "PARSER_IDENTITY_MISMATCH",
-    "failedAt": "assertHotDemoPayload",
-    "ok": false
-   },
-   "referenceChain": {
-    "code": null,
-    "ok": true
-   },
-   "verdict": "EQUIVALENT"
-  },
-  "nuke415": {
-   "contractGate": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "counts": {
-    "canonicalEvents": 4772,
-    "canonicalParticipants": 10,
-    "canonicalRoundPlayers": 240,
-    "canonicalRounds": 24,
-    "playersWithMetrics": 10
-   },
-   "digests": {
-    "canonical": [
-     "431d7ec1e75ae613e2f036988f9659a4bade9ba859e1306423e1611841a1474c",
-     "431d7ec1e75ae613e2f036988f9659a4bade9ba859e1306423e1611841a1474c"
-    ],
-    "integrity": [
-     "c2793dc1d31fd5e35909adcdcea3e00b10e5ca19b6ea0260a70634946455091b",
-     "c2793dc1d31fd5e35909adcdcea3e00b10e5ca19b6ea0260a70634946455091b"
-    ],
-    "metrics": [
-     "baf8174951244a41cfb2eb704e4a02ef017e3255919ac3e7ef28d655da735f8c",
-     "baf8174951244a41cfb2eb704e4a02ef017e3255919ac3e7ef28d655da735f8c"
-    ]
-   },
-   "duplicateDetected": true,
-   "envelope": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "gaps": [
-    "job_id / message_id / attempt_number / worker_id (durable claim identity)",
-    "upload_id (the browser runner uses the placeholder 'browser-local')",
-    "user_id / storage prefix {user}/{upload}/attempt-{n}",
-    "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
-    "server parser identity (deployed revision/build revision) and execution attestation"
-   ],
-   "integrity": {
-    "eligible": false,
-    "status": "MATCH_LIFECYCLE_INCONSISTENT"
-   },
-   "productionGate": {
-    "code": "PARSER_IDENTITY_MISMATCH",
-    "failedAt": "assertHotDemoPayload",
-    "ok": false
-   },
-   "referenceChain": {
-    "code": null,
-    "ok": true
-   },
-   "verdict": "EQUIVALENT"
-  },
-  "test60": {
-   "contractGate": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "counts": {
-    "canonicalEvents": 2050,
-    "canonicalParticipants": 10,
-    "canonicalRoundPlayers": 99,
-    "canonicalRounds": 10,
-    "playersWithMetrics": 10
-   },
-   "digests": {
-    "canonical": [
-     "0f9a7b592819011858b58c616fbb5307e7a30828b7c5bf0af82fae7d14098b48",
-     "0f9a7b592819011858b58c616fbb5307e7a30828b7c5bf0af82fae7d14098b48"
-    ],
-    "integrity": [
-     "572585523ea663f7d4cacac5006a1c7c8d00f77910410790b64d27793eee3cc8",
-     "572585523ea663f7d4cacac5006a1c7c8d00f77910410790b64d27793eee3cc8"
-    ],
-    "metrics": [
-     "b9ed5ff38cfbd9e67dab2fdcd541cbfe073640d1df412c9008cce5f638f0f71b",
-     "b9ed5ff38cfbd9e67dab2fdcd541cbfe073640d1df412c9008cce5f638f0f71b"
-    ]
-   },
-   "duplicateDetected": true,
-   "envelope": {
-    "code": null,
-    "failedAt": null,
-    "ok": true
-   },
-   "gaps": [
-    "job_id / message_id / attempt_number / worker_id (durable claim identity)",
-    "upload_id (the browser runner uses the placeholder 'browser-local')",
-    "user_id / storage prefix {user}/{upload}/attempt-{n}",
-    "RAW artifact: artifact_id, manifest_storage_path, root_digest, chunks, totals",
-    "server parser identity (deployed revision/build revision) and execution attestation"
-   ],
-   "integrity": {
-    "eligible": true,
-    "status": "MATCH_SURRENDER_COMPLETED"
-   },
-   "productionGate": {
-    "code": "PARSER_IDENTITY_MISMATCH",
-    "failedAt": "assertHotDemoPayload",
-    "ok": false
-   },
-   "referenceChain": {
-    "code": null,
-    "ok": true
-   },
-   "verdict": "EQUIVALENT"
-  }
- },
- "node": {
-  "audit_cache112": {
-   "calls": 104,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 301268992,
-   "maxPythonHeapBytes": 431947776,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1557000192,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 348708,
-   "wasmCallMs": 293104
-  },
-  "audit_test60": {
-   "calls": 112,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 228982784,
-   "maxPythonHeapBytes": 748421120,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1525121024,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 182849,
-   "wasmCallMs": 127344
-  },
-  "bin_cache112": {
-   "calls": 11,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 301268992,
-   "maxPythonHeapBytes": 340721664,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1139707904,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 83005,
-   "wasmCallMs": 32834
-  },
-  "bin_test60": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 230162432,
-   "maxPythonHeapBytes": 737411072,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1207701504,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 65498,
-   "wasmCallMs": 15468
-  },
-  "faudit_cache112": {
-   "calls": 105,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 247398400,
-   "maxPythonHeapBytes": 432078848,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1507856384,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 285521,
-   "wasmCallMs": 229163
-  },
-  "faudit_test60": {
-   "calls": 113,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 212664320,
-   "maxPythonHeapBytes": 748486656,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1496293376,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 171107,
-   "wasmCallMs": 111195
-  },
-  "fin_bitflip64": {
-   "calls": 86,
-   "errors": 85,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 19202048,
-   "maxPythonHeapBytes": 54460416,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 535269376,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 14667,
-   "wasmCallMs": 13260
-  },
-  "fin_cache112": {
-   "calls": 11,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 244056064,
-   "maxPythonHeapBytes": 340721664,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1149558784,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 72308,
-   "wasmCallMs": 21288
-  },
-  "fin_demo2_362": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 810090496,
-   "maxPythonHeapBytes": 1570045952,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 2209005568,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 263909,
-   "wasmCallMs": 89247
-  },
-  "fin_faceit266": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 743243776,
-   "maxPythonHeapBytes": 1453785088,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 2061840384,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 221267,
-   "wasmCallMs": 66416
-  },
-  "fin_header16": {
-   "calls": 0,
-   "errors": 0,
-   "inputs": [],
-   "maxInstanceBytes": 0,
-   "maxPythonHeapBytes": 0,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 387145728,
-   "transports": [],
-   "wallMs": 127,
-   "wasmCallMs": 0
-  },
-  "fin_magic8": {
-   "calls": 0,
-   "errors": 0,
-   "inputs": [],
-   "maxInstanceBytes": 0,
-   "maxPythonHeapBytes": 0,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 378052608,
-   "transports": [],
-   "wallMs": 126,
-   "wasmCallMs": 0
-  },
-  "fin_mirage390": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 1228144640,
-   "maxPythonHeapBytes": 3118202880,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 3251372032,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 332616,
-   "wasmCallMs": 107989
-  },
-  "fin_nuke415": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 1025638400,
-   "maxPythonHeapBytes": 2597322752,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 3138125824,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 330873,
-   "wasmCallMs": 93539
-  },
-  "fin_test60": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 213778432,
-   "maxPythonHeapBytes": 737542144,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1172160512,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 67233,
-   "wasmCallMs": 12917
-  },
-  "fin_trunc50": {
-   "calls": 0,
-   "errors": 0,
-   "inputs": [],
-   "maxInstanceBytes": 0,
-   "maxPythonHeapBytes": 0,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 408252416,
-   "transports": [],
-   "wallMs": 262,
-   "wasmCallMs": 0
-  },
-  "fin_trunc90": {
-   "calls": 0,
-   "errors": 0,
-   "inputs": [],
-   "maxInstanceBytes": 0,
-   "maxPythonHeapBytes": 0,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 401444864,
-   "transports": [],
-   "wallMs": 382,
-   "wasmCallMs": 0
-  },
-  "fin_zero4k_at40": {
-   "calls": 0,
-   "errors": 0,
-   "inputs": [],
-   "maxInstanceBytes": 0,
-   "maxPythonHeapBytes": 0,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 411058176,
-   "transports": [],
-   "wallMs": 243,
-   "wasmCallMs": 0
-  },
-  "json_cache112": {
-   "calls": 54,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 301268992,
-   "maxPythonHeapBytes": 436404224,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1693626368,
-   "transports": [
-    "json"
-   ],
-   "wallMs": 218619,
-   "wasmCallMs": 164410
-  },
-  "json_test60": {
-   "calls": 58,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 233504768,
-   "maxPythonHeapBytes": 833945600,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1369907200,
-   "transports": [
-    "json"
-   ],
-   "wallMs": 115620,
-   "wasmCallMs": 62376
-  },
-  "prof2bin_cache112": {
-   "calls": 11,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 244187136,
-   "maxPythonHeapBytes": 686817280,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1622454272,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 221077,
-   "wasmCallMs": 21348
-  },
-  "prof2bin_test60": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 217186304,
-   "maxPythonHeapBytes": 1096089600,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1545674752,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 200376,
-   "wasmCallMs": 12565
-  },
-  "prof2json_cache112": {
-   "calls": 54,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 301268992,
-   "maxPythonHeapBytes": 742195200,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 2112679936,
-   "transports": [
-    "json"
-   ],
-   "wallMs": 342730,
-   "wasmCallMs": 129341
-  },
-  "prof2json_test60": {
-   "calls": 58,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 228982784,
-   "maxPythonHeapBytes": 1125384192,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1835188224,
-   "transports": [
-    "json"
-   ],
-   "wallMs": 259895,
-   "wasmCallMs": 66070
-  },
-  "profbin_test60": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 228982784,
-   "maxPythonHeapBytes": 1096024064,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1558671360,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 219241,
-   "wasmCallMs": 25532
-  },
-  "profjson_test60": {
-   "calls": 58,
-   "errors": 0,
-   "inputs": [
-    "preload"
-   ],
-   "maxInstanceBytes": 228982784,
-   "maxPythonHeapBytes": 1150222336,
-   "maxWindowBytes": 0,
-   "peakRssBytes": 1711804416,
-   "transports": [
-    "json"
-   ],
-   "wallMs": 265415,
-   "wasmCallMs": 73018
-  },
-  "strm_cache112": {
-   "calls": 11,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 323682304,
-   "maxPythonHeapBytes": 340721664,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1134514176,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 71972,
-   "wasmCallMs": 21314
-  },
-  "strm_demo2_362": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 935329792,
-   "maxPythonHeapBytes": 1570045952,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 2193043456,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 254729,
-   "wasmCallMs": 86020
-  },
-  "strm_faceit266": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 870776832,
-   "maxPythonHeapBytes": 1453588480,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 2067406848,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 218722,
-   "wasmCallMs": 64734
-  },
-  "strm_mirage390": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 1545994240,
-   "maxPythonHeapBytes": 3118727168,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 3270504448,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 324910,
-   "wasmCallMs": 104023
-  },
-  "strm_nuke415": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 1336410112,
-   "maxPythonHeapBytes": 2186084352,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 2730954752,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 341003,
-   "wasmCallMs": 98255
-  },
-  "strm_test60": {
-   "calls": 14,
-   "errors": 0,
-   "inputs": [
-    "stream"
-   ],
-   "maxInstanceBytes": 236912640,
-   "maxPythonHeapBytes": 737476608,
-   "maxWindowBytes": 8388608,
-   "peakRssBytes": 1192357888,
-   "transports": [
-    "binary",
-    "json"
-   ],
-   "wallMs": 66462,
-   "wasmCallMs": 13189
-  }
- },
- "note": "Counts, digests, timings and memory only; no demo, player name or SteamID. Raw run files stay on the laboratory machine (/tmp/bp/h1).",
- "referenceEnvironment": {
-  "demoparser2": "0.42.2",
-  "httpx": "0.28.1",
-  "implementation": "CPython",
-  "numpy": "2.5.4",
-  "pandas": "3.1.1",
-  "polars": "2.1.0",
-  "pyarrow": "26.0.1",
-  "python": "3.12.3"
- },
- "schema": "cs2pro.browser-parser-hardening-evidence/1"
+  "note": "Counts, digests, timings and memory only; no demo, player name or SteamID. Raw run files stay on the laboratory machine (/tmp/bp/h1).",
+  "referenceEnvironment": {
+    "demoparser2": "0.42.2",
+    "httpx": "0.28.1",
+    "implementation": "CPython",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "polars": "2.1.0",
+    "pyarrow": "26.0.1",
+    "python": "3.12.3"
+  },
+  "schema": "cs2pro.browser-parser-hardening-evidence/1"
 }

@@ -74,8 +74,8 @@ export const BROWSER_OFFICIAL_WASM_PATH = "/browser-official/demoparser2/0.42.2/
 export const BROWSER_OFFICIAL_BINDING_SHA256 =
   "b3e99c939bb1ae1cc9e73cb96bdb903afd8f5068aa63dd49640016eff29ac919" as const;
 export const BROWSER_OFFICIAL_WASM_SHA256 =
-  "f7f290af1622494fb7332b168e957fba8e5fdf2bdc0fc877b10bfbea981073ee" as const;
-export const BROWSER_OFFICIAL_WASM_BYTES = 3_448_707 as const;
+  "bf6e0d34c45a58a4bc02702197335ddfaeda54203630add7e370434c0cffa6bc" as const;
+export const BROWSER_OFFICIAL_WASM_BYTES = 3_450_249 as const;
 
 /** Pyodide release used by the runner (CPython 3.14.2 on Emscripten). */
 export const PYODIDE_VERSION = "314.0.8" as const;
@@ -119,6 +119,12 @@ export const PYODIDE_RUNTIME_ASSETS: readonly PinnedAsset[] = [
     bytes: 119077,
   },
 ];
+/**
+ * pyodide.asm.mjs after the in-memory heap-cap patch (browserOfficial.heapCap.ts) of the
+ * pinned upstream file above: 65 bytes longer, one definition changed.
+ */
+export const PYODIDE_ASM_HEAP_CAP_SHA256 =
+  "3314f0a57a81cee66636561cf29d455cb253d7bcbc9acaa23230627b8f2dfeca" as const;
 /** Wheels from the Pyodide 314.0.8 release (sha256 equal to its pyodide-lock.json). */
 export const PYODIDE_PACKAGE_WHEELS: readonly PinnedAsset[] = [
   {
@@ -189,4 +195,6 @@ export const BRIDGE_LIMITS = {
   resultBytes: 512 * 1024 * 1024,
   /** Event names in one batched parseEventFrames call. */
   batchEvents: 1_024,
+  /** "bounded" instance policy: largest demoparser2 instance kept for the next call. */
+  reuseInstanceBytes: 256 * 1024 * 1024,
 } as const;
