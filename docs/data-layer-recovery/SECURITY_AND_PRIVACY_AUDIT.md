@@ -27,6 +27,7 @@
 | --- | --- | --- |
 | 22 | Test of the guard: `BEGIN TRANSACTION READ ONLY; SELECT current_setting('transaction_read_only') …; COMMIT;` | it returned `on`. From then on every query ran inside a READ ONLY transaction. |
 | 23–25 | M1: `md5(prosrc)`, whitespace/comment-insensitive md5s and attributes (volatility, `SECURITY DEFINER`, `search_path`) of the 36 divergent functions | catalog `SELECT`, READ ONLY. No function text was read. |
+| 26 | Autopilot mission (2026-12-12): one summary query (database size, migration count, objects, cron job count, buckets and object totals, jobs by status, queue counts, auth user bucket and providers, MFA count, auth/storage schema versions) | catalog and aggregate `SELECT` inside `BEGIN TRANSACTION READ ONLY`. No user row, e-mail or secret value was read. |
 
 **Not done:** no `INSERT`, `UPDATE`, `DELETE`, DDL, `pgmq.send/read/pop/archive`, export, backup, restore or Storage access. No message was sent to the Lovable agent.
 
@@ -70,3 +71,10 @@ None in this mission. The empty project `br-a5-recovery-drill-temp` is untouched
 | A restored copy holds the production scheduler secret and personal data | certain during A2 | high | It stays on the owner's machine, in a `--network none` container. `post-restore-check` reports presence only. The database is dropped after the drill. |
 | Restore errors could echo row values | possible | medium | Errors are redacted (key values, `DETAIL`/`CONTEXT` lines, e-mails, long literals) before any report |
 | Vault secrets not portable | certain | medium | Owner re-creates secrets after a project move (A1 + Lovable secrets) |
+
+## Autopilot mission addendum (2026-12-12)
+
+- `a2/autopilot.py` never reads, stores or prints production credentials. If `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `SUPABASE_DB_URL`, `DEMO_PIPELINE_BRIDGE_*`, `PARSER_TOKEN` or `LOVABLE_CRON_SECRET` is set, `doctor` blocks and `restore` refuses. Only the variable **names** are reported (unit test `test_production_env_is_a_blocker`).
+- The age private key path is passed per command (`--identity`) and is never written to `config.json`, `state.json` or a report. Decrypt tests write a temporary plaintext under `~/cs2pro-a2/tmp/`, which is deleted in a `finally` block (unit test `test_age_round_trip_on_distinct_devices`).
+- The Auth/Storage audit stores counts, provider names, bucket ids and a digest of policy text only. No e-mail, user id, hash, token or object path is stored.
+- Attempting to install PostgreSQL tooling on the owner's machine (downloading micromamba from GitHub releases) was **blocked by auto mode** and was not retried by any other route.

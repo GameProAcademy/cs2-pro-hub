@@ -9,7 +9,8 @@
 | Related | #619 (worker Backup & Recovery 1.0, Draft, not merged). No code dependency: #625 is based on `main` and only refers to #619's documents. |
 | Production touched | **No**. Lovable read-only `SELECT`s only (`SECURITY_AND_PRIVACY_AUDIT.md` §1); Railway untouched; no export |
 | Lab | CI "Data Layer Recovery Lab": 23/23 PASS on `f398497f` (run 48920704521). A2 scripts proven on the synthetic archive (run 48924800210 and later). |
-| **A2 (real export)** | **BLOCKED: waiting for the owner** to generate and download the export (`A2_REAL_EXPORT_VALIDATION.md`). Nothing real has been exported, verified or restored. |
+| **A2 (real export)** | **BLOCKED: waiting for the owner** to generate and download the export. Nothing real has been exported, verified or restored. Owner path is now one command: `a2/autopilot.py run` (`A2_AUTOPILOT_USER_GUIDE.md`); LAB run green in CI 48931692371. |
+| Migration readiness | **PREPARED, not migrated** (`SUPABASE_MIGRATION_READINESS.md`, `SUPABASE_MIGRATION_PLAN.md`, `SUPABASE_MIGRATION_VALIDATION.md`). No project created, no cost accepted. |
 | **Overall status** | **PARTIAL** |
 
 ## Classification

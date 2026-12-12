@@ -31,7 +31,7 @@ Checklist of names (no values):
 
 ## A2: Lovable Cloud database: confirm backups, export, restore drill
 
-**Status: BLOCKED, waiting for the owner.** The full step-by-step guide is in `A2_REAL_EXPORT_VALIDATION.md`.
+**Status: BLOCKED, waiting for the owner.** Simplest path: `A2_AUTOPILOT_USER_GUIDE.md` (one command, `autopilot.py run`, which stops at each owner step). The detailed manual guide remains in `A2_REAL_EXPORT_VALIDATION.md`.
 
 | | |
 | --- | --- |

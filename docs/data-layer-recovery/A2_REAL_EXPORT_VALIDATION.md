@@ -2,7 +2,7 @@
 
 **Status: BLOCKED. Waiting for the owner to generate and download the real export.**
 
-No real export has been generated, downloaded, verified or restored. Nothing below the owner guide is a result yet. The results section is filled only from the owner's sanitized reports.
+Automated path: `a2/autopilot.py run` (see `A2_AUTOPILOT_USER_GUIDE.md`); the manual steps below remain the reference. No real export has been generated, downloaded, verified or restored. Nothing below the owner guide is a result yet. The results section is filled only from the owner's sanitized reports.
 
 ## What is ready (proven on the synthetic laboratory archive)
 
