@@ -70,8 +70,8 @@ export interface ScoutPlayer {
   favoriteNote: string;
   updatedAt: string;
   /**
-   * UX mobile 1.0: the profile photo of a player with a PUBLIC profile (the same photo their
-   * public page shows), signed for 10 minutes. Only the player's own avatar file is ever signed.
+   * UX 1.1: the player's profile photo (own uploaded file only), signed for 10 minutes — always
+   * shown to the recruiting team, see src/lib/team/playerIdentity.server.ts.
    */
   avatarUrl?: string | null;
 }
@@ -171,33 +171,16 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
       scoreMax: (l?.["score_max"] as number | null) ?? null,
     };
     const visible = rows.filter((r) => prof.has(r["user_id"] as string)).slice(0, SCOUT_LIMIT);
-    const [{ loadPlayerDna }, { buildProScore }, { ownAvatarPath }] = await Promise.all([
+    const [{ loadPlayerDna }, { buildProScore }, { loadPlayerIdentities }] = await Promise.all([
       import("@/lib/playerData.functions"),
       import("@/lib/proScore"),
-      import("@/lib/security/avatarPath"),
+      import("@/lib/team/playerIdentity.server"),
     ]);
-    // Photos: public-profile players only (the list above), own avatar file only (as on /p/:id).
-    const avatarUrls = new Map<string, string>();
-    if (visible.length) {
-      const { data: photoRows } = await admin
-        .from("profiles")
-        .select("id, avatar_url")
-        .in(
-          "id",
-          visible.map((r) => r["user_id"] as string),
-        );
-      await Promise.all(
-        ((photoRows ?? []) as Array<{ id: string; avatar_url: string | null }>).map(async (r) => {
-          if (!r.avatar_url || r.avatar_url !== ownAvatarPath(r.id)) return;
-          const signed = await admin.storage
-            .from("avatars")
-            .createSignedUrl(r.avatar_url, 600)
-            .catch(() => null);
-          const url = signed?.data?.signedUrl;
-          if (url) avatarUrls.set(r.id, url);
-        }),
-      );
-    }
+    // UX 1.1: nick (canonical) and photo always shown to the recruiting team.
+    const identity = await loadPlayerIdentities(
+      admin,
+      visible.map((r) => r["user_id"] as string),
+    );
     const players: ScoutPlayer[] = await Promise.all(
       visible.map(async (r) => {
         const uid = r["user_id"] as string;
@@ -221,7 +204,7 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
         };
         return {
           publicId: p["public_id"] as string,
-          nickname: (p["nickname"] as string | null) ?? "",
+          nickname: identity.get(uid)?.nickname || ((p["nickname"] as string | null) ?? ""),
           status: r["status"] as string,
           title: (r["title"] as string) ?? "",
           bio: ((r["bio"] as string) ?? "").slice(0, 600),
@@ -236,7 +219,7 @@ export const listScoutPlayers = createServerFn({ method: "GET" })
           favorite: fav.has(uid),
           favoriteNote: fav.get(uid) ?? "",
           updatedAt: String(r["updated_at"] ?? ""),
-          avatarUrl: avatarUrls.get(uid) ?? null,
+          avatarUrl: identity.get(uid)?.avatarUrl ?? null,
         };
       }),
     );
@@ -381,6 +364,8 @@ export const setTryoutResult = createServerFn({ method: "POST" })
 export interface TeamTryoutRow {
   id: string;
   nickname: string;
+  /** UX 1.1: the player's photo (own file only), signed for 10 minutes. */
+  avatarUrl: string | null;
   publicId: string | null;
   scheduledAt: string;
   status: string;
@@ -403,13 +388,19 @@ export const listTeamTryouts = createServerFn({ method: "GET" })
     if (error) return { ok: false, error: teamErrorCode(error) };
     const list = (rows ?? []) as Array<Record<string, unknown>>;
     const ids = list.map((r) => r["user_id"] as string);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profiles } = ids.length
-      ? await (supabaseAdmin as Db)
-          .from("player_profiles")
-          .select("user_id, nickname, public_id, public_profile")
-          .in("user_id", ids)
-      : { data: [] };
+    const [{ supabaseAdmin }, { loadPlayerIdentities }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/team/playerIdentity.server"),
+    ]);
+    const [{ data: profiles }, identity] = await Promise.all([
+      ids.length
+        ? (supabaseAdmin as Db)
+            .from("player_profiles")
+            .select("user_id, nickname, public_id, public_profile")
+            .in("user_id", ids)
+        : Promise.resolve({ data: [] }),
+      loadPlayerIdentities(supabaseAdmin as Db, ids),
+    ]);
     const p = new Map(
       ((profiles ?? []) as Array<Record<string, unknown>>).map((x) => [x["user_id"] as string, x]),
     );
@@ -420,9 +411,10 @@ export const listTeamTryouts = createServerFn({ method: "GET" })
         return {
           id: r["id"] as string,
           nickname: playerLabel(
-            pr?.["nickname"] as string | null,
+            identity.get(r["user_id"] as string)?.nickname || (pr?.["nickname"] as string | null),
             pr?.["public_profile"] ? ((pr?.["public_id"] as string | null) ?? null) : null,
           ),
+          avatarUrl: identity.get(r["user_id"] as string)?.avatarUrl ?? null,
           publicId: pr?.["public_profile"] ? ((pr?.["public_id"] as string | null) ?? null) : null,
           scheduledAt: r["scheduled_at"] as string,
           status: r["status"] as string,
