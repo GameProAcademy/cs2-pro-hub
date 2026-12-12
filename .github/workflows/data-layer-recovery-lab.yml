@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql > /dev/null
+          sudo apt-get install -y -qq postgresql age > /dev/null
           python3 -m unittest discover -s tools/data-layer-recovery/tests -v
 
   recovery-lab:
@@ -95,6 +95,33 @@ jobs:
           bash tools/data-layer-recovery/a2/negative_tests.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" "$RUNNER_TEMP/a2-neg" || true
           python3 tools/data-layer-recovery/a2/assert_a2_ci.py "$RUNNER_TEMP/a2/shareable/a2-summary.json" "$RUNNER_TEMP/a2-neg/negative-tests.json" "$RUNNER_TEMP/a2/protected/scan.json"
           docker rm -f dlr-a2-target > /dev/null
+      - name: A2 autopilot on the synthetic archive (LAB mode; never counts for A2)
+        run: |
+          set -euo pipefail
+          export DLR_SOURCE_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)"
+          export A2_HOME="$RUNNER_TEMP/a2-autopilot"
+          L="$RUNNER_TEMP/dlr-lab"
+          AP=tools/data-layer-recovery/a2/autopilot.py
+          python3 $AP doctor > "$RUNNER_TEMP/ap-doctor.json" || true
+          python3 $AP inventory --import "$L/inv-source.json"
+          python3 $AP inspect-export --export "$L/lab.dump" --label lab-ci
+          python3 $AP restore --lab | tee "$RUNNER_TEMP/ap-restore.json"
+          python3 $AP validate --lab | tee "$RUNNER_TEMP/ap-validate.json"
+          python3 $AP inspect-export --export "$L/lab.dump" --label lab-ci > /dev/null   # idempotent re-run
+          python3 $AP report > "$RUNNER_TEMP/ap-report.json"
+          python3 $AP status | tee "$RUNNER_TEMP/ap-status.json"
+          python3 - "$A2_HOME/state.json" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))["steps"]
+          checks = s["validate"]["checks"]
+          failed = [k for k, v in checks.items() if not v and k != "reconcileConsistent"]  # lab seeds queue anomalies
+          assert s["restore"]["status"] == "LAB" and s["validate"]["status"] == "LAB", s
+          assert s["validate"]["negativeTests"]["passed"] == s["validate"]["negativeTests"]["total"] > 0, s["validate"]
+          assert s["validate"]["scan"] == "PASS"
+          print(json.dumps({"autopilotChecks": checks, "failed": failed}, indent=1))
+          sys.exit(1 if failed else 0)
+          PY
+          python3 $AP cleanup --yes > /dev/null
       - name: Collect reports (JSON only; no archive, no object files)
         if: always()
         run: |
@@ -106,6 +133,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/evidence/a2"
           cp "$RUNNER_TEMP"/a2/shareable/*.json "$RUNNER_TEMP/evidence/a2/" 2>/dev/null || true
           cp "$RUNNER_TEMP/a2-neg/negative-tests.json" "$RUNNER_TEMP/evidence/a2/" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/evidence/a2-autopilot"
+          cp "$RUNNER_TEMP"/a2-autopilot/runs/run-*/shareable/auth-storage-audit.json "$RUNNER_TEMP/evidence/a2-autopilot/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/a2-autopilot/reports/a2-autopilot-report-*.json "$RUNNER_TEMP/evidence/a2-autopilot/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/ap-status.json "$RUNNER_TEMP/evidence/a2-autopilot/" 2>/dev/null || true
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
