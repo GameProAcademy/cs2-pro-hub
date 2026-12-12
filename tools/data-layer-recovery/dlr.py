@@ -515,6 +515,9 @@ def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False)
         f"'identity', (SELECT attidentity::text FROM pg_attribute WHERE attrelid = to_regclass('pgmq.{q}') "
         "AND attname = 'msg_id'), "
         f"'registered', coalesce({registered}, 'false'::json), "
+        f"'sequenceLastValue', (SELECT last_value FROM pg_sequences WHERE schemaname = 'pgmq' "
+        f"AND sequencename = pg_get_serial_sequence('pgmq.{q}', 'msg_id')::regclass::text), "
+        f"'sequence', pg_get_serial_sequence('pgmq.{q}', 'msg_id'), "
         "'extension', (SELECT extversion FROM pg_extension WHERE extname = 'pgmq'))"))
     if not state["queueTable"] or not state["archiveTable"]:
         raise DlrError("queue or archive table missing after restore: restore is incomplete, repair refused")

@@ -143,7 +143,21 @@ T1=$(t); note targetStartSeconds "$(dt "$T0" "$T1")"
 note targetNetwork "\"$(docker inspect -f '{{.HostConfig.NetworkMode}}' dlr-target)\""
 note targetServer "\"$(psql -X -Atq -h "$WORK/sock" -U supabase_admin -d postgres -c 'show server_version')\""
 tpsql() { psql -X -Atq -v ON_ERROR_STOP=1 -h "$WORK/sock" -U supabase_admin -d "$1" -c "$2"; }
+DBSET=$(spsql "select coalesce(string_agg(quote_literal(x), ','), '') from pg_db_role_setting s, unnest(s.setconfig) x where s.setrole = 0 and s.setdatabase = (select oid from pg_database where datname = current_database())")
+note sourceDatabaseSettings "$(spsql "select coalesce(json_agg(x), '[]') from pg_db_role_setting s, unnest(s.setconfig) x where s.setrole = 0 and s.setdatabase = (select oid from pg_database where datname = current_database())")"
+apply_db_settings() {  # pg_dump archives do not contain ALTER DATABASE ... SET; reapply the source's
+  python3 - "$1" "$DBSET" <<'PY' > dbset.sql
+import sys
+db, items = sys.argv[1], sys.argv[2]
+for item in [x.strip("'") for x in items.split("','")] if items else []:
+    k, v = item.split("=", 1)
+    value = v if k == "search_path" else "'" + v.replace("'", "''") + "'"
+    print(f'ALTER DATABASE "{db}" SET {k} = {value};')
+PY
+  psql -X -q -v ON_ERROR_STOP=1 -h "$WORK/sock" -U supabase_admin -d postgres -f dbset.sql
+}
 tpsql postgres "create database recovery"
+apply_db_settings recovery
 TGT_DSN="postgresql://supabase_admin@/recovery?host=$WORK/sock"
 ALLOW=(--allow-error 'pg_cron|cron\.|schema "cron"|extension "pg_cron"|EXTENSION pg_cron'
        --allow-error 'already exists')
@@ -165,14 +179,40 @@ note cronInRestored "\"$(tpsql recovery "select coalesce((select extversion from
 if [ "$(tpsql recovery "select to_regclass('net.http_request_queue') is not null")" = t ]; then
   note netQueuedInRestored "$(tpsql recovery 'select count(*) from net.http_request_queue')"; else note netQueuedInRestored '"absent"'; fi
 
+python3 - "$SRC_DSN" "$TGT_DSN" <<'PY' > compare-diagnostics.txt || true
+import json, subprocess, sys
+src, tgt = sys.argv[1:3]
+r = json.load(open("compare-restored.json"))
+for key in r["strictDifferences"]["changed"][:4]:
+    cat, name = key.split(" ", 1)
+    if cat != "constraint":
+        continue
+    schema, table, con = name.split(".", 2)
+    q = (f"select pg_get_constraintdef(c.oid) from pg_constraint c join pg_namespace n on n.oid = c.connamespace "
+         f"where n.nspname = '{schema}' and c.conname = '{con}'")
+    for label, dsn in (("source", src), ("restored", tgt)):
+        out = subprocess.run(["psql", "-X", "-Atq", "-d", dsn, "-c", q], capture_output=True, text=True).stdout.strip()
+        print(f"{label} {key}: {out}")
+for label, dsn in (("source", src), ("restored", tgt)):
+    print(label, "search_path:", subprocess.run(["psql", "-X", "-Atq", "-d", dsn, "-c", "show search_path"],
+                                                capture_output=True, text=True).stdout.strip())
+PY
+cat compare-diagnostics.txt
+
 echo "== 7b. PGMQ after a plain restore, then the post-restore repair"
 # A plain restore cannot carry extension members: prove the break, then repair and re-validate.
 # The dispatch trigger sends with pgmq.send; try it in a transaction that is rolled back.
 if tpsql recovery "begin; select pgmq.send('demo_parse', '{\"probe\": true}'::jsonb); rollback;" > /dev/null 2> enqueue-before-repair.err; then
   note enqueueBeforeRepair '"worked"'; else note enqueueBeforeRepair "\"failed: $(tail -1 enqueue-before-repair.err | tr -d '\"' | cut -c1-160)\""; fi
+# Sending AND archiving one message exercises the sequence position against the restored archive.
+if tpsql recovery "begin; select pgmq.archive('demo_parse', pgmq.send('demo_parse', '{\"probe\": true}'::jsonb)); rollback;" > /dev/null 2> archive-before-repair.err; then
+  note sendArchiveBeforeRepair '"worked"'; else note sendArchiveBeforeRepair "\"failed: $(tail -1 archive-before-repair.err | tr -d '\"' | cut -c1-160)\""; fi
+note queueRowsBeforeRepair "$(tpsql recovery "select json_build_object('q', (select count(*) from pgmq.q_demo_parse), 'a', (select count(*) from pgmq.a_demo_parse), 'maxId', greatest((select max(msg_id) from pgmq.q_demo_parse), (select max(msg_id) from pgmq.a_demo_parse)), 'meta', (select count(*) from pgmq.meta))")"
 MINID=$(python3 -c "import json;d=json.load(open('inv-source.json'));print(max([0]+[int(v) for v in (d['summary'].get('pgmqSequences') or {}).values() if v is not None]))")
 python3 "$TOOL" pgmq-repair --dsn "$TGT_DSN" --queue demo_parse --min-next-id "$MINID" --apply --out pgmq-repair.json > /dev/null
 note pgmqRepair "$(python3 -c "import json;r=json.load(open('pgmq-repair.json'));print(json.dumps({k:r[k] for k in ('before','after','steps','nextId')}))")"
+if tpsql recovery "begin; select pgmq.archive('demo_parse', pgmq.send('demo_parse', '{\"probe\": true}'::jsonb)); rollback;" > /dev/null 2>&1; then
+  note sendArchiveAfterRepair '"worked"'; else note sendArchiveAfterRepair '"failed"'; fi
 python3 "$TOOL" inventory --dsn "$TGT_DSN" --label lab-restored-repaired --out inv-restored-repaired.json --rowcounts
 python3 "$TOOL" compare --source inv-source.json --target inv-restored-repaired.json --rowcounts --out compare-repaired.json > /dev/null || true
 note compareAfterRepair "$(python3 -c "import json;r=json.load(open('compare-repaired.json'));print(json.dumps({'result':r['result'],'strict':{k:v[:10] for k,v in r['strictDifferences'].items()},'platform':{k:len(v) for k,v in r['platformDifferences'].items()},'rowDiff':r['rowcounts']['differences']}))")"
@@ -246,6 +286,7 @@ if python3 "$TOOL" restore --archive lab.dump --manifest lab.manifest.json --tar
   note repeatRestoreRefused false; else note repeatRestoreRefused true; fi
 cat restore-again.out
 tpsql postgres "create database recovery2"
+apply_db_settings recovery2
 TGT2_DSN="postgresql://supabase_admin@/recovery2?host=$WORK/sock"
 python3 "$TOOL" restore --archive lab.dump --manifest lab.manifest.json --target-dsn "$TGT2_DSN" --workdir restore2 "${ALLOW[@]}" > /dev/null || true
 python3 "$TOOL" pgmq-repair --dsn "$TGT2_DSN" --queue demo_parse --min-next-id "$MINID" --apply --out pgmq-repair-2.json > /dev/null

@@ -20,8 +20,11 @@ def main(path: str) -> int:
     add("restored copy has no pg_cron", s.get("cronInRestored") == "absent")
     add("target container has no network", s.get("targetNetwork") == "none")
     c = s.get("compare", {})
-    add("plain restore: row counts identical to the source", c.get("rowDiff") == {})
-    add("plain restore leaves the queue unusable (production layout)", str(s.get("enqueueBeforeRepair", "")).startswith("failed"))
+    add("plain restore: every table's rows identical except the extension-owned queue registry",
+        set(c.get("rowDiff", {})) <= {"pgmq.meta"})
+    add("plain restore loses the queue registration (production layout)",
+        s.get("queueRowsBeforeRepair", {}).get("meta") == 0)
+    add("queue send+archive works after the repair", s.get("sendArchiveAfterRepair") == "worked")
     pr = s.get("pgmqRepair", {})
     add("pgmq repair restores identity and registration", pr.get("after") == {"identity": "a", "registered": True})
     ca = s.get("compareAfterRepair", {})
