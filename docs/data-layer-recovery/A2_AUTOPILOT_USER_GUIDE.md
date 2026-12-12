@@ -95,13 +95,62 @@ Faça os dois na mesma janela de tempo, porque o inventário tem de ser do mesmo
 
 O autopiloto então:
 
+- identifica o **disco físico** de cada destino (veja §4.1) e **recusa sem gravar nada** se os dois estiverem no mesmo disco físico ou se o destino for uma pasta sincronizada com a nuvem (OneDrive, Google Drive, Dropbox…);
 - criptografa duas vezes;
-- **recusa** se os dois destinos estiverem no mesmo dispositivo;
 - decripta cada cópia num arquivo temporário, confere o SHA-256 e apaga **só** esse temporário.
 
 A chave privada é usada apenas localmente, e o caminho dela não é gravado em nenhum relatório.
 
-Se a pasta 2 for uma pasta sincronizada com a nuvem (por exemplo OneDrive) no mesmo disco, você pode declarar `--attest-offsite`. Isso fica registrado como "declarado pelo proprietário, não verificado" e **não** dá PASS no A2.
+`--attest-offsite` só fica registrado como declaração sua. Ele **nunca** aprova a independência.
+
+### 4.1 Como o autopiloto prova que são discos físicos diferentes
+
+Letras de unidade, pastas e pontos de montagem **não** contam como prova: um mesmo disco pode ter C: e D:, e o WSL2 monta cada letra separadamente. A independência só é aprovada de duas formas:
+
+1. **`PHYSICAL_DISTINCT`**: o Windows informa, numa consulta **somente leitura** (CIM: `Win32_LogicalDisk → Win32_DiskPartition → Win32_DiskDrive`, via `powershell.exe` chamado de dentro do WSL2), que cada destino está em um único disco físico, e os dois discos têm números de série válidos e diferentes.
+   - Os relatórios guardam só um resumo de 12 caracteres do número de série, nunca o número completo.
+2. **`DISCONNECT_PROVEN`**: a prova de desconexão, opcional, que você mesmo faz (abaixo).
+
+Todo o resto bloqueia o A2:
+
+| Resultado | Quando acontece | Pode virar PASS? |
+| --- | --- | --- |
+| `SAME_PHYSICAL_DISK` | mesmo disco, por exemplo duas partições | não; nada é gravado |
+| `CLOUD_SYNC` | pasta sincronizada com a nuvem | não; nada é gravado |
+| `NETWORK_UNVERIFIED` | unidade de rede ou compartilhamento | só com a prova de desconexão |
+| `UNKNOWN` | número de série ausente, genérico, duplicado ou inconsistente; volume em vários discos; unidade virtual; integração WSL↔Windows desligada; consulta falhou; VM do Claude | só com a prova de desconexão |
+
+**Validar a detecção real na sua máquina** (somente leitura; não grava, não move e não apaga nada):
+
+```bash
+cd <clone do repositório>
+python3 tools/data-layer-recovery/a2/autopilot.py identify-device /mnt/c/Users/Thiago   # disco interno
+python3 tools/data-layer-recovery/a2/autopilot.py identify-device /mnt/e/               # pendrive/HD externo conectado
+```
+
+Esperado:
+
+- cada comando mostra `"kind": "DISK"`, a letra (`"drive"`), o tipo de conexão (`"bus"`, por exemplo `"USB"` no pendrive), o modelo e um `"serialDigest"`;
+- os `"serialDigest"` dos dois são **diferentes**.
+
+Se aparecer `"kind": "UNKNOWN"`, o campo `"reason"` diz o motivo:
+
+- `interop`: a integração com o Windows está desligada no WSL (`/etc/wsl.conf`, `[interop] enabled=true`);
+- `serial`: o disco não informa um número de série válido.
+
+Nesses casos, use a prova de desconexão.
+
+### 4.2 Prova de desconexão (opcional)
+
+O autopiloto **nunca** ejeta nem desconecta nada sozinho. Ele só lê os arquivos e confere os hashes.
+
+1. `autopilot.py disconnect-proof --phase before`: confere o SHA-256 das duas cópias.
+2. No Windows, **Ejetar com segurança** só o dispositivo da cópia 2 e desconectá-lo fisicamente.
+3. `autopilot.py disconnect-proof --phase unplugged`: a cópia 2 precisa estar **inacessível** e a cópia 1 precisa continuar com o mesmo SHA-256.
+4. Reconectar o dispositivo.
+5. `autopilot.py disconnect-proof --phase reconnected`: a cópia 2 precisa voltar com **exatamente** o mesmo SHA-256, e a cópia 1 também.
+
+Qualquer desvio reprova a prova; recomece pela fase `before`. Uma pasta do OneDrive no mesmo disco nunca passa nessa prova, porque continua acessível.
 
 ## 5. Restore isolado + validação (automático)
 

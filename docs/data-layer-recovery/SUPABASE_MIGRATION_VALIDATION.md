@@ -43,6 +43,13 @@ What that run established:
 
 Evidence artifact: `data-layer-recovery-lab-evidence` id 16598339040. It contains JSON only: `a2-autopilot/auth-storage-audit.json`, the autopilot report and status.
 
+## 2.1 Physical independence of the two copies (simulated vs real)
+
+| Evidence | Status |
+| --- | --- |
+| Decision logic, **simulated**: `tests/test_device_identity.py`, 26 tests. Covers: same-disk partitions, two disks, USB stick, OneDrive by Windows environment and by folder name, Google Drive virtual letter, mapped network drive, CIFS mount, interop disabled, Claude VM FUSE mounts, missing/generic/duplicate serials, failed or non-JSON Windows query, spanned volume, read-only query text, and disconnect proof pass and four failure modes | PASS locally |
+| Real detection on the owner's WSL2 (`autopilot.py identify-device`) | **NOT VALIDATED**: owner step, guide §4.1 |
+
 ## 3. Staging results (M2)
 
 Not run: no Supabase project exists, and the Supabase connector is not connected. This section is filled during M2.

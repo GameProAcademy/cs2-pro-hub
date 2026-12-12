@@ -123,19 +123,22 @@ class Inventory(Base):
 
 
 class SecureCopies(Base):
-    def test_same_device_is_blocked(self) -> None:
+    def test_same_physical_disk_is_blocked_and_nothing_written(self) -> None:
         self.fake_export()
         d1, d2 = self.tmp / "c1", self.tmp / "c2"
         d1.mkdir(); d2.mkdir()
-        r = ap.secure_copies(self.home, d1, d2, "gpg", "nobody@example.invalid", None, False)
+        same = {"result": "SAME_PHYSICAL_DISK", "reason": "same disk"}
+        with mock.patch.object(ap, "independence", return_value=same):
+            r = ap.secure_copies(self.home, d1, d2, "gpg", "nobody@example.invalid", None, False)
         self.assertEqual(r["status"], "BLOCKED")
-        self.assertEqual(r["independence"]["result"], "SAME_DEVICE")
         self.assertEqual(list(d1.iterdir()), [])  # nothing written when blocked
 
-    def test_attested_offsite_is_labelled_not_verified(self) -> None:
+    def test_unidentifiable_destinations_in_this_sandbox_are_unknown(self) -> None:
+        # Two folders of the same local filesystem: no Windows, no serial number -> never approved.
         f = self.fake_export()
-        ind = ap.independence(f, self.tmp, self.tmp, True)
-        self.assertEqual(ind["result"], "OWNER_ATTESTED_OFFSITE")
+        ind = ap.independence(f, self.tmp, self.tmp, True, interop=False)
+        self.assertNotIn(ind["result"], ap.APPROVED_INDEPENDENCE)
+        self.assertTrue(ind["ownerAttestation"])
 
     def test_missing_destinations_need_owner(self) -> None:
         self.fake_export()
@@ -150,8 +153,8 @@ class SecureCopies(Base):
         pub = [ln.split(": ")[1] for ln in key.read_text().splitlines() if ln.startswith("# public key")][0]
         d1, d2 = self.tmp / "c1", self.tmp / "c2"
         d1.mkdir(); d2.mkdir()
-        devs = {str(export): 1, str(d1): 1, str(d2): 2}
-        with mock.patch.object(ap, "device_of", side_effect=lambda p: devs[str(p)]):
+        distinct = {"result": "PHYSICAL_DISTINCT", "reason": "test"}
+        with mock.patch.object(ap, "independence", return_value=distinct):
             r = ap.secure_copies(self.home, d1, d2, "age", pub, str(key), False)
         self.assertEqual(r["status"], "DONE", r)
         self.assertEqual([c["decryptTest"] for c in r["copies"]], ["PASS", "PASS"])
@@ -161,14 +164,14 @@ class SecureCopies(Base):
 
     @unittest.skipUnless(shutil.which("age") and shutil.which("age-keygen"), "age not installed")
     def test_age_without_identity_needs_owner_for_decrypt_test(self) -> None:
-        export = self.fake_export()
+        self.fake_export()
         key = self.tmp / "key.txt"
         subprocess.run(["age-keygen", "-o", str(key)], check=True, capture_output=True)
         pub = [ln.split(": ")[1] for ln in key.read_text().splitlines() if ln.startswith("# public key")][0]
         d1, d2 = self.tmp / "c1", self.tmp / "c2"
         d1.mkdir(); d2.mkdir()
-        devs = {str(export): 1, str(d1): 1, str(d2): 2}
-        with mock.patch.object(ap, "device_of", side_effect=lambda p: devs[str(p)]):
+        distinct = {"result": "PHYSICAL_DISTINCT", "reason": "test"}
+        with mock.patch.object(ap, "independence", return_value=distinct):
             r = ap.secure_copies(self.home, d1, d2, "age", pub, None, False)
         self.assertEqual(r["status"], "NEEDS_OWNER")
 
@@ -218,7 +221,7 @@ class Verdict(Base):
     def test_pass_requires_device_distinct(self) -> None:
         for k in ("inventory", "inspect-export", "restore", "validate"):
             self.home.record(k, "DONE", "", "")
-        self.home.record("secure-copies", "DONE", "", "", independence={"result": "DEVICE_DISTINCT"})
+        self.home.record("secure-copies", "DONE", "", "", independence={"result": "PHYSICAL_DISTINCT"})
         self.assertEqual(ap.verdict(self.home.state)[0], "PASS")
 
     def test_status_points_to_next_step(self) -> None:

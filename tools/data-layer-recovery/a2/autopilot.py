@@ -424,26 +424,236 @@ def inspect_export(home: Home, export: Path | None, label: str | None) -> dict[s
     return {"status": status, **entry}
 
 
+# ----------------------------------------------------------------- physical device identification
+# Fail-closed rule: two copies are independent ONLY with positive evidence that they sit on different physical
+# disks (valid, distinct disk serial numbers reported by the operating system) or with the owner's disconnect
+# proof. Drive letters, mount points, st_dev values and different paths are NEVER evidence: one disk can carry
+# several partitions, WSL2 mounts every drive separately, and the Claude desktop VM mounts every connected
+# folder on its own FUSE mount. Anything inconclusive is UNKNOWN, which blocks A2.
+APPROVED_INDEPENDENCE = ("PHYSICAL_DISTINCT", "DISCONNECT_PROVEN")
+CLOUD_SYNC_MARKERS = ("onedrive", "google drive", "googledrive", "my drive", "meu drive", "dropbox", "icloud drive",
+                      "iclouddrive", "icloud", "box sync", "mega", "pcloud", "sync.com")
+GENERIC_SERIALS = re.compile(r"^(0+|f+|none|null|n/?a|default string|to be filled by o\.?e\.?m\.?|not specified|"
+                             r"system serial number|123456789|0123456789abcdef|serial|unknown|[\s_.:-]*)$", re.I)
+WINDOWS_DISK_SCRIPT = (
+    "$ErrorActionPreference='Stop';"
+    "$ld=Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='{letter}:'\";"
+    "if(-not $ld){{throw 'no logical disk'}};"
+    "$parts=@(Get-CimAssociatedInstance -InputObject $ld -ResultClassName Win32_DiskPartition);"
+    "$disks=@($parts|ForEach-Object{{Get-CimAssociatedInstance -InputObject $_ -ResultClassName Win32_DiskDrive}});"
+    "[pscustomobject]@{{logical=($ld|Select-Object DeviceID,DriveType,ProviderName,FileSystem,VolumeName);"
+    "disks=@($disks|Select-Object Index,SerialNumber,Model,InterfaceType,MediaType,Size);"
+    "cloudRoots=@($env:OneDrive,$env:OneDriveConsumer,$env:OneDriveCommercial)}}|ConvertTo-Json -Depth 4 -Compress"
+)
+
+Runner = Callable[[list[str]], subprocess.CompletedProcess]
+
+
+def _default_runner(cmd: list[str]) -> subprocess.CompletedProcess:
+    return sh(cmd, timeout=60)
+
+
+def parse_mounts(text: str) -> list[dict[str, str]]:
+    out = []
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) >= 4:
+            dec = [x.replace("\\040", " ").replace("\\011", "\t") for x in parts[:4]]
+            out.append({"source": dec[0], "mountpoint": dec[1], "fstype": dec[2], "options": dec[3]})
+    return out
+
+
+def read_mounts() -> list[dict[str, str]]:
+    try:
+        return parse_mounts(Path("/proc/mounts").read_text())
+    except OSError:
+        return []
+
+
+def mount_for(path: Path, mounts: list[dict[str, str]]) -> dict[str, str] | None:
+    target = str(path)
+    best = None
+    for m in mounts:
+        mp = m["mountpoint"].rstrip("/") or "/"
+        if target == mp or target.startswith(mp + "/") or mp == "/":
+            if best is None or len(mp) > len(best["mountpoint"].rstrip("/") or "/"):
+                best = m
+    return best
+
+
+def is_claude_vm_mount(m: dict[str, str] | None) -> bool:
+    return bool(m) and m["fstype"].startswith("fuse") and ("coworkd" in m["source"] or "hidefs" in m["source"])
+
+
+def windows_drive_of(m: dict[str, str] | None) -> str | None:
+    """Drive letter of a WSL drvfs/9p mount (C:\\ on /mnt/c), from the mount source or its path= option."""
+    if not m:
+        return None
+    if m["fstype"] not in ("9p", "drvfs", "v9fs"):
+        return None
+    for text in (m["source"], m["options"]):
+        hit = re.search(r"(?:^|path=)([A-Za-z]):(?:\\|/|;|,|$)", text)
+        if hit:
+            return hit.group(1).upper()
+    return None
+
+
+def is_unc_mount(m: dict[str, str] | None) -> bool:
+    return bool(m) and (m["source"].startswith(("\\\\", "//")) or "path=\\\\" in m["options"]
+                        or m["fstype"] in ("cifs", "smb3", "nfs", "nfs4", "sshfs", "fuse.sshfs"))
+
+
+def wsl_interop_available() -> bool:
+    return Path("/proc/sys/fs/binfmt_misc/WSLInterop").exists() or Path("/proc/sys/fs/binfmt_misc/WSLInterop-late").exists()
+
+
+def valid_serial(serial: Any) -> bool:
+    if not isinstance(serial, str):
+        return False
+    s = serial.strip()
+    compact = re.sub(r"[\s_.:-]", "", s)
+    if len(compact) < 4 or set(compact.upper()) <= {"0"} or set(compact.upper()) <= {"F"}:
+        return False
+    return not GENERIC_SERIALS.match(s)
+
+
+def serial_digest(serial: str) -> str:
+    """Shareable reports never carry a full serial number: a short salted-free digest identifies equality only."""
+    return hashlib.sha256(re.sub(r"\s+", "", serial).upper().encode()).hexdigest()[:12]
+
+
+def cloud_sync_hit(path: Path, cloud_roots: list[str] | None = None) -> str | None:
+    low = str(path).replace("\\", "/").lower()
+    for seg in low.split("/"):
+        for marker in CLOUD_SYNC_MARKERS:
+            if seg == marker or seg.startswith(marker + " ") or seg.startswith(marker + "-"):
+                return marker
+    for root in cloud_roots or []:
+        if not root:
+            continue
+        r = root.replace("\\", "/").lower().rstrip("/")
+        # C:/Users/x/OneDrive  ->  /mnt/c/users/x/onedrive
+        r2 = re.sub(r"^([a-z]):", lambda m: f"/mnt/{m.group(1)}", r)
+        if low.startswith(r2 + "/") or low == r2:
+            return "onedrive (Windows environment)"
+    return None
+
+
+def identify_destination(path: Path, mounts: list[dict[str, str]] | None = None, runner: Runner | None = None,
+                         platform_kind: str | None = None, interop: bool | None = None) -> dict[str, Any]:
+    """Physical identity of the disk holding `path`. Never raises; an inconclusive answer is kind=UNKNOWN."""
+    runner = runner or _default_runner
+    mounts = read_mounts() if mounts is None else mounts
+    real = Path(os.path.realpath(path))
+    m = mount_for(real, mounts)
+    info: dict[str, Any] = {"path": str(path), "mount": m and {"fstype": m["fstype"], "mountpoint": m["mountpoint"]}}
+    if is_claude_vm_mount(m):
+        return {**info, "kind": "UNKNOWN", "reason": "Claude desktop VM: every connected folder is a separate FUSE "
+                "mount, so the physical disk cannot be identified here. Run on the Windows/WSL2 machine."}
+    if is_unc_mount(m):
+        return {**info, "kind": "NETWORK", "reason": "network file system"}
+    kind = platform_kind or detect_os()["kind"]
+    letter = windows_drive_of(m)
+    if letter:
+        if interop is None:
+            interop = bool(shutil.which("powershell.exe")) and wsl_interop_available()
+        if not interop:
+            return {**info, "kind": "UNKNOWN", "drive": letter,
+                    "reason": "WSL↔Windows interop is disabled or powershell.exe is not reachable"}
+        p = runner(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                    WINDOWS_DISK_SCRIPT.format(letter=letter)])
+        if p.returncode != 0:
+            return {**info, "kind": "UNKNOWN", "drive": letter, "reason": "Windows query failed: "
+                    + ((p.stderr or "").strip().splitlines() or ["no output"])[-1][:160]}
+        try:
+            data = json.loads(p.stdout)
+        except ValueError:
+            return {**info, "kind": "UNKNOWN", "drive": letter, "reason": "Windows query returned no JSON"}
+        logical = data.get("logical") or {}
+        disks = data.get("disks") or []
+        if isinstance(disks, dict):
+            disks = [disks]
+        roots = [r for r in (data.get("cloudRoots") or []) if r]
+        cloud = cloud_sync_hit(real, roots)
+        base = {**info, "drive": letter, "driveType": logical.get("DriveType"), "fileSystem": logical.get("FileSystem")}
+        if logical.get("DriveType") == 4 or logical.get("ProviderName"):
+            return {**base, "kind": "NETWORK", "reason": "mapped network drive"}
+        if cloud:
+            return {**base, "kind": "CLOUD_SYNC", "reason": f"cloud-synchronised folder ({cloud})"}
+        if len(disks) != 1:
+            return {**base, "kind": "UNKNOWN", "reason": f"volume maps to {len(disks)} physical disks "
+                    "(virtual, spanned or cloud drive); cannot prove a single physical disk"}
+        d = disks[0]
+        if not valid_serial(d.get("SerialNumber")):
+            return {**base, "kind": "UNKNOWN", "reason": "disk serial number missing or generic",
+                    "model": d.get("Model"), "bus": d.get("InterfaceType")}
+        return {**base, "kind": "DISK", "diskIndex": d.get("Index"), "serialDigest": serial_digest(d["SerialNumber"]),
+                "model": d.get("Model"), "bus": d.get("InterfaceType"), "mediaType": d.get("MediaType"),
+                "sizeBytes": d.get("Size"), "_serial": re.sub(r"\s+", "", d["SerialNumber"]).upper()}
+    cloud = cloud_sync_hit(real)
+    if cloud:
+        return {**info, "kind": "CLOUD_SYNC", "reason": f"cloud-synchronised folder ({cloud})"}
+    if kind == "linux" and m and shutil.which("lsblk"):
+        src = m["source"]
+        if not src.startswith("/dev/"):
+            return {**info, "kind": "UNKNOWN", "reason": f"mount source {src!r} is not a block device"}
+        p = runner(["lsblk", "-J", "-s", "-o", "NAME,TYPE,SERIAL,MODEL,TRAN,SIZE", src])
+        try:
+            tree = json.loads(p.stdout)["blockdevices"][0]
+        except (ValueError, KeyError, IndexError):
+            return {**info, "kind": "UNKNOWN", "reason": "lsblk query failed"}
+        disks = []
+        stack = [tree]
+        while stack:
+            node = stack.pop()
+            if node.get("type") == "disk":
+                disks.append(node)
+            stack.extend(node.get("children") or [])
+        if len(disks) != 1 or not valid_serial(disks[0].get("serial")):
+            return {**info, "kind": "UNKNOWN", "reason": "no single disk with a valid serial number"}
+        d = disks[0]
+        return {**info, "kind": "DISK", "serialDigest": serial_digest(d["serial"]), "model": d.get("model"),
+                "bus": d.get("tran"), "_serial": re.sub(r"\s+", "", d["serial"]).upper()}
+    return {**info, "kind": "UNKNOWN", "reason": f"physical disk identification not supported on {kind}"}
+
+
+def public_identity(ident: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in ident.items() if not k.startswith("_")}
+
+
+def independence(export: Path, dest1: Path, dest2: Path, attest_offsite: bool, *, runner: Runner | None = None,
+                 mounts: list[dict[str, str]] | None = None, platform_kind: str | None = None,
+                 interop: bool | None = None) -> dict[str, Any]:
+    """Classify the pair of copy destinations. Only PHYSICAL_DISTINCT is an approval; everything else blocks
+    (DISCONNECT_PROVEN is set later, only by the owner's disconnect proof)."""
+    i1 = identify_destination(dest1, mounts, runner, platform_kind, interop)
+    i2 = identify_destination(dest2, mounts, runner, platform_kind, interop)
+    out: dict[str, Any] = {"copy1": public_identity(i1), "copy2": public_identity(i2),
+                           "ownerAttestation": bool(attest_offsite),
+                           "evidenceRule": "distinct valid disk serials, or the owner's disconnect proof; never paths, "
+                                           "drive letters or mount points"}
+    kinds = {i1["kind"], i2["kind"]}
+    if "CLOUD_SYNC" in kinds:
+        return {**out, "result": "CLOUD_SYNC",
+                "reason": "a cloud-synchronised folder is not an independent physical device"}
+    if "NETWORK" in kinds:
+        return {**out, "result": "NETWORK_UNVERIFIED",
+                "reason": "network storage: run the disconnect proof to show the copy is off this machine"}
+    if kinds != {"DISK"}:
+        return {**out, "result": "UNKNOWN", "reason": "; ".join(sorted({i.get("reason", "") for i in (i1, i2)
+                                                                       if i["kind"] != "DISK"}))}
+    if i1["_serial"] == i2["_serial"]:
+        if i1.get("diskIndex") is not None and i1.get("diskIndex") != i2.get("diskIndex"):
+            return {**out, "result": "UNKNOWN",
+                    "reason": "two different disks report the same serial number (duplicate/inconsistent serial)"}
+        return {**out, "result": "SAME_PHYSICAL_DISK",
+                "reason": "both destinations are on the same physical disk (different partitions or folders)"}
+    if i1.get("diskIndex") is not None and i1.get("diskIndex") == i2.get("diskIndex"):
+        return {**out, "result": "UNKNOWN", "reason": "same disk index with different serials (inconsistent)"}
+    return {**out, "result": "PHYSICAL_DISTINCT", "reason": "different physical disks (distinct valid serial numbers)"}
+
+
 # ----------------------------------------------------------------- secure-copies
-def device_of(path: Path) -> int:
-    p = path
-    while not p.exists():
-        p = p.parent
-    return os.stat(p).st_dev
-
-
-def independence(export: Path, dest1: Path, dest2: Path, attest_offsite: bool) -> dict[str, Any]:
-    d0, d1, d2 = device_of(export), device_of(dest1), device_of(dest2)
-    if d1 != d2:
-        return {"result": "DEVICE_DISTINCT", "copiesOnDifferentDevices": True, "copy1SameDeviceAsExport": d1 == d0,
-                "copy2SameDeviceAsExport": d2 == d0}
-    if attest_offsite:
-        return {"result": "OWNER_ATTESTED_OFFSITE", "copiesOnDifferentDevices": False,
-                "note": "same filesystem; the owner attests that destination 2 is synchronised off this machine. "
-                        "Not machine-verified."}
-    return {"result": "SAME_DEVICE", "copiesOnDifferentDevices": False}
-
-
 def encrypt(method: str, recipient: str, src: Path, dst: Path) -> None:
     if method == "age":
         flag = "-R" if Path(recipient).is_file() else "-r"
@@ -503,9 +713,9 @@ def secure_copies(home: Home, dest1: Path | None, dest2: Path | None, method: st
             return {"status": "NEEDS_OWNER", "message": msg}
     ind = independence(export, d1, d2, attest_offsite)
     fp = fingerprint(sha, str(d1), str(d2), method, cfg["recipient"])
-    if ind["result"] == "SAME_DEVICE":
-        msg = ("os dois destinos estão no MESMO dispositivo; isso não é uma cópia independente. Conecte um pendrive/HD "
-               "externo para --dest2 (ou use --attest-offsite se a pasta 2 é sincronizada para fora desta máquina).")
+    if ind["result"] in ("SAME_PHYSICAL_DISK", "CLOUD_SYNC"):
+        msg = ("os dois destinos NÃO são dispositivos físicos independentes (" + ind["reason"] + "). Use para --dest2 "
+               "um pendrive ou HD externo. Nada foi gravado.")
         home.record("secure-copies", "BLOCKED", msg, fp, independence=ind)
         return {"status": "BLOCKED", "message": msg, "independence": ind}
     copies = []
@@ -517,7 +727,11 @@ def secure_copies(home: Home, dest1: Path | None, dest2: Path | None, method: st
         test = decrypt_test(method, identity, enc, sha, home.root / "tmp")
         copies.append({"copy": idx, "path": str(enc), "bytes": enc.stat().st_size, "ciphertextSha256": sha256_file(enc),
                        **test})
-    if all(c["decryptTest"] == "PASS" for c in copies):
+    if all(c["decryptTest"] == "PASS" for c in copies) and ind["result"] not in APPROVED_INDEPENDENCE:
+        status, msg = "NEEDS_OWNER", ("2 cópias verificadas, mas a independência física não foi provada ("
+                                      + ind["reason"] + "). Faça a prova de desconexão: autopilot.py disconnect-proof "
+                                      "--phase before")
+    elif all(c["decryptTest"] == "PASS" for c in copies):
         status, msg = ("LAB" if ins.get("status") == "LAB" else "DONE"), "2 cópias criptografadas verificadas"
     elif any(c["decryptTest"] == "FAILED" for c in copies):
         status, msg = "FAILED", "teste de decriptação falhou; NÃO apague o export do Lovable"
@@ -527,6 +741,81 @@ def secure_copies(home: Home, dest1: Path | None, dest2: Path | None, method: st
     write_new(home.root / "reports" / f"secure-copies-{stamp()}.json", report)
     home.record("secure-copies", status, msg, fp, **report)
     return {"status": status, "message": msg, **report}
+
+
+# ----------------------------------------------------------------- disconnect proof (optional, owner-driven)
+def _readable_sha(path: Path) -> str | None:
+    try:
+        return sha256_file(path)
+    except OSError:
+        return None
+
+
+def disconnect_proof(home: Home, phase: str) -> dict[str, Any]:
+    """Optional, read-only proof that copy 2 lives on a device that is physically separate from copy 1.
+
+    before      -> both copies readable with their recorded hashes; the owner is told to eject ONLY device 2
+    unplugged   -> copy 2 must be unreadable while copy 1 still matches its hash
+    reconnected -> copy 2 readable again with exactly its recorded hash; copy 1 still matches
+    The tool never ejects, unmounts, moves or deletes anything. Any deviation fails the proof (restart at `before`).
+    """
+    cop = home.state["steps"].get("secure-copies") or {}
+    copies = cop.get("copies") or []
+    ind = cop.get("independence") or {}
+    if len(copies) != 2 or not all(c.get("decryptTest") == "PASS" for c in copies):
+        return {"status": "WAITING", "message": "rode secure-copies até as 2 cópias passarem no teste de decriptação"}
+    if ind.get("result") in ("SAME_PHYSICAL_DISK", "CLOUD_SYNC"):
+        return {"status": "BLOCKED", "message": "destinos não independentes; a prova de desconexão não se aplica"}
+    c1, c2 = Path(copies[0]["path"]), Path(copies[1]["path"])
+    h1, h2 = copies[0]["ciphertextSha256"], copies[1]["ciphertextSha256"]
+    proof = dict(home.state["steps"].get("disconnect-proof") or {})
+    phases = dict(proof.get("phases") or {})
+
+    def fail(msg: str) -> dict[str, Any]:
+        home.record("disconnect-proof", "FAILED", msg, "", phases=phases)
+        return {"status": "FAILED", "message": msg + " Recomece com --phase before."}
+
+    if phase == "before":
+        if _readable_sha(c1) != h1 or _readable_sha(c2) != h2:
+            return fail("antes da desconexão, uma das cópias não confere com o SHA-256 registrado.")
+        phases = {"before": {"at": now(), "copy1Matches": True, "copy2Matches": True}}
+        msg = ("OK. Agora, no Windows, use 'Ejetar com segurança' SOMENTE no dispositivo da cópia 2 (" + str(c2.parent)
+               + "), desconecte-o fisicamente e rode: autopilot.py disconnect-proof --phase unplugged")
+        home.record("disconnect-proof", "NEEDS_OWNER", msg, "", phases=phases)
+        return {"status": "NEEDS_OWNER", "message": msg}
+    if phase == "unplugged":
+        if "before" not in phases:
+            return fail("fase 'before' não foi feita.")
+        if _readable_sha(c2) is not None:
+            return fail("a cópia 2 continua acessível: o destino 2 não está no dispositivo desconectado.")
+        if _readable_sha(c1) != h1:
+            return fail("a cópia 1 não confere com o SHA-256 registrado com o dispositivo 2 desconectado.")
+        phases["unplugged"] = {"at": now(), "copy2Unreadable": True, "copy1Matches": True}
+        msg = "OK. Reconecte o dispositivo da cópia 2 e rode: autopilot.py disconnect-proof --phase reconnected"
+        home.record("disconnect-proof", "NEEDS_OWNER", msg, "", phases=phases)
+        return {"status": "NEEDS_OWNER", "message": msg}
+    if phase == "reconnected":
+        if "unplugged" not in phases:
+            return fail("fase 'unplugged' não foi feita.")
+        if _readable_sha(c2) != h2:
+            return fail("depois de reconectar, a cópia 2 não confere com o SHA-256 registrado.")
+        if _readable_sha(c1) != h1:
+            return fail("a cópia 1 não confere com o SHA-256 registrado.")
+        phases["reconnected"] = {"at": now(), "copy1Matches": True, "copy2Matches": True}
+        new_ind = {**ind, "result": "DISCONNECT_PROVEN", "previousResult": ind.get("result"),
+                   "reason": "copy 2 became unreadable while copy 1 stayed intact, and returned with the same hash"}
+        report = {"at": now(), "phases": phases, "independence": new_ind}
+        write_new(home.root / "reports" / f"disconnect-proof-{stamp()}.json", report)
+        home.record("disconnect-proof", "DONE", "prova de desconexão aprovada", "", phases=phases)
+        st = home.state
+        entry = dict(st["steps"]["secure-copies"])
+        entry.update({"independence": new_ind, "at": now(), "message": "2 cópias verificadas; independência física "
+                      "provada por desconexão", "status": "LAB" if entry.get("status") == "LAB" else "DONE"})
+        st["steps"]["secure-copies"] = entry
+        st["history"].append({"step": "secure-copies", "status": entry["status"], "at": entry["at"]})
+        save(home.state_path, st)
+        return {"status": "DONE", "message": "independência física provada", **report}
+    raise AutopilotError(f"fase desconhecida: {phase}")
 
 
 # ----------------------------------------------------------------- restore
@@ -696,8 +985,8 @@ def verdict(state: dict[str, Any]) -> tuple[str, list[str]]:
     need = {"inventory": "DONE", "inspect-export": "DONE", "secure-copies": "DONE", "restore": "DONE", "validate": "DONE"}
     missing = [k for k, v in need.items() if (s.get(k) or {}).get("status") != v]
     cop = (s.get("secure-copies") or {}).get("independence") or {}
-    if not missing and cop.get("result") != "DEVICE_DISTINCT":
-        missing.append("secure-copies (independência apenas declarada pelo proprietário)")
+    if not missing and cop.get("result") not in APPROVED_INDEPENDENCE:
+        missing.append("secure-copies (independência física não provada)")
     if any((s.get(k) or {}).get("status") == "LAB" for k in need):
         return "LAB (synthetic archive: never counts for A2)", missing
     return ("PASS" if not missing else "BLOCKED"), missing
@@ -810,6 +1099,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--method", choices=["age", "gpg"]); r.add_argument("--attest-offsite", action="store_true")
     r.add_argument("--lab", action="store_true")
     sub.add_parser("cleanup").add_argument("--yes", action="store_true")
+    sub.add_parser("disconnect-proof").add_argument("--phase", required=True, choices=["before", "unplugged", "reconnected"])
+    sub.add_parser("identify-device", help="read-only: show the physical disk identity of a folder").add_argument("path")
     args = p.parse_args(argv)
     home = Home(Path(args.home))
     home.ensure()
@@ -831,6 +1122,10 @@ def main(argv: list[str] | None = None) -> int:
             out = report(home)
         elif args.cmd == "status":
             out = status(home)
+        elif args.cmd == "disconnect-proof":
+            out = disconnect_proof(home, args.phase)
+        elif args.cmd == "identify-device":
+            out = public_identity(identify_destination(Path(args.path)))
         elif args.cmd == "run":
             out = run(home, args)
         else:
