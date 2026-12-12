@@ -1,0 +1,101 @@
+name: Backup & Recovery Drill (production parser)
+
+# CS2 PRO Backup & Recovery 1.0. Rebuilds the production worker from a backup and proves
+# the restore in an isolated runner: code bundle at the deployed commit, the exact
+# production wheels with hashes, the non-secret Railway configuration, a manifest with
+# checksums, then restore of code and environment, worker start with test-only secrets,
+# /health, /version and /v1/runtime/preflight, the worker test suite on the restored
+# environment, and a reproduced image built only from the backup.
+# It never uses production secrets and never talks to Railway, Lovable or the database.
+on:
+  pull_request:
+    paths:
+      - "tools/backup-recovery/**"
+      - "docs/backup-recovery/**"
+      - "services/cs2-demo-parser/**"
+      - ".github/workflows/backup-recovery-validation.yml"
+  workflow_dispatch:
+    inputs:
+      keep_full_backup:
+        description: "Upload the full backup (bundle, wheelhouse) and the reproduced image tarball"
+        type: boolean
+        default: false
+  schedule:
+    # Weekly drill (Monday 06:17 UTC); only active once this file is on the default branch.
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-recovery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tool-tests:
+    name: Backup tool tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Unit tests (failure, overwrite, interruption, checksum, manifest cases)
+        run: python3 -m unittest discover -s tools/backup-recovery/tests -v
+
+  restore-drill:
+    name: Backup → restore → validation drill
+    needs: tool-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout (full history, for the code bundle)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Backup, verify, restore and validate (worker and reproduced image)
+        env:
+          PYTHON312: python3
+        run: tools/backup-recovery/ci-restore.sh "$RUNNER_TEMP/br"
+      - name: Worker test suite on the restored code and environment
+        working-directory: ${{ runner.temp }}/br/restore/repo/services/cs2-demo-parser
+        run: |
+          # Test-only tools added after the restore was validated (pins from requirements-dev.txt).
+          ../../../venv/bin/python -m pip install --quiet pytest==8.3.4 pytest-asyncio==0.25.3
+          ../../../venv/bin/python -m pytest -q -p no:cacheprovider
+      - name: Re-verify the backup after use
+        run: python3 tools/backup-recovery/br.py verify --backup "$RUNNER_TEMP/br/backup"
+      - name: Evidence (small, secret-free)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: backup-recovery-evidence
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/br/drill-summary.json
+            ${{ runner.temp }}/br/restore-validation.json
+            ${{ runner.temp }}/br/image-*.json
+            ${{ runner.temp }}/br/image-*.txt
+            ${{ runner.temp }}/br/image-tarball.sha256
+            ${{ runner.temp }}/br/backup/backup-manifest.json
+            ${{ runner.temp }}/br/backup/code/code-manifest.json
+            ${{ runner.temp }}/br/backup/dependencies/requirements.lock.txt
+            ${{ runner.temp }}/br/backup/dependencies/dependency-manifest.json
+            ${{ runner.temp }}/br/backup/config/railway-config.json
+      - name: Full backup and reproduced image (on request only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.keep_full_backup }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: backup-recovery-full
+          retention-days: 90
+          path: |
+            ${{ runner.temp }}/br/backup
+            ${{ runner.temp }}/br/cs2pro-worker-restore-*.tar.gz

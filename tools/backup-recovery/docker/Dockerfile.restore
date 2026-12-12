@@ -1,0 +1,43 @@
+# CS2 PRO Backup & Recovery 1.0 — reproduced worker image (NOT the production Dockerfile).
+#
+# Rebuilds the production worker from a verified backup: the base image pinned to the
+# digest the production build used, dependencies installed ONLY from the backed-up wheels
+# with hashes enforced, the same 17 runtime modules, the same BUILD_INFO.json, user, port
+# and command as services/cs2-demo-parser/Dockerfile at the backed-up commit.
+#
+# Build context (prepared by tools/backup-recovery/ci-restore.sh):
+#   worker/        restored services/cs2-demo-parser at the backup commit
+#   wheelhouse/    backed-up wheels
+#   requirements.lock.txt
+ARG BASE_IMAGE=docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+FROM ${BASE_IMAGE}
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    ENVIRONMENT=production \
+    TMPDIR=/tmp/parser
+
+WORKDIR /app
+
+COPY requirements.lock.txt /tmp/restore/requirements.lock.txt
+COPY wheelhouse/ /tmp/restore/wheelhouse/
+COPY worker/requirements.txt ./
+RUN pip install --no-cache-dir --no-index --no-deps --require-hashes \
+        --find-links /tmp/restore/wheelhouse -r /tmp/restore/requirements.lock.txt \
+    && pip check \
+    && rm -rf /tmp/restore
+
+COPY worker/adapter.py worker/app.py worker/capability_catalog.py worker/demo_integrity.py worker/errors.py worker/forensic_audit.py worker/h3e91_execution.py worker/hot_payload.py worker/parser.py worker/parser_child.py worker/parser_isolated.py worker/raw_artifact.py worker/raw_evidence.py worker/runtime_evidence.py worker/settings.py worker/trajectory.py worker/worker.py ./
+
+ARG BUILD_COMMIT_SHA=""
+RUN python -c "import json,re,sys; s=sys.argv[1]; ok=bool(re.fullmatch(r'[0-9a-f]{40}', s)); json.dump({'commit': s if ok else None, 'source': 'build-arg' if ok else None}, open('BUILD_INFO.json','w'))" "$BUILD_COMMIT_SHA"
+
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin parser \
+    && mkdir -p /tmp/parser \
+    && chown -R 10001:10001 /app /tmp/parser \
+    && chmod 700 /tmp/parser
+
+USER 10001
+
+EXPOSE 8080
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}"]
