@@ -186,7 +186,7 @@ describe("UX 1.1 — two cards per row; tryout and application cards", () => {
     expect(hud).toContain('"@container group/card relative min-w-0 overflow-hidden rounded-xl');
   });
   it("tryout card: photo with role badge, nick, date, result and status groups", () => {
-    expect(scout).toContain("<HudPhoto src={r.avatarUrl} name={r.nickname}");
+    expect(scout).toContain("<HudPhoto src={r.avatarUrl} name={nick}");
     expect(scout).toContain("data-tryout-nick");
     expect(scout).toContain("<time dateTime={r.scheduledAt}>");
     expect(scout).toContain('t("team.tryout.card.result")');

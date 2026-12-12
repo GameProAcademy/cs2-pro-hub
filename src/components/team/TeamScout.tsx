@@ -472,20 +472,24 @@ function TryoutCard({ r }: { r: TeamTryoutRow }) {
       : r.result === "rejected"
         ? "border-destructive/60 bg-destructive/10 text-destructive"
         : "border-border text-muted-foreground";
+  // Same fallback as the player card ("Jogador QL7LWR") when the player has no nick at all.
+  const nick = r.nickname.startsWith("#")
+    ? `${t("team.member.unnamed")} ${r.nickname.slice(1)}`
+    : r.nickname;
   const nickEl = r.publicId ? (
     <a
       href={`/p/${r.publicId}`}
-      className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary"
+      className="block break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground hover:text-primary"
       data-tryout-nick
     >
-      {r.nickname}
+      {nick}
     </a>
   ) : (
     <span
-      className="break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground"
+      className="block break-words font-display text-lg font-bold uppercase leading-tight tracking-wide text-foreground"
       data-tryout-nick
     >
-      {r.nickname}
+      {nick}
     </span>
   );
   return (
@@ -496,10 +500,10 @@ function TryoutCard({ r }: { r: TeamTryoutRow }) {
       <div className="space-y-4 p-4 pl-5">
         {/* Photo · nick · date, with the result and the status on the right. */}
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 pr-6">
-          <HudPhoto src={r.avatarUrl} name={r.nickname} badge={r.role ? roleLabel(r.role) : null} />
+          <HudPhoto src={r.avatarUrl} name={nick} badge={r.role ? roleLabel(r.role) : null} />
           <div className="min-w-0 space-y-1.5">
             {nickEl}
-            <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <CalendarClock className="size-4 text-primary" aria-hidden />
               <time dateTime={r.scheduledAt}>{new Date(r.scheduledAt).toLocaleString()}</time>
             </p>
