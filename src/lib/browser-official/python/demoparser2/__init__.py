@@ -35,7 +35,9 @@ Host contract (one JS object, provided by the Worker as the ``gpBridge`` global)
 The demo itself never crosses this boundary: the host owns the File and preloads it into a
 fresh WASM instance for every call. ``error`` is the parser's own message. ``errorKind``
 selects the exception: "error" -> Exception (as the native binding raises for parse
-failures), "panic" -> PanicException (BaseException, as pyo3's), "memory" -> MemoryError,
+failures), "value" -> ValueError for an unknown property name in parse_event/parse_grenades
+(Exception in parse_ticks, as native), "panic" -> PanicException (BaseException, as
+pyo3's), "memory" -> MemoryError,
 "cancelled" -> KeyboardInterrupt (the official parser re-raises the last two).
 """
 from __future__ import annotations
@@ -62,7 +64,7 @@ class PanicException(BaseException):
     BaseException, as under the native build, so the official code treats it the same way."""
 
 
-def _call(method: str, **args):
+def _call(method: str, *, value_error: type = Exception, **args):
     payload = json.loads(_bridge().call(method, json.dumps(args)))
     error = payload.get("error")
     if error is not None:
@@ -73,6 +75,8 @@ def _call(method: str, **args):
             raise MemoryError(str(error))
         if kind == "cancelled":
             raise KeyboardInterrupt("cancelled by the host")
+        if kind == "value":
+            raise value_error(str(error))
         raise Exception(str(error))
     return payload.get("value")
 
@@ -172,7 +176,10 @@ class DemoParser:
     def __init__(self, demo_path):
         # The native binding memory-maps the path; a missing file fails here as well.
         if not os.path.isfile(str(demo_path)):
-            raise FileNotFoundError(f"No such file or directory (os error 2): {demo_path}")
+            # Same class and text as the native constructor (create_mmap -> FileNotFound).
+            raise Exception(
+                f'FileNotFound("No such file or directory (os error 2)"). File name: {demo_path}'
+            )
         self._path = str(demo_path)
 
     def list_game_events(self, /):
@@ -185,6 +192,7 @@ class DemoParser:
     def parse_event(self, /, event_name, *, player=None, other=None):
         value = _call(
             "parseEventFrame",
+            value_error=ValueError,
             event_name=str(event_name),
             player=list(player or []),
             other=list(other or []),
@@ -198,6 +206,7 @@ class DemoParser:
         """Grenade projectile rows (same columns and rows as the native binding)."""
         value = _call(
             "parseGrenadesFrame",
+            value_error=ValueError,
             extra=None if extra is None else list(extra),
             grenades=bool(grenades) if grenades is not None else False,
         )

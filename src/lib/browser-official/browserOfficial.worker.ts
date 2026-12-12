@@ -43,6 +43,8 @@ type PyodideInstance = PyodideLike & {
 type WorkerScope = typeof globalThis & {
   loadPyodide?: (options: {
     indexURL: string;
+    createPyodideModule?: unknown;
+    lockFileContents?: string;
     stdout?: (s: string) => void;
     stderr?: (s: string) => void;
   }) => Promise<PyodideInstance>;
@@ -102,11 +104,15 @@ async function run(request: OfficialRunRequest) {
   stage("ASSETS");
   const base = request.assets.pyodideBaseUrl.replace(/\/?$/, "/");
   const wheelsBase = request.assets.wheelsBaseUrl.replace(/\/?$/, "/");
-  // Verified up front; Pyodide then reads the same same-origin URLs (HTTP cache). The
-  // wheels are installed from the verified bytes themselves.
+  // Every runtime file is fetched once, checked against its pin, and then USED FROM THOSE
+  // VERIFIED BYTES (no second, unchecked fetch): the two ES modules are imported from blob
+  // URLs, and Pyodide's own requests for the WASM binary and the stdlib are answered from
+  // memory by a fetch hook limited to exactly those pinned URLs. The wheels are installed
+  // from their verified bytes too.
+  const runtime = new Map<string, ArrayBuffer>();
   await Promise.all(
-    PYODIDE_RUNTIME_ASSETS.map((asset: PinnedAsset) =>
-      fetchVerified(base + asset.file, asset, "ASSETS"),
+    PYODIDE_RUNTIME_ASSETS.map(async (asset: PinnedAsset) =>
+      runtime.set(asset.file, await fetchVerified(base + asset.file, asset, "ASSETS")),
     ),
   );
   const wheels = await Promise.all(
@@ -118,21 +124,56 @@ async function run(request: OfficialRunRequest) {
   const t1 = performance.now();
 
   stage("PYODIDE");
+  const verifiedByUrl = new Map<string, { bytes: ArrayBuffer; type: string }>([
+    [
+      base + "pyodide.asm.wasm",
+      { bytes: runtime.get("pyodide.asm.wasm")!, type: "application/wasm" },
+    ],
+    [
+      base + "python_stdlib.zip",
+      { bytes: runtime.get("python_stdlib.zip")!, type: "application/zip" },
+    ],
+  ]);
+  const networkFetch = scope.fetch.bind(scope);
+  scope.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const hit = verifiedByUrl.get(url);
+    return hit
+      ? Promise.resolve(new Response(hit.bytes.slice(0), { headers: { "content-type": hit.type } }))
+      : networkFetch(input, init);
+  };
+  const moduleUrl = (file: string) =>
+    URL.createObjectURL(new Blob([runtime.get(file)!], { type: "text/javascript;charset=utf-8" }));
   let loadPyodide: NonNullable<WorkerScope["loadPyodide"]>;
+  let createPyodideModule: unknown;
+  const urls = [moduleUrl("pyodide.mjs"), moduleUrl("pyodide.asm.mjs")];
   try {
-    const mod = (await import(/* @vite-ignore */ base + "pyodide.mjs")) as {
+    const mod = (await import(/* @vite-ignore */ urls[0]!)) as {
       loadPyodide?: WorkerScope["loadPyodide"];
     };
-    if (typeof mod.loadPyodide !== "function") throw new Error("PyodideUnavailable");
+    const asm = (await import(/* @vite-ignore */ urls[1]!)) as { default?: unknown };
+    if (typeof mod.loadPyodide !== "function" || typeof asm.default !== "function")
+      throw new Error("PyodideUnavailable");
     loadPyodide = mod.loadPyodide;
+    createPyodideModule = asm.default;
   } catch {
     throw new StageError("PYODIDE", "PyodideScriptFailed");
+  } finally {
+    urls.forEach((url) => URL.revokeObjectURL(url));
   }
   let py: PyodideInstance;
   try {
-    py = await loadPyodide({ indexURL: base, stdout: () => {}, stderr: () => {} });
+    py = await loadPyodide({
+      indexURL: base,
+      createPyodideModule,
+      lockFileContents: new TextDecoder().decode(runtime.get("pyodide-lock.json")!),
+      stdout: () => {},
+      stderr: () => {},
+    });
   } catch {
     throw new StageError("PYODIDE", "PyodideLoadFailed");
+  } finally {
+    scope.fetch = networkFetch;
   }
   const t2 = performance.now();
 

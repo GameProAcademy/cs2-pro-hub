@@ -53,6 +53,11 @@ REQUIRED_EXPORTS = (
     "parseGrenadesColumns",
     "parseGrenadesColumnsCompact",
     "parseTicks",
+)
+
+# Browser-official variant only (experimental, laboratory): never part of the production
+# artifact under public/client-parser, which stays byte-identical to the P2 build.
+BROWSER_OFFICIAL_EXPORTS = (
     "parseEventFrame",
     "parseTicksFrame",
     "parseGrenadesFrame",
@@ -264,6 +269,13 @@ def main() -> int:
     parser.add_argument("--work-dir", default="/tmp/cs2pro-demoparser-0422")
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--allow-unpinned-toolchain", action="store_true")
+    parser.add_argument(
+        "--variant",
+        choices=("production", "browser-official"),
+        default="production",
+        help="production = the artifact in public/client-parser (default); browser-official = "
+        "the experimental laboratory artifact with the P3 frame exports",
+    )
     options = parser.parse_args()
 
     tools = {
@@ -294,7 +306,8 @@ def main() -> int:
     patches = {**patches, "p11Wrapper": apply_p11_wrapper_patches(work)}
     patches = {**patches, "p2Wrapper": apply_p2_wrapper_patches(work)}
     patches = {**patches, "p2Core": apply_p2_core_patches(work)}
-    patches = {**patches, "p3Wrapper": apply_p3_wrapper_patches(work)}
+    if options.variant == "browser-official":
+        patches = {**patches, "p3Wrapper": apply_p3_wrapper_patches(work)}
 
     cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo")).resolve()
     rustflags = [
@@ -319,7 +332,12 @@ def main() -> int:
     binding = out / "demoparser2.js"
     wasm = out / "demoparser2_bg.wasm"
     text = binding.read_text()
-    missing = [name for name in REQUIRED_EXPORTS if f"__exports.{name} = function" not in text]
+    required = REQUIRED_EXPORTS + (BROWSER_OFFICIAL_EXPORTS if options.variant == "browser-official" else ())
+    missing = [name for name in required if f"__exports.{name} = function" not in text]
+    present_p3 = [name for name in BROWSER_OFFICIAL_EXPORTS if f"__exports.{name} = function" in text]
+    if options.variant == "production" and present_p3:
+        print(json.dumps({"status": "BLOCKED", "reason": "browser_official_export_in_production", "present": present_p3}))
+        return 1
     if missing:
         print(json.dumps({"status": "BLOCKED", "reason": "required_export_missing", "missing": missing}))
         return 1
@@ -329,6 +347,7 @@ def main() -> int:
 
     report = {
         "status": "BUILT" if not mismatched else "UNPINNED_LOCAL_BUILD",
+        "variant": options.variant,
         "upstream": {"repository": REPOSITORY, "tag": UPSTREAM_TAG, "commit": UPSTREAM_COMMIT},
         "patches": patches,
         "toolchain": tools,

@@ -9,7 +9,10 @@
  * - the result is the official runner JSON; nothing in it is recomputed here.
  */
 import {
+  BRIDGE_PROTOCOL_VERSION,
   BROWSER_OFFICIAL_CONTRACT_VERSION,
+  RUNNER_SHA256,
+  SHIM_SHA256,
   OFFICIAL_MODULES,
   OFFICIAL_MODULE_SHA256,
   type OfficialModule,
@@ -76,6 +79,27 @@ export async function verifyOfficialSources(sources: OfficialSources): Promise<v
     if (typeof text !== "string" || (await sha256Hex(text)) !== OFFICIAL_MODULE_SHA256[name])
       throw new OfficialSourceMismatchError(name);
   }
+  // The shim and the runner decide equivalence: they are pinned like the official code.
+  if (typeof sources.shim !== "string" || (await sha256Hex(sources.shim)) !== SHIM_SHA256)
+    throw new OfficialSourceMismatchError("demoparser2/__init__.py");
+  if (typeof sources.runner !== "string" || (await sha256Hex(sources.runner)) !== RUNNER_SHA256)
+    throw new OfficialSourceMismatchError("cs2pro_browser_runner.py");
+}
+
+/**
+ * Digest of the browser-side runner: shim, runner, bridge protocol and the WASM artifact.
+ * Any change gives a new build_revision and a new idempotency key.
+ */
+export async function runnerDigest(wasmSha256: string, bindingSha256: string): Promise<string> {
+  return sha256Hex(
+    [
+      `shim:${SHIM_SHA256}`,
+      `runner:${RUNNER_SHA256}`,
+      `bridge:${BRIDGE_PROTOCOL_VERSION}`,
+      `wasm:${wasmSha256}`,
+      `glue:${bindingSha256}`,
+    ].join("\n"),
+  );
 }
 
 /** Digest of the official code the run executes (pins in fixed order). */

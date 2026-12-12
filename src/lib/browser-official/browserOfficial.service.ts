@@ -15,17 +15,21 @@ import { ClientParserError } from "@/lib/client-parser/clientParser.errors";
 import { acquireClientParseSlot } from "@/lib/client-parser/clientParser.admission";
 import { hashLargeDemInWorker } from "@/lib/client-parser/largeDemHash";
 import {
-  CLIENT_WASM_BINARY_SHA256,
-  CLIENT_WASM_BINARY_URL,
-  CLIENT_WASM_BINDING_SHA256,
-  CLIENT_WASM_BINDING_URL,
-} from "@/lib/client-parser/clientParser.runtime";
-import {
   CLIENT_DEMO_MAX_BYTES,
   type ClientParserErrorCode,
 } from "@/lib/client-parser/clientParser.types";
-import { BROWSER_OFFICIAL_CONTRACT_VERSION, PYODIDE_VERSION } from "./browserOfficial.constants";
-import { officialSourcesDigest, type OfficialRunIdentity } from "./browserOfficial.core";
+import {
+  BROWSER_OFFICIAL_BINDING_SHA256,
+  BROWSER_OFFICIAL_CONTRACT_VERSION,
+  BROWSER_OFFICIAL_WASM_PATH,
+  BROWSER_OFFICIAL_WASM_SHA256,
+  PYODIDE_VERSION,
+} from "./browserOfficial.constants";
+import {
+  officialSourcesDigest,
+  runnerDigest,
+  type OfficialRunIdentity,
+} from "./browserOfficial.core";
 import {
   buildBrowserOfficialEnvelope,
   BrowserOfficialResultError,
@@ -61,7 +65,10 @@ export interface BrowserOfficialRunOptions {
   /** Laboratory: digest trees of the parse output instead of the full output. */
   digestsOnly?: boolean;
   timeoutMs?: number;
-  assets?: Partial<OfficialWorkerAssets>;
+  /** Laboratory: where the runtime is served from. The SHA-256 pins cannot be overridden. */
+  assets?: Partial<
+    Pick<OfficialWorkerAssets, "pyodideBaseUrl" | "wheelsBaseUrl" | "bindingUrl" | "wasmUrl">
+  >;
   env?: BrowserOfficialEnv;
 }
 
@@ -71,10 +78,10 @@ export function defaultOfficialAssets(baseUrl: string): OfficialWorkerAssets {
   return {
     pyodideBaseUrl: at(`/client-parser/pyodide/${PYODIDE_VERSION}/`),
     wheelsBaseUrl: at(`/client-parser/pyodide/${PYODIDE_VERSION}/`),
-    bindingUrl: at(CLIENT_WASM_BINDING_URL),
-    wasmUrl: at(CLIENT_WASM_BINARY_URL),
-    bindingSha256: CLIENT_WASM_BINDING_SHA256,
-    wasmSha256: CLIENT_WASM_BINARY_SHA256,
+    bindingUrl: at(`${BROWSER_OFFICIAL_WASM_PATH}demoparser2.js`),
+    wasmUrl: at(`${BROWSER_OFFICIAL_WASM_PATH}demoparser2_bg.wasm`),
+    bindingSha256: BROWSER_OFFICIAL_BINDING_SHA256,
+    wasmSha256: BROWSER_OFFICIAL_WASM_SHA256,
   };
 }
 
@@ -96,6 +103,9 @@ export async function runBrowserOfficialParse(
   file: File,
   options: BrowserOfficialRunOptions = {},
 ): Promise<BrowserOfficialRunResult> {
+  // A production build is refused here, unconditionally, before any caller-supplied env
+  // (options.env exists only so tests can exercise the other branches of the flag).
+  if (import.meta.env.PROD) throw new ClientParserError("CLIENT_PARSER_UNAVAILABLE");
   const env = options.env ?? (import.meta.env as unknown as BrowserOfficialEnv);
   if (browserOfficialActivation(env).mode !== "lab")
     throw new ClientParserError("CLIENT_PARSER_UNAVAILABLE");
@@ -121,20 +131,25 @@ export async function runBrowserOfficialParse(
         : new ClientParserError("CLIENT_HASH_FAILED");
     }
     const hashMs = performance.now() - hashStart;
-    const assets = {
+    const assets: OfficialWorkerAssets = {
       ...defaultOfficialAssets(globalThis.location?.href ?? "http://localhost/"),
       ...options.assets,
+      bindingSha256: BROWSER_OFFICIAL_BINDING_SHA256,
+      wasmSha256: BROWSER_OFFICIAL_WASM_SHA256,
     };
     const sourcesDigest = await officialSourcesDigest();
+    const runner = await runnerDigest(assets.wasmSha256, assets.bindingSha256);
     const identity: OfficialRunIdentity = {
       name: "demoparser2",
       version: "0.42.2",
       revision: `browser-official:${sourcesDigest.slice(0, 16)}`,
       semantic_revision: `browser-official:${sourcesDigest.slice(0, 16)}`,
-      build_revision: `pyodide-${PYODIDE_VERSION}+wasm:${assets.wasmSha256.slice(0, 12)}`,
+      build_revision: `pyodide-${PYODIDE_VERSION}+runner:${runner.slice(0, 16)}`,
       runtime: "pyodide-wasm-browser",
     };
     const { OFFICIAL_SOURCES } = await import("./browserOfficial.sources");
+    // The awaits above are outside any abort listener: re-check before starting the Worker.
+    if (options.signal?.aborted) throw new ClientParserError("CLIENT_CANCELLED");
     const runId = crypto.randomUUID();
     const message = await new Promise<
       Extract<import("./browserOfficial.protocol").OfficialWorkerMessage, { type: "RESULT" }>
@@ -145,16 +160,19 @@ export async function runBrowserOfficialParse(
         name: "gamepro-browser-official-parser",
       });
       worker = current;
-      const timer = setTimeout(
-        () => reject(new ClientParserError("CLIENT_PARSE_TIMEOUT")),
-        options.timeoutMs ?? BROWSER_OFFICIAL_TIMEOUT_MS,
-      );
-      const abort = () => reject(new ClientParserError("CLIENT_CANCELLED"));
-      options.signal?.addEventListener("abort", abort, { once: true });
       const settle = () => {
         clearTimeout(timer);
         options.signal?.removeEventListener("abort", abort);
       };
+      const timer = setTimeout(() => {
+        settle();
+        reject(new ClientParserError("CLIENT_PARSE_TIMEOUT"));
+      }, options.timeoutMs ?? BROWSER_OFFICIAL_TIMEOUT_MS);
+      const abort = () => {
+        settle();
+        reject(new ClientParserError("CLIENT_CANCELLED"));
+      };
+      options.signal?.addEventListener("abort", abort, { once: true });
       current.onerror = () => {
         settle();
         reject(new ClientParserError("CLIENT_WORKER_FAILED"));
@@ -206,7 +224,9 @@ export async function runBrowserOfficialParse(
       {
         ...identity,
         officialSourcesDigest: sourcesDigest,
+        runnerDigest: runner,
         wasmSha256: assets.wasmSha256,
+        bindingSha256: assets.bindingSha256,
         pyodideVersion: PYODIDE_VERSION,
         contractVersion: BROWSER_OFFICIAL_CONTRACT_VERSION,
       },

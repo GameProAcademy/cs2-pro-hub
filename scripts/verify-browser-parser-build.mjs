@@ -18,6 +18,11 @@ const forbidden = [
   "browserOfficial.worker",
   "cs2pro.browser-official-run/1",
   "cs2pro_browser_runner",
+  // The experimental demoparser2 variant (P3 frame exports, incl. player-identity frames)
+  // stays out of every production bundle and of the production artifact.
+  "browser-official/demoparser2",
+  "parseEventFrame",
+  "parsePlayerInfoFrame",
 ];
 const files = [];
 const walk = (directory) => {

@@ -102,11 +102,15 @@ def main() -> int:
             "objectiveEvents": len(hot.get("objective_events") or []),
         },
         "timingsMs": {"cpython": ref.get("timings_ms"), "browser": got.get("timings_ms")},
-        "verdict": "EQUIVALENT" if not semantic else "DIVERGENT",
+        # Two failed runs that fail the same way are not evidence of equivalence.
+        "verdict": (
+            "EQUIVALENT" if not semantic and ref.get("ok") is True and got.get("ok") is True
+            else "DIVERGENT" if semantic else "NOT_COMPARABLE"
+        ),
     }
     json.dump(report, open(sys.argv[3], "w"), indent=1, sort_keys=True)
     print(json.dumps({k: report[k] for k in ("verdict", "leafCellsCompared", "semanticDifferences", "environmentDifferences")}))
-    return 0 if not semantic else 1
+    return 0 if report["verdict"] == "EQUIVALENT" else 1
 
 
 if __name__ == "__main__":

@@ -12,6 +12,8 @@ import {
   PYODIDE_PACKAGE_WHEELS,
   PYODIDE_RUNTIME_ASSETS,
   PYODIDE_VERSION,
+  RUNNER_SHA256,
+  SHIM_SHA256,
 } from "../browserOfficial.constants";
 
 const repo = (p: string) => new URL(`../../../../${p}`, import.meta.url);
@@ -23,6 +25,15 @@ describe("browser official runner pins", () => {
       expect(sha256(readFileSync(repo(`services/cs2-demo-parser/${name}`))), name).toBe(
         OFFICIAL_MODULE_SHA256[name],
       );
+  });
+
+  it("pins the demoparser2 shim and the runner, which decide equivalence", () => {
+    expect(
+      sha256(readFileSync(repo("src/lib/browser-official/python/demoparser2/__init__.py"))),
+    ).toBe(SHIM_SHA256);
+    expect(
+      sha256(readFileSync(repo("src/lib/browser-official/python/cs2pro_browser_runner.py"))),
+    ).toBe(RUNNER_SHA256);
   });
 
   it("loads the whole import closure of parser.py, raw_evidence.prepare_evidence and hot_payload", () => {

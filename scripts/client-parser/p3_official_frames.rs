@@ -135,7 +135,7 @@ fn p3_frame_from_df<S: std::hash::BuildHasher>(
 /// non-null value; cells of another type become null; sorted column names. Returns
 /// emptyList when the Python binding would answer `[]` (no Arrow rows, or a key whose
 /// value type the binding cannot represent).
-fn p3_frame_from_events(events: &[parser::second_pass::game_events::GameEvent]) -> P3Frame {
+fn p3_frame_from_events(events: &[parser::second_pass::game_events::GameEvent]) -> Result<P3Frame, JsError> {
     use parser::second_pass::variants::Variant;
     let mut order: Vec<String> = vec![];
     let mut groups: HashMap<String, Vec<Option<Variant>>> = HashMap::default();
@@ -174,7 +174,7 @@ fn p3_frame_from_events(events: &[parser::second_pass::game_events::GameEvent]) 
                     // UnknownGameEventVariant -> the Python parse_event returns [].
                     let mut empty = P3Frame::new();
                     empty.empty_list = true;
-                    return empty;
+                    return Ok(empty);
                 }
             };
             if k.is_some() && kind.is_none() {
@@ -263,9 +263,16 @@ fn p3_frame_from_events(events: &[parser::second_pass::game_events::GameEvent]) 
     if rows == 0 {
         let mut empty = P3Frame::new();
         empty.empty_list = true;
-        return empty;
+        return Ok(empty);
     }
-    frame
+    // The native binding builds one DataFrame from these series and unwraps the result: keys
+    // present in only some events (series of different lengths) panic there. Same outcome here.
+    for (name, vals) in groups.iter() {
+        if vals.len() != rows {
+            return Err(JsError::new(&format!("[[panic]]event key series length mismatch: {}", name)));
+        }
+    }
+    Ok(frame)
 }
 
 fn p3_inputs<'a>(
@@ -281,13 +288,15 @@ fn p3_inputs<'a>(
     ),
     JsError,
 > {
+    // The native binding raises ValueError for an unknown property name in parse_event and
+    // parse_grenades (Exception in parse_ticks): tagged so the shim raises the same class.
     let real_player = match rm_user_friendly_names(&player_props.to_vec()) {
         Ok(n) => n,
-        Err(e) => return Err(JsError::new(&format!("{}", e))),
+        Err(e) => return Err(JsError::new(&format!("[[value]]{}", e))),
     };
     let real_other = match rm_user_friendly_names(&other_props.to_vec()) {
         Ok(n) => n,
-        Err(e) => return Err(JsError::new(&format!("{}", e))),
+        Err(e) => return Err(JsError::new(&format!("[[value]]{}", e))),
     };
     let mut names: Vec<(String, String)> = vec![];
     for (real, friendly) in real_player.iter().zip(player_props) {
@@ -340,7 +349,7 @@ pub fn parseEventFrame(
         Err(e) => return Err(JsError::new(&format!("{}", e))),
     };
     drop(file);
-    p3_to_js(&p3_frame_from_events(&output.game_events))
+    p3_to_js(&p3_frame_from_events(&output.game_events)?)
 }
 
 /// Mirror of the Python `DemoParser.parse_ticks(wanted_props, *, players, ticks)`

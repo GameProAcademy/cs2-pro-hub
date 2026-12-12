@@ -18,6 +18,8 @@ export default tseslint.config(
       "public/client-parser/demoparser2/0.42.0/demoparser2.js",
       // Generated wasm-bindgen glue, pinned by SHA-256 (P1.1); never edited by hand.
       "public/client-parser/demoparser2/0.42.2/demoparser2.js",
+      // Experimental browser-official variant (P3 frame exports), pinned by SHA-256.
+      "scripts/browser-official/artifact/demoparser2-0.42.2/demoparser2.js",
     ],
   },
   {

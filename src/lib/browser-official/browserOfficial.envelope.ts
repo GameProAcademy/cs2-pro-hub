@@ -13,6 +13,8 @@ import {
   BROWSER_OFFICIAL_PROCESSING_SOURCE,
   BROWSER_OFFICIAL_RUNNER_SCHEMA,
   BROWSER_OFFICIAL_SCHEMA,
+  BROWSER_OFFICIAL_BINDING_SHA256,
+  BROWSER_OFFICIAL_WASM_SHA256,
   PYODIDE_VERSION,
 } from "./browserOfficial.constants";
 import { sha256Hex, type OfficialRunIdentity } from "./browserOfficial.core";
@@ -45,6 +47,8 @@ export interface BrowserOfficialEnvelope {
   idempotencyKey: string;
   parser: OfficialRunIdentity & {
     officialSourcesDigest: string;
+    runnerDigest: string;
+    bindingSha256: string;
     wasmSha256: string;
     pyodideVersion: typeof PYODIDE_VERSION;
     contractVersion: typeof BROWSER_OFFICIAL_CONTRACT_VERSION;
@@ -84,6 +88,8 @@ export async function idempotencyKey(
       BROWSER_OFFICIAL_SCHEMA,
       demoSha256,
       parser.officialSourcesDigest,
+      parser.runnerDigest,
+      parser.bindingSha256,
       parser.wasmSha256,
       parser.pyodideVersion,
       String(parser.contractVersion),
@@ -187,10 +193,16 @@ export function validateBrowserOfficialEnvelope(
     fail("ENVELOPE_PARSER_INVALID");
   if (
     !HEX64.test(p.officialSourcesDigest) ||
-    !HEX64.test(p.wasmSha256) ||
+    !HEX64.test(p.runnerDigest) ||
     p.pyodideVersion !== PYODIDE_VERSION
   )
     fail("ENVELOPE_PARSER_INVALID");
+  // Only the pinned demoparser2 artifact is acceptable (no caller-supplied pins).
+  if (
+    p.wasmSha256 !== BROWSER_OFFICIAL_WASM_SHA256 ||
+    p.bindingSha256 !== BROWSER_OFFICIAL_BINDING_SHA256
+  )
+    fail("ENVELOPE_ARTIFACT_MISMATCH");
   if (p.contractVersion !== BROWSER_OFFICIAL_CONTRACT_VERSION) fail("ENVELOPE_CONTRACT_MISMATCH");
   const hot = e.hot as Record<string, unknown>;
   for (const section of HOT_REQUIRED_SECTIONS) if (!(section in hot)) fail("HOT_SECTION_MISSING");

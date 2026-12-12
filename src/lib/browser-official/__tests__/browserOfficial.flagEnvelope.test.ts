@@ -8,7 +8,11 @@ import {
   idempotencyKey,
   validateBrowserOfficialEnvelope,
 } from "../browserOfficial.envelope";
-import { BROWSER_OFFICIAL_RUNNER_SCHEMA } from "../browserOfficial.constants";
+import {
+  BROWSER_OFFICIAL_BINDING_SHA256,
+  BROWSER_OFFICIAL_RUNNER_SCHEMA,
+  BROWSER_OFFICIAL_WASM_SHA256,
+} from "../browserOfficial.constants";
 
 const storage = (entries: Record<string, string> = {}) => ({
   getItem: (k: string) => entries[k] ?? null,
@@ -58,10 +62,12 @@ const parser = {
   version: "0.42.2" as const,
   revision: "browser-official:0123456789abcdef",
   semantic_revision: "browser-official:0123456789abcdef",
-  build_revision: "pyodide-314.0.8+wasm:6531cebe395a",
+  build_revision: "pyodide-314.0.8+runner:0123456789abcdef",
   runtime: "pyodide-wasm-browser" as const,
   officialSourcesDigest: "b".repeat(64),
-  wasmSha256: "c".repeat(64),
+  runnerDigest: "f".repeat(64),
+  wasmSha256: BROWSER_OFFICIAL_WASM_SHA256 as string,
+  bindingSha256: BROWSER_OFFICIAL_BINDING_SHA256 as string,
   pyodideVersion: "314.0.8" as const,
   contractVersion: 1 as const,
 };
@@ -106,6 +112,9 @@ describe("browser official envelope", () => {
     expect(await idempotencyKey(SHA, parser)).toBe(await idempotencyKey(SHA, { ...parser }));
     expect(await idempotencyKey(SHA, parser)).not.toBe(
       await idempotencyKey(SHA, { ...parser, wasmSha256: "d".repeat(64) }),
+    );
+    expect(await idempotencyKey(SHA, parser)).not.toBe(
+      await idempotencyKey(SHA, { ...parser, runnerDigest: "d".repeat(64) }),
     );
     expect(await idempotencyKey(SHA, parser)).not.toBe(
       await idempotencyKey("e".repeat(64), parser),
@@ -160,6 +169,19 @@ describe("browser official envelope", () => {
         parser,
       ),
     ).rejects.toMatchObject({ code: "RUNNER_SCHEMA_MISMATCH" });
+  });
+  it("refuses a result that does not name the pinned demoparser2 artifact", async () => {
+    for (const other of [
+      { ...parser, wasmSha256: "d".repeat(64) },
+      { ...parser, bindingSha256: "d".repeat(64) },
+    ])
+      await expect(
+        buildBrowserOfficialEnvelope(
+          runner({ ok: true, hot: hot() }),
+          { sha256: SHA, sizeBytes: 10 },
+          other,
+        ),
+      ).rejects.toMatchObject({ code: "ENVELOPE_ARTIFACT_MISMATCH" });
   });
   it("validates an envelope received as untrusted data", async () => {
     const e = await buildBrowserOfficialEnvelope(

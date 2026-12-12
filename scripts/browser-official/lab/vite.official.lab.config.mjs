@@ -41,6 +41,12 @@ const copyPyodide = () => ({
       fs.copyFileSync(path.join(process.env.PYODIDE_DIR, f), path.join(out, f));
     for (const f of fs.readdirSync(process.env.WHEELS_DIR).filter((f) => f.endsWith(".whl")))
       fs.copyFileSync(path.join(process.env.WHEELS_DIR, f), path.join(out, f));
+    // The experimental demoparser2 artifact (P3 frame exports): laboratory build only.
+    const wasmOut = path.join(this.outDir ?? outDir, "browser-official/demoparser2/0.42.2");
+    const wasmIn = path.join(repo, "scripts/browser-official/artifact/demoparser2-0.42.2");
+    fs.mkdirSync(wasmOut, { recursive: true });
+    for (const f of ["demoparser2.js", "demoparser2_bg.wasm"])
+      fs.copyFileSync(path.join(wasmIn, f), path.join(wasmOut, f));
   },
 });
 if (process.env.VITE_BROWSER_OFFICIAL_PARSER !== "lab")

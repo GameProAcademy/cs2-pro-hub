@@ -31,7 +31,8 @@ import {
 } from "@/lib/browser-official/browserOfficial.constants";
 
 const REPO = path.resolve(__dirname, "../../..");
-const ARTIFACT = path.join(REPO, "public/client-parser/demoparser2/0.42.2");
+// The experimental browser-official artifact (P3 frame exports). Never under public/.
+const ARTIFACT = path.join(REPO, "scripts/browser-official/artifact/demoparser2-0.42.2");
 
 export function readSources(): OfficialSources {
   const modules = Object.fromEntries(

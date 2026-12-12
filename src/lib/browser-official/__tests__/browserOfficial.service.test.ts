@@ -113,6 +113,41 @@ describe("BrowserOfficialParserService", () => {
     });
   });
 
+  it("refuses a production build even when the caller injects a lab env", async () => {
+    vi.stubEnv("PROD", true);
+    try {
+      await expect(runBrowserOfficialParse(demo(), { env: LAB })).rejects.toMatchObject({
+        code: "CLIENT_PARSER_UNAVAILABLE",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(FakeWorker.instances).toHaveLength(0);
+  });
+
+  it("honours an abort that arrives after hashing and before the Worker starts", async () => {
+    const { hashLargeDemInWorker } = await import("@/lib/client-parser/largeDemHash");
+    const controller = new AbortController();
+    vi.mocked(hashLargeDemInWorker).mockImplementationOnce(async () => {
+      controller.abort();
+      return { sha256: "a".repeat(64), bytesRead: 8 };
+    });
+    await expect(
+      runBrowserOfficialParse(demo(), { env: LAB, signal: controller.signal }),
+    ).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+    expect(FakeWorker.instances).toHaveLength(0);
+  });
+
+  it("removes its abort listener when the run times out", async () => {
+    const controller = new AbortController();
+    const remove = vi.spyOn(controller.signal, "removeEventListener");
+    FakeWorker.behaviour = () => {};
+    await expect(
+      runBrowserOfficialParse(demo(), { env: LAB, signal: controller.signal, timeoutMs: 10 }),
+    ).rejects.toMatchObject({ code: "CLIENT_PARSE_TIMEOUT" });
+    expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
+  });
+
   it("refuses a second concurrent run on the same page", async () => {
     FakeWorker.behaviour = () => {};
     const first = runBrowserOfficialParse(demo(), { env: LAB, timeoutMs: 50 });

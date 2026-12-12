@@ -78,6 +78,11 @@ await page.waitForFunction(
 const wallMs = Date.now() - t0;
 await new Promise((r) => setTimeout(r, 1500));
 const afterProcs = scan();
+// Release check: the Worker is terminated when the run settles (done, error or cancel);
+// force a page GC and measure again 10 s later.
+await page.evaluate(() => globalThis.gc?.()).catch(() => {});
+await new Promise((r) => setTimeout(r, 10_000));
+const settledProcs = scan();
 clearInterval(timer);
 const lab = await page.evaluate(() => ({
   status: window.__lab.status,
@@ -116,6 +121,10 @@ const report = {
     peakTotalBytes: peakTotal,
     peakRendererBytes: peakRenderer,
     processesAfter: workersAfter,
+    afterSettle10sTotalBytes: settledProcs.reduce((s, p) => s + p.rss, 0),
+    afterSettle10sRendererBytes: settledProcs
+      .filter((p) => p.type === "renderer")
+      .reduce((s, p) => s + p.rss, 0),
   },
   summary: lab.summary,
   consoleErrors,

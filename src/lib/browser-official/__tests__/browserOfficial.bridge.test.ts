@@ -3,7 +3,13 @@
  * Fake bindgens test the contract; the real pinned artifact is used on synthetic bytes
  * (no DEM in CI).
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  BROWSER_OFFICIAL_BINDING_SHA256,
+  BROWSER_OFFICIAL_WASM_BYTES,
+  BROWSER_OFFICIAL_WASM_SHA256,
+} from "../browserOfficial.constants";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
@@ -169,6 +175,17 @@ describe("browser official bridge", () => {
         throw new RangeError("WebAssembly.Memory.grow(): Maximum memory size exceeded");
       }),
     ).toBe("memory");
+    // Tags set by the P3 frames (the native binding panics on event series of unequal length).
+    expect(
+      kinds(() => {
+        throw new Error("[[panic]]event key series length mismatch: x");
+      }),
+    ).toBe("panic");
+    expect(
+      kinds(() => {
+        throw new Error("[[value]]bad name");
+      }),
+    ).toBe("value");
     const cancelled = createOfficialBridge(
       host(() => fakeBindgen({ parseHeader: () => ({}) }), new Uint8Array(4), {
         assertActive: () => {
@@ -191,14 +208,21 @@ describe("browser official bridge", () => {
   });
 
   it("answers from the real pinned WASM: a P3 frame export on non-demo bytes fails as a parser error", () => {
-    const publicFile = (p: string) => new URL(`../../../../public${p}`, import.meta.url);
-    const binding = readFileSync(
-      publicFile("/client-parser/demoparser2/0.42.2/demoparser2.js"),
-      "utf8",
+    const artifact = (p: string) =>
+      new URL(
+        `../../../../scripts/browser-official/artifact/demoparser2-0.42.2/${p}`,
+        import.meta.url,
+      );
+    const bindingBytes = readFileSync(artifact("demoparser2.js"));
+    const wasmBytes = readFileSync(artifact("demoparser2_bg.wasm"));
+    // The run uses exactly the pinned experimental artifact.
+    expect(createHash("sha256").update(bindingBytes).digest("hex")).toBe(
+      BROWSER_OFFICIAL_BINDING_SHA256,
     );
-    const module = new WebAssembly.Module(
-      readFileSync(publicFile("/client-parser/demoparser2/0.42.2/demoparser2_bg.wasm")),
-    );
+    expect(createHash("sha256").update(wasmBytes).digest("hex")).toBe(BROWSER_OFFICIAL_WASM_SHA256);
+    expect(wasmBytes.length).toBe(BROWSER_OFFICIAL_WASM_BYTES);
+    const binding = bindingBytes.toString("utf8");
+    const module = new WebAssembly.Module(wasmBytes);
     const context = vm.createContext({
       crypto: globalThis.crypto,
       TextDecoder,
@@ -241,5 +265,18 @@ describe("browser official bridge", () => {
     }
     expect(records).toHaveLength(BRIDGE_METHODS.length);
     expect(records.every((r) => r.wasmMemoryBytes === null || r.wasmMemoryBytes > 0)).toBe(true);
+    // Unknown property names: the native binding maps an rm_user_friendly_names error to
+    // ValueError, but that function never fails (parser_settings.rs l.170-181), so native and
+    // WASM both reach the parse and fail there as a plain parser error (Exception).
+    for (const [method, args] of [
+      ["parseEventFrame", { event_name: "player_death", player: ["no_such_prop"], other: [] }],
+      ["parseTicksFrame", { props: ["no_such_prop"], ticks: null, players: null }],
+      ["parseGrenadesFrame", { extra: ["no_such_prop"], grenades: false }],
+    ] as const) {
+      const reply = JSON.parse(bridge.call(method, JSON.stringify(args)));
+      expect(reply.value, method).toBeNull();
+      expect(reply.errorKind, `${method}: ${String(reply.error)}`).toBe("error");
+      expect(String(reply.error), method).not.toContain("[[");
+    }
   });
 });

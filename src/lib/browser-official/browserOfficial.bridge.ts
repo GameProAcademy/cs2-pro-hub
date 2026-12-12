@@ -40,7 +40,7 @@ export interface BridgeCallRecord {
   wasmMemoryBytes: number | null;
   resultChars: number;
   error: string | null;
-  errorKind: "panic" | "memory" | "cancelled" | "error" | null;
+  errorKind: "panic" | "memory" | "cancelled" | "value" | "error" | null;
 }
 
 export interface OfficialBridge {
@@ -205,9 +205,14 @@ export function createOfficialBridge(
             : error instanceof Error
               ? `${error.name === "Error" ? "" : `${error.name}: `}${error.message}`
               : String(error);
-        record.error = message.slice(0, LIMITS.errorChars);
-        const kind =
-          error instanceof ClientParserError
+        const tagged = /^\[\[(value|panic)\]\]/.exec(message);
+        record.error = (tagged ? message.slice(tagged[0].length) : message).slice(
+          0,
+          LIMITS.errorChars,
+        );
+        const kind = tagged
+          ? (tagged[1] as "value" | "panic")
+          : error instanceof ClientParserError
             ? error.code === "CLIENT_CANCELLED"
               ? "cancelled"
               : error.code === "CLIENT_WASM_MEMORY_FAILURE"

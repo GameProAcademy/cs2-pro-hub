@@ -51,6 +51,32 @@ export const OFFICIAL_MODULE_SHA256: Readonly<Record<OfficialModule, string>> = 
   "trajectory.py": "2c006e9711a398a1404abe1bca3be062a3d452237242be2ca8aebb02f6122fd7",
 };
 
+/**
+ * The browser-side code that decides equivalence, pinned like the official modules: the
+ * demoparser2 shim and the step-for-step runner (Python), plus a version of the bridge
+ * protocol (TypeScript, bumped by hand on any behavioural change of browserOfficial.bridge.ts).
+ * All three, with the WASM artifact pins, form the runner digest that enters the parser
+ * build_revision and the idempotency key.
+ */
+export const SHIM_SHA256 =
+  "9d5405d6a5b129e3617de34533f77f8560e1f9ab1e561c48ca26d28d78fd1b9f" as const;
+export const RUNNER_SHA256 =
+  "39c792dbc8da9ead1b4da777ee28c7fca2b786de69680e939e4284a44c6bd4a9" as const;
+export const BRIDGE_PROTOCOL_VERSION = 1 as const;
+
+/**
+ * The experimental demoparser2 0.42.2 artifact with the P3 frame exports (built with
+ * `build_demoparser2_wasm_0422.py --variant browser-official`). It lives in
+ * scripts/browser-official/artifact/, is copied only into the laboratory build, and is never
+ * part of public/ or of the production artifact under public/client-parser.
+ */
+export const BROWSER_OFFICIAL_WASM_PATH = "/browser-official/demoparser2/0.42.2/" as const;
+export const BROWSER_OFFICIAL_BINDING_SHA256 =
+  "d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6" as const;
+export const BROWSER_OFFICIAL_WASM_SHA256 =
+  "8ab86140a4128f01edabcd577fe0ea8b607a329945516dc9ba70cc6576594c47" as const;
+export const BROWSER_OFFICIAL_WASM_BYTES = 3_375_518 as const;
+
 /** Pyodide release used by the runner (CPython 3.14.2 on Emscripten). */
 export const PYODIDE_VERSION = "314.0.8" as const;
 

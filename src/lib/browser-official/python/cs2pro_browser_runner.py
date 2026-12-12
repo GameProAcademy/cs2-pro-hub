@@ -88,10 +88,11 @@ def run(demo_path: str, demo_sha256: str, demo_size: int, identity_json: str, co
         "round_trajectories": parsed.get("round_trajectories"),
     }
     raw_evidence = parsed.get("raw_evidence")
-    evidence = None
-    if isinstance(raw_evidence, dict):
-        evidence = prepare_evidence(raw_evidence, parser=identity, contract_version=contract_version,
-                                    demo_sha256=demo_sha256, file_size=demo_size)
+    if not isinstance(raw_evidence, dict):
+        # app._parse_durable_request fails the job here ("RAW evidence was not produced.").
+        return json.dumps({"schema": RUNNER_SCHEMA, "ok": False, "error_type": "RawEvidenceMissing"})
+    evidence = prepare_evidence(raw_evidence, parser=identity, contract_version=contract_version,
+                                demo_sha256=demo_sha256, file_size=demo_size)
     hot_started = time.perf_counter()
     hot = build_hot_payload(payload, parser=identity, contract_version=contract_version,
                             demo_sha256=demo_sha256, upload_id="browser-local", evidence=evidence)

@@ -35,6 +35,9 @@ describe("R4.1 production bundle seal verifier", () => {
       'name: "gamepro-browser-official-parser"',
       'schema: "cs2pro.browser-official-run/1"',
       "import cs2pro_browser_runner",
+      'fetch("/browser-official/demoparser2/0.42.2/demoparser2_bg.wasm")',
+      "__exports.parseEventFrame = function",
+      "__exports.parsePlayerInfoFrame = function",
     ]) {
       const result = checkOutput(marker);
       expect(result.status).not.toBe(0);

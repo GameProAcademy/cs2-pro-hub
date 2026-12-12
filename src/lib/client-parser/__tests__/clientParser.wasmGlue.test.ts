@@ -83,29 +83,7 @@ describe("P1.1 committed WASM artifact", () => {
   it("exports every call the browser pipeline makes", () => {
     for (const name of CLIENT_REQUIRED_RUNTIME_EXPORTS)
       expect(bindingText).toContain(`__exports.${name} = function`);
-    // The evidence-envelope runtime has no `parsePlayerInfo` (identity stays SERVER).
-    // P3 adds `parsePlayerInfoFrame` for the official-pipeline runner only; the envelope
-    // never calls it (CLIENT_REQUIRED_RUNTIME_EXPORTS, playerInventoryFromRuntime).
-    expect(bindingText).not.toContain("__exports.parsePlayerInfo = function");
-    expect(bindingText).toContain("__exports.parsePlayerInfoFrame = function");
-    expect(CLIENT_REQUIRED_RUNTIME_EXPORTS as readonly string[]).not.toContain("parsePlayerInfoFrame");
-  });
-
-  it("declares exactly the exports of the committed binding (P3 frames included)", () => {
-    const exported = [...bindingText.matchAll(/__exports\.([A-Za-z0-9_]+) = function/g)]
-      .map((match) => match[1])
-      .sort();
-    expect(manifest.declaredExports).toEqual(exported);
-    for (const name of [
-      "parseEventFrame",
-      "parseTicksFrame",
-      "parseGrenadesFrame",
-      "parsePlayerInfoFrame",
-      "listUpdatedFieldsNormal",
-      "listGameEventsNormal",
-    ])
-      expect(exported).toContain(name);
-    expect(manifest.patches.p3Wrapper.parserCoreTouched).toBe(false);
+    expect(bindingText).not.toContain("__exports.parsePlayerInfo");
   });
 });
 

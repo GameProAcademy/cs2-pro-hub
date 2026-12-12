@@ -44,10 +44,10 @@ export const CLIENT_WASM_BINDING_URL = "/client-parser/demoparser2/0.42.2/demopa
 export const CLIENT_WASM_BINARY_URL =
   "/client-parser/demoparser2/0.42.2/demoparser2_bg.wasm" as const;
 export const CLIENT_WASM_BINDING_SHA256 =
-  "d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6" as const;
+  "c1fd45519bb5cf8dabd27f5e69317a1f5f5a27635b2cca235d43299ff35f8b4c" as const;
 export const CLIENT_WASM_BINARY_SHA256 =
-  "6531cebe395a3d800c1ac92fc7b44148bafc501c3525ad2c7a713ab4eba76013" as const;
-export const CLIENT_WASM_BINARY_BYTES = 3_374_735;
+  "871bf0625ffa18c7b2f282cd8fe6dba93aaa6b9c42b85453fa950bf40174858f" as const;
+export const CLIENT_WASM_BINARY_BYTES = 3_324_974;
 
 export const CLIENT_PARSER_ARTIFACT_PROVENANCE: ClientParserArtifactProvenance = {
   status: "VERIFIED",

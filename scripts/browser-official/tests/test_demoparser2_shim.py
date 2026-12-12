@@ -72,8 +72,24 @@ class ShimTest(unittest.TestCase):
         self.assertEqual(found, expected)
 
     def test_missing_file_fails_like_the_native_constructor(self):
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises(Exception) as caught:
             self.mod.DemoParser("/nonexistent/demo.dem")
+        self.assertIs(type(caught.exception), Exception)
+        self.assertEqual(str(caught.exception),
+                         'FileNotFound("No such file or directory (os error 2)"). File name: /nonexistent/demo.dem')
+
+    def test_unknown_property_raises_the_native_class(self):
+        reply = {"value": None, "error": "PropNotFound", "errorKind": "value"}
+        self.bridge.replies["parseEventFrame"] = reply
+        self.bridge.replies["parseGrenadesFrame"] = reply
+        self.bridge.replies["parseTicksFrame"] = reply
+        with self.assertRaises(ValueError):
+            self.parser.parse_event("x", player=["nope"])
+        with self.assertRaises(ValueError):
+            self.parser.parse_grenades(extra=["nope"])
+        with self.assertRaises(Exception) as caught:
+            self.parser.parse_ticks(["nope"])
+        self.assertIs(type(caught.exception), Exception)
 
     def test_event_frame_dtypes_and_records(self):
         self.bridge.replies["parseEventFrame"] = frame(
