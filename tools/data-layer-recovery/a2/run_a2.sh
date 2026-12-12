@@ -186,6 +186,8 @@ print(json.dumps({"verdict": s["verdict"], "failedChecks": s["failedChecks"]}))
 PY
 python3 "$TOOL" scan-reports shareable/*.json > protected/scan.json || true
 cat protected/scan.json
+python3 -c "import json;import sys;sys.exit(0 if json.load(open('protected/scan.json'))['result']=='PASS' else 1)" \
+  || echo "DO NOT SHARE: the scan found credential-like or personal-data patterns (see protected/scan.json)" >&2
 echo
 echo "Shareable reports: $WORK/shareable  (share only after the scan above says PASS)"
 echo "The restored copies contain PERSONAL DATA and the production scheduler secret."

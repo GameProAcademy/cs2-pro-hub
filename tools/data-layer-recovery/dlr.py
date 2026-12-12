@@ -628,7 +628,9 @@ PERSONAL_PATTERNS = (
     ("email", re.compile(r"[\w.+-]+@[\w-]+\.(?!invalid\b)[a-z]{2,}", re.I)),
     ("bcrypt hash", re.compile(r"\$2[aby]\$\d\d\$[./A-Za-z0-9]{20,}")),
     ("argon/scrypt hash", re.compile(r"\$(argon2(id|i|d)?|scrypt)\$")),
-    ("ipv4 address", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),
+    # An address, not a version string such as an image tag "postgres:17.6.1.063".
+    ("ipv4 address", re.compile(r"(?<![:\w.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}"
+                                r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\w.])")),
 )
 
 

@@ -230,6 +230,11 @@ class PureTests(unittest.TestCase):
             self.assertEqual(dlr.scan_reports([ok])["result"], "PASS")
             self.assertEqual(dlr.scan_reports([bad])["result"], "FAIL")
             self.assertEqual(dlr.scan_reports([hashf])["hits"][0]["kind"], "bcrypt hash")
+            ip, tag = Path(d) / "ip.json", Path(d) / "tag.json"
+            ip.write_text('{"client": "203.0.113.7"}')
+            tag.write_text('{"image": "public.ecr.aws/supabase/postgres:17.6.1.063"}')
+            self.assertEqual(dlr.scan_reports([ip])["result"], "FAIL")
+            self.assertEqual(dlr.scan_reports([tag])["result"], "PASS")
         rep = {"createdAt": "t", "observed": {"pendingWithoutMessage": ["00000000-0000-0000-0000-0000000000b2"],
                "jobsByStatus": {"pending": 1}, "readAt": "x"}, "findings": ["pendingWithoutMessage"],
                "proposedActions": [{"job": "00000000-0000-0000-0000-0000000000b2", "action": "redispatch"}],

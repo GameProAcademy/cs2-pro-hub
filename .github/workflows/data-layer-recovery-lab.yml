@@ -93,7 +93,7 @@ jobs:
           L="$RUNNER_TEMP/dlr-lab"
           bash tools/data-layer-recovery/a2/run_a2.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" 2>&1 | tee "$RUNNER_TEMP/a2.log"
           bash tools/data-layer-recovery/a2/negative_tests.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" "$RUNNER_TEMP/a2-neg" || true
-          python3 tools/data-layer-recovery/a2/assert_a2_ci.py "$RUNNER_TEMP/a2/shareable/a2-summary.json" "$RUNNER_TEMP/a2-neg/negative-tests.json"
+          python3 tools/data-layer-recovery/a2/assert_a2_ci.py "$RUNNER_TEMP/a2/shareable/a2-summary.json" "$RUNNER_TEMP/a2-neg/negative-tests.json" "$RUNNER_TEMP/a2/protected/scan.json"
           docker rm -f dlr-a2-target > /dev/null
       - name: Collect reports (JSON only; no archive, no object files)
         if: always()
