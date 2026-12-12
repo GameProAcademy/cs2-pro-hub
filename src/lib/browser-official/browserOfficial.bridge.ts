@@ -52,6 +52,13 @@ export interface OfficialBridgeHost {
    * crashing the tab. Null/undefined = no budget (laboratory measurements).
    */
   memoryBudgetBytes?: number | null;
+  /**
+   * Laboratory measurement hook, called after every call once the instance is unreachable
+   * (e.g. a forced GC where the engine exposes one). Dead instances otherwise keep their
+   * linear memory until the engine's next GC (measured: docs/browser-parser/
+   * PERFORMANCE_HARDENING_TRACKER.md, P1).
+   */
+  afterCall?(): void;
 }
 
 /** Exports that also exist as `<name>Stream(source, ...)` in the experimental artifact. */
@@ -382,6 +389,8 @@ export function createOfficialBridge(
     }
     record.wasmMemoryBytes = bindgen.__gameproMemory().buffer.byteLength;
     bindgen = null; // the instance and its linear memory become unreachable here
+    activeMemory = null;
+    host.afterCall?.();
     if (overBudget((heap() ?? 0) + record.wasmMemoryBytes))
       throw new ClientParserError("CLIENT_WASM_MEMORY_FAILURE");
     return raw;

@@ -36,6 +36,7 @@ input.addEventListener("change", async () => {
         : {}),
       ...(params.get("input") === "preload" ? { input: "preload" as const } : {}),
       ...(params.get("profile") === "1" ? { profile: true } : {}),
+      ...(params.get("gc") === "1" ? { labGcAfterCall: true } : {}),
       ...(params.get("budget") === "none"
         ? { memoryBudgetBytes: null }
         : /^\d+$/.test(params.get("budget") ?? "")

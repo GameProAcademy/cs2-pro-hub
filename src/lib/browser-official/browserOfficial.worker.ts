@@ -258,6 +258,9 @@ async function run(request: OfficialRunRequest) {
       pythonHeapBytes: () => py._module?.HEAP8?.length ?? null,
       input: request.input === "preload" ? "preload" : "stream",
       memoryBudgetBytes: request.memoryBudgetBytes,
+      ...(request.labGcAfterCall
+        ? { afterCall: () => (globalThis as { gc?: () => void }).gc?.() }
+        : {}),
     },
     records,
     probes,

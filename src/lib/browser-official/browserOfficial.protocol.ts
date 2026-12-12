@@ -30,6 +30,8 @@ export interface OfficialRunRequest {
   input?: "stream" | "preload";
   /** Laboratory: Python memory profile per stage (tracemalloc). */
   profile?: boolean;
+  /** Laboratory: force a GC after every bridge call when the engine exposes gc(). */
+  labGcAfterCall?: boolean;
   /** Parser memory budget enforced by the bridge; null = none (laboratory measurements). */
   memoryBudgetBytes: number | null;
 }
