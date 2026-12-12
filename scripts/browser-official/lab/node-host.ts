@@ -160,12 +160,15 @@ export async function runInNode(
         demoSize: size,
         identity,
         includeParsed,
+        digestsOnly,
+        ...(includeParsed ? { outputPath: "/tmp/runner-output.json" } : {}),
       },
       records,
       () => Date.now(),
     );
     // Large laboratory outputs are streamed to the Pyodide FS (a JS string has a maximum length).
-    const json = includeParsed ? py.FS.readFile("/tmp/runner-output.json") : out.json;
+    const pointer = (out.json.length < 4096 ? JSON.parse(out.json) : {}) as { written?: string };
+    const json = pointer.written ? (py.FS.readFile(pointer.written) as Uint8Array) : out.json;
     return {
       ...out,
       json,
