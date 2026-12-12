@@ -182,6 +182,37 @@ let wasm_bindgen;
         return cachedUint32ArrayMemory0;
     }
 
+    function passArray32ToWasm0(arg, malloc) {
+        const ptr = malloc(arg.length * 4, 4) >>> 0;
+        getUint32ArrayMemory0().set(arg, ptr / 4);
+        WASM_VECTOR_LEN = arg.length;
+        return ptr;
+    }
+    /**
+     * Mirror of the Python `DemoParser.parse_ticks(wanted_props, *, players, ticks)`
+     * (prop_states is not supported here; the official parser never passes it).
+     * @param {Uint8Array} file
+     * @param {any[] | null} [wanted_props]
+     * @param {Int32Array | null} [wanted_ticks]
+     * @param {any[] | null} [wanted_players]
+     * @returns {any}
+     */
+    __exports.parseTicksFrame = function(file, wanted_props, wanted_ticks, wanted_players) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(wanted_props) ? 0 : passArrayJsValueToWasm0(wanted_props, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_ticks) ? 0 : passArray32ToWasm0(wanted_ticks, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        var ptr3 = isLikeNone(wanted_players) ? 0 : passArrayJsValueToWasm0(wanted_players, wasm.__wbindgen_malloc);
+        var len3 = WASM_VECTOR_LEN;
+        const ret = wasm.parseTicksFrame(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
     function getArrayU32FromWasm0(ptr, len) {
         ptr = ptr >>> 0;
         return getUint32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
@@ -291,12 +322,45 @@ let wasm_bindgen;
         return takeFromExternrefTable0(ret[0]);
     };
 
-    function passArray32ToWasm0(arg, malloc) {
-        const ptr = malloc(arg.length * 4, 4) >>> 0;
-        getUint32ArrayMemory0().set(arg, ptr / 4);
-        WASM_VECTOR_LEN = arg.length;
-        return ptr;
-    }
+    /**
+     * Mirror of the Python `DemoParser.parse_player_info()` (columns steamid, name, team_number).
+     * @param {Uint8Array} file
+     * @returns {any}
+     */
+    __exports.parsePlayerInfoFrame = function(file) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.parsePlayerInfoFrame(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Mirror of the Python `DemoParser.parse_event(event_name, *, player, other)`.
+     * @param {Uint8Array} file
+     * @param {string} event_name
+     * @param {any[] | null} [wanted_player_props]
+     * @param {any[] | null} [wanted_other_props]
+     * @returns {any}
+     */
+    __exports.parseEventFrame = function(file, event_name, wanted_player_props, wanted_other_props) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(event_name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(wanted_player_props) ? 0 : passArrayJsValueToWasm0(wanted_player_props, wasm.__wbindgen_malloc);
+        var len2 = WASM_VECTOR_LEN;
+        var ptr3 = isLikeNone(wanted_other_props) ? 0 : passArrayJsValueToWasm0(wanted_other_props, wasm.__wbindgen_malloc);
+        var len3 = WASM_VECTOR_LEN;
+        const ret = wasm.parseEventFrame(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
     /**
      * @param {Uint8Array} file
      * @param {any[] | null} [wanted_props]
@@ -336,6 +400,22 @@ let wasm_bindgen;
     };
 
     /**
+     * Mirror of the Python `DemoParser.list_updated_fields()` (ParsingMode::Normal: the union
+     * of the property names updated in every full-packet segment, as the native build lists them).
+     * @param {Uint8Array} file
+     * @returns {any}
+     */
+    __exports.listUpdatedFieldsNormal = function(file) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.listUpdatedFieldsNormal(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
      * @param {Uint8Array} fileBytes
      * @returns {any}
      */
@@ -343,6 +423,40 @@ let wasm_bindgen;
         const ptr0 = passArray8ToWasm0(fileBytes, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.listGameEvents(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Mirror of the Python `DemoParser.list_game_events()` (ParsingMode::Normal).
+     * @param {Uint8Array} file
+     * @returns {any}
+     */
+    __exports.listGameEventsNormal = function(file) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.listGameEventsNormal(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    };
+
+    /**
+     * Mirror of the Python `DemoParser.parse_grenades(*, extra, grenades)`.
+     * @param {Uint8Array} file
+     * @param {any[] | null} [extra]
+     * @param {boolean | null} [grenades]
+     * @returns {any}
+     */
+    __exports.parseGrenadesFrame = function(file, extra, grenades) {
+        const ptr0 = passArray8ToWasm0(file, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        var ptr1 = isLikeNone(extra) ? 0 : passArrayJsValueToWasm0(extra, wasm.__wbindgen_malloc);
+        var len1 = WASM_VECTOR_LEN;
+        const ret = wasm.parseGrenadesFrame(ptr0, len0, ptr1, len1, isLikeNone(grenades) ? 0xFFFFFF : grenades ? 1 : 0);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }

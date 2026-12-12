@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "status": "CI_REBUILT_AND_VERIFIED",
-  "statusMeaning": "The bytes below were produced by scripts/client-parser/build_demoparser2_wasm_0422.py from the pinned upstream tag and toolchain, and are re-verified on every change by .github/workflows/p11-wasm-0422-provenance.yml (two independent CI builds must equal these files). It says nothing about parser parity, which is P3.",
+  "statusMeaning": "The bytes below were produced by scripts/client-parser/build_demoparser2_wasm_0422.py from the pinned upstream tag and toolchain, and are re-verified on every change by .github/workflows/p11-wasm-0422-provenance.yml (two independent CI builds must equal these files). It says nothing about parser parity by itself; P3 parity evidence is docs/browser-parser/P3_WASM_CALL_PARITY.md.",
   "repository": "https://github.com/LaihoE/demoparser",
   "sourceTag": "v0.42.2",
   "sourceCommit": "dd71c09b32fb7ada7597bd83390a2ec3d3cd3812",
@@ -61,21 +61,37 @@
       "parserCoreTouched": true,
       "reason": "P2 F12 cost: listUpdatedFields time",
       "semantics": "memoization of pure functions; same uniq_prop_names set (verified against Python 0.42.2 on 3 demos)"
+    },
+    "p3Wrapper": {
+      "addedExports": [
+        "parseEventFrame",
+        "parseTicksFrame",
+        "parseGrenadesFrame",
+        "parsePlayerInfoFrame",
+        "listUpdatedFieldsNormal",
+        "listGameEventsNormal"
+      ],
+      "function": "apply_p3_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+      "parserCoreTouched": false,
+      "parsingMode": "Normal (as the Python binding)",
+      "reason": "P3: the official Python parser runs in the browser against frames equal to the Python binding's",
+      "source": "scripts/client-parser/p3_official_frames.rs",
+      "sourceSha256": "21b23ae5fa962ee53b3f68425f3fb1c780ff32e9be3f0a562f070d18094a9d68"
     }
   },
   "binding": {
-    "bytes": 27278,
+    "bytes": 32192,
     "file": "demoparser2.js",
-    "sha256": "c1fd45519bb5cf8dabd27f5e69317a1f5f5a27635b2cca235d43299ff35f8b4c"
+    "sha256": "d0df2bb5c774e7e1516057633bc565ffd3fd4ea42bd3a0e535c53af498893cc6"
   },
   "wasm": {
-    "bytes": 3324974,
+    "bytes": 3374735,
     "file": "demoparser2_bg.wasm",
-    "sha256": "871bf0625ffa18c7b2f282cd8fe6dba93aaa6b9c42b85453fa950bf40174858f"
+    "sha256": "6531cebe395a3d800c1ac92fc7b44148bafc501c3525ad2c7a713ab4eba76013"
   },
   "reproducibility": {
     "status": "BIT_IDENTICAL_IN_CI_AND_LOCAL",
-    "evidence": "P2 artifact (F12 wrapper patch + P2 compact grenade transport + P2 list_props memoization): two local builds in the pinned directory are byte-identical (wasm 871bf062\u2026, js c1fd4551\u2026); CI re-verification is the p11-wasm-0422-provenance workflow on this commit. Earlier artifacts: P1.1 7b56a1ef\u2026 (CI 48784080515), P1 1a98a22b\u2026 (CI 48731250337).",
+    "evidence": "P3 artifact (P2 artifact + p3Wrapper: Python-binding column frames, ParsingMode::Normal): two local builds in the pinned directory are byte-identical (wasm 6531cebe\u2026, js d0df2bb5\u2026); CI re-verification is the p11-wasm-0422-provenance workflow on this commit. Earlier artifacts: P2 871bf062\u2026, P1.1 7b56a1ef\u2026 (CI 48784080515), P1 1a98a22b\u2026 (CI 48731250337).",
     "caveat": "Bytes depend on the build directory: Cargo's metadata hash of path dependencies includes their location, so a different directory yields different symbol hashes. The build directory is therefore pinned."
   },
   "supersedes": {
@@ -86,13 +102,20 @@
     "a91MemoryProbe",
     "a91SyntheticGrenadeTable",
     "listGameEvents",
+    "listGameEventsNormal",
     "listUpdatedFields",
+    "listUpdatedFieldsNormal",
     "parseEvent",
+    "parseEventFrame",
     "parseEvents",
     "parseGrenades",
     "parseGrenadesColumns",
+    "parseGrenadesColumnsCompact",
+    "parseGrenadesFrame",
     "parseHeader",
-    "parseTicks"
+    "parsePlayerInfoFrame",
+    "parseTicks",
+    "parseTicksFrame"
   ],
   "notExported": [
     "parsePlayerInfo",

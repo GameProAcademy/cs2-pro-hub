@@ -53,6 +53,12 @@ REQUIRED_EXPORTS = (
     "parseGrenadesColumns",
     "parseGrenadesColumnsCompact",
     "parseTicks",
+    "parseEventFrame",
+    "parseTicksFrame",
+    "parseGrenadesFrame",
+    "parsePlayerInfoFrame",
+    "listUpdatedFieldsNormal",
+    "listGameEventsNormal",
 )
 
 
@@ -190,6 +196,45 @@ def apply_p2_wrapper_patches(work: pathlib.Path) -> dict[str, object]:
     }
 
 
+P3_FRAMES_SOURCE = pathlib.Path(__file__).with_name("p3_official_frames.rs")
+
+
+def apply_p3_wrapper_patches(work: pathlib.Path) -> dict[str, object]:
+    """P3 compatibility: add the column-frame exports that mirror the demoparser2 0.42.2
+    PYTHON binding (`parseEventFrame`, `parseTicksFrame`, `parseGrenadesFrame`,
+    `parsePlayerInfoFrame`): the same ParserInputs, ParsingMode::Normal (the multi-threaded
+    algorithm, which rayon runs on the current thread on wasm32) and the same column
+    assembly as src/python/src/lib.rs. The browser runs the official Python parser against
+    these exports. Every upstream/P1.1/P2 export is unchanged; nothing under src/parser
+    changes. The source is appended verbatim; fail closed on any anchor mismatch.
+    """
+    source_path = work / "src" / "wasm" / "src" / "lib.rs"
+    source = source_path.read_text()
+    if "parseEventFrame" in source:
+        raise RuntimeError("p3_frames_already_present")
+    for anchor_text in (
+        "use std::collections::HashMap;\n",
+        "use parser::parse_demo::Parser;\n",
+        "use parser::first_pass::parser_settings::ParserInputs;\n",
+        "use parser::first_pass::parser_settings::rm_user_friendly_names;\n",
+        "use parser::second_pass::parser_settings::create_huffman_lookup_table;\n",
+    ):
+        if source.count(anchor_text) != 1:
+            raise RuntimeError(f"p3_anchor_mismatch:{anchor_text.strip()}")
+    addition = P3_FRAMES_SOURCE.read_text()
+    source_path.write_text(source.rstrip("\n") + "\n" + addition)
+    return {
+        "function": "apply_p3_wrapper_patches (scripts/client-parser/build_demoparser2_wasm_0422.py)",
+        "addedExports": ["parseEventFrame", "parseTicksFrame", "parseGrenadesFrame", "parsePlayerInfoFrame",
+                         "listUpdatedFieldsNormal", "listGameEventsNormal"],
+        "source": "scripts/client-parser/p3_official_frames.rs",
+        "sourceSha256": hashlib.sha256(addition.encode()).hexdigest(),
+        "parsingMode": "Normal (as the Python binding)",
+        "parserCoreTouched": False,
+        "reason": "P3: the official Python parser runs in the browser against frames equal to the Python binding's",
+    }
+
+
 def run(*args: str, cwd: pathlib.Path | None = None, env: dict[str, str] | None = None) -> str:
     print("+", " ".join(args), flush=True)
     return subprocess.run(
@@ -249,6 +294,7 @@ def main() -> int:
     patches = {**patches, "p11Wrapper": apply_p11_wrapper_patches(work)}
     patches = {**patches, "p2Wrapper": apply_p2_wrapper_patches(work)}
     patches = {**patches, "p2Core": apply_p2_core_patches(work)}
+    patches = {**patches, "p3Wrapper": apply_p3_wrapper_patches(work)}
 
     cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo")).resolve()
     rustflags = [
