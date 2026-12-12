@@ -1,0 +1,63 @@
+# Security and privacy audit: Data Layer Backup & Recovery 1.0
+
+## 1. Every action on a live system
+
+### Lovable Cloud (project `91478977-…`)
+
+**Access path.** The read-only query tool. The session was role `postgres`, and it reported `transaction_read_only = off`, so the tool *can* write. No write was issued.
+
+| # | What | Kind |
+| --- | --- | --- |
+| 1 | Database status | metadata |
+| 2–4 | Server version, extensions, size, per-schema object counts | catalog `SELECT` |
+| 5 | Migration versions (list of version numbers), pg_cron job names, schedules and `active` | `SELECT`. Commands not read; only their md5 later. |
+| 6 | Existence of objects from unrecorded migrations; md5 of one function source | catalog `SELECT` |
+| 7 | Columns of `demo_jobs`, `uploads`, `demo_job_dispatch_closures`; bucket settings; pgmq queue list | catalog `SELECT` |
+| 8 | Aggregates: objects per bucket, jobs and uploads per status, queue metrics (`pgmq.metrics` is read-only), archive count, closures per reason | aggregate `SELECT` |
+| 9 | Aggregates: storage/database integrity counts | aggregate `SELECT` |
+| 10–17 | Structural fingerprints: whole-schema digests; bucketed digests; per-function 8-hex hashes (public functions); 6 sample definitions' hashes and 3 tables' ACL strings; constraint hashes of one bucket | catalog `SELECT` |
+| 18 | Row counts of 148 tables | aggregate `count(*)` |
+| 19 | Retention aggregates; `evaluate_demo_deletion_gate(id)` per stored demo, aggregated by reason | `SELECT` plus a **STABLE** function. Its production body was read immediately after the first call and contains no write. Volatility `s` forbids writes anyway. |
+| 20 | Extension membership, owners and ACLs of the pgmq objects and `private.pipeline_scheduler_secret` | catalog `SELECT` (the secret's **value was not read**) |
+| 21 | Session `search_path`; **keys only** of database and role settings | catalog `SELECT` |
+
+**Not done:** no `INSERT`, `UPDATE`, `DELETE`, DDL, `pgmq.send/read/pop/archive`, export, backup, restore or Storage access. No message was sent to the Lovable agent.
+
+### Railway
+
+None in this mission. The empty project `br-a5-recovery-drill-temp` is untouched.
+
+### GitHub
+
+| Item | Detail |
+| --- | --- |
+| Branch | `feat/data-layer-backup-recovery-1-0`, from `main` `df3960fa` |
+| PR | Draft #625 |
+| CI | Workflow runs on this branch only |
+| Not touched | `main`, #604, #612, #619 |
+
+## 2. Checks
+
+| Check | Result |
+| --- | --- |
+| Personal data in the repository or artifacts | None. Production numbers are aggregates. No user ids, e-mails or paths. Per-table counts of account tables are not published. |
+| Dumps in Git or artifacts | None. The lab archive is synthetic and is **not** uploaded; the artifact holds JSON reports only. `seed.json` is removed before upload. |
+| Secrets in Git | None. Secret-pattern scan (JWT, `sk_`/`pk_`, `ghp_`, private keys, DSN with password) clean. |
+| Secret-like value in a CI **log** | **One occurrence, now fixed.** Run 48918345684 printed the local Supabase stack's built-in development JWT secret (the public default value of `supabase start`, not a credential of any real system) while listing database settings. The lab now records setting **keys** only (commit `a325846f`). The log remains in the public run history. It protects nothing. |
+| Production credentials in the lab | None. Lab target `--network none`; restores go into databases where pg_cron cannot exist. |
+| Workflow permissions | `contents: read`, no `secrets.*` referenced, pinned action SHAs |
+| Tool safety | Non-local hosts refused; no overwrite; archives verified before restore; credential-like content refused in outputs; restore never loads `cron.job` or `pg_net` queues |
+
+## 3. Risk matrix (residual)
+
+| Risk | Likelihood | Impact | Mitigation / owner action |
+| --- | --- | --- | --- |
+| No independent database copy exists today | present | high | A2: monthly export + drill |
+| A restored copy runs production cron jobs | low (tool excludes them) | high | `DATABASE_RESTORE_RUNBOOK.md` §3; manual restores must follow it |
+| Restore silently disables the session check (`pgrst.db_pre_request` is a role setting, not in the archive) | high if forgotten | high (security) | Post-restore step 4.1; part of the drill |
+| PGMQ sequence restarts and ids collide with the archive | high on a plain restore | medium (queue errors) | `pgmq-repair` |
+| Export file leaks (personal data, password hashes) | medium | high | Client-side encryption, two owner-held copies, delete the export from Lovable Storage, never share |
+| Demo files lost with Storage | low | medium (results stay in the database) | A3 decision |
+| Backup copies outlive the retention promise | medium with Option B | legal/privacy | Deletion propagation (`STORAGE_BACKUP_RUNBOOK.md` §4) |
+| The read-only query tool can write | present | high if misused | Discipline here. A role restricted to `default_transaction_read_only` (`supabase_read_only_user` exists in production) is the right tool for future audits. |
+| Vault secrets not portable | certain | medium | Owner re-creates secrets after a project move (A1 + Lovable secrets) |
