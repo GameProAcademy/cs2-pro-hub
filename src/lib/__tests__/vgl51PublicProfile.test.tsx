@@ -102,10 +102,14 @@ function render(p: PublicProfile | "NOT_FOUND", locale: Locale = "pt-BR") {
 }
 
 describe("public profile redesign", () => {
-  it("hero: identity, flag + country, platform, specialty, public id; best-map art behind it", () => {
+  it("hero: identity, flag on the photo, connected accounts, platform, specialty, public id; best-map art", () => {
     const html = render(profile());
     expect(html).toContain("data-public-identity");
-    expect(html).toContain('data-public-country="BR"');
+    // UX 1.1: no country chip; the flag stays on the photo and the chip shows the accounts
+    expect(html).not.toContain("data-public-country");
+    expect(html).toContain("data-public-accounts");
+    for (const id of ["steam", "gamersclub", "faceit"])
+      expect(html).toContain(`data-public-account="${id}"`);
     expect(html).toContain('data-public-platform="GAMERS_CLUB"');
     expect(html).toContain('data-public-specialty="decision_making"');
     expect(html).toContain("V3JPF-B8ZPF");

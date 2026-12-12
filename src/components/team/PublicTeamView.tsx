@@ -15,7 +15,6 @@ import { TeamBannerArt } from "@/components/team/TeamBannerArt";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { fill } from "@/lib/format";
 import { CountryFlag } from "@/components/common/CountryFlag";
-import { countryName } from "@/lib/profile/taxonomy";
 import { languageOption } from "@/lib/team/teamRegions";
 import {
   getPublicTeam,
@@ -265,12 +264,7 @@ export function PublicTeamHero({ team }: { team: PublicTeam }) {
                     {t(`team.region.${team.region}` as TranslationKey)}
                   </Tag>
                 ) : null}
-                {team.country ? (
-                  <Tag data-public-country={team.country}>
-                    <CountryFlag code={flag} />
-                    {countryName(team.country, intlTag)}
-                  </Tag>
-                ) : null}
+                {/* UX 1.1: the country is the flag on the team photo only (no duplicate chip). */}
                 {team.languages.map((code) => {
                   const l = languageOption(code, intlTag);
                   return (

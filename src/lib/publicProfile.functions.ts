@@ -24,6 +24,11 @@ import {
   type PublicProfile,
   type PublicWeaponIdentity,
 } from "./publicProfile/publicProfile";
+import {
+  publicConnectedAccounts,
+  type ConnectionRow,
+  type IdentityRow,
+} from "./publicProfile/connectedAccounts";
 
 export type PublicProfileResult =
   { state: "OK"; profile: PublicProfile } | { state: "NOT_FOUND" | "INVALID_ID" };
@@ -39,7 +44,9 @@ export const getPublicProfile = createServerFn({ method: "GET" })
     const db = supabaseAdmin as any;
     const { data: player, error } = await db
       .from("player_profiles")
-      .select("user_id, nickname, country, main_platform, role, team, public_id, public_profile")
+      .select(
+        "id, user_id, nickname, country, main_platform, role, team, public_id, public_profile",
+      )
       // Mission 2: an old XXXXX-XXXXX link resolves through legacy_public_id; the profile then
       // carries the NEW id and the page moves the address to it.
       .eq(isLegacyPublicId(data.publicId) ? "legacy_public_id" : "public_id", data.publicId)
@@ -54,19 +61,36 @@ export const getPublicProfile = createServerFn({ method: "GET" })
         import("@/lib/playerDnaV3"),
       ]);
     // The same loaders as the owner's own pages, scoped explicitly to that player's user id.
-    const [overview, dna, account, membership] = await Promise.all([
-      loadPlayerOverview(db, player.user_id),
-      loadPlayerDna(db, player.user_id),
-      db.from("profiles").select("avatar_url, nickname").eq("id", player.user_id).maybeSingle(),
-      // CS2 PRO TIMES: the official association replaces the free-text team. Shown only when the
-      // member allows it and the team is active; a member who hides it shows no team at all.
-      db
-        .from("team_members")
-        .select("show_publicly, team:teams(name, status)")
-        .eq("user_id", player.user_id)
-        .is("left_at", null)
-        .maybeSingle(),
-    ]);
+    const [overview, dna, account, membership, connections, identities, gcLink] = await Promise.all(
+      [
+        loadPlayerOverview(db, player.user_id),
+        loadPlayerDna(db, player.user_id),
+        db.from("profiles").select("avatar_url, nickname").eq("id", player.user_id).maybeSingle(),
+        // CS2 PRO TIMES: the official association replaces the free-text team. Shown only when the
+        // member allows it and the team is active; a member who hides it shows no team at all.
+        db
+          .from("team_members")
+          .select("show_publicly, team:teams(name, status)")
+          .eq("user_id", player.user_id)
+          .is("left_at", null)
+          .maybeSingle(),
+        // UX 1.1: which accounts are connected — booleans only, never an id, name or link.
+        db
+          .from("player_connections")
+          .select("source, connection_type, status")
+          .eq("player_id", player.id),
+        db
+          .from("player_identities")
+          .select("platform, identity_status, is_verified")
+          .eq("player_id", player.id),
+        // Gamers Club: only whether a link was declared; the link itself never leaves the server.
+        db
+          .from("player_profiles")
+          .select("gamersclub_profile_url")
+          .eq("id", player.id)
+          .maybeSingle(),
+      ],
+    );
     const official = membership?.data as
       { show_publicly: boolean; team: { name: string; status: string } | null } | null | undefined;
     const publicTeam: string | null = official
@@ -107,6 +131,11 @@ export const getPublicProfile = createServerFn({ method: "GET" })
           role: player.role,
           team: publicTeam,
           avatarUrl,
+          connected: publicConnectedAccounts(
+            (connections?.data ?? []) as ConnectionRow[],
+            (identities?.data ?? []) as IdentityRow[],
+            (gcLink?.data?.gamersclub_profile_url as string | null | undefined) ?? null,
+          ),
         },
         matches: overview.matches,
         score: buildProScore(dna.rows),

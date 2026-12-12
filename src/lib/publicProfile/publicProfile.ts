@@ -14,6 +14,8 @@ import type { OverviewMatch } from "@/lib/playerOverview";
 import type { ProScore } from "@/lib/proScore";
 import { normalizeMapCode } from "@/lib/cs2/maps";
 
+import type { PublicConnectedAccounts } from "./connectedAccounts";
+
 export const PUBLIC_PROFILE_VERSION = "public-profile-v1";
 /** Mission 2: 6 characters over 2–9 and A–Z without I/O (the database CHECK is the same). */
 export const PUBLIC_ID_RE = /^[2-9A-HJ-NP-Z]{6}$/;
@@ -48,6 +50,8 @@ export interface PublicIdentityInput {
   role: string | null;
   team: string | null;
   avatarUrl: string | null;
+  /** UX 1.1: connected accounts as booleans only (connectedAccounts.ts). */
+  connected?: PublicConnectedAccounts;
 }
 
 export interface PublicProfile {
@@ -186,6 +190,11 @@ export function buildPublicProfile(args: {
       role: clean(args.identity.role, 32),
       team: clean(args.identity.team, 48),
       avatarUrl: args.identity.avatarUrl,
+      connected: {
+        steam: args.identity.connected?.steam === true,
+        gamersclub: args.identity.connected?.gamersclub === true,
+        faceit: args.identity.connected?.faceit === true,
+      },
     },
     score: {
       state: score.state,
