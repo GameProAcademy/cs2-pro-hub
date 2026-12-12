@@ -1003,4 +1003,5 @@ export const teamPtPT = {
   "team.scout.card.none": "Não indicado",
   "team.tryout.card.result": "Resultado",
   "team.tryout.card.status": "Estado do tryout",
+  "team.finder.viewTeam": "Ver equipa",
 } as const;

@@ -307,6 +307,8 @@ export interface FinderTeam {
   name: string;
   tag: string | null;
   logoUrl: string | null;
+  /** UX 1.1: the team's own banner (signed 10 min); without one the card shows the slug's map art. */
+  bannerUrl?: string | null;
   region: string | null;
   country: string | null;
   languages: string[];
@@ -386,7 +388,7 @@ export const listFinderTeams = createServerFn({ method: "GET" })
     const { data: teams } = await admin
       .from("teams")
       .select(
-        "id, slug, name, tag, logo_path, region, country, languages, team_type, description, recruiting, recruiting_blocked",
+        "id, slug, name, tag, logo_path, banner_path, region, country, languages, team_type, description, recruiting, recruiting_blocked",
       )
       .eq("status", "active")
       .eq("is_public", true)
@@ -422,15 +424,18 @@ export const listFinderTeams = createServerFn({ method: "GET" })
       rows.map(async (t) => {
         const ms = byTeam.get(t["id"] as string) ?? [];
         const starters = ms.filter((m) => m["roster_type"] === "starter").length;
-        const logo = t["logo_path"]
-          ? ((await admin.storage.from("team-media").createSignedUrl(t["logo_path"], 600)).data
-              ?.signedUrl ?? null)
-          : null;
+        const media = async (path: unknown) =>
+          typeof path === "string" && path
+            ? ((await admin.storage.from("team-media").createSignedUrl(path, 600)).data
+                ?.signedUrl ?? null)
+            : null;
+        const [logo, banner] = await Promise.all([media(t["logo_path"]), media(t["banner_path"])]);
         return {
           slug: t["slug"] as string,
           name: t["name"] as string,
           tag: (t["tag"] as string | null) ?? null,
           logoUrl: logo,
+          bannerUrl: banner,
           region: (t["region"] as string | null) ?? null,
           country: (t["country"] as string | null) ?? null,
           languages: (t["languages"] as string[]) ?? [],
@@ -507,6 +512,8 @@ export interface MyApplication {
   id: string;
   teamName: string;
   teamSlug: string;
+  /** UX 1.1: the team logo (signed 10 min); the card shows the GamePro symbol without one. */
+  teamLogoUrl?: string | null;
   role: FinderRole;
   status: string;
   note: string | null;
@@ -528,19 +535,34 @@ export const listMyApplications = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: teams } = await (supabaseAdmin as Db)
       .from("teams")
-      .select("id, name, slug")
+      .select("id, name, slug, logo_path")
       .in(
         "id",
         apps.map((a: Record<string, unknown>) => a["team_id"]),
       );
     const t = new Map(
-      ((teams ?? []) as Array<{ id: string; name: string; slug: string }>).map((x) => [x.id, x]),
+      (
+        (teams ?? []) as Array<{ id: string; name: string; slug: string; logo_path: string | null }>
+      ).map((x) => [x.id, x]),
+    );
+    const logos = new Map<string, string>();
+    await Promise.all(
+      [...t.values()].map(async (x) => {
+        if (!x.logo_path) return;
+        const signed = await (supabaseAdmin as Db).storage
+          .from("team-media")
+          .createSignedUrl(x.logo_path, 600)
+          .catch(() => null);
+        const url = signed?.data?.signedUrl;
+        if (url) logos.set(x.id, url);
+      }),
     );
     const now = Date.now();
     return apps.map((a: Record<string, unknown>) => ({
       id: a["id"] as string,
       teamName: t.get(a["team_id"] as string)?.name ?? "—",
       teamSlug: t.get(a["team_id"] as string)?.slug ?? "",
+      teamLogoUrl: logos.get(a["team_id"] as string) ?? null,
       role: a["role"] as FinderRole,
       status:
         ["sent", "viewed", "in_review"].includes(a["status"] as string) &&

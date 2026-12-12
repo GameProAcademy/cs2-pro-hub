@@ -5,9 +5,11 @@
  * only an admin-approved request lets the user create the team (`create_team_from_request`).
  */
 import { Link } from "@tanstack/react-router";
+import { ArrowRight, MailOpen, Search, ShieldPlus, type LucideIcon } from "lucide-react";
 
 import { useTeamNav } from "@/components/team/useTeamNav";
 import { useT, type TranslationKey } from "@/i18n";
+import { MAP_ASSETS } from "@/lib/cs2/assets";
 import type { TeamRequestBanner } from "@/lib/team/teamNav";
 
 const BANNER: Record<Exclude<TeamRequestBanner, "none">, TranslationKey> = {
@@ -16,6 +18,19 @@ const BANNER: Record<Exclude<TeamRequestBanner, "none">, TranslationKey> = {
   approved: "team.player.banner.approved",
   rejected: "team.player.banner.rejected",
 };
+
+/**
+ * UX 1.1 — the three doors of the player area as CS2 "mode select" tiles: each one sits on a CS2
+ * map artwork already bundled with the app (src/lib/cs2/assets.ts), darkened so the text stays
+ * readable, with a HUD index, an icon in a lime frame, corner brackets and a clear call to action.
+ * The artwork only decorates; the destination, title and text are the same as before.
+ */
+const CARD_ART: Record<string, { map: keyof typeof MAP_ASSETS; icon: LucideIcon; index: string }> =
+  {
+    finder: { map: "de_mirage", icon: Search, index: "01" },
+    invites: { map: "de_inferno", icon: MailOpen, index: "02" },
+    create: { map: "de_dust2", icon: ShieldPlus, index: "03" },
+  };
 
 function Card({
   to,
@@ -29,17 +44,55 @@ function Card({
   testId: string;
 }) {
   const t = useT();
+  const art = CARD_ART[testId]!;
+  const Icon = art.icon;
   return (
     <li>
       <Link
         to={to}
         data-player-card={testId}
-        className="flex h-full min-h-24 flex-col gap-1 rounded-xl border border-border bg-card p-4 hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        className="group relative isolate flex h-full min-h-72 flex-col overflow-hidden rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
-        <span className="font-semibold text-foreground">{t(title)}</span>
-        <span className="text-sm text-muted-foreground">{t(body)}</span>
-        <span className="mt-auto pt-2 text-sm font-semibold text-primary">
+        <img
+          src={MAP_ASSETS[art.map]!.art}
+          alt=""
+          aria-hidden
+          decoding="async"
+          loading="lazy"
+          className="absolute inset-0 -z-20 size-full object-cover opacity-60 transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+          data-player-card-art={art.map}
+        />
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--background)_55%,transparent)_0%,color-mix(in_oklab,var(--background)_88%,transparent)_55%,var(--background)_100%)]"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-1 bg-primary opacity-60 transition-opacity group-hover:opacity-100"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-3 top-3 size-7 rounded-tr-md border-r-2 border-t-2 border-primary/60"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-3 left-3 size-7 rounded-bl-md border-b-2 border-l-2 border-primary/30"
+        />
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-lg border border-primary/60 bg-background/70 text-primary">
+            <Icon className="size-5" aria-hidden />
+          </span>
+          <span className="font-mono text-xs uppercase tracking-[0.24em] text-primary">
+            {art.index}
+          </span>
+        </div>
+        <span className="mt-auto pt-10 font-display text-2xl font-bold uppercase leading-tight tracking-wide text-foreground">
+          {t(title)}
+        </span>
+        <span className="mt-2 text-sm text-muted-foreground">{t(body)}</span>
+        <span className="mt-4 inline-flex min-h-10 w-fit items-center gap-2 rounded-md border border-primary/60 bg-primary/10 px-4 text-sm font-bold uppercase tracking-wide text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
           {t("team.player.open")}
+          <ArrowRight className="size-4" aria-hidden />
         </span>
       </Link>
     </li>
@@ -75,7 +128,7 @@ export function PlayerHub() {
           </Link>
         </div>
       ) : null}
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-player-cards>
         <Card
           to="/teams"
           title="team.player.finder.title"

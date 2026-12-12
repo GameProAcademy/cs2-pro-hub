@@ -1010,4 +1010,5 @@ export const teamPtBR = {
   "team.scout.card.none": "Não informado",
   "team.tryout.card.result": "Resultado",
   "team.tryout.card.status": "Status do tryout",
+  "team.finder.viewTeam": "Ver time",
 } as const;
