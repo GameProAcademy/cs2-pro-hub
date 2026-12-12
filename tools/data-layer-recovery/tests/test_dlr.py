@@ -320,7 +320,7 @@ class DatabaseTests(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):  # dry run changed nothing: still no identity
             self.c.sql("r6", "insert into pgmq.q_demo_parse(message) values ('{}')")
         done = dlr.pgmq_repair(self.c.dsn("r6"), "demo_parse", min_next_id=143, apply=True)
-        self.assertEqual(done["after"], {"identity": "a", "registered": True})
+        self.assertEqual(done["after"], {"identity": "a", "registered": True, "metaOwner": "postgres"})
         self.assertEqual(self.c.sql("r6", "insert into pgmq.q_demo_parse(message) values ('{}') returning msg_id"), "144")
         again = dlr.pgmq_repair(self.c.dsn("r6"), "demo_parse", apply=True)  # idempotent
         self.assertEqual(len(again["steps"]), 1)  # only the sequence position is re-asserted

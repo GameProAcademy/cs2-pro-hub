@@ -5,7 +5,8 @@
 -- One row per object: category, key (schema-qualified identity), hash (md5 of its definition).
 -- Normalisations, each justified by evidence in docs/data-layer-recovery/RESTORE_VALIDATION_REPORT.md:
 --   * constraint: "<exact md5>~<md5 without parentheses/spaces>" (a pg_dump round trip flattens nested ANDs);
---   * grants: grantor ignored; `sandbox_exec` (a Lovable platform role, absent elsewhere) ignored.
+--   * grants: effective ACL (NULL = the owner's default), grantor ignored, `sandbox_exec` (a Lovable
+--     platform role, absent elsewhere) ignored.
 raw_objects AS (
   SELECT 'table' AS category, n.nspname || '.' || c.relname AS key,
          md5(coalesce((SELECT string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod)
@@ -77,14 +78,14 @@ raw_objects AS (
   WHERE ty.typtype IN ('e', 'd') AND n.nspname = ANY (:schemas)
   UNION ALL
   SELECT 'grant', n.nspname || '.' || c.relname,
-         md5(coalesce((SELECT string_agg(regexp_replace(x, '/.*$', ''), ',' ORDER BY x) FROM unnest(c.relacl::text[]) x
+         md5(coalesce((SELECT string_agg(regexp_replace(x, '/.*$', ''), ',' ORDER BY x) FROM unnest(coalesce(c.relacl, acldefault(CASE WHEN c.relkind = 'S' THEN 's' ELSE 'r' END::"char", c.relowner))::text[]) x
                        WHERE x NOT LIKE 'sandbox_exec=%'), 'default'))
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname = ANY (:schemas)
     AND NOT (n.nspname = 'pgmq' AND (c.relname LIKE 'q\_%' OR c.relname LIKE 'a\_%'))
   UNION ALL
   SELECT 'function_grant', n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
-         md5(coalesce((SELECT string_agg(regexp_replace(x, '/.*$', ''), ',' ORDER BY x) FROM unnest(p.proacl::text[]) x
+         md5(coalesce((SELECT string_agg(regexp_replace(x, '/.*$', ''), ',' ORDER BY x) FROM unnest(coalesce(p.proacl, acldefault('f', p.proowner))::text[]) x
                        WHERE x NOT LIKE 'sandbox_exec=%'), 'default'))
   FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = ANY (:schemas) AND n.nspname <> 'pgmq'

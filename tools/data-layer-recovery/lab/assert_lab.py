@@ -26,7 +26,7 @@ def main(path: str) -> int:
         s.get("queueRowsBeforeRepair", {}).get("meta") == 0)
     add("queue send+archive works after the repair", s.get("sendArchiveAfterRepair") == "worked")
     pr = s.get("pgmqRepair", {})
-    add("pgmq repair restores identity and registration", pr.get("after") == {"identity": "a", "registered": True})
+    add("pgmq repair restores identity and registration", pr.get("after") == {"identity": "a", "registered": True, "metaOwner": "postgres"})
     ca = s.get("compareAfterRepair", {})
     add("after repair: structure and rows identical to the source",
         ca.get("result") == "PASS" and not any(ca.get("strict", {}).values()) and ca.get("rowDiff") == {})

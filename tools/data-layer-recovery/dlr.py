@@ -512,7 +512,8 @@ def restore(archive: Path, manifest_path: Path, target_dsn: str, workdir: Path,
 
 
 # ----------------------------------------------------------------- pgmq post-restore repair
-def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False) -> dict[str, Any]:
+def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False,
+                owner: str = "postgres") -> dict[str, Any]:
     """Make a restored PGMQ queue usable again, in a LOCAL restore target only.
 
     A logical dump does not carry extension-member objects. In production (read 2026-12-12) the
@@ -522,7 +523,9 @@ def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False)
       1. `msg_id` becomes GENERATED ALWAYS AS IDENTITY again (if it is not);
       2. the sequence restarts above every id ever used (live queue, archive, `min_next_id` from the
          manifest), so no message id is ever reused;
-      3. the queue is registered in `pgmq.meta` (if it is not).
+      3. the queue is registered in `pgmq.meta` (if it is not);
+      4. `pgmq.meta` belongs to `owner` again (production: postgres). CREATE EXTENSION during the
+         restore makes the restoring role its owner, and pgmq.create() as postgres would then fail.
     Without apply=True it only reports what it would do.
     """
     require_local_dsn(dsn)
@@ -540,6 +543,7 @@ def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False)
         f"'sequenceLastValue', (SELECT last_value FROM pg_sequences WHERE schemaname = 'pgmq' "
         f"AND sequencename = pg_get_serial_sequence('pgmq.{q}', 'msg_id')::regclass::text), "
         f"'sequence', pg_get_serial_sequence('pgmq.{q}', 'msg_id'), "
+        "'metaOwner', (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = to_regclass('pgmq.meta')), "
         "'extension', (SELECT extversion FROM pg_extension WHERE extname = 'pgmq'))"))
     if not state["queueTable"] or not state["archiveTable"]:
         raise DlrError("queue or archive table missing after restore: restore is incomplete, repair refused")
@@ -550,6 +554,10 @@ def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False)
     if state["identity"] not in ("a", "d"):
         steps.append(f"ALTER TABLE pgmq.{q} ALTER COLUMN msg_id ADD GENERATED ALWAYS AS IDENTITY")
     steps.append(f"SELECT setval(pg_get_serial_sequence('pgmq.{q}', 'msg_id'), {highest + 1}, false)")
+    if not re.fullmatch(r"[a-z_][a-z0-9_]*", owner):
+        raise DlrError("invalid owner name")
+    if state.get("metaOwner") and state["metaOwner"] != owner:
+        steps.append(f"ALTER TABLE pgmq.meta OWNER TO {owner}")
     if state["registered"] is not True:
         steps.append("INSERT INTO pgmq.meta (queue_name, is_partitioned, is_unlogged) "
                      f"VALUES ('{queue}', false, false) ON CONFLICT DO NOTHING")
@@ -565,7 +573,8 @@ def pgmq_repair(dsn: str, queue: str, min_next_id: int = 0, apply: bool = False)
         report["after"] = psql_json(dsn, (
             "SELECT json_build_object('identity', (SELECT attidentity::text FROM pg_attribute WHERE attrelid = "
             f"'pgmq.{q}'::regclass AND attname = 'msg_id'), 'registered', (SELECT count(*) > 0 FROM pgmq.meta "
-            f"WHERE queue_name = '{queue}'))"))
+            f"WHERE queue_name = '{queue}'), 'metaOwner', (SELECT pg_get_userbyid(relowner) FROM pg_class "
+            "WHERE oid = 'pgmq.meta'::regclass))"))
     return report
 
 
@@ -691,6 +700,7 @@ def main(argv: list[str] | None = None) -> int:
     pr = sub.add_parser("pgmq-repair"); pr.add_argument("--dsn", required=True)
     pr.add_argument("--queue", default="demo_parse"); pr.add_argument("--min-next-id", type=int, default=0)
     pr.add_argument("--apply", action="store_true"); pr.add_argument("--out", type=Path)
+    pr.add_argument("--owner", default="postgres", help="owner of pgmq.meta in the source (production: postgres)")
     s = sub.add_parser("storage-check"); s.add_argument("--dsn", required=True)
     s.add_argument("--objects-dir", type=Path, required=True); s.add_argument("--out", type=Path)
     args = p.parse_args(argv)
@@ -727,7 +737,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.out:
                 write_json_new(args.out, result)
         elif args.cmd == "pgmq-repair":
-            result = pgmq_repair(args.dsn, args.queue, args.min_next_id, args.apply)
+            result = pgmq_repair(args.dsn, args.queue, args.min_next_id, args.apply, args.owner)
             if args.out:
                 write_json_new(args.out, result)
         elif args.cmd == "storage-check":
