@@ -3,6 +3,9 @@
 -- (production, read-only) and on any restored or migration-built copy, so fingerprints compare
 -- like for like. Composed by tools/data-layer-recovery/dlr.py into a full statement.
 -- One row per object: category, key (schema-qualified identity), hash (md5 of its definition).
+-- Normalisations, each justified by evidence in docs/data-layer-recovery/RESTORE_VALIDATION_REPORT.md:
+--   * constraint: "<exact md5>~<md5 without parentheses/spaces>" (a pg_dump round trip flattens nested ANDs);
+--   * grants: grantor ignored; `sandbox_exec` (a Lovable platform role, absent elsewhere) ignored.
 raw_objects AS (
   SELECT 'table' AS category, n.nspname || '.' || c.relname AS key,
          md5(coalesce((SELECT string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod)
@@ -39,7 +42,8 @@ raw_objects AS (
     AND NOT (n.nspname = 'pgmq' AND (tc.relname LIKE 'q\_%' OR tc.relname LIKE 'a\_%'))
   UNION ALL
   SELECT 'constraint', n.nspname || '.' || coalesce(t.relname, '-') || '.' || co.conname,
-         md5(co.contype::text || ':' || pg_get_constraintdef(co.oid))
+         md5(co.contype::text || ':' || pg_get_constraintdef(co.oid)) || '~'
+           || md5(co.contype::text || ':' || regexp_replace(pg_get_constraintdef(co.oid), '[()[:space:]]', '', 'g'))
   FROM pg_constraint co JOIN pg_namespace n ON n.oid = co.connamespace
   LEFT JOIN pg_class t ON t.oid = co.conrelid
   WHERE n.nspname = ANY (:schemas)
@@ -73,13 +77,15 @@ raw_objects AS (
   WHERE ty.typtype IN ('e', 'd') AND n.nspname = ANY (:schemas)
   UNION ALL
   SELECT 'grant', n.nspname || '.' || c.relname,
-         md5(coalesce((SELECT string_agg(x, ',' ORDER BY x) FROM unnest(c.relacl::text[]) x), 'default'))
+         md5(coalesce((SELECT string_agg(regexp_replace(x, '/.*$', ''), ',' ORDER BY x) FROM unnest(c.relacl::text[]) x
+                       WHERE x NOT LIKE 'sandbox_exec=%'), 'default'))
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname = ANY (:schemas)
     AND NOT (n.nspname = 'pgmq' AND (c.relname LIKE 'q\_%' OR c.relname LIKE 'a\_%'))
   UNION ALL
   SELECT 'function_grant', n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
-         md5(coalesce((SELECT string_agg(x, ',' ORDER BY x) FROM unnest(p.proacl::text[]) x), 'default'))
+         md5(coalesce((SELECT string_agg(regexp_replace(x, '/.*$', ''), ',' ORDER BY x) FROM unnest(p.proacl::text[]) x
+                       WHERE x NOT LIKE 'sandbox_exec=%'), 'default'))
   FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = ANY (:schemas) AND n.nspname <> 'pgmq'
     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')

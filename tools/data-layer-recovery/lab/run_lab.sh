@@ -193,6 +193,12 @@ for key in r["strictDifferences"]["changed"][:4]:
     for label, dsn in (("source", src), ("restored", tgt)):
         out = subprocess.run(["psql", "-X", "-Atq", "-d", dsn, "-c", q], capture_output=True, text=True).stdout.strip()
         print(f"{label} {key}: {out}")
+for key in [k for k in r["strictDifferences"]["changed"] if k.startswith("grant ")][:4]:
+    rel = key.split(" ", 1)[1]
+    for label, dsn in (("source", src), ("restored", tgt)):
+        out = subprocess.run(["psql", "-X", "-Atq", "-d", dsn, "-c", f"select relacl from pg_class where oid = '{rel}'::regclass"],
+                             capture_output=True, text=True).stdout.strip()
+        print(f"{label} {key}: {out}")
 for label, dsn in (("source", src), ("restored", tgt)):
     print(label, "search_path:", subprocess.run(["psql", "-X", "-Atq", "-d", dsn, "-c", "show search_path"],
                                                 capture_output=True, text=True).stdout.strip())

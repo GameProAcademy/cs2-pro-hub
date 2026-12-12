@@ -313,7 +313,15 @@ def compare(source: dict[str, Any], target: dict[str, Any], rowcounts: bool,
     s_obj, t_obj = source["objects"], target["objects"]
     missing = sorted(set(s_obj) - set(t_obj))
     extra = sorted(set(t_obj) - set(s_obj))
-    changed = sorted(k for k in set(s_obj) & set(t_obj) if s_obj[k] != t_obj[k])
+    changed_all = sorted(k for k in set(s_obj) & set(t_obj) if s_obj[k] != t_obj[k])
+
+    def equivalent(key: str) -> bool:
+        # "<exact>~<normalised>": same normalised definition = same constraint, printed differently.
+        a, b = s_obj[key], t_obj[key]
+        return "~" in a and "~" in b and a.split("~", 1)[1] == b.split("~", 1)[1]
+
+    equivalent_keys = [k for k in changed_all if equivalent(k)]
+    changed = [k for k in changed_all if k not in equivalent_keys]
 
     def is_platform(key: str) -> bool:
         cat, name = key.split(" ", 1)
@@ -343,6 +351,7 @@ def compare(source: dict[str, Any], target: dict[str, Any], rowcounts: bool,
         "objects": {"source": len(s_obj), "target": len(t_obj), "equal": len(set(s_obj) & set(t_obj)) - len(changed)},
         "categories": per_category,
         "strictDifferences": strict, "platformDifferences": platform,
+        "equivalentAfterNormalisation": equivalent_keys,
         "extensionDifferences": extensions,
         "searchPath": {"source": sp_s, "target": sp_t, "equal": sp_s == sp_t},
     }

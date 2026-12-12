@@ -187,6 +187,15 @@ class PureTests(unittest.TestCase):
         with self.assertRaises(dlr.DlrError):
             dlr.compare(self._inv({"table public.a": "1"}), a, True)  # counts requested but missing
 
+    def test_compare_accepts_only_normalised_equivalence(self):
+        """A pg_dump round trip may re-print a CHECK constraint; equal normalised form is not a failure."""
+        a = self._inv({"constraint public.t.c": "exact1~norm"})
+        b = self._inv({"constraint public.t.c": "exact2~norm"})
+        c = self._inv({"constraint public.t.c": "exact2~other"})
+        r = dlr.compare(a, b, False)
+        self.assertEqual((r["result"], r["equivalentAfterNormalisation"]), ("PASS", ["constraint public.t.c"]))
+        self.assertEqual(dlr.compare(a, c, False)["result"], "FAIL")
+
     def test_cli_returns_nonzero_and_json_on_error(self):
         out = subprocess.run([sys.executable, str(HERE.parent / "dlr.py"), "verify-archive", "--archive",
                               "/nonexistent.dump", "--manifest", "/nonexistent.json"], capture_output=True, text=True)
