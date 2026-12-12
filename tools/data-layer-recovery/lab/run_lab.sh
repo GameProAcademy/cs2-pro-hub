@@ -119,11 +119,25 @@ mkdir -p "$WORK/sock"; chmod 777 "$WORK/sock"
 T0=$(t)
 docker run -d --name dlr-target --network none --env-file target.env \
   -v "$WORK/sock:/var/run/postgresql" "$IMAGE" postgres -c listen_addresses='' -c unix_socket_directories=/var/run/postgresql > /dev/null
-for i in $(seq 1 120); do
-  if docker exec dlr-target pg_isready -h /var/run/postgresql > /dev/null 2>&1 && \
-     psql -X -Atq -h "$WORK/sock" -U supabase_admin -d postgres -c 'select 1' > /dev/null 2>&1; then break; fi
+# The image initialises with a temporary server first; wait for the init to finish, then for
+# three consecutive successful connections to the final server.
+for i in $(seq 1 180); do
+  docker logs dlr-target 2>&1 | grep -q "init process complete" && break
   sleep 1
 done
+ok=0
+for i in $(seq 1 120); do
+  if psql -X -Atq -h "$WORK/sock" -U supabase_admin -d postgres -c 'select 1' > /dev/null 2>&1; then ok=$((ok+1)); else ok=0; fi
+  [ "$ok" -ge 3 ] && break
+  sleep 1
+done
+[ "$ok" -ge 3 ] || { docker logs dlr-target 2>&1 | tail -20; echo "target did not start" >&2; exit 1; }
+# Platform roles: a Lovable export does not carry roles; a Supabase target has them. The lab target
+# gets the source stack's role set (no passwords) so ownership and grants restore as they are.
+docker exec "$SRC_CONTAINER" pg_dumpall -U supabase_admin -h 127.0.0.1 --roles-only --no-role-passwords > roles.sql 2>/dev/null \
+  || docker exec -e PGPASSWORD=postgres "$SRC_CONTAINER" pg_dumpall -U postgres -h 127.0.0.1 --roles-only --no-role-passwords > roles.sql
+psql -X -q -h "$WORK/sock" -U supabase_admin -d postgres -f roles.sql > roles.log 2>&1 || true
+note targetRolesAdded "$(grep -c '^CREATE ROLE' roles.sql) roles in source; $(grep -c 'already exists' roles.log) already present in target"
 T1=$(t); note targetStartSeconds "$(dt "$T0" "$T1")"
 note targetNetwork "\"$(docker inspect -f '{{.HostConfig.NetworkMode}}' dlr-target)\""
 note targetServer "\"$(psql -X -Atq -h "$WORK/sock" -U supabase_admin -d postgres -c 'show server_version')\""
