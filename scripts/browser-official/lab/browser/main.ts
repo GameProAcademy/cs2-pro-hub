@@ -29,6 +29,7 @@ input.addEventListener("change", async () => {
   try {
     const result = await runBrowserOfficialParse(file, {
       includeParsed: params.get("parsed") === "1",
+      digestsOnly: params.get("digests") === "1",
       signal: controller.signal,
       onStage: (stage) => lab.stages.push([stage, Math.round(performance.now() - t0)]),
       env: { ...(import.meta.env as Record<string, unknown>) },

@@ -212,6 +212,7 @@ async function run(request: OfficialRunRequest) {
         demoSize: file.size,
         identity: request.identity,
         includeParsed: request.includeParsed,
+        digestsOnly: request.digestsOnly === true,
       },
       records,
       () => performance.now(),

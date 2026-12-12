@@ -14,6 +14,7 @@ the browser runtime, so a browser result can never be mistaken for a server one.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import time
 
@@ -26,8 +27,32 @@ def _default(value):
     return repr(value)
 
 
+def _canonical_sha256(value) -> str:
+    """SHA-256 of the canonical JSON text (sorted keys, no spaces, NaN allowed), streamed:
+    equal digests mean equal JSON text, hence equal values AND types (1 vs 1.0, 1 vs true)."""
+    digest = hashlib.sha256()
+    encoder = json.JSONEncoder(default=_default, sort_keys=True, allow_nan=True, separators=(",", ":"))
+    for chunk in encoder.iterencode(value):
+        digest.update(chunk.encode("utf-8"))
+    return digest.hexdigest()
+
+
+def digest_tree(value, depth: int):
+    """Nested digests: dict keys down to ``depth`` levels, then one canonical digest; lists
+    are summarized as their length plus one digest. Used to compare runs too large to hold
+    twice in memory."""
+    if isinstance(value, dict) and depth > 0:
+        return {str(key): digest_tree(item, depth - 1) for key, item in value.items()}
+    if isinstance(value, list):
+        return {"$len": len(value), "$sha256": _canonical_sha256(value)}
+    return {"$sha256": _canonical_sha256(value)}
+
+
 def run(demo_path: str, demo_sha256: str, demo_size: int, identity_json: str, contract_version: int,
-        include_parsed: bool) -> str:
+        include_parsed: bool, output_path: str | None = None, digests_only: bool = False) -> str:
+    """Returns the runner JSON. With ``output_path`` (laboratory runs that include the full
+    parse output, which can exceed a JS string's maximum length) the JSON is streamed to that
+    file instead and a small pointer document is returned."""
     import errors as official_errors
     from hot_payload import build_hot_payload, hot_payload_measurements
     from parser import parse_demo_file
@@ -78,7 +103,13 @@ def run(demo_path: str, demo_sha256: str, demo_size: int, identity_json: str, co
         "hot_measurements": hot_payload_measurements(hot),
         "timings_ms": {"parse": parse_ms, "hot": hot_ms},
     }
-    if include_parsed:
+    if include_parsed and digests_only:
+        out["digests"] = {"parsed": digest_tree(parsed_snapshot, 4), "prepared_evidence": digest_tree(evidence, 4)}
+    elif include_parsed:
         out["parsed"] = parsed_snapshot
         out["prepared_evidence"] = evidence
+    if output_path:
+        with open(output_path, "w", encoding="utf-8") as handle:
+            json.dump(out, handle, default=_default, sort_keys=True, allow_nan=True)
+        return json.dumps({"schema": RUNNER_SCHEMA, "ok": True, "written": output_path})
     return json.dumps(out, default=_default, sort_keys=True, allow_nan=True)

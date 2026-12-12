@@ -3,7 +3,8 @@
  * shim, official modules and WASM artifact as the browser Worker; only the I/O differs:
  * a file descriptor instead of FileReaderSync, NODEFS instead of WORKERFS.
  */
-import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { closeSync, createReadStream, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
@@ -19,7 +20,6 @@ import {
 import {
   officialSourcesDigest,
   runOfficialPipeline,
-  sha256Hex,
   type OfficialRunIdentity,
   type OfficialSources,
   type PyodideLike,
@@ -81,7 +81,7 @@ export function nodeGlueFactory(): {
 }
 
 export interface NodeRunResult {
-  json: string;
+  json: string | Uint8Array;
   calls: BridgeCallRecord[];
   durationMs: number;
   loadMs: number;
@@ -94,6 +94,7 @@ export async function runInNode(
   pyodideDir: string,
   wheelsDir: string,
   includeParsed: boolean,
+  digestsOnly = false,
 ): Promise<NodeRunResult> {
   const loadStart = Date.now();
   const { loadPyodide } = await import(pathToFileURL(path.join(pyodideDir, "pyodide.mjs")).href);
@@ -143,7 +144,10 @@ export async function runInNode(
     version: "0.42.2",
     revision: `browser-official:${(await officialSourcesDigest()).slice(0, 16)}`,
     semantic_revision: `browser-official:${(await officialSourcesDigest()).slice(0, 16)}`,
-    build_revision: `pyodide-314.0.8+wasm:${(await sha256Hex(readFileSync(path.join(ARTIFACT, "demoparser2_bg.wasm"), "latin1"))).slice(0, 12)}`,
+    build_revision: `pyodide-314.0.8+wasm:${createHash("sha256")
+      .update(readFileSync(path.join(ARTIFACT, "demoparser2_bg.wasm")))
+      .digest("hex")
+      .slice(0, 12)}`,
     runtime: "pyodide-wasm-browser",
   };
   try {
@@ -160,7 +164,15 @@ export async function runInNode(
       records,
       () => Date.now(),
     );
-    return { ...out, loadMs, identity, peakRssBytes: Math.max(peak, process.memoryUsage().rss) };
+    // Large laboratory outputs are streamed to the Pyodide FS (a JS string has a maximum length).
+    const json = includeParsed ? py.FS.readFile("/tmp/runner-output.json") : out.json;
+    return {
+      ...out,
+      json,
+      loadMs,
+      identity,
+      peakRssBytes: Math.max(peak, process.memoryUsage().rss),
+    };
   } finally {
     closeSync(fd);
   }

@@ -58,6 +58,8 @@ export interface BrowserOfficialRunOptions {
   signal?: AbortSignal;
   onStage?: (stage: OfficialWorkerStage | "ADMISSION" | "HASH") => void;
   includeParsed?: boolean;
+  /** Laboratory: digest trees of the parse output instead of the full output. */
+  digestsOnly?: boolean;
   timeoutMs?: number;
   assets?: Partial<OfficialWorkerAssets>;
   env?: BrowserOfficialEnv;
@@ -194,6 +196,7 @@ export async function runBrowserOfficialParse(
         sources: OFFICIAL_SOURCES,
         assets,
         includeParsed: options.includeParsed === true,
+        digestsOnly: options.digestsOnly === true,
       };
       current.postMessage(request);
     });

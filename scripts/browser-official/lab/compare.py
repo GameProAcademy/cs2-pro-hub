@@ -3,7 +3,10 @@
 
 usage: compare.py <cpython.json> <browser.json> <report.json>
 
-Both inputs are runner JSON documents (cs2pro.browser-official-run/1). The comparison is
+Both inputs are runner JSON documents (cs2pro.browser-official-run/1), either full
+(`parsed` + `prepared_evidence` + `hot`) or, for demos too large to hold twice in memory,
+digest trees (`digests` + full `hot`; DIGESTS_ONLY=1). A digest leaf is the SHA-256 of the
+canonical JSON text of that subtree, so equal digests mean equal values and types. The comparison is
 exact and type-sensitive (int != float != bool; NaN == NaN), path by path, over the whole
 document: `parsed` (parse_demo_file output), `prepared_evidence` (raw_evidence.prepare_evidence)
 and `hot` (hot_payload.build_hot_payload, what the app consumes). `timings_ms` is excluded
@@ -64,17 +67,27 @@ def main() -> int:
                 diffs[pattern(path)] += 1
 
     walk(ref, got, "$")
+    digest_leaves = 0
+    if "digests" in ref or "digests" in got:
+        def count(node):
+            if isinstance(node, dict) and "$sha256" in node:
+                return 1
+            return sum(count(v) for v in node.values()) if isinstance(node, dict) else 0
+        digest_leaves = count(ref.get("digests") or {})
     environment = {k: v for k, v in diffs.items() if ENVIRONMENT.search(k)}
     semantic = {k: v for k, v in diffs.items() if k not in environment}
     sections = {}
-    for name in ("parsed", "prepared_evidence", "hot"):
-        sections[name] = {"present": name in ref and name in got,
+    for name in ("parsed", "prepared_evidence", "hot", "digests.parsed", "digests.prepared_evidence"):
+        top, _, sub = name.partition(".")
+        present = (sub in (ref.get(top) or {}) and sub in (got.get(top) or {})) if sub else (name in ref and name in got)
+        sections[name] = {"present": present,
                           "differences": sum(v for k, v in semantic.items() if k.startswith(f"$.{name}"))}
     hot = got.get("hot") or {}
     report = {
         "schema": "cs2pro.browser-official-comparison/1",
         "ok": {"cpython": ref.get("ok"), "browser": got.get("ok")},
         "leafCellsCompared": cells["leaf"],
+        "digestLeavesCompared": digest_leaves,
         "semanticDifferences": sum(semantic.values()),
         "environmentDifferences": sum(environment.values()),
         "semanticDifferencePaths": dict(sorted(semantic.items())),

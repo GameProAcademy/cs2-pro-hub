@@ -23,6 +23,8 @@ export interface OfficialRunRequest {
   sources: OfficialSources;
   assets: OfficialWorkerAssets;
   includeParsed: boolean;
+  /** Laboratory: with includeParsed, digest trees instead of the full outputs. */
+  digestsOnly: boolean;
 }
 
 export type OfficialWorkerStage =

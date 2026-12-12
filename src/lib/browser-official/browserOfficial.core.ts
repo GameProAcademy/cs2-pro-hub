@@ -46,6 +46,10 @@ export interface OfficialRunInput {
   demoSize: number;
   identity: OfficialRunIdentity;
   includeParsed: boolean;
+  /** Laboratory: stream the runner JSON to this Pyodide FS path (see the Python runner). */
+  outputPath?: string;
+  /** Laboratory: with includeParsed, return digest trees instead of the full outputs. */
+  digestsOnly?: boolean;
 }
 
 export interface OfficialRunOutput {
@@ -150,6 +154,8 @@ export async function runOfficialPipeline(
     JSON.stringify(input.identity),
     BROWSER_OFFICIAL_CONTRACT_VERSION,
     input.includeParsed,
+    input.outputPath ?? null,
+    input.digestsOnly === true,
   );
   if (typeof json !== "string") throw new Error("runner returned no JSON text");
   return { json, calls: records, durationMs: now() - started };

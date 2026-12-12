@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Laboratory driver: one run of the official-pipeline lab page in a fresh headless Chrome
 // profile, sampling Linux /proc RSS of every Chrome process of that profile every 100 ms.
-// usage: node chrome-driver.mjs <demo.dem> <label> <baseUrl> [parsed=0|1] [cancelAfterMs]
+// usage: node chrome-driver.mjs <demo.dem> <label> <baseUrl> [parsed=0|1|digests] [cancelAfterMs]
 // Env: CHROME (default /usr/bin/google-chrome), PLAYWRIGHT_CORE, OUT_DIR (default /tmp/bp/p7).
 // The demo is handed to the page as a local File (setInputFiles); nothing leaves the machine.
 import fs from "node:fs";
@@ -60,7 +60,7 @@ const timer = setInterval(() => {
 }, 100);
 const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(String(e).slice(0, 300)));
-await page.goto(`${base}/?parsed=${parsed}`);
+await page.goto(`${base}/?parsed=${parsed === "0" ? 0 : 1}&digests=${parsed === "digests" ? 1 : 0}`);
 const idle = scan().reduce((s, p) => s + p.rss, 0);
 await page.setInputFiles("#demo", demo);
 if (cancelAfterMs)
@@ -85,7 +85,7 @@ const lab = await page.evaluate(() => ({
   jsonChars: (window.__lab.runnerJson ?? "").length,
 }));
 const workersAfter = afterProcs.length;
-if (lab.status === "done" && parsed === "1") {
+if (lab.status === "done" && parsed !== "0") {
   const size = 8 * 1024 * 1024;
   const fd = fs.openSync(path.join(outDir, `${label}.runner.json`), "w");
   for (let i = 0; i * size < lab.jsonChars; i++)

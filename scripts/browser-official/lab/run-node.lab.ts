@@ -11,7 +11,13 @@ it("runs the official pipeline on the demo", async () => {
   const { DEMO, OUT, PYODIDE_DIR, WHEELS_DIR, INCLUDE_PARSED } = process.env;
   if (!DEMO || !OUT || !PYODIDE_DIR || !WHEELS_DIR)
     throw new Error("set DEMO, OUT, PYODIDE_DIR, WHEELS_DIR");
-  const result = await runInNode(DEMO, PYODIDE_DIR, WHEELS_DIR, INCLUDE_PARSED === "1");
+  const result = await runInNode(
+    DEMO,
+    PYODIDE_DIR,
+    WHEELS_DIR,
+    INCLUDE_PARSED === "1",
+    process.env["DIGESTS_ONLY"] === "1",
+  );
   writeFileSync(OUT, result.json);
   writeFileSync(OUT + ".identity.json", JSON.stringify(result.identity));
   writeFileSync(

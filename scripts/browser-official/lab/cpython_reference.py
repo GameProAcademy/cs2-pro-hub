@@ -43,7 +43,12 @@ demo, out, identity_path = sys.argv[1:4]
 identity = pathlib.Path(identity_path).read_text()
 import hashlib  # noqa: E402
 
-sha = hashlib.sha256(pathlib.Path(demo).read_bytes()).hexdigest()
-text = cs2pro_browser_runner.run(demo, sha, pathlib.Path(demo).stat().st_size, identity, 1, True)
+_h = hashlib.sha256()
+with open(demo, "rb") as _f:
+    for _block in iter(lambda: _f.read(8 << 20), b""):
+        _h.update(_block)
+sha = _h.hexdigest()
+digests_only = os.environ.get("DIGESTS_ONLY") == "1"
+text = cs2pro_browser_runner.run(demo, sha, pathlib.Path(demo).stat().st_size, identity, 1, True, None, digests_only)
 pathlib.Path(out).write_text(text)
 print(json.dumps({"ok": json.loads(text)["ok"]}))
