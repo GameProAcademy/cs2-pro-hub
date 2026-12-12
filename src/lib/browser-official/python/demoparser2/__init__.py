@@ -33,8 +33,10 @@ Host contract (one JS object, provided by the Worker as the ``gpBridge`` global)
     strings. Non-finite floats are encoded by the host as {"$f": "nan" | "inf" | "-inf"}.
 
 The demo itself never crosses this boundary: the host owns the File and preloads it into a
-fresh WASM instance for every call. ``error`` is the parser's own message; it is raised as
-``Exception`` (the native binding raises ``Exception`` for parse failures as well).
+fresh WASM instance for every call. ``error`` is the parser's own message. ``errorKind``
+selects the exception: "error" -> Exception (as the native binding raises for parse
+failures), "panic" -> PanicException (BaseException, as pyo3's), "memory" -> MemoryError,
+"cancelled" -> KeyboardInterrupt (the official parser re-raises the last two).
 """
 from __future__ import annotations
 
@@ -55,10 +57,22 @@ def _bridge():
     return gpBridge
 
 
+class PanicException(BaseException):
+    """Stand-in for pyo3_runtime.PanicException: a Rust panic (WASM trap) is a
+    BaseException, as under the native build, so the official code treats it the same way."""
+
+
 def _call(method: str, **args):
     payload = json.loads(_bridge().call(method, json.dumps(args)))
     error = payload.get("error")
     if error is not None:
+        kind = payload.get("errorKind")
+        if kind == "panic":
+            raise PanicException(str(error))
+        if kind == "memory":
+            raise MemoryError(str(error))
+        if kind == "cancelled":
+            raise KeyboardInterrupt("cancelled by the host")
         raise Exception(str(error))
     return payload.get("value")
 

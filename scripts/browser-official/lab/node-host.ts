@@ -1,0 +1,167 @@
+/**
+ * Node host of the browser official-pipeline runner (laboratory only). Same core, bridge,
+ * shim, official modules and WASM artifact as the browser Worker; only the I/O differs:
+ * a file descriptor instead of FileReaderSync, NODEFS instead of WORKERFS.
+ */
+import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import vm from "node:vm";
+import {
+  buildIsolatedGlueSource,
+  CLIENT_GLUE_FACTORY_GLOBAL,
+  type IsolatedBindgen,
+} from "@/lib/client-parser/clientParser.wasmGlue";
+import {
+  createOfficialBridge,
+  type BridgeCallRecord,
+} from "@/lib/browser-official/browserOfficial.bridge";
+import {
+  officialSourcesDigest,
+  runOfficialPipeline,
+  sha256Hex,
+  type OfficialRunIdentity,
+  type OfficialSources,
+  type PyodideLike,
+} from "@/lib/browser-official/browserOfficial.core";
+import {
+  OFFICIAL_MODULES,
+  PYODIDE_PACKAGE_WHEELS,
+  type OfficialModule,
+} from "@/lib/browser-official/browserOfficial.constants";
+
+const REPO = path.resolve(__dirname, "../../..");
+const ARTIFACT = path.join(REPO, "public/client-parser/demoparser2/0.42.2");
+
+export function readSources(): OfficialSources {
+  const modules = Object.fromEntries(
+    OFFICIAL_MODULES.map((name) => [
+      name,
+      readFileSync(path.join(REPO, "services/cs2-demo-parser", name), "utf8"),
+    ]),
+  ) as Record<OfficialModule, string>;
+  return {
+    modules,
+    shim: readFileSync(
+      path.join(REPO, "src/lib/browser-official/python/demoparser2/__init__.py"),
+      "utf8",
+    ),
+    runner: readFileSync(
+      path.join(REPO, "src/lib/browser-official/python/cs2pro_browser_runner.py"),
+      "utf8",
+    ),
+  };
+}
+
+export function nodeGlueFactory(): {
+  factory: () => IsolatedBindgen;
+  module: WebAssembly.Module;
+  wasmSha256: string;
+} {
+  const binding = readFileSync(path.join(ARTIFACT, "demoparser2.js"), "utf8");
+  const wasm = readFileSync(path.join(ARTIFACT, "demoparser2_bg.wasm"));
+  const context = vm.createContext({
+    crypto: globalThis.crypto,
+    TextDecoder,
+    TextEncoder,
+    WebAssembly,
+    console,
+    Object,
+    Array,
+    Uint8Array,
+    Int32Array,
+    Error,
+    Map,
+  });
+  context["globalThis"] = context;
+  context["self"] = context;
+  vm.runInContext(buildIsolatedGlueSource(binding), context);
+  const factory = context[CLIENT_GLUE_FACTORY_GLOBAL] as () => IsolatedBindgen;
+  return { factory, module: new WebAssembly.Module(wasm), wasmSha256: "" };
+}
+
+export interface NodeRunResult {
+  json: string;
+  calls: BridgeCallRecord[];
+  durationMs: number;
+  loadMs: number;
+  peakRssBytes: number;
+  identity: OfficialRunIdentity;
+}
+
+export async function runInNode(
+  demoPath: string,
+  pyodideDir: string,
+  wheelsDir: string,
+  includeParsed: boolean,
+): Promise<NodeRunResult> {
+  const loadStart = Date.now();
+  const { loadPyodide } = await import(pathToFileURL(path.join(pyodideDir, "pyodide.mjs")).href);
+  const py = await loadPyodide({ indexURL: pyodideDir + "/" });
+  await py.loadPackage(
+    PYODIDE_PACKAGE_WHEELS.map((wheel) => path.join(wheelsDir, wheel.file)),
+    { checkIntegrity: false },
+  );
+  const loadMs = Date.now() - loadStart;
+  const { factory, module } = nodeGlueFactory();
+  const fd = openSync(demoPath, "r");
+  const size = fstatSync(fd).size;
+  const demoBytes = readFileSync(demoPath);
+  const demoSha256 = (await import("node:crypto"))
+    .createHash("sha256")
+    .update(demoBytes)
+    .digest("hex");
+  const records: BridgeCallRecord[] = [];
+  let peak = process.memoryUsage().rss;
+  const bridge = createOfficialBridge(
+    {
+      instantiate() {
+        const bindgen = factory();
+        (
+          bindgen as unknown as { initSync: (init: { module: WebAssembly.Module }) => void }
+        ).initSync({ module });
+        return bindgen;
+      },
+      readDemoChunk(offset, length) {
+        const chunk = new Uint8Array(length);
+        let done = 0;
+        while (done < length) done += readSync(fd, chunk, done, length - done, offset + done);
+        peak = Math.max(peak, process.memoryUsage().rss);
+        return chunk;
+      },
+      demoSize: size,
+      now: () => Date.now(),
+      assertActive() {},
+    },
+    records,
+  );
+  (globalThis as unknown as { gpBridge: unknown }).gpBridge = bridge;
+  py.FS.mkdirTree("/demo");
+  py.FS.mount(py.FS.filesystems.NODEFS, { root: path.dirname(demoPath) }, "/demo");
+  const identity: OfficialRunIdentity = {
+    name: "demoparser2",
+    version: "0.42.2",
+    revision: `browser-official:${(await officialSourcesDigest()).slice(0, 16)}`,
+    semantic_revision: `browser-official:${(await officialSourcesDigest()).slice(0, 16)}`,
+    build_revision: `pyodide-314.0.8+wasm:${(await sha256Hex(readFileSync(path.join(ARTIFACT, "demoparser2_bg.wasm"), "latin1"))).slice(0, 12)}`,
+    runtime: "pyodide-wasm-browser",
+  };
+  try {
+    const out = await runOfficialPipeline(
+      py as unknown as PyodideLike,
+      readSources(),
+      {
+        demoPath: `/demo/${path.basename(demoPath)}`,
+        demoSha256,
+        demoSize: size,
+        identity,
+        includeParsed,
+      },
+      records,
+      () => Date.now(),
+    );
+    return { ...out, loadMs, identity, peakRssBytes: Math.max(peak, process.memoryUsage().rss) };
+  } finally {
+    closeSync(fd);
+  }
+}
