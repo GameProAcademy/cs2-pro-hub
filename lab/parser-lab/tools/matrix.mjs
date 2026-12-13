@@ -14,8 +14,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-const pw = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
+const pwPath = process.env.PLAYWRIGHT_CORE;
+// absolute paths must be file:// URLs for import() on Windows
+const pw = await import(pwPath ? pathToFileURL(pwPath).href : "playwright-core");
 const [, , base, demo, engines = "B", roundsArg = "3"] = process.argv;
 const token = process.env.LAB_TOKEN;
 if (!base || !demo || !token) {
@@ -35,17 +38,37 @@ const resetPeak = () => {
 };
 if (linux)
   sampler = setInterval(() => {
-    let total = 0;
-    let renderer = 0;
+    // the browser process carries the profile directory on its command line; its renderers,
+    // GPU and utility processes do not (recent Chromium), so the whole process TREE is summed
+    const procs = new Map();
     for (const pid of fs.readdirSync("/proc").filter((p) => /^\d+$/.test(p))) {
       try {
-        const cmd = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8");
-        if (!cmd.includes(profile)) continue;
+        const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
+        const ppid = Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]);
+        procs.set(Number(pid), { ppid, cmd: fs.readFileSync(`/proc/${pid}/cmdline`, "utf8") });
+      } catch {
+        /* exited */
+      }
+    }
+    const tree = new Set([...procs].filter(([, p]) => p.cmd.includes(profile)).map(([pid]) => pid));
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const [pid, p] of procs)
+        if (!tree.has(pid) && tree.has(p.ppid)) {
+          tree.add(pid);
+          grew = true;
+        }
+    }
+    let total = 0;
+    let renderer = 0;
+    for (const pid of tree) {
+      try {
         const rss =
           Number(/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${pid}/status`, "utf8"))?.[1] ?? 0) *
           1024;
         total += rss;
-        if (/--type=renderer|-contentproc|WebContent/.test(cmd)) renderer = Math.max(renderer, rss);
+        if (/--type=renderer|-contentproc|WebContent/.test(procs.get(pid).cmd))
+          renderer = Math.max(renderer, rss);
       } catch {
         /* exited */
       }
@@ -87,7 +110,19 @@ for (let i = 0; i < rounds; i++) {
   resetPeak();
   const started = Date.now();
   await page.click("#start");
-  await page.waitForSelector("#progress a[data-run], #progress .error", { timeout: 900_000 });
+  // wait for THIS round's run: the previous round's link stays on the page until the new run renders
+  const previous = runs.at(-1)?.runId ?? null;
+  await page.waitForFunction(
+    (prev) => {
+      const link = document.querySelector("#progress a[data-run]");
+      return (
+        (link && link.getAttribute("data-run") !== prev) ||
+        document.querySelector("#progress .error") !== null
+      );
+    },
+    previous,
+    { timeout: 900_000, polling: 500 },
+  );
   const runId = await page.getAttribute("#progress a[data-run]", "data-run").catch(() => null);
   if (!runId) {
     runs.push({ round: i, warmup: i === 0, error: await page.textContent("#progress") });
