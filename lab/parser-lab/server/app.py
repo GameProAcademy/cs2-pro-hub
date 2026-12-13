@@ -110,9 +110,11 @@ async def _guard(request: Request, call_next):
 
 # Engine-B routes and read routes of ONE acceptance run accept that run's own key instead of
 # the lab token, only while the acceptance window is open (see acceptance.py).
-_ACCEPTANCE_ROUTES = ("engine-b/start", "engine-b/stage", "engine-b/result", "engine-b/finish",
+_ACCEPTANCE_ROUTES = ("demo", "engine-b/start", "engine-b/stage", "engine-b/result", "engine-b/finish",
                       "report.json", "report.md")
 _acceptance_keys: dict[str, str] = {}
+#: run id -> (sha256, bytes) the uploaded demo of an acceptance run MUST have.
+_acceptance_expected: dict[str, tuple[str, int]] = {}
 
 
 def _acceptance_key_ok(request: Request) -> bool:
@@ -183,6 +185,11 @@ def _brief(run: dict) -> dict:
 
 
 # ---------------------------------------------------------------- runs
+def _admit_size(size: int) -> None:
+    """Server-side admission: the official 128 MiB limit (never raised by configuration)."""
+    if size <= 0 or size > config["max_demo_bytes"]:
+        raise HTTPException(413, "DEMO_SIZE_OUT_OF_RANGE")
+
 @app.post("/api/runs")
 async def create_run(request: Request) -> dict:
     body = await request.json()
@@ -190,8 +197,7 @@ async def create_run(request: Request) -> dict:
     if not engines:
         raise HTTPException(422, "ENGINES_REQUIRED")
     size = int(body.get("size") or 0)
-    if size <= 0 or size > config["max_demo_bytes"]:
-        raise HTTPException(413, "DEMO_SIZE_OUT_OF_RANGE")
+    _admit_size(size)
     run_id = store.create_run(engines, note=body.get("note"))
     store.set_run(run_id, demo_bytes=size)
     if "B" in engines:
@@ -234,8 +240,16 @@ async def upload_demo(run_id: str, request: Request) -> dict:
         store.log(run_id, "error", "upload rejected: not a CS2 demo (magic)")
         worker.maybe_compare(run_id)
         raise HTTPException(422, "NOT_A_CS2_DEMO")
-    target.rename(store.run_dir(run_id) / "demo.dem")
     sha = digest.hexdigest()
+    pinned = _acceptance_expected.get(run_id)
+    if pinned is not None and (sha, size) != pinned:
+        target.unlink(missing_ok=True)
+        store.set_engine(run_id, "A", state="error", stage="upload", error_type="AcceptanceDemoMismatch",
+                         finished_at=time.time())
+        store.log(run_id, "error", "acceptance upload refused: not the pinned public demo (file deleted)")
+        worker.maybe_compare(run_id)
+        raise HTTPException(422, "ACCEPTANCE_DEMO_MISMATCH")
+    target.rename(store.run_dir(run_id) / "demo.dem")
     upload_ms = round((time.time() - started) * 1000)
     store.set_run(run_id, state="uploaded", demo_sha256=sha)
     store.log(run_id, "info", f"demo uploaded bytes={size} ms={upload_ms}")
@@ -386,7 +400,16 @@ def acceptance_status() -> dict:
                     "demoBytes": r["demo_bytes"],
                     "engineRuns": {e: {k: v for k, v in x.items() if k not in ("run_id",)} for e, x in r["engineRuns"].items()},
                     "report": report})
-    return {"window": True, "demo": acceptance.DEMO, "runs": out, "isolation": isolation.run(config["token"])}
+    try:
+        _admit_size(OFFICIAL_LIMIT_BYTES + 1)
+        over_limit = "ACCEPTED"
+    except HTTPException as exc:
+        over_limit = f"{exc.status_code} {exc.detail}"
+    until = int(os.environ.get("LAB_ACCEPTANCE_UNTIL", "0"))
+    return {"window": True, "windowClosesAt": until, "secondsLeft": max(0, until - int(time.time())),
+            "demo": acceptance.DEMO, "runs": out, "isolation": isolation.run(config["token"], network=False),
+            "limits": {"maxDemoBytes": config["max_demo_bytes"], "officialLimitBytes": OFFICIAL_LIMIT_BYTES,
+                       "serverAdmissionOf128MiBPlus1": over_limit}}
 
 
 @app.post("/api/acceptance/start")
@@ -400,13 +423,19 @@ async def acceptance_start(request: Request) -> dict:
         raise HTTPException(429, "ACCEPTANCE_RUN_LIMIT")
     if any(r["state"] not in ("done", "error", "cancelled") for r in runs):
         raise HTTPException(409, "ACCEPTANCE_RUN_IN_PROGRESS")
-    size = acceptance.DEMO["bytes"] if variant == "full" else acceptance.DEMO["bytes"] // 2
-    run_id = store.create_run(["A", "B"], note=f"acceptance:{variant}")
+    source = "server" if body.get("source") == "server" else "browser"
+    expected_sha, size = acceptance.expected(variant)
+    run_id = store.create_run(["A", "B"], note=f"acceptance:{variant}:{source}")
     key = acceptance.new_key()
     _acceptance_keys[run_id] = key
     store.set_run(run_id, demo_bytes=size)
     store.set_engine(run_id, "B", state="queued", stage="waiting for the browser", queued_at=time.time(),
                      resource_scope="navegador do operador (não é o Railway)")
+    if source == "browser":
+        _acceptance_expected[run_id] = (expected_sha, size)
+        store.log(run_id, "info", f"acceptance run variant={variant}: waiting for the browser upload of the pinned demo")
+        return {"id": run_id, "key": key, "variant": variant, "source": source, "demo": acceptance.DEMO,
+                "expectedSha256": expected_sha, "bytes": size}
     started = time.time()
     try:
         sha, size = await asyncio.to_thread(acceptance.download_demo, store.run_dir(run_id) / "demo.dem", variant)
@@ -417,7 +446,7 @@ async def acceptance_start(request: Request) -> dict:
     store.set_run(run_id, state="uploaded", demo_sha256=sha)
     store.log(run_id, "info", f"acceptance demo fetched variant={variant} bytes={size} ms={round((time.time()-started)*1000)}")
     worker.enqueue_a(run_id)
-    return {"id": run_id, "key": key, "variant": variant, "demo": acceptance.DEMO, "expectedSha256": sha,
+    return {"id": run_id, "key": key, "variant": variant, "source": source, "demo": acceptance.DEMO, "expectedSha256": sha,
             "bytes": size}
 
 

@@ -8,6 +8,9 @@ Bounded by construction:
 - one fixed, public demo: the test fixture of the upstream demoparser repository, pinned by
   commit, URL, size and SHA-256 (server and browser both verify it);
 - variants: "full" or "truncated50" (the first half of the same bytes: a corrupted demo);
+- source "browser": the browser uploads the bytes through the normal upload route, and the
+  server keeps them ONLY if their SHA-256 is the pinned one (any other file is deleted and
+  refused, so no private demo can enter); source "server": the server downloads them;
 - one acceptance run in flight at a time, at most LAB_ACCEPTANCE_MAX_RUNS per window;
 - each run has its own random key: the browser may write ONLY the engine-B result of that run.
 """
@@ -26,7 +29,16 @@ DEMO = {
     "url": "https://raw.githubusercontent.com/LaihoE/demoparser/d3767705dc5846d73ed29db50eaeda58778dc934/src/parser/test_demo.dem",
     "sha256": "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2",
     "bytes": 60601900,
+    # first half of the same bytes (the "truncated50" variant)
+    "truncated50_sha256": "1bc96541a0a5c9513b2687fb50f14e9fe0123f99a68a89178ce69b8c908d574a",
+    "truncated50_bytes": 30300950,
 }
+
+
+def expected(variant: str) -> tuple[str, int]:
+    if variant == "truncated50":
+        return DEMO["truncated50_sha256"], DEMO["truncated50_bytes"]
+    return DEMO["sha256"], DEMO["bytes"]
 VARIANTS = ("full", "truncated50")
 
 

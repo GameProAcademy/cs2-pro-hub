@@ -143,7 +143,7 @@ def test_acceptance_key_grants_only_its_own_run(client, monkeypatch):
 
     monkeypatch.setattr(acceptance, "download_demo", fake_download)
     anon = TestClient(c.app)
-    started = anon.post("/api/acceptance/start", json={"variant": "truncated50"}).json()
+    started = anon.post("/api/acceptance/start", json={"variant": "truncated50", "source": "server"}).json()
     run_id, key = started["id"], started["key"]
     assert anon.post("/api/acceptance/start", json={}).status_code == 409  # one in flight
     hdr = {"X-Lab-Acceptance-Key": key}
@@ -193,3 +193,39 @@ def test_engine_b_demo_failure_is_compared_as_official_class(client):
         time.sleep(0.2)
     assert detail["report"]["verdict"] == "NOT_COMPARABLE"
     assert detail["report"]["sameFailure"] is True
+
+
+def test_acceptance_browser_upload_accepts_only_the_pinned_demo(client, monkeypatch):
+    c, app = client
+    import hashlib
+
+    import acceptance
+
+    good = b"PBDEMS2\0" + bytes(56)
+    monkeypatch.setenv("LAB_ACCEPTANCE_UNTIL", str(int(time.time()) + 600))
+    monkeypatch.setattr(acceptance, "expected", lambda variant: (hashlib.sha256(good).hexdigest(), len(good)))
+    anon = TestClient(c.app)
+    status = anon.get("/api/acceptance/status").json()
+    assert status["limits"]["maxDemoBytes"] == 128 * 1024 * 1024
+    assert status["limits"]["serverAdmissionOf128MiBPlus1"].startswith("413")
+    assert 0 < status["secondsLeft"] <= 600
+    # a different file of the same size is refused and deleted
+    s1 = anon.post("/api/acceptance/start", json={"variant": "full"}).json()
+    bad = b"PBDEMS2\0" + bytes(55) + b"\1"
+    r = anon.put(f"/api/runs/{s1['id']}/demo", content=bad, headers={"X-Lab-Acceptance-Key": s1["key"]})
+    assert r.status_code == 422 and r.json()["detail"] == "ACCEPTANCE_DEMO_MISMATCH"
+    assert not (app.store.run_dir(s1["id"]) / "demo.dem").exists()
+    assert not (app.store.run_dir(s1["id"]) / "demo.dem.part").exists()
+    anon.post(f"/api/runs/{s1['id']}/engine-b/finish", json={"state": "cancelled"},
+              headers={"X-Lab-Acceptance-Key": s1["key"]})
+    for _ in range(50):
+        if anon.get(f"/api/runs/{s1['id']}", headers={"X-Lab-Acceptance-Key": s1["key"]}).json()["run"]["state"] in ("done", "error", "cancelled"):
+            break
+        time.sleep(0.2)
+    # the pinned bytes are accepted
+    s2 = anon.post("/api/acceptance/start", json={"variant": "full"}).json()
+    r = anon.put(f"/api/runs/{s2['id']}/demo", content=good, headers={"X-Lab-Acceptance-Key": s2["key"]})
+    assert r.status_code == 200 and r.json()["sha256"] == hashlib.sha256(good).hexdigest()
+    # a larger body than the pinned size is cut off before it is stored
+    s_key = {"X-Lab-Acceptance-Key": s2["key"]}
+    assert anon.put(f"/api/runs/{s2['id']}/demo", content=good + b"x", headers=s_key).status_code == 409
