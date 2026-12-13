@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 import acceptance
 import benchmarks
+import comparator
 import isolation
 import selftest
 from store import Store
@@ -493,6 +494,18 @@ async def acceptance_start(request: Request) -> dict:
 @app.get("/api/benchmarks")
 def benchmark_rows(demo: str | None = None, engine: str | None = None, limit: int = 500) -> dict:
     return {"rows": store.benchmarks(demo, engine, min(max(limit, 1), 5000))}
+
+
+@app.get("/api/runs/{run_id}/fingerprint/{engine}")
+async def run_fingerprint(run_id: str, engine: str) -> dict:
+    """Engine-independent fingerprint of one engine's stored result (digests and counts only, no
+    values): lets runs made on other machines (CI matrix, other browsers) be compared with this one."""
+    if engine not in ("A", "B") or not store.get_run(run_id):
+        raise HTTPException(404, "NOT_FOUND")
+    doc = await asyncio.to_thread(worker._load_result, run_id, engine)
+    if doc is None:
+        raise HTTPException(404, "NO_RESULT")
+    return {"runId": run_id, "engine": engine, "fingerprint": comparator.fingerprint(doc)}
 
 
 @app.post("/api/diagnostics")

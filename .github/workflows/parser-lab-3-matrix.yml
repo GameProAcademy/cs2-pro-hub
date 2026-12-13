@@ -1,0 +1,173 @@
+# CS2 PRO PARSER LAB 3.0 — environment matrix (laboratory only).
+# Real GitHub-hosted runners (free for this public repository): Linux, Windows and macOS VMs.
+# Each job starts its OWN throw-away lab server on the runner (never the Railway lab, never
+# production), runs engine B in a real browser on the PUBLIC test demo (demoparser repository,
+# SHA-256 pinned below) and records timings, memory and the engine-independent fingerprint of the
+# result (digests only). The Linux job also runs engine A in the lab image and the full A/B
+# comparison. The final job checks that every fingerprint is identical to engine A's.
+# Limits: CPU via taskset (real affinity), memory via a systemd scope (real cgroup MemoryMax).
+# Machines with 8/16/20 CPUs or 32 GB are not available for free: they stay NOT TESTED.
+name: Parser Lab 3.0 matrix (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [lab/parser-lab-3-0]
+    paths:
+      - "lab/parser-lab/**"
+      - ".github/workflows/parser-lab-3-matrix.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parser-lab-3-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEMO_URL: https://raw.githubusercontent.com/LaihoE/demoparser/d3767705c1dbbd1a3b2fd4cd4be1b2e6fe0c6219/src/parser/test_demo.dem
+  DEMO_SHA256: 84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2
+  LAB_TOKEN: ci-only-token
+  ROUNDS: "4" # 1 warm-up + 3 measured (5 measured where the job time allows: see the reports)
+
+jobs:
+  linux:
+    name: Linux (A+B in the lab image; CPU/memory profiles)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Public test demo (pinned SHA-256)
+        run: |
+          curl -fsSL "$DEMO_URL" -o /tmp/test60.dem
+          echo "$DEMO_SHA256  /tmp/test60.dem" | sha256sum -c -
+      - name: Lab image and server (throw-away, on this runner only)
+        run: |
+          docker build -q -f lab/parser-lab/Dockerfile -t parser-lab:ci .
+          docker run -d --name lab -e LAB_ACCESS_TOKEN=$LAB_TOKEN -e LAB_SELFTEST=0 -p 8080:8080 parser-lab:ci
+          for i in $(seq 1 60); do curl -fsS localhost:8080/api/health && break; sleep 2; done
+      - name: Playwright browsers
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1.66.0 playwright@1.66.0
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Matrix runs
+        env:
+          PLAYWRIGHT_CORE: /tmp/pw/node_modules/playwright-core/index.mjs
+        run: |
+          mkdir -p out
+          run() { # label browser cpus memMax engines
+            local label=$1 browser=$2 cpus=$3 mem=$4 engines=$5
+            local cpuset="0-$(( cpus - 1 ))"
+            PROFILE_JSON="{\"cpus\":$cpus,\"cpuMethod\":\"taskset (real affinity on a $(nproc)-vCPU VM)\",\"memoryMax\":\"$mem\",\"memoryMethod\":\"systemd scope MemoryMax (real cgroup)\"}"
+            sudo systemd-run --scope --quiet -p MemoryMax=$mem --uid=$(id -u) --gid=$(id -g) \
+              --setenv=PLAYWRIGHT_CORE=$PLAYWRIGHT_CORE --setenv=LAB_TOKEN=$LAB_TOKEN --setenv=HOME=$HOME \
+              --setenv=BROWSER=$browser --setenv=LABEL=$label --setenv=OUT=out/$label.json \
+              --setenv=PROFILE_JSON="$PROFILE_JSON" --setenv=PATH=$PATH \
+              taskset -c $cpuset node lab/parser-lab/tools/matrix.mjs http://localhost:8080 /tmp/test60.dem $engines $ROUNDS \
+              || echo "{\"label\":\"$label\",\"failed\":true}" > out/$label.json
+          }
+          run linux-chromium-4cpu-nolimit chromium 4 infinity AB
+          run linux-chromium-2cpu-nolimit chromium 2 infinity B
+          run linux-chromium-4cpu-8g chromium 4 8G B
+          run linux-chromium-2cpu-4g chromium 2 4G B
+          run linux-chromium-1cpu-4g chromium 1 4G B
+          run linux-firefox-4cpu-nolimit firefox 4 infinity B
+          run linux-webkit-4cpu-nolimit webkit 4 infinity B
+      - name: Server side (engine A) memory and logs
+        if: always()
+        run: docker logs lab 2>&1 | tail -40 || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: matrix-linux
+          path: out/*.json
+          retention-days: 7
+
+  desktop:
+    name: ${{ matrix.os }} (engine B in installed browsers)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Public test demo (pinned SHA-256)
+        shell: bash
+        run: |
+          curl -fsSL "$DEMO_URL" -o "$RUNNER_TEMP/test60.dem"
+          python -c "import hashlib,sys; h=hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest(); assert h==sys.argv[2], h" "$RUNNER_TEMP/test60.dem" "$DEMO_SHA256"
+      - name: Build the lab frontend (same steps as the Dockerfile web stage)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w"
+          echo '{"name":"parser-lab-build","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund vite@8.1.5 esbuild@0.28.2 pyodide@314.0.8 zod@3.25.76 playwright-core@1.66.0 playwright@1.66.0
+          cp -r "$GITHUB_WORKSPACE/src" "$GITHUB_WORKSPACE/lab" .
+          mkdir -p services scripts/browser-official
+          cp -r "$GITHUB_WORKSPACE/services/cs2-demo-parser" services/
+          cp -r "$GITHUB_WORKSPACE/scripts/browser-official/artifact" "$GITHUB_WORKSPACE/scripts/browser-official/contractAdapter.ts" scripts/browser-official/
+          NODE_ENV=development node_modules/.bin/vite build --config lab/parser-lab/frontend/vite.config.mjs
+          python lab/parser-lab/tools/verify_frontend_assets.py . lab/parser-lab/frontend/dist
+          cp -r lab/parser-lab/frontend/dist "$GITHUB_WORKSPACE/lab/parser-lab/frontend/dist"
+      - name: Lab server, engine B only (throw-away, on this runner only)
+        shell: bash
+        run: |
+          python -m pip install fastapi==0.115.6 uvicorn==0.34.0 httpx==0.28.1
+          mkdir -p "$RUNNER_TEMP/labdata"
+          cd lab/parser-lab/server
+          LAB_ACCESS_TOKEN=$LAB_TOKEN LAB_SELFTEST=0 LAB_DATA_DIR="$RUNNER_TEMP/labdata" \
+            nohup python -m uvicorn app:app --host 127.0.0.1 --port 8080 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS localhost:8080/api/health && break; sleep 2; done
+      - name: Playwright browsers
+        shell: bash
+        working-directory: ${{ runner.temp }}/w
+        run: npx playwright install firefox webkit
+      - name: Matrix runs (installed Chrome and Edge; Playwright Firefox and WebKit)
+        shell: bash
+        env:
+          PLAYWRIGHT_CORE: ${{ runner.temp }}/w/node_modules/playwright-core/index.mjs
+        run: |
+          mkdir -p out
+          os=$(echo "${{ matrix.os }}" | cut -d- -f1)
+          run() { # label browser channel
+            PROFILE_JSON='{"cpus":"all of the runner","memoryMax":"none (runner VM)"}' \
+            BROWSER=$2 CHANNEL=$3 LABEL=$1 OUT=out/$1.json \
+              node lab/parser-lab/tools/matrix.mjs http://127.0.0.1:8080 "$RUNNER_TEMP/test60.dem" B $ROUNDS \
+              || echo "{\"label\":\"$1\",\"failed\":true}" > out/$1.json
+          }
+          run $os-chrome chromium chrome
+          run $os-edge chromium msedge
+          run $os-firefox firefox ""
+          run $os-webkit webkit ""
+      - name: Server log
+        if: always()
+        shell: bash
+        run: tail -40 "$RUNNER_TEMP/server.log" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: matrix-${{ matrix.os }}
+          path: out/*.json
+          retention-days: 7
+
+  summary:
+    name: Fingerprints identical to engine A, and the matrix table
+    needs: [linux, desktop]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: art
+      - name: Summarize (fails when any successful run differs from engine A)
+        run: python3 lab/parser-lab/tools/matrix_summary.py art | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: matrix-summary
+          path: summary.md
+          retention-days: 30

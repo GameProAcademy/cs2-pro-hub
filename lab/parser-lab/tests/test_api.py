@@ -301,3 +301,15 @@ def test_diagnostics_are_recorded_with_their_environment_and_validated(client):
     assert rows[0]["label"] == "chrome-foreground" and rows[0]["results"]["results"]["workerJs"]["median"] == 3100.0
     assert c.post("/api/diagnostics", json={"results": "x"}).status_code == 400
     assert c.post("/api/diagnostics", json={"results": {"x": "y" * 70000}}).status_code == 400
+
+
+def test_fingerprint_of_a_stored_engine_result_has_digests_only(client):
+    c, _ = client
+    run = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run}/engine-b/start")
+    assert c.get(f"/api/runs/{run}/fingerprint/B").status_code == 404
+    doc = _runner_doc()
+    c.put(f"/api/runs/{run}/engine-b/result", content=gzip.compress(json.dumps(doc).encode()))
+    fp = c.get(f"/api/runs/{run}/fingerprint/B").json()["fingerprint"]
+    assert fp["ok"] is True and set(fp) >= {"hotSections", "rawAndParse", "counts"}
+    assert c.get(f"/api/runs/{run}/fingerprint/C").status_code == 404
