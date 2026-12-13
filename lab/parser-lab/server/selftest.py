@@ -51,6 +51,11 @@ def _run_variant(store, worker, commit: str, variant: str) -> dict:
     result = store.run_dir(run_id) / "result_A.json"
     if result.exists():
         out["fingerprint"] = comparator.fingerprint(json.loads(result.read_text()))
+        if out["fingerprint"].get("ok"):
+            started = time.time()
+            chain = worker._chain(run_id, "A", sha) or {}
+            out["contractChain"] = {k: chain.get(k) for k in ("ran", "productionGate", "contractGate", "digests", "counts")}
+            out["contractChain"]["ms"] = round((time.time() - started) * 1000)
     return out
 
 
