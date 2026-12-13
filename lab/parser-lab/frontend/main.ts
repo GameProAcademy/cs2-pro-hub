@@ -376,9 +376,16 @@ async function runOnce(file: File, engines: string[], options: EngineBOptions, l
   const local: string[] = [];
   const t0 = performance.now();
   let finished = false;
+  // The interval poll and the final wait loop both render; a slower, older response must never
+  // overwrite a newer one (it showed engine A "running" after a cancel in Chrome).
+  let issued = 0;
+  let shown = 0;
   const render = async () => {
+    if (finished) return;
+    const seq = ++issued;
     const body = await api(`/api/runs/${runId}`).catch(() => null);
-    if (!body) return;
+    if (!body || seq < shown || finished) return;
+    shown = seq;
     const run = body.run as Json;
     const er = run.engineRuns as Record<string, Json>;
     const meta = (er.A?.meta ?? {}) as Json;
