@@ -57,6 +57,7 @@ class Worker:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._last_sweep = 0.0
+        self._last_b_check = 0.0
         self.thread = threading.Thread(target=self._loop, name="parser-lab-worker", daemon=True)
 
     # ---------- public
@@ -120,6 +121,8 @@ class Worker:
                         threading.Thread(target=self._run_a, args=(run_id,), daemon=True).start()
                         time.sleep(0.5)
                         continue
+                if time.time() - self._last_b_check > 30:
+                    self.expire_abandoned_b()
                 if time.time() - self._last_sweep > 600:
                     self._sweep()
             except Exception as exc:  # noqa: BLE001 - the loop must survive one bad job
@@ -302,6 +305,20 @@ class Worker:
         self.store.set_benchmark_verdict(run_id, report["verdict"], demo_map)
         self.store.set_run(run_id, state="done")
         self.store.log(run_id, "info", f"comparison {report['verdict']} in {wall_ms} ms")
+
+    def expire_abandoned_b(self, now: float | None = None) -> list[str]:
+        """No job stays stuck forever (Lab 3.0 resilience): an engine-B run whose page stopped
+        sending its heartbeat for LAB_ENGINE_B_STALE_SECONDS fails as CLIENT_ABANDONED, and the run
+        settles like any other failure (never as a success)."""
+        self._last_b_check = time.time()
+        now = now or time.time()
+        expired = self.store.stale_engine_b(now - self.config.get("engine_b_stale_seconds", 600))
+        for run_id in expired:
+            self.store.set_engine(run_id, "B", state="error", stage="abandoned", error_type="CLIENT_ABANDONED",
+                                  failure_class="CLIENT", finished_at=now)
+            self.store.log(run_id, "warn", "engine B stopped reporting (page closed or reloaded): marked as failed")
+            self.maybe_compare(run_id)
+        return expired
 
     def _sweep(self) -> None:
         self._last_sweep = time.time()

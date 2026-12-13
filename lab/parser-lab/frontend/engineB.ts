@@ -89,8 +89,20 @@ export async function runEngineB(
     (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ??
     null;
   const mainHeap = { before: perfMemory(), peak: perfMemory() ?? 0 };
+  let lastStage = "started";
+  let lastBeat = Date.now();
   const sampler = window.setInterval(() => {
     mainHeap.peak = Math.max(mainHeap.peak, perfMemory() ?? 0);
+    // Lab 3.0: heartbeat every 30 s (by the clock: a hidden tab's timers may fire only once a
+    // minute), so the server can tell a long RUN from a closed page.
+    if (Date.now() - lastBeat >= 30_000) {
+      lastBeat = Date.now();
+      void api(`/api/runs/${runId}/engine-b/stage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stage: lastStage }),
+      }).catch(() => undefined);
+    }
   }, 1000);
   try {
     const result = await runBrowserOfficialParse(file, {
@@ -99,6 +111,7 @@ export async function runEngineB(
       signal: controller.signal,
       onStage: (stage) => {
         stages.push([stage, Math.round(performance.now() - t0)]);
+        lastStage = stage;
         local.push(stage);
         void api(`/api/runs/${runId}/engine-b/stage`, {
           method: "POST",

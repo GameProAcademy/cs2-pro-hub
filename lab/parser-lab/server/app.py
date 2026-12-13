@@ -59,6 +59,7 @@ def load_config() -> dict:
         "engine_a_dir": str(LAB_ROOT / "engine_a"),
         "engine_a_timeout_seconds": _int("LAB_ENGINE_A_TIMEOUT_SECONDS", 900),
         "engine_a_concurrency": max(1, min(_int("LAB_ENGINE_A_CONCURRENCY", 1), 2)),
+        "engine_b_stale_seconds": max(60, _int("LAB_ENGINE_B_STALE_SECONDS", 600)),
         "engine_a_child_memory_bytes": _int("LAB_CHILD_MEMORY_BYTES", 0) or None,
         "demo_retention_hours": _int("LAB_DEMO_RETENTION_HOURS", 24),
         "result_retention_days": _int("LAB_RESULT_RETENTION_DAYS", 7),
@@ -279,7 +280,8 @@ async def engine_b_start(run_id: str) -> dict:
     run = _run_or_404(run_id)
     if "B" not in run["engines"]:
         raise HTTPException(409, "ENGINE_B_NOT_REQUESTED")
-    store.set_engine(run_id, "B", state="running", stage="browser parsing", started_at=time.time())
+    store.set_engine(run_id, "B", state="running", stage="browser parsing", started_at=time.time(),
+                     heartbeat_at=time.time())
     store.set_run(run_id, state="running")
     store.log(run_id, "info", "engine B started in the operator's browser")
     return {"ok": True}
@@ -289,7 +291,8 @@ async def engine_b_start(run_id: str) -> dict:
 async def engine_b_stage(run_id: str, request: Request) -> dict:
     _run_or_404(run_id)
     body = await request.json()
-    store.set_engine(run_id, "B", stage=str(body.get("stage"))[:60])
+    # every stage post is also the page's heartbeat (sent at least every 30 s while B runs)
+    store.set_engine(run_id, "B", stage=str(body.get("stage"))[:60], heartbeat_at=time.time())
     return {"ok": True}
 
 

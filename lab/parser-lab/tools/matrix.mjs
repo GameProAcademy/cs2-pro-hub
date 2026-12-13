@@ -100,9 +100,18 @@ for (let i = 0; i < rounds; i++) {
     await page.waitForTimeout(2000);
   }
   // the page polls until no engine is active; give it a moment, then read the fingerprints
-  await page.waitForFunction(() => document.getElementById("cancel").disabled, null, {
-    timeout: 120_000,
-  });
+  let pageSettled = true;
+  try {
+    await page.waitForFunction(() => document.getElementById("cancel").disabled, null, {
+      timeout: 120_000,
+    });
+  } catch {
+    // the server already has the final state; a page that does not settle is recorded, and the
+    // next round starts from a reloaded page (never a false success)
+    pageSettled = false;
+    await page.reload();
+    await page.waitForSelector("#app:not([hidden])", { timeout: 60_000 });
+  }
   const fp = {};
   for (const e of engines.split(""))
     fp[e] = (await api(`/api/runs/${runId}/fingerprint/${e}`)).fingerprint ?? null;
@@ -131,6 +140,7 @@ for (let i = 0; i < rounds; i++) {
       ]),
     ),
     fingerprints: fp,
+    pageSettled,
     browserProcesses: linux
       ? { peakRendererBytes: peak.renderer, peakTotalBytes: peak.total, source: "/proc VmRSS" }
       : { source: "unavailable on this OS (not estimated)" },
@@ -159,6 +169,9 @@ const out = {
   runs,
 };
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out, null, 1));
+// one line in the job log too (digests, timings and memory only), so the matrix can be read
+// without downloading artifacts
+console.log(`MATRIX_JSON ${JSON.stringify(out)}`);
 console.log(
   JSON.stringify({ label: out.label, done: runs.filter((r) => r.state === "done").length }),
 );

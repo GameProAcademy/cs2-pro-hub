@@ -134,3 +134,22 @@ pre {
 a {
   color: #8ab4ff;
 }
+.capacity {
+  margin: 0.5em 0;
+  padding: 0.4em 0.6em;
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+.capacity:empty {
+  display: none;
+}
+.capacity.ok {
+  background: #e8f5e9;
+}
+.capacity.caution,
+.capacity.unknown {
+  background: #fff8e1;
+}
+.capacity.high-risk {
+  background: #ffebee;
+}

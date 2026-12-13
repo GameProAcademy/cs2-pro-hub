@@ -1,6 +1,7 @@
 // CS2 PRO PARSER LAB — temporary frontend (experimental; never part of the product build).
 // Motor A runs on the lab server (Railway); Motor B runs HERE, in this tab's Web Worker, with
 // the experimental Browser Parser of PR #630. Results go only to the lab API.
+import { adviseCapacity, type CapacityAdvice } from "./capacity";
 import { runDiagnostics } from "./diagnostics";
 import { browserInfo, type EngineBOptions, runEngineB } from "./engineB";
 import { CLIENT_DEMO_MAX_BYTES } from "@/lib/client-parser/clientParser.types";
@@ -336,10 +337,50 @@ async function sha256Hex(blob: Blob) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Experiment H (Lab 3.0): capacity advice shown BEFORE engine B starts.
+let advice: CapacityAdvice | null = null;
+async function showCapacity(bytes: number) {
+  const info = await browserInfo().catch(() => ({}) as Json);
+  let measured: number | null = null;
+  try {
+    const summary = await api("/api/benchmarks/summary");
+    const mine = ((summary.groups as Json[]) ?? []).filter((g) => {
+      const env = (g.environment as Json) ?? {};
+      return (
+        g.engine === "B" &&
+        env.browser === info.brand &&
+        env.browserVersion === info.version &&
+        typeof (g.wallMs as Json)?.median === "number" &&
+        typeof g.demoBytes === "number"
+      );
+    });
+    const rates = mine.map(
+      (g) => ((g.wallMs as Json).median as number) / ((g.demoBytes as number) / 1_000_000),
+    );
+    if (rates.length) measured = rates.sort((a, b) => a - b)[Math.floor(rates.length / 2)]!;
+  } catch {
+    /* no history: default model */
+  }
+  advice = adviseCapacity({
+    demoBytes: bytes,
+    deviceMemoryGiB: typeof info.deviceMemoryGiB === "number" ? info.deviceMemoryGiB : null,
+    cores: typeof info.hardwareConcurrency === "number" ? info.hardwareConcurrency : null,
+    measuredMsPerMB: measured,
+  });
+  $("capacity").className = `capacity ${advice.level}`;
+  $("capacity").innerHTML =
+    `<b>Antes de processar no navegador:</b> pico estimado ${esc((advice.estimatedPeakBrowserBytes / 1024 ** 3).toFixed(1))} GiB, ` +
+    `tempo estimado ~${esc(advice.estimatedSeconds)} s (${esc(advice.estimateSource)}). ${esc(advice.message)}` +
+    (advice.level === "high-risk"
+      ? ` <label><input type="checkbox" id="capacity-ack" /> processar no navegador mesmo assim</label>`
+      : "");
+}
+
 $("demo").addEventListener("change", () => {
   publicDemo = null;
   const f = $<HTMLInputElement>("demo").files?.[0];
   $("file-info").textContent = f ? `arquivo local: ${f.size} bytes` : "";
+  if (f) void showCapacity(f.size);
 });
 
 $("public-demo").addEventListener("click", async () => {
@@ -356,6 +397,7 @@ $("public-demo").addEventListener("click", async () => {
     return;
   }
   publicDemo = new File([bytes], "public-test-demo.dem");
+  void showCapacity(bytes.size);
   $("file-info").textContent =
     `demo pública de teste: ${bytes.size} bytes, SHA-256 ${sha.slice(0, 16)}… (conferido)`;
 });
@@ -488,6 +530,14 @@ $("start").addEventListener("click", async () => {
       "<p class='error'>O arquivo não é uma demo CS2 (assinatura PBDEMS2 ausente).</p>",
     );
   const choice = document.querySelector<HTMLInputElement>("input[name=engine]:checked")!.value;
+  if (
+    choice !== "A" &&
+    advice?.level === "high-risk" &&
+    !document.querySelector<HTMLInputElement>("#capacity-ack")?.checked
+  )
+    return progress(
+      "<p class='error'>Risco alto de memória neste computador: use o motor A (servidor) ou confirme o risco acima.</p>",
+    );
   const engines = choice === "AB" ? ["A", "B"] : [choice];
   const options: EngineBOptions = {
     instancePolicy: $<HTMLSelectElement>("instance-policy").value as "fresh" | "reuse" | "bounded",

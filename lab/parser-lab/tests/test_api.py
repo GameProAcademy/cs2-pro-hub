@@ -313,3 +313,20 @@ def test_fingerprint_of_a_stored_engine_result_has_digests_only(client):
     fp = c.get(f"/api/runs/{run}/fingerprint/B").json()["fingerprint"]
     assert fp["ok"] is True and set(fp) >= {"hotSections", "rawAndParse", "counts"}
     assert c.get(f"/api/runs/{run}/fingerprint/C").status_code == 404
+
+
+def test_abandoned_engine_b_run_fails_and_never_stays_stuck(client):
+    c, app = client
+    run = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run}/engine-b/start")
+    worker = app.worker
+    # a recent heartbeat keeps it alive
+    assert worker.expire_abandoned_b(now=time.time() + 60) == []
+    c.post(f"/api/runs/{run}/engine-b/stage", json={"stage": "RUN"})
+    # no heartbeat for longer than the limit: failed as CLIENT_ABANDONED, never done
+    assert worker.expire_abandoned_b(now=time.time() + 3600) == [run]
+    detail = c.get(f"/api/runs/{run}").json()["run"]
+    assert detail["engineRuns"]["B"]["state"] == "error"
+    assert detail["engineRuns"]["B"]["error_type"] == "CLIENT_ABANDONED"
+    assert detail["state"] == "error"
+    assert worker.expire_abandoned_b(now=time.time() + 7200) == []
