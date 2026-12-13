@@ -495,6 +495,26 @@ def benchmark_rows(demo: str | None = None, engine: str | None = None, limit: in
     return {"rows": store.benchmarks(demo, engine, min(max(limit, 1), 5000))}
 
 
+@app.post("/api/diagnostics")
+async def post_diagnostics(request: Request) -> dict:
+    """Browser diagnostics of Lab 3.0 phase 6: fixed CPU/WASM/allocation/scheduling workloads,
+    timings only. Bounded and validated: no free text beyond a short label."""
+    body = await request.json()
+    results = body.get("results") if isinstance(body, dict) else None
+    if not isinstance(results, dict) or len(json.dumps(results)) > 64 * 1024:
+        raise HTTPException(400, "DIAGNOSTICS_INVALID")
+    browser = body.get("browser") if isinstance(body.get("browser"), dict) else {}
+    env = benchmarks.browser_environment(browser)
+    label = str(body.get("label") or "")[:80]
+    row = store.record_diagnostics(benchmarks.environment_id(env), env, label, results)
+    return {"id": row, "environmentId": benchmarks.environment_id(env)}
+
+
+@app.get("/api/diagnostics")
+def get_diagnostics(limit: int = 200) -> dict:
+    return {"rows": store.diagnostics(min(max(limit, 1), 1000))}
+
+
 @app.get("/api/benchmarks/summary")
 def benchmark_summary(demo: str | None = None) -> dict:
     rows = store.benchmarks(demo, None, 5000)

@@ -72,7 +72,11 @@ export function nodeGlueFactory(): {
   wasmSha256: string;
 } {
   const binding = readFileSync(path.join(ARTIFACT, "demoparser2.js"), "utf8");
-  const wasm = readFileSync(path.join(ARTIFACT, "demoparser2_bg.wasm"));
+  // WASM_OVERRIDE=<path> (Lab 3.0 experiment E only): a re-optimised build of the SAME
+  // artifact (wasm-opt / compiler flags). Its hash is recorded; equivalence is checked after.
+  const wasm = readFileSync(
+    process.env["WASM_OVERRIDE"] ?? path.join(ARTIFACT, "demoparser2_bg.wasm"),
+  );
   const context = vm.createContext({
     crypto: globalThis.crypto,
     TextDecoder,
@@ -205,6 +209,20 @@ export async function runInNode(
       ? (JSON.parse(readFileSync(process.env["IDENTITY_FILE"], "utf8")) as OfficialRunIdentity)
       : {}),
   };
+  // CPROFILE=1 (Lab 3.0 profiling only): cProfile around the whole runner, written to
+  // CPROFILE_OUT as pstats text (functions and timings only, no data).
+  const cprofile = process.env["CPROFILE"] === "1";
+  // PYGC=<mode> (Lab 3.0 experiment F/B): CPython cyclic-GC policy for the run only. The GC
+  // never changes results, only when unreachable cycles are freed.
+  const pygc = process.env["PYGC"] ?? "";
+  if (pygc === "disable") py.runPython("import gc as _g\n_g.disable()");
+  else if (pygc === "freeze") py.runPython("import gc as _g\n_g.collect()\n_g.freeze()");
+  else if (/^threshold:\d+$/.test(pygc))
+    py.runPython(`import gc as _g\n_g.set_threshold(${pygc.split(":")[1]}, 50, 50)`);
+  if (cprofile)
+    py.runPython(
+      "import cProfile as _cp\n__builtins__.__dict__['_lab_prof'] = _cp.Profile()\n_lab_prof.enable()",
+    );
   try {
     const out = await runOfficialPipeline(
       py as unknown as PyodideLike,
@@ -223,6 +241,15 @@ export async function runInNode(
       records,
       () => Date.now(),
     );
+    if (pygc === "disable") py.runPython("import gc as _g\n_g.enable()\n_g.collect()");
+    if (cprofile) {
+      const text = py.runPython(
+        "_lab_prof.disable()\nimport io as _io, pstats as _ps\n_s = _io.StringIO()\n" +
+          "_st = _ps.Stats(_lab_prof, stream=_s)\n_st.sort_stats('tottime').print_stats(45)\n" +
+          "_st.sort_stats('cumulative').print_stats(45)\n_s.getvalue()",
+      ) as string;
+      writeFileSync(process.env["CPROFILE_OUT"] ?? "/tmp/cprofile.txt", text);
+    }
     // Large laboratory outputs are streamed to the Pyodide FS (a JS string has a maximum length).
     const pointer = (out.json.length < 4096 ? JSON.parse(out.json) : {}) as { written?: string };
     const json = pointer.written ? (py.FS.readFile(pointer.written) as Uint8Array) : out.json;

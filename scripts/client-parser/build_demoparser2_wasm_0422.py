@@ -384,6 +384,10 @@ def main() -> int:
         f"--remap-path-prefix={work}=/demoparser",
         f"--remap-path-prefix={cargo_home}=/cargo",
     ]
+    # Parser Lab 3.0, experiment E (laboratory builds only, never the pinned artifact):
+    # extra codegen flags such as "-C target-feature=+simd128". Profile settings (LTO,
+    # codegen units, opt-level) come from Cargo's CARGO_PROFILE_RELEASE_* environment.
+    rustflags += os.environ.get("LAB_EXTRA_RUSTFLAGS", "").split()
     config = work / ".cargo" / "config.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text(

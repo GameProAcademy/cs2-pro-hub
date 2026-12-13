@@ -91,6 +91,14 @@ CREATE TABLE IF NOT EXISTS benchmarks (
   UNIQUE (run_id, engine)
 );
 CREATE INDEX IF NOT EXISTS benchmarks_demo ON benchmarks(demo_sha256, engine);
+CREATE TABLE IF NOT EXISTS diagnostics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at REAL NOT NULL,
+  environment_id TEXT,
+  environment TEXT,
+  label TEXT,
+  results TEXT
+);
 """
 
 
@@ -242,6 +250,18 @@ class Store:
         args.append(limit)
         return [_decode(r) for r in self._rows(sql, tuple(args))]
 
+    # ---------- browser diagnostics (Lab 3.0 phase 6: timings only)
+    def record_diagnostics(self, environment_id: str, environment: dict, label: str, results: dict) -> int:
+        with self._lock:
+            cur = self._db.execute(
+                "INSERT INTO diagnostics (at, environment_id, environment, label, results) VALUES (?,?,?,?,?)",
+                (time.time(), environment_id, json.dumps(environment, sort_keys=True), label[:80],
+                 json.dumps(results, sort_keys=True)))
+            return int(cur.lastrowid)
+
+    def diagnostics(self, limit: int = 200) -> list[dict]:
+        return [_decode(r) for r in self._rows("SELECT * FROM diagnostics ORDER BY id DESC LIMIT ?", (limit,))]
+
     # ---------- events
     def log(self, run_id: str | None, level: str, message: str) -> None:
         with self._lock:
@@ -287,7 +307,7 @@ def _valid_id(run_id: str) -> bool:
 
 def _decode(row: dict) -> dict:
     out = dict(row)
-    for key in ("identity", "meta", "summary", "environment", "config", "memory"):
+    for key in ("identity", "meta", "summary", "environment", "config", "memory", "results"):
         if isinstance(out.get(key), str):
             try:
                 out[key] = json.loads(out[key])

@@ -287,3 +287,17 @@ def test_interrupted_engine_a_job_is_requeued_once(tmp_path, monkeypatch):
     assert s3.recovered == []
     a = s3.get_run(run)["engineRuns"]["A"]
     assert a["state"] == "error" and a["error_type"] == "LabRestarted"
+
+
+def test_diagnostics_are_recorded_with_their_environment_and_validated(client):
+    c, _ = client
+    body = {"label": "chrome-foreground", "browser": {"brand": "Google Chrome", "version": "158.0",
+                                                     "platform": "Windows", "hardwareConcurrency": 20},
+            "results": {"schema": "cs2pro.parser-lab-diagnostics/1",
+                        "results": {"workerJs": {"median": 3100.0, "samples": [3100.0], "unit": "ms"}}}}
+    r = c.post("/api/diagnostics", json=body)
+    assert r.status_code == 200 and len(r.json()["environmentId"]) == 12
+    rows = c.get("/api/diagnostics").json()["rows"]
+    assert rows[0]["label"] == "chrome-foreground" and rows[0]["results"]["results"]["workerJs"]["median"] == 3100.0
+    assert c.post("/api/diagnostics", json={"results": "x"}).status_code == 400
+    assert c.post("/api/diagnostics", json={"results": {"x": "y" * 70000}}).status_code == 400

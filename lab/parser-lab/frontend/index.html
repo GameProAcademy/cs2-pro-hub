@@ -32,6 +32,7 @@
         <button data-tab="history">Histórico</button>
         <button data-tab="benchmarks">Benchmarks</button>
         <button data-tab="isolation">Isolamento</button>
+        <button data-tab="diagnostics">Diagnóstico</button>
       </nav>
       <section id="tab-dashboard" class="tab"></section>
       <section id="tab-upload" class="tab" hidden>
@@ -81,6 +82,20 @@
       <section id="tab-history" class="tab" hidden></section>
       <section id="tab-benchmarks" class="tab" hidden></section>
       <section id="tab-isolation" class="tab" hidden></section>
+      <section id="tab-diagnostics" class="tab" hidden>
+        <h2>Diagnóstico do navegador</h2>
+        <p class="note">
+          Cargas fixas (sem demo) que separam CPU, WASM, alocação, memória, cópias e agendamento. Só
+          tempos são enviados ao laboratório.
+        </p>
+        <label
+          >Rótulo <input id="diag-label" maxlength="80" placeholder="ex.: chrome-primeiro-plano"
+        /></label>
+        <label>Rodadas <input id="diag-rounds" type="number" min="1" max="7" value="3" /></label>
+        <button id="diag-run">Executar diagnóstico</button>
+        <p id="diag-progress"></p>
+        <div id="diag-history"></div>
+      </section>
       <section id="detail" hidden></section>
     </main>
     <script type="module" src="./main.ts"></script>

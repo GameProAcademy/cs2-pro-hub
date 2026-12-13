@@ -1,7 +1,8 @@
 // CS2 PRO PARSER LAB — temporary frontend (experimental; never part of the product build).
 // Motor A runs on the lab server (Railway); Motor B runs HERE, in this tab's Web Worker, with
 // the experimental Browser Parser of PR #630. Results go only to the lab API.
-import { type EngineBOptions, runEngineB } from "./engineB";
+import { runDiagnostics } from "./diagnostics";
+import { browserInfo, type EngineBOptions, runEngineB } from "./engineB";
 import { CLIENT_DEMO_MAX_BYTES } from "@/lib/client-parser/clientParser.types";
 
 type Json = Record<string, unknown>;
@@ -70,6 +71,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("nav button"))
     if (button.dataset.tab === "history") void history();
     if (button.dataset.tab === "isolation") void isolation();
     if (button.dataset.tab === "benchmarks") void benchmarksTab();
+    if (button.dataset.tab === "diagnostics") void diagnosticsHistory();
   });
 }
 
@@ -571,3 +573,62 @@ async function benchmarksTab() {
 
 if (token) void enter();
 else showAuth();
+
+// ------------------------------------------------------------------ diagnostics (Lab 3.0)
+const DIAG_COLUMNS = [
+  "mainThreadJs",
+  "workerJs",
+  "workerWasm",
+  "workerAlloc",
+  "workerWasmGrow512",
+  "workerCopy64",
+  "timerLatency",
+  "concurrent1",
+  "concurrent2",
+  "concurrent4",
+];
+
+async function diagnosticsHistory() {
+  const body = await api("/api/diagnostics?limit=100").catch(() => ({ rows: [] }));
+  const rows = (body.rows as Json[]) ?? [];
+  const cell = (r: Json, k: string) => {
+    const v = ((r.results as Json)?.results as Record<string, Json> | undefined)?.[k]?.median;
+    return typeof v === "number" ? v.toFixed(v < 10 ? 2 : 0) : "—";
+  };
+  $("diag-history").innerHTML = `<table><thead><tr><th>quando</th><th>rótulo</th><th>navegador</th>
+    <th>visível início/fim</th>${DIAG_COLUMNS.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows
+      .map((r) => {
+        const res = (r.results as Json) ?? {};
+        const env = (r.environment as Json) ?? {};
+        return `<tr><td>${esc(new Date(Number(r.at) * 1000).toLocaleString())}</td><td>${esc(r.label)}</td>
+          <td>${esc(env.browser)} ${esc(env.browserVersion)}</td>
+          <td>${esc(res.visibilityAtStart)}/${esc(res.visibilityAtEnd)}</td>
+          ${DIAG_COLUMNS.map((c) => `<td>${esc(cell(r, c))}</td>`).join("")}</tr>`;
+      })
+      .join("")}</tbody></table><p class="note">Medianas em ms (menor é melhor).</p>`;
+}
+
+$("diag-run").addEventListener("click", async () => {
+  const button = $<HTMLButtonElement>("diag-run");
+  button.disabled = true;
+  try {
+    const rounds = Math.min(7, Math.max(1, Number($<HTMLInputElement>("diag-rounds").value) || 3));
+    const label = $<HTMLInputElement>("diag-label").value.trim().slice(0, 80);
+    const results = await runDiagnostics(
+      label,
+      rounds,
+      (t) => ($("diag-progress").textContent = t),
+    );
+    await api("/api/diagnostics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ label, browser: await browserInfo(), results }),
+    });
+    $("diag-progress").textContent = "concluído";
+    await diagnosticsHistory();
+  } catch (error) {
+    $("diag-progress").textContent = `erro: ${String(error).slice(0, 200)}`;
+  } finally {
+    button.disabled = false;
+  }
+});
