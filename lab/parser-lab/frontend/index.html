@@ -32,6 +32,7 @@
         <button data-tab="history">Histórico</button>
         <button data-tab="benchmarks">Benchmarks</button>
         <button data-tab="isolation">Isolamento</button>
+        <button data-tab="diagnostics">Diagnóstico</button>
       </nav>
       <section id="tab-dashboard" class="tab"></section>
       <section id="tab-upload" class="tab" hidden>
@@ -45,6 +46,7 @@
           Usar a demo pública de teste (60,6 MB, SHA-256 fixado)
         </button>
         <div id="file-info" class="muted"></div>
+        <div id="capacity" class="capacity"></div>
         <fieldset>
           <legend>Motor</legend>
           <label
@@ -74,6 +76,10 @@
           >
           <label>Repetições <input id="repeat" type="number" min="1" max="5" value="1" /></label>
         </fieldset>
+        <p class="note">
+          Mantenha esta aba ativa durante o motor B: no Chrome, uma aba em segundo plano roda ~4×
+          mais devagar (prioridade de fundo do Windows; medido no Lab 3.0).
+        </p>
         <button id="start">Iniciar</button>
         <button id="cancel" disabled>Cancelar</button>
         <div id="progress"></div>
@@ -81,6 +87,20 @@
       <section id="tab-history" class="tab" hidden></section>
       <section id="tab-benchmarks" class="tab" hidden></section>
       <section id="tab-isolation" class="tab" hidden></section>
+      <section id="tab-diagnostics" class="tab" hidden>
+        <h2>Diagnóstico do navegador</h2>
+        <p class="note">
+          Cargas fixas (sem demo) que separam CPU, WASM, alocação, memória, cópias e agendamento. Só
+          tempos são enviados ao laboratório.
+        </p>
+        <label
+          >Rótulo <input id="diag-label" maxlength="80" placeholder="ex.: chrome-primeiro-plano"
+        /></label>
+        <label>Rodadas <input id="diag-rounds" type="number" min="1" max="7" value="3" /></label>
+        <button id="diag-run">Executar diagnóstico</button>
+        <p id="diag-progress"></p>
+        <div id="diag-history"></div>
+      </section>
       <section id="detail" hidden></section>
     </main>
     <script type="module" src="./main.ts"></script>

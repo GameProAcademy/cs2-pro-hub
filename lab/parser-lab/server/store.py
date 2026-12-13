@@ -91,6 +91,14 @@ CREATE TABLE IF NOT EXISTS benchmarks (
   UNIQUE (run_id, engine)
 );
 CREATE INDEX IF NOT EXISTS benchmarks_demo ON benchmarks(demo_sha256, engine);
+CREATE TABLE IF NOT EXISTS diagnostics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at REAL NOT NULL,
+  environment_id TEXT,
+  environment TEXT,
+  label TEXT,
+  results TEXT
+);
 """
 
 
@@ -105,6 +113,11 @@ class Store:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(SCHEMA)
+        # Lab 3.0: last sign of life of an engine-B run (the page posts every 30 s while it runs).
+        try:
+            self._db.execute("ALTER TABLE engine_runs ADD COLUMN heartbeat_at REAL")
+        except sqlite3.OperationalError:
+            pass  # already there
         # A process restart (deploy, crash, or the platform stopping the container) leaves no
         # engine running. Queued jobs were never started and simply stay in the queue (review M3).
         # Interrupted (running) engine-A jobs whose demo is still on the volume are put back
@@ -210,6 +223,28 @@ class Store:
         rows = self._rows("SELECT run_id FROM engine_runs WHERE engine=? AND state='queued' ORDER BY queued_at LIMIT 1", (engine,))
         return rows[0]["run_id"] if rows else None
 
+    def stale_engine_b(self, cutoff: float) -> list[str]:
+        """Engine-B runs whose browser stopped reporting (tab closed or reloaded, machine asleep):
+        pending or running with no heartbeat, start or creation newer than ``cutoff``."""
+        rows = self._rows(
+            "SELECT e.run_id FROM engine_runs e JOIN runs r ON r.id = e.run_id "
+            "WHERE e.engine='B' AND e.state IN ('pending','running') "
+            "AND r.state NOT IN ('done','error','cancelled') "
+            "AND COALESCE(e.heartbeat_at, e.started_at, r.created_at) < ?", (cutoff,))
+        return [r["run_id"] for r in rows]
+
+    def abandon_engine_b(self, run_id: str, now: float) -> bool:
+        """Marks engine B abandoned only if it is still pending/running (a finish that lands
+        between the stale query and this update is never overwritten)."""
+        with self._lock:
+            cur = self._db.execute(
+                "UPDATE engine_runs SET state='error', stage='abandoned', error_type='CLIENT_ABANDONED', "
+                "failure_class='CLIENT', finished_at=? WHERE run_id=? AND engine='B' AND state IN ('pending','running')",
+                (now, run_id))
+            if cur.rowcount:
+                self._db.execute("UPDATE runs SET updated_at=? WHERE id=?", (now, run_id))
+            return bool(cur.rowcount)
+
     def count_running(self, engine: str = "A") -> int:
         return self._rows("SELECT COUNT(*) AS n FROM engine_runs WHERE engine=? AND state='running'", (engine,))[0]["n"]
 
@@ -241,6 +276,18 @@ class Store:
         sql += " ORDER BY at DESC LIMIT ?"
         args.append(limit)
         return [_decode(r) for r in self._rows(sql, tuple(args))]
+
+    # ---------- browser diagnostics (Lab 3.0 phase 6: timings only)
+    def record_diagnostics(self, environment_id: str, environment: dict, label: str, results: dict) -> int:
+        with self._lock:
+            cur = self._db.execute(
+                "INSERT INTO diagnostics (at, environment_id, environment, label, results) VALUES (?,?,?,?,?)",
+                (time.time(), environment_id, json.dumps(environment, sort_keys=True), label[:80],
+                 json.dumps(results, sort_keys=True)))
+            return int(cur.lastrowid)
+
+    def diagnostics(self, limit: int = 200) -> list[dict]:
+        return [_decode(r) for r in self._rows("SELECT * FROM diagnostics ORDER BY id DESC LIMIT ?", (limit,))]
 
     # ---------- events
     def log(self, run_id: str | None, level: str, message: str) -> None:
@@ -287,7 +334,7 @@ def _valid_id(run_id: str) -> bool:
 
 def _decode(row: dict) -> dict:
     out = dict(row)
-    for key in ("identity", "meta", "summary", "environment", "config", "memory"):
+    for key in ("identity", "meta", "summary", "environment", "config", "memory", "results"):
         if isinstance(out.get(key), str):
             try:
                 out[key] = json.loads(out[key])

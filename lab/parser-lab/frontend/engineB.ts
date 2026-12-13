@@ -73,8 +73,38 @@ export async function runEngineB(
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
     return (await r.json()) as Record<string, unknown>;
   };
-  await api(`/api/runs/${runId}/engine-b/start`, { method: "POST" });
+  const browser = await browserInfo();
+  // the browser identity goes with the start too: a run that is later abandoned (no finish)
+  // still lands in its environment's benchmark group
+  await api(`/api/runs/${runId}/engine-b/start`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ browser }),
+  });
   const t0 = performance.now();
+  // Lab 3.0, phase 6: Chrome runs a tab that is not the active one ~4x slower (background
+  // priority / EcoQoS). How long the page was hidden during this run is recorded with it, so a
+  // slow run can be told apart from a slow machine.
+  let hiddenMs = 0;
+  let hiddenSince = document.visibilityState === "hidden" ? performance.now() : null;
+  const onVisibility = () => {
+    if (document.visibilityState === "hidden") hiddenSince ??= performance.now();
+    else if (hiddenSince !== null) {
+      hiddenMs += performance.now() - hiddenSince;
+      hiddenSince = null;
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+  // share of the parse wall time (the result upload is not part of wallMs)
+  const visibility = (wallMs: number) => {
+    const total = hiddenMs + (hiddenSince !== null ? performance.now() - hiddenSince : 0);
+    document.removeEventListener("visibilitychange", onVisibility);
+    const hidden = Math.min(total, wallMs);
+    return {
+      hiddenMs: Math.round(hidden),
+      hiddenShare: wallMs > 0 ? Math.round((hidden / wallMs) * 100) / 100 : null,
+    };
+  };
   const stages: Array<[string, number]> = [];
   const finish = (body: Json) =>
     api(`/api/runs/${runId}/engine-b/finish`, {
@@ -82,15 +112,26 @@ export async function runEngineB(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-  const browser = await browserInfo();
   // Main-thread JS heap (Chromium's performance.memory): sampled every second. It does NOT
   // include the Worker, Pyodide's heap or WASM memories.
   const perfMemory = () =>
     (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ??
     null;
   const mainHeap = { before: perfMemory(), peak: perfMemory() ?? 0 };
+  let lastStage = "started";
+  let lastBeat = Date.now();
   const sampler = window.setInterval(() => {
     mainHeap.peak = Math.max(mainHeap.peak, perfMemory() ?? 0);
+    // Lab 3.0: heartbeat every 30 s (by the clock: a hidden tab's timers may fire only once a
+    // minute), so the server can tell a long RUN from a closed page.
+    if (Date.now() - lastBeat >= 30_000) {
+      lastBeat = Date.now();
+      void api(`/api/runs/${runId}/engine-b/stage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stage: lastStage }),
+      }).catch(() => undefined);
+    }
   }, 1000);
   try {
     const result = await runBrowserOfficialParse(file, {
@@ -99,6 +140,7 @@ export async function runEngineB(
       signal: controller.signal,
       onStage: (stage) => {
         stages.push([stage, Math.round(performance.now() - t0)]);
+        lastStage = stage;
         local.push(stage);
         void api(`/api/runs/${runId}/engine-b/stage`, {
           method: "POST",
@@ -142,6 +184,7 @@ export async function runEngineB(
           Math.max(0, ...(result.stageMemory ?? []).map((m) => m.memory.workerJsHeapBytes ?? 0)) ||
           null,
         stageMemory: result.stageMemory ?? null,
+        visibility: visibility(wallMs),
         note:
           "navegador do operador. peakMemoryBytes = heap Python + maior instância WASM (limite " +
           "inferior da memória do Worker; não é a memória total do navegador). O heap JS medido é " +
@@ -159,6 +202,7 @@ export async function runEngineB(
     local.push("concluído");
   } catch (error) {
     window.clearInterval(sampler);
+    const failedVisibility = visibility(Math.round(performance.now() - t0));
     const e = error as { code?: string; stage?: string | null; name?: string };
     const code = e.code ?? e.name ?? "Error";
     // The SHA-256 of the demo, hashed only after a failure (the Worker is gone by then), so a
@@ -171,6 +215,7 @@ export async function runEngineB(
       demoSha256,
       state: code === "CLIENT_CANCELLED" ? "cancelled" : "error",
       errorType: code,
+      memory: { visibility: failedVisibility },
       wallMs: Math.round(performance.now() - t0),
       stages,
       browser,

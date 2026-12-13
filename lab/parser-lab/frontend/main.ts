@@ -1,7 +1,9 @@
 // CS2 PRO PARSER LAB — temporary frontend (experimental; never part of the product build).
 // Motor A runs on the lab server (Railway); Motor B runs HERE, in this tab's Web Worker, with
 // the experimental Browser Parser of PR #630. Results go only to the lab API.
-import { type EngineBOptions, runEngineB } from "./engineB";
+import { adviseCapacity, type CapacityAdvice } from "./capacity";
+import { runDiagnostics } from "./diagnostics";
+import { browserInfo, type EngineBOptions, runEngineB } from "./engineB";
 import { CLIENT_DEMO_MAX_BYTES } from "@/lib/client-parser/clientParser.types";
 
 type Json = Record<string, unknown>;
@@ -70,6 +72,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("nav button"))
     if (button.dataset.tab === "history") void history();
     if (button.dataset.tab === "isolation") void isolation();
     if (button.dataset.tab === "benchmarks") void benchmarksTab();
+    if (button.dataset.tab === "diagnostics") void diagnosticsHistory();
   });
 }
 
@@ -334,10 +337,57 @@ async function sha256Hex(blob: Blob) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Experiment H (Lab 3.0): capacity advice shown BEFORE engine B starts.
+let advice: (CapacityAdvice & { forBytes: number }) | null = null;
+async function showCapacity(bytes: number) {
+  const info = await browserInfo().catch(() => ({}) as Json);
+  let measured: number | null = null;
+  try {
+    const summary = await api("/api/benchmarks/summary");
+    const mine = ((summary.groups as Json[]) ?? []).filter((g) => {
+      const env = (g.environment as Json) ?? {};
+      return (
+        g.engine === "B" &&
+        env.browser === info.brand &&
+        env.browserVersion === info.version &&
+        typeof (g.wallMs as Json)?.median === "number" &&
+        typeof g.demoBytes === "number"
+      );
+    });
+    const rates = mine.map(
+      (g) => ((g.wallMs as Json).median as number) / ((g.demoBytes as number) / 1_000_000),
+    );
+    if (rates.length) measured = rates.sort((a, b) => a - b)[Math.floor(rates.length / 2)]!;
+  } catch {
+    /* no history: default model */
+  }
+  advice = {
+    forBytes: bytes,
+    ...adviseCapacity({
+      demoBytes: bytes,
+      deviceMemoryGiB: typeof info.deviceMemoryGiB === "number" ? info.deviceMemoryGiB : null,
+      cores: typeof info.hardwareConcurrency === "number" ? info.hardwareConcurrency : null,
+      measuredMsPerMB: measured,
+    }),
+  };
+  $("capacity").className = `capacity ${advice.level}`;
+  $("capacity").innerHTML =
+    `<b>Antes de processar no navegador:</b> pico estimado ${esc((advice.estimatedPeakBrowserBytes / 1024 ** 3).toFixed(1))} GiB, ` +
+    `tempo estimado ~${esc(advice.estimatedSeconds)} s (${esc(advice.estimateSource)}). ${esc(advice.message)}` +
+    (advice.level === "high-risk"
+      ? ` <label><input type="checkbox" id="capacity-ack" /> processar no navegador mesmo assim</label>`
+      : "");
+}
+
 $("demo").addEventListener("change", () => {
   publicDemo = null;
   const f = $<HTMLInputElement>("demo").files?.[0];
   $("file-info").textContent = f ? `arquivo local: ${f.size} bytes` : "";
+  if (f) void showCapacity(f.size);
+  else {
+    advice = null;
+    $("capacity").textContent = "";
+  }
 });
 
 $("public-demo").addEventListener("click", async () => {
@@ -354,6 +404,7 @@ $("public-demo").addEventListener("click", async () => {
     return;
   }
   publicDemo = new File([bytes], "public-test-demo.dem");
+  void showCapacity(bytes.size);
   $("file-info").textContent =
     `demo pública de teste: ${bytes.size} bytes, SHA-256 ${sha.slice(0, 16)}… (conferido)`;
 });
@@ -486,6 +537,16 @@ $("start").addEventListener("click", async () => {
       "<p class='error'>O arquivo não é uma demo CS2 (assinatura PBDEMS2 ausente).</p>",
     );
   const choice = document.querySelector<HTMLInputElement>("input[name=engine]:checked")!.value;
+  // the advice must be the one for THIS file (it is computed asynchronously on selection)
+  if (choice !== "A" && advice?.forBytes !== file.size) await showCapacity(file.size);
+  if (
+    choice !== "A" &&
+    advice?.level === "high-risk" &&
+    !document.querySelector<HTMLInputElement>("#capacity-ack")?.checked
+  )
+    return progress(
+      "<p class='error'>Risco alto de memória neste computador: use o motor A (servidor) ou confirme o risco acima.</p>",
+    );
   const engines = choice === "AB" ? ["A", "B"] : [choice];
   const options: EngineBOptions = {
     instancePolicy: $<HTMLSelectElement>("instance-policy").value as "fresh" | "reuse" | "bounded",
@@ -571,3 +632,62 @@ async function benchmarksTab() {
 
 if (token) void enter();
 else showAuth();
+
+// ------------------------------------------------------------------ diagnostics (Lab 3.0)
+const DIAG_COLUMNS = [
+  "mainThreadJs",
+  "workerJs",
+  "workerWasm",
+  "workerAlloc",
+  "workerWasmGrow512",
+  "workerCopy64",
+  "timerLatency",
+  "concurrent1",
+  "concurrent2",
+  "concurrent4",
+];
+
+async function diagnosticsHistory() {
+  const body = await api("/api/diagnostics?limit=100").catch(() => ({ rows: [] }));
+  const rows = (body.rows as Json[]) ?? [];
+  const cell = (r: Json, k: string) => {
+    const v = ((r.results as Json)?.results as Record<string, Json> | undefined)?.[k]?.median;
+    return typeof v === "number" ? v.toFixed(v < 10 ? 2 : 0) : "—";
+  };
+  $("diag-history").innerHTML = `<table><thead><tr><th>quando</th><th>rótulo</th><th>navegador</th>
+    <th>visível início/fim</th>${DIAG_COLUMNS.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows
+      .map((r) => {
+        const res = (r.results as Json) ?? {};
+        const env = (r.environment as Json) ?? {};
+        return `<tr><td>${esc(new Date(Number(r.at) * 1000).toLocaleString())}</td><td>${esc(r.label)}</td>
+          <td>${esc(env.browser)} ${esc(env.browserVersion)}</td>
+          <td>${esc(res.visibilityAtStart)}/${esc(res.visibilityAtEnd)}</td>
+          ${DIAG_COLUMNS.map((c) => `<td>${esc(cell(r, c))}</td>`).join("")}</tr>`;
+      })
+      .join("")}</tbody></table><p class="note">Medianas em ms (menor é melhor).</p>`;
+}
+
+$("diag-run").addEventListener("click", async () => {
+  const button = $<HTMLButtonElement>("diag-run");
+  button.disabled = true;
+  try {
+    const rounds = Math.min(7, Math.max(1, Number($<HTMLInputElement>("diag-rounds").value) || 3));
+    const label = $<HTMLInputElement>("diag-label").value.trim().slice(0, 80);
+    const results = await runDiagnostics(
+      label,
+      rounds,
+      (t) => ($("diag-progress").textContent = t),
+    );
+    await api("/api/diagnostics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ label, browser: await browserInfo(), results }),
+    });
+    $("diag-progress").textContent = "concluído";
+    await diagnosticsHistory();
+  } catch (error) {
+    $("diag-progress").textContent = `erro: ${String(error).slice(0, 200)}`;
+  } finally {
+    button.disabled = false;
+  }
+});

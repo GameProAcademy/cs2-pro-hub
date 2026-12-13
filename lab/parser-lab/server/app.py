@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 import acceptance
 import benchmarks
+import comparator
 import isolation
 import selftest
 from store import Store
@@ -58,6 +59,7 @@ def load_config() -> dict:
         "engine_a_dir": str(LAB_ROOT / "engine_a"),
         "engine_a_timeout_seconds": _int("LAB_ENGINE_A_TIMEOUT_SECONDS", 900),
         "engine_a_concurrency": max(1, min(_int("LAB_ENGINE_A_CONCURRENCY", 1), 2)),
+        "engine_b_stale_seconds": max(60, _int("LAB_ENGINE_B_STALE_SECONDS", 600)),
         "engine_a_child_memory_bytes": _int("LAB_CHILD_MEMORY_BYTES", 0) or None,
         "demo_retention_hours": _int("LAB_DEMO_RETENTION_HOURS", 24),
         "result_retention_days": _int("LAB_RESULT_RETENTION_DAYS", 7),
@@ -273,12 +275,23 @@ async def engine_a_upload_failed(run_id: str) -> dict:
     return {"ok": True}
 
 
+def _b_settled(run: dict) -> bool:
+    b = (run.get("engineRuns") or {}).get("B") or {}
+    return b.get("state") == "done" or b.get("error_type") == "CLIENT_ABANDONED"
+
+
 @app.post("/api/runs/{run_id}/engine-b/start")
-async def engine_b_start(run_id: str) -> dict:
+async def engine_b_start(run_id: str, request: Request) -> dict:
     run = _run_or_404(run_id)
     if "B" not in run["engines"]:
         raise HTTPException(409, "ENGINE_B_NOT_REQUESTED")
-    store.set_engine(run_id, "B", state="running", stage="browser parsing", started_at=time.time())
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    browser = body.get("browser") if isinstance(body, dict) and isinstance(body.get("browser"), dict) else {}
+    store.set_engine(run_id, "B", state="running", stage="browser parsing", started_at=time.time(),
+                     heartbeat_at=time.time(), meta={"browser": benchmarks.browser_environment(browser)})
     store.set_run(run_id, state="running")
     store.log(run_id, "info", "engine B started in the operator's browser")
     return {"ok": True}
@@ -288,7 +301,8 @@ async def engine_b_start(run_id: str) -> dict:
 async def engine_b_stage(run_id: str, request: Request) -> dict:
     _run_or_404(run_id)
     body = await request.json()
-    store.set_engine(run_id, "B", stage=str(body.get("stage"))[:60])
+    # every stage post is also the page's heartbeat (sent at least every 30 s while B runs)
+    store.set_engine(run_id, "B", stage=str(body.get("stage"))[:60], heartbeat_at=time.time())
     return {"ok": True}
 
 
@@ -298,6 +312,8 @@ async def engine_b_result(run_id: str, request: Request) -> dict:
     run = _run_or_404(run_id)
     if "B" not in run["engines"]:
         raise HTTPException(409, "ENGINE_B_NOT_REQUESTED")
+    if _b_settled(run):
+        raise HTTPException(409, "ENGINE_B_ALREADY_FINAL")
     target = store.run_dir(run_id) / "result_B.json.gz"
     size = 0
     with open(str(target) + ".part", "wb") as handle:
@@ -323,6 +339,11 @@ async def engine_b_result(run_id: str, request: Request) -> dict:
 async def engine_b_finish(run_id: str, request: Request) -> dict:
     """Browser-side measurements. They describe the OPERATOR'S MACHINE, never the server."""
     run = _run_or_404(run_id)
+    if _b_settled(run):
+        # an engine-B run already settled as done or abandoned is never rewritten (a page that
+        # wakes up after the expiry cannot turn CLIENT_ABANDONED into a success, review 3.0)
+        store.log(run_id, "warn", "late engine-B finish ignored: engine B was already final")
+        return {"ok": False, "ignored": "ENGINE_B_ALREADY_FINAL"}
     body = await request.json()
     state = body.get("state") if body.get("state") in ("done", "error", "cancelled") else "error"
     if state == "done" and not (store.run_dir(run_id) / "result_B.json.gz").exists():
@@ -493,6 +514,64 @@ async def acceptance_start(request: Request) -> dict:
 @app.get("/api/benchmarks")
 def benchmark_rows(demo: str | None = None, engine: str | None = None, limit: int = 500) -> dict:
     return {"rows": store.benchmarks(demo, engine, min(max(limit, 1), 5000))}
+
+
+@app.get("/api/runs/{run_id}/fingerprint/{engine}")
+async def run_fingerprint(run_id: str, engine: str) -> dict:
+    """Engine-independent fingerprint of one engine's stored result (digests and counts only, no
+    values): lets runs made on other machines (CI matrix, other browsers) be compared with this one."""
+    if engine not in ("A", "B") or not store.get_run(run_id):
+        raise HTTPException(404, "NOT_FOUND")
+    doc = await asyncio.to_thread(worker._load_result, run_id, engine)
+    if doc is None:
+        raise HTTPException(404, "NO_RESULT")
+    return {"runId": run_id, "engine": engine, "fingerprint": comparator.fingerprint(doc)}
+
+
+def _clean_diagnostics(raw) -> dict | None:
+    """Only the known shape is stored: numbers, the fixed workload names and short labels."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("results"), dict) or len(raw["results"]) > 32:
+        return None
+    out = {"schema": str(raw.get("schema", ""))[:60], "results": {}}
+    for key in ("visibilityAtStart", "visibilityAtEnd"):
+        out[key] = str(raw.get(key, ""))[:12]
+    for key in ("focusAtStart", "focusAtEnd"):
+        out[key] = bool(raw.get(key))
+    for key in ("hardwareConcurrency", "rounds"):
+        out[key] = raw.get(key) if isinstance(raw.get(key), int) else None
+    out["startedAt"] = str(raw.get("startedAt", ""))[:30]
+    for name, value in raw["results"].items():
+        if not (isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9]{1,40}", name) and isinstance(value, dict)):
+            return None
+        samples = value.get("samples")
+        if not (isinstance(value.get("median"), (int, float)) and isinstance(samples, list) and len(samples) <= 10
+                and all(isinstance(x, (int, float)) for x in samples)):
+            return None
+        out["results"][name] = {"median": value["median"], "samples": samples, "unit": str(value.get("unit", ""))[:40]}
+    return out
+
+
+@app.post("/api/diagnostics")
+async def post_diagnostics(request: Request) -> dict:
+    """Browser diagnostics of Lab 3.0 phase 6: fixed CPU/WASM/allocation/scheduling workloads,
+    timings only. Bounded and validated: no free text beyond a short label."""
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(400, "DIAGNOSTICS_INVALID") from None
+    results = _clean_diagnostics(body.get("results") if isinstance(body, dict) else None)
+    if results is None:
+        raise HTTPException(400, "DIAGNOSTICS_INVALID")
+    browser = body.get("browser") if isinstance(body.get("browser"), dict) else {}
+    env = benchmarks.browser_environment(browser)
+    label = str(body.get("label") or "")[:80]
+    row = store.record_diagnostics(benchmarks.environment_id(env), env, label, results)
+    return {"id": row, "environmentId": benchmarks.environment_id(env)}
+
+
+@app.get("/api/diagnostics")
+def get_diagnostics(limit: int = 200) -> dict:
+    return {"rows": store.diagnostics(min(max(limit, 1), 1000))}
 
 
 @app.get("/api/benchmarks/summary")

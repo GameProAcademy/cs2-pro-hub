@@ -57,6 +57,7 @@ class Worker:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._last_sweep = 0.0
+        self._last_b_check = 0.0
         self.thread = threading.Thread(target=self._loop, name="parser-lab-worker", daemon=True)
 
     # ---------- public
@@ -120,6 +121,8 @@ class Worker:
                         threading.Thread(target=self._run_a, args=(run_id,), daemon=True).start()
                         time.sleep(0.5)
                         continue
+                if time.time() - self._last_b_check > 30:
+                    self.expire_abandoned_b()
                 if time.time() - self._last_sweep > 600:
                     self._sweep()
             except Exception as exc:  # noqa: BLE001 - the loop must survive one bad job
@@ -303,6 +306,36 @@ class Worker:
         self.store.set_run(run_id, state="done")
         self.store.log(run_id, "info", f"comparison {report['verdict']} in {wall_ms} ms")
 
+    def expire_abandoned_b(self, now: float | None = None) -> list[str]:
+        """No job stays stuck forever (Lab 3.0 resilience): an engine-B run whose page stopped
+        sending its heartbeat for LAB_ENGINE_B_STALE_SECONDS fails as CLIENT_ABANDONED, and the run
+        settles like any other failure (never as a success)."""
+        self._last_b_check = time.time()
+        now = now or time.time()
+        expired = self.store.stale_engine_b(now - self.config.get("engine_b_stale_seconds", 600))
+        done = []
+        for run_id in expired:
+            if not self.store.abandon_engine_b(run_id, now):
+                continue
+            done.append(run_id)
+            self.store.log(run_id, "warn", "engine B stopped reporting (page closed or reloaded): marked as failed")
+            try:  # the failure counts against its version's success rate, like any failure
+                run = self.store.get_run(run_id) or {}
+                b = (run.get("engineRuns") or {}).get("B") or {}
+                self.store.record_benchmark({
+                    "at": now, "run_id": run_id, "engine": "B", "demo_sha256": run.get("demo_sha256"),
+                    "demo_bytes": run.get("demo_bytes"),
+                    **_abandoned_environment(b),
+                    "engine_version": self.store.last_engine_version("B", str(self.config["build"].get("commit"))),
+                    "lab_commit": str(self.config["build"].get("commit")), "state": "error",
+                    "error_type": "CLIENT_ABANDONED",
+                    "wall_ms": round((now - (b.get("started_at") or now)) * 1000),
+                    "memory": {"source": "execução abandonada: a página parou de responder"}})
+            except Exception as exc:  # noqa: BLE001 - benchmarks never break the loop
+                self.store.log(run_id, "warn", f"benchmark row B not recorded: {type(exc).__name__}")
+            self.maybe_compare(run_id)
+        return done
+
     def _sweep(self) -> None:
         self._last_sweep = time.time()
         demo_cut = time.time() - self.config["demo_retention_hours"] * 3600
@@ -348,3 +381,12 @@ def report_meta(run: dict, compare_ms: int) -> dict:
         }
     return {"runId": run["id"], "demoSha256": run.get("demo_sha256"), "demoBytes": run.get("demo_bytes"),
             "engines": engines, "compareMs": compare_ms}
+
+
+def _abandoned_environment(engine_b: dict) -> dict:
+    """Environment of an abandoned engine-B run, from what the page sent at engine-b/start."""
+    env = (engine_b.get("meta") or {}).get("browser") if isinstance(engine_b.get("meta"), dict) else None
+    if not isinstance(env, dict):
+        return {}
+    import benchmarks  # local: the worker module does not otherwise depend on it
+    return {"environment": env, "environment_id": benchmarks.environment_id(env)}
