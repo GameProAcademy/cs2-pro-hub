@@ -118,3 +118,42 @@ def test_invalid_run_ids_are_404(client):
     c, _ = client
     assert c.get("/api/runs/../../etc").status_code in (404, 405)
     assert c.get("/api/runs/zzzz").status_code == 404
+
+
+def test_acceptance_routes_are_closed_by_default(client):
+    c, _ = client
+    anon = TestClient(c.app)
+    assert anon.get("/api/acceptance/status").status_code == 404
+    assert anon.post("/api/acceptance/start", json={}).status_code == 404
+
+
+def test_acceptance_key_grants_only_its_own_run(client, monkeypatch):
+    c, app = client
+    import acceptance
+
+    monkeypatch.setenv("LAB_ACCEPTANCE_UNTIL", str(int(time.time()) + 600))
+
+    def fake_download(target, variant):
+        data = b"PBDEMS2\0" + bytes(64)
+        target.write_bytes(data)
+        import hashlib
+        return hashlib.sha256(data).hexdigest(), len(data)
+
+    monkeypatch.setattr(acceptance, "download_demo", fake_download)
+    anon = TestClient(c.app)
+    started = anon.post("/api/acceptance/start", json={"variant": "truncated50"}).json()
+    run_id, key = started["id"], started["key"]
+    assert anon.post("/api/acceptance/start", json={}).status_code == 409  # one in flight
+    hdr = {"X-Lab-Acceptance-Key": key}
+    assert anon.get(f"/api/runs/{run_id}", headers=hdr).status_code == 200
+    assert anon.post(f"/api/runs/{run_id}/engine-b/start", headers=hdr).status_code == 200
+    # the key opens nothing else: other routes, other runs, wrong key
+    assert anon.delete(f"/api/runs/{run_id}", headers=hdr).status_code == 401
+    assert anon.post(f"/api/runs/{run_id}/cancel", headers=hdr).status_code == 401
+    assert anon.get("/api/runs", headers=hdr).status_code == 401
+    other = c.post("/api/runs", json={"engines": ["B"], "size": 10}).json()["id"]
+    assert anon.get(f"/api/runs/{other}", headers=hdr).status_code == 401
+    assert anon.get(f"/api/runs/{run_id}", headers={"X-Lab-Acceptance-Key": "wrong"}).status_code == 401
+    # closing the window revokes the key
+    monkeypatch.setenv("LAB_ACCEPTANCE_UNTIL", str(int(time.time()) - 1))
+    assert anon.get(f"/api/runs/{run_id}", headers=hdr).status_code == 401

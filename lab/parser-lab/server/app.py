@@ -6,6 +6,7 @@ the lab access token (header X-Lab-Token), because the service is reachable on a
 """
 from __future__ import annotations
 
+import asyncio
 import gzip
 import hashlib
 import hmac
@@ -19,6 +20,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+import acceptance
 import isolation
 from store import Store
 from worker import Worker
@@ -88,9 +90,10 @@ def _start() -> None:
 @app.middleware("http")
 async def _guard(request: Request, call_next):
     path = request.url.path
-    if path.startswith("/api/") and path != "/api/health":
+    if path.startswith("/api/") and path != "/api/health" and not path.startswith("/api/acceptance/"):
         supplied = request.headers.get("x-lab-token", "")
-        if config["token"] and not hmac.compare_digest(supplied.encode(), config["token"].encode()):
+        if config["token"] and not hmac.compare_digest(supplied.encode(), config["token"].encode()) \
+                and not _acceptance_key_ok(request):
             return JSONResponse({"error": "LAB_TOKEN_REQUIRED"}, status_code=401)
     response = await call_next(request)
     response.headers["X-Parser-Lab"] = "experimental; not production"
@@ -98,6 +101,27 @@ async def _guard(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response
+
+
+# Engine-B routes and read routes of ONE acceptance run accept that run's own key instead of
+# the lab token, only while the acceptance window is open (see acceptance.py).
+_ACCEPTANCE_ROUTES = ("engine-b/start", "engine-b/stage", "engine-b/result", "engine-b/finish",
+                      "report.json", "report.md")
+_acceptance_keys: dict[str, str] = {}
+
+
+def _acceptance_key_ok(request: Request) -> bool:
+    if not acceptance.window_open():
+        return False
+    parts = request.url.path.split("/")  # /api/runs/<id>[/...]
+    if len(parts) < 4 or parts[1:3] != ["api", "runs"]:
+        return False
+    rest = "/".join(parts[4:])
+    if rest and rest not in _ACCEPTANCE_ROUTES:
+        return False
+    if not rest and request.method != "GET":
+        return False
+    return acceptance.key_matches(_acceptance_keys.get(parts[3]), request.headers.get("x-lab-acceptance-key"))
 
 
 def _run_or_404(run_id: str) -> dict:
@@ -342,6 +366,54 @@ def delete_run(run_id: str) -> dict:
     store.delete_run(run_id)
     store.log(None, "info", "run deleted by the operator")
     return {"ok": True}
+
+
+@app.get("/api/acceptance/status")
+def acceptance_status() -> dict:
+    if not acceptance.window_open():
+        raise HTTPException(404, "ACCEPTANCE_CLOSED")
+    runs = [r for r in store.list_runs(50) if (r.get("note") or "").startswith("acceptance:")]
+    out = []
+    for r in runs:
+        report_path = store.run_dir(r["id"]) / "report.json"
+        report = json.loads(report_path.read_text()) if report_path.exists() else None
+        out.append({"id": r["id"], "note": r["note"], "state": r["state"], "demoSha256": r["demo_sha256"],
+                    "demoBytes": r["demo_bytes"],
+                    "engineRuns": {e: {k: v for k, v in x.items() if k not in ("run_id",)} for e, x in r["engineRuns"].items()},
+                    "report": report})
+    return {"window": True, "demo": acceptance.DEMO, "runs": out, "isolation": isolation.run(config["token"])}
+
+
+@app.post("/api/acceptance/start")
+async def acceptance_start(request: Request) -> dict:
+    if not acceptance.window_open():
+        raise HTTPException(404, "ACCEPTANCE_CLOSED")
+    body = await request.json() if request.headers.get("content-type", "").startswith("application/json") else {}
+    variant = body.get("variant") if body.get("variant") in acceptance.VARIANTS else "full"
+    runs = [r for r in store.list_runs(200) if (r.get("note") or "").startswith("acceptance:")]
+    if len(runs) >= acceptance.max_runs():
+        raise HTTPException(429, "ACCEPTANCE_RUN_LIMIT")
+    if any(r["state"] not in ("done", "error", "cancelled") for r in runs):
+        raise HTTPException(409, "ACCEPTANCE_RUN_IN_PROGRESS")
+    size = acceptance.DEMO["bytes"] if variant == "full" else acceptance.DEMO["bytes"] // 2
+    run_id = store.create_run(["A", "B"], note=f"acceptance:{variant}")
+    key = acceptance.new_key()
+    _acceptance_keys[run_id] = key
+    store.set_run(run_id, demo_bytes=size)
+    store.set_engine(run_id, "B", state="queued", stage="waiting for the browser", queued_at=time.time(),
+                     resource_scope="navegador do operador (não é o Railway)")
+    started = time.time()
+    try:
+        sha, size = await asyncio.to_thread(acceptance.download_demo, store.run_dir(run_id) / "demo.dem", variant)
+    except Exception as exc:  # noqa: BLE001
+        store.set_engine(run_id, "A", state="error", stage="download", error_type=type(exc).__name__)
+        store.log(run_id, "error", f"acceptance demo download failed: {type(exc).__name__}")
+        raise HTTPException(502, "ACCEPTANCE_DEMO_UNAVAILABLE")
+    store.set_run(run_id, state="uploaded", demo_sha256=sha)
+    store.log(run_id, "info", f"acceptance demo fetched variant={variant} bytes={size} ms={round((time.time()-started)*1000)}")
+    worker.enqueue_a(run_id)
+    return {"id": run_id, "key": key, "variant": variant, "demo": acceptance.DEMO, "expectedSha256": sha,
+            "bytes": size}
 
 
 @app.get("/api/isolation")

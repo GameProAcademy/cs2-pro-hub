@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "noPropertyAccessFromIndexSignature": false,
+    "baseUrl": ".",
+    "paths": { "@/*": ["../../src/*"] },
+    "types": ["vite/client", "node"]
+  },
+  "include": ["frontend/**/*.ts", "comparator/**/*.ts", "../../src/vite-env.d.ts"]
+}

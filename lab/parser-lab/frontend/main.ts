@@ -1,7 +1,7 @@
 // CS2 PRO PARSER LAB — temporary frontend (experimental; never part of the product build).
 // Motor A runs on the lab server (Railway); Motor B runs HERE, in this tab's Web Worker, with
 // the experimental Browser Parser of PR #630. Results go only to the lab API.
-import { runBrowserOfficialParse } from "@/lib/browser-official/browserOfficial.service";
+import { runEngineB as runEngineBShared } from "./engineB";
 import { CLIENT_DEMO_MAX_BYTES } from "@/lib/client-parser/clientParser.types";
 
 type Json = Record<string, unknown>;
@@ -255,17 +255,19 @@ function chainTable(chain: Json) {
           `<tr><td>${esc(k)}</td><td>${d.equal ? '<span class="ok">igual</span>' : '<span class="bad">diferente</span>'}</td></tr>`,
       )
       .join("")}</table>`;
-  if (metrics?.A && metrics?.B) {
+  const ma = metrics?.A;
+  const mb = metrics?.B;
+  if (ma && mb) {
     const keys = ["kills", "deaths", "assists", "adr", "hsPercent", "kast", "sourceRating"];
     html += `<table><tr><th>jogador</th>${keys.map((k) => `<th>${k} A / B</th>`).join("")}</tr>
-      ${Object.keys(metrics.A)
+      ${Object.keys(ma)
         .sort()
         .map(
           (p) =>
             `<tr><td>${esc(p)}</td>${keys
               .map((k) => {
-                const va = metrics.A[p]?.[k];
-                const vb = metrics.B[p]?.[k];
+                const va = ma[p]?.[k];
+                const vb = mb[p]?.[k];
                 return `<td class="${va === vb ? "" : "bad"}">${esc(va)} / ${esc(vb)}</td>`;
               })
               .join("")}</tr>`,
@@ -357,7 +359,8 @@ $("start").addEventListener("click", async () => {
     // Engine B only: the server keeps no demo; it records the hash for the history.
     tasks.push(Promise.resolve());
   }
-  if (engines.includes("B")) tasks.push(runEngineB(runId, file, controller, local));
+  if (engines.includes("B"))
+    tasks.push(runEngineBShared(runId, file, controller, local, { "X-Lab-Token": token }));
   try {
     await Promise.all(tasks);
   } catch (error) {
@@ -365,86 +368,6 @@ $("start").addEventListener("click", async () => {
   }
   await render();
 });
-
-async function runEngineB(runId: string, file: File, controller: AbortController, local: string[]) {
-  await api(`/api/runs/${runId}/engine-b/start`, { method: "POST" });
-  const t0 = performance.now();
-  const stages: Array<[string, number]> = [];
-  const finish = (body: Json) =>
-    api(`/api/runs/${runId}/engine-b/finish`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  const browser = {
-    userAgent: navigator.userAgent,
-    hardwareConcurrency: navigator.hardwareConcurrency,
-    deviceMemoryGiB: (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? null,
-  };
-  try {
-    const result = await runBrowserOfficialParse(file, {
-      includeParsed: true,
-      digestsOnly: true,
-      signal: controller.signal,
-      onStage: (stage) => {
-        stages.push([stage, Math.round(performance.now() - t0)]);
-        local.push(stage);
-        void api(`/api/runs/${runId}/engine-b/stage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ stage }),
-        }).catch(() => undefined);
-      },
-      env: { ...(import.meta.env as Record<string, unknown>), VITE_BROWSER_OFFICIAL_PARSER: "lab" },
-    });
-    const wallMs = Math.round(performance.now() - t0);
-    local.push("enviando resultado");
-    const gz = new Blob([result.runnerJson ?? "{}"])
-      .stream()
-      .pipeThrough(new CompressionStream("gzip"));
-    const upload = await fetch(`/api/runs/${runId}/engine-b/result`, {
-      method: "PUT",
-      headers: { "X-Lab-Token": token, "Content-Type": "application/gzip" },
-      body: await new Response(gz).blob(),
-    });
-    if (!upload.ok) throw new Error(`result upload ${upload.status}`);
-    const maxWasm = Math.max(0, ...result.calls.map((c) => c.wasmMemoryBytes ?? 0));
-    const heap = result.pyodideHeapBytes ?? 0;
-    const jsMemory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-    await finish({
-      state: "done",
-      wallMs,
-      // Lower bound of the Worker's memory: Python heap + the largest demoparser2 instance.
-      peakMemoryBytes: heap + maxWasm,
-      stages,
-      timings: result.timings,
-      pyodideHeapBytes: heap,
-      memory: {
-        maxWasmInstanceBytes: maxWasm,
-        mainThreadJsHeapBytes: jsMemory?.usedJSHeapSize ?? null,
-        note: "navegador do operador; estimativa = heap Python + maior instância WASM",
-      },
-      calls: result.calls.length,
-      identity: (result.envelope as unknown as { parser?: unknown }).parser ?? null,
-      runnerDigest:
-        (result.envelope as unknown as { parser?: { runnerDigest?: string } }).parser
-          ?.runnerDigest ?? null,
-      browser,
-    });
-    local.push("concluído");
-  } catch (error) {
-    const e = error as { code?: string; stage?: string | null; name?: string };
-    const code = e.code ?? e.name ?? "Error";
-    await finish({
-      state: code === "CLIENT_CANCELLED" ? "cancelled" : "error",
-      errorType: code,
-      wallMs: Math.round(performance.now() - t0),
-      stages,
-      browser,
-    }).catch(() => undefined);
-    local.push(`erro ${code}`);
-  }
-}
 
 if (token) void enter();
 else showAuth();

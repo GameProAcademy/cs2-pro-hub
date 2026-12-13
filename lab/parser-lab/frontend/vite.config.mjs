@@ -48,5 +48,17 @@ export default defineConfig({
   resolve: { alias: { "@": path.join(repo, "src") } },
   define: { "import.meta.env.VITE_BROWSER_OFFICIAL_PARSER": JSON.stringify("lab") },
   plugins: [copyAssets()],
-  build: { outDir, emptyOutDir: true, sourcemap: false, minify: true, target: "es2022" },
+  build: {
+    outDir,
+    emptyOutDir: true,
+    sourcemap: false,
+    minify: true,
+    target: "es2022",
+    rollupOptions: {
+      input: {
+        main: path.join(here, "index.html"),
+        acceptance: path.join(here, "acceptance.html"),
+      },
+    },
+  },
 });
