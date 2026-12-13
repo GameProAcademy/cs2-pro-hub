@@ -208,7 +208,10 @@ def compare(a: dict | None, b: dict | None, chain_a: dict | None = None, chain_b
     classes = classify(diffs)
     chain = _chain_compare(chain_a, chain_b)
     if ok_a and ok_b:
-        if classes["gameplay"] or chain.get("status") == "DIFFERENT":
+        same_bytes = ((a.get("hot") or {}).get("demo") or {}).get("sha256") == ((b.get("hot") or {}).get("demo") or {}).get("sha256")
+        if not same_bytes:
+            verdict = "NOT_COMPARABLE"  # different input files: never compared as results
+        elif classes["gameplay"] or chain.get("status") == "DIFFERENT":
             verdict = "DIFFERENT"
         elif chain.get("status") == "EQUAL":
             verdict = "EQUIVALENT"
@@ -230,6 +233,9 @@ def compare(a: dict | None, b: dict | None, chain_a: dict | None = None, chain_b
         "errorTypes": {"A": a.get("error_type"), "B": b.get("error_type")},
         "sameFailure": (not ok_a and not ok_b and a.get("error_type") == b.get("error_type")),
         "leafCellsCompared": leaves,
+        # Both engines must have read exactly the same bytes (SHA-256 each engine computed).
+        "sameDemoBytes": (((a.get("hot") or {}).get("demo") or {}).get("sha256")
+                          == ((b.get("hot") or {}).get("demo") or {}).get("sha256")) if ok_a and ok_b else None,
         "differences": {k: sum(v.values()) for k, v in classes.items()},
         "differencePaths": classes,
         "identity": {"A": (a.get("hot") or {}).get("parser"), "B": (b.get("hot") or {}).get("parser")},

@@ -22,6 +22,7 @@ import threading
 import time
 from pathlib import Path
 
+import benchmarks
 import comparator
 from store import Store
 
@@ -194,7 +195,43 @@ class Worker:
             store.log(run_id, "info" if state == "done" else "warn",
                       f"engine A finished ok={meta.get('ok')} error_type={meta.get('error_type')}")
         self._drop_demo(run_id)
+        self._record_a(run_id, out)
         self.maybe_compare(run_id)
+
+    def _record_a(self, run_id: str, out: Path) -> None:
+        """Benchmark row of engine A. Memory sources are kept apart, never summed:
+        sampled = peak RSS of the engine's process group sampled from /proc every second;
+        child_maxrss / self_maxrss = getrusage of the official parser child / the engine
+        process; lab_process_rss_after = the API process after the run."""
+        try:
+            run = self.store.get_run(run_id)
+            meta = (run["engineRuns"]["A"].get("meta") or {}) if run else {}
+            usage = meta.get("usage") or {}
+            demo_map = None
+            if out.exists() and out.stat().st_size < 256 * 1024 * 1024:
+                try:
+                    demo_map = ((json.loads(out.read_text()).get("hot") or {}).get("header") or {}).get("map")
+                except ValueError:
+                    pass
+            rss_after = None
+            for line in Path("/proc/self/status").read_text().splitlines():
+                if line.startswith("VmRSS:"):
+                    rss_after = int(line.split()[1]) * 1024
+            row = benchmarks.row_for(
+                run, "A", lab_commit=str(self.config["build"].get("commit")), environment=benchmarks.server_environment(),
+                config={"timeoutSeconds": self.config["engine_a_timeout_seconds"],
+                        "concurrency": self.config["engine_a_concurrency"],
+                        "childMemoryBytes": self.config.get("engine_a_child_memory_bytes")},
+                engine_version=self.config["engine_a_identity"]["revision"], wasm_sha256=None,
+                memory={"sampledGroupPeakRssBytes": meta.get("sampledPeakRssBytes"),
+                        "childMaxRssBytes": usage.get("children_maxrss_bytes"),
+                        "engineProcessMaxRssBytes": usage.get("self_maxrss_bytes"),
+                        "labProcessRssAfterBytes": rss_after, "stagesMs": meta.get("stages_ms"),
+                        "source": "servidor do laboratório: /proc + getrusage"})
+            row["map"] = demo_map
+            self.store.record_benchmark(row)
+        except Exception as exc:  # noqa: BLE001 - benchmarks never break a run
+            self.store.log(run_id, "warn", f"benchmark row A not recorded: {type(exc).__name__}")
 
     def _drop_demo(self, run_id: str) -> None:
         """Engine B reads the operator's local file; the server copy is only for engine A."""
@@ -262,6 +299,9 @@ class Worker:
         summary = {k: report.get(k) for k in ("verdict", "differences", "domains", "ok", "errorTypes", "sameFailure")}
         summary["contractChain"] = (report.get("contractChain") or {}).get("status")
         self.store.save_comparison(run_id, report["verdict"], wall_ms, summary)
+        summaries = report.get("summaries") or {}
+        demo_map = ((summaries.get("A") or {}).get("map")) or ((summaries.get("B") or {}).get("map"))
+        self.store.set_benchmark_verdict(run_id, report["verdict"], demo_map)
         self.store.set_run(run_id, state="done")
         self.store.log(run_id, "info", f"comparison {report['verdict']} in {wall_ms} ms")
 

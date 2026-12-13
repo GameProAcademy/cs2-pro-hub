@@ -34,6 +34,8 @@ export interface OfficialRunRequest {
   instancePolicy?: "fresh" | "reuse" | "bounded";
   /** Laboratory: force a GC after every bridge call when the engine exposes gc(). */
   labGcAfterCall?: boolean;
+  /** Laboratory A/B: run Python's gc.collect() after every bridge call. */
+  labPyGcAfterCall?: boolean;
   /** Parser memory budget enforced by the bridge; null = none (laboratory measurements). */
   memoryBudgetBytes: number | null;
 }

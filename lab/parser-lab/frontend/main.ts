@@ -1,7 +1,7 @@
 // CS2 PRO PARSER LAB — temporary frontend (experimental; never part of the product build).
 // Motor A runs on the lab server (Railway); Motor B runs HERE, in this tab's Web Worker, with
 // the experimental Browser Parser of PR #630. Results go only to the lab API.
-import { runEngineB as runEngineBShared } from "./engineB";
+import { type EngineBOptions, runEngineB } from "./engineB";
 import { CLIENT_DEMO_MAX_BYTES } from "@/lib/client-parser/clientParser.types";
 
 type Json = Record<string, unknown>;
@@ -69,6 +69,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("nav button"))
     if (button.dataset.tab === "dashboard") void dashboard();
     if (button.dataset.tab === "history") void history();
     if (button.dataset.tab === "isolation") void isolation();
+    if (button.dataset.tab === "benchmarks") void benchmarksTab();
   });
 }
 
@@ -167,7 +168,8 @@ async function showRun(runId: string) {
   let html = `<h2>Execução ${esc(String(run.id).slice(0, 8))}</h2>
     <p>Demo SHA-256 <code>${esc(run.demo_sha256)}</code> · ${mib(run.demo_bytes)} · estado ${esc(run.state)}</p>
     <table><tr><th>motor</th><th>estado</th><th>etapa</th><th>tempo</th><th>pico de memória</th><th>CPU (s)</th><th>onde foi medido</th><th>erro</th></tr>
-    ${engineRow("A", "A — oficial copiado")}${engineRow("B", "B — navegador")}</table>`;
+    ${engineRow("A", "A — oficial copiado")}${engineRow("B", "B — navegador")}</table>
+    ${engineDetails(er)}`;
   if (report) {
     const s = report.summaries as Record<string, Json | null>;
     html += `<h3>Comparação ${verdict(report.verdict)}</h3>
@@ -199,6 +201,43 @@ async function showRun(runId: string) {
     await api(`/api/runs/${runId}`, { method: "DELETE" });
     $("detail").innerHTML = "<p>Execução excluída.</p>";
   });
+}
+
+function engineDetails(er: Record<string, Json>) {
+  const a = er.A ?? {};
+  const b = er.B ?? {};
+  const am = (a.meta ?? {}) as Json;
+  const au = (am.usage ?? {}) as Json;
+  const bm = (b.meta ?? {}) as Json;
+  const bmem = (bm.memory ?? {}) as Json;
+  const br = (bm.browser ?? {}) as Json;
+  const ident = (e: Json) => {
+    const i = e.identity as Json | string | null | undefined;
+    return typeof i === "object" && i ? String(i.revision ?? "—") : String(i ?? "—");
+  };
+  const row = (label: string, value: string) => `<tr><td>${label}</td><td>${value}</td></tr>`;
+  const parts: string[] = [];
+  if (a.state && a.state !== "skipped")
+    parts.push(`<div class="card"><h3>Motor A — servidor</h3><table>
+      ${row("versão", `<code>${esc(ident(a))}</code>`)}
+      ${row("pico RSS do grupo (amostrado /proc)", mib(am.sampledPeakRssBytes))}
+      ${row("pico do processo filho oficial (getrusage)", mib(au.children_maxrss_bytes))}
+      ${row("pico do processo do motor (getrusage)", mib(au.self_maxrss_bytes))}
+      ${row("CPU filho / motor (s)", `${esc(au.children_cpu_seconds)} / ${esc(au.self_cpu_seconds)}`)}
+      ${row("etapas (ms)", `<code>${esc(JSON.stringify(am.stages_ms ?? null))}</code>`)}
+      </table><p class="muted">As medidas não são somadas: o pico do grupo já inclui o filho.</p></div>`);
+  if (b.state && b.state !== "skipped")
+    parts.push(`<div class="card"><h3>Motor B — navegador</h3><table>
+      ${row("versão", `<code>${esc(ident(b))}</code>`)}
+      ${row("navegador", `${esc(br.brand)} ${esc(br.version)}`)}
+      ${row("sistema", `${esc(br.platform)} ${esc(br.platformVersion)} · ${esc(br.arch)} · ${esc(br.hardwareConcurrency)} núcleos · ${esc(br.deviceMemoryGiB)} GiB (aprox.)`)}
+      ${row("configuração", `instância ${esc(bm.instancePolicy)} · gc Python ${esc(bm.pyGcAfterCall)}`)}
+      ${row("heap Python (Pyodide, pico)", mib(bm.pyodideHeapBytes))}
+      ${row("maior instância WASM do demoparser2", mib(bmem.maxWasmInstanceBytes))}
+      ${row("heap JS do Worker (pico nas etapas)", mib(bmem.workerJsHeapPeakBytes))}
+      ${row("heap JS da página antes / pico / depois", `${mib(bmem.mainThreadJsHeapBeforeBytes)} / ${mib(bmem.mainThreadJsHeapPeakBytes)} / ${mib(bmem.mainThreadJsHeapAfterBytes)}`)}
+      </table><p class="muted">Memória total do navegador (processos) não é visível para a página; ela é medida fora dela (Gerenciador de Tarefas) e registrada nos documentos.</p></div>`);
+  return parts.length ? `<div class="cards">${parts.join("")}</div>` : "";
 }
 
 function domainTable(domains: Record<string, Json>) {
@@ -278,7 +317,41 @@ function chainTable(chain: Json) {
 }
 
 // ------------------------------------------------------------------ processing
-let active: { runId: string; controller: AbortController; poll?: number } | null = null;
+// The pinned public test demo of the upstream demoparser repository (same pin as the server).
+const PUBLIC_DEMO = {
+  url: "https://raw.githubusercontent.com/LaihoE/demoparser/d3767705dc5846d73ed29db50eaeda58778dc934/src/parser/test_demo.dem",
+  sha256: "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2",
+  bytes: 60601900,
+};
+let publicDemo: File | null = null;
+type Active = { runId: string; controller: AbortController; stop: boolean };
+let active = null as Active | null;
+
+const selectedFile = () => publicDemo ?? $<HTMLInputElement>("demo").files?.[0] ?? null;
+
+async function sha256Hex(blob: Blob) {
+  const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+$("demo").addEventListener("change", () => {
+  publicDemo = null;
+  const f = $<HTMLInputElement>("demo").files?.[0];
+  $("file-info").textContent = f ? `arquivo local: ${f.size} bytes` : "";
+});
+
+$("public-demo").addEventListener("click", async () => {
+  $("file-info").textContent = "baixando a demo pública do GitHub…";
+  const bytes = await (await fetch(PUBLIC_DEMO.url)).blob();
+  const sha = await sha256Hex(bytes);
+  if (sha !== PUBLIC_DEMO.sha256 || bytes.size !== PUBLIC_DEMO.bytes) {
+    $("file-info").textContent = "a demo baixada não corresponde ao SHA-256 fixado: recusada";
+    return;
+  }
+  publicDemo = new File([bytes], "public-test-demo.dem");
+  $("file-info").textContent =
+    `demo pública de teste: ${bytes.size} bytes, SHA-256 ${sha.slice(0, 16)}… (conferido)`;
+});
 
 function progress(html: string) {
   $("progress").innerHTML = html;
@@ -286,55 +359,38 @@ function progress(html: string) {
 
 $("cancel").addEventListener("click", async () => {
   if (!active) return;
+  active.stop = true;
   active.controller.abort();
   await api(`/api/runs/${active.runId}/cancel`, { method: "POST" }).catch(() => undefined);
 });
 
-$("start").addEventListener("click", async () => {
-  const file = $<HTMLInputElement>("demo").files?.[0];
-  if (!file) return progress("<p class='error'>Selecione uma demo.</p>");
-  if (file.size > CLIENT_DEMO_MAX_BYTES)
-    return progress(
-      `<p class='error'>A demo excede o limite oficial de ${mib(CLIENT_DEMO_MAX_BYTES)}.</p>`,
-    );
-  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-  if (String.fromCharCode(...head) !== "PBDEMS2\u0000")
-    return progress(
-      "<p class='error'>O arquivo não é uma demo CS2 (assinatura PBDEMS2 ausente).</p>",
-    );
-  const choice = document.querySelector<HTMLInputElement>("input[name=engine]:checked")!.value;
-  const engines = choice === "AB" ? ["A", "B"] : [choice];
+async function runOnce(file: File, engines: string[], options: EngineBOptions, label: string) {
   const controller = new AbortController();
-  $<HTMLButtonElement>("start").disabled = true;
-  $<HTMLButtonElement>("cancel").disabled = false;
   const created = await api("/api/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ engines, size: file.size }),
+    body: JSON.stringify({ engines, size: file.size, note: label }),
   });
   const runId = String(created.id);
-  active = { runId, controller };
+  active = { runId, controller, stop: active?.stop ?? false };
   const local: string[] = [];
   const t0 = performance.now();
+  let finished = false;
   const render = async () => {
     const body = await api(`/api/runs/${runId}`).catch(() => null);
     if (!body) return;
     const run = body.run as Json;
     const er = run.engineRuns as Record<string, Json>;
     const meta = (er.A?.meta ?? {}) as Json;
-    progress(`<p>Execução <a href="#" data-run="${esc(runId)}">${esc(runId.slice(0, 8))}</a> · estado <b>${esc(run.state)}</b> · ${sec(performance.now() - t0)}</p>
-      <table><tr><th>motor</th><th>estado</th><th>etapa</th><th>memória</th></tr>
-      <tr><td>A (Railway)</td><td>${esc(er.A?.state)}</td><td>${esc(er.A?.stage)}</td><td>${mib(meta.currentRssBytes ?? er.A?.peak_memory_bytes)}</td></tr>
-      <tr><td>B (navegador)</td><td>${esc(er.B?.state)}</td><td>${esc(local.at(-1) ?? er.B?.stage)}</td><td class="muted">medida ao final</td></tr></table>
+    progress(`<p>${esc(label)} · execução <a href="#" data-run="${esc(runId)}">${esc(runId.slice(0, 8))}</a> · estado <b>${esc(run.state)}</b> · ${sec(performance.now() - t0)}</p>
+      <table><tr><th>motor</th><th>estado</th><th>etapa</th><th>memória agora</th></tr>
+      <tr><td>A — servidor (Railway)</td><td>${esc(er.A?.state)}</td><td>${esc(er.A?.stage)}</td><td>${mib(meta.currentRssBytes ?? er.A?.peak_memory_bytes)}</td></tr>
+      <tr><td>B — este navegador</td><td>${esc(er.B?.state)}</td><td>${esc(local.at(-1) ?? er.B?.stage)}</td><td class="muted">medida ao final</td></tr></table>
       ${(run.comparison as Json | null) ? `<p>Veredito: ${verdict((run.comparison as Json).verdict)}</p>` : ""}`);
     bindRunLinks($("progress"));
-    if (["done", "error", "cancelled"].includes(String(run.state))) {
-      window.clearInterval(active?.poll);
-      $<HTMLButtonElement>("start").disabled = false;
-      $<HTMLButtonElement>("cancel").disabled = true;
-    }
+    if (["done", "error", "cancelled"].includes(String(run.state))) finished = true;
   };
-  active.poll = window.setInterval(() => void render(), 2000);
+  const poll = window.setInterval(() => void render(), 2000);
   const tasks: Promise<unknown>[] = [];
   if (engines.includes("A")) {
     tasks.push(
@@ -355,19 +411,119 @@ $("start").addEventListener("click", async () => {
           throw error;
         }),
     );
-  } else {
-    // Engine B only: the server keeps no demo; it records the hash for the history.
-    tasks.push(Promise.resolve());
   }
   if (engines.includes("B"))
-    tasks.push(runEngineBShared(runId, file, controller, local, { "X-Lab-Token": token }));
+    tasks.push(runEngineB(runId, file, controller, local, { "X-Lab-Token": token }, options));
   try {
     await Promise.all(tasks);
   } catch (error) {
     local.push(`erro: ${(error as Error).message}`);
   }
-  await render();
+  // wait for engine A, the comparison and the final state (cancel ends it too)
+  while (!finished) {
+    await render();
+    if (!finished) await new Promise((r) => setTimeout(r, 2000));
+  }
+  window.clearInterval(poll);
+  return runId;
+}
+
+$("start").addEventListener("click", async () => {
+  const file = selectedFile();
+  if (!file) return progress("<p class='error'>Selecione uma demo ou use a demo pública.</p>");
+  // The official admission limit, checked here AND by the server AND by the engine.
+  if (file.size > CLIENT_DEMO_MAX_BYTES)
+    return progress(
+      `<p class='error'>A demo excede o limite oficial de ${mib(CLIENT_DEMO_MAX_BYTES)}.</p>`,
+    );
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  if (String.fromCharCode(...head) !== "PBDEMS2\u0000")
+    return progress(
+      "<p class='error'>O arquivo não é uma demo CS2 (assinatura PBDEMS2 ausente).</p>",
+    );
+  const choice = document.querySelector<HTMLInputElement>("input[name=engine]:checked")!.value;
+  const engines = choice === "AB" ? ["A", "B"] : [choice];
+  const options: EngineBOptions = {
+    instancePolicy: $<HTMLSelectElement>("instance-policy").value as "fresh" | "reuse" | "bounded",
+    pyGcAfterCall: $<HTMLInputElement>("py-gc").checked,
+  };
+  const repeat = Math.min(5, Math.max(1, Number($<HTMLInputElement>("repeat").value) || 1));
+  $<HTMLButtonElement>("start").disabled = true;
+  $<HTMLButtonElement>("cancel").disabled = false;
+  active = null;
+  const done: string[] = [];
+  try {
+    for (let i = 1; i <= repeat; i++) {
+      if ((active as Active | null)?.stop) break;
+      done.push(await runOnce(file, engines, options, `rodada ${i}/${repeat}`));
+    }
+  } finally {
+    $<HTMLButtonElement>("start").disabled = false;
+    $<HTMLButtonElement>("cancel").disabled = true;
+    $("progress").insertAdjacentHTML(
+      "beforeend",
+      `<p class="muted">Execuções desta série: ${done.map((id) => `<a href="#" data-run="${esc(id)}">${esc(id.slice(0, 8))}</a>`).join(" · ")}</p>`,
+    );
+    bindRunLinks($("progress"));
+  }
 });
+
+// ------------------------------------------------------------------ benchmarks
+const fmtStats = (s: Json | null | undefined, f: (v: unknown) => string) =>
+  s ? `${f(s.min)} / ${f(s.median)} / ${f(s.max)} (n=${esc(s.n)})` : "—";
+
+function envLabel(env: Json | null | undefined) {
+  if (!env) return "—";
+  if (env.kind === "server")
+    return `servidor ${esc(env.host)} · ${esc(env.vcpuLimit)} vCPU · ${esc(env.memoryLimitGB)} GB`;
+  return `${esc(env.browser)} ${esc(env.browserVersion)} · ${esc(env.os)} ${esc(env.osVersion)} · ${esc(env.cores)} núcleos · ${esc(env.deviceMemoryGiB)} GiB`;
+}
+
+async function benchmarksTab() {
+  const body = await api("/api/benchmarks/summary");
+  const groups = body.groups as Json[];
+  const versions = body.versions as Json[];
+  const options = versions
+    .map(
+      (v) =>
+        `<option value="${esc(v.engineVersion)}">${esc(v.engine)} · ${esc(String(v.engineVersion).slice(0, 40))} (${esc(v.runs)})</option>`,
+    )
+    .join("");
+  $("tab-benchmarks").innerHTML = `<h2>Benchmarks por versão</h2>
+    <p class="muted">Mínimo / mediana / máximo por demo, motor, ambiente e versão do motor. Ambientes diferentes nunca são misturados. Memória do Motor A: pico de RSS do grupo de processos no servidor. Memória do Motor B: heap Python + maior instância WASM (limite inferior do Worker, não a memória total do navegador).</p>
+    <table><tr><th>demo</th><th>mapa</th><th>motor</th><th>ambiente</th><th>versão</th><th>execuções</th><th>tempo</th><th>memória</th><th>CPU (s)</th><th>vereditos</th></tr>
+    ${groups
+      .map(
+        (
+          g,
+        ) => `<tr><td><code>${esc(String(g.demoSha256).slice(0, 12))}</code><br>${mib(g.demoBytes)}</td><td>${esc(g.map)}</td><td>${esc(g.engine)}</td>
+        <td>${envLabel(g.environment as Json)}</td><td><code>${esc(String(g.engineVersion).slice(0, 32))}</code></td>
+        <td>${esc(g.done)}/${esc(g.runs)}${Number(g.errors) ? ` · <span class="bad">${esc(g.errors)} erro(s)</span>` : ""}${Number(g.cancelled) ? ` · ${esc(g.cancelled)} canc.` : ""}</td>
+        <td>${fmtStats(g.wallMs as Json, sec)}</td><td>${fmtStats(g.peakMemoryBytes as Json, mib)}</td>
+        <td>${fmtStats(g.cpuSeconds as Json, (v) => (typeof v === "number" ? v.toFixed(1) : "—"))}</td><td>${esc(JSON.stringify(g.verdicts))}</td></tr>`,
+      )
+      .join("")}</table>
+    <h3>Comparar versões</h3>
+    <label>Base <select id="bench-base">${options}</select></label>
+    <label>Nova <select id="bench-head">${options}</select></label>
+    <button id="bench-compare">Comparar</button>
+    <div id="bench-result"></div>`;
+  $("bench-compare").addEventListener("click", async () => {
+    const base = $<HTMLSelectElement>("bench-base").value;
+    const head = $<HTMLSelectElement>("bench-head").value;
+    const r = await api(
+      `/api/benchmarks/compare?base=${encodeURIComponent(base)}&head=${encodeURIComponent(head)}`,
+    );
+    const pairs = r.pairs as Json[];
+    const ratio = (d: Json | null) =>
+      d ? `${(((d.ratio as number) - 1) * 100).toFixed(1)}%` : "—";
+    $("bench-result").innerHTML = pairs.length
+      ? `<table><tr><th>demo</th><th>motor</th><th>ambiente</th><th>tempo (mediana)</th><th>memória (mediana)</th><th>vereditos base → nova</th><th>regressões</th></tr>
+        ${pairs.map((x) => `<tr><td><code>${esc(String(x.demoSha256).slice(0, 12))}</code></td><td>${esc(x.engine)}</td><td><code>${esc(x.environmentId)}</code></td><td>${ratio(x.wallMs as Json)}</td><td>${ratio(x.peakMemoryBytes as Json)}</td><td>${esc(JSON.stringify((x.verdicts as Json).base))} → ${esc(JSON.stringify((x.verdicts as Json).head))}</td><td class="${(x.regressions as string[]).length ? "bad" : "ok"}">${esc((x.regressions as string[]).join("; ") || "nenhuma")}</td></tr>`).join("")}</table>
+        <p class="muted">${esc(r.note)}</p>`
+      : "<p class='muted'>Nenhuma demo medida nas duas versões no mesmo ambiente.</p>";
+  });
+}
 
 if (token) void enter();
 else showAuth();

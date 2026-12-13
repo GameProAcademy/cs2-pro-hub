@@ -34,6 +34,8 @@ import sys
 import time
 from pathlib import Path
 
+_PROCESS_T0 = time.perf_counter()
+
 HERE = Path(__file__).resolve().parent
 OFFICIAL = HERE / "official"
 # The digest functions are shared with the browser engine (same file), so equal data give equal digests.
@@ -75,6 +77,7 @@ def _usage() -> dict:
 
 
 def run(demo_path: str, output_path: str, identity: dict) -> dict:
+    t_imports = time.perf_counter()
     runner = _load_runner()
     import errors as E
     from errors import CorruptedDemoError, InvalidDemoError, UnsupportedDemoError, WorkerError
@@ -82,7 +85,7 @@ def run(demo_path: str, output_path: str, identity: dict) -> dict:
     from parser_isolated import parse_demo_file_isolated
     from raw_evidence import prepare_evidence
 
-    stages: dict[str, int] = {}
+    stages: dict[str, int] = {"imports_ms": round((time.perf_counter() - t_imports) * 1000)}
     t0 = time.perf_counter()
     demo_sha256, demo_size = _sha256_file(demo_path)
     stages["hash_ms"] = round((time.perf_counter() - t0) * 1000)
@@ -149,6 +152,7 @@ def run(demo_path: str, output_path: str, identity: dict) -> dict:
     os.replace(output_path + ".tmp", output_path)
     stages["write_ms"] = round((time.perf_counter() - t) * 1000)
     stages["total_ms"] = round((time.perf_counter() - t0) * 1000)
+    stages["process_ms"] = round((time.perf_counter() - _PROCESS_T0) * 1000)  # interpreter start → done
     return {"ok": out.get("ok") is True, "error_type": out.get("error_type"),
             "failure_class": out.get("failure_class"), "demo_sha256": demo_sha256,
             "demo_size": demo_size, "stages_ms": stages, "usage": _usage()}

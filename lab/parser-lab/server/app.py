@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 import acceptance
+import benchmarks
 import isolation
 import selftest
 from store import Store
@@ -87,6 +88,8 @@ app = FastAPI(title="CS2 PRO PARSER LAB", docs_url=None, redoc_url=None, openapi
 
 @app.on_event("startup")
 def _start() -> None:
+    for run_id in store.recovered:
+        store.log(run_id, "warn", "recovered engine-A job queued again after restart")
     worker.start()
     selftest.start(store, worker, config)
     store.log(None, "info", f"lab started build={config['build'].get('commit', '')[:12]}")
@@ -324,8 +327,17 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
     if state == "done" and not (store.run_dir(run_id) / "result_B.json.gz").exists():
         state = "error"
         body["errorType"] = "ResultMissing"
+    if state == "done" and not run.get("demo_sha256"):
+        # Engine B only: the server never saw the demo; its SHA-256 is the one engine B hashed.
+        try:
+            with gzip.open(store.run_dir(run_id) / "result_B.json.gz", "rt", encoding="utf-8") as handle:
+                demo = (json.load(handle).get("hot") or {}).get("demo") or {}
+            if isinstance(demo.get("sha256"), str) and len(demo["sha256"]) == 64:
+                store.set_run(run_id, demo_sha256=demo["sha256"])
+        except (OSError, ValueError, EOFError):
+            pass
     meta = {k: body.get(k) for k in ("stages", "timings", "browser", "memory", "pyodideHeapBytes", "calls",
-                                     "identity", "runnerDigest", "transport", "instancePolicy")}
+                                     "identity", "runnerDigest", "transport", "instancePolicy", "pyGcAfterCall")}
     store.set_engine(run_id, "B", state=state, stage="finished", finished_at=time.time(),
                      wall_ms=int(body.get("wallMs") or 0) or None,
                      peak_memory_bytes=int(body.get("peakMemoryBytes") or 0) or None,
@@ -333,6 +345,19 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
                      identity=body.get("identity"), meta=meta,
                      resource_scope="navegador do operador (não é o Railway)")
     store.log(run_id, "info" if state == "done" else "warn", f"engine B {state} {body.get('errorType') or ''}")
+    try:
+        fresh = store.get_run(run_id)
+        identity = body.get("identity") if isinstance(body.get("identity"), dict) else {}
+        store.record_benchmark(benchmarks.row_for(
+            fresh, "B", lab_commit=str(config["build"].get("commit")),
+            environment=benchmarks.browser_environment(body.get("browser")),
+            config={k: body.get(k) for k in ("instancePolicy", "pyGcAfterCall", "transport", "memoryBudgetBytes")},
+            engine_version=identity.get("revision") or body.get("runnerDigest"),
+            wasm_sha256=(config["manifest"].get("browserPins") or {}).get("wasmSha256"),
+            memory={**(body.get("memory") or {}), "pyodideHeapBytes": body.get("pyodideHeapBytes"),
+                    "source": "navegador do operador: relatado pela página (não é o Railway)"}))
+    except Exception as exc:  # noqa: BLE001 - benchmarks never break a run
+        store.log(run_id, "warn", f"benchmark row B not recorded: {type(exc).__name__}")
     if run["state"] != "cancelled":
         worker.maybe_compare(run_id)
     return {"ok": True}
@@ -448,6 +473,22 @@ async def acceptance_start(request: Request) -> dict:
     worker.enqueue_a(run_id)
     return {"id": run_id, "key": key, "variant": variant, "source": source, "demo": acceptance.DEMO, "expectedSha256": sha,
             "bytes": size}
+
+
+@app.get("/api/benchmarks")
+def benchmark_rows(demo: str | None = None, engine: str | None = None, limit: int = 500) -> dict:
+    return {"rows": store.benchmarks(demo, engine, min(max(limit, 1), 5000))}
+
+
+@app.get("/api/benchmarks/summary")
+def benchmark_summary(demo: str | None = None) -> dict:
+    rows = store.benchmarks(demo, None, 5000)
+    return {"groups": benchmarks.summarize(rows), "versions": benchmarks.versions(rows)}
+
+
+@app.get("/api/benchmarks/compare")
+def benchmark_compare(base: str, head: str) -> dict:
+    return benchmarks.compare(store.benchmarks(None, None, 5000), base, head)
 
 
 @app.get("/api/isolation")

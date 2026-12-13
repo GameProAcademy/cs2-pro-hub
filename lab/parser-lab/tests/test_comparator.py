@@ -73,3 +73,11 @@ def test_fingerprint_ignores_identity_but_not_gameplay():
     fa, fb = c.fingerprint(doc(IDENT_A)), c.fingerprint(doc(IDENT_B))
     assert fa["hotSections"] == fb["hotSections"] and fa["rawAndParse"] == fb["rawAndParse"]
     assert c.fingerprint(doc(IDENT_A, kills=2))["hotSections"] != fa["hotSections"]
+
+
+def test_different_input_bytes_are_never_compared_as_results():
+    a, b = doc(IDENT_A), doc(IDENT_B)
+    a["hot"]["demo"] = {"sha256": "a" * 64}
+    b["hot"]["demo"] = {"sha256": "b" * 64}
+    r = c.compare(a, b, chain(), chain(), salt="s")
+    assert r["verdict"] == "NOT_COMPARABLE" and r["sameDemoBytes"] is False

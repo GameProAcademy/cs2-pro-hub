@@ -4,12 +4,66 @@ import { runBrowserOfficialParse } from "@/lib/browser-official/browserOfficial.
 
 type Json = Record<string, unknown>;
 
+export interface EngineBOptions {
+  instancePolicy?: "fresh" | "reuse" | "bounded";
+  pyGcAfterCall?: boolean;
+}
+
+/** Browser identity from User-Agent Client Hints (Chromium) with a User-Agent fallback. */
+export async function browserInfo(): Promise<Json> {
+  const nav = navigator as unknown as {
+    userAgentData?: {
+      platform?: string;
+      getHighEntropyValues(keys: string[]): Promise<Record<string, unknown>>;
+    };
+    deviceMemory?: number;
+  };
+  let brand: string | null = null;
+  let version: string | null = null;
+  let platformVersion: string | null = null;
+  let arch: string | null = null;
+  try {
+    const hi = await nav.userAgentData?.getHighEntropyValues([
+      "fullVersionList",
+      "platformVersion",
+      "architecture",
+      "bitness",
+    ]);
+    const list = (hi?.fullVersionList as Array<{ brand: string; version: string }>) ?? [];
+    const named =
+      list.find((b) => /Edge|Chrome|Opera|Brave/.test(b.brand) && !/Chromium/.test(b.brand)) ??
+      list.find((b) => b.brand === "Chromium");
+    brand = named?.brand ?? null;
+    version = named?.version ?? null;
+    platformVersion = (hi?.platformVersion as string) ?? null;
+    arch = hi ? `${String(hi.architecture)}-${String(hi.bitness)}` : null;
+  } catch {
+    /* no client hints (Firefox, Safari) */
+  }
+  if (!brand) {
+    const m = /(Firefox|Edg|Chrome|Version)\/([\d.]+)/.exec(navigator.userAgent);
+    brand = m ? (m[1] === "Edg" ? "Microsoft Edge" : m[1] === "Version" ? "Safari" : m[1]!) : null;
+    version = m?.[2] ?? null;
+  }
+  return {
+    brand,
+    version,
+    platform: nav.userAgentData?.platform ?? navigator.platform,
+    platformVersion,
+    arch,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    deviceMemoryGiB: nav.deviceMemory ?? null,
+    userAgent: navigator.userAgent,
+  };
+}
+
 export async function runEngineB(
   runId: string,
   file: File,
   controller: AbortController,
   local: string[],
   auth: Record<string, string>,
+  options: EngineBOptions = {},
 ) {
   const api = async (path: string, init: RequestInit = {}) => {
     const r = await fetch(path, {
@@ -28,11 +82,16 @@ export async function runEngineB(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-  const browser = {
-    userAgent: navigator.userAgent,
-    hardwareConcurrency: navigator.hardwareConcurrency,
-    deviceMemoryGiB: (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? null,
-  };
+  const browser = await browserInfo();
+  // Main-thread JS heap (Chromium's performance.memory): sampled every second. It does NOT
+  // include the Worker, Pyodide's heap or WASM memories.
+  const perfMemory = () =>
+    (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ??
+    null;
+  const mainHeap = { before: perfMemory(), peak: perfMemory() ?? 0 };
+  const sampler = window.setInterval(() => {
+    mainHeap.peak = Math.max(mainHeap.peak, perfMemory() ?? 0);
+  }, 1000);
   try {
     const result = await runBrowserOfficialParse(file, {
       includeParsed: true,
@@ -48,6 +107,8 @@ export async function runEngineB(
         }).catch(() => undefined);
       },
       env: { ...(import.meta.env as Record<string, unknown>), VITE_BROWSER_OFFICIAL_PARSER: "lab" },
+      ...(options.instancePolicy ? { instancePolicy: options.instancePolicy } : {}),
+      ...(options.pyGcAfterCall ? { labPyGcAfterCall: true } : {}),
     });
     const wallMs = Math.round(performance.now() - t0);
     local.push("enviando resultado");
@@ -62,7 +123,7 @@ export async function runEngineB(
     if (!upload.ok) throw new Error(`result upload ${upload.status}`);
     const maxWasm = Math.max(0, ...result.calls.map((c) => c.wasmMemoryBytes ?? 0));
     const heap = result.pyodideHeapBytes ?? 0;
-    const jsMemory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+    window.clearInterval(sampler);
     await finish({
       state: "done",
       wallMs,
@@ -73,9 +134,21 @@ export async function runEngineB(
       pyodideHeapBytes: heap,
       memory: {
         maxWasmInstanceBytes: maxWasm,
-        mainThreadJsHeapBytes: jsMemory?.usedJSHeapSize ?? null,
-        note: "navegador do operador; estimativa = heap Python + maior instância WASM",
+        pythonHeapPeakBytes: heap,
+        mainThreadJsHeapBeforeBytes: mainHeap.before,
+        mainThreadJsHeapPeakBytes: mainHeap.peak || null,
+        mainThreadJsHeapAfterBytes: perfMemory(),
+        workerJsHeapPeakBytes:
+          Math.max(0, ...(result.stageMemory ?? []).map((m) => m.memory.workerJsHeapBytes ?? 0)) ||
+          null,
+        stageMemory: result.stageMemory ?? null,
+        note:
+          "navegador do operador. peakMemoryBytes = heap Python + maior instância WASM (limite " +
+          "inferior da memória do Worker; não é a memória total do navegador). O heap JS medido é " +
+          "só o da página (performance.memory), sem o Worker.",
       },
+      instancePolicy: options.instancePolicy ?? "bounded",
+      pyGcAfterCall: options.pyGcAfterCall ?? false,
       calls: result.calls.length,
       identity: (result.envelope as unknown as { parser?: unknown }).parser ?? null,
       runnerDigest:
@@ -85,6 +158,7 @@ export async function runEngineB(
     });
     local.push("concluído");
   } catch (error) {
+    window.clearInterval(sampler);
     const e = error as { code?: string; stage?: string | null; name?: string };
     const code = e.code ?? e.name ?? "Error";
     await finish({
@@ -93,6 +167,8 @@ export async function runEngineB(
       wallMs: Math.round(performance.now() - t0),
       stages,
       browser,
+      instancePolicy: options.instancePolicy ?? "bounded",
+      pyGcAfterCall: options.pyGcAfterCall ?? false,
     }).catch(() => undefined);
     local.push(`erro ${code}`);
   }

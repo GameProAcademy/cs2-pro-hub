@@ -37,6 +37,7 @@ input.addEventListener("change", async () => {
       ...(params.get("input") === "preload" ? { input: "preload" as const } : {}),
       ...(params.get("profile") === "1" ? { profile: true } : {}),
       ...(params.get("gc") === "1" ? { labGcAfterCall: true } : {}),
+      ...(params.get("pygc") === "1" ? { labPyGcAfterCall: true } : {}),
       ...(["fresh", "reuse", "bounded"].includes(params.get("instances") ?? "")
         ? { instancePolicy: params.get("instances") as "fresh" | "reuse" | "bounded" }
         : {}),

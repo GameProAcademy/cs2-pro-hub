@@ -77,6 +77,8 @@ export interface BrowserOfficialRunOptions {
   instancePolicy?: "fresh" | "reuse" | "bounded";
   /** Laboratory: force a GC after every bridge call (only where the engine exposes gc()). */
   labGcAfterCall?: boolean;
+  /** Laboratory A/B: run Python's gc.collect() after every bridge call. */
+  labPyGcAfterCall?: boolean;
   /** Laboratory: override (null = no budget) of BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES. */
   memoryBudgetBytes?: number | null;
   timeoutMs?: number;
@@ -244,6 +246,7 @@ export async function runBrowserOfficialParse(
         ...(options.input ? { input: options.input } : {}),
         ...(options.profile ? { profile: true } : {}),
         ...(options.labGcAfterCall ? { labGcAfterCall: true } : {}),
+        ...(options.labPyGcAfterCall ? { labPyGcAfterCall: true } : {}),
         ...(options.instancePolicy ? { instancePolicy: options.instancePolicy } : {}),
       };
       current.postMessage(request);

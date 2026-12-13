@@ -65,6 +65,30 @@ CREATE TABLE IF NOT EXISTS events (
   message TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_run ON events(run_id, id);
+CREATE TABLE IF NOT EXISTS benchmarks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at REAL NOT NULL,
+  run_id TEXT NOT NULL,
+  engine TEXT NOT NULL,
+  demo_sha256 TEXT,
+  demo_bytes INTEGER,
+  map TEXT,
+  engine_version TEXT,
+  lab_commit TEXT,
+  wasm_sha256 TEXT,
+  environment_id TEXT,
+  environment TEXT,
+  config TEXT,
+  state TEXT,
+  error_type TEXT,
+  wall_ms INTEGER,
+  peak_memory_bytes INTEGER,
+  memory TEXT,
+  cpu_seconds REAL,
+  verdict TEXT,
+  UNIQUE (run_id, engine)
+);
+CREATE INDEX IF NOT EXISTS benchmarks_demo ON benchmarks(demo_sha256, engine);
 """
 
 
@@ -79,12 +103,27 @@ class Store:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(SCHEMA)
-        # A process restart leaves no engine running: anything "running" was interrupted.
+        # A process restart (deploy, crash, or the platform stopping the container) leaves no
+        # engine running. Interrupted engine-A jobs whose demo is still on the volume are put back
+        # in the queue ONCE (meta.recoveries); anything else is closed as LabRestarted.
+        self.recovered: list[str] = []
         with self._lock:
-            for row in self._db.execute("SELECT run_id, engine FROM engine_runs WHERE state IN ('running','queued') AND engine='A'"):
+            rows = [dict(r) for r in self._db.execute(
+                "SELECT run_id, state, meta FROM engine_runs WHERE state IN ('running','queued') AND engine='A'")]
+        for row in rows:
+            meta = _decode(row).get("meta") or {}
+            meta = meta if isinstance(meta, dict) else {}
+            demo = self.runs_dir / row["run_id"] / "demo.dem"
+            if demo.exists() and int(meta.get("recoveries") or 0) < 1:
+                meta["recoveries"] = int(meta.get("recoveries") or 0) + 1
+                self.set_engine(row["run_id"], "A", state="queued", stage="requeued after restart",
+                                queued_at=time.time(), started_at=None, meta=meta)
+                self.log(row["run_id"], "warn", f"engine A was {row['state']} at a lab restart: requeued (recovery 1)")
+                self.recovered.append(row["run_id"])
+            else:
                 self.set_engine(row["run_id"], "A", state="error", error_type="LabRestarted",
                                 failure_class="CANCELLED", finished_at=time.time())
-                self.log(row["run_id"], "error", "engine A interrupted by a lab restart")
+                self.log(row["run_id"], "error", "engine A interrupted by a lab restart (not requeued)")
 
     # ---------- helpers
     def _rows(self, sql: str, args: tuple = ()) -> list[dict]:
@@ -159,6 +198,35 @@ class Store:
     def count_running(self, engine: str = "A") -> int:
         return self._rows("SELECT COUNT(*) AS n FROM engine_runs WHERE engine=? AND state='running'", (engine,))[0]["n"]
 
+    # ---------- benchmarks (one row per engine run; kept when the run itself expires)
+    def record_benchmark(self, row: dict) -> None:
+        for key in ("environment", "config", "memory"):
+            if key in row and not isinstance(row[key], (str, type(None))):
+                row[key] = json.dumps(row[key], sort_keys=True)
+        cols = ", ".join(row)
+        marks = ", ".join("?" for _ in row)
+        updates = ", ".join(f"{k}=excluded.{k}" for k in row if k not in ("run_id", "engine"))
+        with self._lock:
+            self._db.execute(f"INSERT INTO benchmarks ({cols}) VALUES ({marks}) "
+                             f"ON CONFLICT(run_id, engine) DO UPDATE SET {updates}", tuple(row.values()))
+
+    def set_benchmark_verdict(self, run_id: str, verdict: str, demo_map: str | None) -> None:
+        with self._lock:
+            self._db.execute("UPDATE benchmarks SET verdict=?, map=COALESCE(map, ?) WHERE run_id=?",
+                             (verdict, demo_map, run_id))
+
+    def benchmarks(self, demo: str | None = None, engine: str | None = None, limit: int = 1000) -> list[dict]:
+        sql, args = "SELECT * FROM benchmarks WHERE 1=1", []
+        if demo:
+            sql += " AND demo_sha256=?"
+            args.append(demo)
+        if engine:
+            sql += " AND engine=?"
+            args.append(engine)
+        sql += " ORDER BY at DESC LIMIT ?"
+        args.append(limit)
+        return [_decode(r) for r in self._rows(sql, tuple(args))]
+
     # ---------- events
     def log(self, run_id: str | None, level: str, message: str) -> None:
         with self._lock:
@@ -204,7 +272,7 @@ def _valid_id(run_id: str) -> bool:
 
 def _decode(row: dict) -> dict:
     out = dict(row)
-    for key in ("identity", "meta", "summary"):
+    for key in ("identity", "meta", "summary", "environment", "config", "memory"):
         if isinstance(out.get(key), str):
             try:
                 out[key] = json.loads(out[key])
