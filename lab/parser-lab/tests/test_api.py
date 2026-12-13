@@ -265,7 +265,8 @@ def test_interrupted_engine_a_job_is_requeued_once(tmp_path, monkeypatch):
     s2 = store_mod.Store(tmp_path)  # a restart
     assert s2.recovered == [run]
     assert s2.get_run(run)["engineRuns"]["A"]["state"] == "queued"
-    s2.set_engine(run, "A", state="running")
+    # the worker rewrites meta while it samples memory (this erased the counter before)
+    s2.set_engine(run, "A", state="running", meta={"sampledPeakRssBytes": 1, "currentRssBytes": 1})
     s3 = store_mod.Store(tmp_path)  # a second restart: not requeued again
     assert s3.recovered == []
     a = s3.get_run(run)["engineRuns"]["A"]

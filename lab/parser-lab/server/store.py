@@ -20,6 +20,8 @@ from typing import Any
 ENGINE_STATES = ("pending", "queued", "running", "done", "error", "cancelled", "skipped")
 RUN_STATES = ("created", "uploaded", "running", "comparing", "done", "error", "cancelled")
 
+REQUEUE_MARK = "engine A requeued after a lab restart"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
   id TEXT PRIMARY KEY,
@@ -114,11 +116,18 @@ class Store:
             meta = _decode(row).get("meta") or {}
             meta = meta if isinstance(meta, dict) else {}
             demo = self.runs_dir / row["run_id"] / "demo.dem"
-            if demo.exists() and int(meta.get("recoveries") or 0) < 1:
-                meta["recoveries"] = int(meta.get("recoveries") or 0) + 1
+            # Count earlier recoveries in the append-only event log, not in meta: the worker
+            # rewrites meta while it samples memory, which erased the counter and would have let a
+            # job that kills the container be requeued on every restart (found in the 2.0 test).
+            with self._lock:
+                done = self._db.execute(
+                    "SELECT COUNT(*) FROM events WHERE run_id=? AND message LIKE ?",
+                    (row["run_id"], f"{REQUEUE_MARK}%")).fetchone()[0]
+            if demo.exists() and done < 1:
+                meta["recoveries"] = done + 1
                 self.set_engine(row["run_id"], "A", state="queued", stage="requeued after restart",
                                 queued_at=time.time(), started_at=None, meta=meta)
-                self.log(row["run_id"], "warn", f"engine A was {row['state']} at a lab restart: requeued (recovery 1)")
+                self.log(row["run_id"], "warn", f"{REQUEUE_MARK} (engine A was {row['state']}; recovery 1)")
                 self.recovered.append(row["run_id"])
             else:
                 self.set_engine(row["run_id"], "A", state="error", error_type="LabRestarted",
