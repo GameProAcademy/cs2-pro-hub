@@ -28,6 +28,7 @@ import {
   type InstancePolicy,
 } from "@/lib/browser-official/browserOfficial.bridge";
 import {
+  installOfficialSources,
   officialSourcesDigest,
   runOfficialPipeline,
   type OfficialRunIdentity,
@@ -221,6 +222,43 @@ export async function runInNode(
   else if (pygc === "freeze") py.runPython("import gc as _g\n_g.collect()\n_g.freeze()");
   else if (/^threshold:\d+$/.test(pygc))
     py.runPython(`import gc as _g\n_g.set_threshold(${pygc.split(":")[1]}, 50, 50)`);
+  // LAB_PREIMPORT=1 (Lab 4.0 E-PY-5): import the official modules (and pandas) BEFORE the timed
+  // run, as a Worker could do while the user is still choosing the file. Same code, same order of
+  // results; only when the import cost is paid moves. Recorded next to the output.
+  if (process.env["LAB_PREIMPORT"] === "1") {
+    installOfficialSources(py as unknown as PyodideLike, readSources());
+    const t = Date.now();
+    py.runPython(
+      "import pandas, numpy, demoparser2, errors, raw_evidence, parser, hot_payload, " +
+        "trajectory, adapter, raw_artifact, forensic_audit, demo_integrity, capability_catalog, " +
+        "cs2pro_browser_runner",
+    );
+    writeFileSync(
+      `${process.env["OUT"] ?? "/tmp/lab-run"}.preimport.json`,
+      JSON.stringify({ preimportMs: Date.now() - t }),
+    );
+  }
+  // LAB_ACCEL=<parts> (Lab 4.0, laboratory only): install the isolated accelerated copies of
+  // official hot functions (lab/parser-lab/accel/cs2pro_lab_accel.py) IN MEMORY before the
+  // run. The official files and their SHA pins are untouched; "all" = every part.
+  const accel = process.env["LAB_ACCEL"] ?? "";
+  if (accel) {
+    installOfficialSources(py as unknown as PyodideLike, readSources());
+    py.FS.writeFile(
+      "/cs2pro/shim/cs2pro_lab_accel.py",
+      readFileSync(
+        process.env["LAB_ACCEL_FILE"] ?? path.join(REPO, "lab/parser-lab/accel/cs2pro_lab_accel.py"),
+        "utf8",
+      ),
+    );
+    const parts =
+      accel === "all" ? "None" : JSON.stringify(accel.split(",").map((x) => x.trim()));
+    const installed = py.runPython(
+      `import cs2pro_lab_accel as _a, json as _j\n_j.dumps(_a.install(*(() if ${parts} is None else (${parts},))))`,
+    ) as string;
+    // Evidence that the override is active, next to the run output.
+    writeFileSync(`${process.env["OUT"] ?? "/tmp/lab-run"}.accel.json`, installed);
+  }
   if (cprofile)
     py.runPython(
       "import cProfile as _cp\n__builtins__.__dict__['_lab_prof'] = _cp.Profile()\n_lab_prof.enable()",
