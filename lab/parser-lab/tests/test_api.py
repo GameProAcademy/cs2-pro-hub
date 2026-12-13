@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -158,3 +159,20 @@ def test_acceptance_key_grants_only_its_own_run(client, monkeypatch):
     # closing the window revokes the key
     monkeypatch.setenv("LAB_ACCEPTANCE_UNTIL", str(int(time.time()) - 1))
     assert anon.get(f"/api/runs/{run_id}", headers=hdr).status_code == 401
+
+
+def test_build_identity_never_none(tmp_path, monkeypatch):
+    lab = Path(__file__).resolve().parents[1]
+    info = lab / "BUILD_INFO.json"
+    info.write_text('{"commit": null}')
+    try:
+        monkeypatch.setenv("LAB_DATA_DIR", str(tmp_path))
+        monkeypatch.setenv("LAB_ACCESS_TOKEN", TOKEN)
+        monkeypatch.setenv("LAB_SELFTEST", "0")
+        sys.modules.pop("app", None)
+        app = importlib.import_module("app")
+        assert isinstance(app.config["build"]["commit"], str)
+        with TestClient(app.app) as c:
+            assert c.get("/api/health").status_code == 200
+    finally:
+        info.unlink()

@@ -64,7 +64,8 @@ def load_config() -> dict:
         "chain_path": os.environ.get("LAB_CHAIN_PATH", str(LAB_ROOT / "comparator" / "dist" / "chain.mjs")),
         "static_dir": os.environ.get("LAB_STATIC_DIR", str(LAB_ROOT / "frontend" / "dist")),
         "manifest": manifest,
-        "build": {"commit": commit, **build_info},
+        # BUILD_INFO.json (written in the image) wins when it holds a commit; never None here.
+        "build": {**build_info, "commit": build_info.get("commit") or commit},
         "engine_a_identity": {
             "name": "demoparser2", "version": "0.42.2",
             "revision": f"parser-lab:official-clone:{clone}",
