@@ -338,7 +338,7 @@ async function sha256Hex(blob: Blob) {
 }
 
 // Experiment H (Lab 3.0): capacity advice shown BEFORE engine B starts.
-let advice: CapacityAdvice | null = null;
+let advice: (CapacityAdvice & { forBytes: number }) | null = null;
 async function showCapacity(bytes: number) {
   const info = await browserInfo().catch(() => ({}) as Json);
   let measured: number | null = null;
@@ -361,12 +361,15 @@ async function showCapacity(bytes: number) {
   } catch {
     /* no history: default model */
   }
-  advice = adviseCapacity({
-    demoBytes: bytes,
-    deviceMemoryGiB: typeof info.deviceMemoryGiB === "number" ? info.deviceMemoryGiB : null,
-    cores: typeof info.hardwareConcurrency === "number" ? info.hardwareConcurrency : null,
-    measuredMsPerMB: measured,
-  });
+  advice = {
+    forBytes: bytes,
+    ...adviseCapacity({
+      demoBytes: bytes,
+      deviceMemoryGiB: typeof info.deviceMemoryGiB === "number" ? info.deviceMemoryGiB : null,
+      cores: typeof info.hardwareConcurrency === "number" ? info.hardwareConcurrency : null,
+      measuredMsPerMB: measured,
+    }),
+  };
   $("capacity").className = `capacity ${advice.level}`;
   $("capacity").innerHTML =
     `<b>Antes de processar no navegador:</b> pico estimado ${esc((advice.estimatedPeakBrowserBytes / 1024 ** 3).toFixed(1))} GiB, ` +
@@ -381,6 +384,10 @@ $("demo").addEventListener("change", () => {
   const f = $<HTMLInputElement>("demo").files?.[0];
   $("file-info").textContent = f ? `arquivo local: ${f.size} bytes` : "";
   if (f) void showCapacity(f.size);
+  else {
+    advice = null;
+    $("capacity").textContent = "";
+  }
 });
 
 $("public-demo").addEventListener("click", async () => {
@@ -530,6 +537,8 @@ $("start").addEventListener("click", async () => {
       "<p class='error'>O arquivo não é uma demo CS2 (assinatura PBDEMS2 ausente).</p>",
     );
   const choice = document.querySelector<HTMLInputElement>("input[name=engine]:checked")!.value;
+  // the advice must be the one for THIS file (it is computed asynchronously on selection)
+  if (choice !== "A" && advice?.forBytes !== file.size) await showCapacity(file.size);
   if (
     choice !== "A" &&
     advice?.level === "high-risk" &&

@@ -301,6 +301,9 @@ def test_diagnostics_are_recorded_with_their_environment_and_validated(client):
     assert rows[0]["label"] == "chrome-foreground" and rows[0]["results"]["results"]["workerJs"]["median"] == 3100.0
     assert c.post("/api/diagnostics", json={"results": "x"}).status_code == 400
     assert c.post("/api/diagnostics", json={"results": {"x": "y" * 70000}}).status_code == 400
+    bad = {"results": {"results": {"workerJs": {"median": "fast", "samples": [], "unit": "ms"}}}}
+    assert c.post("/api/diagnostics", json=bad).status_code == 400
+    assert c.post("/api/diagnostics", content=b"not json", headers={"Content-Type": "application/json"}).status_code == 400
 
 
 def test_fingerprint_of_a_stored_engine_result_has_digests_only(client):
@@ -318,7 +321,7 @@ def test_fingerprint_of_a_stored_engine_result_has_digests_only(client):
 def test_abandoned_engine_b_run_fails_and_never_stays_stuck(client):
     c, app = client
     run = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
-    c.post(f"/api/runs/{run}/engine-b/start")
+    c.post(f"/api/runs/{run}/engine-b/start", json={"browser": {"brand": "Google Chrome", "version": "158.0"}})
     worker = app.worker
     # a recent heartbeat keeps it alive
     assert worker.expire_abandoned_b(now=time.time() + 60) == []
@@ -330,3 +333,10 @@ def test_abandoned_engine_b_run_fails_and_never_stays_stuck(client):
     assert detail["engineRuns"]["B"]["error_type"] == "CLIENT_ABANDONED"
     assert detail["state"] == "error"
     assert worker.expire_abandoned_b(now=time.time() + 7200) == []
+    # the failure counts in the benchmarks of its browser environment
+    rows = [r for r in c.get("/api/benchmarks").json()["rows"] if r["run_id"] == run]
+    assert rows and rows[0]["error_type"] == "CLIENT_ABANDONED" and rows[0]["environment"]["browser"] == "Google Chrome"
+    # a page that wakes up later can never turn the abandoned run into a success
+    assert c.put(f"/api/runs/{run}/engine-b/result", content=gzip.compress(b"{}")).status_code == 409
+    assert c.post(f"/api/runs/{run}/engine-b/finish", json={"state": "done"}).json()["ignored"] == "ENGINE_B_ALREADY_FINAL"
+    assert c.get(f"/api/runs/{run}").json()["run"]["engineRuns"]["B"]["state"] == "error"

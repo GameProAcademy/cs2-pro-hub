@@ -199,7 +199,9 @@ export async function runInNode(
     revision: `browser-official:${(await officialSourcesDigest()).slice(0, 16)}`,
     semantic_revision: `browser-official:${(await officialSourcesDigest()).slice(0, 16)}`,
     build_revision: `pyodide-314.0.8+wasm:${createHash("sha256")
-      .update(readFileSync(path.join(ARTIFACT, "demoparser2_bg.wasm")))
+      .update(
+        readFileSync(process.env["WASM_OVERRIDE"] ?? path.join(ARTIFACT, "demoparser2_bg.wasm")),
+      )
       .digest("hex")
       .slice(0, 12)}`,
     runtime: "pyodide-wasm-browser",

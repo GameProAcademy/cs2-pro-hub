@@ -233,6 +233,18 @@ class Store:
             "AND COALESCE(e.heartbeat_at, e.started_at, r.created_at) < ?", (cutoff,))
         return [r["run_id"] for r in rows]
 
+    def abandon_engine_b(self, run_id: str, now: float) -> bool:
+        """Marks engine B abandoned only if it is still pending/running (a finish that lands
+        between the stale query and this update is never overwritten)."""
+        with self._lock:
+            cur = self._db.execute(
+                "UPDATE engine_runs SET state='error', stage='abandoned', error_type='CLIENT_ABANDONED', "
+                "failure_class='CLIENT', finished_at=? WHERE run_id=? AND engine='B' AND state IN ('pending','running')",
+                (now, run_id))
+            if cur.rowcount:
+                self._db.execute("UPDATE runs SET updated_at=? WHERE id=?", (now, run_id))
+            return bool(cur.rowcount)
+
     def count_running(self, engine: str = "A") -> int:
         return self._rows("SELECT COUNT(*) AS n FROM engine_runs WHERE engine=? AND state='running'", (engine,))[0]["n"]
 

@@ -18,7 +18,9 @@ const tests = {
   wasm(n, b64) {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const inst = new WebAssembly.Instance(new WebAssembly.Module(bytes));
-    inst.exports.lcg(1000); // compile/tier-up outside the timing
+    // V8 compiles WASM with Liftoff first and tiers up to TurboFan in the background (no on-stack
+    // replacement): a long warm-up call, then a pause, so the timed call runs optimised code.
+    inst.exports.lcg(n / 4);
     const t = now(); inst.exports.lcg(n); return now() - t;
   },
   alloc(n) {

@@ -40,7 +40,7 @@ def main(root: Path) -> int:
     for d in docs:
         for r in d.get("runs", []):
             fp = (r.get("fingerprints") or {}).get("A")
-            if r.get("state") == "done" and fp and fp.get("ok"):
+            if (r.get("engineRuns") or {}).get("A", {}).get("state") == "done" and fp and fp.get("ok"):
                 reference = fp
                 break
         if reference:
@@ -59,11 +59,13 @@ def main(root: Path) -> int:
     for d in docs:
         if d.get("failed"):
             lines.append(f"| {d.get('label')} | — | — | FAILED (driver) | | | | | | NOT TESTED |")
+            failed = True
             continue
         if "runs" not in d:
             continue
         runs = d["runs"]
-        ok = [r for r in runs if r.get("state") == "done"]
+        # success = engine B itself finished (an AB run is "done" even when B failed)
+        ok = [r for r in runs if (r.get("engineRuns") or {}).get("B", {}).get("state") == "done"]
         b_wall = [r["engineRuns"]["B"]["wall_ms"] for r in ok if r["engineRuns"].get("B", {}).get("wall_ms")]
         warm = [r for r in ok if r.get("warmup")]
         measured = [r["engineRuns"]["B"]["wall_ms"] for r in ok if not r.get("warmup") and r["engineRuns"]["B"].get("wall_ms")]
@@ -91,10 +93,17 @@ def main(root: Path) -> int:
             f"| {mib(max([x for x in rss if x], default=0))} "
             f"| {equal} |"
         )
-        errors = {r.get("engineRuns", {}).get("B", {}).get("error_type") or r.get("error") for r in runs if r.get("state") != "done"}
+        if not ok:
+            failed = True  # an environment with zero successful B runs never passes silently
+        errors = {r.get("engineRuns", {}).get("B", {}).get("error_type") or r.get("error")
+                  for r in runs if r not in ok}
         if errors - {None}:
             lines.append(f"|  ↳ failures | {', '.join(str(e)[:80] for e in errors if e)} | | | | | | | | |")
         del b_wall
+    if reference is None:
+        lines.append("")
+        lines.append("**No engine-A reference: nothing was compared (FAIL).**")
+        failed = True
     print("\n".join(lines))
     return 1 if failed else 0
 

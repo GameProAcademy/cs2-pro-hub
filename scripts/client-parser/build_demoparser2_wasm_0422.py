@@ -425,7 +425,12 @@ def main() -> int:
         "patches": patches,
         "toolchain": tools,
         "pins": PINS,
-        "rustflags": ["-C link-arg=-z", "-C link-arg=stack-size=8388608", "--remap-path-prefix <src>=/demoparser", "--remap-path-prefix <cargo>=/cargo"],
+        "rustflags": ["-C link-arg=-z", "-C link-arg=stack-size=8388608", "--remap-path-prefix <src>=/demoparser", "--remap-path-prefix <cargo>=/cargo"]
+        + os.environ.get("LAB_EXTRA_RUSTFLAGS", "").split(),
+        # Parser Lab 3.0: any lab-only codegen change is recorded, so a variant can never pass
+        # for the pinned artifact (its hashes differ and the provenance gate rejects it anyway)
+        "labVariant": {k: v for k, v in os.environ.items()
+                       if k == "LAB_EXTRA_RUSTFLAGS" or k.startswith("CARGO_PROFILE_RELEASE_")} or None,
         "command": "wasm-pack build src/wasm --target no-modules --release --mode no-install -- --locked",
         "binding": {"file": "demoparser2.js", "bytes": binding.stat().st_size, "sha256": sha256(binding)},
         "wasm": {"file": "demoparser2_bg.wasm", "bytes": wasm.stat().st_size, "sha256": sha256(wasm)},

@@ -59,14 +59,17 @@ jobs:
             local label=$1 browser=$2 cpus=$3 mem=$4 engines=$5
             local cpuset="0-$(( cpus - 1 ))"
             PROFILE_JSON="{\"cpus\":$cpus,\"cpuMethod\":\"taskset (real affinity on a $(nproc)-vCPU VM)\",\"memoryMax\":\"$mem\",\"memoryMethod\":\"systemd scope MemoryMax (real cgroup)\"}"
-            sudo systemd-run --scope --quiet -p MemoryMax=$mem --uid=$(id -u) --gid=$(id -g) \
+            sudo systemd-run --scope --quiet -p MemoryMax=$mem -p MemorySwapMax=0 --uid=$(id -u) --gid=$(id -g) \
               --setenv=PLAYWRIGHT_CORE=$PLAYWRIGHT_CORE --setenv=LAB_TOKEN=$LAB_TOKEN --setenv=HOME=$HOME \
               --setenv=BROWSER=$browser --setenv=LABEL=$label --setenv=OUT=out/$label.json \
               --setenv=PROFILE_JSON="$PROFILE_JSON" --setenv=PATH=$PATH \
               taskset -c $cpuset node lab/parser-lab/tools/matrix.mjs http://localhost:8080 /tmp/test60.dem $engines $ROUNDS \
               || echo "{\"label\":\"$label\",\"failed\":true}" > out/$label.json
           }
-          run linux-chromium-4cpu-nolimit chromium 4 infinity AB
+          # A+B once, for the full comparison: engine A runs in the lab container OUTSIDE the
+          # browser's CPU set, on the same VM, so this row's timings are contended (labelled so)
+          run linux-chromium-AB-contended chromium 4 infinity AB
+          run linux-chromium-4cpu-nolimit chromium 4 infinity B
           run linux-chromium-2cpu-nolimit chromium 2 infinity B
           run linux-chromium-4cpu-8g chromium 4 8G B
           run linux-chromium-2cpu-4g chromium 2 4G B
@@ -167,7 +170,7 @@ jobs:
           path: art
       - name: Summarize (fails when any successful run differs from engine A)
         run: |
-          python3 lab/parser-lab/tools/matrix_summary.py art > summary.md; status=$?
+          status=0; python3 lab/parser-lab/tools/matrix_summary.py art > summary.md || status=$?
           cat summary.md; cat summary.md >> "$GITHUB_STEP_SUMMARY"; exit $status
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
