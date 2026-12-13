@@ -74,18 +74,26 @@ def _stats(values: list[float]) -> dict | None:
     return {"n": len(values), "min": min(values), "median": statistics.median(values), "max": max(values)}
 
 
+def config_key(config: dict | None) -> str:
+    """Experimental settings (instance policy, Python gc, ...) are part of the group: runs with
+    different settings are different experiments and must never be pooled into one median."""
+    items = sorted((k, v) for k, v in (config or {}).items() if v not in (None, False, ""))
+    return ",".join(f"{k}={v}" for k, v in items) or "default"
+
+
 def summarize(rows: list[dict]) -> list[dict]:
     groups: dict[tuple, list[dict]] = {}
     for r in rows:
-        key = (r.get("demo_sha256"), r.get("engine"), r.get("environment_id"), r.get("engine_version"))
+        key = (r.get("demo_sha256"), r.get("engine"), r.get("environment_id"), r.get("engine_version"),
+               config_key(r.get("config")))
         groups.setdefault(key, []).append(r)
     out = []
-    for (demo, engine, env_id, version), items in groups.items():
+    for (demo, engine, env_id, version, cfg), items in groups.items():
         done = [i for i in items if i.get("state") == "done"]
         out.append({
             "demoSha256": demo, "demoBytes": items[0].get("demo_bytes"), "map": next((i["map"] for i in items if i.get("map")), None),
             "engine": engine, "environmentId": env_id, "environment": items[0].get("environment"),
-            "engineVersion": version, "labCommits": sorted({i.get("lab_commit") or "?" for i in items}),
+            "engineVersion": version, "configKey": cfg, "config": items[0].get("config"), "labCommits": sorted({i.get("lab_commit") or "?" for i in items}),
             "runs": len(items), "done": len(done),
             "errors": sum(1 for i in items if i.get("state") == "error"),
             "cancelled": sum(1 for i in items if i.get("state") == "cancelled"),
@@ -95,7 +103,8 @@ def summarize(rows: list[dict]) -> list[dict]:
             "verdicts": {v: sum(1 for i in items if i.get("verdict") == v) for v in sorted({i.get("verdict") for i in items if i.get("verdict")})},
             "firstAt": min(i["at"] for i in items), "lastAt": max(i["at"] for i in items),
         })
-    return sorted(out, key=lambda g: (g["demoSha256"] or "", g["engine"] or "", g["environmentId"] or "", g["lastAt"]))
+    return sorted(out, key=lambda g: (g["demoSha256"] or "", g["engine"] or "", g["environmentId"] or "",
+                                      g["configKey"], g["lastAt"]))
 
 
 def compare(rows: list[dict], base: str, head: str) -> dict:
@@ -103,12 +112,13 @@ def compare(rows: list[dict], base: str, head: str) -> dict:
     different environments. A verdict other than EQUIVALENT/NOT_COMPARABLE in head, or a lower
     success rate, is listed as a regression."""
     summary = summarize(rows)
-    index = {(g["demoSha256"], g["engine"], g["environmentId"], g["engineVersion"]): g for g in summary}
+    index = {(g["demoSha256"], g["engine"], g["environmentId"], g["engineVersion"], g["configKey"]): g
+             for g in summary}
     pairs, regressions = [], []
-    for (demo, engine, env_id, version), g in index.items():
+    for (demo, engine, env_id, version, cfg), g in index.items():
         if version != head:
             continue
-        b = index.get((demo, engine, env_id, base))
+        b = index.get((demo, engine, env_id, base, cfg))
         if not b:
             continue
         def delta(field: str) -> dict | None:
@@ -117,7 +127,7 @@ def compare(rows: list[dict], base: str, head: str) -> dict:
                 return None
             return {"base": bb, "head": hb, "change": hb - bb, "ratio": round(hb / bb, 4)}
         rate = lambda x: (x["done"] / x["runs"]) if x["runs"] else None  # noqa: E731
-        pair = {"demoSha256": demo, "engine": engine, "environmentId": env_id,
+        pair = {"demoSha256": demo, "engine": engine, "environmentId": env_id, "configKey": cfg,
                 "wallMs": delta("wallMs"), "peakMemoryBytes": delta("peakMemoryBytes"),
                 "cpuSeconds": delta("cpuSeconds"),
                 "successRate": {"base": rate(b), "head": rate(g)},
@@ -134,10 +144,12 @@ def compare(rows: list[dict], base: str, head: str) -> dict:
             reasons.append(f"median peak memory +{round((pair['peakMemoryBytes']['ratio'] - 1) * 100)}%")
         pair["regressions"] = reasons
         if reasons:
-            regressions.append({k: pair[k] for k in ("demoSha256", "engine", "environmentId")} | {"reasons": reasons})
+            regressions.append({k: pair[k] for k in ("demoSha256", "engine", "environmentId", "configKey")}
+                               | {"reasons": reasons})
         pairs.append(pair)
     return {"base": base, "head": head, "pairs": pairs, "regressions": regressions,
-            "note": "Medians per demo/engine/environment; environments are never pooled. "
+            "note": "Medians per demo/engine/environment/configuration; environments and "
+                    "configurations are never pooled. "
                     "Single runs are reported as n=1 and are not evidence of a trend."}
 
 

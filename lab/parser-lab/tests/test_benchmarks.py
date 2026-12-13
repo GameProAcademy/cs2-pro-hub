@@ -41,3 +41,15 @@ def test_failures_lower_success_rate():
     rows = [row("v1", CHROME, 100, 10), row("v2", CHROME, 100, 10), row("v2", CHROME, None, None, state="error")]
     r = bm.compare(rows, "v1", "v2")
     assert "lower success rate" in r["pairs"][0]["regressions"]
+
+
+def test_configurations_are_never_pooled():
+    gc = row("v1", EDGE, 300, 30) | {"config": {"instancePolicy": "bounded", "pyGcAfterCall": True}}
+    plain = [row("v1", EDGE, w, 10) | {"config": {"instancePolicy": "bounded", "pyGcAfterCall": False}}
+             for w in (100, 110)]
+    groups = bm.summarize(plain + [gc])
+    assert sorted(g["configKey"] for g in groups) == ["instancePolicy=bounded", "instancePolicy=bounded,pyGcAfterCall=True"]
+    assert {g["wallMs"]["median"] for g in groups} == {105, 300}
+    # a different configuration under the head version is not compared with the base one
+    head = [row("v2", EDGE, 500, 10) | {"config": {"instancePolicy": "reuse"}}]
+    assert bm.compare(plain + head, "v1", "v2")["pairs"] == []

@@ -497,14 +497,14 @@ async function benchmarksTab() {
     )
     .join("");
   $("tab-benchmarks").innerHTML = `<h2>Benchmarks por versão</h2>
-    <p class="muted">Mínimo / mediana / máximo por demo, motor, ambiente e versão do motor. Ambientes diferentes nunca são misturados. Memória do Motor A: pico de RSS do grupo de processos no servidor. Memória do Motor B: heap Python + maior instância WASM (limite inferior do Worker, não a memória total do navegador).</p>
-    <table><tr><th>demo</th><th>mapa</th><th>motor</th><th>ambiente</th><th>versão</th><th>execuções</th><th>tempo</th><th>memória</th><th>CPU (s)</th><th>vereditos</th></tr>
+    <p class="muted">Mínimo / mediana / máximo por demo, motor, ambiente, versão do motor e configuração. Ambientes e configurações diferentes nunca são misturados. Memória do Motor A: pico de RSS do grupo de processos no servidor. Memória do Motor B: heap Python + maior instância WASM (limite inferior do Worker, não a memória total do navegador).</p>
+    <table><tr><th>demo</th><th>mapa</th><th>motor</th><th>ambiente</th><th>versão</th><th>configuração</th><th>execuções</th><th>tempo</th><th>memória</th><th>CPU (s)</th><th>vereditos</th></tr>
     ${groups
       .map(
         (
           g,
         ) => `<tr><td><code>${esc(String(g.demoSha256).slice(0, 12))}</code><br>${mib(g.demoBytes)}</td><td>${esc(g.map)}</td><td>${esc(g.engine)}</td>
-        <td>${envLabel(g.environment as Json)}</td><td><code>${esc(String(g.engineVersion).slice(0, 32))}</code></td>
+        <td>${envLabel(g.environment as Json)}</td><td><code>${esc(String(g.engineVersion).slice(0, 32))}</code></td><td><code>${esc(g.configKey)}</code></td>
         <td>${esc(g.done)}/${esc(g.runs)}${Number(g.errors) ? ` · <span class="bad">${esc(g.errors)} erro(s)</span>` : ""}${Number(g.cancelled) ? ` · ${esc(g.cancelled)} canc.` : ""}</td>
         <td>${fmtStats(g.wallMs as Json, sec)}</td><td>${fmtStats(g.peakMemoryBytes as Json, mib)}</td>
         <td>${fmtStats(g.cpuSeconds as Json, (v) => (typeof v === "number" ? v.toFixed(1) : "—"))}</td><td>${esc(JSON.stringify(g.verdicts))}</td></tr>`,
@@ -525,8 +525,8 @@ async function benchmarksTab() {
     const ratio = (d: Json | null) =>
       d ? `${(((d.ratio as number) - 1) * 100).toFixed(1)}%` : "—";
     $("bench-result").innerHTML = pairs.length
-      ? `<table><tr><th>demo</th><th>motor</th><th>ambiente</th><th>tempo (mediana)</th><th>memória (mediana)</th><th>vereditos base → nova</th><th>regressões</th></tr>
-        ${pairs.map((x) => `<tr><td><code>${esc(String(x.demoSha256).slice(0, 12))}</code></td><td>${esc(x.engine)}</td><td><code>${esc(x.environmentId)}</code></td><td>${ratio(x.wallMs as Json)}</td><td>${ratio(x.peakMemoryBytes as Json)}</td><td>${esc(JSON.stringify((x.verdicts as Json).base))} → ${esc(JSON.stringify((x.verdicts as Json).head))}</td><td class="${(x.regressions as string[]).length ? "bad" : "ok"}">${esc((x.regressions as string[]).join("; ") || "nenhuma")}</td></tr>`).join("")}</table>
+      ? `<table><tr><th>demo</th><th>motor</th><th>ambiente</th><th>configuração</th><th>tempo (mediana)</th><th>memória (mediana)</th><th>vereditos base → nova</th><th>regressões</th></tr>
+        ${pairs.map((x) => `<tr><td><code>${esc(String(x.demoSha256).slice(0, 12))}</code></td><td>${esc(x.engine)}</td><td><code>${esc(x.environmentId)}</code></td><td><code>${esc(x.configKey)}</code></td><td>${ratio(x.wallMs as Json)}</td><td>${ratio(x.peakMemoryBytes as Json)}</td><td>${esc(JSON.stringify((x.verdicts as Json).base))} → ${esc(JSON.stringify((x.verdicts as Json).head))}</td><td class="${(x.regressions as string[]).length ? "bad" : "ok"}">${esc((x.regressions as string[]).join("; ") || "nenhuma")}</td></tr>`).join("")}</table>
         <p class="muted">${esc(r.note)}</p>`
       : "<p class='muted'>Nenhuma demo medida nas duas versões no mesmo ambiente.</p>";
   });
