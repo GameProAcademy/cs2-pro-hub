@@ -24,10 +24,10 @@ Regras seguidas:
 
 ## 2. Motor A no Railway (2 vCPU / 4 GB, `environment_id` `3cf469d24e95`)
 
-| Demo                     | Execuções               | Tempo (s) mín / mediana / máx | Pico do filho (MB) mín / mediana / máx | CPU (s) mín / mediana / máx     |
-| ------------------------ | ----------------------- | ----------------------------- | -------------------------------------- | ------------------------------- |
-| test60 (60.601.900 B)    | 11                      | 37,1 / 39,1 / 43,1            | 1.009 / 1.036 / 1.057                  | 44,9 / 46,4 / 52,8              |
-| cache112 (112.183.291 B) | 4 (Edge ×3 e Chrome ×1) | 54,2 / 58,1 / 59,3            | 1.364 / 1.377 / 1.391                  | ver `PERFORMANCE_BENCHMARKS.md` |
+| Demo                     | Execuções | Tempo (s) mín / mediana / máx | Pico do filho (MB) mín / mediana / máx | CPU (s) mín / mediana / máx |
+| ------------------------ | --------- | ----------------------------- | -------------------------------------- | --------------------------- |
+| test60 (60.601.900 B)    | 14        | 37,1 / 39,2 / 43,1            | 1.009 / 1.043 / 1.066                  | 44,9 / 46,8 / 52,8          |
+| cache112 (112.183.291 B) | 7         | 54,2 / 58,5 / 62,1            | 1.365 / 1.386 / 1.391                  | 73,3 / 79,0 / 81,1          |
 
 Serviço (Railway, últimas 2 h às 10:50): memória máx. 1,33 GB, CPU máx. 1,34 vCPU, disco máx. 0,20 GB.
 Depois de cada execução, o processo do parse termina e a memória do contêiner volta ao repouso

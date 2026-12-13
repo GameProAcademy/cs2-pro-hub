@@ -18,14 +18,14 @@ Versões medidas:
 
 ## Corpus
 
-| Faixa pedida     | Demo real disponível                                                 | Bytes       | SHA-256      | Mapa        | Estado                        |
-| ---------------- | -------------------------------------------------------------------- | ----------- | ------------ | ----------- | ----------------------------- |
-| ~60 MB           | demo pública do demoparser (commit `d3767705`)                       | 60.601.900  | `84a1a419…`  | `de_mirage` | **medida**                    |
-| ~80 MB           | nenhuma                                                              | —           | —            | —           | **BLOCKED**: não há demo real |
-| ~100 MB          | nenhuma                                                              | —           | —            | —           | **BLOCKED**                   |
-| ~112 MB          | `2026-11-13__0443__…de_cache….dem` (Downloads do usuário)            | 112.183.291 | `ver tabela` | `de_cache`  | **medida**                    |
-| ~120 MB          | nenhuma                                                              | —           | —            | —           | **BLOCKED**                   |
-| perto de 128 MiB | nenhuma (a menor acima de 112 MB tem 148.653.731 B, acima do limite) | —           | —            | —           | **BLOCKED**                   |
+| Faixa pedida     | Demo real disponível                                                 | Bytes       | SHA-256     | Mapa        | Estado                        |
+| ---------------- | -------------------------------------------------------------------- | ----------- | ----------- | ----------- | ----------------------------- |
+| ~60 MB           | demo pública do demoparser (commit `d3767705`)                       | 60.601.900  | `84a1a419…` | `de_mirage` | **medida**                    |
+| ~80 MB           | nenhuma                                                              | —           | —           | —           | **BLOCKED**: não há demo real |
+| ~100 MB          | nenhuma                                                              | —           | —           | —           | **BLOCKED**                   |
+| ~112 MB          | `2026-11-13__0443__…de_cache….dem` (Downloads do usuário)            | 112.183.291 | `985f5b78…` | `de_cache`  | **medida**                    |
+| ~120 MB          | nenhuma                                                              | —           | —           | —           | **BLOCKED**                   |
+| perto de 128 MiB | nenhuma (a menor acima de 112 MB tem 148.653.731 B, acima do limite) | —           | —           | —           | **BLOCKED**                   |
 
 Não se criou nenhum dado e nenhuma demo foi truncada para ocupar as faixas. A truncada a 50%
 continua só como teste de falha (autoverificação). O laboratório já aceita qualquer demo até 128 MiB:
@@ -38,11 +38,11 @@ leu (`sameDemoBytes`). Tempo = `wall_ms` registrado; memória: ver `MEMORY_PROFI
 
 ### Demo pública, 60.601.900 B
 
-| Motor / ambiente | Execuções concluídas | Tempo (s) mín / mediana / máx | Pico (MB) mín / mediana / máx | CPU (s) mediana | Veredito com o outro motor |
-| ---------------- | -------------------- | ----------------------------- | ----------------------------- | --------------- | -------------------------- |
-| A, Railway       | 11                   | 37,1 / 39,1 / 43,1            | 1.009 / 1.036 / 1.057 (filho) | 46,4            | 7× EQUIVALENT              |
-| B, Edge (padrão) | 5                    | 43,2 / 43,3 / 45,2            | 945 / 953 / 955 (estimado)    | —               | 4× EQUIVALENT              |
-| B, Chrome        | 5                    | 57,5 / 198,8 / 383,9          | 945 / 952 / 955 (estimado)    | —               | 4× EQUIVALENT              |
+| Motor / ambiente | Execuções concluídas         | Tempo (s) mín / mediana / máx | Pico (MB) mín / mediana / máx | CPU (s) mediana | Veredito com o outro motor |
+| ---------------- | ---------------------------- | ----------------------------- | ----------------------------- | --------------- | -------------------------- |
+| A, Railway       | 14 (inclui autoverificações) | 37,1 / 39,2 / 43,1            | 1.009 / 1.043 / 1.066 (filho) | 46,8            | 8× EQUIVALENT              |
+| B, Edge (padrão) | 5                            | 43,2 / 43,3 / 45,2            | 945 / 953 / 955 (estimado)    | —               | 4× EQUIVALENT              |
+| B, Chrome        | 5                            | 57,5 / 198,8 / 383,9          | 945 / 952 / 955 (estimado)    | —               | 4× EQUIVALENT              |
 
 ### cache112, 112.183.291 B
 
@@ -61,10 +61,10 @@ Esse tempo não entra no `wall_ms` do motor A.
 - **Equivalência:** 100% EQUIVALENT em todas as comparações concluídas, nas duas demos e nos dois
   navegadores (ver `PARSER_LAB_ACCEPTANCE_REPORT.md`, seção 2.0).
 - **Tempo, Edge contra Railway:** com 60 MB, o motor B no Edge leva ~11% a mais que o A (43,3 contra
-  39,1 s). Com 112 MB ficam iguais, dentro do ruído (57,8 contra 57,7 s). As máquinas são diferentes e
+  39,2 s). Com 112 MB ficam iguais, dentro do ruído (57,8 contra 57,7 s). As máquinas são diferentes e
   isso não é benchmark entre plataformas; é só o que o usuário veria nesta máquina.
-- **Memória:** o motor B usa menos memória **estimada** que o A (953 contra 1.036 MB em 60 MB; 1.045
-  contra 1.377 MB em 112 MB). A memória total do navegador é maior que a estimativa (~+1,44 GB no grupo
+- **Memória:** o motor B usa menos memória **estimada** que o A (953 contra 1.043 MB em 60 MB; 1.045
+  contra 1.386 MB em 112 MB). A memória total do navegador é maior que a estimativa (~+1,44 GB no grupo
   do Edge durante a demo de 112 MB, pelo Gerenciador de Tarefas). O pico total no Railway é o do
   contêiner (máx. 1,33 GB na métrica de 60 s).
 - **Chrome:** os tempos refletem o estrangulamento de CPU da máquina e não o parser. O mesmo laço JS

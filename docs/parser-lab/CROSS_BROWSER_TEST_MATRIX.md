@@ -72,11 +72,26 @@ Comprovado:
   - O Chrome está **~4× mais lento em CPU pura**, na mesma máquina e no mesmo momento.
 - O Edge fica estável em todas as execuções: 43,2–46,3 s.
 
-Hipótese (não comprovada): o Windows rebaixou a prioridade e a QoS dos processos do Chrome (modo de
-eficiência ou EcoQoS, que pode mandar o processo para núcleos de eficiência). A causa pode ser a janela
-do Chrome estar atrás de outras ou uma configuração de economia de energia. Para provar, é preciso ver
-no Gerenciador de Tarefas a coluna "Modo de eficiência" e o uso de CPU por processo. Esse acesso foi
-pedido e ainda não foi aprovado no PC.
+Evidência do sistema operacional: capturas do Gerenciador de Tarefas feitas pelo usuário às 10:58,
+11:03 e 11:16. O agente não consegue ler o Gerenciador, que no Windows 11 sempre roda elevado, e por
+isso a captura foi recusada.
+
+- Os dois grupos (Chrome e Edge) aparecem com a folha verde de **modo de eficiência**.
+- No Edge, aparecem em modo de eficiência a aba "Guia: CS2 PRO PARSER LAB", a pré-renderização, o
+  processador e o processador de reposição. O navegador, a GPU e os utilitários não aparecem.
+- No Chrome (24 processos), 8 processos aparecem em modo de eficiência. O Chrome não identifica as abas
+  pelo nome, então não dá para saber se o renderer do laboratório é um deles.
+- Às 11:16, com o laboratório parado nos dois navegadores, o Chrome ainda usava 13,3% de CPU e 5,4 Mbps
+  de rede: um processo com 574,7 MB e 7,3% de CPU, outro com 267,2 MB e 3,1%. São outras abas ou
+  extensões do usuário, que disputam CPU com o laboratório.
+- Memória do Windows: 84% (10:58), 76% (11:03), 74–75% (11:16).
+
+Hipótese, ainda não comprovada: o Windows trata processos do Chrome com EcoQoS (núcleos de
+eficiência ou clock reduzido), e as outras abas ativas do Chrome somam carga. O Edge também mostra a
+aba em modo de eficiência e ainda assim foi rápido em todas as medições. Por isso o modo de
+eficiência, sozinho, **não** explica a diferença. O que falta para comprovar: repetir o
+microbenchmark com o Chrome em primeiro plano e só a aba do laboratório aberta. Isso não foi feito
+porque exigiria fechar abas ou mudar configurações do usuário, o que a missão proíbe.
 
 Consequência: os tempos do Chrome **não** medem o parser. A comparação de equivalência continua válida;
 a de desempenho entre navegadores, não. O motor B no Edge, nesta máquina, fica em ~44 s, contra
