@@ -91,3 +91,6 @@ jobs:
           curl -fsS -H 'X-Lab-Token: ci-token' localhost:8080/api/version
           curl -fsS localhost:8080/ | grep -q "CS2 PRO PARSER LAB"
           docker logs lab | tail -20
+      - name: Container logs
+        if: always()
+        run: docker logs lab 2>&1 | tail -60 || true
