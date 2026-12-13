@@ -134,7 +134,7 @@ class Worker:
         identity_file.write_text(json.dumps(cfg["engine_a_identity"]), encoding="utf-8")
         started = time.time()
         store.set_engine(run_id, "A", state="running", stage="parsing", started_at=started,
-                         identity=cfg["engine_a_identity"], resource_scope="servidor (Railway, processo do laboratório)")
+                         identity=cfg["engine_a_identity"], resource_scope=cfg.get("server_scope", "servidor do laboratório"))
         store.set_run(run_id, state="running")
         store.log(run_id, "info", "engine A started")
         env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "PYTHONPATH")}
@@ -244,8 +244,8 @@ class Worker:
             return
         salt = run["demo_sha256"] or run_id
         try:
-            a = self._load_result(run_id, "A")
-            b = self._load_result(run_id, "B")
+            a = self._load_result(run_id, "A")  # engine A writes a document whenever it ran
+            b = self._load_result(run_id, "B") or _failure_doc(run["engineRuns"].get("B"))
             chain_a = self._chain(run_id, "A", salt) if a and a.get("ok") else None
             chain_b = self._chain(run_id, "B", salt) if b and b.get("ok") else None
             report = comparator.compare(a, b, chain_a, chain_b, salt=salt)
@@ -278,6 +278,21 @@ class Worker:
             shutil.rmtree(self.store.run_dir(row["id"]), ignore_errors=True)
             self.store.delete_run(row["id"])
             self.store.log(None, "info", "run removed by retention")
+
+
+#: Browser error codes that are the official demo error classes (src/lib/client-parser).
+BROWSER_DEMO_ERRORS = {"CLIENT_DEMO_CORRUPTED": "CorruptedDemoError", "CLIENT_DEMO_INVALID": "InvalidDemoError",
+                       "CLIENT_DEMO_UNSUPPORTED": "UnsupportedDemoError"}
+
+
+def _failure_doc(engine_run: dict | None) -> dict | None:
+    """Engine B reports a failure as an error code only (no document): it is compared as a
+    failure, with its official class when the code maps to one. Engine A always writes a
+    document when it ran, so a missing engine-A result stays missing (INCOMPLETE)."""
+    if not engine_run or engine_run.get("state") != "error" or not engine_run.get("error_type"):
+        return None
+    code = str(engine_run["error_type"])
+    return {"ok": False, "error_type": BROWSER_DEMO_ERRORS.get(code, code), "engine_error_code": code}
 
 
 def report_meta(run: dict, compare_ms: int) -> dict:

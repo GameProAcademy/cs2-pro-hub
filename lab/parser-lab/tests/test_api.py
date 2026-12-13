@@ -176,3 +176,20 @@ def test_build_identity_never_none(tmp_path, monkeypatch):
             assert c.get("/api/health").status_code == 200
     finally:
         info.unlink()
+
+
+def test_engine_b_demo_failure_is_compared_as_official_class(client):
+    c, app = client
+    run = c.post("/api/runs", json={"engines": ["A", "B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run}/engine-b/start")
+    c.post(f"/api/runs/{run}/engine-b/finish", json={"state": "error", "errorType": "CLIENT_DEMO_CORRUPTED"})
+    (app.store.run_dir(run) / "result_A.json").write_text(json.dumps({"ok": False, "error_type": "CorruptedDemoError"}))
+    app.store.set_engine(run, "A", state="error", error_type="CorruptedDemoError")
+    app.worker.maybe_compare(run)
+    for _ in range(50):
+        detail = c.get(f"/api/runs/{run}").json()
+        if detail["report"]:
+            break
+        time.sleep(0.2)
+    assert detail["report"]["verdict"] == "NOT_COMPARABLE"
+    assert detail["report"]["sameFailure"] is True

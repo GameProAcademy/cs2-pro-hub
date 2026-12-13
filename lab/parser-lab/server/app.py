@@ -60,6 +60,8 @@ def load_config() -> dict:
         "demo_retention_hours": _int("LAB_DEMO_RETENTION_HOURS", 24),
         "result_retention_days": _int("LAB_RESULT_RETENTION_DAYS", 7),
         "keep_demos": os.environ.get("LAB_KEEP_DEMOS") == "1",
+        "server_scope": ("servidor do laboratório (Railway)" if os.environ.get("RAILWAY_ENVIRONMENT_ID")
+                         else "servidor do laboratório (máquina local)"),
         "node": os.environ.get("LAB_NODE", "node"),
         "chain_path": os.environ.get("LAB_CHAIN_PATH", str(LAB_ROOT / "comparator" / "dist" / "chain.mjs")),
         "static_dir": os.environ.get("LAB_STATIC_DIR", str(LAB_ROOT / "frontend" / "dist")),
