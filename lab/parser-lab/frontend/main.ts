@@ -3,6 +3,7 @@
 // the experimental Browser Parser of PR #630. Results go only to the lab API.
 import { adviseCapacity, type CapacityAdvice } from "./capacity";
 import { runDiagnostics } from "./diagnostics";
+import { planAdaptive } from "./adaptive";
 import { browserInfo, type EngineBOptions, runEngineB } from "./engineB";
 import { CLIENT_DEMO_MAX_BYTES } from "@/lib/client-parser/clientParser.types";
 
@@ -548,10 +549,28 @@ $("start").addEventListener("click", async () => {
       "<p class='error'>Risco alto de memória neste computador: use o motor A (servidor) ou confirme o risco acima.</p>",
     );
   const engines = choice === "AB" ? ["A", "B"] : [choice];
-  const options: EngineBOptions = {
+  let options: EngineBOptions = {
     instancePolicy: $<HTMLSelectElement>("instance-policy").value as "fresh" | "reuse" | "bounded",
     pyGcAfterCall: $<HTMLInputElement>("py-gc").checked,
+    labAccel: $<HTMLInputElement>("lab-accel").checked,
+    labPrefetch: $<HTMLInputElement>("lab-prefetch").checked,
+    labPreimport: $<HTMLInputElement>("lab-preimport").checked,
   };
+  // Lab 4.0 fase 10: perfil adaptativo (substitui as caixas quando não é "manual").
+  const profileChoice = $<HTMLSelectElement>("lab-profile").value;
+  if (profileChoice !== "manual") {
+    const plan = planAdaptive({
+      demoBytes: file.size,
+      deviceMemoryGiB: (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? null,
+      cores: navigator.hardwareConcurrency || null,
+      requested: profileChoice as "auto" | "conservador" | "normal" | "avancado",
+    });
+    options = {
+      ...options,
+      ...plan.options,
+      adaptive: { profile: plan.profile, reason: plan.reason },
+    };
+  }
   const repeat = Math.min(5, Math.max(1, Number($<HTMLInputElement>("repeat").value) || 1));
   $<HTMLButtonElement>("start").disabled = true;
   $<HTMLButtonElement>("cancel").disabled = false;

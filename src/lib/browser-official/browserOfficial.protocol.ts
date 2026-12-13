@@ -38,6 +38,19 @@ export interface OfficialRunRequest {
   labPyGcAfterCall?: boolean;
   /** Parser memory budget enforced by the bridge; null = none (laboratory measurements). */
   memoryBudgetBytes: number | null;
+  /**
+   * Lab 4.0 only: Python source of the isolated accelerated copies (cs2pro_lab_accel.py),
+   * installed in memory before the run. The official modules and their pins are unchanged.
+   */
+  labAccelSource?: string;
+  /** Lab 4.0 only: import the official modules during PACKAGES (before RUN). */
+  labPreimport?: boolean;
+  /** Lab 4.0 only: prefetch Worker for the calls with constant arguments (E-PAR-1). */
+  labPrefetch?: boolean;
+  /** Lab 4.0 only: number of prefetch Workers (plan split by cost; default 1). */
+  labPrefetchWorkers?: number;
+  /** Lab 4.0 only: "all" waits for every prefetched call before RUN; "none" never waits. */
+  labPrefetchWait?: "all" | "none";
 }
 
 /** Memory at one point of the run, measured inside the Worker (bytes; null if unknown). */
@@ -60,6 +73,23 @@ export interface OfficialWorkerTimings {
   totalMs: number;
 }
 
+/** Lab 4.0 only (never set outside the laboratory options). */
+export interface OfficialLabReport {
+  accelInstalled?: string[];
+  preimportMs?: number;
+  prefetch?: {
+    hits: number;
+    misses: number;
+    unused: number;
+    savedMs: number;
+    waitMs: number;
+    workerMs: number[];
+    workers: number;
+    wait: "all" | "none";
+    failed: boolean;
+  };
+}
+
 export type OfficialWorkerMessage =
   | {
       type: "STAGE";
@@ -77,6 +107,8 @@ export type OfficialWorkerMessage =
       timings: OfficialWorkerTimings;
       pyodideHeapBytes: number | null;
       verifiedAssets: number;
+      /** Lab 4.0 only: what the laboratory options actually did in this run. */
+      lab?: OfficialLabReport;
     }
   | {
       type: "ERROR";

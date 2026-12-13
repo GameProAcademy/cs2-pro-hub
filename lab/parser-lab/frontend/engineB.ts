@@ -1,12 +1,21 @@
 // Engine B (the experimental Browser Parser) for the lab pages: runs in THIS tab, sends the
 // runner result and the browser-side measurements only to the lab API.
 import { runBrowserOfficialParse } from "@/lib/browser-official/browserOfficial.service";
+// Lab 4.0: the isolated accelerated copies, shipped as text and installed inside the Worker.
+import accelSource from "../accel/cs2pro_lab_accel.py?raw";
 
 type Json = Record<string, unknown>;
 
 export interface EngineBOptions {
   instancePolicy?: "fresh" | "reuse" | "bounded";
   pyGcAfterCall?: boolean;
+  /** Lab 4.0 experiments (all off by default). */
+  labAccel?: boolean;
+  labPrefetch?: boolean;
+  labPrefetchWorkers?: number;
+  labPreimport?: boolean;
+  /** Lab 4.0 fase 10: perfil adaptativo escolhido (só registro). */
+  adaptive?: { profile: string; reason: string };
 }
 
 /** Browser identity from User-Agent Client Hints (Chromium) with a User-Agent fallback. */
@@ -151,6 +160,10 @@ export async function runEngineB(
       env: { ...(import.meta.env as Record<string, unknown>), VITE_BROWSER_OFFICIAL_PARSER: "lab" },
       ...(options.instancePolicy ? { instancePolicy: options.instancePolicy } : {}),
       ...(options.pyGcAfterCall ? { labPyGcAfterCall: true } : {}),
+      ...(options.labAccel ? { labAccelSource: accelSource } : {}),
+      ...(options.labPrefetch ? { labPrefetch: true } : {}),
+      ...(options.labPrefetchWorkers ? { labPrefetchWorkers: options.labPrefetchWorkers } : {}),
+      ...(options.labPreimport ? { labPreimport: true } : {}),
     });
     const wallMs = Math.round(performance.now() - t0);
     local.push("enviando resultado");
@@ -192,6 +205,19 @@ export async function runEngineB(
       },
       instancePolicy: options.instancePolicy ?? "bounded",
       pyGcAfterCall: options.pyGcAfterCall ?? false,
+      labAccel: options.labAccel === true,
+      labPrefetch: options.labPrefetch === true,
+      labPreimport: options.labPreimport === true,
+      labPrefetchWorkers: options.labPrefetch ? (options.labPrefetchWorkers ?? 1) : null,
+      labProfile: options.adaptive?.profile ?? null,
+      lab4: {
+        accel: options.labAccel ?? false,
+        prefetch: options.labPrefetch ?? false,
+        preimport: options.labPreimport ?? false,
+        prefetchWorkers: options.labPrefetchWorkers ?? 1,
+        adaptive: options.adaptive ?? null,
+        report: result.lab ?? null,
+      },
       calls: result.calls.length,
       identity: (result.envelope as unknown as { parser?: unknown }).parser ?? null,
       runnerDigest:

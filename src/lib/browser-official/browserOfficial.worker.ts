@@ -31,8 +31,19 @@ import {
   PYODIDE_RUNTIME_ASSETS,
   type PinnedAsset,
 } from "./browserOfficial.constants";
-import { runOfficialPipeline, type PyodideLike } from "./browserOfficial.core";
+import {
+  installOfficialSources,
+  runOfficialPipeline,
+  type PyodideLike,
+} from "./browserOfficial.core";
+import {
+  LAB_PREFETCH_PLAN,
+  splitPlan,
+  withPrefetch,
+  type PrefetchResult,
+} from "./browserOfficial.prefetch";
 import type {
+  OfficialLabReport,
   OfficialMemorySnapshot,
   OfficialRunRequest,
   OfficialWorkerMessage,
@@ -125,6 +136,59 @@ async function run(request: OfficialRunRequest) {
     });
   if (typeof scope.FileReaderSync !== "function")
     throw new StageError("MOUNT", "FileReaderSyncUnavailable");
+  const lab: OfficialLabReport = {};
+  // Lab 4.0 E-PAR-1: the prefetch Worker(s) start FIRST, so their demoparser2 calls run while
+  // this Worker fetches and loads Pyodide. Any failure there only means "no prefetch".
+  const prefetched = new Map<string, PrefetchResult>();
+  const prefetchWorkers: Worker[] = [];
+  const prefetchInfo = { workerMs: [] as number[], failed: false };
+  let prefetchDone: Promise<unknown> = Promise.resolve();
+  if (request.labPrefetch) {
+    const settled: Promise<void>[] = [];
+    for (const part of splitPlan(LAB_PREFETCH_PLAN, request.labPrefetchWorkers ?? 1)) {
+      try {
+        const worker = new Worker(
+          new URL("./browserOfficial.prefetch.worker.ts", import.meta.url),
+          { type: "module", name: "cs2pro-lab-prefetch" },
+        );
+        prefetchWorkers.push(worker);
+        settled.push(
+          new Promise<void>((resolve) => {
+            worker.onmessage = (event: MessageEvent) => {
+              const data = event.data as {
+                type: string;
+                result?: PrefetchResult;
+                ms?: number;
+                failed?: boolean;
+              };
+              if (data.type === "result" && data.result)
+                prefetched.set(data.result.key, data.result);
+              if (data.type === "done") {
+                prefetchInfo.workerMs.push(Math.round(data.ms ?? -1));
+                if (data.failed) prefetchInfo.failed = true;
+                resolve();
+              }
+            };
+            worker.onerror = () => {
+              prefetchInfo.failed = true;
+              resolve();
+            };
+          }),
+        );
+        worker.postMessage({
+          file: request.file,
+          plan: part,
+          bindingUrl: request.assets.bindingUrl,
+          wasmUrl: request.assets.wasmUrl,
+          bindingSha256: request.assets.bindingSha256,
+          wasmSha256: request.assets.wasmSha256,
+        });
+      } catch {
+        prefetchInfo.failed = true;
+      }
+    }
+    prefetchDone = Promise.all(settled);
+  }
 
   stage("ASSETS");
   const base = request.assets.pyodideBaseUrl.replace(/\/?$/, "/");
@@ -230,6 +294,31 @@ async function run(request: OfficialRunRequest) {
   } catch {
     throw new StageError("PACKAGES", "PackageInstallFailed");
   }
+  // Lab 4.0 only: accelerated copies (in memory; official files and pins unchanged) and/or the
+  // official modules imported now instead of inside RUN.
+  if (request.labAccelSource || request.labPreimport) {
+    try {
+      installOfficialSources(py, request.sources);
+      if (request.labPreimport) {
+        const t = performance.now();
+        py.runPython(
+          "import errors, raw_evidence, parser, hot_payload, trajectory, adapter, raw_artifact, " +
+            "forensic_audit, demo_integrity, capability_catalog, cs2pro_browser_runner",
+        );
+        lab.preimportMs = Math.round(performance.now() - t);
+      }
+      if (request.labAccelSource) {
+        py.FS.writeFile("/cs2pro/shim/cs2pro_lab_accel.py", request.labAccelSource);
+        lab.accelInstalled = JSON.parse(
+          py.runPython(
+            "import cs2pro_lab_accel as _a, json as _j\n_j.dumps(_a.install())",
+          ) as string,
+        ) as string[];
+      }
+    } catch {
+      throw new StageError("PACKAGES", "LabAccelFailed");
+    }
+  }
   const t3 = performance.now();
 
   stage("WASM");
@@ -264,7 +353,7 @@ async function run(request: OfficialRunRequest) {
   const reader = new scope.FileReaderSync();
   const records: BridgeCallRecord[] = [];
   const probes: BridgeProbe[] = [];
-  scope.gpBridge = createOfficialBridge(
+  const officialBridge = createOfficialBridge(
     {
       instantiate() {
         const bindgen = factory();
@@ -296,6 +385,23 @@ async function run(request: OfficialRunRequest) {
     records,
     probes,
   );
+  scope.gpBridge = officialBridge;
+  let prefetchStats:
+    (() => { hits: number; misses: number; unused: number; savedMs: number }) | null = null;
+  let prefetchWaitMs = 0;
+  if (prefetchWorkers.length) {
+    const waitStart = performance.now();
+    // "all": wait for every planned call; "none": take what already arrived (one macrotask so
+    // queued messages are delivered) and run the rest live.
+    if (request.labPrefetchWait === "none") await new Promise((r) => setTimeout(r, 0));
+    else await prefetchDone;
+    prefetchWaitMs = performance.now() - waitStart;
+    // Frees their demoparser2 instances (and CPU) before the Python peak.
+    for (const worker of prefetchWorkers) worker.terminate();
+    const wrapped = withPrefetch(officialBridge, prefetched, records, () => {});
+    scope.gpBridge = wrapped.bridge;
+    prefetchStats = wrapped.stats;
+  }
   try {
     py.FS.mkdirTree("/demo");
     py.FS.mount(py.FS.filesystems.WORKERFS, { files: [file] }, "/demo");
@@ -344,6 +450,25 @@ async function run(request: OfficialRunRequest) {
     },
     pyodideHeapBytes: py._module?.HEAP8?.length ?? null,
     verifiedAssets: PYODIDE_RUNTIME_ASSETS.length + PYODIDE_PACKAGE_WHEELS.length + 2,
+    ...(request.labAccelSource || request.labPreimport || request.labPrefetch
+      ? {
+          lab: {
+            ...lab,
+            ...(prefetchStats
+              ? {
+                  prefetch: {
+                    ...prefetchStats(),
+                    waitMs: Math.round(prefetchWaitMs),
+                    workerMs: prefetchInfo.workerMs,
+                    workers: prefetchWorkers.length,
+                    wait: request.labPrefetchWait ?? "all",
+                    failed: prefetchInfo.failed,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
   });
 }
 

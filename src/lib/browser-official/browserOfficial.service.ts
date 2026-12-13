@@ -39,6 +39,7 @@ import {
 import { browserOfficialActivation, type BrowserOfficialEnv } from "./browserOfficial.flag";
 import {
   isOfficialWorkerMessage,
+  type OfficialLabReport,
   type OfficialMemorySnapshot,
   type OfficialRunRequest,
   type OfficialWorkerAssets,
@@ -61,6 +62,8 @@ export interface BrowserOfficialRunResult {
   stageMemory: { stage: OfficialWorkerStage; atMs: number; memory: OfficialMemorySnapshot }[];
   timings: OfficialWorkerTimings & { hashMs: number };
   pyodideHeapBytes: number | null;
+  /** Lab 4.0 only. */
+  lab?: OfficialLabReport;
 }
 
 export interface BrowserOfficialRunOptions {
@@ -79,6 +82,12 @@ export interface BrowserOfficialRunOptions {
   labGcAfterCall?: boolean;
   /** Laboratory A/B: run Python's gc.collect() after every bridge call. */
   labPyGcAfterCall?: boolean;
+  /** Lab 4.0 only: isolated accelerated copies (Python source), prefetch Worker, pre-import. */
+  labAccelSource?: string;
+  labPrefetch?: boolean;
+  labPrefetchWorkers?: number;
+  labPrefetchWait?: "all" | "none";
+  labPreimport?: boolean;
   /** Laboratory: override (null = no budget) of BROWSER_OFFICIAL_MEMORY_BUDGET_BYTES. */
   memoryBudgetBytes?: number | null;
   timeoutMs?: number;
@@ -247,6 +256,11 @@ export async function runBrowserOfficialParse(
         ...(options.profile ? { profile: true } : {}),
         ...(options.labGcAfterCall ? { labGcAfterCall: true } : {}),
         ...(options.labPyGcAfterCall ? { labPyGcAfterCall: true } : {}),
+        ...(options.labAccelSource ? { labAccelSource: options.labAccelSource } : {}),
+        ...(options.labPreimport ? { labPreimport: true } : {}),
+        ...(options.labPrefetch ? { labPrefetch: true } : {}),
+        ...(options.labPrefetchWorkers ? { labPrefetchWorkers: options.labPrefetchWorkers } : {}),
+        ...(options.labPrefetchWait ? { labPrefetchWait: options.labPrefetchWait } : {}),
         ...(options.instancePolicy ? { instancePolicy: options.instancePolicy } : {}),
       };
       current.postMessage(request);
@@ -272,6 +286,7 @@ export async function runBrowserOfficialParse(
       stageMemory,
       timings: { ...message.timings, hashMs },
       pyodideHeapBytes: message.pyodideHeapBytes,
+      ...(message.lab ? { lab: message.lab } : {}),
     };
   } catch (error) {
     throw error instanceof ClientParserError ? error : new ClientParserError(codeOf(error));

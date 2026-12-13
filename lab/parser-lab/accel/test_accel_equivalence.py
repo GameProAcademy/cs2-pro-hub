@@ -113,10 +113,13 @@ def rand_frame(rng: random.Random):
 def check_records(rng, n):
     fast_p = A._make_parser_records(P._records)
     fast_r = A._make_raw_records(R._records, R)
-    for _ in range(n):
+    default_chunk = A._CHUNK
+    for i in range(n):
+        A._CHUNK = (1, 3, 7, default_chunk)[i % 4]  # chunk boundaries inside the small frames
         frame = rand_frame(rng)
         assert same(P._records(frame), fast_p(frame)), frame
         assert same(R._records(frame), fast_r(frame)), frame
+    A._CHUNK = default_chunk
     for other in (None, [], [{"a": 1}, 3, {"b": 2}], pd.DataFrame(), pd.DataFrame(index=[0, 1])):
         assert same(P._records(other), fast_p(other))
         assert same(R._records(other), fast_r(other))
@@ -216,12 +219,35 @@ def check_mapping_inventory(rng, n):
     assert same(outcome(R.mapping_inventory, odd), outcome(fast, odd))
 
 
+def check_digest(rng, n):
+    import forensic_audit as F
+
+    fast = A._make_deterministic_digest(F.deterministic_digest)
+    default_batch = A._DIGEST_BATCH
+    for i in range(n):
+        A._DIGEST_BATCH = (1, 2, 5, default_batch)[i % 4]
+        value = [rng.choice([1, 1.0, -0.0, float("nan"), float("inf"), True, None, "ç", "a\"b",
+                             {"b": [1, {"z": 2, "a": 3}], "a": "x"}, [], {}, 2**70])
+                 for _ in range(rng.randint(0, 12))]
+        if rng.random() < .3:
+            value = {"k": value}  # not a list: official path
+        assert outcome(F.deterministic_digest, value) == outcome(fast, value), value
+    circular: list = [1, 2, 3]
+    circular.append(circular)
+    A._DIGEST_BATCH = 1
+    assert outcome(F.deterministic_digest, circular) == outcome(fast, circular)
+    surrogate = ["ok", "\ud800", "x"]
+    assert outcome(F.deterministic_digest, surrogate)[1] == outcome(fast, surrogate)[1]
+    A._DIGEST_BATCH = default_batch
+
+
 def main(iterations: int = 400) -> dict:
     rng = random.Random(20261213)
     check_field_coverage(rng, iterations * 3)
     check_records(rng, iterations)
     check_round_state(rng, iterations)
     check_mapping_inventory(rng, iterations)
+    check_digest(rng, iterations)
     done = A.install()
     A.uninstall()
     assert R.field_coverage is A._ORIGINALS.get(("raw_evidence", "field_coverage"), R.field_coverage)

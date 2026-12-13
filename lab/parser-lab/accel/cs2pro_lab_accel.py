@@ -25,6 +25,7 @@ from typing import Any, Iterable, Sequence
 
 _ORIGINALS: dict[tuple[str, str], Any] = {}
 _PLAIN = frozenset({str, int, float, bool, type(None)})
+_CHUNK = 65_536
 
 
 # ----------------------------------------------------------------------------- field_coverage
@@ -94,30 +95,41 @@ def _fast_to_records(frame: Any) -> list[dict[str, Any]] | None:
     import numpy as np
     from pandas.api.extensions import ExtensionDtype
 
-    lists = []
+    # E-MEM-1: rows are built CHUNK rows at a time, so only one chunk of column lists exists
+    # next to the finished dicts (the whole-frame column lists cost ~8 bytes x rows x columns).
+    readers = []
     for i in range(len(columns)):
         series = frame.iloc[:, i]
         raw = series._values
-        # itertuples() iterates each column: an ndarray yields .item() per element (== tolist()),
-        # anything else (extension arrays, datetimes) yields its own scalars (== list()).
         dtype = series.dtype
         nd = getattr(raw, "_ndarray", None)
+        box = dtype == np.dtype(object) or isinstance(dtype, ExtensionDtype)
+        # itertuples() iterates each column: an ndarray yields .item() per element (== tolist()),
+        # anything else (extension arrays, datetimes) yields its own scalars (== list()).
         if isinstance(raw, np.ndarray) and raw.dtype.kind in "biufc":
-            values = raw.tolist()
+            readers.append((raw, "tolist", box))
         elif (isinstance(dtype, pd.StringDtype) and dtype.storage == "python"
               and isinstance(nd, np.ndarray) and nd.dtype == np.dtype(object)):
             # E-PY-3b: python-storage string array iterates element by element through
             # __getitem__; its backing object array holds the very same objects (str / NA value)
-            values = nd.tolist()
+            readers.append((nd, "tolist", box))
         else:
-            values = list(series)
-        # same boxing rule as DataFrame.to_dict: object and extension dtypes -> maybe_box_native.
-        # maybe_box_native returns plain str/int/float/bool/None unchanged (int(x)/float(x)/
-        # bool(x) of the same type and value), so only other types go through it.
-        if dtype == np.dtype(object) or isinstance(dtype, ExtensionDtype):
-            values = [v if type(v) in _PLAIN else maybe_box_native(v) for v in values]
-        lists.append(values)
-    return [dict(zip(columns, row)) for row in zip(*lists)]
+            readers.append((series, "iter", box))
+    out: list[dict[str, Any]] = []
+    total = len(frame)
+    for start in range(0, total, _CHUNK):
+        stop = min(start + _CHUNK, total)
+        lists = []
+        for source, how, box in readers:
+            values = source[start:stop].tolist() if how == "tolist" else list(source.iloc[start:stop])
+            # same boxing rule as DataFrame.to_dict: object and extension dtypes ->
+            # maybe_box_native, which returns plain str/int/float/bool/None unchanged
+            if box:
+                values = [v if type(v) in _PLAIN else maybe_box_native(v) for v in values]
+            lists.append(values)
+        out.extend(dict(zip(columns, row)) for row in zip(*lists))
+        del lists
+    return out
 
 
 def _make_parser_records(original):
@@ -289,8 +301,38 @@ def _make_mapping_inventory(original):
     return mapping_inventory
 
 
+# ----------------------------------------------------------------------------- deterministic_digest
+_DIGEST_BATCH = 4_096
+
+
+def _make_deterministic_digest(original):
+    """E-MEM-2: the official digest is sha256(json.dumps(value, sort_keys=True,
+    separators=(",", ":"), ensure_ascii=False).encode()). For a long top-level list that text is
+    built whole (the grenade samples: hundreds of MB of str + bytes + encoder fragments). The JSON
+    of a list is "[" + ",".join(json of each item) + "]", so hashing the same encoder's output
+    batch by batch gives the SAME bytes, hence the same digest, with batch-sized memory."""
+    import hashlib
+    import json
+
+    def deterministic_digest(value: Any) -> str:
+        if type(value) is not list or len(value) <= _DIGEST_BATCH:
+            return original(value)
+        encoder = json.JSONEncoder(sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        digest = hashlib.sha256(b"[")
+        for start in range(0, len(value), _DIGEST_BATCH):
+            text = encoder.encode(value[start:start + _DIGEST_BATCH])  # "[a,b,...]"
+            if start:
+                digest.update(b",")
+            digest.update(text[1:-1].encode())
+        digest.update(b"]")
+        return digest.hexdigest()
+
+    return deterministic_digest
+
+
 # ----------------------------------------------------------------------------- install
-def install(parts: Iterable[str] = ("field_coverage", "records", "round_state", "mapping_inventory")) -> list[str]:
+def install(parts: Iterable[str] = ("field_coverage", "records", "round_state", "mapping_inventory",
+                                    "digest")) -> list[str]:
     import parser as P  # the official module, already imported by the runner
     import raw_evidence as R
 
@@ -315,6 +357,13 @@ def install(parts: Iterable[str] = ("field_coverage", "records", "round_state", 
         swap(R, "mapping_inventory", mi)
         if getattr(P, "mapping_inventory", None) is _ORIGINALS[("raw_evidence", "mapping_inventory")]:
             swap(P, "mapping_inventory", mi)
+    if "digest" in parts:
+        import forensic_audit as F
+
+        dd = _make_deterministic_digest(F.deterministic_digest)
+        swap(F, "deterministic_digest", dd)
+        if getattr(R, "deterministic_digest", None) is _ORIGINALS[("forensic_audit", "deterministic_digest")]:
+            swap(R, "deterministic_digest", dd)  # raw_evidence imported the name directly
     if "round_state" in parts:
         swap(P, "_parse_round_state_transitions", _make_round_state(P))
     return done
