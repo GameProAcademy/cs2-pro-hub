@@ -1,0 +1,120 @@
+"""Lab API: access token, official 128 MiB limit, demo validation, engine B flow, comparison.
+
+Engine A is not run here (test_engine_a_integration.py does); the worker thread is started
+by the app, so these tests only use engine B and the upload-validation paths.
+"""
+import gzip
+import importlib
+import json
+import os
+import sys
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+TOKEN = "test-token-123"
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("LAB_ACCESS_TOKEN", TOKEN)
+    monkeypatch.setenv("LAB_CHAIN_PATH", str(tmp_path / "no-chain.mjs"))
+    for name in ("app", "store", "worker", "comparator", "isolation"):
+        sys.modules.pop(name, None)
+    app = importlib.import_module("app")
+    with TestClient(app.app) as c:
+        c.headers.update({"X-Lab-Token": TOKEN})
+        yield c, app
+
+
+def test_token_is_required_everywhere_but_health(client):
+    c, _ = client
+    anon = TestClient(c.app)
+    assert anon.get("/api/health").status_code == 200
+    for path in ("/api/status", "/api/runs", "/api/version", "/api/isolation?network=false"):
+        assert anon.get(path).status_code == 401
+        assert anon.get(path, headers={"X-Lab-Token": "wrong"}).status_code == 401
+    assert c.get("/api/status").status_code == 200
+
+
+def test_app_refuses_to_start_without_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("LAB_ACCESS_TOKEN", raising=False)
+    monkeypatch.delenv("LAB_DEV", raising=False)
+    for name in ("app",):
+        sys.modules.pop(name, None)
+    with pytest.raises(SystemExit):
+        importlib.import_module("app")
+
+
+def test_official_limit_is_kept(client):
+    c, app = client
+    assert app.config["max_demo_bytes"] == 128 * 1024 * 1024
+    r = c.post("/api/runs", json={"engines": ["A"], "size": 128 * 1024 * 1024 + 1})
+    assert r.status_code == 413
+
+
+def test_upload_rejects_non_demo_and_size_mismatch(client):
+    c, _ = client
+    run = c.post("/api/runs", json={"engines": ["A"], "size": 16}).json()["id"]
+    assert c.put(f"/api/runs/{run}/demo", content=b"NOTADEMO" + b"\0" * 8).status_code == 422
+    detail = c.get(f"/api/runs/{run}").json()["run"]
+    assert detail["engineRuns"]["A"]["state"] == "error"
+    run2 = c.post("/api/runs", json={"engines": ["A"], "size": 16}).json()["id"]
+    assert c.put(f"/api/runs/{run2}/demo", content=b"PBDEMS2\0" + b"\0" * 20).status_code == 413
+
+
+def _runner_doc():
+    return {"schema": "s", "ok": True, "hot": {"parser": {"revision": "browser-official:x"}, "players": [],
+                                               "rounds": [], "combat_events": [], "utility_events": []}}
+
+
+def test_engine_b_only_flow_and_history(client):
+    c, _ = client
+    run = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+    assert c.post(f"/api/runs/{run}/engine-b/start").status_code == 200
+    body = gzip.compress(json.dumps(_runner_doc()).encode())
+    assert c.put(f"/api/runs/{run}/engine-b/result", content=body).status_code == 200
+    assert c.put(f"/api/runs/{run}/engine-b/result", content=b"not gzip").status_code == 422
+    c.put(f"/api/runs/{run}/engine-b/result", content=body)
+    r = c.post(f"/api/runs/{run}/engine-b/finish", json={"state": "done", "wallMs": 1234, "peakMemoryBytes": 99})
+    assert r.status_code == 200
+    detail = c.get(f"/api/runs/{run}").json()["run"]
+    assert detail["state"] == "done" and detail["engineRuns"]["B"]["wall_ms"] == 1234
+    assert "navegador" in detail["engineRuns"]["B"]["resource_scope"]
+    assert c.get("/api/runs").json()["runs"][0]["id"] == run
+    assert c.delete(f"/api/runs/{run}").status_code == 200
+    assert c.get(f"/api/runs/{run}").status_code == 404
+
+
+def test_both_engines_compare_when_a_failed_upload(client):
+    c, app = client
+    run = c.post("/api/runs", json={"engines": ["A", "B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run}/engine-b/start")
+    c.put(f"/api/runs/{run}/engine-b/result", content=gzip.compress(json.dumps(_runner_doc()).encode()))
+    c.post(f"/api/runs/{run}/engine-b/finish", json={"state": "done"})
+    assert c.post(f"/api/runs/{run}/engine-a/upload-failed").status_code == 200
+    for _ in range(50):
+        detail = c.get(f"/api/runs/{run}").json()
+        if detail["report"]:
+            break
+        time.sleep(0.2)
+    assert detail["report"]["verdict"] == "INCOMPLETE"  # engine A produced no result: never "equivalent"
+    assert c.get(f"/api/runs/{run}/report.md").status_code == 200
+
+
+def test_cancel_marks_pending_engines(client):
+    c, _ = client
+    run = c.post("/api/runs", json={"engines": ["A", "B"], "size": 1000}).json()["id"]
+    assert c.post(f"/api/runs/{run}/cancel").status_code == 200
+    detail = c.get(f"/api/runs/{run}").json()["run"]
+    assert detail["state"] == "cancelled"
+    assert {detail["engineRuns"][e]["state"] for e in "AB"} == {"cancelled"}
+
+
+def test_invalid_run_ids_are_404(client):
+    c, _ = client
+    assert c.get("/api/runs/../../etc").status_code in (404, 405)
+    assert c.get("/api/runs/zzzz").status_code == 404

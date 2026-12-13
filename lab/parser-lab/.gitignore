@@ -1,0 +1,4 @@
+frontend/dist/
+comparator/dist/
+BUILD_INFO.json
+__pycache__/
