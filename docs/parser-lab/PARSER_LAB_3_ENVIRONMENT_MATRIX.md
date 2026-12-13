@@ -69,6 +69,26 @@ Observações sobre os dados:
 - **CPU:** limitar a 1–2 CPUs não piora o tempo de forma mensurável, porque o motor B é
   single-threaded (1 CPU: 67,2 s; 2 CPUs: 76,2 s; 4 CPUs/8 GB: 73,4 s, na mesma execução).
 
+### Confirmação com as regras estritas (execução `49149507718`, commit `64a539c4`)
+
+Regras: o sucesso conta só se o motor B terminou; o job falha sem referência do motor A, se algum
+ambiente tiver 0 sucessos ou se algum resultado diferir. Memória com `MemorySwapMax=0`. Há uma linha
+só-B de 4 vCPU, separada da linha A+B com contenção. Resultado: **16 ambientes, 64/64 execuções
+concluídas, todas com impressão digital = A**; job de resumo verde.
+
+| Ambiente (mediana das 3 medidas) | Chromium/Chrome | Edge   | Firefox | WebKit | RSS do navegador (Linux) |
+| -------------------------------- | --------------- | ------ | ------- | ------ | ------------------------ |
+| GH-LINUX 4 vCPU (só B)           | 81,6 s          | —      | 110,3 s | 72,0 s | 2,03–2,24 GiB            |
+| GH-LINUX 4 vCPU + cgroup 8 GB    | 80,6 s          | —      | —       | —      | 2,04 GiB                 |
+| GH-LINUX 2 CPU / 2 CPU + 4 GB    | 84,4 / 84,3 s   | —      | —       | —      | 2,07 / 2,05 GiB          |
+| GH-LINUX 1 CPU + 4 GB            | 86,7 s          | —      | —       | —      | 1,71 GiB                 |
+| GH-LINUX A+B (contenção)         | 90,7 s          | —      | —       | —      | 2,05 GiB                 |
+| GH-WIN                           | 84,3 s          | 84,5 s | 116,5 s | 76,1 s | não medido               |
+| GH-MAC                           | 81,9 s          | 62,8 s | 107,9 s | 51,8 s | não medido               |
+
+Nesta VM Linux (mais lenta que a das execuções anteriores), 1, 2 e 4 CPUs ficam em 80–87 s. Isso
+confirma que o número de núcleos quase não importa para o motor B.
+
 ## Cenários de estresse
 
 | Cenário                                                               | Onde                           | Resultado                                                                                                      |
