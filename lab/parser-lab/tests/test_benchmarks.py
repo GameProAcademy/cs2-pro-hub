@@ -53,3 +53,9 @@ def test_configurations_are_never_pooled():
     # a different configuration under the head version is not compared with the base one
     head = [row("v2", EDGE, 500, 10) | {"config": {"instancePolicy": "reuse"}}]
     assert bm.compare(plain + head, "v1", "v2")["pairs"] == []
+
+
+def test_not_comparable_with_successful_runs_is_a_regression():
+    rows = [row("v1", EDGE, 100, 10), row("v2", EDGE, 100, 10, verdict="NOT_COMPARABLE")]
+    regs = bm.compare(rows, "v1", "v2")["regressions"]
+    assert regs and "NOT_COMPARABLE" in regs[0]["reasons"][0]

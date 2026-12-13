@@ -100,6 +100,8 @@ def summarize(rows: list[dict]) -> list[dict]:
             "wallMs": _stats([i.get("wall_ms") for i in done]),
             "peakMemoryBytes": _stats([i.get("peak_memory_bytes") for i in done]),
             "cpuSeconds": _stats([i.get("cpu_seconds") for i in done]),
+            # both engines succeeded but read different bytes (or did not report them): a defect
+            "notComparableWhileDone": sum(1 for i in done if i.get("verdict") == "NOT_COMPARABLE"),
             "verdicts": {v: sum(1 for i in items if i.get("verdict") == v) for v in sorted({i.get("verdict") for i in items if i.get("verdict")})},
             "firstAt": min(i["at"] for i in items), "lastAt": max(i["at"] for i in items),
         })
@@ -136,6 +138,8 @@ def compare(rows: list[dict], base: str, head: str) -> dict:
         bad = {v: n for v, n in g["verdicts"].items() if v in ("DIFFERENT", "FAILED", "INCOMPLETE")}
         if bad:
             reasons.append(f"verdicts {bad}")
+        if g.get("notComparableWhileDone"):
+            reasons.append(f"NOT_COMPARABLE with a successful run x{g['notComparableWhileDone']} (different or unreported demo bytes)")
         if (rate(g) or 0) < (rate(b) or 0):
             reasons.append("lower success rate")
         if pair["wallMs"] and pair["wallMs"]["ratio"] > 1.10:

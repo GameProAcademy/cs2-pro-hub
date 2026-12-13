@@ -106,12 +106,13 @@ class Store:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(SCHEMA)
         # A process restart (deploy, crash, or the platform stopping the container) leaves no
-        # engine running. Interrupted engine-A jobs whose demo is still on the volume are put back
+        # engine running. Queued jobs were never started and simply stay in the queue (review M3).
+        # Interrupted (running) engine-A jobs whose demo is still on the volume are put back
         # in the queue ONCE (meta.recoveries); anything else is closed as LabRestarted.
         self.recovered: list[str] = []
         with self._lock:
             rows = [dict(r) for r in self._db.execute(
-                "SELECT run_id, state, meta FROM engine_runs WHERE state IN ('running','queued') AND engine='A'")]
+                "SELECT run_id, state, meta FROM engine_runs WHERE state='running' AND engine='A'")]
         for row in rows:
             meta = _decode(row).get("meta") or {}
             meta = meta if isinstance(meta, dict) else {}
@@ -199,6 +200,11 @@ class Store:
         with self._lock:
             self._db.execute("INSERT OR REPLACE INTO comparisons (run_id, created_at, verdict, wall_ms, summary) VALUES (?,?,?,?,?)",
                              (run_id, time.time(), verdict, wall_ms, json.dumps(summary, sort_keys=True)))
+
+    def last_engine_version(self, engine: str, lab_commit: str) -> str | None:
+        rows = self._rows("SELECT engine_version FROM benchmarks WHERE engine=? AND lab_commit=? "
+                          "AND engine_version IS NOT NULL ORDER BY id DESC LIMIT 1", (engine, lab_commit))
+        return rows[0]["engine_version"] if rows else None
 
     def next_queued(self, engine: str = "A") -> str | None:
         rows = self._rows("SELECT run_id FROM engine_runs WHERE engine=? AND state='queued' ORDER BY queued_at LIMIT 1", (engine,))

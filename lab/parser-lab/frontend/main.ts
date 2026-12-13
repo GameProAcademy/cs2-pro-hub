@@ -342,7 +342,12 @@ $("demo").addEventListener("change", () => {
 
 $("public-demo").addEventListener("click", async () => {
   $("file-info").textContent = "baixando a demo pública do GitHub…";
-  const bytes = await (await fetch(PUBLIC_DEMO.url)).blob();
+  const response = await fetch(PUBLIC_DEMO.url).catch(() => null);
+  if (!response?.ok) {
+    $("file-info").textContent = "não foi possível baixar a demo pública (rede ou GitHub)";
+    return;
+  }
+  const bytes = await response.blob();
   const sha = await sha256Hex(bytes);
   if (sha !== PUBLIC_DEMO.sha256 || bytes.size !== PUBLIC_DEMO.bytes) {
     $("file-info").textContent = "a demo baixada não corresponde ao SHA-256 fixado: recusada";
@@ -361,30 +366,45 @@ $("cancel").addEventListener("click", async () => {
   if (!active) return;
   active.stop = true;
   active.controller.abort();
-  await api(`/api/runs/${active.runId}/cancel`, { method: "POST" }).catch(() => undefined);
+  if (active.runId)
+    await api(`/api/runs/${active.runId}/cancel`, { method: "POST" }).catch(() => undefined);
 });
 
 async function runOnce(file: File, engines: string[], options: EngineBOptions, label: string) {
   const controller = new AbortController();
+  // The slot exists before the run is created, so a Cancel clicked while it is being created
+  // stops THIS run (review M5) and never re-cancels the previous one.
+  const slot: Active = { runId: "", controller, stop: active?.stop ?? false };
+  active = slot;
   const created = await api("/api/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ engines, size: file.size, note: label }),
   });
   const runId = String(created.id);
-  active = { runId, controller, stop: active?.stop ?? false };
+  slot.runId = runId;
+  if (slot.stop) {
+    controller.abort();
+    await api(`/api/runs/${runId}/cancel`, { method: "POST" }).catch(() => undefined);
+  }
   const local: string[] = [];
   const t0 = performance.now();
   let finished = false;
   // The interval poll and the final wait loop both render; a slower, older response must never
   // overwrite a newer one (it showed engine A "running" after a cancel in Chrome).
+  let failures = 0;
   let issued = 0;
   let shown = 0;
   const render = async () => {
     if (finished) return;
     const seq = ++issued;
     const body = await api(`/api/runs/${runId}`).catch(() => null);
-    if (!body || seq < shown || finished) return;
+    if (!body) {
+      failures += 1;
+      return;
+    }
+    failures = 0;
+    if (seq < shown || finished) return;
     shown = seq;
     const run = body.run as Json;
     const er = run.engineRuns as Record<string, Json>;
@@ -429,6 +449,13 @@ async function runOnce(file: File, engines: string[], options: EngineBOptions, l
   // wait for engine A, the comparison and the final state (cancel ends it too)
   while (!finished) {
     await render();
+    // the API stopped answering (token changed, server down): stop waiting (review M6)
+    if (failures >= 30) {
+      progress(
+        "<p class='error'>O servidor parou de responder; a execução continua no histórico.</p>",
+      );
+      break;
+    }
     if (!finished) await new Promise((r) => setTimeout(r, 2000));
   }
   window.clearInterval(poll);

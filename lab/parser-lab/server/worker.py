@@ -207,12 +207,10 @@ class Worker:
             run = self.store.get_run(run_id)
             meta = (run["engineRuns"]["A"].get("meta") or {}) if run else {}
             usage = meta.get("usage") or {}
+            # The map is not read from result_A.json here: loading a result of up to 256 MiB into the
+            # API process only for one field inflated labProcessRssAfterBytes (review M4). The
+            # comparison sets it (set_benchmark_verdict); A-only rows keep map = None.
             demo_map = None
-            if out.exists() and out.stat().st_size < 256 * 1024 * 1024:
-                try:
-                    demo_map = ((json.loads(out.read_text()).get("hot") or {}).get("header") or {}).get("map")
-                except ValueError:
-                    pass
             rss_after = None
             for line in Path("/proc/self/status").read_text().splitlines():
                 if line.startswith("VmRSS:"):

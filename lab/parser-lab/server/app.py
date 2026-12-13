@@ -11,6 +11,7 @@ import gzip
 import hashlib
 import hmac
 import json
+import re
 import os
 import shutil
 import time
@@ -327,6 +328,12 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
     if state == "done" and not (store.run_dir(run_id) / "result_B.json.gz").exists():
         state = "error"
         body["errorType"] = "ResultMissing"
+    claimed = body.get("demoSha256")
+    if state != "done" and not run.get("demo_sha256") and isinstance(claimed, str) \
+            and re.fullmatch(r"[0-9a-f]{64}", claimed):
+        # Engine B only and it failed: the SHA-256 the page hashed after the failure, so a failed
+        # run still lands in its demo's benchmark group (review B1).
+        store.set_run(run_id, demo_sha256=claimed)
     if state == "done" and not run.get("demo_sha256"):
         # Engine B only: the server never saw the demo; its SHA-256 is the one engine B hashed.
         try:
@@ -348,13 +355,21 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
     try:
         fresh = store.get_run(run_id)
         identity = body.get("identity") if isinstance(body.get("identity"), dict) else {}
+        version, version_source = identity.get("revision") or body.get("runnerDigest"), "relatada pelo motor"
+        if not version:
+            # A failed or cancelled run reports no identity. The same lab build serves the same
+            # pinned runner, so its version is the one recorded for this build (review B1);
+            # otherwise failures would never count against any version's success rate.
+            version = store.last_engine_version("B", str(config["build"].get("commit")))
+            version_source = "inferida do build do laboratório (execução sem identidade)" if version else "desconhecida"
         store.record_benchmark(benchmarks.row_for(
             fresh, "B", lab_commit=str(config["build"].get("commit")),
             environment=benchmarks.browser_environment(body.get("browser")),
             config={k: body.get(k) for k in ("instancePolicy", "pyGcAfterCall", "transport", "memoryBudgetBytes")},
-            engine_version=identity.get("revision") or body.get("runnerDigest"),
+            engine_version=version,
             wasm_sha256=(config["manifest"].get("browserPins") or {}).get("wasmSha256"),
             memory={**(body.get("memory") or {}), "pyodideHeapBytes": body.get("pyodideHeapBytes"),
+                    "engineVersionSource": version_source,
                     "source": "navegador do operador: relatado pela página (não é o Railway)"}))
     except Exception as exc:  # noqa: BLE001 - benchmarks never break a run
         store.log(run_id, "warn", f"benchmark row B not recorded: {type(exc).__name__}")

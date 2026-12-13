@@ -252,6 +252,18 @@ def test_engine_b_only_run_takes_the_demo_hash_from_engine_b_and_records_a_bench
     summary = c.get("/api/benchmarks/summary").json()
     assert summary["groups"][0]["wallMs"]["median"] == 5000
     assert c.get("/api/benchmarks/compare?base=x&head=y").json()["pairs"] == []
+    # a failed B-only run of the same build: same version (inferred) and same demo group
+    run2 = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run2}/engine-b/start")
+    c.post(f"/api/runs/{run2}/engine-b/finish", json={
+        "state": "error", "errorType": "CLIENT_TIMEOUT", "demoSha256": "ab" * 32,
+        "browser": {"brand": "Google Chrome", "version": "158.0", "platform": "Windows", "hardwareConcurrency": 20},
+        "instancePolicy": "bounded", "pyGcAfterCall": False})
+    failed = [r for r in c.get("/api/benchmarks").json()["rows"] if r["run_id"] == run2][0]
+    assert failed["engine_version"] == "browser-official:test" and failed["demo_sha256"] == "ab" * 32
+    assert failed["memory"]["engineVersionSource"].startswith("inferida")
+    group = c.get("/api/benchmarks/summary").json()["groups"]
+    assert len(group) == 1 and group[0]["runs"] == 2 and group[0]["errors"] == 1
 
 
 def test_interrupted_engine_a_job_is_requeued_once(tmp_path, monkeypatch):
@@ -267,7 +279,11 @@ def test_interrupted_engine_a_job_is_requeued_once(tmp_path, monkeypatch):
     assert s2.get_run(run)["engineRuns"]["A"]["state"] == "queued"
     # the worker rewrites meta while it samples memory (this erased the counter before)
     s2.set_engine(run, "A", state="running", meta={"sampledPeakRssBytes": 1, "currentRssBytes": 1})
+    queued = s2.create_run(["A"])
+    s2.set_engine(queued, "A", state="queued", queued_at=1.0)
     s3 = store_mod.Store(tmp_path)  # a second restart: not requeued again
+    # a job that was only queued was never interrupted: untouched, recovery not spent
+    assert s3.get_run(queued)["engineRuns"]["A"]["state"] == "queued" and queued not in s3.recovered
     assert s3.recovered == []
     a = s3.get_run(run)["engineRuns"]["A"]
     assert a["state"] == "error" and a["error_type"] == "LabRestarted"

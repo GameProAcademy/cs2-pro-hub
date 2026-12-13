@@ -37,6 +37,14 @@ inserções (`events`, marcador `engine A requeued after a lab restart`), e não
 a reescrever o `meta` entre as duas reinicializações. Ele **falha** com o código antigo e passa com o
 novo.
 
+## Ajustes depois da revisão independente
+
+- Só jobs `running` são reenfileirados. Um job que estava apenas `queued` nunca foi interrompido:
+  continua na fila sem gastar a recuperação (revisão M3, teste em `test_api.py`). O caso da
+  autoverificação `69e65d45` acima aconteceu com o código anterior a essa correção.
+- O texto dos eventos citados acima é o do build em que cada caso aconteceu. O código atual registra
+  `engine A requeued after a lab restart (engine A was running; recovery 1)`.
+
 ## Dados
 
 - O SQLite fica em WAL no volume. Todas as escritas passam por um único `RLock` no processo.

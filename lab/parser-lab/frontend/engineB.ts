@@ -161,7 +161,14 @@ export async function runEngineB(
     window.clearInterval(sampler);
     const e = error as { code?: string; stage?: string | null; name?: string };
     const code = e.code ?? e.name ?? "Error";
+    // The SHA-256 of the demo, hashed only after a failure (the Worker is gone by then), so a
+    // failed engine-B-only run still lands in its demo's benchmark group.
+    const demoSha256 = await crypto.subtle
+      .digest("SHA-256", await file.arrayBuffer())
+      .then((d) => [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""))
+      .catch(() => null);
     await finish({
+      demoSha256,
       state: code === "CLIENT_CANCELLED" ? "cancelled" : "error",
       errorType: code,
       wallMs: Math.round(performance.now() - t0),
