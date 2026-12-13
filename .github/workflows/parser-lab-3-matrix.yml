@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DEMO_URL: https://raw.githubusercontent.com/LaihoE/demoparser/d3767705c1dbbd1a3b2fd4cd4be1b2e6fe0c6219/src/parser/test_demo.dem
+  DEMO_URL: https://raw.githubusercontent.com/LaihoE/demoparser/d3767705dc5846d73ed29db50eaeda58778dc934/src/parser/test_demo.dem
   DEMO_SHA256: 84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2
   LAB_TOKEN: ci-only-token
   ROUNDS: "4" # 1 warm-up + 3 measured (5 measured where the job time allows: see the reports)
