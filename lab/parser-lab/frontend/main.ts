@@ -393,6 +393,7 @@ async function runOnce(file: File, engines: string[], options: EngineBOptions, l
   // The interval poll and the final wait loop both render; a slower, older response must never
   // overwrite a newer one (it showed engine A "running" after a cancel in Chrome).
   let failures = 0;
+  let terminalPolls = 0;
   let issued = 0;
   let shown = 0;
   const render = async () => {
@@ -415,7 +416,16 @@ async function runOnce(file: File, engines: string[], options: EngineBOptions, l
       <tr><td>B — este navegador</td><td>${esc(er.B?.state)}</td><td>${esc(local.at(-1) ?? er.B?.stage)}</td><td class="muted">medida ao final</td></tr></table>
       ${(run.comparison as Json | null) ? `<p>Veredito: ${verdict((run.comparison as Json).verdict)}</p>` : ""}`);
     bindRunLinks($("progress"));
-    if (["done", "error", "cancelled"].includes(String(run.state))) finished = true;
+    // A cancelled run turns terminal before engine A's row records the kill: keep polling until
+    // no engine is still active (bounded), so the last view never shows A "running".
+    const busy = Object.values(er).some((r) =>
+      ["pending", "queued", "running"].includes(String(r?.state)),
+    );
+    if (
+      ["done", "error", "cancelled"].includes(String(run.state)) &&
+      (!busy || ++terminalPolls > 10)
+    )
+      finished = true;
   };
   const poll = window.setInterval(() => void render(), 2000);
   const tasks: Promise<unknown>[] = [];
