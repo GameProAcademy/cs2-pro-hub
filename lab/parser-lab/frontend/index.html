@@ -30,6 +30,7 @@
         <button data-tab="dashboard" class="active">Painel</button>
         <button data-tab="upload">Processar demo</button>
         <button data-tab="history">Histórico</button>
+        <button data-tab="benchmarks">Benchmarks</button>
         <button data-tab="isolation">Isolamento</button>
       </nav>
       <section id="tab-dashboard" class="tab"></section>
@@ -40,25 +41,45 @@
           PBDEMS2).
         </p>
         <input id="demo" type="file" accept=".dem" />
+        <button id="public-demo" type="button">
+          Usar a demo pública de teste (60,6 MB, SHA-256 fixado)
+        </button>
+        <div id="file-info" class="muted"></div>
         <fieldset>
           <legend>Motor</legend>
           <label
-            ><input type="radio" name="engine" value="A" /> Parser oficial copiado (Motor A,
-            Railway)</label
+            ><input type="radio" name="engine" value="A" /> Motor A — OFFICIAL ENGINE CLONE
+            (Railway)</label
           >
           <label
-            ><input type="radio" name="engine" value="B" /> Browser Parser (Motor B, este
+            ><input type="radio" name="engine" value="B" /> Motor B — BROWSER ENGINE (este
             navegador)</label
           >
           <label
             ><input type="radio" name="engine" value="AB" checked /> Ambos, com comparação</label
           >
         </fieldset>
+        <fieldset>
+          <legend>Configuração do Motor B (experimentos)</legend>
+          <label
+            >Política de instância WASM
+            <select id="instance-policy">
+              <option value="bounded" selected>bounded (padrão)</option>
+              <option value="fresh">fresh</option>
+              <option value="reuse">reuse</option>
+            </select></label
+          >
+          <label
+            ><input type="checkbox" id="py-gc" /> gc.collect() do Python após cada chamada</label
+          >
+          <label>Repetições <input id="repeat" type="number" min="1" max="5" value="1" /></label>
+        </fieldset>
         <button id="start">Iniciar</button>
         <button id="cancel" disabled>Cancelar</button>
         <div id="progress"></div>
       </section>
       <section id="tab-history" class="tab" hidden></section>
+      <section id="tab-benchmarks" class="tab" hidden></section>
       <section id="tab-isolation" class="tab" hidden></section>
       <section id="detail" hidden></section>
     </main>

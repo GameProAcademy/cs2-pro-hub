@@ -196,6 +196,18 @@ def _chain_compare(ca: dict | None, cb: dict | None) -> dict:
     return out
 
 
+def _demo_sha(doc: dict) -> str | None:
+    value = ((doc.get("hot") or {}).get("demo") or {}).get("sha256")
+    return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) else None
+
+
+def _same_demo_bytes(a: dict, b: dict) -> bool:
+    """Both engines must report a SHA-256 of the bytes they read, and the two must be equal; a
+    missing hash is never 'the same bytes'."""
+    sha_a, sha_b = _demo_sha(a), _demo_sha(b)
+    return sha_a is not None and sha_a == sha_b
+
+
 def compare(a: dict | None, b: dict | None, chain_a: dict | None = None, chain_b: dict | None = None,
             *, salt: str) -> dict:
     if a is None or b is None:
@@ -207,8 +219,11 @@ def compare(a: dict | None, b: dict | None, chain_a: dict | None = None, chain_b
     diffs, leaves = diff_documents(a, b) if ok_a and ok_b else (Counter(), 0)
     classes = classify(diffs)
     chain = _chain_compare(chain_a, chain_b)
+    same_bytes = _same_demo_bytes(a, b) if ok_a and ok_b else None
     if ok_a and ok_b:
-        if classes["gameplay"] or chain.get("status") == "DIFFERENT":
+        if not same_bytes:
+            verdict = "NOT_COMPARABLE"  # different input files: never compared as results
+        elif classes["gameplay"] or chain.get("status") == "DIFFERENT":
             verdict = "DIFFERENT"
         elif chain.get("status") == "EQUAL":
             verdict = "EQUIVALENT"
@@ -230,6 +245,8 @@ def compare(a: dict | None, b: dict | None, chain_a: dict | None = None, chain_b
         "errorTypes": {"A": a.get("error_type"), "B": b.get("error_type")},
         "sameFailure": (not ok_a and not ok_b and a.get("error_type") == b.get("error_type")),
         "leafCellsCompared": leaves,
+        # Both engines must have read exactly the same bytes (SHA-256 each engine computed).
+        "sameDemoBytes": same_bytes,
         "differences": {k: sum(v.values()) for k, v in classes.items()},
         "differencePaths": classes,
         "identity": {"A": (a.get("hot") or {}).get("parser"), "B": (b.get("hot") or {}).get("parser")},

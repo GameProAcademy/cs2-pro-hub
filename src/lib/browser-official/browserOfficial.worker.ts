@@ -282,8 +282,15 @@ async function run(request: OfficialRunRequest) {
       input: request.input === "preload" ? "preload" : "stream",
       memoryBudgetBytes: request.memoryBudgetBytes,
       ...(request.instancePolicy ? { instancePolicy: request.instancePolicy } : {}),
-      ...(request.labGcAfterCall
-        ? { afterCall: () => (globalThis as { gc?: () => void }).gc?.() }
+      ...(request.labGcAfterCall || request.labPyGcAfterCall
+        ? {
+            afterCall: () => {
+              // Laboratory only. Python's collector runs re-entrantly, inside the bridge call
+              // the Python shim made; the JS engine's gc() exists only where it is exposed.
+              if (request.labPyGcAfterCall) py.runPython("import gc as _g; _g.collect()");
+              if (request.labGcAfterCall) (globalThis as { gc?: () => void }).gc?.();
+            },
+          }
         : {}),
     },
     records,

@@ -5,7 +5,7 @@
   "pyodideVersion": "314.0.8",
   "wasmSha256": "bf6e0d34c45a58a4bc02702197335ddfaeda54203630add7e370434c0cffa6bc"
  },
- "cloneDigest": "49876ca99dee08828576f34a4be091e653c9042f4abebf2984b4b997ee1a3ea4",
+ "cloneDigest": "f545f1a9808b0a76b81e59ce8d683f773be9c9c1776ee745a3c5b3a5c4a5eb97",
  "demoparser2": "0.42.2 (native wheel, PyPI)",
  "files": {
   "adapter.py": "6b113c07871140c5f6e596cf4db8a6f48d0d8acf1bd35f4aa49435a34c66abcd",
@@ -28,7 +28,7 @@
   "worker.py": "ba2a259d93cb73b1e2c0c92dc15dd6e19cc7ebff019b6ca4a3b0d86b1f281095"
  },
  "labFiles": {
-  "engine_a/run_engine_a.py": "f80a43bc1859e51d36349d67f863498263a91f6feb7dcdc022b3d320c6873f15",
+  "engine_a/run_engine_a.py": "7701f357082fc6a87f0324f22f8531ae1ac09fe6b7c62a2e2829814677cb19a2",
   "src/lib/browser-official/python/cs2pro_browser_runner.py": "6f1506f347a70199512e984f5c7b5a071cb5f62ff1a21fc66bed8be7722dc0b6"
  },
  "label": "CS2 PRO PARSER LAB \u2014 OFFICIAL ENGINE CLONE",

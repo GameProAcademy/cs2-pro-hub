@@ -244,3 +244,80 @@ ausente (`875ae8b8`), botões da página de aceitação ausentes (`356006f9`).
 
 **Conclusão:** o laboratório está **funcional de ponta a ponta** no Railway para o fluxo
 especificado, com as limitações acima documentadas.
+
+## 13. Laboratório 2.0 (2026-12-13, branch `lab/parser-lab-2-0`, PR Draft #632)
+
+Missão: validação entre navegadores, benchmarks, memória, suspensão, otimizações e benchmark contínuo.
+Detalhes nos documentos próprios:
+
+- [`CROSS_BROWSER_TEST_MATRIX.md`](CROSS_BROWSER_TEST_MATRIX.md)
+- [`PERFORMANCE_BENCHMARKS.md`](PERFORMANCE_BENCHMARKS.md)
+- [`MEMORY_PROFILE.md`](MEMORY_PROFILE.md)
+- [`SUSPENSION_AND_RECOVERY.md`](SUSPENSION_AND_RECOVERY.md)
+- [`OPTIMIZATION_EXPERIMENTS.md`](OPTIMIZATION_EXPERIMENTS.md)
+- [`CONTINUOUS_BENCHMARKS.md`](CONTINUOUS_BENCHMARKS.md)
+
+### Resumo executivo
+
+| Estado         | Itens                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PASS**       | Edge 159: os 13 testes (60 MB) e 3/3 EQUIVALENT em cache112. Chrome 158: equivalência (5/5 EQUIVALENT: 4 em 60 MB, 1 em 112 MB), cancelamento, recuperação, relatórios. Limite de 128 MiB no servidor (128 MiB → 200; +1 → 413) e no navegador. Recuperação de job após troca real de contêiner (2×). Benchmark contínuo por ambiente e configuração. CI do laboratório 4/4 |
+| **PARTIAL**    | Chrome: o desempenho do motor B não é medível nesta máquina (57–384 s; CPU ~4× mais lenta que o Edge no mesmo laço JS). Memória total do navegador: só por capturas do Gerenciador de Tarefas feitas pelo usuário (instantâneas, não picos)                                                                                                                                 |
+| **FAIL**       | nenhum teste funcional. Defeitos encontrados durante a missão e corrigidos: contador de recuperação perdido (`4641c87b`), interface mostrando A "rodando" depois do cancelamento (`860ebd24`), configurações misturadas nos benchmarks (`c853996a`)                                                                                                                         |
+| **BLOCKED**    | demos de ~80, ~100, ~120 MB e perto de 128 MiB (não existem demos reais nesses tamanhos); Firefox (não instalado); leitura automática do Gerenciador de Tarefas (roda elevado)                                                                                                                                                                                              |
+| **NOT TESTED** | máquina de 8 GB; Safari, macOS, Android, iOS; comparação entre duas versões reais de motor (só existe uma versão de cada)                                                                                                                                                                                                                                                   |
+| Melhorou       | robustez da recuperação; benchmarks separados por configuração; a interface não mostra mais estado desatualizado                                                                                                                                                                                                                                                            |
+| Piorou         | nada medido                                                                                                                                                                                                                                                                                                                                                                 |
+| Otimizações    | `gc.collect`, `fresh` e `reuse` medidos; nenhuma adotada (ganho < 10% ou pior). Sub-worker e COOP/COEP analisados e não prototipados                                                                                                                                                                                                                                        |
+
+Equivalência de resultados **não** significa prontidão para produção. O Browser Parser continua
+desligado para jogadores. Nada do laboratório foi publicado na plataforma oficial.
+
+### Produção intacta (verificado às 14:20 UTC)
+
+- deployment de produção `c372485e` (commit `4f7466e`, 2026-11-25) continua SUCCESS e é o mais
+  recente do projeto `CS2 Pro Parser Worker`;
+- main em `f5e774a0`;
+- PRs #604, #612, #619, #625, #629, #630 e #631 abertos, em Draft e sem merge;
+- nenhuma variável de produção foi lida nem alterada;
+- a janela pública de aceitação **não** foi reaberta.
+
+### Custo
+
+Fatura do workspace no dia 13: uso de US$ 2,28 no início da missão e US$ 2,31 às 14:05 UTC
+(+US$ 0,03). A cobrança continua em US$ 5,00 (o mínimo do plano Hobby), com projeção de US$ 5,00.
+Nenhuma mudança de plano.
+
+### Revisão independente (somente leitura) e correções
+
+Um revisor separado, que não escreveu o código, leu `git diff ff4e5593..HEAD` e rodou os testes
+(55 passaram). Achados e destino:
+
+| Achado                                                                                                                 | Severidade | Destino                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| B1: execuções B com falha ficavam sem versão e, no caso só B, sem SHA da demo; a taxa de sucesso por versão nunca caía | importante | corrigido (`74e6c274`): versão inferida do mesmo build (marcada `engineVersionSource`); SHA calculado na página depois da falha; teste |
+| M1: NOT_COMPARABLE com os dois motores bem-sucedidos não contava como regressão                                        | menor      | corrigido; teste                                                                                                                       |
+| M2: dois hashes ausentes contavam como "mesmos bytes"                                                                  | menor      | corrigido: os dois precisam ser hexadecimais de 64 caracteres e iguais; teste                                                          |
+| M3: jobs só enfileirados gastavam a recuperação numa reinicialização                                                   | menor      | corrigido: só `running` volta à fila; teste                                                                                            |
+| M4: o JSON do resultado de A era carregado no processo da API só para ler o mapa                                       | menor      | corrigido: o mapa vem da comparação                                                                                                    |
+| M5: o Cancelar podia atingir a rodada errada                                                                           | menor      | corrigido: o espaço da execução é criado antes do `POST`                                                                               |
+| M6: a espera final podia ficar presa se a API parasse de responder                                                     | menor      | corrigido: para depois de 30 falhas seguidas                                                                                           |
+| N1: `environment_id` muda com cada versão do navegador; `compare` lê as 5.000 linhas mais recentes                     | nit        | mantido de propósito: navegadores diferentes são ambientes diferentes. Documentado                                                     |
+| N2: a demo pública podia falhar sem aviso; `wasm_sha256` de B é o pin, não um hash medido                              | nit        | aviso de falha corrigido; a origem do pin está documentada                                                                             |
+| N3: o texto do evento citado nos documentos é o de um build antigo                                                     | nit        | anotado em `SUSPENSION_AND_RECOVERY.md`                                                                                                |
+
+Verificado limpo pelo revisor:
+
+- as rotas novas passam pelo guarda de token;
+- nenhum token aparece em linhas de benchmark, logs ou relatórios;
+- os valores interpolados na interface passam por `esc()`;
+- sem `labPyGcAfterCall`, o comportamento do browser-official é o mesmo de antes.
+
+Depois das correções:
+
+- 57 testes Python;
+- vitest do browser-official 40/40;
+- `tsc` e ESLint sem erros;
+- CI do laboratório verde em `d3868885`;
+- no Edge, pela URL publicada, `66da3560` foi cancelada com a interface final correta, e `f556094c`
+  deu EQUIVALENT (A 39,1 s, B 52,0 s).

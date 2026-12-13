@@ -15,7 +15,8 @@ def doc(identity, kills=1):
     return {"schema": "s", "ok": True, "timings_ms": {"parse": 1},
             "hot": {"parser": dict(identity), "players": players, "rounds": [{"winner_side": "T"}],
                     "combat_events": events, "utility_events": [{"type": "flashbang_detonate"}],
-                    "objective_events": [], "quality": {}, "header": {"map": "de_test"}},
+                    "objective_events": [], "quality": {}, "header": {"map": "de_test"},
+                    "demo": {"sha256": "d" * 64}},
             "hot_measurements": {"hot_payload_bytes": 100 + len(identity["revision"])},
             "digests": {"prepared_evidence": {"manifest": {"parser_revision": {"$sha256": identity["revision"]}},
                                               "rows": {"$sha256": "same"}}}}
@@ -73,3 +74,19 @@ def test_fingerprint_ignores_identity_but_not_gameplay():
     fa, fb = c.fingerprint(doc(IDENT_A)), c.fingerprint(doc(IDENT_B))
     assert fa["hotSections"] == fb["hotSections"] and fa["rawAndParse"] == fb["rawAndParse"]
     assert c.fingerprint(doc(IDENT_A, kills=2))["hotSections"] != fa["hotSections"]
+
+
+def test_different_input_bytes_are_never_compared_as_results():
+    a, b = doc(IDENT_A), doc(IDENT_B)
+    a["hot"]["demo"] = {"sha256": "a" * 64}
+    b["hot"]["demo"] = {"sha256": "b" * 64}
+    r = c.compare(a, b, chain(), chain(), salt="s")
+    assert r["verdict"] == "NOT_COMPARABLE" and r["sameDemoBytes"] is False
+
+
+def test_missing_demo_hashes_are_never_the_same_bytes():
+    a, b = doc(IDENT_A), doc(IDENT_B)
+    a["hot"].pop("demo", None)
+    b["hot"].pop("demo", None)
+    r = c.compare(a, b, chain(), chain(), salt="s")
+    assert r["verdict"] == "NOT_COMPARABLE" and r["sameDemoBytes"] is False

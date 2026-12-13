@@ -229,3 +229,61 @@ def test_acceptance_browser_upload_accepts_only_the_pinned_demo(client, monkeypa
     # a larger body than the pinned size is cut off before it is stored
     s_key = {"X-Lab-Acceptance-Key": s2["key"]}
     assert anon.put(f"/api/runs/{s2['id']}/demo", content=good + b"x", headers=s_key).status_code == 409
+
+
+def test_engine_b_only_run_takes_the_demo_hash_from_engine_b_and_records_a_benchmark(client):
+    c, app = client
+    run = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run}/engine-b/start")
+    doc = _runner_doc()
+    doc["hot"]["demo"] = {"sha256": "ab" * 32}
+    doc["hot"]["parser"] = {"revision": "browser-official:test"}
+    c.put(f"/api/runs/{run}/engine-b/result", content=gzip.compress(json.dumps(doc).encode()))
+    c.post(f"/api/runs/{run}/engine-b/finish", json={
+        "state": "done", "wallMs": 5000, "peakMemoryBytes": 123, "identity": {"revision": "browser-official:test"},
+        "browser": {"brand": "Google Chrome", "version": "158.0", "platform": "Windows", "hardwareConcurrency": 20},
+        "instancePolicy": "bounded", "pyGcAfterCall": False, "pyodideHeapBytes": 100,
+        "memory": {"maxWasmInstanceBytes": 23}})
+    assert c.get(f"/api/runs/{run}").json()["run"]["demo_sha256"] == "ab" * 32
+    rows = c.get("/api/benchmarks").json()["rows"]
+    assert rows[0]["engine"] == "B" and rows[0]["engine_version"] == "browser-official:test"
+    assert rows[0]["environment"]["browser"] == "Google Chrome"
+    assert rows[0]["memory"]["maxWasmInstanceBytes"] == 23 and rows[0]["memory"]["pyodideHeapBytes"] == 100
+    summary = c.get("/api/benchmarks/summary").json()
+    assert summary["groups"][0]["wallMs"]["median"] == 5000
+    assert c.get("/api/benchmarks/compare?base=x&head=y").json()["pairs"] == []
+    # a failed B-only run of the same build: same version (inferred) and same demo group
+    run2 = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+    c.post(f"/api/runs/{run2}/engine-b/start")
+    c.post(f"/api/runs/{run2}/engine-b/finish", json={
+        "state": "error", "errorType": "CLIENT_TIMEOUT", "demoSha256": "ab" * 32,
+        "browser": {"brand": "Google Chrome", "version": "158.0", "platform": "Windows", "hardwareConcurrency": 20},
+        "instancePolicy": "bounded", "pyGcAfterCall": False})
+    failed = [r for r in c.get("/api/benchmarks").json()["rows"] if r["run_id"] == run2][0]
+    assert failed["engine_version"] == "browser-official:test" and failed["demo_sha256"] == "ab" * 32
+    assert failed["memory"]["engineVersionSource"].startswith("inferida")
+    group = c.get("/api/benchmarks/summary").json()["groups"]
+    assert len(group) == 1 and group[0]["runs"] == 2 and group[0]["errors"] == 1
+
+
+def test_interrupted_engine_a_job_is_requeued_once(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_DATA_DIR", str(tmp_path))
+    import store as store_mod
+
+    s = store_mod.Store(tmp_path)
+    run = s.create_run(["A"])
+    (s.run_dir(run) / "demo.dem").write_bytes(b"PBDEMS2\0")
+    s.set_engine(run, "A", state="running")
+    s2 = store_mod.Store(tmp_path)  # a restart
+    assert s2.recovered == [run]
+    assert s2.get_run(run)["engineRuns"]["A"]["state"] == "queued"
+    # the worker rewrites meta while it samples memory (this erased the counter before)
+    s2.set_engine(run, "A", state="running", meta={"sampledPeakRssBytes": 1, "currentRssBytes": 1})
+    queued = s2.create_run(["A"])
+    s2.set_engine(queued, "A", state="queued", queued_at=1.0)
+    s3 = store_mod.Store(tmp_path)  # a second restart: not requeued again
+    # a job that was only queued was never interrupted: untouched, recovery not spent
+    assert s3.get_run(queued)["engineRuns"]["A"]["state"] == "queued" and queued not in s3.recovered
+    assert s3.recovered == []
+    a = s3.get_run(run)["engineRuns"]["A"]
+    assert a["state"] == "error" and a["error_type"] == "LabRestarted"
