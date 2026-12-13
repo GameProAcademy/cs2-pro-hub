@@ -1,0 +1,82 @@
+{
+ "browserPins": {
+  "bindingSha256": "b3e99c939bb1ae1cc9e73cb96bdb903afd8f5068aa63dd49640016eff29ac919",
+  "pyodideHeapCapPatchSha256": "3314f0a57a81cee66636561cf29d455cb253d7bcbc9acaa23230627b8f2dfeca",
+  "pyodideVersion": "314.0.8",
+  "wasmSha256": "bf6e0d34c45a58a4bc02702197335ddfaeda54203630add7e370434c0cffa6bc"
+ },
+ "cloneDigest": "49876ca99dee08828576f34a4be091e653c9042f4abebf2984b4b997ee1a3ea4",
+ "demoparser2": "0.42.2 (native wheel, PyPI)",
+ "files": {
+  "adapter.py": "6b113c07871140c5f6e596cf4db8a6f48d0d8acf1bd35f4aa49435a34c66abcd",
+  "app.py": "9c670c73c3384d642e6c6cb37c6315b691ab7e64219eb51a42c353543b2af1bf",
+  "capability_catalog.py": "0f12fc80a2f2e9fac50204421f6750d1a5ebad008a35219bac3eedf8fd768f84",
+  "demo_integrity.py": "d9013d1bac85f7ee3aab4a0e5a301909e4bd7da7aa331620e76b051391f26672",
+  "errors.py": "4cd1a25447663d330f8b4fb55f5703747c60822234b8b7231d5fe2b2bacd8bd7",
+  "forensic_audit.py": "6fc939daa92b7e956ea440d8421b98769cc77ba9d3ab45732dd75ca444e5beb1",
+  "h3e91_execution.py": "de6adfe2b2b81e9c33f842851f2f527f42059eaf9f748d3bb8a5831315e1a29b",
+  "hot_payload.py": "ea2862013baa7d197ddfde5e6a5d08b69289aec42066617952f9409d17b34ba2",
+  "parser.py": "55afaf2c57ac722af943dacc8e633875941c43f4b1e3e6d55dbf77dce64d676e",
+  "parser_child.py": "f5ced52e3eb1b9b94a00097a945391f289bce01467b2129931444beb581ea219",
+  "parser_isolated.py": "6639fb2133b4d7afb7cd9d5033aba0c0a89482159be63816829d5d13bc3ba4fb",
+  "raw_artifact.py": "212f786805a1ce22bf49a361bcb9a80a15c330dd99de09767614296f72a27700",
+  "raw_evidence.py": "157da8884e1e69add912ca21e23c07981b58adc0ce3866a3c8fe73f24525cba0",
+  "requirements.txt": "31748185ae161c5c54fcc4823932ed4e7ab635d4451e43e13e79a484b0b06c78",
+  "runtime_evidence.py": "24e8618617e63396dda9d467b555f50af44bc60f21ba31ff78f772792b3ae114",
+  "settings.py": "97b9c817f0409afb841a1b8cfef7406cbde07202da073dfd0c216428eeae15c1",
+  "trajectory.py": "2c006e9711a398a1404abe1bca3be062a3d452237242be2ca8aebb02f6122fd7",
+  "worker.py": "ba2a259d93cb73b1e2c0c92dc15dd6e19cc7ebff019b6ca4a3b0d86b1f281095"
+ },
+ "labFiles": {
+  "engine_a/run_engine_a.py": "f80a43bc1859e51d36349d67f863498263a91f6feb7dcdc022b3d320c6873f15",
+  "src/lib/browser-official/python/cs2pro_browser_runner.py": "6f1506f347a70199512e984f5c7b5a071cb5f62ff1a21fc66bed8be7722dc0b6"
+ },
+ "label": "CS2 PRO PARSER LAB \u2014 OFFICIAL ENGINE CLONE",
+ "packages": [
+  "annotated-types==0.8.0",
+  "anyio==4.16.0",
+  "certifi==2026.11.20",
+  "click==8.5.1",
+  "demoparser2==0.42.2",
+  "fastapi==0.115.6",
+  "h11==0.16.0",
+  "httpcore==1.0.9",
+  "httptools==0.9.0",
+  "httpx==0.28.1",
+  "idna==3.20",
+  "numpy==2.5.5",
+  "pandas==3.1.1",
+  "polars==2.2.0",
+  "polars-runtime-32==2.2.0",
+  "pyarrow==26.0.1",
+  "pydantic==2.14.4",
+  "pydantic_core==2.50.5",
+  "python-dateutil==4.0.0",
+  "python-dotenv==1.2.4",
+  "PyYAML==6.0.4",
+  "starlette==0.41.3",
+  "tqdm==4.70.1",
+  "typing-inspection==0.4.5",
+  "typing_extensions==4.16.0",
+  "tzdata==2026.6",
+  "uvicorn==0.34.0",
+  "uvloop==0.23.0",
+  "watchfiles==1.3.0",
+  "websockets==17.4"
+ ],
+ "processing": {
+  "boundary": "parser_isolated.parse_demo_file_isolated (official child process)",
+  "evidence": "raw_evidence.prepare_evidence",
+  "hot": "hot_payload.build_hot_payload",
+  "uploadId": "browser-local (placeholder shared with engine B)"
+ },
+ "python": {
+  "baseImage": "docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b",
+  "version": "3.12.16"
+ },
+ "schema": "cs2pro.parser-lab-engine-a-manifest/1",
+ "sourceCommit": "4f7466ec448ed5736ca337224890cd56aae10b85",
+ "sourceDeployment": "c372485e-b6b4-4209-8c6b-c4d16678b52d",
+ "sourceDirectory": "services/cs2-demo-parser",
+ "sourceRepo": "GameProAcademy/cs2-pro-hub"
+}

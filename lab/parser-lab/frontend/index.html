@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>CS2 PRO PARSER LAB</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>CS2 PRO PARSER LAB</h1>
+      <p class="banner">
+        Ambiente EXPERIMENTAL e independente. Nenhum resultado é enviado à plataforma oficial, e
+        nada aqui é admissível em produção.
+      </p>
+    </header>
+    <section id="auth" hidden>
+      <h2>Acesso</h2>
+      <p>
+        Informe o token do laboratório (variável <code>LAB_ACCESS_TOKEN</code> do serviço no
+        Railway).
+      </p>
+      <input id="token" type="password" autocomplete="off" placeholder="token do laboratório" />
+      <button id="save-token">Entrar</button>
+      <p id="auth-error" class="error"></p>
+    </section>
+    <main id="app" hidden>
+      <nav>
+        <button data-tab="dashboard" class="active">Painel</button>
+        <button data-tab="upload">Processar demo</button>
+        <button data-tab="history">Histórico</button>
+        <button data-tab="isolation">Isolamento</button>
+      </nav>
+      <section id="tab-dashboard" class="tab"></section>
+      <section id="tab-upload" class="tab" hidden>
+        <h2>Processar demo</h2>
+        <p>
+          Limite oficial mantido: 128 MiB. Formato: demo CS2 (<code>.dem</code>, assinatura
+          PBDEMS2).
+        </p>
+        <input id="demo" type="file" accept=".dem" />
+        <fieldset>
+          <legend>Motor</legend>
+          <label
+            ><input type="radio" name="engine" value="A" /> Parser oficial copiado (Motor A,
+            Railway)</label
+          >
+          <label
+            ><input type="radio" name="engine" value="B" /> Browser Parser (Motor B, este
+            navegador)</label
+          >
+          <label
+            ><input type="radio" name="engine" value="AB" checked /> Ambos, com comparação</label
+          >
+        </fieldset>
+        <button id="start">Iniciar</button>
+        <button id="cancel" disabled>Cancelar</button>
+        <div id="progress"></div>
+      </section>
+      <section id="tab-history" class="tab" hidden></section>
+      <section id="tab-isolation" class="tab" hidden></section>
+      <section id="detail" hidden></section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

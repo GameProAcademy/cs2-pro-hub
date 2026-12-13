@@ -1,0 +1,96 @@
+# CS2 PRO PARSER LAB — laboratory-only checks. Never deploys, never publishes, never touches
+# production. Runs only for changes under lab/parser-lab (and on manual dispatch).
+name: Parser Lab (experimental)
+
+on:
+  pull_request:
+    paths:
+      - "lab/parser-lab/**"
+      - ".github/workflows/parser-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parser-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Lab unit, integration, comparator, isolation and provenance tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0 # provenance: the clone is compared with the deployed commit
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12" # the image pins 3.12.16 (production base digest)
+      - name: Install the exact production packages (dependency check)
+        run: |
+          python -m pip install --no-deps -r lab/parser-lab/requirements.lock.txt
+          python -m pip install pytest==8.4.2
+          python -m pip check
+      - name: Provenance — manifest current, clone byte-identical to 4f7466ec
+        run: python lab/parser-lab/tools/make_manifest.py --check
+      - name: Tests
+        working-directory: lab/parser-lab/tests
+        run: python -m pytest -q
+
+  build:
+    name: Frontend (engine B) and contract-chain build, asset pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build in an isolated tree (same steps as the Dockerfile web stage)
+        run: |
+          mkdir -p /tmp/w && cd /tmp/w
+          echo '{"name":"parser-lab-build","private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund vite@8.1.5 esbuild@0.28.2 pyodide@314.0.8 zod@3.25.76
+          cp -r "$GITHUB_WORKSPACE/src" "$GITHUB_WORKSPACE/lab" .
+          mkdir -p services scripts/browser-official
+          cp -r "$GITHUB_WORKSPACE/services/cs2-demo-parser" services/
+          cp -r "$GITHUB_WORKSPACE/scripts/browser-official/artifact" "$GITHUB_WORKSPACE/scripts/browser-official/contractAdapter.ts" scripts/browser-official/
+          NODE_ENV=development node_modules/.bin/vite build --config lab/parser-lab/frontend/vite.config.mjs
+          node lab/parser-lab/comparator/build.mjs
+          python3 lab/parser-lab/tools/verify_frontend_assets.py . lab/parser-lab/frontend/dist
+
+  secrets:
+    name: Secret scan of the lab tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: No credentials committed under lab/parser-lab
+        run: |
+          set -e
+          if grep -rInE '(eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|LAB_ACCESS_TOKEN=[^ "$]+)' \
+               --exclude-dir=vendor --exclude-dir=official lab/parser-lab; then
+            echo "possible secret committed in the lab tree"; exit 1
+          fi
+          echo "no secret patterns found"
+
+  image:
+    name: Docker image build (not pushed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build the lab image from the repository root
+        run: docker build -f lab/parser-lab/Dockerfile -t parser-lab:ci .
+      - name: Smoke test (health, token enforcement, isolation without network probes)
+        run: |
+          docker run -d --name lab -e LAB_ACCESS_TOKEN=ci-token -e LAB_SELFTEST=0 -p 8080:8080 parser-lab:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8080/api/health && break; sleep 2; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/status)" = 401
+          curl -fsS -H 'X-Lab-Token: ci-token' 'localhost:8080/api/isolation?network=false' | tee /tmp/iso.json
+          grep -q '"status":"PASS"' /tmp/iso.json
+          curl -fsS -H 'X-Lab-Token: ci-token' localhost:8080/api/version
+          curl -fsS localhost:8080/ | grep -q "CS2 PRO PARSER LAB"
+          docker logs lab | tail -20
+      - name: Container logs
+        if: always()
+        run: docker logs lab 2>&1 | tail -60 || true

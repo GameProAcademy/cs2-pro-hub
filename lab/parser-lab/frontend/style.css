@@ -1,0 +1,136 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0f1115;
+  color: #e6e6e6;
+}
+body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+h1 {
+  margin: 0 0 4px;
+  letter-spacing: 0.04em;
+}
+.banner {
+  background: #4a2b00;
+  border: 1px solid #c77d00;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+button {
+  background: #222733;
+  color: #e6e6e6;
+  border: 1px solid #3a4152;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button.active,
+button:hover:not(:disabled) {
+  border-color: #6aa0ff;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+input[type="password"],
+input[type="file"] {
+  padding: 6px;
+}
+fieldset {
+  border: 1px solid #3a4152;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+fieldset label {
+  display: block;
+  margin: 4px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0 16px;
+  font-size: 14px;
+}
+th,
+td {
+  border-bottom: 1px solid #2a2f3b;
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: #9aa4b8;
+  font-weight: 600;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.card {
+  background: #171a21;
+  border: 1px solid #2a2f3b;
+  border-radius: 8px;
+  padding: 12px;
+}
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.ok {
+  color: #6fdc8c;
+}
+.bad {
+  color: #ff6b6b;
+}
+.warn {
+  color: #ffcc66;
+}
+.muted {
+  color: #8a93a6;
+}
+.error {
+  color: #ff6b6b;
+}
+code,
+pre {
+  background: #171a21;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+pre {
+  padding: 8px;
+  overflow: auto;
+  max-height: 320px;
+}
+.verdict {
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.verdict.EQUIVALENT {
+  background: #12391f;
+  color: #6fdc8c;
+}
+.verdict.DIFFERENT,
+.verdict.FAILED {
+  background: #3d1616;
+  color: #ff6b6b;
+}
+.verdict.INCOMPLETE,
+.verdict.NOT_COMPARABLE {
+  background: #3d3216;
+  color: #ffcc66;
+}
+a {
+  color: #8ab4ff;
+}
