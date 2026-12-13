@@ -9,23 +9,27 @@ Convenção: **comprovado** = há evidência citada; **não comprovado** = falta
 
 ## 1. Resumo por critério de conclusão
 
-| Critério                          | Estado                                     | Evidência                                                                                                                                                                                              |
-| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Projeto experimental criado       | **PASS**                                   | projeto `cs2-pro-parser-lab`, separado do projeto de produção `CS2 Pro Parser Worker`                                                                                                                  |
-| Serviços instalados               | **PASS**                                   | 1 serviço (API + fila + motor A + comparador + frontend), justificativa no README; deployment `6b2e1a76` SUCCESS (commit `9cb38f74`)                                                                   |
-| Worker copiado funcionando        | **PASS**                                   | autoteste no Railway em 3 deployments (seção 3)                                                                                                                                                        |
-| Browser Parser integrado          | **PASS local / PARCIAL no Railway**        | ponta a ponta pelo app do laboratório em Chrome headless (seção 4); no Railway o bundle está publicado (HTML conferido), mas a execução do motor B pela URL implantada não foi feita por mim (seção 7) |
-| Frontend acessível                | **PASS**                                   | `GET /` público devolve a página "CS2 PRO PARSER LAB" com o aviso de experimental; `/api/health` público; o resto da API exige token                                                                   |
-| Upload funcionando                | **PASS local / não comprovado no Railway** | upload real de 60 e 112 MB no app local; no Railway o motor A recebeu a demo pelo autoteste (download), não pelo upload do navegador                                                                   |
-| Os dois motores executam uma demo | **PASS**                                   | motor A no Railway e motor B no Chrome (e no Node) sobre a mesma demo pública: impressões digitais idênticas (seção 5)                                                                                 |
-| Comparador funcionando            | **PASS**                                   | EQUIVALENT (test60, cache112), NOT_COMPARABLE com mesma falha (demo truncada), cancelamento (seção 4)                                                                                                  |
-| Relatórios gerados                | **PASS (local)**                           | `report.json` + `report.md` por execução; no Railway os relatórios exigem uma comparação A+B pela URL (seção 7)                                                                                        |
-| Testes de isolamento              | **PASS**                                   | autoteste no Railway: variáveis PASS, produção responde **HTTP 401** à credencial do lab, rede privada de produção não resolve; testes estáticos; CI                                                   |
-| Documentação completa             | **PASS**                                   | `README.md`, `PHASE0_INVENTORY.md`, este relatório                                                                                                                                                     |
-| Custos documentados               | **PASS**                                   | seção 6                                                                                                                                                                                                |
-| Produção intacta                  | **PASS**                                   | seção 8                                                                                                                                                                                                |
+| Critério                          | Estado   | Evidência                                                                                                                                                                                           |
+| --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Projeto experimental criado       | **PASS** | projeto `cs2-pro-parser-lab`, separado do projeto de produção `CS2 Pro Parser Worker`                                                                                                               |
+| Serviços instalados               | **PASS** | 1 serviço (API + fila + motor A + comparador + frontend), justificativa no README; deployment `1c9895f1` SUCCESS (commit `356006f9`)                                                                |
+| Worker copiado funcionando        | **PASS** | autoteste no Railway em 5 deployments (seção 3) e execução pela URL publicada (seção 10)                                                                                                            |
+| Browser Parser integrado          | **PASS** | pela URL publicada, no navegador embutido do app Claude desktop (Chromium 156, Windows x64): EQUIVALENT na demo completa, NOT_COMPARABLE com a mesma falha na truncada (seção 10)                   |
+| Frontend acessível                | **PASS** | `GET /` público devolve a página "CS2 PRO PARSER LAB" com o aviso de experimental; `/api/health` público; o resto da API exige token                                                                |
+| Upload funcionando                | **PASS** | upload real pelo navegador para o Railway (`PUT /api/runs/<id>/demo`): 60.601.900 B em 3,7 s e 30.300.950 B em 1,9 s, SHA-256 conferido no servidor; arquivo não fixado recusado com 422 (seção 10) |
+| Os dois motores executam uma demo | **PASS** | motor A no Railway e motor B no Chrome (e no Node) sobre a mesma demo pública: impressões digitais idênticas (seção 5)                                                                              |
+| Comparador funcionando            | **PASS** | EQUIVALENT (test60, cache112), NOT_COMPARABLE com mesma falha (demo truncada), cancelamento (seção 4)                                                                                               |
+| Relatórios gerados                | **PASS** | no Railway: `report.md` e `report.json` HTTP 200 para as duas execuções (seção 10); local: seção 4                                                                                                  |
+| Testes de isolamento              | **PASS** | autoteste no Railway: variáveis PASS, produção responde **HTTP 401** à credencial do lab, rede privada de produção não resolve; testes estáticos; CI                                                |
+| Documentação completa             | **PASS** | `README.md`, `PHASE0_INVENTORY.md`, este relatório                                                                                                                                                  |
+| Custos documentados               | **PASS** | seção 6                                                                                                                                                                                             |
+| Produção intacta                  | **PASS** | seção 8                                                                                                                                                                                             |
+| Limite de 128 MiB                 | **PASS** | navegador: `CLIENT_DEMO_TOO_LARGE` para 128 MiB + 1; servidor: `413 DEMO_SIZE_OUT_OF_RANGE`; `maxDemoBytes = 134217728` (seção 10)                                                                  |
+| Suspensão e retomada              | **PASS** | dorme ~10 min após a última requisição, acorda na requisição seguinte em ~2 s, dados do volume preservados (seção 11)                                                                               |
 
-## 2. CI do laboratório (workflow `parser-lab.yml`, PR #631, commit `9cb38f74`)
+## 2. CI do laboratório (workflow `parser-lab.yml`, PR #631)
+
+Último commit de código `356006f9`: os 4 jobs **success** (testes 151049250737, build 151049250930, imagem 151049250965, segredos 151049250994), 47 testes. Tabela abaixo: commit `9cb38f74`.
 
 | Job                                                               | Resultado                  | Conteúdo                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,7 +113,7 @@ quando ocioso. Não foi contratado nada; nada foi ativado fora do plano existent
 uso na conta: um limite valeria para o workspace inteiro, produção incluída, e por isso não foi
 configurado.
 
-## 7. Não comprovado / bloqueios
+## 7. Não comprovado / bloqueios (situação em 2026-12-13 02:00; ver seção 12 para o estado atual)
 
 1. **Execução do motor B pela URL implantada.** A página precisa do token do laboratório. Digitar
    tokens em campos de navegador é uma ação que não executo. A alternativa, uma janela pública de
@@ -137,7 +141,7 @@ configurado.
 - `main`, #604, #612, #619, #625, #629 e #630 não foram alterados. O PR #631 é Draft, com base em
   #630, e não deve receber merge.
 
-## 9. Como completar a aceitação pela URL implantada (ação do proprietário)
+## 9. Como repetir a aceitação pela URL implantada
 
 Opção A, com o token: abrir `https://parser-lab-lab.up.railway.app`, colar o token (Railway →
 `cs2-pro-parser-lab` → `parser-lab` → Variables → `LAB_ACCESS_TOKEN`), aba "Processar demo",
@@ -145,3 +149,98 @@ escolher uma demo ≤ 128 MiB, "Ambos", Iniciar.
 
 Opção B, janela pública de aceitação: definir no serviço `LAB_ACCEPTANCE_UNTIL=<epoch daqui a
 poucas horas>`, abrir `/acceptance.html` e executar os dois botões. Depois, remover a variável.
+
+## 10. Aceitação pela URL publicada (2026-12-13, autorizada pelo proprietário)
+
+Janela pública temporária: `LAB_ACCESS_TOKEN` não foi usado nem exibido. `LAB_ACCEPTANCE_UNTIL =
+1797182769` (2026-12-13 17:26 UTC, 6 h menos 2 min a partir da definição), `LAB_ACCEPTANCE_MAX_RUNS = 6`.
+Execução no navegador embutido do app Claude desktop (Electron): **Chromium 156.0.8078.129, Windows NT 10.0
+x64, 20 núcleos lógicos, 16 GB** (dados informados pelo próprio navegador). Página:
+`/acceptance.html`. Deployment `85932c8e` (commit `356006f9`).
+
+Garantias do servidor (código em `server/acceptance.py` e `server/app.py`, testadas em
+`tests/test_api.py`):
+
+- a janela é conferida **no servidor** a cada requisição (`acceptance.window_open()`, relógio do
+  servidor contra `LAB_ACCEPTANCE_UNTIL`), e a chave de cada execução deixa de valer quando a
+  janela fecha;
+- só a demo pública fixada entra: o upload de uma execução de aceitação só é mantido se o SHA-256
+  e o tamanho forem os fixados; qualquer outro arquivo é apagado e recusado (`422
+ACCEPTANCE_DEMO_MISMATCH`). Um arquivo maior é cortado antes de ser gravado (`413`);
+- a chave de uma execução abre apenas o upload, as rotas do motor B e a leitura dessa execução e
+  dos relatórios dela.
+
+### Resultados
+
+| Teste                                                                            | Resultado                                                                                                                                     | Evidência                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Demo completa (60.601.900 B), motores A + B                                      | **EQUIVALENT**                                                                                                                                | execução `2f4a4207…`: gameplay 0, identity 6, environment 13, 214.574 células; os 9 domínios iguais; cadeia oficial **EQUAL** (canonicalMatch `b0c47304…`, canonicalRounds, canonicalEvents, integrity, metrics `97a2e38d…` iguais nos dois motores)    |
+| — download da demo pública pelo navegador                                        | 3.877 ms, SHA-256 conferido no navegador                                                                                                      | log da página                                                                                                                                                                                                                                           |
+| — upload navegador → Railway                                                     | HTTP 200, 3.720 ms no cliente (3.402 ms no servidor), SHA-256 do servidor `84a1a419…`                                                         | log da página + log do Railway `PUT /api/runs/2f4a…/demo 200`                                                                                                                                                                                           |
+| — motor A (Railway)                                                              | done, 43,4 s, 51,7 s CPU, pico 1.003.065.344 B                                                                                                | escopo "servidor do laboratório (Railway)"                                                                                                                                                                                                              |
+| — motor B (navegador)                                                            | done, 48,2 s; heap Python 736.493.568 B, maior instância WASM 219.283.456 B, estimativa 955.777.024 B; 14 chamadas; estágios até RUN em 7,1 s | escopo "navegador do operador (não é o Railway)"                                                                                                                                                                                                        |
+| — resultado do motor B → Railway                                                 | `PUT …/engine-b/result 200`, 429.795 B gzip                                                                                                   | log do Railway                                                                                                                                                                                                                                          |
+| — comparação e relatórios                                                        | comparação em 735 ms; `report.md` 200 (2.697 B), `report.json` 200                                                                            | página + log do Railway                                                                                                                                                                                                                                 |
+| — total                                                                          | 57,2 s do clique ao veredito                                                                                                                  | página                                                                                                                                                                                                                                                  |
+| Demo truncada a 50% (30.300.950 B)                                               | **NOT_COMPARABLE**, `sameFailure: true`                                                                                                       | execução `109a5f71…`: A `CorruptedDemoError` (2,0 s), B `CLIENT_DEMO_CORRUPTED` → `CorruptedDemoError` (4,8 s); upload 200 em 1,9 s, SHA `1bc96541…`; relatórios 200                                                                                    |
+| Teste negativo: arquivo que não é a demo fixada (mesmo tamanho, 1 byte alterado) | **recusado**                                                                                                                                  | execução `02f3d1ca…`: `PUT …/demo` **422 ACCEPTANCE_DEMO_MISMATCH**; arquivo apagado                                                                                                                                                                    |
+| Limite de 128 MiB                                                                | **mantido**                                                                                                                                   | navegador: arquivo de 134.217.729 B → `CLIENT_DEMO_TOO_LARGE`; servidor: `413 DEMO_SIZE_OUT_OF_RANGE`; `maxDemoBytes = officialLimitBytes = 134217728`                                                                                                  |
+| Rotas protegidas durante a janela, sem token                                     | **401 em todas**                                                                                                                              | `GET /api/status`, `/api/runs`, `/api/version`, `/api/isolation`, `/api/events`, `POST /api/runs`, `GET/DELETE /api/runs/<run>`, `GET …/report.json`, `POST …/cancel`, `PUT …/demo`; chave errada → 401; `/api/health` e `/api/acceptance/status` → 200 |
+| Token exposto?                                                                   | **não**                                                                                                                                       | nenhuma cadeia com formato de token (43 caracteres URL-safe) na resposta de `/api/acceptance/status` (22.952 B), na página ou no bundle; a resposta cita só o NOME `LAB_ACCESS_TOKEN` na lista de variáveis do teste de isolamento                      |
+
+A mesma demo, em execuções separadas, dá a mesma impressão digital no Railway (autoteste) e no
+navegador (seção 5). Nas execuções pela URL, os digests da cadeia oficial dos dois motores são os
+mesmos da seção 5.
+
+### Encerramento da janela
+
+- `LAB_ACCEPTANCE_UNTIL` e `LAB_ACCEPTANCE_MAX_RUNS` foram **removidas** do serviço. As variáveis
+  que restam são `LAB_ACCESS_TOKEN`, `LAB_DATA_DIR`, `LAB_DEMO_RETENTION_HOURS`,
+  `LAB_ENGINE_A_CONCURRENCY`, `LAB_ENGINE_A_TIMEOUT_SECONDS`, `LAB_RESULT_RETENTION_DAYS`, `PORT` e
+  `RAILWAY_DOCKERFILE_PATH` (Railway `describe-service`).
+- Novo deployment `1c9895f1` SUCCESS (11:39:44 UTC). Às 11:43:07 UTC: `GET /api/acceptance/status`
+  → **404**, `POST /api/acceptance/start` → **404**, `GET /api/runs/2f4a…` → **401**,
+  `/api/health` → 200 (página e log do Railway).
+- As chaves das execuções ficavam só na memória do processo; o processo foi substituído e a janela
+  está fechada.
+
+## 11. Suspensão e retomada (serverless)
+
+| Observação   | Evidência (logs e métricas do Railway)                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1ª suspensão | última requisição 05:06:38 UTC → `Stopping Container` 05:12:27; sem amostras de memória de 05:15 a 11:15                                  |
+| 1ª retomada  | `GET /` às 11:19:45 → `Starting Container` → servidor pronto às 11:19:53, requisição respondida 200                                       |
+| 2ª suspensão | última requisição 11:43:07 → `Stopping Container` 11:53:23 (10 min 16 s)                                                                  |
+| 2ª retomada  | `GET /api/health?wake=1` às 12:00:24 (navegador): **TTFB 2.029 ms** a frio, 200; requisição seguinte em **219 ms**                        |
+| Persistência | o autoteste não rodou de novo depois das retomadas: o marcador por commit em `/data/selftest/` sobreviveu à suspensão (volume preservado) |
+| Memória      | ociosa acordada ≈ 47–55 MB; dormindo: sem consumo (sem amostras)                                                                          |
+
+Nenhuma configuração foi alterada para esses testes; só leituras de logs e métricas e requisições
+ao serviço do laboratório.
+
+## 12. Estado atual (2026-12-13 12:01 UTC)
+
+**Passou:** todos os critérios da seção 1, incluindo a aceitação completa pela URL publicada, com
+upload, processamento no navegador, comunicação com o Railway, motor A, comparação e relatórios,
+além do limite de 128 MiB, do isolamento, da suspensão/retomada e do encerramento da janela pública.
+
+**Falhou:** nada nos testes finais. Defeitos encontrados e corrigidos durante a instalação:
+identidade de build `None` (`2efb37dc`), falha do motor B sem documento sendo comparada como
+ausente (`875ae8b8`), botões da página de aceitação ausentes (`356006f9`).
+
+**Ainda não testado:**
+
+1. Upload pelo navegador de demos reais **privadas** para o Railway: exige o token, e a janela
+   pública aceita só a demo pública, por design.
+2. Demos de 100–128 MiB no Railway: o maior upload medido foi 60,6 MB. O motor A com 112 MB só foi
+   medido localmente.
+3. Execução muito longa do motor A durante a suspensão automática: a suspensão ocorre só após
+   ~10 min sem tráfego; o teste não foi feito.
+4. Firefox, Edge, Safari, macOS, Linux desktop real e celulares. O motor B pela URL publicada foi
+   comprovado no Chromium 156 embutido no app Claude desktop, em **Windows** (primeira execução em
+   Windows registrada no projeto). Chrome e Edge instalados como aplicativo não foram testados.
+
+**Custo:** uso do período US$ 2,28 (antes da missão US$ 2,22); fatura US$ 5,00, sem alteração.
+
+**Conclusão:** o laboratório está **funcional de ponta a ponta** no Railway para o fluxo
+especificado, com as limitações acima documentadas.

@@ -173,7 +173,9 @@ o PR Draft do laboratório e apagar a branch `lab/parser-lab-1-0`.
   observado; as demos ≤ 128 MiB levam poucos minutos).
 - Upload direto da demo pelo navegador para o Railway: limites de tempo do proxy do Railway não
   foram medidos com 128 MiB em conexões lentas.
-- Firefox, Edge, Safari, Windows, macOS e celulares: não testados (ver a matriz do PR #630).
+- Navegadores: comprovado no Chrome 158 (Linux, laboratório) e no Chromium 156 embutido no app
+  Claude desktop em Windows (aceitação pela URL publicada). Firefox, Edge, Safari, macOS e
+  celulares: não testados.
 
 ## Relação com os PRs
 
