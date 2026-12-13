@@ -87,14 +87,14 @@ Arquivo: `lab/parser-lab/frontend/capacity.ts`; testes em `frontend/__tests__/ca
 
 ## Fase 9 — recomendações de capacidade (sem implementar no app oficial)
 
-| Computador   | Demo ≤ 128 MiB no navegador                                                                                                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4 GB         | **não recomendado**: o pico do navegador (~2,3–2,5 GiB) passa de 50% da RAM                                                                                                                                                            |
-| 8 GB         | **possível com cuidado**: fechar abas pesadas; esperar ~1,3–2,5 GiB a mais no navegador. A CI rodou com 4 GB de **limite de cgroup** no processo do navegador (Linux, VM de 16 GB) e concluiu. Isso **não** é uma máquina real de 8 GB |
-| 16 GB        | **ok**: a máquina Windows real (~16 GB) concluiu tudo no Edge                                                                                                                                                                          |
-| 32 GB        | ok (não testado: sem hardware)                                                                                                                                                                                                         |
-| 1–2 núcleos  | o motor B é single-threaded: na CI, 1 vCPU levou ~55 s, contra ~52 s com 2 e 4 vCPU (`taskset`). Mais núcleos não aceleram o parse; ajudam a manter o resto do computador responsivo                                                   |
-| 8–16 núcleos | sem ganho no parse, pela mesma razão. Edge com 20 threads: ~43–46 s em test60                                                                                                                                                          |
+| Computador   | Demo ≤ 128 MiB no navegador                                                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 4 GB         | **não recomendado**: o pico do navegador (~2,3–2,5 GiB) passa de 50% da RAM                                                                                                                                                                                  |
+| 8 GB         | **possível com cuidado**: fechar abas pesadas; esperar ~1,3–2,5 GiB a mais no navegador. A CI rodou com 4 GB de **limite de cgroup** no navegador (Linux, VM de 16 GB; pico total medido de 2,05 GiB) e concluiu. Isso **não** é uma máquina real de 8 GB    |
+| 16 GB        | **ok**: a máquina Windows real (~16 GB) concluiu tudo no Edge                                                                                                                                                                                                |
+| 32 GB        | ok (não testado: sem hardware)                                                                                                                                                                                                                               |
+| 1–2 núcleos  | o motor B é single-threaded: na CI (mesma execução e VM, só motor B, `taskset`), 1 CPU levou 67,2 s, 2 CPUs 76,2 s e 4 CPUs/8 GB 73,4 s (variação de VM, sem tendência). Mais núcleos não aceleram o parse; ajudam a manter o resto do computador responsivo |
+| 8–16 núcleos | sem ganho no parse, pela mesma razão. Edge com 20 threads: ~43–46 s em test60                                                                                                                                                                                |
 
 Recomendações de UX (frontend do laboratório):
 
