@@ -287,3 +287,37 @@ desligado para jogadores. Nada do laboratório foi publicado na plataforma ofici
 Fatura do workspace no dia 13: uso de US$ 2,28 no início da missão e US$ 2,31 às 14:05 UTC
 (+US$ 0,03). A cobrança continua em US$ 5,00 (o mínimo do plano Hobby), com projeção de US$ 5,00.
 Nenhuma mudança de plano.
+
+### Revisão independente (somente leitura) e correções
+
+Um revisor separado, que não escreveu o código, leu `git diff ff4e5593..HEAD` e rodou os testes
+(55 passaram). Achados e destino:
+
+| Achado                                                                                                                 | Severidade | Destino                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| B1: execuções B com falha ficavam sem versão e, no caso só B, sem SHA da demo; a taxa de sucesso por versão nunca caía | importante | corrigido (`74e6c274`): versão inferida do mesmo build (marcada `engineVersionSource`); SHA calculado na página depois da falha; teste |
+| M1: NOT_COMPARABLE com os dois motores bem-sucedidos não contava como regressão                                        | menor      | corrigido; teste                                                                                                                       |
+| M2: dois hashes ausentes contavam como "mesmos bytes"                                                                  | menor      | corrigido: os dois precisam ser hexadecimais de 64 caracteres e iguais; teste                                                          |
+| M3: jobs só enfileirados gastavam a recuperação numa reinicialização                                                   | menor      | corrigido: só `running` volta à fila; teste                                                                                            |
+| M4: o JSON do resultado de A era carregado no processo da API só para ler o mapa                                       | menor      | corrigido: o mapa vem da comparação                                                                                                    |
+| M5: o Cancelar podia atingir a rodada errada                                                                           | menor      | corrigido: o espaço da execução é criado antes do `POST`                                                                               |
+| M6: a espera final podia ficar presa se a API parasse de responder                                                     | menor      | corrigido: para depois de 30 falhas seguidas                                                                                           |
+| N1: `environment_id` muda com cada versão do navegador; `compare` lê as 5.000 linhas mais recentes                     | nit        | mantido de propósito: navegadores diferentes são ambientes diferentes. Documentado                                                     |
+| N2: a demo pública podia falhar sem aviso; `wasm_sha256` de B é o pin, não um hash medido                              | nit        | aviso de falha corrigido; a origem do pin está documentada                                                                             |
+| N3: o texto do evento citado nos documentos é o de um build antigo                                                     | nit        | anotado em `SUSPENSION_AND_RECOVERY.md`                                                                                                |
+
+Verificado limpo pelo revisor:
+
+- as rotas novas passam pelo guarda de token;
+- nenhum token aparece em linhas de benchmark, logs ou relatórios;
+- os valores interpolados na interface passam por `esc()`;
+- sem `labPyGcAfterCall`, o comportamento do browser-official é o mesmo de antes.
+
+Depois das correções:
+
+- 57 testes Python;
+- vitest do browser-official 40/40;
+- `tsc` e ESLint sem erros;
+- CI do laboratório verde em `d3868885`;
+- no Edge, pela URL publicada, `66da3560` foi cancelada com a interface final correta, e `f556094c`
+  deu EQUIVALENT (A 39,1 s, B 52,0 s).

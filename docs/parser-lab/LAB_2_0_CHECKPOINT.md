@@ -23,7 +23,8 @@ laboratório**, dentro da branch experimental.
   - `860ebd24`: progresso desatualizado;
   - `4641c87b`: contador de recuperação no log de eventos;
   - `c853996a`: configurações separadas e documentos;
-  - seguintes: revisão e documentos.
+  - `4839b4b6`: documentos;
+  - `74e6c274` e `d3868885`: correções da revisão independente.
 - Laboratório no Railway: serviço `parser-lab` seguindo `lab/parser-lab-2-0`, com `watchPatterns`
   restritos ao laboratório.
 - Próximo passo, se a missão continuar:
