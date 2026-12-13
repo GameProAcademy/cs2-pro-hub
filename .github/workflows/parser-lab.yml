@@ -83,7 +83,7 @@ jobs:
         run: docker build -f lab/parser-lab/Dockerfile -t parser-lab:ci .
       - name: Smoke test (health, token enforcement, isolation without network probes)
         run: |
-          docker run -d --name lab -e LAB_ACCESS_TOKEN=ci-token -p 8080:8080 parser-lab:ci
+          docker run -d --name lab -e LAB_ACCESS_TOKEN=ci-token -e LAB_SELFTEST=0 -p 8080:8080 parser-lab:ci
           for i in $(seq 1 30); do curl -fsS localhost:8080/api/health && break; sleep 2; done
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/status)" = 401
           curl -fsS -H 'X-Lab-Token: ci-token' 'localhost:8080/api/isolation?network=false' | tee /tmp/iso.json

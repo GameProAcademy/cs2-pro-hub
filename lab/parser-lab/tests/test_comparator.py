@@ -67,3 +67,9 @@ def test_reports_carry_no_player_identifiers():
     text = str(r) + c.render_markdown(r, {"engines": {}})
     assert "'steam_id'" not in text and "'name': 'x'" not in text
     assert all(k.startswith("P-") for k in r["summaries"]["A"]["perPlayer"])
+
+
+def test_fingerprint_ignores_identity_but_not_gameplay():
+    fa, fb = c.fingerprint(doc(IDENT_A)), c.fingerprint(doc(IDENT_B))
+    assert fa["hotSections"] == fb["hotSections"] and fa["rawAndParse"] == fb["rawAndParse"]
+    assert c.fingerprint(doc(IDENT_A, kills=2))["hotSections"] != fa["hotSections"]

@@ -22,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 import acceptance
 import isolation
+import selftest
 from store import Store
 from worker import Worker
 
@@ -84,6 +85,7 @@ app = FastAPI(title="CS2 PRO PARSER LAB", docs_url=None, redoc_url=None, openapi
 @app.on_event("startup")
 def _start() -> None:
     worker.start()
+    selftest.start(store, worker, config)
     store.log(None, "info", f"lab started build={config['build'].get('commit', '')[:12]}")
 
 

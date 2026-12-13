@@ -268,3 +268,37 @@ def render_markdown(report: dict, meta: dict) -> str:
     for key, d in (report.get("domains") or {}).items():
         lines.append(f"- {key}: {'igual' if d.get('equal') else 'DIFERENTE'}")
     return "\n".join(lines) + "\n"
+
+
+def _canonical_sha(value: Any) -> str:
+    text = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=True, default=str)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def fingerprint(doc: dict) -> dict:
+    """Engine-independent fingerprint of one runner document: one digest per HOT section (the
+    parser identity and the HOT size, which counts the identity, are left out) and one digest
+    over all RAW/parse digest-tree leaves that are neither identity nor environment. Equal
+    fingerprints from two engines mean equal gameplay data; used to compare runs that cannot
+    be loaded side by side (e.g. the deployed lab's self-test against a local engine-B run)."""
+    if doc.get("ok") is not True:
+        return {"ok": False, "error_type": doc.get("error_type")}
+    hot = doc.get("hot") or {}
+    leaves: list[str] = []
+
+    def walk(node: Any, path: str) -> None:
+        if isinstance(node, dict) and "$sha256" in node:
+            if not IDENTITY.search(path) and not ENVIRONMENT.search(path + ".$sha256"):
+                leaves.append(f"{path}={node['$sha256']}:{node.get('$len')}")
+        elif isinstance(node, dict):
+            for key in sorted(node):
+                walk(node[key], f"{path}.{key}")
+
+    walk(doc.get("digests") or {}, "$.digests")
+    return {
+        "ok": True,
+        "hotSections": {k: _canonical_sha(v) for k, v in sorted(hot.items()) if k != "parser"},
+        "rawAndParse": hashlib.sha256("\n".join(leaves).encode()).hexdigest(),
+        "rawAndParseLeaves": len(leaves),
+        "counts": {k: len(v) for k, v in hot.items() if isinstance(v, list)},
+    }

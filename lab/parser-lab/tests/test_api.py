@@ -20,8 +20,9 @@ TOKEN = "test-token-123"
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("LAB_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("LAB_ACCESS_TOKEN", TOKEN)
+    monkeypatch.setenv("LAB_SELFTEST", "0")
     monkeypatch.setenv("LAB_CHAIN_PATH", str(tmp_path / "no-chain.mjs"))
-    for name in ("app", "store", "worker", "comparator", "isolation"):
+    for name in ("app", "store", "worker", "comparator", "isolation", "acceptance", "selftest"):
         sys.modules.pop(name, None)
     app = importlib.import_module("app")
     with TestClient(app.app) as c:
