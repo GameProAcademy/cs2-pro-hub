@@ -202,7 +202,9 @@ def compare(a: dict | None, b: dict | None, chain_a: dict | None = None, chain_b
         return {"schema": SCHEMA, "verdict": "INCOMPLETE",
                 "missing": [n for n, d in (("A", a), ("B", b)) if d is None]}
     ok_a, ok_b = a.get("ok") is True, b.get("ok") is True
-    diffs, leaves = diff_documents(a, b)
+    # Field-by-field differences are meaningful only between two results; failures are
+    # compared by their error class (sameFailure).
+    diffs, leaves = diff_documents(a, b) if ok_a and ok_b else (Counter(), 0)
     classes = classify(diffs)
     chain = _chain_compare(chain_a, chain_b)
     if ok_a and ok_b:
