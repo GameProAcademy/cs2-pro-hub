@@ -127,6 +127,25 @@ def classify_parser_exception(exc: BaseException) -> BaseException:
     return exc
 
 
+#: Server Parser Lab 1.0: B1 (batched events) and B5/B6 (column-wise records) reproduce the
+#: exact behaviour of these dependency versions, which is what the A x B equivalence proved.
+#: With any other installed version both fall back to the original code paths of engine A.
+_PROVEN_DEPENDENCY_VERSIONS = {"demoparser2": "0.42.2", "pandas": "3.1.1", "numpy": "2.5.5"}
+_PROVEN_CACHE: list[bool] = []
+
+
+def _dependency_versions_proven() -> bool:
+    if not _PROVEN_CACHE:
+        try:
+            from importlib.metadata import version
+
+            proven = all(version(name) == wanted for name, wanted in _PROVEN_DEPENDENCY_VERSIONS.items())
+        except Exception:  # noqa: BLE001 - unknown versions are never trusted
+            proven = False
+        _PROVEN_CACHE.append(proven)
+    return _PROVEN_CACHE[0]
+
+
 _FAST_RECORD_KINDS = frozenset("biuf")  # numpy bool, signed int, unsigned int, float
 
 
@@ -168,7 +187,7 @@ def _fast_records(frame: Any) -> list[dict[str, Any]] | None:
         import pandas as pd
     except Exception:  # pragma: no cover - pandas ships with demoparser2
         return None
-    if type(frame) is not pd.DataFrame or not frame.columns.is_unique:
+    if not _dependency_versions_proven() or type(frame) is not pd.DataFrame or not frame.columns.is_unique:
         return None
     names = frame.columns.tolist()
     columns: list[list[Any]] = []
@@ -243,7 +262,7 @@ def _prefetch_plain_event_frames(demo: Any, names: list[str]) -> dict[str, Any]:
     """
     method = getattr(demo, "parse_events", None)
     plain = [name for name in names if name not in _POSITION_EVENTS]
-    if not callable(method) or not plain:
+    if not callable(method) or not plain or not _dependency_versions_proven():
         return {}
     try:
         pairs = method(plain)
@@ -1283,9 +1302,18 @@ def extract_raw_material(demo: Any) -> dict[str, Any]:
         if name not in inventory:
             raw["event_tables"][name] = None
             continue
+        rows = parse_error = None
+        prefetched_ok = False
         if name in prefetched:
-            rows, parse_error = _records(prefetched.pop(name)), None
-        else:
+            try:
+                rows, parse_error = _records(prefetched.pop(name)), None
+                prefetched_ok = True
+            except Exception as exc:  # noqa: BLE001 - A converts inside _parse_event_with_context
+                # Engine A would have met this error inside _parse_event_with_context (which
+                # catches it, retries and records it for this event only). Re-run exactly that
+                # path so B keeps A's error behaviour; process-level failures still end the parse.
+                _reraise_non_demo_failure(exc)
+        if not prefetched_ok:
             rows, parse_error = _parse_event_with_context(demo, name)
         if name == "begin_new_match" and rows is not None:
             # D30: kept unfiltered (a restart can fire while the game is in warmup).

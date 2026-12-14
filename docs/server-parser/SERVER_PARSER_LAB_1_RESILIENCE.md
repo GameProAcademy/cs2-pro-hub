@@ -18,30 +18,43 @@
 
 Rodado duas vezes: com B1–B5 e de novo com o motor B final (B1–B6). Os dois resultados são iguais; a tabela mostra a execução final.
 
-| Cenário | A | B | Mesmo resultado |
-| --- | --- | --- | --- |
-| Demo válida | resultado `0e902ae4…` (35,5 s) | resultado `0e902ae4…` (15,9 s) | sim |
-| Mesma demo outra vez (job duplicado) | resultado `0e902ae4…` | resultado `0e902ae4…` | sim |
-| Arquivo vazio | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| Só o cabeçalho `PBDEMS2` | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| Cabeçalho + 1 MiB aleatório | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| Arquivo ZIP (não é demo) | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| Truncada em 50% | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| Truncada (−4 KiB no fim) | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| 64 bytes invertidos no meio | `CorruptedDemoError` | `CorruptedDemoError` | sim |
-| Limite de memória 300 MiB (`PARSER_CHILD_MEMORY_BYTES`) | `WorkerError PARSER_ERROR / PARSER_FAILURE` | idem | sim |
-| Timeout de 3 s | `WorkerError PARSE_TIMEOUT / RESOURCE_EXHAUSTED` (3,01 s) | idem (3,01 s) | sim |
-| Filho morto com SIGKILL aos 5 s (simula OOM killer ou reinício) | `WorkerError PARSER_ERROR / RESOURCE_EXHAUSTED` | idem | sim |
+| Cenário                                                         | A                                                         | B                              | Mesmo resultado |
+| --------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------ | --------------- |
+| Demo válida                                                     | resultado `0e902ae4…` (35,5 s)                            | resultado `0e902ae4…` (15,9 s) | sim             |
+| Mesma demo outra vez (job duplicado)                            | resultado `0e902ae4…`                                     | resultado `0e902ae4…`          | sim             |
+| Arquivo vazio                                                   | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| Só o cabeçalho `PBDEMS2`                                        | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| Cabeçalho + 1 MiB aleatório                                     | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| Arquivo ZIP (não é demo)                                        | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| Truncada em 50%                                                 | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| Truncada (−4 KiB no fim)                                        | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| 64 bytes invertidos no meio                                     | `CorruptedDemoError`                                      | `CorruptedDemoError`           | sim             |
+| Limite de memória 300 MiB (`PARSER_CHILD_MEMORY_BYTES`)         | `WorkerError PARSER_ERROR / PARSER_FAILURE`               | idem                           | sim             |
+| Timeout de 3 s                                                  | `WorkerError PARSE_TIMEOUT / RESOURCE_EXHAUSTED` (3,01 s) | idem (3,01 s)                  | sim             |
+| Filho morto com SIGKILL aos 5 s (simula OOM killer ou reinício) | `WorkerError PARSER_ERROR / RESOURCE_EXHAUSTED`           | idem                           | sim             |
 
 **Nenhuma falha gerou resultado de sucesso falso.** Todo insumo inválido terminou em exceção, tanto em A quanto em B.
 
+## Injeção de falhas no código novo de B (pedido da revisão independente)
+
+Os insumos corrompidos acima falham em 0,11–0,17 s, antes do código que difere entre A e B. Por isso as falhas também foram injetadas diretamente no código novo:
+
+| Teste                           | O que injeta                                                                                   | Resultado                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `tools/test_prefetch_faults.py` | `parse_events` levanta `ValueError`, `RuntimeError` ou um pânico estilo pyo3 (`BaseException`) | o lote devolve `{}` e todos os eventos vão para o caminho de A (3/3)      |
+| idem                            | `MemoryError`, `KeyboardInterrupt`, `SystemExit`                                               | propagam e encerram o parse, como em A (3/3)                              |
+| idem                            | lote que omite um evento; evento com posição                                                   | omitido → `[]`; `player_death` nunca entra no lote (2/2)                  |
+| `tools/fallback_check.py`       | `parse_events` falha num parse real                                                            | saída idêntica a A (`4de85ca5…`)                                          |
+| `tools/records_error_check.py`  | erro na conversão de registros de um evento, em A e em B                                       | saídas idênticas (`b69281f4…`), com o evento registrado como indisponível |
+| `tools/version_gate_check.py`   | versões de dependência não comprovadas                                                         | B usa os caminhos de A; saída idêntica (`4de85ca5…`)                      |
+
 ## Específico do motor B
 
-| Risco novo | Proteção | Prova |
-| --- | --- | --- |
-| A chamada em lote `parse_events` falha | captura `BaseException`, aplica `_reraise_non_demo_failure` (as mesmas falhas fatais do caminho original continuam subindo) e cai no caminho evento a evento | `tools/fallback_check.py`: lote forçado a falhar → saída byte a byte idêntica a A (SHA-256 `4de85ca5…`, motor B final) |
-| Um tipo de coluna novo numa versão futura do pandas ou do demoparser2 | o caminho rápido só aceita dtypes comprovados; qualquer outro usa `to_dict` | verificação sombra em 27 demos (`SERVER_PARSER_LAB_1_EQUIVALENCE.md`) |
-| Pico de memória maior | B tem pico menor que A nas demos medidas | `SERVER_PARSER_LAB_1_MEMORY.md` |
+| Risco novo                                                            | Proteção                                                                                                                                                     | Prova                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| A chamada em lote `parse_events` falha                                | captura `BaseException`, aplica `_reraise_non_demo_failure` (as mesmas falhas fatais do caminho original continuam subindo) e cai no caminho evento a evento | `tools/fallback_check.py`: lote forçado a falhar → saída byte a byte idêntica a A (SHA-256 `4de85ca5…`, motor B final) |
+| Um tipo de coluna novo numa versão futura do pandas ou do demoparser2 | o caminho rápido só aceita dtypes comprovados; qualquer outro usa `to_dict`                                                                                  | verificação sombra em 27 demos (`SERVER_PARSER_LAB_1_EQUIVALENCE.md`)                                                  |
+| Pico de memória maior                                                 | B tem pico menor que A nas demos medidas                                                                                                                     | `SERVER_PARSER_LAB_1_MEMORY.md`                                                                                        |
 
 ## Observação sobre o código atual (não é regressão de B)
 

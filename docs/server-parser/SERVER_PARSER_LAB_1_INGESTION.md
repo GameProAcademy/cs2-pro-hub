@@ -3,6 +3,7 @@
 Escopo: auditoria apenas.
 
 Não foram alterados:
+
 - upload;
 - extensão Chrome;
 - Storage;

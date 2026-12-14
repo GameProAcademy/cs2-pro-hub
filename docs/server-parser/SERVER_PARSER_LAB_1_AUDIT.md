@@ -5,18 +5,18 @@ Somente leitura em produção. Tudo abaixo foi conferido nesta sessão; o que n�
 
 ## 1. Identidade do parser oficial
 
-| Item | Valor | Fonte |
-| --- | --- | --- |
-| Serviço Railway | `cs2-demo-parser` (`706fa246…`), projeto `CS2 Pro Parser Worker` (`aa2176ec…`), ambiente `production` | `describe-service` |
-| Deployment ativo | `c372485e-b6b4-4209-8c6b-c4d16678b52d`, SUCCESS desde 2026-11-25T19:26Z | `describe-service` |
-| Commit | `4f7466ec448ed5736ca337224890cd56aae10b85` (branch `main`, root `services/cs2-demo-parser`) | `describe-service` |
-| Código em `main` hoje | idêntico a `4f7466ec` em `services/cs2-demo-parser` (`git diff 4f7466ec main -- services/cs2-demo-parser` vazio) | git |
-| Imagem | `sha256:10ece680…` (registrado no PR #619, `docs/backup-recovery`) | PR #619 |
-| Base | `python:3.12-slim@sha256:191083cd…`; Python 3.12.16 no build de produção | PR #619 |
-| Dependências | 30 pacotes travados em `tools/backup-recovery/locks/worker-4f7466ec.requirements.lock.txt` (PR #619). Diretos: `demoparser2==0.42.2`, `fastapi==0.115.6`, `uvicorn[standard]==0.34.0`, `httpx==0.28.1`. Transitivos relevantes: `pandas==3.1.1`, `numpy==2.5.5`, `polars==2.2.0`, `pyarrow==26.0.1` | lock |
-| Recursos | `limitOverride`: 8 vCPU, 8.000.000.000 B de RAM; 1 réplica (`sfo`) | `describe-service` |
-| Política de restart | `ALWAYS`; healthcheck `/health`, 30 s | `describe-service` |
-| Variáveis | 15 nomes (valores não lidos). `PARSER_CHILD_MEMORY_BYTES` não existe, então o filho roda sem `RLIMIT_AS` | `describe-service` |
+| Item                  | Valor                                                                                                                                                                                                                                                                                               | Fonte              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Serviço Railway       | `cs2-demo-parser` (`706fa246…`), projeto `CS2 Pro Parser Worker` (`aa2176ec…`), ambiente `production`                                                                                                                                                                                               | `describe-service` |
+| Deployment ativo      | `c372485e-b6b4-4209-8c6b-c4d16678b52d`, SUCCESS desde 2026-11-25T19:26Z                                                                                                                                                                                                                             | `describe-service` |
+| Commit                | `4f7466ec448ed5736ca337224890cd56aae10b85` (branch `main`, root `services/cs2-demo-parser`)                                                                                                                                                                                                         | `describe-service` |
+| Código em `main` hoje | idêntico a `4f7466ec` em `services/cs2-demo-parser` (`git diff 4f7466ec main -- services/cs2-demo-parser` vazio)                                                                                                                                                                                    | git                |
+| Imagem                | `sha256:10ece680…` (registrado no PR #619, `docs/backup-recovery`)                                                                                                                                                                                                                                  | PR #619            |
+| Base                  | `python:3.12-slim@sha256:191083cd…`; Python 3.12.16 no build de produção                                                                                                                                                                                                                            | PR #619            |
+| Dependências          | 30 pacotes travados em `tools/backup-recovery/locks/worker-4f7466ec.requirements.lock.txt` (PR #619). Diretos: `demoparser2==0.42.2`, `fastapi==0.115.6`, `uvicorn[standard]==0.34.0`, `httpx==0.28.1`. Transitivos relevantes: `pandas==3.1.1`, `numpy==2.5.5`, `polars==2.2.0`, `pyarrow==26.0.1` | lock               |
+| Recursos              | `limitOverride`: 8 vCPU, 8.000.000.000 B de RAM; 1 réplica (`sfo`)                                                                                                                                                                                                                                  | `describe-service` |
+| Política de restart   | `ALWAYS`; healthcheck `/health`, 30 s                                                                                                                                                                                                                                                               | `describe-service` |
+| Variáveis             | 15 nomes (valores não lidos). `PARSER_CHILD_MEMORY_BYTES` não existe, então o filho roda sem `RLIMIT_AS`                                                                                                                                                                                            | `describe-service` |
 
 ## 2. Arquitetura de execução (lida no código de `4f7466ec`)
 
@@ -49,37 +49,39 @@ Somente leitura em produção. Tudo abaixo foi conferido nesta sessão; o que n�
 
 ## 3. Uso real em produção (somente leitura)
 
-| Medida | Valor | Fonte |
-| --- | --- | --- |
-| CPU, 7 dias | média 0,006 vCPU, **pico 3,32 vCPU** de 8 | `get-service-metrics` 168 h |
-| Memória, 7 dias | média 0,29 GB, **pico 4,82 GB** de 8 | idem |
-| Jobs, 45 dias | 28 jobs: 24 `processed`, 4 `blocked_raw_audit` (bloqueio de auditoria, não falha do parser) | `demo_jobs` (agregado) |
-| Duração dos `processed` | média 47,1 s, mediana 36,2 s, máximo 106,8 s | `demo_jobs.duration_ms` |
-| Tamanho das demos | média 266 MB, máximo 404 MB (`processed`); 416 MB (`blocked_raw_audit`) | `demo_jobs.file_size` |
-| Jobs simultâneos | 1 (laço serial, 1 réplica) | código + config |
-| Logs de parse | não há `hot_payload_ready` na janela de logs disponível (últimos jobs em 2026-12-08); só `/health`, `/version` e tentativas 401 | `get-logs` |
+| Medida                  | Valor                                                                                                                           | Fonte                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| CPU, 7 dias             | média 0,006 vCPU, **pico 3,32 vCPU** de 8                                                                                       | `get-service-metrics` 168 h |
+| Memória, 7 dias         | média 0,29 GB, **pico 4,82 GB** de 8                                                                                            | idem                        |
+| Jobs, 45 dias           | 28 jobs: 24 `processed`, 4 `blocked_raw_audit` (bloqueio de auditoria, não falha do parser)                                     | `demo_jobs` (agregado)      |
+| Duração dos `processed` | média 47,1 s, mediana 36,2 s, máximo 106,8 s                                                                                    | `demo_jobs.duration_ms`     |
+| Tamanho das demos       | média 266 MB, máximo 404 MB (`processed`); 416 MB (`blocked_raw_audit`)                                                         | `demo_jobs.file_size`       |
+| Jobs simultâneos        | 1 (laço serial, 1 réplica)                                                                                                      | código + config             |
+| Logs de parse           | não há `hot_payload_ready` na janela de logs disponível (últimos jobs em 2026-12-08); só `/health`, `/version` e tentativas 401 | `get-logs`                  |
 
 **Falta evidência para:**
+
 - tempo por etapa e RAM por demo em produção (os logs desses jobs saíram da janela);
 - taxa de falha por classe de erro (amostra pequena: 28 jobs).
 
 ## 4. Cópias do motor no laboratório
 
-| Cópia | Resultado |
-| --- | --- |
-| `lab/server-parser/engine_a` (esta missão) | **25/25 arquivos com SHA-256 igual** ao `services/cs2-demo-parser` de `4f7466ec` (tests/ e docs/ excluídos, como no Dockerfile) |
-| `lab/parser-lab/engine_a/official` (Lab 1.0–3.0, PR #631–#633) | 18/18 blobs iguais aos de `4f7466ec`. Não foi alterada |
-| Serviço Railway do laboratório | `cs2-pro-parser-lab` / `parser-lab` (`88c937cd…`), ambiente `lab`, 2 vCPU / 4 GB, volume de 2 GB, `sleepApplication: true`, branch `lab/parser-lab-3-0`. Não foi alterado nesta fase |
+| Cópia                                                          | Resultado                                                                                                                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lab/server-parser/engine_a` (esta missão)                     | **25/25 arquivos com SHA-256 igual** ao `services/cs2-demo-parser` de `4f7466ec` (tests/ e docs/ excluídos, como no Dockerfile)                                                      |
+| `lab/parser-lab/engine_a/official` (Lab 1.0–3.0, PR #631–#633) | 18/18 blobs iguais aos de `4f7466ec`. Não foi alterada                                                                                                                               |
+| Serviço Railway do laboratório                                 | `cs2-pro-parser-lab` / `parser-lab` (`88c937cd…`), ambiente `lab`, 2 vCPU / 4 GB, volume de 2 GB, `sleepApplication: true`, branch `lab/parser-lab-3-0`. Não foi alterado nesta fase |
 
 ## 5. Ambiente de medição desta missão
 
-| Ambiente | Detalhe |
-| --- | --- |
-| L-CPU (medições A × B) | contêiner Linux do agente, **2 vCPU, 7,8 GiB**, Python **3.12.13** (produção: 3.12.16), as 30 dependências instaladas com `--require-hashes` do lock de produção |
-| Diferença conhecida | patch do CPython (3.12.13 × 3.12.16) e 2 vCPU (produção 8). O demoparser2 usa várias threads, então os tempos absolutos daqui não valem para produção; as razões A × B no mesmo ambiente valem |
-| Demos | 27 da pasta Downloads do dono (112–474 MB) e a demo pública test60 (60,6 MB, SHA `84a1a419…`, commit fixado do demoparser). Inventário em `SERVER_PARSER_LAB_1_BENCHMARKS.md` |
+| Ambiente               | Detalhe                                                                                                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L-CPU (medições A × B) | contêiner Linux do agente, **2 vCPU, 7,8 GiB**, Python **3.12.13** (produção: 3.12.16), as 30 dependências instaladas com `--require-hashes` do lock de produção                               |
+| Diferença conhecida    | patch do CPython (3.12.13 × 3.12.16) e 2 vCPU (produção 8). O demoparser2 usa várias threads, então os tempos absolutos daqui não valem para produção; as razões A × B no mesmo ambiente valem |
+| Demos                  | 27 da pasta Downloads do dono (112–474 MB) e a demo pública test60 (60,6 MB, SHA `84a1a419…`, commit fixado do demoparser). Inventário em `SERVER_PARSER_LAB_1_BENCHMARKS.md`                  |
 
 As duas demos acima de 400 MB passam do limite de 400 MB por arquivo da transferência. Foram copiadas em 2 partes para `Downloads\_cs2pro_server_parser_lab_tmp\` e remontadas aqui. O SHA-256 remontado é igual ao calculado no computador do dono:
+
 - `5aa76d2e…` (D26, 415,8 MB);
 - `0caa7c97…` (D27, 473,7 MB).
 

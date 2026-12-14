@@ -17,24 +17,30 @@
 **Demo de 112 MB (de_cache)**
 
 | Motor | Jobs | Makespan (s) | Demos/h | Tempo por job (s) | Soma dos picos (MiB) | Memória do sistema (MiB) | Saídas idênticas |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A | 1 | 38,6 | 93 | 38,4 | 1.340 | 1.125 | sim |
-| A | 2 | 62,5 | 115 | 61,8 / 62,2 | 2.712 | 2.260 | sim |
-| A | 4 | 123,8 | 116 | ~123 | 5.387 | 4.289 | sim |
-| B | 1 | 13,2 | 273 | 13,0 | 983 | 880 | sim |
-| B | 2 | 19,2 | 376 | 18,9 / 18,5 | 1.950 | 1.407 | sim |
-| B | 4 | 39,4 | 365 | ~38,7 | 4.016 | 3.135 | sim |
+| ----- | ---- | ------------ | ------- | ----------------- | -------------------- | ------------------------ | ---------------- |
+| A     | 1    | 38,6         | 93      | 38,4              | 1.340                | 1.125                    | sim              |
+| A     | 2    | 62,5         | 115     | 61,8 / 62,2       | 2.712                | 2.260                    | sim              |
+| A     | 4    | 123,8        | 116     | ~123              | 5.387                | 4.289                    | sim              |
+| B     | 1    | 13,2         | 273     | 13,0              | 983                  | 880                      | sim              |
+| B     | 2    | 19,2         | 376     | 18,9 / 18,5       | 1.950                | 1.407                    | sim              |
+| B     | 4    | 39,4         | 365     | ~38,7             | 4.016                | 3.135                    | sim              |
 
 **Demo de 248 MB (D11)**
 
 | Motor | Jobs | Makespan (s) | Demos/h | Tempo por job (s) | Soma dos picos (MiB) | Memória do sistema (MiB) | Saídas idênticas |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A | 1 | 91,0 | 40 | 90,5 | 2.551 | 2.235 | sim |
-| A | 2 | 139,0 | 52 | 137,9 / 138,5 | 5.230 | 4.327 | sim |
-| B | 1 | 36,4 | 99 | 35,9 | 2.143 | 1.854 | sim |
-| B | 2 | 50,6 | 142 | 50,1 / 49,1 | 4.125 | 3.584 | sim |
+| ----- | ---- | ------------ | ------- | ----------------- | -------------------- | ------------------------ | ---------------- |
+| A     | 1    | 91,0         | 40      | 90,5              | 2.551                | 2.235                    | sim              |
+| A     | 2    | 139,0        | 52      | 137,9 / 138,5     | 5.230                | 4.327                    | sim              |
+| B     | 1    | 36,4         | 99      | 35,9              | 2.143                | 1.854                    | sim              |
+| B     | 2    | 50,6         | 142     | 50,1 / 49,1       | 4.125                | 3.584                    | sim              |
 
 4 jobs de 248 MB não foram rodados: a soma dos picos passaria dos 7,8 GiB do contêiner.
+
+**Limite do método (apontado na revisão independente):**
+
+- Os N jobs usam **a mesma demo**, então as páginas da demo mapeadas pelo mmap são compartilhadas entre eles.
+- A "soma dos picos" conta essas páginas N vezes. Jobs reais com demos diferentes não compartilham essas páginas e usariam mais memória do sistema que a coluna "Memória do sistema".
+- Para planejar capacidade, use a soma dos picos como estimativa: ela já conta a demo inteira por job.
 
 ## Leitura
 
@@ -47,12 +53,12 @@
 
 ## Arquiteturas comparadas
 
-| Arquitetura | Situação |
-| --- | --- |
-| 1 job por processo, laço serial (produção) | medido |
-| N processos filhos simultâneos na mesma réplica | medido acima |
-| Paralelismo interno (threads) | já existe dentro do demoparser2; threads Python não ajudam (GIL) e o parse em Python é serial |
-| Várias réplicas | não testado: aumentaria custo contratado, o que a missão proíbe |
+| Arquitetura                                     | Situação                                                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1 job por processo, laço serial (produção)      | medido                                                                                        |
+| N processos filhos simultâneos na mesma réplica | medido acima                                                                                  |
+| Paralelismo interno (threads)                   | já existe dentro do demoparser2; threads Python não ajudam (GIL) e o parse em Python é serial |
+| Várias réplicas                                 | não testado: aumentaria custo contratado, o que a missão proíbe                               |
 
 ## Recomendação para 8 vCPU / 8 GB — hipótese, não medida
 

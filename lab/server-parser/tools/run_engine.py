@@ -21,6 +21,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -93,7 +94,10 @@ def main() -> int:
     cmd = [sys.executable, "-c", CHILD, os.path.abspath(a.engine), os.path.abspath(a.demo),
            os.path.abspath(a.out), "1" if a.stages else "0", here]
     t0 = time.monotonic()
-    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    # stderr goes to an unnamed temporary file, not a pipe: a child that writes more than the
+    # pipe buffer (~64 KiB) would otherwise block forever while the parent waits in wait4.
+    err_file = tempfile.TemporaryFile()
+    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=err_file)
     samples: list[int] = []
     stop = threading.Event()
 
@@ -115,7 +119,9 @@ def main() -> int:
     _, status, ru = os.wait4(proc.pid, 0)
     wall = time.monotonic() - t0
     stop.set()
-    stderr = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
+    err_file.seek(0)
+    stderr = err_file.read().decode("utf-8", "replace")
+    err_file.close()
     code = os.waitstatus_to_exitcode(status)
     rec = {
         "label": a.label,
