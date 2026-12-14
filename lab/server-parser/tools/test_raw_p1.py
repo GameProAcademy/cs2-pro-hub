@@ -78,7 +78,20 @@ cases += [{1: 2, "a": 3}, {"x": object()}, [float("nan")] * 3, {"k": (1, float("
 loop = []
 loop.append(loop)
 cases.append({"loop": loop})
-sys.setrecursionlimit(2000)
+
+
+def deep(depth, leaf):
+    v = leaf
+    for i in range(depth):
+        v = {"k": v} if i % 2 else [v]
+    return {"row": v}
+
+
+# deep nesting (independent review MAJOR-1): engine A's recursive _json_safe raises RecursionError
+# around the interpreter's recursion limit, the C encoder alone would go deeper.
+for depth in (10, 500, 990, 1000, 1500, 3000, 6000):
+    cases.append(deep(depth, 1.5))
+    cases.append(deep(depth, float("nan")))
 for v in cases:
     if outcome(A._stable, v) != outcome(B._stable, v):
         fail += 1

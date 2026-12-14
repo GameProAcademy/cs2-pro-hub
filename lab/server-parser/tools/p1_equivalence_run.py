@@ -23,7 +23,7 @@ for i, r in enumerate(sorted(json.load(open(inv)), key=lambda x: x["bytes"])):
                         "--demo", os.path.join(demos, r["name"]), "--sha256", r["sha256"], "--out", child, "--label", "p1child"],
                        capture_output=True, text=True)
     rec = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {}
-    row = {"demo": r["name"], "bytes": r["bytes"], "child_sha256": rec.get("output_sha256"), "child_equals_a": rec.get("output_sha256") == a_sha.get(r["name"])}
+    row = {"demo": r["name"], "bytes": r["bytes"], "child_sha256": rec.get("output_sha256"), "child_equals_a": rec.get("output_sha256") is not None and rec.get("output_sha256") == a_sha.get(r["name"])}
     order = ("engine_a", "engine_b") if i % 2 == 0 else ("engine_b", "engine_a")
     for eng in order:
         q = subprocess.run([sys.executable, os.path.join(here, "parent_compare.py"), os.path.join(lab, eng), child, r["sha256"], str(r["bytes"])],

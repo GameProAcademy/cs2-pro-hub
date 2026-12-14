@@ -83,7 +83,7 @@ def sha256_file(path: str) -> str:
 
 
 def demo_path(name: str) -> str:
-    if not DEMO_ID.match(name):
+    if not DEMO_ID.fullmatch(name):
         raise ValueError("bad demo id")
     return os.path.join(DEMOS, name)
 
@@ -215,7 +215,7 @@ def run_plan(plan: dict) -> None:
 
 
 def start_plan(plan: dict) -> None:
-    if not PLAN_ID.match(str(plan.get("id", ""))) or not isinstance(plan.get("steps"), list):
+    if not PLAN_ID.fullmatch(str(plan.get("id", ""))) or not isinstance(plan.get("steps"), list):
         raise ValueError("bad plan")
     threading.Thread(target=run_plan, args=(plan,), daemon=True).start()
 
@@ -245,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._authorized():
             return
         match = re.fullmatch(r"/runs/([a-z0-9-]+)", self.path)
-        if match and PLAN_ID.match(match.group(1)):
+        if match and PLAN_ID.fullmatch(match.group(1)):
             path = os.path.join(RESULTS, match.group(1) + ".jsonl")
             return self._reply(200, open(path).read() if os.path.exists(path) else "")
         self._reply(404, {"error": "not found"})

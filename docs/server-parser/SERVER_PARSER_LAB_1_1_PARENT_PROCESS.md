@@ -47,12 +47,12 @@ Atenção: isto **não** é o streaming da leitura da demo. A demo continua mape
 
 **1. O gargalo de memória do pai está confirmado.**
 
-- O pico do pai é **cerca de 5,1× o tamanho do arquivo de resultado**: 497 MiB para 96 MiB, e **3,58 GB para 700 MiB** na demo de 474 MB.
+- O pico do pai é **cerca de 5,1× o tamanho do arquivo de resultado**: 497 MiB para 96 MiB, e **3.577 MiB para 700 MiB** na demo de 474 MB.
 - Ele acontece em `json.loads`, quando coexistem a string inteira e os objetos Python.
 
 **2. Cópias intermediárias:**
 
-- **`read_text`** lê os bytes do arquivo e os decodifica para `str`. Por um instante existem os dois: na D27, o HWM chega a 2,81 GB antes do `json.loads`.
+- **`read_text`** lê os bytes do arquivo e os decodifica para `str`. Por um instante existem os dois: na D27, o HWM chega a 2.813 MiB antes do `json.loads`.
 - **A string ocupa 2 bytes por caractere em todas as 9 medições.** O CPython guarda a string inteira com a largura do caractere mais largo que ela contém, e um único caractere fora do Latin-1 (por exemplo, no nome de um jogador) dobra o tamanho da string inteira.
 - **Hipótese, não medida:** um único caractere fora do plano básico (um emoji num nome) faria a string ocupar **4 bytes por caractere**, ou seja, ~2,8 GB só para a string da D27, e o pico do pai subiria na mesma proporção.
 
@@ -60,8 +60,8 @@ Atenção: isto **não** é o streaming da leitura da demo. A demo continua mape
 
 - O pai espera o filho terminar antes de ler o resultado, então **os dois picos não se sobrepõem**. Durante o filho, o pai fica em ~23 MiB.
 - O pico do serviço é o maior entre (filho + ~23 MiB) e o pico do pai.
-- Com A na D27: o filho tem 6,0 GB e o pai 3,6 GB, então o pico do serviço é o do filho.
-- Com B na D27: o filho cai para 4,6 GB, mas o pai continua em 3,6 GB. **Depois do motor B, o pai passa a ser o segundo maior consumidor e pode virar o primeiro** (na hipótese dos 4 bytes por caractere).
+- Com A na D27: o filho tem 6.025 MiB e o pai 3.577 MiB, então o pico do serviço é o do filho.
+- Com B na D27: o filho cai para ~4.600 MiB, mas o pai continua em 3.577 MiB. **Depois do motor B, o pai passa a ser o segundo maior consumidor e pode virar o primeiro** (na hipótese dos 4 bytes por caractere).
 - **Consistência com produção:** o pico de 4,82 GB em 7 dias, com demos de até 404 MB, cabe no padrão "filho de A". Na D23 (382 MB), o filho de A chega a 3.991 MiB mais o processo do worker. Isso é inferência, não medição em produção.
 
 **4. Tempo: novo gargalo encontrado no pai.**
@@ -81,8 +81,8 @@ Atenção: isto **não** é o streaming da leitura da demo. A demo continua mape
 
 | #   | Oportunidade                                                                                                                                                                                                                             | Benefício esperado                                                                                            | Risco                                                                                                                              | Contrato            |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| P1  | No `RawArtifactWriter`, pular `len(gzip.compress(line))` quando o tamanho da linha já garante que o gzip não passa de `CHUNK_HARD_MAX_BYTES`. O gzip de _n_ bytes tem um teto conhecido (_n_ + cabeçalho + ~5 bytes por bloco de 16 KiB) | **~55% do tempo do RAW (medido o peso da chamada, não o ganho)**: ~38 s a menos na D27 em 2 vCPU              | baixo: os bytes gravados não mudam, só se deixa de calcular um valor cujo resultado já é conhecido                                 | nenhum              |
-| P2  | Ler o resultado como bytes e decodificar uma vez, sem manter bytes e `str` ao mesmo tempo                                                                                                                                                | reduz o HWM de `read_text` (2,81 GB na D27); não reduz o pico de `json.loads`                                 | baixo                                                                                                                              | nenhum              |
+| P1  | No `RawArtifactWriter`, pular `len(gzip.compress(line))` quando o tamanho da linha já garante que o gzip não passa de `CHUNK_HARD_MAX_BYTES`. O gzip de _n_ bytes tem um teto conhecido (teto conservador do zlib: _n_ + ⌈n/8⌉ + ⌈n/64⌉ + 5, mais 18 bytes do gzip) | **~55% do tempo do RAW (medido o peso da chamada, não o ganho)**: ~38 s a menos na D27 em 2 vCPU (estimativa)              | baixo: os bytes gravados não mudam, só se deixa de calcular um valor cujo resultado já é conhecido                                 | nenhum              |
+| P2  | Ler o resultado como bytes e decodificar uma vez, sem manter bytes e `str` ao mesmo tempo                                                                                                                                                | reduz o HWM de `read_text` (2.813 MiB na D27); não reduz o pico de `json.loads`                                 | baixo                                                                                                                              | nenhum              |
 | P3  | Filho entrega o resultado por seções (um arquivo por seção grande, por exemplo as amostras de granada), e o pai processa e grava o RAW seção a seção                                                                                     | pico do pai cai para perto do maior bloco, não do documento todo (estimativa: de 3,6 GB para < 1,5 GB na D27) | **médio:** muda o formato **interno** entre filho e pai (não o contrato público), e é preciso preservar a ordem e todos os digests | interno filho → pai |
 | P4  | Reduzir `_json_safe` (percorre cada valor recursivamente antes de serializar)                                                                                                                                                            | parte dos 4,0 s de ~9 s do RAW                                                                                | baixo a médio: depende de provar os mesmos bytes                                                                                   | nenhum              |
 
@@ -102,3 +102,10 @@ Atenção: isto **não** é o streaming da leitura da demo. A demo continua mape
 
 - **Medição em produção:** pico do pai e do serviço inteiro, e tempo de envio dos chunks. Exigiria logs de jobs reais: os de `hot_payload_ready` saíram da janela de logs.
 - **Caso de 4 bytes por caractere:** não há demo com emoji no conjunto.
+
+## Atualização (fim do Lab 1.1)
+
+- **P1 e P4 foram implementados e medidos.** O ganho real na D27 foi 67,94 → 39,18 s (−28,8 s) com a primeira versão de P4. Com a versão final, a soma das 28 demos foi de 792 para 488 s.
+- **P5 (transporte ASCII) foi testado como alternativa à oportunidade P3,** para reduzir a memória do pai: −17% a −20%.
+- **Detalhes:** `SERVER_PARSER_LAB_1_1_PARENT_EXPERIMENTS.md`.
+- **Unidades:** os valores de memória deste documento são MiB, medidos por `VmHWM`. Onde um texto anterior dizia "GB", lia-se o valor em MiB dividido por 1.000.

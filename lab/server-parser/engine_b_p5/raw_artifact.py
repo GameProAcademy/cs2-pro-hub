@@ -30,9 +30,11 @@ MAX_CHUNKS_TOTAL = 200_000
 def _gzip_worst_case(size: int) -> int:
     """Upper bound of ``len(gzip.compress(data, mtime=0))`` for ``size`` bytes of any content.
 
-    Server Parser Lab 1.1 (P1). zlib's conservative deflate bound, the one deflateBound uses
-    when it cannot assume the parameters: size + ceil(size/8) + ceil(size/64) + 5, plus the gzip
-    wrapper (10-byte header, 8-byte trailer). tools/test_raw_p1.py checks it on random data."""
+    Server Parser Lab 1.1 (P1). zlib's historical conservative deflate bound (zlib <= 1.2.11
+    deflateBound for parameters it cannot predict; newer zlib bounds are tighter, so this one
+    still holds): size + ceil(size/8) + ceil(size/64) + 5, plus the gzip wrapper CPython 3.12's
+    gzip.compress(mtime=0) writes (10-byte header, no name/extra field, 8-byte trailer).
+    tools/test_raw_p1.py checks it on random data."""
     return size + ((size + 7) >> 3) + ((size + 63) >> 6) + 5 + 18
 
 
@@ -78,6 +80,10 @@ def _json_safe(value: Any) -> Any:
     return value
 
 
+#: What _json_safe recurses into (it tests isinstance against these).
+_CONTAINER_TYPES = (dict, list, tuple)
+
+
 def _stable(value: Any) -> bytes:
     # Server Parser Lab 1.1 (P4): encode the value as it is first. ``_json_safe`` only replaces
     # non-finite floats (NaN, +/-inf) by None and copies everything else unchanged; with
@@ -85,11 +91,15 @@ def _stable(value: Any) -> bytes:
     # them encodes to the same bytes without the recursive copy. Any ValueError (a non-finite
     # float, or a circular reference, which _json_safe would also fail on) takes the original
     # path, so its result or its exception is the original one.
-    try:
-        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
-                          allow_nan=False).encode("utf-8")
-    except ValueError:
-        pass
+    # Only a flat dict (no dict/list/tuple value) takes the fast path: _json_safe recurses in
+    # Python and raises RecursionError on very deep nesting where the C encoder would succeed,
+    # so anything nested keeps the original path (independent review, Lab 1.1, MAJOR-1).
+    if type(value) is dict and not any(isinstance(item, _CONTAINER_TYPES) for item in value.values()):
+        try:
+            return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                              allow_nan=False).encode("utf-8")
+        except ValueError:
+            pass
     return json.dumps(
         _json_safe(value),
         sort_keys=True,

@@ -139,7 +139,7 @@ for scenario, jobs in SCENARIOS.items():
 pairs = {}
 for scenario in SCENARIOS:
     a, b = results[f"{scenario}-{os.path.basename(engine_a)}"], results[f"{scenario}-{os.path.basename(engine_b)}"]
-    pairs[scenario] = {"jobs_equal": a["jobs"] == b["jobs"], "chunks_equal": a["stored_chunks_sha256"] == b["stored_chunks_sha256"],
+    pairs[scenario] = {"jobs_equal": a["jobs"] == b["jobs"], "chunks_equal": a["stored_chunks"] > 0 and a["stored_chunks_sha256"] == b["stored_chunks_sha256"],
                        "completions": (a["accepted_completions"], b["accepted_completions"])}
 json.dump({"results": results, "a_vs_b": pairs}, open(out, "w"), indent=1)
 print(json.dumps({"a_vs_b": pairs}))
