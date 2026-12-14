@@ -54,7 +54,12 @@ DEMO_ID = re.compile(r"^(public-test60|D[0-9]{2})\.dem$")
 PLAN_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,48}$")
 os.makedirs(DEMOS, exist_ok=True)
 os.makedirs(RESULTS, exist_ok=True)
-STARTED_FILE = os.path.join(DATA, "first_start_utc")
+# HOMOLOG_WINDOW names one homologation window: its HOMOLOG_MAX_HOURS budget counts from that
+# window's first start (window 1 = the original H-2 run, file name kept for continuity).
+WINDOW = os.environ.get("HOMOLOG_WINDOW", "1")
+if not re.fullmatch(r"[0-9]{1,3}", WINDOW):
+    raise SystemExit("HOMOLOG_WINDOW must be a small integer")
+STARTED_FILE = os.path.join(DATA, "first_start_utc" if WINDOW == "1" else f"first_start_utc_w{WINDOW}")
 if not os.path.exists(STARTED_FILE):
     with open(STARTED_FILE, "w") as f:
         f.write(str(time.time()))
@@ -310,5 +315,5 @@ if __name__ == "__main__":
         else:
             print(f"HOMOLOG_INFO autorun {plan['id']} already has results; not rerun", flush=True)
     port = int(os.environ.get("PORT", "8080"))
-    print(f"HOMOLOG_INFO listening port={port} token_set={bool(TOKEN)} max_hours={MAX_HOURS}", flush=True)
+    print(f"HOMOLOG_INFO listening port={port} token_set={bool(TOKEN)} max_hours={MAX_HOURS} window={WINDOW}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
