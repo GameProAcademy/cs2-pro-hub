@@ -111,6 +111,43 @@ export class RunStore {
     return all.find((r) => r.state === "queued" || r.state === "running");
   }
 
+  /**
+   * Idempotent create: get-or-add in ONE readwrite transaction (IndexedDB serializes readwrite
+   * transactions on a store), so two tabs creating the same run concurrently get the same record
+   * instead of a ConstraintError (found by the two-tab Chrome probe).
+   */
+  async ensure(input: { runId: string; demoHash: string; demoName: string; demoBytes: number }): Promise<RunRecord> {
+    const tx = this.db.transaction(RUNS, "readwrite");
+    const store = tx.objectStore(RUNS);
+    const existing = (await req(store.get(input.runId))) as RunRecord | undefined;
+    const rec = existing ?? this.fresh(input);
+    if (!existing) store.add(rec);
+    await done(tx);
+    return rec;
+  }
+
+  private fresh(input: { runId: string; demoHash: string; demoName: string; demoBytes: number }): RunRecord {
+    const t = this.now();
+    return {
+      ...input,
+      attempt: 1,
+      state: "queued",
+      progress: 0,
+      stage: "queued",
+      createdAt: t,
+      updatedAt: t,
+      heartbeatAt: t,
+      ownerId: "",
+      lease: 0,
+      progressAt: t,
+      progressSeq: 0,
+      error: null,
+      cancelRequested: false,
+      resultKey: null,
+      events: [],
+    };
+  }
+
   async create(input: { runId: string; demoHash: string; demoName: string; demoBytes: number }): Promise<RunRecord> {
     const t = this.now();
     const rec: RunRecord = {

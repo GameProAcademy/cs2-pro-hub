@@ -215,3 +215,14 @@ describe("supervisor + run store", () => {
     expect(await store.findOpenByDemo("other")).toBeUndefined();
   });
 });
+
+describe("run store: concurrent creation", () => {
+  it("two tabs creating the same run at once get one record (no ConstraintError)", async () => {
+    const store = await freshStore();
+    const input = { runId: "c1", demoHash: "h", demoName: "d", demoBytes: 1 };
+    const [a, b] = await Promise.all([store.ensure(input), store.ensure(input)]);
+    expect(a.runId).toBe("c1");
+    expect(b.runId).toBe("c1");
+    expect((await store.list()).length).toBe(1);
+  });
+});

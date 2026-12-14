@@ -7,7 +7,7 @@ const log: string[] = [];
   log,
   async start(runId: string, seconds: number, checkpointMs = 500, engineSilenceMs = 10_000) {
     const store = new RunStore(await openRunDb());
-    if (!(await store.get(runId))) await store.create({ runId, demoHash: "probe", demoName: "probe", demoBytes: 0 });
+    await store.ensure({ runId, demoHash: "probe", demoName: "probe", demoBytes: 0 });
     const w = new Worker(new URL("./supervisor-worker.js", import.meta.url), { type: "module" });
     w.onmessage = (e) => log.push(`${Date.now()} supervisor ${JSON.stringify(e.data)}`);
     w.postMessage({ runId, ownerId: `sup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, engineUrl: "./probe-engine.js", job: { seconds, checkpointMs }, engineSilenceMs });
