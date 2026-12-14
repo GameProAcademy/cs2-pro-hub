@@ -1,0 +1,25 @@
+<main><style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151c);--ink:light-dark(#121820,#e6ebf2);--line:light-dark(#d7dde5,#2a3441);--acc:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+pre{overflow:auto;background:light-dark(#f4f6f9,#161d27);border:1px solid var(--line);padding:10px;font-size:13px;max-height:420px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;margin:4px 6px 4px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;cursor:pointer}
+#track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}#bar{height:100%;width:0;background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+small{opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<h1>Browser Parser Lab 5.2 — teste no navegador</h1>
+<p><small>Laboratório. A demo é lida só neste navegador; nada é enviado. O resultado é comparado com os digests da referência oficial (CPython + demoparser2 0.42.2).</small></p>
+<p><input type="file" id="file" accept=".dem"> <select id="transport"><option value="binary">binário (GPF1)</option><option value="json">JSON</option></select>
+<button id="go">Iniciar</button><button id="cancel">Cancelar</button><button id="restart">Reiniciar interrompida</button></p>
+<div id="track"><div id="bar"></div></div><p id="state">—</p>
+<h2>Execução atual</h2><pre id="status">—</pre>
+<h2>Histórico (IndexedDB)</h2><div style="overflow-x:auto"><table id="hist"></table></div>
+<h2>Log</h2><pre id="log"></pre>
+<p><small id="build"></small></p>
+</main>
