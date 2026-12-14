@@ -74,6 +74,28 @@
           <label
             ><input type="checkbox" id="py-gc" /> gc.collect() do Python após cada chamada</label
           >
+          <label
+            >Lab 4.0: perfil adaptativo
+            <select id="lab-profile">
+              <option value="manual" selected>manual (usar as caixas abaixo)</option>
+              <option value="auto">automático</option>
+              <option value="conservador">Conservador</option>
+              <option value="normal">Normal</option>
+              <option value="avancado">Avançado</option>
+            </select></label
+          >
+          <label
+            ><input type="checkbox" id="lab-accel" /> Lab 4.0: cópias aceleradas do Python (em
+            memória; código oficial intacto)</label
+          >
+          <label
+            ><input type="checkbox" id="lab-prefetch" /> Lab 4.0: prefetch WASM em Worker
+            paralelo</label
+          >
+          <label
+            ><input type="checkbox" id="lab-preimport" /> Lab 4.0: importar módulos oficiais antes
+            do RUN</label
+          >
           <label>Repetições <input id="repeat" type="number" min="1" max="5" value="1" /></label>
         </fieldset>
         <p class="note">

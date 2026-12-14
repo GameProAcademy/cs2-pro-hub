@@ -340,3 +340,26 @@ def test_abandoned_engine_b_run_fails_and_never_stays_stuck(client):
     assert c.put(f"/api/runs/{run}/engine-b/result", content=gzip.compress(b"{}")).status_code == 409
     assert c.post(f"/api/runs/{run}/engine-b/finish", json={"state": "done"}).json()["ignored"] == "ENGINE_B_ALREADY_FINAL"
     assert c.get(f"/api/runs/{run}").json()["run"]["engineRuns"]["B"]["state"] == "error"
+
+
+def test_lab4_experiment_flags_form_their_own_benchmark_group(client):
+    """Lab 4.0: runs with the accelerated copies / prefetch are never pooled with the baseline,
+    and only literal true / known values count (a string "true" is not a flag)."""
+    c, _ = client
+    doc = _runner_doc()
+    doc["hot"]["demo"] = {"sha256": "cd" * 32}
+    browser = {"brand": "Google Chrome", "version": "158.0", "platform": "Windows", "hardwareConcurrency": 20}
+    for flags in ({}, {"labAccel": True, "labPrefetch": True, "labPrefetchWorkers": 2, "labProfile": "normal",
+                       "labAccelSha256": "0123456789abcdef"},
+                  {"labAccel": True, "labPrefetch": True, "labPrefetchWorkers": 2, "labProfile": "normal",
+                       "labAccelSha256": "fedcba9876543210"},
+                  {"labAccel": "true", "labPrefetchWorkers": 99, "labProfile": "x", "labAccelSha256": "../x"}):
+        run = c.post("/api/runs", json={"engines": ["B"], "size": 1000}).json()["id"]
+        c.post(f"/api/runs/{run}/engine-b/start")
+        c.put(f"/api/runs/{run}/engine-b/result", content=gzip.compress(json.dumps(doc).encode()))
+        c.post(f"/api/runs/{run}/engine-b/finish", json={
+            "state": "done", "wallMs": 1000, "identity": {"revision": "browser-official:test"},
+            "browser": browser, "instancePolicy": "bounded", "pyGcAfterCall": False, **flags})
+    keys = sorted(g["configKey"] for g in c.get("/api/benchmarks/summary").json()["groups"])
+    lab = "instancePolicy=bounded,labAccel=True,labAccelSha256={},labPrefetch=True,labPrefetchWorkers=2,labProfile=normal"
+    assert keys == ["instancePolicy=bounded", lab.format("0123456789abcdef"), lab.format("fedcba9876543210")]

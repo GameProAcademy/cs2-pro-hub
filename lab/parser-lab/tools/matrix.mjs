@@ -107,6 +107,9 @@ for (let i = 0; i < rounds; i++) {
   await page.setInputFiles("#demo", demo);
   await page.check(`input[name=engine][value=${engines}]`);
   await page.fill("#repeat", "1");
+  // Lab 4.0: LAB4="lab-accel,lab-prefetch" ticks those options; LAB4_PROFILE picks a profile.
+  for (const id of (process.env.LAB4 ?? "").split(",").filter(Boolean)) await page.check(`#${id}`);
+  if (process.env.LAB4_PROFILE) await page.selectOption("#lab-profile", process.env.LAB4_PROFILE);
   resetPeak();
   const started = Date.now();
   await page.click("#start");
@@ -201,6 +204,7 @@ const out = {
   profile: process.env.PROFILE_JSON ? JSON.parse(process.env.PROFILE_JSON) : null,
   engines,
   rounds,
+  lab4: { options: process.env.LAB4 ?? "", profile: process.env.LAB4_PROFILE ?? null },
   runs,
 };
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out, null, 1));

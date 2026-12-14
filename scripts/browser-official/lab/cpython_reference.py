@@ -49,8 +49,18 @@ with open(demo, "rb") as _f:
         _h.update(_block)
 sha = _h.hexdigest()
 digests_only = os.environ.get("DIGESTS_ONLY") == "1"
+# LAB_ACCEL=<parts>|all (Lab 4.0, laboratory only): isolated accelerated copies installed in memory.
+if os.environ.get("LAB_ACCEL"):
+    sys.path.insert(0, str(REPO / "lab/parser-lab/accel"))
+    import cs2pro_lab_accel  # noqa: E402
+
+    _parts = os.environ["LAB_ACCEL"]
+    print("LAB_ACCEL", cs2pro_lab_accel.install() if _parts == "all"
+          else cs2pro_lab_accel.install(_parts.split(",")), file=sys.stderr)
+_t0 = __import__("time").perf_counter()
 text = cs2pro_browser_runner.run(demo, sha, pathlib.Path(demo).stat().st_size, identity, 1, True, None, digests_only)
 pathlib.Path(out).write_text(text)
+print("WALL_S", round(__import__("time").perf_counter() - _t0, 2), file=sys.stderr)
 # Environment of the reference (versions only), next to the output.
 import importlib.metadata as _md  # noqa: E402
 import platform  # noqa: E402

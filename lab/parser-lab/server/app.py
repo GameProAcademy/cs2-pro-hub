@@ -365,7 +365,8 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
         except (OSError, ValueError, EOFError):
             pass
     meta = {k: body.get(k) for k in ("stages", "timings", "browser", "memory", "pyodideHeapBytes", "calls",
-                                     "identity", "runnerDigest", "transport", "instancePolicy", "pyGcAfterCall")}
+                                     "identity", "runnerDigest", "transport", "instancePolicy", "pyGcAfterCall",
+                                     "lab4")}
     store.set_engine(run_id, "B", state=state, stage="finished", finished_at=time.time(),
                      wall_ms=int(body.get("wallMs") or 0) or None,
                      peak_memory_bytes=int(body.get("peakMemoryBytes") or 0) or None,
@@ -386,7 +387,17 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
         store.record_benchmark(benchmarks.row_for(
             fresh, "B", lab_commit=str(config["build"].get("commit")),
             environment=benchmarks.browser_environment(body.get("browser")),
-            config={k: body.get(k) for k in ("instancePolicy", "pyGcAfterCall", "transport", "memoryBudgetBytes")},
+            config={**{k: body.get(k) for k in ("instancePolicy", "pyGcAfterCall", "transport", "memoryBudgetBytes")},
+                    # Lab 4.0 experiments: only literal True counts (never pooled with the baseline)
+                    **{k: body.get(k) is True for k in ("labAccel", "labPrefetch", "labPreimport")},
+                    "labPrefetchWorkers": (body.get("labPrefetchWorkers")
+                                           if body.get("labPrefetchWorkers") in (2, 3, 4) else None),
+                    "labProfile": (body.get("labProfile")
+                                   if body.get("labProfile") in ("conservador", "normal", "avancado") else None),
+                    # identity of the experimental code: different copies / plans never pool (review I2)
+                    **{k: (body.get(k) if isinstance(body.get(k), str)
+                           and re.fullmatch(r"[0-9a-f]{16}", body.get(k)) else None)
+                       for k in ("labAccelSha256", "labPlanSha256")}},
             engine_version=version,
             wasm_sha256=(config["manifest"].get("browserPins") or {}).get("wasmSha256"),
             memory={**(body.get("memory") or {}), "pyodideHeapBytes": body.get("pyodideHeapBytes"),

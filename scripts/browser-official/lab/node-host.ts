@@ -7,7 +7,9 @@ import { createHash } from "node:crypto";
 import {
   closeSync,
   createReadStream,
+  existsSync,
   fstatSync,
+  statSync,
   openSync,
   readFileSync,
   readSync,
@@ -28,6 +30,7 @@ import {
   type InstancePolicy,
 } from "@/lib/browser-official/browserOfficial.bridge";
 import {
+  installOfficialSources,
   officialSourcesDigest,
   runOfficialPipeline,
   type OfficialRunIdentity,
@@ -41,6 +44,17 @@ import {
   type OfficialModule,
 } from "@/lib/browser-official/browserOfficial.constants";
 import { heapCapFor, patchPyodideHeapMax } from "@/lib/browser-official/browserOfficial.heapCap";
+import type { OfficialBridge } from "@/lib/browser-official/browserOfficial.bridge";
+import {
+  LAB_PREFETCH_PLAN,
+  recordingBridge,
+  splitPlan,
+  withPrefetch,
+  type PrefetchItem,
+  type PrefetchResult,
+  type PrefetchStats,
+} from "@/lib/browser-official/browserOfficial.prefetch";
+import { Worker } from "node:worker_threads";
 
 const REPO = path.resolve(__dirname, "../../..");
 // The experimental browser-official artifact (P3 frame exports). Never under public/.
@@ -70,6 +84,7 @@ export function nodeGlueFactory(): {
   factory: () => IsolatedBindgen;
   module: WebAssembly.Module;
   wasmSha256: string;
+  glueSource: string;
 } {
   const binding = readFileSync(path.join(ARTIFACT, "demoparser2.js"), "utf8");
   // WASM_OVERRIDE=<path> (Lab 3.0 experiment E only): a re-optimised build of the SAME
@@ -92,9 +107,10 @@ export function nodeGlueFactory(): {
   });
   context["globalThis"] = context;
   context["self"] = context;
-  vm.runInContext(buildIsolatedGlueSource(binding), context);
+  const glueSource = buildIsolatedGlueSource(binding);
+  vm.runInContext(glueSource, context);
   const factory = context[CLIENT_GLUE_FACTORY_GLOBAL] as () => IsolatedBindgen;
-  return { factory, module: new WebAssembly.Module(wasm), wasmSha256: "" };
+  return { factory, module: new WebAssembly.Module(wasm), wasmSha256: "", glueSource };
 }
 
 export interface NodeRunResult {
@@ -117,6 +133,9 @@ export async function runInNode(
   profile = false,
 ): Promise<NodeRunResult> {
   const loadStart = Date.now();
+  // LAB_PREFETCH=1 (Lab 4.0 E-PAR-1): start the prefetch worker FIRST, so its demoparser2
+  // calls run while Pyodide and the packages load on this thread.
+  const prefetch = process.env["LAB_PREFETCH"] === "1" ? await startNodePrefetch(demoPath) : null;
   const { loadPyodide } = await import(pathToFileURL(path.join(pyodideDir, "pyodide.mjs")).href);
   // HEAP_CAP=<bytes>: the same in-memory heap-cap patch as the Worker, pinned the same way.
   const heapCap = Number(process.env["HEAP_CAP"] ?? 0);
@@ -190,7 +209,20 @@ export async function runInNode(
     records,
     probes,
   );
-  (globalThis as unknown as { gpBridge: unknown }).gpBridge = bridge;
+  const callPlan: PrefetchItem[] = [];
+  let activeBridge: OfficialBridge = bridge;
+  if (process.env["LAB_CALLPLAN"]) activeBridge = recordingBridge(activeBridge, callPlan);
+  let prefetchStats: (() => PrefetchStats) | null = null;
+  let prefetchWaitMs = 0;
+  if (prefetch) {
+    const waitStart = Date.now();
+    await prefetch.settle(); // "all": every planned call; "none": only what already arrived
+    prefetchWaitMs = Date.now() - waitStart;
+    const wrapped = withPrefetch(activeBridge, prefetch.cache, records, () => {});
+    activeBridge = wrapped.bridge;
+    prefetchStats = wrapped.stats;
+  }
+  (globalThis as unknown as { gpBridge: unknown }).gpBridge = activeBridge;
   py.FS.mkdirTree("/demo");
   py.FS.mount(py.FS.filesystems.NODEFS, { root: path.dirname(demoPath) }, "/demo");
   const identity: OfficialRunIdentity = {
@@ -221,6 +253,43 @@ export async function runInNode(
   else if (pygc === "freeze") py.runPython("import gc as _g\n_g.collect()\n_g.freeze()");
   else if (/^threshold:\d+$/.test(pygc))
     py.runPython(`import gc as _g\n_g.set_threshold(${pygc.split(":")[1]}, 50, 50)`);
+  // LAB_PREIMPORT=1 (Lab 4.0 E-PY-5): import the official modules (and pandas) BEFORE the timed
+  // run, as a Worker could do while the user is still choosing the file. Same code, same order of
+  // results; only when the import cost is paid moves. Recorded next to the output.
+  if (process.env["LAB_PREIMPORT"] === "1") {
+    installOfficialSources(py as unknown as PyodideLike, readSources());
+    const t = Date.now();
+    py.runPython(
+      "import pandas, numpy, demoparser2, errors, raw_evidence, parser, hot_payload, " +
+        "trajectory, adapter, raw_artifact, forensic_audit, demo_integrity, capability_catalog, " +
+        "cs2pro_browser_runner",
+    );
+    writeFileSync(
+      `${process.env["OUT"] ?? "/tmp/lab-run"}.preimport.json`,
+      JSON.stringify({ preimportMs: Date.now() - t }),
+    );
+  }
+  // LAB_ACCEL=<parts> (Lab 4.0, laboratory only): install the isolated accelerated copies of
+  // official hot functions (lab/parser-lab/accel/cs2pro_lab_accel.py) IN MEMORY before the
+  // run. The official files and their SHA pins are untouched; "all" = every part.
+  const accel = process.env["LAB_ACCEL"] ?? "";
+  if (accel) {
+    installOfficialSources(py as unknown as PyodideLike, readSources());
+    py.FS.writeFile(
+      "/cs2pro/shim/cs2pro_lab_accel.py",
+      readFileSync(
+        process.env["LAB_ACCEL_FILE"] ??
+          path.join(REPO, "lab/parser-lab/accel/cs2pro_lab_accel.py"),
+        "utf8",
+      ),
+    );
+    const parts = accel === "all" ? "None" : JSON.stringify(accel.split(",").map((x) => x.trim()));
+    const installed = py.runPython(
+      `import cs2pro_lab_accel as _a, json as _j\n_j.dumps(_a.install(*(() if ${parts} is None else (${parts},))))`,
+    ) as string;
+    // Evidence that the override is active, next to the run output.
+    writeFileSync(`${process.env["OUT"] ?? "/tmp/lab-run"}.accel.json`, installed);
+  }
   if (cprofile)
     py.runPython(
       "import cProfile as _cp\n__builtins__.__dict__['_lab_prof'] = _cp.Profile()\n_lab_prof.enable()",
@@ -244,6 +313,14 @@ export async function runInNode(
       () => Date.now(),
     );
     if (pygc === "disable") py.runPython("import gc as _g\n_g.enable()\n_g.collect()");
+    const labOut = process.env["OUT"] ?? "/tmp/lab-run";
+    if (process.env["LAB_CALLPLAN"])
+      writeFileSync(process.env["LAB_CALLPLAN"], JSON.stringify(callPlan));
+    if (prefetch && prefetchStats)
+      writeFileSync(
+        `${labOut}.prefetch.json`,
+        JSON.stringify({ ...prefetchStats(), waitMs: prefetchWaitMs, worker: prefetch.summary() }),
+      );
     if (cprofile) {
       const text = py.runPython(
         "_lab_prof.disable()\nimport io as _io, pstats as _ps\n_s = _io.StringIO()\n" +
@@ -266,4 +343,75 @@ export async function runInNode(
   } finally {
     closeSync(fd);
   }
+}
+
+/**
+ * Lab 4.0 E-PAR-1: the prefetch worker (prefetch-node-worker.ts, bundled with rolldown at run
+ * time). Results are collected as they arrive; `done` settles when the plan finished (or the
+ * worker failed: then the run simply goes live for everything).
+ */
+async function startNodePrefetch(demoPath: string) {
+  const { build } = (await import(
+    pathToFileURL(path.join(REPO, "node_modules/rolldown/dist/index.mjs")).href
+  )) as { build: (options: unknown) => Promise<unknown> };
+  // The browser has no build step at run time: the bundle is built once and reused, so the
+  // measured timeline matches the Worker's (LAB_PREFETCH_REBUILD=1 forces a rebuild).
+  const bundle = path.join(process.env["TMPDIR"] ?? "/tmp", "cs2pro-prefetch-worker.mjs");
+  if (process.env["LAB_PREFETCH_REBUILD"] === "1" || !existsSync(bundle))
+    await build({
+      input: path.join(REPO, "scripts/browser-official/lab/prefetch-node-worker.ts"),
+      platform: "node",
+      resolve: { alias: { "@": path.join(REPO, "src") } },
+      output: { file: bundle, format: "esm" },
+      write: true,
+    });
+  const { module, glueSource } = nodeGlueFactory();
+  const plan: PrefetchItem[] = process.env["LAB_PREFETCH_PLAN_FILE"]
+    ? (JSON.parse(readFileSync(process.env["LAB_PREFETCH_PLAN_FILE"], "utf8")) as PrefetchItem[])
+    : [...LAB_PREFETCH_PLAN];
+  const cache = new Map<string, PrefetchResult>();
+  const summaries: unknown[] = [];
+  const started = Date.now();
+  const parts = splitPlan(plan, Number(process.env["LAB_PREFETCH_WORKERS"] ?? 1));
+  const workers: Worker[] = [];
+  const done = Promise.all(
+    parts.map(
+      (part) =>
+        new Promise<void>((resolve) => {
+          const worker = new Worker(bundle, {
+            workerData: {
+              demoPath,
+              demoSize: statSync(demoPath).size,
+              glueSource,
+              module,
+              plan: part,
+            },
+          });
+          workers.push(worker);
+          worker.on("message", (message: { type: string; result?: PrefetchResult }) => {
+            if (message.type === "result" && message.result)
+              cache.set(message.result.key, message.result);
+            if (message.type === "done") {
+              summaries.push({
+                ...(message as object),
+                wallMs: Date.now() - started,
+                planned: part.length,
+              });
+              void worker.terminate();
+              resolve();
+            }
+          });
+          worker.on("error", () => resolve());
+          worker.on("exit", () => resolve());
+        }),
+    ),
+  ).then(() => undefined);
+  // LAB_PREFETCH_WAIT=none: take what arrived, stop the rest (they run live).
+  const settle = async () => {
+    if (process.env["LAB_PREFETCH_WAIT"] === "none") {
+      await new Promise((r) => setImmediate(r));
+      await Promise.all(workers.map((w) => w.terminate()));
+    } else await done;
+  };
+  return { cache, settle, summary: () => summaries };
 }

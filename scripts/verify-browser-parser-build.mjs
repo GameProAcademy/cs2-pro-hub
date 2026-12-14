@@ -23,6 +23,10 @@ const forbidden = [
   "browser-official/demoparser2",
   "parseEventFrame",
   "parsePlayerInfoFrame",
+  // Lab 4.0 experiments (prefetch Worker, accelerated Python copies): laboratory bundles only.
+  "browserOfficial.prefetch",
+  "cs2pro-lab-prefetch",
+  "cs2pro_lab_accel",
 ];
 const files = [];
 const walk = (directory) => {

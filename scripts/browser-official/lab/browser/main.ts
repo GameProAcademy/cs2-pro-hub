@@ -1,5 +1,7 @@
 // Laboratory page of the browser official-pipeline runner (never part of the product build).
 import { runBrowserOfficialParse } from "@/lib/browser-official/browserOfficial.service";
+// Lab 4.0: the isolated accelerated copies (text), installed inside the Worker on ?accel=1.
+import accelSource from "../../../../lab/parser-lab/accel/cs2pro_lab_accel.py?raw";
 
 type Lab = {
   status: "idle" | "running" | "done" | "error";
@@ -46,6 +48,13 @@ input.addEventListener("change", async () => {
         : /^\d+$/.test(params.get("budget") ?? "")
           ? { memoryBudgetBytes: Number(params.get("budget")) }
           : {}),
+      ...(params.get("accel") === "1" ? { labAccelSource: accelSource } : {}),
+      ...(params.get("prefetch") === "1" ? { labPrefetch: true } : {}),
+      ...(/^[1-4]$/.test(params.get("pfworkers") ?? "")
+        ? { labPrefetchWorkers: Number(params.get("pfworkers")) }
+        : {}),
+      ...(params.get("pfwait") === "none" ? { labPrefetchWait: "none" as const } : {}),
+      ...(params.get("preimport") === "1" ? { labPreimport: true } : {}),
       signal: controller.signal,
       onStage: (stage) => lab.stages.push([stage, Math.round(performance.now() - t0)]),
       env: { ...(import.meta.env as Record<string, unknown>) },
@@ -58,6 +67,7 @@ input.addEventListener("change", async () => {
       calls: result.calls,
       probes: result.probes,
       stageMemory: result.stageMemory,
+      lab: result.lab ?? null,
     };
     lab.runnerJson = result.runnerJson;
     lab.status = "done";
