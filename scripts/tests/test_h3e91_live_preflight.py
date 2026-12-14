@@ -58,10 +58,10 @@ def test_collector_has_no_execution_or_mutation_surface():
 
 def test_collector_uses_the_r5811_candidate_identity():
     # R5.8.20 (D33 parser release): the collector pins the active Railway deployment.
-    assert DEPLOYMENT == "c372485e-b6b4-4209-8c6b-c4d16678b52d"
-    assert SOURCE_COMMIT == "4f7466ec448ed5736ca337224890cd56aae10b85"
+    assert DEPLOYMENT == "6f08f497-8037-457d-adab-7e5c78248aa0"
+    assert SOURCE_COMMIT == "d8d768802cebb1773fec82451e33229ba9ed2f0c"
     assert BRANCH == "main"
-    assert PARSER_REVISION == "git:4f7466ec448ed5736ca337224890cd56aae10b85"
+    assert PARSER_REVISION == "git:d8d768802cebb1773fec82451e33229ba9ed2f0c"
 
 
 def test_collector_structure_rejects_automatic_and_execution_triggers():

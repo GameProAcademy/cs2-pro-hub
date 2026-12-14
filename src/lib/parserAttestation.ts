@@ -8,11 +8,11 @@ export const PARSER_ATTESTATION_EXPECTED = {
   attestorBranch: "main",
   branch: "main",
   // Semantic revision: first main commit whose worker tree is the served one.
-  commit: "4f7466ec448ed5736ca337224890cd56aae10b85",
+  commit: "d8d768802cebb1773fec82451e33229ba9ed2f0c",
   // Build revision: exact source commit embedded in the active Railway image.
-  buildCommit: "4f7466ec448ed5736ca337224890cd56aae10b85",
-  deploymentId: "c372485e-b6b4-4209-8c6b-c4d16678b52d",
-  deploymentSourceCommit: "4f7466ec448ed5736ca337224890cd56aae10b85",
+  buildCommit: "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+  deploymentId: "6f08f497-8037-457d-adab-7e5c78248aa0",
+  deploymentSourceCommit: "d8d768802cebb1773fec82451e33229ba9ed2f0c",
   projectId: "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4",
   serviceId: "706fa246-a263-484f-a986-c74516be862b",
   environmentId: "2385d707-795d-4e32-a00b-0afaba0a9b7e",
@@ -44,10 +44,10 @@ export const PARSER_ATTESTATION_SCHEMA_VERSION = 3 as const;
 export const PARSER_ATTESTATION_MAX_AGE_SECONDS = 300;
 
 const CRITICAL_HASHES: Record<string, string> = {
-  "services/cs2-demo-parser/parser.py": "0a039253f2425af661c2830d1aa06f4cd67c3e76",
+  "services/cs2-demo-parser/parser.py": "56eabe888484f20ab76d3b2c840bf74954357ea9",
   "services/cs2-demo-parser/adapter.py": "b95b430f3783e7f637c8321eff0f86618a1525a6",
   "services/cs2-demo-parser/worker.py": "23a5f8624955181ad9033221cfae00138c7228dc",
-  "services/cs2-demo-parser/raw_evidence.py": "3890313eb4855fc58f9636d9688309e3356790b7",
+  "services/cs2-demo-parser/raw_evidence.py": "cdf8df739470498075eb1175e71902862ef856d4",
   "services/cs2-demo-parser/settings.py": "8bcadce307bb39895965fa7583fc272e2763b39d",
 };
 

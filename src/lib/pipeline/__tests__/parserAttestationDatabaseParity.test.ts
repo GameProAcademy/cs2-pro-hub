@@ -46,7 +46,12 @@ const r5813DeploymentMigration = readFileSync(
 // R5.8.29 after the FACEIT BOT-replacement fix (PR #300, adapter.py blob);
 // R5.8.30 after the PM3 telemetry release (PR #310, adapter.py and raw_evidence.py blobs);
 // R5.8.31 after the PM4 round-economy telemetry (PR #319, parser.py and raw_evidence.py blobs);
-// R5.8.32 after the R-07 round winner evidence (PR #379, parser.py and adapter.py blobs).
+// R5.8.32 after the R-07 round winner evidence (PR #379, parser.py and adapter.py blobs);
+// R5.8.33 after Server Parser 2.0 (PR #636, parser.py and raw_evidence.py blobs).
+const r5833ReleaseMigration = readFileSync(
+  resolve("supabase/migrations/20261214183000_r5_8_33_repin_runtime_release.sql"),
+  "utf8",
+);
 const r5832ReleaseMigration = readFileSync(
   resolve("supabase/migrations/20261125193500_r5_8_32_repin_runtime_release.sql"),
   "utf8",
@@ -163,13 +168,15 @@ function parity(args: {
 describe("H.3-E.8.1 database attestation identity parity", () => {
   it("binds application, workflow registry, and database migration to the approved identity", () => {
     expect(workflowRegistry.source_sha).toBe(APPROVED_ATTESTATION_WORKFLOW_SHA);
-    // R5.8.32 lists its pins as arrays: the head identity is in the new-pin list.
-    const r5832NewPins = r5832ReleaseMigration.slice(
-      r5832ReleaseMigration.indexOf("_new_pins constant"),
-      r5832ReleaseMigration.indexOf("_counts constant"),
+    // R5.8.33 lists its pins as arrays: the head identity is in the new-pin list.
+    const r5833NewPins = r5833ReleaseMigration.slice(
+      r5833ReleaseMigration.indexOf("_new_pins constant"),
+      r5833ReleaseMigration.indexOf("_counts constant"),
     );
-    expect(r5832NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.deploymentId}'`);
-    expect(r5832NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.commit}'`);
+    expect(r5833NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.deploymentId}'`);
+    expect(r5833NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.commit}'`);
+    expect(r5833ReleaseMigration).toContain("'c372485e-b6b4-4209-8c6b-c4d16678b52d'");
+    expect(r5832ReleaseMigration).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
     expect(r5832ReleaseMigration).toContain("'584ea563-f978-476a-9ba6-9984d16ca0ab'");
     expect(r5831ReleaseMigration).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
     expect(r5831ReleaseMigration).toContain("'3335c88d-2a0f-461c-8919-5d6086b518fd'");

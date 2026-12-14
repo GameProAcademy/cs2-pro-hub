@@ -33,9 +33,9 @@ describe("parser runtime attestation SHA binding", () => {
     // Two separately pinned identities. In R5.8.18 (D29 parser release, controlled deploy of
     // the exact merge commit) they coincide: the released commit is the one that changed the
     // worker tree. R5.8.13 had distinct values (diagnostics-only build on top of the semantic).
-    expect(PARSER_ATTESTATION_EXPECTED.commit).toBe("4f7466ec448ed5736ca337224890cd56aae10b85");
+    expect(PARSER_ATTESTATION_EXPECTED.commit).toBe("d8d768802cebb1773fec82451e33229ba9ed2f0c");
     expect(PARSER_ATTESTATION_EXPECTED.buildCommit).toBe(
-      "4f7466ec448ed5736ca337224890cd56aae10b85",
+      "d8d768802cebb1773fec82451e33229ba9ed2f0c",
     );
     expect(Object.keys(PARSER_ATTESTATION_EXPECTED)).toEqual(
       expect.arrayContaining(["commit", "buildCommit", "deploymentSourceCommit"]),
@@ -48,10 +48,10 @@ describe("parser runtime attestation SHA binding", () => {
 
   it("documents the exact critical-file allowlist and verified worker blob hash", () => {
     const hashes = {
-      "services/cs2-demo-parser/parser.py": "0a039253f2425af661c2830d1aa06f4cd67c3e76",
+      "services/cs2-demo-parser/parser.py": "56eabe888484f20ab76d3b2c840bf74954357ea9",
       "services/cs2-demo-parser/adapter.py": "b95b430f3783e7f637c8321eff0f86618a1525a6",
       "services/cs2-demo-parser/worker.py": "23a5f8624955181ad9033221cfae00138c7228dc",
-      "services/cs2-demo-parser/raw_evidence.py": "3890313eb4855fc58f9636d9688309e3356790b7",
+      "services/cs2-demo-parser/raw_evidence.py": "cdf8df739470498075eb1175e71902862ef856d4",
       "services/cs2-demo-parser/settings.py": "8bcadce307bb39895965fa7583fc272e2763b39d",
     };
     expect(Object.keys(hashes).sort()).toEqual([
@@ -124,7 +124,7 @@ describe("parser runtime attestation SHA binding", () => {
     const expected = PARSER_ATTESTATION_EXPECTED;
     const hashes = {
       "services/cs2-demo-parser/parser.py": {
-        observed: "0a039253f2425af661c2830d1aa06f4cd67c3e76",
+        observed: "56eabe888484f20ab76d3b2c840bf74954357ea9",
         match: true,
       },
       "services/cs2-demo-parser/adapter.py": {
@@ -136,7 +136,7 @@ describe("parser runtime attestation SHA binding", () => {
         match: true,
       },
       "services/cs2-demo-parser/raw_evidence.py": {
-        observed: "3890313eb4855fc58f9636d9688309e3356790b7",
+        observed: "cdf8df739470498075eb1175e71902862ef856d4",
         match: true,
       },
       "services/cs2-demo-parser/settings.py": {
