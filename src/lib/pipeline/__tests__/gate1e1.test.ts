@@ -134,8 +134,8 @@ describe("GATE 1E.1 — official worker protocol codes", () => {
 describe("GATE 1E.1 — revision lock", () => {
   it("pins semantic and build identities independently", () => {
     // Separate pins; in R5.8.18 the released commit is both the semantic and the build revision.
-    expect(DEPLOYED_WORKER_REVISION).toBe("git:4f7466ec448ed5736ca337224890cd56aae10b85");
-    expect(DEPLOYED_WORKER_BUILD_REVISION).toBe("git:4f7466ec448ed5736ca337224890cd56aae10b85");
+    expect(DEPLOYED_WORKER_REVISION).toBe("git:d8d768802cebb1773fec82451e33229ba9ed2f0c");
+    expect(DEPLOYED_WORKER_BUILD_REVISION).toBe("git:d8d768802cebb1773fec82451e33229ba9ed2f0c");
   });
 
   it("accepts the exact expected build", () => {

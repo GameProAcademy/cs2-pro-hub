@@ -24,10 +24,10 @@ ENDPOINT = "https://gamepro.network/api/public/parser-attestation"
 PROJECT = "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4"
 SERVICE = "706fa246-a263-484f-a986-c74516be862b"
 ENVIRONMENT = "2385d707-795d-4e32-a00b-0afaba0a9b7e"
-DEPLOYMENT = "c372485e-b6b4-4209-8c6b-c4d16678b52d"
+DEPLOYMENT = "6f08f497-8037-457d-adab-7e5c78248aa0"
 BRANCH = "main"
-SOURCE_COMMIT = "4f7466ec448ed5736ca337224890cd56aae10b85"
-PARSER_REVISION = "git:4f7466ec448ed5736ca337224890cd56aae10b85"
+SOURCE_COMMIT = "d8d768802cebb1773fec82451e33229ba9ed2f0c"
+PARSER_REVISION = "git:d8d768802cebb1773fec82451e33229ba9ed2f0c"
 RUNTIME_DOMAINS = ("https://parser.gamepro.network", "https://cs2-demo-parser-production.up.railway.app")
 
 

@@ -1222,3 +1222,32 @@ Owner authorization: "PROMPT MESTRE" of 2026-10-18 (Railway config/deploy, manag
   - Production dry run before merge: the full DO body reached `R5_8_32_DRY_RUN_OK_ROLLED_BACK`, and both md5s were unchanged afterwards.
 - App identity values (set in the app backend by the release operator, then published): the three expected-worker values move to the released commit identity recorded in `docs/reference/r5_8_32/spec.json`. Their values are not repeated in logs or reports.
 - Rollback: Railway `584ea563` (and the service source back to `0c646583`), plus `docs/reference/r5_8_32/rollback.sql`, plus the R5.8.31 app identity values.
+
+## 2026-12-14 — R5.8.33: Server Parser 2.0 (controlled)
+
+- Change (PR #636, merge `d8d76880`): the optimized engine B from the Server Parser Lab 1.0/1.1 (#635).
+  - `parser.py` (batched events, column-wise records), `raw_evidence.py` (one-pass coverage, streaming digest), `forensic_audit.py`, `parser_child.py` (streaming writer) and `raw_artifact.py` (P1/P4).
+  - Output byte-identical to `4f7466ec` (28/28 demos; 46/46 runs on 8 vCPU).
+  - The build installs only `requirements.lock.txt` (30 distributions, sha256) on a base image pinned by digest.
+  - The `adapter.py`, `worker.py` and `settings.py` blobs are unchanged.
+  - Record: `docs/server-parser/SERVER_PARSER_2_0_RELEASE.md`.
+- Release:
+  - Queue idle (0 active jobs).
+  - Merge with the service source pinned (`4f7466ec`) and the watch-pattern freeze in place: nothing deployed.
+  - `PARSER_REVISION`/`PARSER_BUILD_REVISION` = `git:d8d76880…` with skipped deploys.
+  - **Persistent source aligned:** `connect-service-source` to `commitSha d8d76880…`.
+    - The resulting deployment `bf5ddb56` was **SKIPPED** by the freeze.
+    - Exactly one deployment was then built: `6f08f497`, SUCCESS, created 18:07:17Z, image `sha256:7587c583…`. Its build log shows `lock verified: 30 distributions`. `c372485e` is REMOVED (can roll back).
+  - Both `/version` hosts (18:09Z): demoparser2 0.42.2, revision = semantic = build = `git:d8d76880…`, `embedded` true, `declared_revision_matches` true.
+  - App identity values overwritten in place and published (~18:20Z). `/api/public/parser-attestation-runtime` names only the released commit on both app hosts.
+- Pins:
+  - deployment `c372485e…` → `6f08f497…`;
+  - commit `4f7466ec…` → `d8d76880…` (4 in the recorder, 3 in the assertion);
+  - parser.py `0a039253…` → `56eabe88…`;
+  - raw_evidence.py `3890313e…` → `cdf8df73…`;
+  - the adapter.py, worker.py, settings.py and workflow blobs and parser version 0.42.2 are unchanged.
+- R5.8.33 migration (`supabase/migrations/20261214183000_r5_8_33_repin_runtime_release.sql`; spec and rollback in `docs/reference/r5_8_33/`):
+  - recorder `e477fc60…` → `fe6ac663…`. This equals `r5_8_11.target_md5` and the read-only md5 of the managed recorder with the four pins replaced.
+  - assertion `dd1f25cc…` → `3dbe4241…` (read-only md5 after the same replacements); workflow guard `f74d8af9…` unchanged.
+  - Production dry run before merge: the full DO body reached `R5_8_33_DRY_RUN_OK_ROLLED_BACK`, and both md5s were unchanged afterwards.
+- Rollback: Railway `c372485e` (and the service source back to `4f7466ec`), plus `docs/reference/r5_8_33/rollback.sql`, plus the R5.8.32 app identity values.

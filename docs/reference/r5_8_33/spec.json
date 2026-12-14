@@ -1,0 +1,93 @@
+{
+ "deployment_id": "6f08f497-8037-457d-adab-7e5c78248aa0",
+ "branch": "main",
+ "semantic_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+ "build_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+ "deployment_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+ "workflow_source_sha": "f5e8ffb19d03dca410591f8d2fd38dc47a3ca485",
+ "parser_version": "0.42.2",
+ "critical_hashes": {
+  "parser.py": "56eabe888484f20ab76d3b2c840bf74954357ea9",
+  "adapter.py": "b95b430f3783e7f637c8321eff0f86618a1525a6",
+  "worker.py": "23a5f8624955181ad9033221cfae00138c7228dc",
+  "raw_evidence.py": "cdf8df739470498075eb1175e71902862ef856d4",
+  "settings.py": "8bcadce307bb39895965fa7583fc272e2763b39d"
+ },
+ "database_target_md5": {
+  "assert_verified_parser_provenance": "3dbe4241184fddc8bd728fa55cbcbc2d",
+  "enforce_approved_attestation_workflow": "f74d8af991b7ec6f33d9aabbef00c4fc"
+ },
+ "recorder_target_md5": "fe6ac66390d7cce23d088d22596232f0",
+ "observed": {
+  "observed_at": "2026-12-14T18:09:00Z",
+  "railway_deployment": {
+   "id": "6f08f497-8037-457d-adab-7e5c78248aa0",
+   "status": "SUCCESS",
+   "commitHash": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+   "branch": "main",
+   "reason": "redeploy",
+   "created_at": "2026-12-14T18:07:17.839Z",
+   "image_digest": "sha256:7587c583417953185d7714d0306c802dd1b2e5479d6470d72409b85beb54a3db",
+   "release_control": "queue idle (0 active jobs, last job 2026-12-08) before the release; PR #636 (merge d8d76880) merged with the service source pinned (4f7466ec) and the watch-pattern freeze (/services/cs2-demo-parser/.release-freeze-r5-8-17) in place, so the merge deployed nothing; PARSER_REVISION/PARSER_BUILD_REVISION set to git:d8d768802cebb1773fec82451e33229ba9ed2f0c with skipped deploys; the persistent service source was aligned to d8d76880 (repo GameProAcademy/cs2-pro-hub, branch main, rootDirectory services/cs2-demo-parser). The deployment created by that source change (bf5ddb56-ad25-4ed6-ab5f-3a069009036c) was SKIPPED by the watch-pattern freeze and built nothing; exactly one deployment of the pinned commit was then triggered (redeploy commitSha) (6f08f497), the only build of this release; its build log shows \"lock verified: 30 distributions\"",
+   "failed_builds_never_served": [],
+   "previous_deployment_status_after_release": "c372485e REMOVED (can roll back)",
+   "service_source_after_release": {
+    "repo": "GameProAcademy/cs2-pro-hub",
+    "branch": "main",
+    "commitSha": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+    "rootDirectory": "services/cs2-demo-parser"
+   }
+  },
+  "railway_variables_changed": {
+   "PARSER_REVISION": "git:4f7466ec448ed5736ca337224890cd56aae10b85",
+   "PARSER_BUILD_REVISION": "git:4f7466ec448ed5736ca337224890cd56aae10b85",
+   "set_with_skip_deploys": true
+  },
+  "version_hosts": "OBSERVED_2026-12-14T18:09Z: parser.gamepro.network/version and cs2-demo-parser-production.up.railway.app/version: parser demoparser2 0.42.2, revision = semantic = build = git:d8d768802cebb1773fec82451e33229ba9ed2f0c, build.commit d8d768802cebb1773fec82451e33229ba9ed2f0c, embedded true, source railway, declared_revision_matches true",
+  "app_identity_published": "2026-12-14 ~18:20Z: H3E91_EXPECTED_WORKER_BUILD_COMMIT, DEMO_PARSER_EXPECTED_REVISION and DEMO_PARSER_EXPECTED_BUILD_REVISION overwritten in place and published (Lovable deploy 3223f17d); /api/public/parser-attestation-runtime on gamepro.network and gameprohub.lovable.app names only the released commit, sources env, bridge enforced",
+  "dependency_drift_check": "build from requirements.lock.txt (30 distributions, sha256, --no-deps --require-hashes, exact-set check); versions identical to the c372485e build (the lock was extracted from it, PR #619); demoparser2 0.42.2",
+  "before": {
+   "deployment_id": "c372485e-b6b4-4209-8c6b-c4d16678b52d",
+   "semantic_revision": "git:4f7466ec448ed5736ca337224890cd56aae10b85",
+   "build_revision": "git:4f7466ec448ed5736ca337224890cd56aae10b85",
+   "parser_version": "0.42.2"
+  },
+  "managed_start_state": {
+   "read_at": "2026-12-14T17:20:00Z",
+   "record_parser_runtime_attestation": "e477fc605fa2de200f15e956713cdaf3",
+   "assert_verified_parser_provenance": "dd1f25ccd089798dc27599106307825d",
+   "enforce_approved_attestation_workflow": "f74d8af991b7ec6f33d9aabbef00c4fc",
+   "pin_occurrences": {
+    "deployment": [
+     1,
+     1
+    ],
+    "commit": [
+     4,
+     3
+    ],
+    "parser.py": [
+     1,
+     0
+    ],
+    "raw_evidence.py": [
+     1,
+     0
+    ]
+   },
+   "target_md5_computed_read_only": {
+    "record_parser_runtime_attestation": "fe6ac66390d7cce23d088d22596232f0",
+    "assert_verified_parser_provenance": "3dbe4241184fddc8bd728fa55cbcbc2d"
+   }
+  },
+  "production_dry_run": "the full migration DO body ran with a final RAISE and reached R5_8_33_DRY_RUN_OK_ROLLED_BACK (2026-12-14); md5 of both functions unchanged afterwards (e477fc60, dd1f25cc)"
+ },
+ "release_status": "CANDIDATE_RUNTIME_OBSERVED_PENDING_MANAGED_MIGRATION",
+ "supersedes": "docs/reference/r5_8_32/spec.json",
+ "pin_role": "R5.8.33 (Server Parser 2.0): re-pin semantic/build commit, Railway deployment and the parser.py and raw_evidence.py critical blobs; parser version, adapter.py, worker.py, settings.py and the workflow blob unchanged",
+ "r5_8_32_database_target_md5": {
+  "assert_verified_parser_provenance": "dd1f25ccd089798dc27599106307825d",
+  "enforce_approved_attestation_workflow": "f74d8af991b7ec6f33d9aabbef00c4fc"
+ },
+ "r5_8_32_recorder_target_md5": "e477fc605fa2de200f15e956713cdaf3"
+}
