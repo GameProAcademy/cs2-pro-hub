@@ -1772,7 +1772,7 @@ def _validate_r5832_chain_under_r5833_head() -> None:
         raise RuntimeError(f"R5_8_33_ROLLBACK_NOT_AT_R5_8_32_TARGETS: {rewound} != {expected}")
     try:
         _validate_r5832_migration()
-        _validate_r5830_chain_under_r5832_head()
+        _validate_r5831_chain_under_r5832_head()
     finally:
         result = _psql("\\i supabase/migrations/20261214183000_r5_8_33_repin_runtime_release.sql\n")
         if result.returncode != 0:
