@@ -1,0 +1,67 @@
+# CS2 PRO PARSER LAB 5.1 — cs2parser adapter (laboratory only, never merged to main).
+# Runs only for the lab branch and only for lab paths. Free GitHub-hosted runner (public repo).
+# 1. Unit tests of the lab (adapter rules, GPF1 encoder, IndexedDB run lifecycle).
+# 2. Equivalence of the adapter on the PUBLIC test demo (demoparser repository, SHA-256 pinned):
+#    each of the 58 bridge answers must hash-equal the demoparser2 0.42.2 answer recorded in
+#    lab/parser-lab-5-1/golden/test60.digests.json (digests only; steamids are stored hashed).
+# Nothing here touches production, Railway, Lovable or the database.
+name: Parser Lab 5.1 (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [lab/parser-lab-5-1]
+    paths:
+      - "lab/parser-lab-5-1/**"
+      - ".github/workflows/parser-lab-5-1.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parser-lab-5-1-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEMO_URL: https://raw.githubusercontent.com/LaihoE/demoparser/d3767705dc5846d73ed29db50eaeda58778dc934/src/parser/test_demo.dem
+  DEMO_SHA256: 84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2
+
+jobs:
+  lab51:
+    name: Unit tests + adapter digest equivalence (test60)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: latest
+      - name: Install root dev dependencies (repository lockfile, vitest)
+        run: bun install --frozen-lockfile
+      - name: Install the lab's isolated dependencies (cs2parser 3.1.1, fake-indexeddb)
+        working-directory: lab/parser-lab-5-1
+        run: npm ci --ignore-scripts
+      - name: Unit tests
+        run: npx vitest run --config lab/parser-lab-5-1/vitest.lab51.config.ts tests/
+      - name: Download the public test demo (pinned SHA-256)
+        run: |
+          curl -fsSL "$DEMO_URL" -o /tmp/test60.dem
+          echo "$DEMO_SHA256  /tmp/test60.dem" | sha256sum -c -
+      - name: Adapter answers hash-equal demoparser2 (58 calls)
+        env:
+          DEMO: /tmp/test60.dem
+          DIGESTS: lab/parser-lab-5-1/golden/test60.digests.json
+          CALLS: lab/parser-lab-5-1/golden/test60.calls.json
+          REPORT: /tmp/lab51-digest-report.json
+        run: npx vitest run --config lab/parser-lab-5-1/vitest.lab51.config.ts tools/digest
+      - name: Keep the report (digests and timings only)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lab51-digest-report
+          path: /tmp/lab51-digest-report.json
+          if-no-files-found: ignore
+          retention-days: 14

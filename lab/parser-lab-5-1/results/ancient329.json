@@ -1,0 +1,61 @@
+{
+ "demo": "ancient329 (p\u00fablica)",
+ "cpython_reference": {
+  "wall_s": 259.7,
+  "maxrss_mib": 4208
+ },
+ "B_lab40": {
+  "cmd": "npx vitest run --config lab/parser-lab-5-1/vitest.lab51.config.ts run.lab51",
+  "rc": 0,
+  "wall_s": 329.797,
+  "maxrss_mib": 5195.4,
+  "user_s": 333.71,
+  "sys_s": 9.57,
+  "compare": {
+   "verdict": "EQUIVALENT",
+   "leafCellsCompared": 37696449,
+   "semanticDifferences": 0,
+   "environmentDifferences": 0,
+   "sameFailure": false,
+   "errorTypes": {
+    "cpython": null,
+    "browser": null
+   }
+  }
+ },
+ "E_adapter_binary_attempt1": {
+  "cmd": "npx vitest run --config lab/parser-lab-5-1/vitest.lab51.config.ts run.lab51",
+  "rc": 1,
+  "wall_s": 264.089,
+  "maxrss_mib": 5917.6,
+  "user_s": 301.45,
+  "sys_s": 8.65,
+  "outcome": "OOM kill do kernel (Worker exited unexpectedly); sem sa\u00edda"
+ },
+ "E_adapter_binary_attempt2_release_parse_state": {
+  "cmd": "npx vitest run --config lab/parser-lab-5-1/vitest.lab51.config.ts run.lab51",
+  "rc": 1,
+  "wall_s": 275.586,
+  "maxrss_mib": 5933.1,
+  "user_s": 316.37,
+  "sys_s": 9.27,
+  "outcome": "OOM kill; mudan\u00e7a experimental revertida (n\u00e3o commitada)"
+ },
+ "E_adapter_pass_alone": {
+  "ms": 52930.190284000004,
+  "peakRssMiB": 2082.94140625,
+  "afterRssMiB": 2050.83984375,
+  "heapUsedMiB": 1508.2495956420898,
+  "collections": 185922,
+  "grenadeRows": 2225408,
+  "events": 23790
+ },
+ "E_adapter_pass_integrity": {
+  "hookedPackets": 185981,
+  "scannedPackets": 185981
+ },
+ "E_unsupported_seen": [
+  "event:player_bullet_hit"
+ ],
+ "container_memory_total_mib": 8023
+}
