@@ -71,4 +71,7 @@ for (const f of files) {
   if (!src) throw new Error(`missing pinned asset ${f}`);
   fs.copyFileSync(src, path.join(out, f.endsWith(".whl") ? "wheels" : "pyodide", f));
 }
+// official demoparser2 browser artifact (engine "dp2", the Lab 4.0 baseline path)
+fs.mkdirSync(path.join(out, "dp2"), { recursive: true });
+for (const f of ["demoparser2.js", "demoparser2_bg.wasm"]) fs.copyFileSync(path.join(repo, "scripts/browser-official/artifact/demoparser2-0.42.2", f), path.join(out, "dp2", f));
 console.log(JSON.stringify({ out, files: fs.readdirSync(out), assets: files.length }));

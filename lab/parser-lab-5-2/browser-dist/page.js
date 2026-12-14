@@ -1,5 +1,5 @@
 // <define:BUILD>
-var define_BUILD_default = { commit: "a4a3b374d", builtAt: "2026-12-14T23:07:56.377Z" };
+var define_BUILD_default = { commit: "0d1fcf2bc", builtAt: "2026-12-14T23:14:29.572Z" };
 
 // <define:EXPECTED>
 var define_EXPECTED_default = { "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2": { name: "test60 (p\xFAblica)", ok: true, fingerprint: "cbaa3c373dfed1872e7f135ccebba3652a0a8c45d28e90b753d87651324fe613" }, "985f5b78847003737acbc3d732edecc5a46056c74c360a743ef71d387d51daa5": { name: "cache112 (privada)", ok: true, fingerprint: "ecc1646356237ec02adfcba3a46601a53380c798e263bb3302fba4189049e91a" } };
@@ -416,7 +416,7 @@ async function render(r) {
     error: r.error,
     wallMs: startedAt.has(r.runId) && r.state !== "running" ? r.updatedAt - startedAt.get(r.runId) : null,
     events: r.events.map((e) => `${new Date(e.at).toISOString().slice(11, 19)} ${e.kind}${e.detail ? ` (${e.detail})` : ""}`),
-    ...res ? { equivalence: await verdict(r, res), timingsMs: res.timingsMs, adapterPassMs: res.adapterPassMs, engineMemory: res.memory, pyodideHeapMiB: Math.round((res.pyodideHeapBytes ?? 0) / 2 ** 20), transport: res.transport, browser: res.userAgent, cores: res.hardwareConcurrency, deviceMemoryGiB: res.deviceMemory } : {}
+    ...res ? { equivalence: await verdict(r, res), timingsMs: res.timingsMs, adapterPassMs: res.adapterPassMs, engineMemory: res.memory, pyodideHeapMiB: Math.round((res.pyodideHeapBytes ?? 0) / 2 ** 20), transport: res.transport, engine: res.engine, browser: res.userAgent, cores: res.hardwareConcurrency, deviceMemoryGiB: res.deviceMemory } : {}
   };
   $("status").textContent = JSON.stringify(summary, null, 1);
   $("bar").style.width = `${r.progress * 100}%`;
@@ -452,14 +452,15 @@ async function start() {
   sup.onmessage = (e) => say(`supervisor: ${JSON.stringify(e.data)}`);
   sup.onerror = (e) => say(`supervisor error: ${e.message}`);
   const transport = $("transport").value;
+  const engine = $("engine").value;
   sup.postMessage({
     runId,
     ownerId: `sup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     engineUrl: LAB52_REMOTE?.engine ?? "./engine-worker.js",
     engineSilenceMs: ENGINE_SILENCE_MS,
-    job: { file, demoSha256: fileSha, identity: define_IDENTITY_default, pyodideBase: LAB52_REMOTE?.pyodideBase ?? new URL("./pyodide/", location.href).href, wheelsBase: LAB52_REMOTE?.wheelsBase ?? new URL("./wheels/", location.href).href, transport }
+    job: { file, demoSha256: fileSha, identity: define_IDENTITY_default, pyodideBase: LAB52_REMOTE?.pyodideBase ?? new URL("./pyodide/", location.href).href, wheelsBase: LAB52_REMOTE?.wheelsBase ?? new URL("./wheels/", location.href).href, transport, engine, dp2Base: LAB52_REMOTE?.dp2Base ?? new URL("./dp2/", location.href).href }
   });
-  say(`in\xEDcio ${runId} (${file.name}, ${file.size} bytes, ${transport})`);
+  say(`in\xEDcio ${runId} (${file.name}, ${file.size} bytes, ${engine}, ${transport})`);
   watchRun(store, runId, { document, window, BroadcastChannel, setInterval, clearInterval }, (r) => void render(r));
 }
 async function main() {
@@ -510,8 +511,9 @@ async function main() {
       await useFile(new File([b], name));
       return fileSha;
     },
-    start: async (transport) => {
+    start: async (transport, engine) => {
       if (transport) $("transport").value = transport;
+      if (engine) $("engine").value = engine;
       await start();
       return current;
     },

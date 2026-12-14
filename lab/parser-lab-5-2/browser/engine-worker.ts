@@ -11,7 +11,9 @@
  * synchronous call, so the adapter pass and every bridge call are real checkpoints. The demo never
  * leaves this Worker; the result posted is the digest tree of the official outputs (no data).
  */
-import { PYODIDE_PACKAGE_WHEELS, PYODIDE_RUNTIME_ASSETS, type PinnedAsset } from "@/lib/browser-official/browserOfficial.constants";
+import { BROWSER_OFFICIAL_BINDING_SHA256, BROWSER_OFFICIAL_WASM_SHA256, PYODIDE_PACKAGE_WHEELS, PYODIDE_RUNTIME_ASSETS, type PinnedAsset } from "@/lib/browser-official/browserOfficial.constants";
+import { createOfficialBridge } from "@/lib/browser-official/browserOfficial.bridge";
+import { buildIsolatedGlueSource, CLIENT_GLUE_FACTORY_GLOBAL } from "@/lib/client-parser/clientParser.wasmGlue";
 import { runOfficialPipeline, type OfficialRunIdentity, type PyodideLike } from "@/lib/browser-official/browserOfficial.core";
 import { OFFICIAL_SOURCES } from "@/lib/browser-official/browserOfficial.sources";
 import { createCs2parserBridge } from "../adapter/cs2parserBridge";
@@ -36,6 +38,11 @@ export interface EngineJob {
   pyodideBase: string;
   wheelsBase: string;
   transport: "binary" | "json";
+  /** "cs2parser" = Lab 5.2 adapter; "dp2" = the official browser path (demoparser2 0.42.2 WASM,
+   *  Lab 4.0 baseline), same page and machine, for a like-for-like comparison */
+  engine?: "cs2parser" | "dp2";
+  /** dp2 only: base URL of the pinned demoparser2 browser artifact (glue + wasm) */
+  dp2Base?: string;
 }
 
 const progress = (p: number, stage: string) => scope.postMessage({ type: "progress", progress: p, stage });
@@ -102,17 +109,51 @@ async function run(job: EngineJob) {
   py.runPython("import numpy, pandas");
   mark("packages");
 
-  // The adapter reads the demo bytes once (the 128 MiB client limit applies before this Worker).
-  progress(0.05, "adapter:read");
-  const bytes = new Uint8Array(await job.file.arrayBuffer());
-  mark("read");
   const records: unknown[] = [];
-  const adapter = await createCs2parserBridge(bytes, records, (f, s) => progress(0.05 + 0.25 * f, s));
-  mark("adapter");
-  const passStats = adapter.stats() as { passMs?: number; integrity?: unknown; unsupported?: string[]; failedClosed?: string };
+  let inner: { call(m: string, a: string): string; callBinary(m: string, a: string): Uint8Array };
+  let passStats: { passMs?: number; integrity?: unknown; unsupported?: string[]; failedClosed?: string } = {};
+  if (job.engine === "dp2") {
+    // official browser path (browserOfficial.worker.ts): pinned glue + wasm, 8 MiB windows of the File
+    progress(0.05, "dp2:wasm");
+    const pinOf = (file: string, sha256: string) => ({ file, sha256 }) as PinnedAsset;
+    const [glue, wasm] = await Promise.all([fetchVerified(job.dp2Base! + "demoparser2.js", pinOf("demoparser2.js", BROWSER_OFFICIAL_BINDING_SHA256)), fetchVerified(job.dp2Base! + "demoparser2_bg.wasm", pinOf("demoparser2_bg.wasm", BROWSER_OFFICIAL_WASM_SHA256))]);
+    const module = await WebAssembly.compile(wasm);
+    const glueUrl = URL.createObjectURL(new Blob([buildIsolatedGlueSource(new TextDecoder().decode(glue))], { type: "text/javascript;charset=utf-8" }));
+    await import(/* @vite-ignore */ glueUrl);
+    URL.revokeObjectURL(glueUrl);
+    const factory = (scope as unknown as Record<string, () => unknown>)[CLIENT_GLUE_FACTORY_GLOBAL]!;
+    const reader = new (scope as unknown as { FileReaderSync: new () => { readAsArrayBuffer(b: Blob): ArrayBuffer } }).FileReaderSync();
+    const file = job.file;
+    inner = createOfficialBridge(
+      {
+        instantiate() {
+          const b = factory() as { initSync(i: { module: WebAssembly.Module }): void };
+          b.initSync({ module });
+          return b as never;
+        },
+        readDemoChunk: (o: number, l: number) => new Uint8Array(reader.readAsArrayBuffer(file.slice(o, o + l))),
+        demoSize: file.size,
+        now: () => performance.now(),
+        assertActive() {},
+        pythonHeapBytes: () => py._module?.HEAP8?.length ?? null,
+        input: "stream",
+      } as never,
+      records as never,
+      [] as never,
+    ) as never;
+    mark("adapter");
+  } else {
+    // The adapter reads the demo bytes once (the 128 MiB client limit applies before this Worker).
+    progress(0.05, "adapter:read");
+    const bytes = new Uint8Array(await job.file.arrayBuffer());
+    mark("read");
+    const adapter = await createCs2parserBridge(bytes, records, (f, s) => progress(0.05 + 0.25 * f, s));
+    mark("adapter");
+    passStats = adapter.stats() as typeof passStats;
+    inner = adapter.bridge;
+  }
   // Every bridge call is a checkpoint (the official Python itself cannot post).
   let calls = 0;
-  const inner = adapter.bridge;
   scope.gpBridge = {
     call: (m: string, a: string) => {
       progress(0.3 + Math.min(0.6, calls++ * 0.01), `call:${m}`);
@@ -157,6 +198,7 @@ async function run(job: EngineJob) {
       pyodideHeapBytes: py._module?.HEAP8?.length ?? null,
       memory: mem(),
       transport: job.transport,
+      engine: job.engine ?? "cs2parser",
       userAgent: navigator.userAgent,
       hardwareConcurrency: navigator.hardwareConcurrency,
       deviceMemory: (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? null,

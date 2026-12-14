@@ -14,7 +14,7 @@
     return URL.createObjectURL(new Blob([b], { type: "text/javascript" }));
   };
   const [page, supervisor, engine, html] = await Promise.all([get("page.js"), get("supervisor-worker.js"), get("engine-worker.js"), get("body.html")]);
-  globalThis.LAB52_REMOTE = { supervisor, engine, pyodideBase: "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/", wheelsBase: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/" };
+  globalThis.LAB52_REMOTE = { supervisor, engine, pyodideBase: "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/", wheelsBase: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/", dp2Base: `https://raw.githubusercontent.com/GameProAcademy/cs2-pro-hub/${commit}/scripts/browser-official/artifact/demoparser2-0.42.2/` };
   document.title = "CS2 PRO Browser Parser Lab 5.2";
   document.body.innerHTML = await (await fetch(html)).text();
   for (const s of [...document.querySelectorAll("link[rel=stylesheet],style")]) if (!s.closest("main")) s.remove();

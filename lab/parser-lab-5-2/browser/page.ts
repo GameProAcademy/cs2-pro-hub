@@ -8,7 +8,7 @@ import { CHANNEL, recoverOnStart, watchRun } from "../lifecycle/pageLifecycle";
  *  local build only, the full digest tree (for the list of differing paths) */
 declare const EXPECTED: Record<string, { name: string; ok: boolean; fingerprint: string; digests?: Record<string, unknown> }>;
 /** remote mode (bootstrap.js): worker code comes as blob URLs, assets from the pinned CDN copies */
-const LAB52_REMOTE = (globalThis as unknown as { LAB52_REMOTE?: { supervisor: string; engine: string; pyodideBase: string; wheelsBase: string } }).LAB52_REMOTE;
+const LAB52_REMOTE = (globalThis as unknown as { LAB52_REMOTE?: { supervisor: string; engine: string; pyodideBase: string; wheelsBase: string; dp2Base?: string } }).LAB52_REMOTE;
 declare const IDENTITY: Record<string, string>;
 declare const BUILD: { commit: string; builtAt: string };
 
@@ -97,7 +97,7 @@ async function render(r: RunRecord) {
     error: r.error,
     wallMs: startedAt.has(r.runId) && r.state !== "running" ? r.updatedAt - startedAt.get(r.runId)! : null,
     events: r.events.map((e) => `${new Date(e.at).toISOString().slice(11, 19)} ${e.kind}${e.detail ? ` (${e.detail})` : ""}`),
-    ...(res ? { equivalence: await verdict(r, res), timingsMs: res.timingsMs, adapterPassMs: res.adapterPassMs, engineMemory: res.memory, pyodideHeapMiB: Math.round(((res.pyodideHeapBytes as number) ?? 0) / 2 ** 20), transport: res.transport, browser: res.userAgent, cores: res.hardwareConcurrency, deviceMemoryGiB: res.deviceMemory } : {}),
+    ...(res ? { equivalence: await verdict(r, res), timingsMs: res.timingsMs, adapterPassMs: res.adapterPassMs, engineMemory: res.memory, pyodideHeapMiB: Math.round(((res.pyodideHeapBytes as number) ?? 0) / 2 ** 20), transport: res.transport, engine: res.engine, browser: res.userAgent, cores: res.hardwareConcurrency, deviceMemoryGiB: res.deviceMemory } : {}),
   };
   $("status").textContent = JSON.stringify(summary, null, 1);
   $("bar").style.width = `${r.progress * 100}%`;
@@ -135,14 +135,15 @@ async function start() {
   sup.onmessage = (e) => say(`supervisor: ${JSON.stringify(e.data)}`);
   sup.onerror = (e) => say(`supervisor error: ${e.message}`);
   const transport = ($("transport") as HTMLSelectElement).value;
+  const engine = ($("engine") as HTMLSelectElement).value;
   sup.postMessage({
     runId,
     ownerId: `sup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     engineUrl: LAB52_REMOTE?.engine ?? "./engine-worker.js",
     engineSilenceMs: ENGINE_SILENCE_MS,
-    job: { file, demoSha256: fileSha, identity: IDENTITY, pyodideBase: LAB52_REMOTE?.pyodideBase ?? new URL("./pyodide/", location.href).href, wheelsBase: LAB52_REMOTE?.wheelsBase ?? new URL("./wheels/", location.href).href, transport },
+    job: { file, demoSha256: fileSha, identity: IDENTITY, pyodideBase: LAB52_REMOTE?.pyodideBase ?? new URL("./pyodide/", location.href).href, wheelsBase: LAB52_REMOTE?.wheelsBase ?? new URL("./wheels/", location.href).href, transport, engine, dp2Base: LAB52_REMOTE?.dp2Base ?? new URL("./dp2/", location.href).href },
   });
-  say(`início ${runId} (${file.name}, ${file.size} bytes, ${transport})`);
+  say(`início ${runId} (${file.name}, ${file.size} bytes, ${engine}, ${transport})`);
   watchRun(store, runId, { document, window, BroadcastChannel, setInterval, clearInterval }, (r) => void render(r));
 }
 
@@ -195,8 +196,9 @@ async function main() {
       await useFile(new File([b], name));
       return fileSha;
     },
-    start: async (transport?: string) => {
+    start: async (transport?: string, engine?: string) => {
       if (transport) ($("transport") as HTMLSelectElement).value = transport;
+      if (engine) ($("engine") as HTMLSelectElement).value = engine;
       await start();
       return current;
     },
