@@ -1,0 +1,126 @@
+# CS2 PRO PARSER LAB 5.2 — cs2parser adapter (laboratory only, never merged to main).
+# Runs only for the lab branch and only for lab paths. Free GitHub-hosted runner (public repo).
+# 1. Unit tests of the lab: adapter rules, GPF1 encoder, run store + supervisor (lease, heartbeat,
+#    cancel at commit, recovery, concurrency), cs2parser compatibility contract (version, pinned file
+#    hashes, private members, own serializer decoder == cs2parser's), hybrid contracts.
+# 2. Equivalence of the adapter on the PUBLIC test demo (demoparser repository, SHA-256 pinned):
+#    each of the 58 bridge answers must hash-equal the demoparser2 0.42.2 answer recorded in
+#    lab/parser-lab-5-2/golden/test60.digests.json (digests only; steamids are stored hashed), and the
+#    binary transport must carry byte-for-byte the GPF1 of each JSON answer (54 frames + 1 bundle).
+# Nothing here touches production, Railway, Lovable or the database.
+name: Parser Lab 5.2 (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [lab/parser-lab-5-2]
+    paths:
+      - "lab/parser-lab-5-2/**"
+      - ".github/workflows/parser-lab-5-2.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parser-lab-5-2-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEMO_URL: https://raw.githubusercontent.com/LaihoE/demoparser/d3767705dc5846d73ed29db50eaeda58778dc934/src/parser/test_demo.dem
+  DEMO_SHA256: 84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2
+
+jobs:
+  lab52:
+    name: Unit tests + adapter digest equivalence (test60)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: latest
+      - name: Install root dev dependencies (repository lockfile, vitest)
+        run: bun install --frozen-lockfile
+      - name: Install the lab's isolated dependencies (cs2parser 3.1.1, fake-indexeddb)
+        working-directory: lab/parser-lab-5-2
+        run: npm ci --ignore-scripts
+      - name: Download the public test demo (pinned SHA-256)
+        run: |
+          curl -fsSL "$DEMO_URL" -o /tmp/test60.dem
+          echo "$DEMO_SHA256  /tmp/test60.dem" | sha256sum -c -
+      - name: Unit tests
+        env:
+          DEMO: /tmp/test60.dem
+        run: npx vitest run --config lab/parser-lab-5-2/vitest.lab52.config.ts tests/
+      - name: Adapter answers hash-equal demoparser2 (58 calls)
+        env:
+          DEMO: /tmp/test60.dem
+          DIGESTS: lab/parser-lab-5-2/golden/test60.digests.json
+          CALLS: lab/parser-lab-5-2/golden/test60.calls.json
+          REPORT: /tmp/lab52-digest-report.json
+        run: npx vitest run --config lab/parser-lab-5-2/vitest.lab52.config.ts tools/digest
+      - name: Keep the report (digests and timings only)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lab52-digest-report
+          path: /tmp/lab52-digest-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  browser:
+    name: Browser engine in headless Chrome (test60, both engines, fingerprint == CPython reference)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+      - name: Install the lab's isolated dependencies (cs2parser, esbuild, playwright-core)
+        working-directory: lab/parser-lab-5-2
+        run: npm ci --ignore-scripts
+      - name: Download the public test demo (pinned SHA-256)
+        run: |
+          curl -fsSL "$DEMO_URL" -o /tmp/test60.dem
+          echo "$DEMO_SHA256  /tmp/test60.dem" | sha256sum -c -
+      - name: Pyodide runtime and wheels (checked against the product pins)
+        run: node lab/parser-lab-5-2/browser/fetch-assets.mjs /tmp/pyodide /tmp/wheels
+      - name: Build the lab test page
+        env:
+          ESBUILD: ${{ github.workspace }}/lab/parser-lab-5-2/node_modules/esbuild/lib/main.js
+        run: |
+          echo '{"name":"demoparser2","version":"0.42.2","revision":"browser-official:b251853d7de9edf4","semantic_revision":"browser-official:b251853d7de9edf4","build_revision":"pyodide-314.0.8+wasm:bf6e0d34c45a","runtime":"pyodide-wasm-browser"}' > /tmp/identity.json
+          node lab/parser-lab-5-2/browser/build.mjs /tmp/web lab/parser-lab-5-2/browser/expected.fingerprints.json /tmp/identity.json /tmp/pyodide /tmp/wheels "${GITHUB_SHA::9}"
+      - name: Lab 5.2 engine (cs2parser adapter) must be EQUIVALENT
+        env:
+          PLAYWRIGHT_CORE: ${{ github.workspace }}/lab/parser-lab-5-2/node_modules/playwright-core/index.js
+          REQUIRE_EQUIVALENT: "1"
+        run: node lab/parser-lab-5-2/browser/headless.mjs /tmp/web /tmp/lab52-browser-cs2parser.json /tmp/test60.dem binary cs2parser
+      - name: Official browser engine (demoparser2 WASM) must be EQUIVALENT
+        env:
+          PLAYWRIGHT_CORE: ${{ github.workspace }}/lab/parser-lab-5-2/node_modules/playwright-core/index.js
+          REQUIRE_EQUIVALENT: "1"
+        run: node lab/parser-lab-5-2/browser/headless.mjs /tmp/web /tmp/lab52-browser-dp2.json /tmp/test60.dem binary dp2
+      - name: Lifecycle probe (supervisor + engine Workers, 9 scenarios)
+        env:
+          PLAYWRIGHT_CORE: ${{ github.workspace }}/lab/parser-lab-5-2/node_modules/playwright-core/index.js
+        run: |
+          mkdir -p /tmp/lcweb && cp lab/parser-lab-5-2/lifecycle/browser/index.html /tmp/lcweb/
+          lab/parser-lab-5-2/node_modules/.bin/esbuild lab/parser-lab-5-2/lifecycle/browser/page.ts lab/parser-lab-5-2/lifecycle/browser/supervisor-worker.ts lab/parser-lab-5-2/lifecycle/browser/probe-engine.ts --bundle --format=esm --outdir=/tmp/lcweb
+          node lab/parser-lab-5-2/lifecycle/browser/driver.mjs /tmp/lcweb /tmp/lab52-lifecycle.json
+          node -e "const r=require('/tmp/lab52-lifecycle.json').scenarios; const ok = r.foreground.state==='done' && r.cancel.state==='cancelled' && r.closedReopened.final.state==='done' && r.closedReopened.final.attempt===2 && r.silentEngine.state==='failed' && JSON.stringify(r.twoTabs.supervisorOutcomes)==='[\"done\",\"not-claimed\"]' && r.blockedEngine.midRun.heartbeatAgeMs < 5000; if (!ok) { console.error(JSON.stringify(r)); process.exit(1); }"
+      - name: Keep the reports (verdicts, digests, timings; no demo data)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lab52-browser-reports
+          path: |
+            /tmp/lab52-browser-cs2parser.json
+            /tmp/lab52-browser-dp2.json
+            /tmp/lab52-lifecycle.json
+          if-no-files-found: ignore
+          retention-days: 14
