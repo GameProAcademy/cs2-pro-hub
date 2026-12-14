@@ -136,15 +136,23 @@ def _fast_column_values(series: Any) -> list[Any] | None:
     Only column types whose boxing is proven identical are accepted: numpy bool/int/uint/float
     (``tolist`` returns Python bool/int/float, NaN stays a float NaN) and pandas' string dtype
     with NaN as missing value (``tolist`` returns ``str`` or that same float NaN). Equal strings
-    are shared as one object, which only lowers memory. Any other column type returns None and
-    the caller uses ``to_dict`` for the whole frame.
+    and equal non-zero, non-NaN numbers are shared as one object, which only lowers memory. Any
+    other column type returns None and the caller uses ``to_dict`` for the whole frame.
     """
     import numpy as np  # demoparser2 already depends on numpy/pandas
     import pandas as pd
 
     dtype = series.dtype
     if isinstance(dtype, np.dtype) and dtype.kind in _FAST_RECORD_KINDS:
-        return series.tolist()
+        values = series.tolist()
+        if dtype.kind in "iuf":
+            # Server Parser Lab 1.0 (B6): equal numbers of one column become one shared object
+            # (memory only; values, types and order are unchanged). Zero (0.0 vs -0.0 compare
+            # equal) and NaN (never equal to itself) are not shared: they stay the exact objects
+            # tolist returned.
+            numbers: dict[Any, Any] = {}
+            return [value if value == 0 or value != value else numbers.setdefault(value, value) for value in values]
+        return values
     if isinstance(dtype, pd.StringDtype) and dtype.na_value is not pd.NA and dtype.na_value != dtype.na_value:
         values = series.tolist()
         shared: dict[str, str] = {}
