@@ -61,6 +61,73 @@ def _die_with_parent(expected_parent: int) -> None:
         os._exit(78)
 
 
+#: Server Parser Lab 1.0 (B3): list items encoded per json.dumps call.
+_STREAM_LIST_BATCH = 4096
+
+
+def _encode(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, allow_nan=True)
+
+
+def _nested(value: object) -> bool:
+    """True for a container that holds other containers (it may be large: open it)."""
+    if type(value) is dict:
+        return any(type(item) is dict or type(item) is list for item in value.values())
+    if type(value) is list:
+        return any(type(item) is dict or type(item) is list for item in value[:8])
+    return False
+
+
+def _dump_streaming(value: object, write) -> None:
+    """Write ``value`` exactly as ``json.dump(value, ensure_ascii=False, allow_nan=True)`` does.
+
+    ``json.dump`` always uses the pure-Python encoder (CPython only takes the C encoder for the
+    one-shot ``json.dumps``): writing a 120 MB result took ~3.5 s. ``json.dumps`` on the whole
+    result is fast but holds one more full copy of the document. This writer keeps the C encoder
+    and bounded memory: dicts are opened here and every container value is written recursively;
+    lists are written in batches of ``_STREAM_LIST_BATCH`` items, each batch encoded by one
+    ``json.dumps`` call, except batches whose items hold containers themselves, which are opened
+    item by item. Pieces are joined with the separators ``json.dump`` uses by default (", " and
+    ": "); keys are encoded through a one-item dict, so non-string keys convert exactly as in
+    json. Only how the text is produced changes, never the text (tools/test_stream_writer.py).
+    """
+    if type(value) is dict and value:
+        write("{")
+        first = True
+        for key, item in value.items():
+            if not first:
+                write(", ")
+            first = False
+            # the key exactly as json encodes it: '{"k": null}' -> '"k"'
+            write(_encode({key: None})[1:-7])
+            write(": ")
+            if type(item) is dict or type(item) is list:
+                _dump_streaming(item, write)
+            else:
+                write(_encode(item))
+        write("}")
+        return
+    if type(value) is list and value:
+        write("[")
+        for start in range(0, len(value), _STREAM_LIST_BATCH):
+            if start:
+                write(", ")
+            batch = value[start:start + _STREAM_LIST_BATCH]
+            if _nested(batch[0]) or _nested(batch[-1]):
+                for index, item in enumerate(batch):
+                    if index:
+                        write(", ")
+                    if type(item) is dict or type(item) is list:
+                        _dump_streaming(item, write)
+                    else:
+                        write(_encode(item))
+            else:
+                write(_encode(batch)[1:-1])
+        write("]")
+        return
+    write(_encode(value))
+
+
 def _write(result_path: Path, payload: dict) -> None:
     handle = tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=result_path.parent, prefix=result_path.name + ".", suffix=".tmp", delete=False
@@ -72,7 +139,7 @@ def _write(result_path: Path, payload: dict) -> None:
             # so the result crosses the process boundary exactly as the
             # in-process call returned it. Refusing them here failed every
             # real demo.
-            json.dump(payload, handle, ensure_ascii=False, allow_nan=True)
+            _dump_streaming(payload, handle.write)
         os.replace(handle.name, result_path)
     except BaseException:
         try:

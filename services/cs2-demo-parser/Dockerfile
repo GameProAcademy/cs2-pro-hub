@@ -1,6 +1,8 @@
 # CS2 demo parser worker (Railway service: cs2-demo-parser)
 # Root directory: services/cs2-demo-parser
-FROM python:3.12-slim
+# Base image pinned by digest: the same python:3.12-slim image the R5.8.32 build (c372485e) used
+# and the one Server Parser 2.0 was homologated on (Python 3.12.16). A tag alone can move.
+FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -9,8 +11,15 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# Reproducible dependency set (Server Parser 2.0): every distribution comes from the lock, pinned and
+# verified by sha256, without resolving anything else (--no-deps --require-hashes). The build then
+# fails unless the installed set is EXACTLY the lock (no extra, missing or different version) and
+# every pin of requirements.txt is in it. The optimized code paths in parser.py are proven only for
+# these versions and turn themselves off with any other.
+COPY requirements.txt requirements.lock.txt ./
+RUN pip install --no-cache-dir --no-deps --require-hashes -r requirements.lock.txt \
+    && pip check \
+    && python -c "import re,importlib.metadata as m; n=lambda s: re.sub(r'[-_.]+','-',s).lower(); pins=lambda f: {n(a): b for a, b in re.findall(r'^([A-Za-z0-9_.-]+)(?:\[[^]]*\])?==([^\s;]+)', open(f).read(), re.M)}; lock=pins('requirements.lock.txt'); req=pins('requirements.txt'); inst={n(d.metadata['Name']): d.version for d in m.distributions()}; extra=sorted(set(inst)-set(lock)-{'pip','setuptools','wheel'}); bad=sorted(k for k, v in lock.items() if inst.get(k) != v); drift=sorted(k for k, v in req.items() if lock.get(k) != v); assert len(lock) == 30 and not (extra or bad or drift), (extra, bad, drift); print('lock verified:', len(lock), 'distributions')"
 
 # Runtime allowlist: never place reference CLI, tests, development scripts or
 # documentation in the production image. Keep this list in sync with the

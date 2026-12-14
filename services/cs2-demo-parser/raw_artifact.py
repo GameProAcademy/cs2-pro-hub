@@ -25,6 +25,33 @@ CHUNK_HARD_MAX_BYTES = 8 * 1024 * 1024
 RAW_ARTIFACT_MAX_BYTES = 2 * 1024 * 1024 * 1024
 MAX_CHUNKS_PER_SECTION = 100_000
 MAX_CHUNKS_TOTAL = 200_000
+
+
+def _gzip_worst_case(size: int) -> int:
+    """Upper bound of ``len(gzip.compress(data, mtime=0))`` for ``size`` bytes of any content.
+
+    Server Parser Lab 1.1 (P1). zlib's historical conservative deflate bound (zlib <= 1.2.11
+    deflateBound for parameters it cannot predict; newer zlib bounds are tighter, so this one
+    still holds): size + ceil(size/8) + ceil(size/64) + 5, plus the gzip wrapper CPython 3.12's
+    gzip.compress(mtime=0) writes (10-byte header, no name/extra field, 8-byte trailer).
+    tools/test_raw_p1.py checks it on random data."""
+    return size + ((size + 7) >> 3) + ((size + 63) >> 6) + 5 + 18
+
+
+def _largest_safe_line(limit: int) -> int:
+    """The largest line length whose worst-case gzip size still fits ``limit``."""
+    low, high = 0, limit
+    while low < high:
+        middle = (low + high + 1) // 2
+        if _gzip_worst_case(middle) <= limit:
+            low = middle
+        else:
+            high = middle - 1
+    return low
+
+
+#: Lines up to this many bytes cannot exceed CHUNK_HARD_MAX_BYTES once gzip-compressed.
+_P1_SAFE_LINE_BYTES = _largest_safe_line(CHUNK_HARD_MAX_BYTES)
 SECTION_ORDER = (
     "header", "players", "rounds", "events", "ticks", "grenades", "player-info",
     "game-state", "economy", "forensic",
@@ -53,7 +80,26 @@ def _json_safe(value: Any) -> Any:
     return value
 
 
+#: What _json_safe recurses into (it tests isinstance against these).
+_CONTAINER_TYPES = (dict, list, tuple)
+
+
 def _stable(value: Any) -> bytes:
+    # Server Parser Lab 1.1 (P4): encode the value as it is first. ``_json_safe`` only replaces
+    # non-finite floats (NaN, +/-inf) by None and copies everything else unchanged; with
+    # allow_nan=False exactly those floats make json.dumps raise ValueError, so a value without
+    # them encodes to the same bytes without the recursive copy. Any ValueError (a non-finite
+    # float, or a circular reference, which _json_safe would also fail on) takes the original
+    # path, so its result or its exception is the original one.
+    # Only a flat dict (no dict/list/tuple value) takes the fast path: _json_safe recurses in
+    # Python and raises RecursionError on very deep nesting where the C encoder would succeed,
+    # so anything nested keeps the original path (independent review, Lab 1.1, MAJOR-1).
+    if type(value) is dict and not any(isinstance(item, _CONTAINER_TYPES) for item in value.values()):
+        try:
+            return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                              allow_nan=False).encode("utf-8")
+        except ValueError:
+            pass
     return json.dumps(
         _json_safe(value),
         sort_keys=True,
@@ -353,7 +399,9 @@ class RawArtifactWriter:
             for row_number, record in enumerate(_records(sections[section])):
                 line = _stable(record) + b"\n"
                 section_uncompressed_bytes += len(line)
-                if len(gzip.compress(line, mtime=0)) > CHUNK_HARD_MAX_BYTES:
+                # Server Parser Lab 1.1 (P1): a line whose worst-case gzip size already fits the
+                # limit cannot fail this check, so it is not compressed just to be measured.
+                if len(line) > _P1_SAFE_LINE_BYTES and len(gzip.compress(line, mtime=0)) > CHUNK_HARD_MAX_BYTES:
                     raise RuntimeError("RAW_RECORD_TOO_LARGE")
                 pending.append(line)
                 raw_bytes += len(line)

@@ -253,5 +253,30 @@ def build_tick_coverage(*, batches: list[dict[str, Any]], playback_ticks: int | 
     return {"coverage": "FULL_TICK_DOMAIN_AUDIT" if complete else "BLOCKED", "method": "demoparser2.parse_ticks PROPERTY_BATCH x explicit TICK_INTERVAL", "tick_domain_source": source, "full_tick_domain_proof": proof, "expected_tick_domain": {"min_tick": proof["expected_min_tick"], "max_tick": proof["expected_max_tick"], "count": proof["expected_tick_count"]}, "observed_tick_domain": {"min_tick": min(observed) if observed else None, "max_tick": max(observed) if observed else None, "count": len(observed)}, "missing_ticks": sorted(missing)[:4096], "missing_tick_count": len(missing), "unexpected_ticks": sorted(unexpected)[:4096], "unexpected_tick_count": len(unexpected), "duplicate_ticks": sorted(duplicate_ticks)[:4096], "duplicate_tick_count": len(duplicate_ticks), "out_of_order_tick_count": out_of_order, "invalid_ticks": invalid_ticks[:4096], "invalid_tick_count": len(invalid_ticks), "first_tick": min(observed) if observed else None, "last_tick": max(observed) if observed else None, "total_ticks_observed": len(observed), "total_demo_ticks": playback_ticks, "total_rows_audited": rows, "players_observed": sorted(players), "properties_observed": sorted(properties), "batch_count": len(batches), "batches": intervals, "gaps": sorted(missing)[:4096], "gap_count": len(missing), "overlaps": overlaps, "failures": failures + authority_failures, "domain_proof_status": proof["status"], "complete": complete}
 
 
+#: Server Parser Lab 1.0 (B4): lists longer than this are hashed piece by piece.
+_DIGEST_STREAM_MIN_ITEMS = 4096
+_DIGEST_STREAM_BATCH = 4096
+
+
+def _digest_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
 def deterministic_digest(value: Any) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    """SHA-256 of ``json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)``.
+
+    Server Parser Lab 1.0 (B4): a long list (e.g. 650k grenade samples) used to be serialized
+    into one string and then one bytes copy just to be hashed (+245 MiB at the peak of a 112 MB
+    demo). The same bytes are now fed to the hash in batches: ``[`` + the items joined with
+    ``,`` + ``]`` is exactly what ``json.dumps`` writes for a list with these separators, and each
+    batch is encoded by the same C encoder with the same options. Everything else is unchanged.
+    """
+    if type(value) is list and len(value) > _DIGEST_STREAM_MIN_ITEMS:
+        digest = hashlib.sha256(b"[")
+        for start in range(0, len(value), _DIGEST_STREAM_BATCH):
+            if start:
+                digest.update(b",")
+            digest.update(_digest_json(value[start:start + _DIGEST_STREAM_BATCH])[1:-1].encode())
+        digest.update(b"]")
+        return digest.hexdigest()
+    return hashlib.sha256(_digest_json(value).encode()).hexdigest()

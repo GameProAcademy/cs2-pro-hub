@@ -415,8 +415,21 @@ def _records(frame: Any) -> list[dict[str, Any]]:
 
 
 def _range(rows: Sequence[dict[str, Any]], field: str) -> tuple[int | None, int | None]:
-    values = sorted(v for v in (_int(row.get(field)) for row in rows) if v is not None)
-    return (values[0], values[-1]) if values else (None, None)
+    # Server Parser Lab 1.0 (B2): the smallest and largest integer in one pass. Same result as
+    # sorting every value and taking both ends (integers have a total order), without the sort.
+    low: int | None = None
+    high: int | None = None
+    for row in rows:
+        value = _int(row.get(field))
+        if value is None:
+            continue
+        if low is None:
+            low = high = value
+        elif value < low:
+            low = value
+        elif value > high:  # type: ignore[operator]
+            high = value
+    return low, high
 
 
 def safe_error(exc: BaseException) -> tuple[str, str]:
@@ -430,10 +443,28 @@ def safe_error(exc: BaseException) -> tuple[str, str]:
 def field_coverage(rows: Sequence[dict[str, Any]], properties: Iterable[str]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
     total = len(rows)
+    # Server Parser Lab 1.0 (B2): the tick of every row is converted once, not once per property
+    # (100+ properties x every row). For each property the same rows are kept (a value that is
+    # present and not None), in the same order, so values, sample and the tick range are unchanged.
+    ticks = [_int(row.get("tick")) for row in rows]
     for prop in sorted(set(properties)):
-        values = [row.get(prop) for row in rows if prop in row and row.get(prop) is not None]
+        values = []
+        first_tick: int | None = None
+        last_tick: int | None = None
+        for row, tick in zip(rows, ticks):
+            value = row.get(prop)
+            if value is None:
+                continue
+            values.append(value)
+            if tick is None:
+                continue
+            if first_tick is None:
+                first_tick = last_tick = tick
+            elif tick < first_tick:
+                first_tick = tick
+            elif tick > last_tick:  # type: ignore[operator]
+                last_tick = tick
         numeric = [float(v) for v in values if _num(v) is not None]
-        first_tick, last_tick = _range([row for row in rows if row.get(prop) is not None], "tick")
         result.append({
             "property": prop,
             "available": bool(values),

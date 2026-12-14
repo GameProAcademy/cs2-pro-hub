@@ -20,7 +20,7 @@ def test_runtime_image_has_explicit_complete_allowlist():
     copies = re.findall(r"(?m)^COPY\s+([^\n]*app\.py[^\n]*)\s+\./$", dockerfile)
     assert len(copies) == 1
     assert set(copies[0].split()) == RUNTIME
-    assert "python_reference.py" not in dockerfile.split("COPY requirements.txt ./", 1)[1].split("# Non-root runtime", 1)[0]
+    assert "python_reference.py" not in dockerfile.split("COPY requirements.txt requirements.lock.txt ./", 1)[1].split("# Non-root runtime", 1)[0]
     assert all((ROOT / name).is_file() for name in RUNTIME)
 
 def test_the_image_records_the_commit_it_was_built_from():

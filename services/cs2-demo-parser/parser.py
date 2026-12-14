@@ -127,12 +127,89 @@ def classify_parser_exception(exc: BaseException) -> BaseException:
     return exc
 
 
+#: Server Parser Lab 1.0: B1 (batched events) and B5/B6 (column-wise records) reproduce the
+#: exact behaviour of these dependency versions, which is what the A x B equivalence proved.
+#: With any other installed version both fall back to the original code paths of engine A.
+_PROVEN_DEPENDENCY_VERSIONS = {"demoparser2": "0.42.2", "pandas": "3.1.1", "numpy": "2.5.5"}
+_PROVEN_CACHE: list[bool] = []
+
+
+def _dependency_versions_proven() -> bool:
+    if not _PROVEN_CACHE:
+        try:
+            from importlib.metadata import version
+
+            proven = all(version(name) == wanted for name, wanted in _PROVEN_DEPENDENCY_VERSIONS.items())
+        except Exception:  # noqa: BLE001 - unknown versions are never trusted
+            proven = False
+        _PROVEN_CACHE.append(proven)
+    return _PROVEN_CACHE[0]
+
+
+_FAST_RECORD_KINDS = frozenset("biuf")  # numpy bool, signed int, unsigned int, float
+
+
+def _fast_column_values(series: Any) -> list[Any] | None:
+    """Python values of one column, as ``to_dict(orient="records")`` boxes them, or None.
+
+    Only column types whose boxing is proven identical are accepted: numpy bool/int/uint/float
+    (``tolist`` returns Python bool/int/float, NaN stays a float NaN) and pandas' string dtype
+    with NaN as missing value (``tolist`` returns ``str`` or that same float NaN). Equal strings
+    and equal non-zero, non-NaN numbers are shared as one object, which only lowers memory. Any
+    other column type returns None and the caller uses ``to_dict`` for the whole frame.
+    """
+    import numpy as np  # demoparser2 already depends on numpy/pandas
+    import pandas as pd
+
+    dtype = series.dtype
+    if isinstance(dtype, np.dtype) and dtype.kind in _FAST_RECORD_KINDS:
+        values = series.tolist()
+        if dtype.kind in "iuf":
+            # Server Parser Lab 1.0 (B6): equal numbers of one column become one shared object
+            # (memory only; values, types and order are unchanged). Zero (0.0 vs -0.0 compare
+            # equal) and NaN (never equal to itself) are not shared: they stay the exact objects
+            # tolist returned.
+            numbers: dict[Any, Any] = {}
+            return [value if value == 0 or value != value else numbers.setdefault(value, value) for value in values]
+        return values
+    if isinstance(dtype, pd.StringDtype) and dtype.na_value is not pd.NA and dtype.na_value != dtype.na_value:
+        values = series.tolist()
+        shared: dict[str, str] = {}
+        return [shared.setdefault(value, value) if type(value) is str else value for value in values]
+    return None
+
+
+def _fast_records(frame: Any) -> list[dict[str, Any]] | None:
+    """Server Parser Lab 1.0 (B5): the rows of ``frame.to_dict(orient="records")``, built column
+    by column (~2x faster, fewer temporary objects). None when any column is outside the proven
+    types, when the columns are not unique, or when the input is not a plain pandas DataFrame."""
+    try:
+        import pandas as pd
+    except Exception:  # pragma: no cover - pandas ships with demoparser2
+        return None
+    if not _dependency_versions_proven() or type(frame) is not pd.DataFrame or not frame.columns.is_unique:
+        return None
+    names = frame.columns.tolist()
+    columns: list[list[Any]] = []
+    for position in range(len(names)):
+        values = _fast_column_values(frame.iloc[:, position])
+        if values is None:
+            return None
+        columns.append(values)
+    if not names:
+        return [{} for _ in range(len(frame.index))]
+    return [dict(zip(names, row)) for row in zip(*columns)]
+
+
 def _records(frame: Any) -> list[dict[str, Any]]:
     """Normalise a pandas DataFrame (or list) into plain records."""
     if frame is None:
         return []
     if isinstance(frame, list):
         return [row for row in frame if isinstance(row, dict)]
+    fast = _fast_records(frame)
+    if fast is not None:
+        return fast
     to_dict = getattr(frame, "to_dict", None)
     if callable(to_dict):
         rows = to_dict(orient="records")
@@ -165,6 +242,40 @@ def _parse_event_with_context(
         except Exception as exc:
             _reraise_non_demo_failure(exc)
             return None, exc
+
+
+def _prefetch_plain_event_frames(demo: Any, names: list[str]) -> dict[str, Any]:
+    """Server Parser Lab 1.0 (B1): read every plain event stream in ONE pass over the demo.
+
+    ``parse_event`` walks the whole demo once per event (45-60 passes per match); demoparser2's
+    ``parse_events`` returns the same frames from a single pass. Only events read WITHOUT extra
+    properties are batched (``_POSITION_EVENTS`` keep their own call with player X/Y/Z), so each
+    frame is the one ``parse_event(name)`` returns. Any failure of the batch returns nothing and
+    the caller falls back to the original per-event path, which then behaves exactly as before.
+
+    A requested name missing from a successful batch has no rows: demoparser2 0.42.2
+    (src/python/src/lib.rs) skips an event with 0 rows in ``series_from_multiple_events``, while
+    ``parse_event`` turns the same 0-row case (``DemoParserError::NoEvents``) into an empty list.
+    Any other conversion error fails the whole batch (``?``), which takes the fallback above. So
+    such a name gets ``[]``, exactly what ``parse_event(name)`` returns, without another pass over
+    the demo. Process-level failures still end the parse.
+    """
+    method = getattr(demo, "parse_events", None)
+    plain = [name for name in names if name not in _POSITION_EVENTS]
+    if not callable(method) or not plain or not _dependency_versions_proven():
+        return {}
+    try:
+        pairs = method(plain)
+        frames: dict[str, Any] = {}
+        for item in pairs:
+            name, frame = item
+            frames[str(name)] = frame
+        for name in plain:
+            frames.setdefault(name, [])  # 0 rows: what parse_event(name) returns
+        return frames
+    except BaseException as exc:  # noqa: BLE001 - the per-event path reproduces the original result
+        _reraise_non_demo_failure(exc)
+        return {}
 
 
 def _parse_round_end_game_phase(demo: Any) -> list[dict[str, int]] | None:
@@ -1186,11 +1297,24 @@ def extract_raw_material(demo: Any) -> dict[str, Any]:
     # Every event advertised by this concrete parser/demo is attempted. The
     # reviewed list remains useful for mapping, but never limits RAW capture.
     event_names = sorted(inventory | set(EVENT_CANDIDATES))
+    prefetched = _prefetch_plain_event_frames(demo, [name for name in event_names if name in inventory])
     for name in event_names:
         if name not in inventory:
             raw["event_tables"][name] = None
             continue
-        rows, parse_error = _parse_event_with_context(demo, name)
+        rows = parse_error = None
+        prefetched_ok = False
+        if name in prefetched:
+            try:
+                rows, parse_error = _records(prefetched.pop(name)), None
+                prefetched_ok = True
+            except Exception as exc:  # noqa: BLE001 - A converts inside _parse_event_with_context
+                # Engine A would have met this error inside _parse_event_with_context (which
+                # catches it, retries and records it for this event only). Re-run exactly that
+                # path so B keeps A's error behaviour; process-level failures still end the parse.
+                _reraise_non_demo_failure(exc)
+        if not prefetched_ok:
+            rows, parse_error = _parse_event_with_context(demo, name)
         if name == "begin_new_match" and rows is not None:
             # D30: kept unfiltered (a restart can fire while the game is in warmup).
             raw["match_restart_rows"] = [row for row in rows if isinstance(row, dict)]
