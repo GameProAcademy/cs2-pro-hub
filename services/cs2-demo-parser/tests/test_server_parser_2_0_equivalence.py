@@ -279,3 +279,51 @@ def test_p4_stable_equals_released_implementation() -> None:
         cases += [_deep(depth, 1.5), _deep(depth, float("nan"))]
     mismatches = [repr(v)[:80] for v in cases if _outcome(reference._stable, v) != _outcome(raw_artifact._stable, v)]
     assert mismatches == []
+
+
+# --- B2: field coverage and tick range vs the released raw_evidence.py ------------------------
+
+def _reference_raw_evidence():
+    spec = importlib.util.spec_from_file_location("reference_4f7466ec_raw_evidence", FIXTURES / "reference_4f7466ec_raw_evidence.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_reference_raw_evidence_is_the_released_blob() -> None:
+    data = (FIXTURES / "reference_4f7466ec_raw_evidence.py").read_bytes()
+    assert hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == "3890313eb4855fc58f9636d9688309e3356790b7"
+
+
+def _canonical(value) -> str:
+    return json.dumps(value, sort_keys=True, default=repr, allow_nan=True)
+
+
+COVERAGE_VALUES = [None, 0, -0.0, 1, -3, 2.5, float("nan"), float("inf"), True, False, "", "x", "7", [1], {"a": 1}, 10**20]
+TICK_VALUES = [None, 0, 1, 64, 63.9, -5, 128000, "12", "x", True, float("nan"), 2.0**53]
+
+
+def test_b2_field_coverage_and_range_equal_released_implementation() -> None:
+    # Ticks above ~1e308 are excluded: the released code converted them lazily, so a row whose
+    # properties are all None never overflowed float(); demoparser2 ticks are int32 (review MINOR-1).
+    from raw_evidence import _range, field_coverage
+
+    reference = _reference_raw_evidence()
+    rng = random.Random(20261214)
+    properties = ["a", "b", "tick", "x_y", "z"]
+    mismatches = []
+    for case in range(400):
+        rows = []
+        for _ in range(rng.choice([0, 1, 2, 7, 60])):
+            row = {}
+            for prop in properties:
+                if rng.random() < 0.75:
+                    row[prop] = rng.choice(TICK_VALUES) if prop == "tick" else rng.choice(COVERAGE_VALUES)
+            rows.append(row)
+        wanted = rng.sample(properties + ["missing"], rng.randint(0, 6))
+        got = (_canonical(field_coverage(rows, wanted)), _range(rows, "tick"), _range(rows, "a"))
+        want = (_canonical(reference.field_coverage(rows, wanted)), reference._range(rows, "tick"), reference._range(rows, "a"))
+        if got != want:
+            mismatches.append(case)
+    assert mismatches == []
