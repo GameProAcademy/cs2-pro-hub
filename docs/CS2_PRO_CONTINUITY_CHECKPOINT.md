@@ -309,6 +309,13 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> Atualização 2026-12-14 (Server Parser Lab 1.1, branch `lab/server-parser-optimization-1-0`, PR #635 **Draft**, commit `e9cf9931`):
+>
+> - O motor B (B1–B6 + P1 + P4 corrigido) é equivalente byte a byte ao motor A em 28/28 demos (2 vCPU) e em 46/46 execuções (8 vCPU, Railway, H-2). Job completo −39% a −51%.
+> - Relatório final: `docs/server-parser/SERVER_PARSER_LAB_1_1_FINAL_REPORT.md`. **B NÃO aprovado**: faltam revisão humana, lock no Dockerfile de produção, decisão sobre a revisão do parser, upload/extensão ponta a ponta e rollback exercitado.
+> - Serviço temporário `parser-homolog` (projeto lab `6499df1e…`) com volume `parser-homolog-data`: demos privadas já apagadas, mas **serviço e volume ainda existem**. A exclusão foi bloqueada pelo prompt de aprovação; **apagar assim que o dono aprovar**.
+> - Produção intocada (`main` `f5e774a0`, parser `4f7466ec`). O serviço `parser-lab` pertence a outra frente; não mexer.
+
 > Atualização 2026-12-02 (VGL Admin 1.0):
 >
 > - Administração reconstruída como "Command Center" (sidebar agrupada, command palette, Command Center com dados reais, gestão de usuários com filtros/ordenação no servidor e perfil em página). Ver `docs/ux1/VGL_ADMIN_1_0.md`.
