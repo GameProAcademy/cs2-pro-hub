@@ -61,6 +61,7 @@ def cgroup(name):
 
 me = os.getpid()
 samples = []  # (t, parent_rss_kib, child_rss_kib)
+cgroup_peak = {"current": 0}
 stop = threading.Event()
 t0 = time.monotonic()
 
@@ -69,6 +70,9 @@ def sampler():
     while not stop.is_set():
         kids = children(me)
         samples.append((round(time.monotonic() - t0, 2), status(me, "VmRSS:"), sum(status(k, "VmRSS:") for k in kids)))
+        current = cgroup("memory.current")
+        if current:
+            cgroup_peak["current"] = max(cgroup_peak["current"], current)
         stop.wait(0.05)
 
 
@@ -90,6 +94,11 @@ real_loads = I.json.loads
 
 
 def read_text(self, *a, **k):
+    digest = hashlib.sha256()
+    with open(self, "rb") as handle:  # the child's output file, hashed before the parent reads it
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    text_info["child_output_sha256"] = digest.hexdigest()
     started = time.monotonic()
     text = real_read_text(self, *a, **k)
     text_info.update(chars=len(text), str_bytes=sys.getsizeof(text), file_bytes=os.path.getsize(self))
@@ -191,6 +200,8 @@ print(json.dumps({
     "parent_cpu_s": round(self_ru.ru_utime + self_ru.ru_stime, 2),
     "child_cpu_s": round(child_ru.ru_utime + child_ru.ru_stime, 2),
     "child_maxrss_mib": round(child_ru.ru_maxrss / 1024, 1),
+    "child_output_sha256": text_info.get("child_output_sha256"),
+    "cgroup_memory_current_max_mib": round(cgroup_peak["current"] / 2**20, 1) if cgroup_peak["current"] else None,
     "cgroup_memory_peak_mib": (round(cgroup("memory.peak") / 2**20, 1) if cgroup("memory.peak") else None),
     "cgroup_memory_max_mib": (round(cgroup("memory.max") / 2**20, 1) if cgroup("memory.max") else None),
     "cgroup_cpu_max": open("/sys/fs/cgroup/cpu.max").read().strip() if os.path.exists("/sys/fs/cgroup/cpu.max") else None,
