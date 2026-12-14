@@ -13,9 +13,10 @@ return exactly the same values (same types, same order, same float/int choices):
   column lists with the same boxing rule pandas applies (native scalars; ``maybe_box_native``
   for object columns).
 
-Equivalence is proven three ways (see docs/parser-lab/PARSER_LAB_4_PYTHON_OPTIMIZATION.md):
-property tests against the official functions on adversarial inputs, and full leaf-by-leaf
-comparison of the whole runner output on real demos, against the exact CPython reference.
+Equivalence is proven three ways (docs/parser-lab/PARSER_LAB_4_EQUIVALENCE_REPORT.md): property
+tests against the official functions on adversarial inputs (CPython and Pyodide); the whole runner
+output compared field by field with the baseline run; and leaf-by-leaf against the CPython
+reference with the lab comparator.
 ``uninstall()`` restores the originals.
 """
 from __future__ import annotations
@@ -39,13 +40,24 @@ def _make_field_coverage(raw_evidence: Any):
     isfinite = math.isfinite
     big = 1 << 1000  # beyond this an int may not convert to float: official path (same error)
 
+    original = raw_evidence.field_coverage
+
     def field_coverage(rows: Sequence[dict[str, Any]], properties: Iterable[str]) -> list[dict[str, Any]]:
+        props = sorted(set(properties))
+        if not props:
+            return []  # official: the loop never runs (and never touches the rows)
         result: list[dict[str, Any]] = []
         total = len(rows)
-        # tick of every row decoded ONCE (official: _range() re-decodes and sorts per property)
-        ticks = [v if type(v) is int and -big < v < big else _int(v)
-                 for v in [row.get("tick") for row in rows]]
-        for prop in sorted(set(properties)):
+        # tick of every row decoded ONCE (official: _range() re-decodes and sorts per property).
+        # The official code only decodes the ticks of rows that HAVE the property, so a tick it
+        # would never look at must not change the outcome: if decoding any tick fails (non-dict
+        # row, int too large for a float...), the official function runs instead (review M1).
+        try:
+            ticks = [v if type(v) is int and -big < v < big else _int(v)
+                     for v in [row.get("tick") for row in rows]]
+        except Exception:  # noqa: BLE001 - the official path decides what happens
+            return original(rows, props)
+        for prop in props:
             col = [row.get(prop) for row in rows]
             # identity test only (`None in col` would call __eq__, e.g. on ndarray values)
             idx = [i for i, v in enumerate(col) if v is not None]
@@ -174,6 +186,8 @@ def _make_round_state(parser: Any):
         end_counters: dict[int, int] = {}
         counter_resets: list[dict[str, Any]] = []
         previous: dict[str, Any] | None = None
+        import numpy as np
+
         side_teams = P._SIDE_TEAM_NUMBERS
         state_int = P._state_int
         state_bool = P._state_bool
@@ -189,14 +203,26 @@ def _make_round_state(parser: Any):
                 if len(sides) else None
             )
             # official: `for tick, head in heads.iterrows()` + `head.get(col)`. iterrows() returns
-            # each row as a Series upcast to the frame's common dtype; the _state_* helpers turn
-            # every upcast form back into the same Python value (int/float/bool/None), so the
-            # column values feed them the same answers. A missing column -> None, as head.get().
-            cols = set(heads.columns)
-            index = heads.index.tolist()
+            # each row as a Series of the frame's COMMON dtype. Real parse_ticks frames carry a
+            # string `name` column, so that dtype is object and every cell keeps its own value:
+            # then reading the columns directly gives the same values. Otherwise (all-numeric
+            # frame: int64 -> float64 upcast; duplicate labels: head.get() returns a Series) the
+            # values are taken through iterrows() exactly as the official code does (review M3).
+            from pandas.core.dtypes.cast import find_common_type
 
-            def column(name: str) -> list[Any]:
-                return heads[name].tolist() if name in cols else [None] * len(index)
+            index = heads.index.tolist()
+            exact = (not heads.columns.has_duplicates
+                     and find_common_type(list(heads.dtypes)) == np.dtype(object))
+            if exact:
+                cols = set(heads.columns)
+
+                def column(name: str) -> list[Any]:
+                    return heads[name].tolist() if name in cols else [None] * len(index)
+            else:
+                head_rows = [head for _, head in heads.iterrows()]
+
+                def column(name: str) -> list[Any]:
+                    return [head.get(name) for head in head_rows]
 
             warm_c = column("is_warmup_period")
             freeze_c = column("is_freeze_period")
@@ -281,11 +307,20 @@ def _skeleton(rows: Any) -> Any:
     on these rows, so the stand-ins give it the same set of observed keys."""
     if not isinstance(rows, list):
         return rows
-    return [dict.fromkeys(keys) for keys in dict.fromkeys(tuple(row) for row in rows)]
+    shapes = dict.fromkeys(tuple(row) for row in rows)
+    # Keys of different types can be equal as dict keys (1, 1.0, True) but give different
+    # f"{name}.{key}" strings: only plain str keys are deduplicated (review M2).
+    for keys in shapes:
+        for key in keys:
+            if type(key) is not str:
+                raise TypeError("non-str key")
+    return [dict.fromkeys(keys) for keys in shapes]
 
 
 def _make_mapping_inventory(original):
     def mapping_inventory(raw: dict[str, Any]) -> list[dict[str, Any]]:
+        if type(raw) is not dict:
+            return original(raw)
         try:
             light = dict(raw)
             for name in ("players", "tick_rows", "grenade_rows", "round_rows"):
@@ -336,6 +371,8 @@ def install(parts: Iterable[str] = ("field_coverage", "records", "round_state", 
     import parser as P  # the official module, already imported by the runner
     import raw_evidence as R
 
+    if _ORIGINALS:
+        return []  # already installed: never wrap the copies again (review M4)
     done = []
     parts = set(parts)
 

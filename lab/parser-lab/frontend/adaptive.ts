@@ -64,7 +64,7 @@ export function planAdaptive(input: AdaptiveInput): AdaptivePlan {
         // "fresh" descarta a instância WASM depois de cada chamada (menos memória, um pouco
         // mais lento); "bounded" é o padrão medido desde o Lab 2.0.
         instancePolicy: profile === "conservador" ? "fresh" : "bounded",
-        labAccel: true, // neutro em memória após E-MEM-1; ver relatório
+        labAccel: true, // reduz o pico de memória (E-MEM-2); ver PARSER_LAB_4_MEMORY_REPORT.md
         labPrefetch: workers > 0,
         labPrefetchWorkers: Math.max(1, workers),
         labPreimport: profile !== "conservador",
@@ -76,13 +76,24 @@ export function planAdaptive(input: AdaptiveInput): AdaptivePlan {
     return make(input.requested, "perfil escolhido manualmente");
   if (!mem || !cores)
     return make("conservador", "o navegador não informa memória e/ou núcleos: perfil seguro");
-  const share = peak / (mem * GiB);
-  if (share > 0.5 || cores < 2)
-    return make("conservador", `pico estimado ${(share * 100).toFixed(0)}% da memória informada`);
-  if (share <= 0.25 && cores >= 6)
+  // The prefetch Worker's instance counts while it runs (review M5: used in the decision).
+  const normalShare = (peak + PREFETCH_WORKER_BYTES) / (mem * GiB);
+  if (normalShare > 0.5 || cores < 2)
+    return make(
+      "conservador",
+      `pico estimado ${(normalShare * 100).toFixed(0)}% da memória informada`,
+    );
+  // deviceMemory is rounded down and capped at 8 GiB by Chromium, so "8" means "8 GiB or more":
+  // Avançado needs that cap, a demo within the measured ~2.45 GiB range and ≥ 8 cores.
+  const advancedWorkers = Math.max(1, Math.min(3, cores - 2));
+  const advancedShare = (peak + advancedWorkers * PREFETCH_WORKER_BYTES) / (mem * GiB);
+  if (mem >= 8 && cores >= 8 && advancedShare <= 0.4)
     return make(
       "avancado",
-      `pico estimado ${(share * 100).toFixed(0)}% da memória; ${cores} núcleos`,
+      `pico estimado ${(advancedShare * 100).toFixed(0)}% de ≥8 GiB; ${cores} núcleos`,
     );
-  return make("normal", `pico estimado ${(share * 100).toFixed(0)}% da memória; ${cores} núcleos`);
+  return make(
+    "normal",
+    `pico estimado ${(normalShare * 100).toFixed(0)}% da memória; ${cores} núcleos`,
+  );
 }

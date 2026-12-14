@@ -76,6 +76,9 @@ export interface OfficialWorkerTimings {
 /** Lab 4.0 only (never set outside the laboratory options). */
 export interface OfficialLabReport {
   accelInstalled?: string[];
+  /** SHA-256 (first 16 hex) of the accelerated-copies source and of the prefetch plan used. */
+  accelSha256?: string;
+  prefetchPlanSha256?: string;
   preimportMs?: number;
   prefetch?: {
     hits: number;
@@ -83,6 +86,7 @@ export interface OfficialLabReport {
     unused: number;
     savedMs: number;
     waitMs: number;
+    budgetFallbacks?: number;
     workerMs: number[];
     workers: number;
     wait: "all" | "none";

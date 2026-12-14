@@ -72,10 +72,20 @@ export function splitPlan(plan: readonly PrefetchItem[], workers: number): Prefe
   return parts;
 }
 
+/** Longest wait ("all") for the prefetch Workers before RUN; the rest then runs live. */
+export const LAB_PREFETCH_MAX_WAIT_MS = 60_000;
+
 export const prefetchKey = (kind: PrefetchKind, method: string, argsJson: string) =>
   `${kind}\u0000${method}\u0000${argsJson}`;
 
-export type PrefetchResult = { key: string; ok: true; value: string | Uint8Array; ms: number };
+export type PrefetchResult = {
+  key: string;
+  ok: true;
+  value: string | Uint8Array;
+  ms: number;
+  /** Memory of the demoparser2 instance that produced it (for the bridge budget checks). */
+  wasmMemoryBytes?: number | null;
+};
 
 const DECODER = new TextDecoder();
 
@@ -98,8 +108,10 @@ export function runPrefetchPlan(
   plan: readonly PrefetchItem[],
   now: () => number,
   onResult: (result: PrefetchResult) => void,
+  records?: readonly BridgeCallRecord[],
 ): void {
   for (const item of plan) {
+    const before = records?.length ?? 0;
     const started = now();
     const value =
       item.kind === "binary"
@@ -111,6 +123,10 @@ export function runPrefetchPlan(
       ok: true,
       value,
       ms: now() - started,
+      wasmMemoryBytes:
+        records && records.length > before
+          ? (records[records.length - 1]!.wasmMemoryBytes ?? null)
+          : null,
     });
   }
 }
@@ -121,6 +137,15 @@ export interface PrefetchStats {
   unused: number;
   savedMs: number;
   hitKeys: string[];
+  /** Hits not served because the run's memory budget would have refused the live call. */
+  budgetFallbacks: number;
+}
+
+export interface PrefetchBudget {
+  /** The run's memory budget (null = none), the same one the live bridge enforces. */
+  budgetBytes?: number | null;
+  /** Python heap bytes now (the live bridge's `pythonHeapBytes`). */
+  heap?: () => number | null;
 }
 
 /**
@@ -133,7 +158,16 @@ export function withPrefetch(
   cache: Map<string, PrefetchResult>,
   records: BridgeCallRecord[],
   assertActive: () => void,
+  budget: PrefetchBudget = {},
 ): { bridge: OfficialBridge; stats: () => PrefetchStats } {
+  let budgetFallbacks = 0;
+  const heap = () => {
+    try {
+      return budget.heap?.() ?? null;
+    } catch {
+      return null;
+    }
+  };
   let hits = 0;
   let misses = 0;
   let savedMs = 0;
@@ -146,6 +180,23 @@ export function withPrefetch(
       misses += 1;
       return null;
     }
+    // The live bridge refuses a call when the Python heap is over the budget before it starts,
+    // or when heap + the instance's memory is over it afterwards (CLIENT_WASM_MEMORY_FAILURE ->
+    // MemoryError in Python). A hit must not succeed where the live call would fail, so under
+    // a budget the same checks decide, and a refusal goes live to produce the identical error.
+    if (budget.budgetBytes != null) {
+      const now = heap() ?? 0;
+      if (
+        now > budget.budgetBytes ||
+        hit.wasmMemoryBytes == null ||
+        now + hit.wasmMemoryBytes > budget.budgetBytes
+      ) {
+        cache.delete(key);
+        budgetFallbacks += 1;
+        misses += 1;
+        return null;
+      }
+    }
     cache.delete(key);
     hits += 1;
     savedMs += hit.ms;
@@ -153,15 +204,15 @@ export function withPrefetch(
     records.push({
       method: method as BridgeCallRecord["method"],
       transport: kind,
-      eventName: null,
+      eventName: eventNameOf(method, argsJson),
       batchSize: null,
       durationMs: 0,
       preloadMs: 0,
-      wasmMemoryBytes: null,
+      wasmMemoryBytes: hit.wasmMemoryBytes ?? null,
       resultChars: typeof hit.value === "string" ? hit.value.length : 0,
       resultBytes: typeof hit.value === "string" ? 0 : hit.value.byteLength,
-      pythonHeapBeforeBytes: null,
-      pythonHeapAfterBytes: null,
+      pythonHeapBeforeBytes: heap(),
+      pythonHeapAfterBytes: heap(),
       input: "stream",
       instanceReused: false,
       stream: null,
@@ -186,8 +237,18 @@ export function withPrefetch(
         inner.probe(label);
       },
     },
-    stats: () => ({ hits, misses, unused: cache.size, savedMs, hitKeys }),
+    stats: () => ({ hits, misses, unused: cache.size, savedMs, hitKeys, budgetFallbacks }),
   };
+}
+
+function eventNameOf(method: string, argsJson: string): string | null {
+  if (method !== "parseEventFrame") return null;
+  try {
+    const name = (JSON.parse(argsJson) as { event_name?: unknown }).event_name;
+    return typeof name === "string" ? name.slice(0, 128) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Laboratory: records every call's exact arguments, to derive LAB_PREFETCH_PLAN. */

@@ -53,9 +53,12 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "22"
-      - name: Prefetch and adaptive-profile tests
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: latest
+      - name: Prefetch and adaptive-profile tests (repository lockfile)
         run: |
-          npm ci --no-audit --no-fund
+          bun install --frozen-lockfile
           npx vitest run src/lib/browser-official/__tests__ lab/parser-lab/frontend/__tests__
 
   linux:

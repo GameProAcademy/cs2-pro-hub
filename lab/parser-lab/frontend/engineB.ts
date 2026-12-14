@@ -210,6 +210,9 @@ export async function runEngineB(
       labPreimport: options.labPreimport === true,
       labPrefetchWorkers: options.labPrefetch ? (options.labPrefetchWorkers ?? 1) : null,
       labProfile: options.adaptive?.profile ?? null,
+      // identity of the experimental code actually run (review I2)
+      labAccelSha256: result.lab?.accelSha256 ?? null,
+      labPlanSha256: result.lab?.prefetchPlanSha256 ?? null,
       lab4: {
         accel: options.labAccel ?? false,
         prefetch: options.labPrefetch ?? false,

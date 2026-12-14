@@ -37,10 +37,12 @@ import {
   type PyodideLike,
 } from "./browserOfficial.core";
 import {
+  LAB_PREFETCH_MAX_WAIT_MS,
   LAB_PREFETCH_PLAN,
   splitPlan,
   withPrefetch,
   type PrefetchResult,
+  type PrefetchStats,
 } from "./browserOfficial.prefetch";
 import type {
   OfficialLabReport,
@@ -144,6 +146,11 @@ async function run(request: OfficialRunRequest) {
   const prefetchInfo = { workerMs: [] as number[], failed: false };
   let prefetchDone: Promise<unknown> = Promise.resolve();
   if (request.labPrefetch) {
+    lab.prefetchPlanSha256 = (
+      await sha256(
+        new TextEncoder().encode(JSON.stringify(LAB_PREFETCH_PLAN)).buffer as ArrayBuffer,
+      )
+    ).slice(0, 16);
     const settled: Promise<void>[] = [];
     for (const part of splitPlan(LAB_PREFETCH_PLAN, request.labPrefetchWorkers ?? 1)) {
       try {
@@ -314,6 +321,10 @@ async function run(request: OfficialRunRequest) {
             "import cs2pro_lab_accel as _a, json as _j\n_j.dumps(_a.install())",
           ) as string,
         ) as string[];
+        // Identity of the experimental code (review I2): runs of different copies never pool.
+        lab.accelSha256 = (
+          await sha256(new TextEncoder().encode(request.labAccelSource).buffer as ArrayBuffer)
+        ).slice(0, 16);
       }
     } catch {
       throw new StageError("PACKAGES", "LabAccelFailed");
@@ -386,19 +397,29 @@ async function run(request: OfficialRunRequest) {
     probes,
   );
   scope.gpBridge = officialBridge;
-  let prefetchStats:
-    (() => { hits: number; misses: number; unused: number; savedMs: number }) | null = null;
+  let prefetchStats: (() => PrefetchStats) | null = null;
   let prefetchWaitMs = 0;
   if (prefetchWorkers.length) {
     const waitStart = performance.now();
     // "all": wait for every planned call; "none": take what already arrived (one macrotask so
     // queued messages are delivered) and run the rest live.
+    // "all" is bounded (review S1): a prefetch Worker that dies without a message must never
+    // hold the run; after the bound everything not yet arrived simply runs live.
     if (request.labPrefetchWait === "none") await new Promise((r) => setTimeout(r, 0));
-    else await prefetchDone;
+    else
+      await Promise.race([
+        prefetchDone,
+        new Promise((r) => setTimeout(r, LAB_PREFETCH_MAX_WAIT_MS)),
+      ]);
     prefetchWaitMs = performance.now() - waitStart;
     // Frees their demoparser2 instances (and CPU) before the Python peak.
     for (const worker of prefetchWorkers) worker.terminate();
-    const wrapped = withPrefetch(officialBridge, prefetched, records, () => {});
+    // Same memory budget as the live bridge (review I1): a hit never succeeds where the live
+    // call would have been refused. Cancellation is by terminating this Worker (no hook).
+    const wrapped = withPrefetch(officialBridge, prefetched, records, () => {}, {
+      budgetBytes: request.memoryBudgetBytes,
+      heap: () => py._module?.HEAP8?.length ?? null,
+    });
     scope.gpBridge = wrapped.bridge;
     prefetchStats = wrapped.stats;
   }

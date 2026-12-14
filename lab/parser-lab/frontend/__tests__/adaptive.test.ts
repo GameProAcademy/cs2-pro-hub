@@ -20,9 +20,17 @@ describe("Lab 4.0 Adaptive Memory Engine (prototype)", () => {
 
   it("is Normal in the middle and Avançado only with room and cores", () => {
     const normal = planAdaptive({ demoBytes: 100 * MB, deviceMemoryGiB: 8, cores: 4 });
+    expect(planAdaptive({ demoBytes: 120 * MB, deviceMemoryGiB: 8, cores: 6 }).profile).toBe(
+      "normal",
+    );
+    // a demo far above the measured range is Conservador even on the best reported machine
+    expect(planAdaptive({ demoBytes: 300 * MB, deviceMemoryGiB: 8, cores: 16 }).profile).toBe(
+      "conservador",
+    );
     expect(normal.profile).toBe("normal");
     expect(normal.options).toMatchObject({ labPrefetch: true, labPrefetchWorkers: 1 });
-    const adv = planAdaptive({ demoBytes: 60 * MB, deviceMemoryGiB: 16, cores: 12 });
+    // deviceMemory is capped at 8 by Chromium: the realistic best case must reach Avançado
+    const adv = planAdaptive({ demoBytes: 60 * MB, deviceMemoryGiB: 8, cores: 12 });
     expect(adv.profile).toBe("avancado");
     expect(adv.options.labPrefetchWorkers).toBe(3);
     expect(adv.prefetchExtraBytes).toBeGreaterThan(normal.prefetchExtraBytes);

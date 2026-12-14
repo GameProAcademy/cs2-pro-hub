@@ -81,6 +81,7 @@ runPrefetchPlan(
       typeof result.value === "string" ? [] : [(result.value as Uint8Array).buffer as ArrayBuffer];
     parentPort!.postMessage({ type: "result", result }, transfer);
   },
+  records,
 );
 closeSync(fd);
 parentPort!.postMessage({

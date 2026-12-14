@@ -90,6 +90,8 @@ describe("Lab 4.0 prefetch (E-PAR-1)", () => {
     expect(records).toHaveLength(2);
   });
 
+  // The engine Worker cancels by being terminated (no hook is wired there); this only checks
+  // that the wrapper itself honours a hook when one is given.
   it("checks cancellation on every call, also on a hit", () => {
     const cache = new Map<string, PrefetchResult>([
       [prefetchKey("json", "parseHeader", "{}"), { key: "k", ok: true, value: "{}", ms: 1 }],
@@ -127,5 +129,44 @@ describe("Lab 4.0 prefetch (E-PAR-1)", () => {
     );
     expect(Math.abs(two[0]! - two[1]!)).toBeLessThan(600);
     expect(splitPlan([], 3)).toEqual([[]]);
+  });
+
+  it("under a memory budget, a hit is served only where the live call would pass (review I1)", () => {
+    const key = prefetchKey("binary", "parseGrenadesFrame", "{}");
+    const make = () =>
+      new Map<string, PrefetchResult>([
+        [key, { key, ok: true, value: enc.encode("GPF1x"), ms: 5, wasmMemoryBytes: 200 }],
+      ]);
+    const serve = (heapBytes: number, budgetBytes: number | null) => {
+      const live: string[] = [];
+      const { bridge, stats } = withPrefetch(fakeBridge(live), make(), [], () => {}, {
+        budgetBytes,
+        heap: () => heapBytes,
+      });
+      bridge.callBinary("parseGrenadesFrame", "{}");
+      return { live: live.length, stats: stats() };
+    };
+    expect(serve(100, null)).toMatchObject({ live: 0, stats: { hits: 1 } });
+    expect(serve(100, 1000)).toMatchObject({ live: 0, stats: { hits: 1 } });
+    // heap already over the budget: the live bridge refuses before the call -> go live
+    expect(serve(1001, 1000)).toMatchObject({ live: 1, stats: { hits: 0, budgetFallbacks: 1 } });
+    // heap + the instance memory over the budget: the live bridge refuses after the call
+    expect(serve(900, 1000)).toMatchObject({ live: 1, stats: { budgetFallbacks: 1 } });
+  });
+
+  it("records a hit with the event name and the instance memory", () => {
+    const args = '{"event_name": "player_death", "player": ["X", "Y", "Z"], "other": []}';
+    const key = prefetchKey("binary", "parseEventFrame", args);
+    const records: BridgeCallRecord[] = [];
+    const { bridge } = withPrefetch(
+      fakeBridge([]),
+      new Map([
+        [key, { key, ok: true as const, value: enc.encode("GPF1"), ms: 1, wasmMemoryBytes: 7 }],
+      ]),
+      records,
+      () => {},
+    );
+    bridge.callBinary("parseEventFrame", args);
+    expect(records[0]).toMatchObject({ eventName: "player_death", wasmMemoryBytes: 7 });
   });
 });

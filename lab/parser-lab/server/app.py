@@ -393,7 +393,11 @@ async def engine_b_finish(run_id: str, request: Request) -> dict:
                     "labPrefetchWorkers": (body.get("labPrefetchWorkers")
                                            if body.get("labPrefetchWorkers") in (2, 3, 4) else None),
                     "labProfile": (body.get("labProfile")
-                                   if body.get("labProfile") in ("conservador", "normal", "avancado") else None)},
+                                   if body.get("labProfile") in ("conservador", "normal", "avancado") else None),
+                    # identity of the experimental code: different copies / plans never pool (review I2)
+                    **{k: (body.get(k) if isinstance(body.get(k), str)
+                           and re.fullmatch(r"[0-9a-f]{16}", body.get(k)) else None)
+                       for k in ("labAccelSha256", "labPlanSha256")}},
             engine_version=version,
             wasm_sha256=(config["manifest"].get("browserPins") or {}).get("wasmSha256"),
             memory={**(body.get("memory") or {}), "pyodideHeapBytes": body.get("pyodideHeapBytes"),

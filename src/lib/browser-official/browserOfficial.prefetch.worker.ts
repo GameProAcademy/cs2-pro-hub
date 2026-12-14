@@ -93,6 +93,7 @@ scope.onmessage = async (event: MessageEvent<PrefetchRequest>) => {
             : [(result.value as Uint8Array).buffer as ArrayBuffer];
         scope.postMessage({ type: "result", result }, { transfer });
       },
+      records,
     );
     scope.postMessage({ type: "done", ms: performance.now() - started, failed: false });
   } catch {

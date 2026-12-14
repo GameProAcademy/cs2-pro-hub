@@ -8,26 +8,26 @@ Convenção deste documento e de todos os relatórios do Lab 4.0:
 
 ## 1. GitHub (`gh api repos/GameProAcademy/cs2-pro-hub/pulls`, repositório público)
 
-| Item                                                                     | Estado comprovado                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `main`                                                                   | `f5e774a0` — a mesma desde a fase 0 do Lab 2.0; não foi tocada                                                                                                                                                                       |
-| PRs do parser no navegador: #604, #612, #619, #625, #629, #630           | abertos, Draft, sem merge                                                                                                                                                                                                            |
-| PR #631 (`lab/parser-lab-1-0` @ `ff4e5593`)                              | aberto, Draft, sem merge                                                                                                                                                                                                             |
-| PR #632 (`lab/parser-lab-2-0` @ `6d81dd97`)                              | aberto, Draft, sem merge                                                                                                                                                                                                             |
-| PR #633 (`lab/parser-lab-3-0` @ `811bbc79`, base `lab/parser-lab-2-0`)   | aberto, Draft, sem merge                                                                                                                                                                                                             |
-| PRs #605–#611, #613–#616, #618, #620–#624, #626–#628                     | **já estavam com merge** (entre 2026-12-11 07:45 e 2026-12-12 04:34 UTC), feitos pelo dono antes desta missão; são PRs de UX (`px*`), não do parser. Nada foi alterado neles. #617 está aberto e não é Draft (UX, fora do escopo) |
-| Branch desta missão                                                      | `lab/parser-lab-4-0`, criada de `origin/lab/parser-lab-3-0` @ `811bbc79`                                                                                                                                                             |
+| Item                                                                   | Estado comprovado                                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main`                                                                 | `f5e774a0` — a mesma desde a fase 0 do Lab 2.0; não foi tocada                                                                                                                                                                    |
+| PRs do parser no navegador: #604, #612, #619, #625, #629, #630         | abertos, Draft, sem merge                                                                                                                                                                                                         |
+| PR #631 (`lab/parser-lab-1-0` @ `ff4e5593`)                            | aberto, Draft, sem merge                                                                                                                                                                                                          |
+| PR #632 (`lab/parser-lab-2-0` @ `6d81dd97`)                            | aberto, Draft, sem merge                                                                                                                                                                                                          |
+| PR #633 (`lab/parser-lab-3-0` @ `811bbc79`, base `lab/parser-lab-2-0`) | aberto, Draft, sem merge                                                                                                                                                                                                          |
+| PRs #605–#611, #613–#616, #618, #620–#624, #626–#628                   | **já estavam com merge** (entre 2026-12-11 07:45 e 2026-12-12 04:34 UTC), feitos pelo dono antes desta missão; são PRs de UX (`px*`), não do parser. Nada foi alterado neles. #617 está aberto e não é Draft (UX, fora do escopo) |
+| Branch desta missão                                                    | `lab/parser-lab-4-0`, criada de `origin/lab/parser-lab-3-0` @ `811bbc79`                                                                                                                                                          |
 
 Correção de um registro anterior: o resumo interno dizia "PRs #604–#633 todos abertos". O certo é
 o quadro acima. A regra "preservar #604 a #633" vale do mesmo jeito: nenhum foi modificado.
 
 ## 2. Railway
 
-| Item                                     | Estado comprovado                                                                                                     |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Produção (`aa2176ec…`, `cs2-demo-parser`) | deployment `c372485e` (commit `4f7466e`, 2026-11-25), SUCCESS; intocado                                               |
-| Laboratório `cs2-pro-parser-lab` / `lab` | deployment ativo `83b609ca` (commit `64a539c`); o mais recente, `9e900069`, ficou SKIPPED (só docs, `watchPatterns`) |
-| Fatura                                   | uso de US$ 2,36 no período; cobrança de US$ 5,00 (mínimo do plano Hobby). Sem serviço novo                            |
+| Item                                      | Estado comprovado                                                                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Produção (`aa2176ec…`, `cs2-demo-parser`) | deployment `c372485e` (commit `4f7466e`, 2026-11-25), SUCCESS; intocado                                              |
+| Laboratório `cs2-pro-parser-lab` / `lab`  | deployment ativo `83b609ca` (commit `64a539c`); o mais recente, `9e900069`, ficou SKIPPED (só docs, `watchPatterns`) |
+| Fatura                                    | uso de US$ 2,36 no período; cobrança de US$ 5,00 (mínimo do plano Hobby). Sem serviço novo                           |
 
 ## 3. O que realmente executa no motor B (medido no Lab 3.0 e reconfirmado agora)
 
@@ -38,18 +38,18 @@ demoparser2 0.42.2 (`bf6e0d34…`).
 Chamadas ao WASM no test60 (log `calls.json` do harness Node; uma passada inteira pela demo em
 cada chamada, salvo cabeçalho):
 
-| # | Método                          | Para quê (código oficial)                        | Depende de resultado Python anterior?           |
-| - | ------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| 1 | `parseHeader`                   | cabeçalho                                        | não                                             |
-| 2 | `listUpdatedFieldsNormal`       | catálogo de propriedades                          | não                                             |
-| 3 | `listGameEventsNormal`          | catálogo de eventos                               | não                                             |
-| 4 | `parseEventFrames` (lote de 45) | todos os eventos anunciados, numa passada        | sim (lista vem do nº 3)                          |
-| 5 | `parseEventFrame player_death`  | eventos com X/Y/Z do jogador                     | não                                             |
-| 6 | `parseEventFrame round_end`     | idem                                              | não                                             |
-| 7 | `parsePlayerInfoFrame`          | jogadores                                         | não                                             |
-| 8 | `parseTicksFrame` (grande)      | ticks com as propriedades do jogador             | sim (lista vem do nº 2)                          |
-| 9 | `parseGrenadesFrame`            | granadas                                          | não                                             |
-| 10–14 | `parseTicksFrame` (pequenos) | estado de rounds (`_parse_round_state_transitions`, `parser.py:557`), times/economia/posição em ticks escolhidos (`parser.py:251`, `:321`, `:416`) | **sim**: o estado de rounds precisa dos jogadores (nº 7); os outros usam ticks que saem dos eventos já processados |
+| #     | Método                          | Para quê (código oficial)                                                                                                                          | Depende de resultado Python anterior?                                                                              |
+| ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1     | `parseHeader`                   | cabeçalho                                                                                                                                          | não                                                                                                                |
+| 2     | `listUpdatedFieldsNormal`       | catálogo de propriedades                                                                                                                           | não                                                                                                                |
+| 3     | `listGameEventsNormal`          | catálogo de eventos                                                                                                                                | não                                                                                                                |
+| 4     | `parseEventFrames` (lote de 45) | todos os eventos anunciados, numa passada                                                                                                          | sim (lista vem do nº 3)                                                                                            |
+| 5     | `parseEventFrame player_death`  | eventos com X/Y/Z do jogador                                                                                                                       | não                                                                                                                |
+| 6     | `parseEventFrame round_end`     | idem                                                                                                                                               | não                                                                                                                |
+| 7     | `parsePlayerInfoFrame`          | jogadores                                                                                                                                          | não                                                                                                                |
+| 8     | `parseTicksFrame` (grande)      | ticks com as propriedades do jogador                                                                                                               | sim (lista vem do nº 2)                                                                                            |
+| 9     | `parseGrenadesFrame`            | granadas                                                                                                                                           | não                                                                                                                |
+| 10–14 | `parseTicksFrame` (pequenos)    | estado de rounds (`_parse_round_state_transitions`, `parser.py:557`), times/economia/posição em ticks escolhidos (`parser.py:251`, `:321`, `:416`) | **sim**: o estado de rounds precisa dos jogadores (nº 7); os outros usam ticks que saem dos eventos já processados |
 
 Consequência comprovada: as chamadas 1–3, 5–7 e 9 não dependem de nenhum resultado Python e
 poderiam rodar em paralelo; 4 e 8 dependem só dos catálogos (2–3); 10–14 dependem do
@@ -66,15 +66,15 @@ processamento Python. Isso limita qualquer paralelismo de WASM ao que é mapeado
 
 ## 5. Mapa de cópias, conversões e estruturas (código lido)
 
-| Etapa                                   | O que acontece                                                                                                 | Necessário?                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Leitura da demo                         | janela de 8 MiB via `FileReaderSync`, nunca a demo inteira                                                     | sim (já otimizado no Lab 2.0)                                                                 |
-| WASM → Python (GPF1)                    | colunas binárias decodificadas no shim para `DataFrame`                                                        | sim; já é binário                                                                            |
-| `DataFrame` → `list[dict]` (`_records`) | uma `dict` por linha; no tick grande são centenas de milhares de linhas                                         | sim para o contrato oficial; a forma de construir (via `itertuples`) é o que custa           |
-| `field_coverage`                        | para cada propriedade: 4 passadas completas pelas linhas + `sorted()` de todos os ticks só para achar mín./máx. | **não**: uma passada por propriedade dá o mesmo resultado                                    |
-| `_parse_round_state_transitions`        | `iterrows()` cria uma `Series` por tick e `.at` faz lookup por tick                                            | **não**: listas de coluna dão os mesmos valores                                              |
-| `copy.deepcopy(parsed)`                 | só com `include_parsed` (laboratório)                                                                           | só laboratório                                                                               |
-| `json.dumps` do resultado               | saída final                                                                                                    | sim                                                                                          |
+| Etapa                                   | O que acontece                                                                                                  | Necessário?                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Leitura da demo                         | janela de 8 MiB via `FileReaderSync`, nunca a demo inteira                                                      | sim (já otimizado no Lab 2.0)                                                      |
+| WASM → Python (GPF1)                    | colunas binárias decodificadas no shim para `DataFrame`                                                         | sim; já é binário                                                                  |
+| `DataFrame` → `list[dict]` (`_records`) | uma `dict` por linha; no tick grande são centenas de milhares de linhas                                         | sim para o contrato oficial; a forma de construir (via `itertuples`) é o que custa |
+| `field_coverage`                        | para cada propriedade: 4 passadas completas pelas linhas + `sorted()` de todos os ticks só para achar mín./máx. | **não**: uma passada por propriedade dá o mesmo resultado                          |
+| `_parse_round_state_transitions`        | `iterrows()` cria uma `Series` por tick e `.at` faz lookup por tick                                             | **não**: listas de coluna dão os mesmos valores                                    |
+| `copy.deepcopy(parsed)`                 | só com `include_parsed` (laboratório)                                                                           | só laboratório                                                                     |
+| `json.dumps` do resultado               | saída final                                                                                                     | sim                                                                                |
 
 ## 6. Decisão de método para o Lab 4.0 (registrada antes dos experimentos)
 
