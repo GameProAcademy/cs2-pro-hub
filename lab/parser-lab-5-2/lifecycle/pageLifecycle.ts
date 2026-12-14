@@ -48,7 +48,10 @@ export function watchRun(
     }
     if (r.state === "done" || r.state === "failed" || r.state === "cancelled") stop();
   };
-  const log = (kind: string, detail?: string) => void store.event(runId, kind, detail).then(refresh);
+  // listeners stay attached after stop(); a finished run must not keep collecting page events
+  const log = (kind: string, detail?: string) => {
+    if (!stopped) void store.event(runId, kind, detail).then(refresh);
+  };
   const ch = env.BroadcastChannel ? new env.BroadcastChannel(CHANNEL) : null;
   if (ch) ch.onmessage = (m: MessageEvent) => {
     if ((m.data as { runId?: string })?.runId === runId) void refresh();

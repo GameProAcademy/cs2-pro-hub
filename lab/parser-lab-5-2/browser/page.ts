@@ -13,9 +13,9 @@ declare const IDENTITY: Record<string, string>;
 declare const BUILD: { commit: string; builtAt: string };
 
 const MAX_BYTES = 128 * 1024 * 1024; // product client limit (not raised)
-/** measured: longest engine silence (official Python between two bridge calls) on the demos that fit the
- *  client limit, x3 (see PARSER_LAB_5_2_WORKER_LIFECYCLE_REPORT.md) */
-const ENGINE_SILENCE_MS = 180_000;
+/** measured longest engine silence (official Python after the last bridge call): cache112 49 s in the
+ *  container, ~150 s physical (x3.1); 300 s = ~2x that (PARSER_LAB_5_2_WORKER_LIFECYCLE_REPORT.md) */
+const ENGINE_SILENCE_MS = 300_000;
 const ENV = /installed_runtime_surface\.(module_path|runtime_surface_digest)$|forensic_contract_v2\.(catalog_digest|capability_inventory_digest|unsigned_contract_digest|deterministic_digest)$|capability_catalog\.catalog_digest$/;
 
 const $ = (id: string) => document.getElementById(id)!;

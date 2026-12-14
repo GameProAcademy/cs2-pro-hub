@@ -1,5 +1,5 @@
 // <define:BUILD>
-var define_BUILD_default = { commit: "af732f01f", builtAt: "2026-12-14T23:31:50.988Z" };
+var define_BUILD_default = { commit: "b056900fb", builtAt: "2026-12-14T23:43:33.692Z" };
 
 // <define:EXPECTED>
 var define_EXPECTED_default = { "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2": { name: "test60 (p\xFAblica)", ok: true, fingerprint: "cbaa3c373dfed1872e7f135ccebba3652a0a8c45d28e90b753d87651324fe613" }, "985f5b78847003737acbc3d732edecc5a46056c74c360a743ef71d387d51daa5": { name: "cache112 (privada)", ok: true, fingerprint: "ecc1646356237ec02adfcba3a46601a53380c798e263bb3302fba4189049e91a" } };
@@ -303,7 +303,9 @@ function watchRun(store2, runId, env, onChange, pollMs = 1e3) {
     }
     if (r.state === "done" || r.state === "failed" || r.state === "cancelled") stop();
   };
-  const log2 = (kind, detail) => void store2.event(runId, kind, detail).then(refresh);
+  const log2 = (kind, detail) => {
+    if (!stopped) void store2.event(runId, kind, detail).then(refresh);
+  };
   const ch = env.BroadcastChannel ? new env.BroadcastChannel(CHANNEL) : null;
   if (ch) ch.onmessage = (m) => {
     if (m.data?.runId === runId) void refresh();
@@ -341,7 +343,7 @@ async function recoverOnStart(store2) {
 // page.ts
 var LAB52_REMOTE = globalThis.LAB52_REMOTE;
 var MAX_BYTES = 128 * 1024 * 1024;
-var ENGINE_SILENCE_MS = 18e4;
+var ENGINE_SILENCE_MS = 3e5;
 var ENV = /installed_runtime_surface\.(module_path|runtime_surface_digest)$|forensic_contract_v2\.(catalog_digest|capability_inventory_digest|unsigned_contract_digest|deterministic_digest)$|capability_catalog\.catalog_digest$/;
 var $ = (id) => document.getElementById(id);
 var esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
