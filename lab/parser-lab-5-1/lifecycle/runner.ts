@@ -32,7 +32,9 @@ export async function runPersisted<T>(
   // The heartbeat is independent of the parse loop, so a long synchronous step still beats as
   // soon as the event loop runs. In a hidden tab the browser may throttle this timer; the stale
   // limit (STALE_MS) is several heartbeats long for that reason.
-  const hb = env.setInterval(() => void store.progress(runId, ownerId, lastProgress, lastStage), HEARTBEAT_MS);
+  const setI = env.setInterval; // unbound call (see pageLifecycle.ts)
+  const clearI = env.clearInterval;
+  const hb = setI(() => void store.progress(runId, ownerId, lastProgress, lastStage), HEARTBEAT_MS);
   try {
     const result = await parse(async (p, s) => {
       lastProgress = p;
@@ -51,7 +53,7 @@ export async function runPersisted<T>(
     notify();
     return cancelled ? "cancelled" : "failed";
   } finally {
-    env.clearInterval(hb);
+    clearI(hb);
     ch?.close();
   }
 }

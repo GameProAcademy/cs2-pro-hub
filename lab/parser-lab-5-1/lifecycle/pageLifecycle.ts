@@ -53,7 +53,10 @@ export function watchRun(
   if (ch) ch.onmessage = (m: MessageEvent) => {
     if ((m.data as { runId?: string })?.runId === runId) void refresh();
   };
-  const timer = env.setInterval(() => void refresh(), pollMs);
+  // called unbound: a browser throws "Illegal invocation" for window.setInterval called on another object
+  const setI = env.setInterval;
+  const clearI = env.clearInterval;
+  const timer = setI(() => void refresh(), pollMs);
   const doc = env.document;
   if (doc) {
     if (doc.wasDiscarded) log("discarded-reload");
@@ -65,7 +68,7 @@ export function watchRun(
   env.window?.addEventListener("pageshow", (e?: unknown) => log("pageshow", (e as { persisted?: boolean })?.persisted ? "bfcache" : "load"));
   function stop() {
     stopped = true;
-    env.clearInterval(timer);
+    clearI(timer);
     ch?.close();
   }
   void refresh();

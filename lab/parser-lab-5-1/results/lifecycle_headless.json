@@ -1,0 +1,105 @@
+{
+ "environment": "headless Chrome in a Linux container (NOT physical)",
+ "chrome": "158.0.8127.107",
+ "scenarios": {
+  "foreground": {
+   "state": "done",
+   "attempt": 1,
+   "progress": 1,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 747330205,
+    "elapsedMs": 4032
+   },
+   "waitedMs": 4191
+  },
+  "frozen": {
+   "state": "done",
+   "attempt": 1,
+   "progress": 1,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 439919282,
+    "elapsedMs": 6013
+   },
+   "frozenForMs": 5000,
+   "totalAfterFreezeMs": 5012
+  },
+  "closedReopened": {
+   "recoverRightAfterReopen": {
+    "done": [
+     "fg",
+     "frozen"
+    ],
+    "interrupted": [],
+    "running": [
+     "closed"
+    ]
+   },
+   "recoverAfterStaleLimit": {
+    "done": [
+     "fg",
+     "frozen"
+    ],
+    "interrupted": [
+     "closed"
+    ],
+    "running": []
+   },
+   "stateBeforeRestart": "interrupted",
+   "final": {
+    "state": "done",
+    "attempt": 2,
+    "progress": 1,
+    "error": null,
+    "events": [
+     "claim",
+     "pagehide",
+     "visibility:hidden",
+     "interrupted",
+     "claim",
+     "done"
+    ],
+    "result": {
+     "x": 1655930406,
+     "elapsedMs": 3026
+    }
+   }
+  },
+  "reloadAfterDone": {
+   "state": "done",
+   "attempt": 1,
+   "progress": 1,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 950958425,
+    "elapsedMs": 2015
+   }
+  },
+  "cancel": {
+   "state": "cancelled",
+   "attempt": 1,
+   "progress": 0.1607,
+   "error": "cancelled",
+   "events": [
+    "claim",
+    "cancel-request",
+    "cancelled"
+   ],
+   "result": null,
+   "waitedMs": 258
+  }
+ }
+}

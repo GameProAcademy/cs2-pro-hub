@@ -1,0 +1,452 @@
+{
+ "active_weapon": {
+  "official": "`CCSPlayerPawn.CCSPlayer_WeaponServices.m_hActiveWeapon`",
+  "cs2parser": "`CCSPlayerPawn.CCSPlayer_WeaponServices.m_hActiveWeapon`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "aim_punch_angle": {
+  "official": "`CCSPlayerPawn.m_aimPunchAngle`",
+  "cs2parser": "`CCSPlayerPawn.m_aimPunchAngle`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "aim_punch_angle_vel": {
+  "official": "`CCSPlayerPawn.m_aimPunchAngleVel`",
+  "cs2parser": "`CCSPlayerPawn.m_aimPunchAngleVel`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "armor_value": {
+  "official": "`CCSPlayerPawn.m_ArmorValue`",
+  "cs2parser": "`CCSPlayerPawn.m_ArmorValue`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "balance": {
+  "official": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iAccount`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iAccount`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "cash_spent_this_round": {
+  "official": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iCashSpentThisRound`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iCashSpentThisRound`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "current_equip_value": {
+  "official": "`CCSPlayerPawn.m_unCurrentEquipmentValue`",
+  "cs2parser": "`CCSPlayerPawn.m_unCurrentEquipmentValue`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "death_time": {
+  "official": "`CCSPlayerController.m_iPawnLifetimeEnd`",
+  "cs2parser": "`CCSPlayerController.m_iPawnLifetimeEnd`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "ducked": {
+  "official": "`CCSPlayerPawn.CCSPlayer_MovementServices.m_bDucked`",
+  "cs2parser": "`CCSPlayerPawn.CCSPlayer_MovementServices.m_bDucked`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64; prop em NON_MULTITHREADABLE_PROPS (modo de passe único)"
+ },
+ "ducking": {
+  "official": "`CCSPlayerPawn.CCSPlayer_MovementServices.m_bDucking`",
+  "cs2parser": "`CCSPlayerPawn.CCSPlayer_MovementServices.m_bDucking`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64; prop em NON_MULTITHREADABLE_PROPS (modo de passe único)"
+ },
+ "flash_duration": {
+  "official": "`CCSPlayerPawn.m_flFlashDuration`",
+  "cs2parser": "`CCSPlayerPawn.m_flFlashDuration`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "has_defuser": {
+  "official": "`CCSPlayerPawn.CCSPlayer_ItemServices.m_bHasDefuser`",
+  "cs2parser": "`CCSPlayerPawn.CCSPlayer_ItemServices.m_bHasDefuser`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "has_helmet": {
+  "official": "`CCSPlayerPawn.CCSPlayer_ItemServices.m_bHasHelmet`",
+  "cs2parser": "`CCSPlayerPawn.CCSPlayer_ItemServices.m_bHasHelmet`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "health": {
+  "official": "`CCSPlayerPawn.m_iHealth`",
+  "cs2parser": "`CCSPlayerPawn.m_iHealth`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "in_bomb_zone": {
+  "official": "`CCSPlayerPawn.m_bInBombZone`",
+  "cs2parser": "`CCSPlayerPawn.m_bInBombZone`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "in_buy_zone": {
+  "official": "`CCSPlayerPawn.m_bInBuyZone`",
+  "cs2parser": "`CCSPlayerPawn.m_bInBuyZone`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "in_no_defuse_area": {
+  "official": "`CCSPlayerPawn.m_bInNoDefuseArea`",
+  "cs2parser": "`CCSPlayerPawn.m_bInNoDefuseArea`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "is_defusing": {
+  "official": "`CCSPlayerPawn.m_bIsDefusing`",
+  "cs2parser": "`CCSPlayerPawn.m_bIsDefusing`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "is_scoped": {
+  "official": "`CCSPlayerPawn.m_bIsScoped`",
+  "cs2parser": "`CCSPlayerPawn.m_bIsScoped`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "is_strafing": {
+  "official": "`CCSPlayerPawn.m_bStrafing`",
+  "cs2parser": "`CCSPlayerPawn.m_bStrafing`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "is_walking": {
+  "official": "`CCSPlayerPawn.m_bIsWalking`",
+  "cs2parser": "`CCSPlayerPawn.m_bIsWalking`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "last_place_name": {
+  "official": "`CCSPlayerPawn.m_szLastPlaceName`",
+  "cs2parser": "`CCSPlayerPawn.m_szLastPlaceName`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "life_state": {
+  "official": "`CCSPlayerPawn.m_lifeState`",
+  "cs2parser": "`CCSPlayerPawn.m_lifeState`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "move_state": {
+  "official": "`CCSPlayerPawn.m_iMoveState`",
+  "cs2parser": "`CCSPlayerPawn.m_iMoveState`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "player_name": {
+  "official": "`CCSPlayerController.m_iszPlayerName`",
+  "cs2parser": "`CCSPlayerController.m_iszPlayerName`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "player_steamid": {
+  "official": "`CCSPlayerController.m_steamID`",
+  "cs2parser": "`CCSPlayerController.m_steamID`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "round_start_equip_value": {
+  "official": "`CCSPlayerPawn.m_unRoundStartEquipmentValue`",
+  "cs2parser": "`CCSPlayerPawn.m_unRoundStartEquipmentValue`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "score": {
+  "official": "`CCSPlayerController.m_iScore`",
+  "cs2parser": "`CCSPlayerController.m_iScore`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "shots_fired": {
+  "official": "`CCSPlayerPawn.m_iShotsFired`",
+  "cs2parser": "`CCSPlayerPawn.m_iShotsFired`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "spawn_time": {
+  "official": "`CCSPlayerController.m_iPawnLifetimeStart`",
+  "cs2parser": "`CCSPlayerController.m_iPawnLifetimeStart`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "start_balance": {
+  "official": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iStartAccount`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iStartAccount`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "team_num": {
+  "official": "`CCSPlayerPawn.m_iTeamNum`",
+  "cs2parser": "`CCSPlayerPawn.m_iTeamNum`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "total_cash_spent": {
+  "official": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iTotalCashSpent`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_InGameMoneyServices.m_iTotalCashSpent`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "velo_modifier": {
+  "official": "`CCSPlayerPawn.m_flVelocityModifier`",
+  "cs2parser": "`CCSPlayerPawn.m_flVelocityModifier`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "weapon_purchases_this_match": {
+  "official": "`CCSPlayerPawn.CCSPlayer_ActionTrackingServices.m_iWeaponPurchasesThisMatch`",
+  "cs2parser": "ausente do esquema das demos testadas",
+  "transform": "sem coluna (prop fora do esquema)"
+ },
+ "weapon_purchases_this_round": {
+  "official": "`…m_iWeaponPurchasesThisRound`",
+  "cs2parser": "ausente do esquema",
+  "transform": "sem coluna"
+ },
+ "which_bomb_zone": {
+  "official": "`CCSPlayerPawn.m_nWhichBombZone`",
+  "cs2parser": "`CCSPlayerPawn.m_nWhichBombZone`",
+  "transform": "direto: valor da chave (nome do demoparser2 = nome do cs2parser sem os segmentos de struct embutida); bigint → texto u64"
+ },
+ "kills_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iKills`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iKills`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "deaths_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iDeaths`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iDeaths`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "assists_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iAssists`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iAssists`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "alive_time_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iLiveTime`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iLiveTime`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "headshot_kills_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iHeadShotKills`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iHeadShotKills`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "ace_rounds_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iEnemy5Ks`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iEnemy5Ks`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "4k_rounds_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iEnemy4Ks`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iEnemy4Ks`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "3k_rounds_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iEnemy3Ks`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iEnemy3Ks`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "damage_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iDamage`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iDamage`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "objective_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iObjective`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iObjective`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "utility_damage_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iUtilityDamage`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iUtilityDamage`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "enemies_flashed_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iEnemiesFlashed`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iEnemiesFlashed`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "equipment_value_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iEquipmentValue`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iEquipmentValue`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "money_saved_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iMoneySaved`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iMoneySaved`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "kill_reward_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iKillReward`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iKillReward`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "cash_earned_total": {
+  "official": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_iCashEarned`",
+  "cs2parser": "`CCSPlayerController.CCSPlayerController_ActionTrackingServices.m_matchStats.m_iCashEarned`",
+  "transform": "direto de `m_matchStats.*`; os campos de `m_perRoundStats[]` ficam fora (no demoparser2 eles recebem o id de `CSPerRoundStats_t.*`, traverse_fields)"
+ },
+ "team_rounds_total": {
+  "official": "`CCSTeam.m_iScore`",
+  "cs2parser": "`CCSTeam.m_iScore`",
+  "transform": "direto, da entidade CCSTeam cujo m_iTeamNum = team do pawn (find_team_prop); None fora de 1..3"
+ },
+ "team_name": {
+  "official": "`CCSTeam.m_szTeamname`",
+  "cs2parser": "`CCSTeam.m_szTeamname`",
+  "transform": "direto, da entidade CCSTeam cujo m_iTeamNum = team do pawn (find_team_prop); None fora de 1..3"
+ },
+ "team_score_first_half": {
+  "official": "`CCSTeam.m_scoreFirstHalf`",
+  "cs2parser": "`CCSTeam.m_scoreFirstHalf`",
+  "transform": "direto, da entidade CCSTeam cujo m_iTeamNum = team do pawn (find_team_prop); None fora de 1..3"
+ },
+ "team_score_second_half": {
+  "official": "`CCSTeam.m_scoreSecondHalf`",
+  "cs2parser": "`CCSTeam.m_scoreSecondHalf`",
+  "transform": "direto, da entidade CCSTeam cujo m_iTeamNum = team do pawn (find_team_prop); None fora de 1..3"
+ },
+ "team_score_overtime": {
+  "official": "`CCSTeam.m_scoreOvertime`",
+  "cs2parser": "`CCSTeam.m_scoreOvertime`",
+  "transform": "direto, da entidade CCSTeam cujo m_iTeamNum = team do pawn (find_team_prop); None fora de 1..3"
+ },
+ "is_freeze_period": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_bFreezePeriod`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_bFreezePeriod`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "is_warmup_period": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_bWarmupPeriod`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_bWarmupPeriod`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "match_start_time": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_fMatchStartTime`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_fMatchStartTime`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "round_start_time": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_fRoundStartTime`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_fRoundStartTime`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "game_start_time": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_flGameStartTime`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_flGameStartTime`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "game_phase": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_gamePhase`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_gamePhase`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "total_rounds_played": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_totalRoundsPlayed`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_totalRoundsPlayed`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "rounds_played_this_phase": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_nRoundsPlayedThisPhase`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_nRoundsPlayedThisPhase`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "is_match_started": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_bHasMatchStarted`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_bHasMatchStarted`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "is_bomb_dropped": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_bBombDropped`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_bBombDropped`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "is_bomb_planted": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_bBombPlanted`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_bBombPlanted`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "round_win_status": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_iRoundWinStatus`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_iRoundWinStatus`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "round_win_reason": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_eRoundWinReason`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_eRoundWinReason`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "ct_losing_streak": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_iNumConsecutiveCTLoses`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_iNumConsecutiveCTLoses`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "t_losing_streak": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_iNumConsecutiveTerroristLoses`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_iNumConsecutiveTerroristLoses`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "round_in_progress": {
+  "official": "`CCSGameRulesProxy.CCSGameRules.m_bRoundInProgress`",
+  "cs2parser": "`CCSGameRulesProxy.CCSGameRules.m_bRoundInProgress`",
+  "transform": "direto, lido da entidade de regras (PropType::Rules), uma vez por coleta"
+ },
+ "X": {
+  "official": "custom: coord_from_cell(m_cellX, m_vecX) em f32",
+  "cs2parser": "`CCSPlayerPawn.CBodyComponentBaseAnimGraph.m_skeletonInstance.m_vecOrigin.m_cellX` + `.m_vecX`",
+  "transform": "(cell·512 − 16384) + offset, em f32 (collect_data.rs)"
+ },
+ "Y": {
+  "official": "custom: coord_from_cell Y",
+  "cs2parser": "idem `m_cellY`/`m_vecY`",
+  "transform": "idem"
+ },
+ "Z": {
+  "official": "custom: coord_from_cell Z",
+  "cs2parser": "idem `m_cellZ`/`m_vecZ`",
+  "transform": "idem"
+ },
+ "pitch": {
+  "official": "custom: `CCSPlayerPawn.m_angEyeAngles`[0]",
+  "cs2parser": "`CCSPlayerPawn.m_angEyeAngles`[0]",
+  "transform": "qangle_precise: k = (v+180)·2²⁰/360 exato; f32(f32(f32(k)·360)/2²⁰) − 180 (decoder.rs read_bit_coord_pres)"
+ },
+ "yaw": {
+  "official": "custom: `m_angEyeAngles`[1]",
+  "cs2parser": "`CCSPlayerPawn.m_angEyeAngles`[1]",
+  "transform": "idem pitch"
+ },
+ "is_alive": {
+  "official": "custom: m_lifeState == 0",
+  "cs2parser": "`CCSPlayerPawn.m_lifeState`",
+  "transform": "boolean; ausência → false"
+ },
+ "is_airborne": {
+  "official": "custom: m_hGroundEntity == 0xFFFFFF",
+  "cs2parser": "`CCSPlayerPawn.m_hGroundEntity`",
+  "transform": "boolean; ausência → false"
+ },
+ "stamina": {
+  "official": "custom: `CCSPlayer_MovementServices.m_flStamina`",
+  "cs2parser": "idem",
+  "transform": "f32"
+ },
+ "velocity": {
+  "official": "custom: √(vx²+vy²) das duas posições anteriores coletadas",
+  "cs2parser": "derivado de X/Y",
+  "transform": "histórico por jogador atualizado após cada linha coletada; zerado a cada chunk no modo multi-thread"
+ },
+ "velocity_X": {
+  "official": "custom: (x_último − x_anterior)·64",
+  "cs2parser": "derivado de X",
+  "transform": "idem, f32"
+ },
+ "velocity_Y": {
+  "official": "custom",
+  "cs2parser": "derivado de Y",
+  "transform": "idem"
+ },
+ "velocity_Z": {
+  "official": "custom",
+  "cs2parser": "derivado de Z",
+  "transform": "idem"
+ },
+ "game_time": {
+  "official": "custom: net_tick/64 (f32)",
+  "cs2parser": "net_Tick lido pelo scan na ordem do fio",
+  "transform": "net_tick em vigor após o PacketEntities do pacote"
+ },
+ "active_weapon_name": {
+  "official": "custom: WEAPINDICIES[item def index da arma ativa]",
+  "cs2parser": "`<arma>.m_AttributeManager.m_Item.m_iItemDefinitionIndex`",
+  "transform": "tabela WEAPINDICIES copiada de csgoproto/maps.rs"
+ },
+ "active_weapon_ammo": {
+  "official": "weapon prop `m_iClip1`",
+  "cs2parser": "`<arma>.m_iClip1`",
+  "transform": "direto pela arma ativa (m_hActiveWeapon)"
+ },
+ "total_ammo_left": {
+  "official": "weapon prop `m_pReserveAmmo` (array fixo, um id para os 2 elementos)",
+  "cs2parser": "`<arma>.m_pReserveAmmo`[0..1]",
+  "transform": "elemento escrito por último (inferido das mudanças entre fronteiras de pacote — HIPÓTESE registrada)"
+ }
+}

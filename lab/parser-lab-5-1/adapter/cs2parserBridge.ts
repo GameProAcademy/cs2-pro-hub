@@ -27,6 +27,7 @@
 import { readFileSync } from "node:fs";
 import { scanDemo, type DemoScan, type Occurrence } from "./demoScan";
 import { buildNameMap, type NameMap } from "./dp2Names";
+import { encodeGpb1, encodeGpe1, encodeGpf1 } from "./gpf1";
 import {
   coordFromCell,
   convertWeaponPrefix,
@@ -1662,6 +1663,8 @@ function headerDict(h: Any): Record<string, string> {
 
 export interface Cs2parserBridge {
   call(method: string, argsJson: string): string;
+  /** GPF1/GPB1 binary transport (TRANSPORT=binary in the shim); same frames as `call`. */
+  callBinary(method: string, argsJson: string): Uint8Array;
   probe(label: string): void;
 }
 
@@ -1670,7 +1673,24 @@ export async function createCs2parserBridge(
   demoPath: string,
   records: unknown[],
 ): Promise<{ bridge: Cs2parserBridge; stats: () => unknown; store: Store }> {
-  const { store, stats } = await collect(demoPath);
+  let collected: Awaited<ReturnType<typeof collect>>;
+  try {
+    collected = await collect(demoPath);
+  } catch (e) {
+    // Fail closed: the adapter could not read the demo (scan or cs2parser error). Every call
+    // answers with an error, as demoparser2 does for a demo it cannot parse; nothing is invented.
+    const message = `adapter: demo not readable by the cs2parser adapter: ${String((e as Error)?.message ?? e)}`;
+    const fail = JSON.stringify({ value: null, error: message, errorKind: "error" });
+    const encoder = new TextEncoder();
+    const bridge: Cs2parserBridge = {
+      call: () => fail,
+      callBinary: () => encoder.encode("GPE1" + JSON.stringify({ error: message, errorKind: "error" })),
+      probe() {},
+    };
+    const empty = new Store({});
+    return { bridge, stats: () => ({ failedClosed: message }), store: empty };
+  }
+  const { store, stats } = collected;
   const calls: { method: string; ms: number; error: string | null }[] = [];
   const answer = (value: unknown) => JSON.stringify({ value, error: null });
   const fail = (error: string) => JSON.stringify({ value: null, error, errorKind: "error" });
@@ -1722,6 +1742,35 @@ export async function createCs2parserBridge(
       const err = JSON.parse(out).error;
       calls.push({ method, ms: performance.now() - t, error: err });
       records.push({ method, transport: "json", eventName: null, batchSize: null, durationMs: performance.now() - t, preloadMs: 0, wasmMemoryBytes: null, resultChars: out.length, resultBytes: 0, pythonHeapBeforeBytes: null, pythonHeapAfterBytes: null, input: "stream", instanceReused: false, stream: null, error: err, errorKind: null });
+      return out;
+    },
+    callBinary(method, argsJson) {
+      const t = performance.now();
+      let out: Uint8Array;
+      let err: string | null = null;
+      try {
+        if (method === "parseEventFrames") {
+          const a = JSON.parse(argsJson);
+          const entries = (a.event_names as string[]).map((name) => {
+            const r = JSON.parse(bridge.call("parseEventFrame", JSON.stringify({ event_name: name, player: a.player ?? [], other: a.other ?? [] })));
+            return r.error ? { name, error: String(r.error) } : { name, frame: r.value };
+          });
+          out = encodeGpb1(entries);
+        } else if (method === "parseEventFrame" || method === "parseTicksFrame" || method === "parseGrenadesFrame") {
+          const r = JSON.parse(bridge.call(method, argsJson));
+          if (r.error) {
+            err = String(r.error);
+            out = encodeGpe1(err, r.errorKind ?? "error");
+          } else out = encodeGpf1(r.value);
+        } else {
+          err = `adapter: no binary form of ${method}`;
+          out = encodeGpe1(err, "error");
+        }
+      } catch (e) {
+        err = String((e as Error)?.message ?? e);
+        out = encodeGpe1(err, "error");
+      }
+      calls.push({ method: `${method}#binary`, ms: performance.now() - t, error: err });
       return out;
     },
     probe() {},
