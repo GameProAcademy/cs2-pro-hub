@@ -22,6 +22,8 @@ const ctx = await chromium.launchPersistentContext(profile, { executablePath: pr
 const page = await ctx.newPage();
 const t0 = Date.now();
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
+// the change handler is attached at the end of the page's async start (window.lab is set right after)
+await page.waitForFunction(() => !!window.lab?.store, null, { timeout: 120000 });
 await page.setInputFiles("#file", demo);
 await page.waitForFunction(() => window.lab?.log?.some((l) => l.includes("referência")), null, { timeout: 120000 });
 await page.selectOption("#transport", transport);
