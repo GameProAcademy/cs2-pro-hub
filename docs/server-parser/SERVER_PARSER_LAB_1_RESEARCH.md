@@ -55,6 +55,19 @@ demoparser2 (MIT) e a biblioteca padrão do Python.
 | T14 | Concorrência entre demos (vários jobs por réplica)                                                                    | demoinfocs (8 demos concorrentes)                                                                    | 8 demos em 2,06 s × 0,89 s uma                                                                                                                                                | Limitada pela RAM (pico por job) e pelo laço serial do worker                                                                                                                                                                          | Medido em `SERVER_PARSER_LAB_1_CONCURRENCY.md`                                                                                                                                            | MEDIUM                        |
 | T15 | PGMQ: `read(qty>1)`, `read_with_poll`, `set_vt`                                                                       | PGMQ docs                                                                                            | —                                                                                                                                                                             | O worker usa a ponte (`claim`), não lê a PGMQ direto. Mudar a fila está fora do escopo                                                                                                                                                 | `SERVER_PARSER_LAB_1_QUEUE_THROUGHPUT.md`                                                                                                                                                 | NOT APPLICABLE (nesta missão) |
 
+> **Nota de conferência (Lab 1.1).** Os números da coluna "Resultado no nosso parser" para T1, T2, T3 e T5 vêm das primeiras medições do Lab 1.0. São históricos e foram mantidos. Em algumas delas outra carga rodava junto, e a de T1 conta só a chamada em lote.
+>
+> Os números de referência, medidos com a máquina ociosa e o código final, estão em `SERVER_PARSER_LAB_1_PROFILING.md`. Na demo D01:
+>
+> | Técnica                  | Antes → depois                                 |
+> | ------------------------ | ---------------------------------------------- |
+> | T1: leitura de eventos   | 21,46 → 1,69 s (lote + 2 chamadas individuais) |
+> | T2: `field_coverage`     | 2,69 → 1,30 s                                  |
+> | T3: escrita do resultado | 5,67 → 1,36 s                                  |
+> | T5: `_records`           | 2,49 → 1,40 s                                  |
+>
+> A conferência de frames de T1 também cresceu: de 44 frames numa demo para 174 frames em 4 demos (`SERVER_PARSER_LAB_1_EQUIVALENCE.md`).
+
 ## 3. Linhas de pesquisa sem aplicação nesta missão
 
 - **Rust:** zero-copy, SIMD, arena, buffer pools, LTO e codegen-units. Valeriam para o código do demoparser2, que a missão proíbe trocar ou recompilar.

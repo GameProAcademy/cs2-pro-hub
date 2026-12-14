@@ -135,6 +135,18 @@ Draft PR #635, commit `d7cb7a4d`:
 - **com sucesso:** CS2 parser tests, Contract-sensitive parser tests, Web tests/lint/build;
 - **em andamento na última conferência:** o job manual `F553 R11.2 EXECUTION`.
 
+> **Atualização (Lab 1.1, 2026-12-14).** O registro acima é o histórico do commit `d7cb7a4d` e fica preservado.
+>
+> No commit final **`6b59c67e`** (head do #635), as **5 de 5 verificações concluíram com SUCCESS**, no workflow run [`49205248305`](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/49205248305):
+>
+> - Main required gates (job `151384448075`);
+> - CS2 parser tests (`151371900621`);
+> - Contract-sensitive parser tests (`151371899859`);
+> - F553 R11.2 EXECUTION (`151371899820`);
+> - Web tests / lint / build (`151371899695`).
+>
+> No `d7cb7a4d`, a F553 também concluiu com SUCCESS depois da conferência registrada acima.
+
 O commit final com as correções da revisão é conferido na seção T. A CI pública não roda as demos do dono (proibido enviá-las). A equivalência está nos documentos e nos resultados locais.
 
 ## S. Revisão independente
