@@ -1,0 +1,5 @@
+# demoparser2 0.42.2 (CPython, /tmp/bp/prodexact) list_game_events() on test60 in 3 separate processes
+# columns: n, n_distinct, sha256(order as returned)[:16], sha256(sorted)[:16]
+46 46 25a75c44e5010144 05c966abbc9b24e6
+46 46 3a1cd04afbd07491 05c966abbc9b24e6
+46 46 f30dcec0a0053a54 05c966abbc9b24e6

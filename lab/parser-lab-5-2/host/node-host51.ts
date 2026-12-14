@@ -242,10 +242,47 @@ export async function runInNode(
   }
   let adapterStats: unknown = null;
   if (process.env["BRIDGE"] === "cs2parser") {
+    const t0 = Date.now();
     const adapter = await createCs2parserBridge(demoPath, records);
+    (globalThis as unknown as { __adapterMs: number }).__adapterMs = Date.now() - t0;
     activeBridge = adapter.bridge;
     adapterStats = adapter.stats;
   }
+  // Lab 5.2 STAGES_OUT: per-call timings and memory (rss, JS heap, array buffers, Pyodide heap) plus
+  // a 1 s sampler, so the run can be split by stage (adapter pass, each official call, Python).
+  const stages: Record<string, unknown>[] = [];
+  const mem = () => {
+    const m = process.memoryUsage();
+    const pyHeap = (py as { _module?: { HEAP8?: { length: number } } })._module?.HEAP8?.length ?? 0;
+    const M = (x: number) => Math.round(x / 2 ** 20);
+    return { t: Date.now(), rss: M(m.rss), heap: M(m.heapUsed), ab: M(m.arrayBuffers), ext: M(m.external), py: M(pyHeap) };
+  };
+  let sampler: ReturnType<typeof setInterval> | null = null;
+  const samples: Record<string, number>[] = [];
+  if (process.env["STAGES_OUT"]) {
+    stages.push({ stage: "bridge-ready", adapterPassMs: (globalThis as unknown as { __adapterMs?: number }).__adapterMs ?? null, ...mem() });
+    sampler = setInterval(() => samples.push(mem()), 1000);
+    const inner = activeBridge;
+    const wrap = <T>(method: string, args: string, f: () => T): T => {
+      const before = mem();
+      const out = f();
+      const after = mem();
+      const size = typeof out === "string" ? out.length : (out as Uint8Array).byteLength;
+      stages.push({ stage: "call", method, args: args.length > 200 ? `${args.slice(0, 200)}…` : args, ms: after.t - before.t, outBytes: size, before, after });
+      return out;
+    };
+    activeBridge = {
+      call: (m, a) => wrap(m, a, () => inner.call(m, a)),
+      callBinary: (m, a) => wrap(m, a, () => inner.callBinary(m, a)),
+      probe: inner.probe.bind(inner),
+    };
+  }
+  const writeStages = () => {
+    if (!process.env["STAGES_OUT"]) return;
+    if (sampler) clearInterval(sampler);
+    stages.push({ stage: "end", ...mem() });
+    writeFileSync(process.env["STAGES_OUT"], JSON.stringify({ stages, samples }));
+  };
   (globalThis as unknown as { gpBridge: unknown }).gpBridge = activeBridge;
   py.FS.mkdirTree("/demo");
   py.FS.mount(py.FS.filesystems.NODEFS, { root: path.dirname(demoPath) }, "/demo");
@@ -341,6 +378,7 @@ export async function runInNode(
     if (process.env["LAB_CALLPLAN"])
       writeFileSync(process.env["LAB_CALLPLAN"], JSON.stringify(callPlan));
     if (process.env["GOLDEN_OUT"]) writeFileSync(process.env["GOLDEN_OUT"], JSON.stringify(golden));
+    writeStages();
     if (adapterStats) writeFileSync(`${labOut}.adapter.json`, JSON.stringify((adapterStats as () => unknown)()));
     if (prefetch && prefetchStats)
       writeFileSync(

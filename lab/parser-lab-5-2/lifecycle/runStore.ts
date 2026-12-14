@@ -1,4 +1,13 @@
 /**
+ * Lab 5.2 changes (see docs/parser-lab/PARSER_LAB_5_2_WORKER_LIFECYCLE_REPORT.md):
+ * - lease fencing: every claim increments `lease`; owner writes (progress, finish, fail) must carry
+ *   the lease they got, so a runner that lost the run can never write again, even with the same
+ *   owner id;
+ * - liveness split in two: `heartbeatAt` (the supervisor is alive; written by its timer) and
+ *   `progressAt`/`progressSeq` (the engine really advanced; written on engine checkpoints);
+ * - finish() is atomic with cancellation: a cancel request recorded before the finish transaction
+ *   turns the run into `cancelled` and the result is not stored; after `done`, cancel is a no-op.
+ *
  * Lab 5.1 — Front D: durable run records for the browser parser (EXPERIMENTAL, laboratory only).
  *
  * The parse Worker is the only writer of a run's progress and result. It writes them to IndexedDB
@@ -31,6 +40,9 @@ export interface RunRecord {
   updatedAt: number;
   heartbeatAt: number;
   ownerId: string; // the runner (worker instance) that holds the run
+  lease: number; // fencing token: incremented on every claim
+  progressAt: number; // last real engine checkpoint
+  progressSeq: number; // number of engine checkpoints of the current attempt
   error: string | null;
   cancelRequested: boolean;
   resultKey: string | null; // key in the results store
@@ -43,7 +55,13 @@ const RUNS = "runs";
 const RESULTS = "results";
 const MAX_EVENTS = 200;
 export const HEARTBEAT_MS = 2_000;
-export const STALE_MS = 15_000;
+/**
+ * The heartbeat is written by the supervisor (lifecycle/supervisor.ts), whose event loop never runs
+ * the parse (the engine is a separate Worker), so a long synchronous parse step does not delay it.
+ * 30 s = 15 missed beats: covers timer clamping in a hidden tab (dedicated workers are not
+ * subject to Chrome's intensive throttling) and IndexedDB stalls under load.
+ */
+export const STALE_MS = 30_000;
 
 function req<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -105,6 +123,9 @@ export class RunStore {
       updatedAt: t,
       heartbeatAt: t,
       ownerId: "",
+      lease: 0,
+      progressAt: t,
+      progressSeq: 0,
       error: null,
       cancelRequested: false,
       resultKey: null,
@@ -152,7 +173,11 @@ export class RunStore {
         if (r.state === "interrupted") r.attempt++;
         r.state = "running";
         r.ownerId = ownerId;
+        r.lease = (r.lease ?? 0) + 1;
+        r.cancelRequested = false;
         r.heartbeatAt = this.now();
+        r.progressAt = r.heartbeatAt;
+        r.progressSeq = 0;
         r.progress = 0;
         r.stage = "starting";
         r.error = null;
@@ -165,28 +190,57 @@ export class RunStore {
     return claimed ? rec : undefined;
   }
 
-  /** Progress + heartbeat from the owner only. Returns the cancel flag. */
-  async progress(runId: string, ownerId: string, progress: number, stage: string): Promise<{ owned: boolean; cancel: boolean }> {
+  private owns(r: RunRecord, ownerId: string, lease: number) {
+    return r.state === "running" && r.ownerId === ownerId && r.lease === lease;
+  }
+
+  /** Supervisor liveness (timer). Returns ownership and the cancel flag. */
+  async heartbeat(runId: string, ownerId: string, lease: number): Promise<{ owned: boolean; cancel: boolean }> {
     let owned = false;
     let cancel = false;
     await this.update(runId, (r) => {
-      if (r.state !== "running" || r.ownerId !== ownerId) return false;
+      if (!this.owns(r, ownerId, lease)) return false;
       owned = true;
       cancel = r.cancelRequested;
-      r.progress = Math.max(0, Math.min(1, progress));
-      r.stage = stage;
       r.heartbeatAt = this.now();
     });
     return { owned, cancel };
   }
 
-  /** The result is stored before the state flips to done, in the same transaction. */
-  async finish(runId: string, ownerId: string, result: unknown): Promise<boolean> {
+  /** A real engine checkpoint (also a heartbeat). Returns ownership and the cancel flag. */
+  async progress(runId: string, ownerId: string, lease: number, progress: number, stage: string): Promise<{ owned: boolean; cancel: boolean }> {
+    let owned = false;
+    let cancel = false;
+    await this.update(runId, (r) => {
+      if (!this.owns(r, ownerId, lease)) return false;
+      owned = true;
+      cancel = r.cancelRequested;
+      r.progress = Math.max(r.progress, Math.max(0, Math.min(1, progress)));
+      r.stage = stage;
+      r.heartbeatAt = this.now();
+      r.progressAt = r.heartbeatAt;
+      r.progressSeq++;
+    });
+    return { owned, cancel };
+  }
+
+  /**
+   * The result is stored and the state flips to done in one transaction, only for the current
+   * lease. A cancel request already recorded wins: the run becomes `cancelled`, nothing is stored.
+   */
+  async finish(runId: string, ownerId: string, lease: number, result: unknown): Promise<"done" | "cancelled" | "not-owner"> {
     const tx = this.db.transaction([RUNS, RESULTS], "readwrite");
     const runs = tx.objectStore(RUNS);
     const rec = (await req(runs.get(runId))) as RunRecord | undefined;
-    let ok = false;
-    if (rec && rec.state === "running" && rec.ownerId === ownerId) {
+    let ok: "done" | "cancelled" | "not-owner" = "not-owner";
+    if (rec && this.owns(rec, ownerId, lease) && rec.cancelRequested) {
+      rec.state = "cancelled";
+      rec.error = "cancelled before the result was committed";
+      rec.updatedAt = this.now();
+      rec.events.push({ at: rec.updatedAt, kind: "cancelled", detail: "at finish" });
+      runs.put(rec);
+      ok = "cancelled";
+    } else if (rec && this.owns(rec, ownerId, lease)) {
       const key = `${runId}#${rec.attempt}`;
       tx.objectStore(RESULTS).put(result, key);
       rec.state = "done";
@@ -197,16 +251,16 @@ export class RunStore {
       rec.heartbeatAt = rec.updatedAt;
       rec.events.push({ at: rec.updatedAt, kind: "done" });
       runs.put(rec);
-      ok = true;
+      ok = "done";
     }
     await done(tx);
     return ok;
   }
 
-  async fail(runId: string, ownerId: string, error: string, state: "failed" | "cancelled" = "failed"): Promise<boolean> {
+  async fail(runId: string, ownerId: string, lease: number, error: string, state: "failed" | "cancelled" = "failed"): Promise<boolean> {
     let ok = false;
     await this.update(runId, (r) => {
-      if (r.state !== "running" || r.ownerId !== ownerId) return false;
+      if (!this.owns(r, ownerId, lease)) return false;
       r.state = state;
       r.error = error;
       r.events.push({ at: this.now(), kind: state, detail: error });
@@ -215,8 +269,9 @@ export class RunStore {
     return ok;
   }
 
-  async requestCancel(runId: string): Promise<void> {
-    await this.update(runId, (r) => {
+  /** Returns the state the run is in after the request (`done` runs are not cancelled). */
+  async requestCancel(runId: string): Promise<RunState | undefined> {
+    const rec = await this.update(runId, (r) => {
       if (r.state === "queued" || r.state === "interrupted") {
         r.state = "cancelled";
         r.error = "cancelled by user before start";
@@ -224,6 +279,7 @@ export class RunStore {
       else return false;
       r.events.push({ at: this.now(), kind: "cancel-request" });
     });
+    return rec?.state;
   }
 
   async result<T = unknown>(rec: RunRecord): Promise<T | undefined> {

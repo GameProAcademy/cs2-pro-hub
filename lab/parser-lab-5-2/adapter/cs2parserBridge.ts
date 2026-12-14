@@ -24,11 +24,13 @@
  * pinned version 3.1.1; the adapter verifies the hook counts against the scan and fails if they
  * disagree.
  */
-import { readFileSync } from "node:fs";
 import { F64NullCol, I32Col, InternCol, Timeline } from "./columns";
+import { decodeFlattenedSerializer, installReaderHooks, loadCs2parser } from "./cs2parserCompat";
+import WEAPINDICIES from "./weapindicies.json";
+import { ColumnBuilder, columnarToJson, encodeGpf1Columnar, type ColumnarFrame, type Kind } from "./columnar";
 import { scanDemo, type DemoScan, type Occurrence } from "./demoScan";
 import { buildNameMap, type NameMap } from "./dp2Names";
-import { encodeGpb1, encodeGpe1, encodeGpf1 } from "./gpf1";
+import { encodeGpb1, encodeGpe1, encodeGpf1, type JsonFrame } from "./gpf1";
 import {
   coordFromCell,
   convertWeaponPrefix,
@@ -69,11 +71,7 @@ interface PlayerMeta {
   controller: number;
 }
 
-const WEAPON_NAMES: Record<string, string> = JSON.parse(
-  readFileSync(new URL("./weapindicies.json", import.meta.url), "utf8"),
-);
-const CS2PARSER_DIST = new URL("../node_modules/cs2parser/dist/", import.meta.url);
-const PINNED_CHUNK = "replayKeys-Bg_Q5SFA.mjs"; // cs2parser 3.1.1
+const WEAPON_NAMES: Record<string, string> = WEAPINDICIES as Record<string, string>;
 
 /** demoparser2 names drop the embedded-struct member segments cs2parser keeps (m_skeletonInstance…). */
 export function demoparser2Name(cs2parserName: string): string {
@@ -733,48 +731,26 @@ export class Store {
   install(r: Any) {
     this.r = r;
     const store = this;
-    const raw: Any[] = [];
-    this.rawEntities = raw;
-    r.entities = new Proxy(raw, {
-      set(target, key, value) {
-        if (!store.freezeMembership && typeof key === "string" && /^\d+$/.test(key)) {
-          const id = Number(key);
-          const prev = target[id];
-          if (value === undefined) {
-            store.projectiles.delete(id);
-            store.chunkProjectiles.delete(id);
-          }
-          if (value !== undefined && value !== prev && typeof value === "object") store.instrumentEntity(value);
-          if (value !== undefined && typeof value?.className === "string" && isGrenadeOrWeaponClass(value.className)) store.weaponIds.add(id);
-          if (value?.className === "CCSPlayerController") store.controllerIds.add(id);
-          if (value?.className === "CCSGameRulesProxy" || value?.className === "CCSTeam") store.rulesTeamIds.add(id);
-          if (value === undefined) {
-          } else if (value !== prev && typeof value?.className === "string" && isProjectileClass(value.className)) {
-            store.projectiles.add(id);
-            store.chunkProjectiles.add(id);
-          }
+    const hooks = installReaderHooks(r, {
+      onPacketStart: () => store.onPacketStart(),
+      onEntitySlot(id, value, prev) {
+        if (store.freezeMembership) return;
+        if (value === undefined) {
+          store.projectiles.delete(id);
+          store.chunkProjectiles.delete(id);
         }
-        (target as Any)[key] = value;
-        return true;
+        if (value !== undefined && value !== prev && typeof value === "object") store.instrumentEntity(value);
+        if (value !== undefined && typeof value?.className === "string" && isGrenadeOrWeaponClass(value.className)) store.weaponIds.add(id);
+        if (value?.className === "CCSPlayerController") store.controllerIds.add(id);
+        if (value?.className === "CCSGameRulesProxy" || value?.className === "CCSTeam") store.rulesTeamIds.add(id);
+        if (value !== undefined && value !== prev && typeof value?.className === "string" && isProjectileClass(value.className)) {
+          store.projectiles.add(id);
+          store.chunkProjectiles.add(id);
+        }
       },
     });
-    let epoch = r._listenerEpoch;
-    let started = false;
-    Object.defineProperty(r, "_listenerEpoch", {
-      configurable: true,
-      get() {
-        if (started) store.onPacketStart();
-        return epoch;
-      },
-      set(v) {
-        epoch = v;
-      },
-    });
-    return {
-      start() {
-        started = true;
-      },
-    };
+    this.rawEntities = hooks.slots;
+    return hooks;
   }
 
   packetIndex = -1;
@@ -845,9 +821,12 @@ export class Store {
   }
 
   /** Boundary b = state before packet b = state after packet b-1. */
+  /** real progress checkpoints for the run supervisor (fraction of scanned packets) */
+  onProgress: ((fraction: number, stage: string) => void) | null = null;
   onPacketStart() {
     this.packetIndex++;
     this.boundary(this.packetIndex);
+    if (this.onProgress && (this.packetIndex & 2047) === 0) this.onProgress(this.packetIndex / Math.max(1, this.scan.packets.length), "adapter:parse");
   }
   /**
    * Observation patch (does not change any value): vectors of values are stored by cs2parser in
@@ -1255,25 +1234,32 @@ function refFields(ref: EventRow["refs"][number], playerProps: string[], unsuppo
 
 // ---------------------------------------------------------------- collection pass
 
-export async function collect(demoPath: string): Promise<{ store: Store; stats: AdapterStats }> {
-  const mod: Any = await import("cs2parser");
-  const chunk: Any = await import(new URL(PINNED_CHUNK, CS2PARSER_DIST).href);
-  const entityChunk: Any = await import(new URL("entityParser-CRY9Z89M.mjs", CS2PARSER_DIST).href);
-  const { DemoReader, EntityMode } = mod;
-  const snappy = new chunk.l();
-  const file = new Uint8Array(readFileSync(demoPath));
+/**
+ * The demo is given as bytes (browser: the File's bytes; Node: read by the caller) or, in Node
+ * only, as a path. `onProgress` gets real checkpoints (fraction of packets parsed).
+ */
+export async function collect(
+  demo: string | Uint8Array,
+  onProgress?: (fraction: number, stage: string) => void,
+): Promise<{ store: Store; stats: AdapterStats }> {
+  const api = await loadCs2parser();
+  const { DemoReader, EntityMode } = api;
+  const snappy = new api.SnappyDecoder();
+  const file = typeof demo === "string" ? new Uint8Array((await import("node:fs")).readFileSync(demo)) : demo;
   const t0 = performance.now();
   const scan = scanDemo(file, (b) => snappy.uncompress(b).slice());
   const scanMs = performance.now() - t0;
-  const header = DemoReader.parseHeader(demoPath);
+  onProgress?.(0, "adapter:scan");
+  const header = await DemoReader.parseHeaderAsync(file);
   const store = new Store(header);
+  store.onProgress = onProgress ?? null;
   store.prepare(scan);
   // demoparser2 decodes every entity; cs2parser's GAMEPLAY mode stores a subset of classes. The
   // classes the official calls can observe beyond that subset are added: classes with a field that
   // list_updated_fields would list, and classes demoparser2 treats as projectiles.
   const extra = new Set<string>();
   if (scan.sendTablesData) {
-    store.nameMap = buildNameMap(scan.sendTablesData, (b) => entityChunk.p.decode(b), new Set(scan.classNames));
+    store.nameMap = buildNameMap(scan.sendTablesData, decodeFlattenedSerializer, new Set(scan.classNames));
     for (const [k, v] of [...store.nameMap.plain, ...store.nameMap.sub])
       if (shouldEmitPropToListen(v)) extra.add(k.slice(0, k.indexOf(".")));
   } else store.unsupported.add("no-send-tables");
@@ -1580,7 +1566,7 @@ function valueAt(store: Store, tl: Timeline[], prop: string, i: number): Cell {
   return store.teamTL.get(team)?.[ix.j]!.at(i);
 }
 
-function frameFromTicks(store: Store, props: string[], ticks: number[] | null, players: string[] | null): Frame {
+function frameFromTicks(store: Store, props: string[], ticks: number[] | null, players: string[] | null): ColumnarFrame {
   for (const p of props)
     if (realName(p) === undefined && !CUSTOM_ORDER.includes(p) && p !== "game_time") throw new Error(`adapter: property not reproduced: ${p}`);
   const fi = store.keys.firstIndex;
@@ -1590,10 +1576,10 @@ function frameFromTicks(store: Store, props: string[], ticks: number[] | null, p
   const presentCol = single ? store.presentSingle : store.presentChunk;
   const wantTicks = ticks && ticks.length > 0 ? new Set(ticks) : null;
   const wantPlayers = players && players.length > 0 ? new Set(players) : null;
-  const cols: Cell[][] = ordered.map(() => []);
-  const tickCol: Cell[] = [];
-  const sidCol: Cell[] = [];
-  const nameCol: Cell[] = [];
+  const cols = ordered.map((p) => new ColumnBuilder(p, PROP_KIND[p]! as Kind));
+  const tickCol = new ColumnBuilder("tick", "i32");
+  const sidCol = new ColumnBuilder("steamid", "u64");
+  const nameCol = new ColumnBuilder("name", "str");
   const needsVel = ordered.some((p) => p.startsWith("velocity"));
   const hist = new Map<string, { last: number[] | null; prev: number[] | null }>();
   const AX: Record<string, number> = { velocity_X: 0, velocity_Y: 1, velocity_Z: 2 };
@@ -1611,7 +1597,8 @@ function frameFromTicks(store: Store, props: string[], ticks: number[] | null, p
       if (wantPlayers && !wantPlayers.has(store.keySteamid.get(sid)!)) continue;
       rowsSids.push(sid);
       const tl = store.timelines.get(sid)!;
-      ordered.forEach((p, j) => {
+      for (let j = 0; j < ordered.length; j++) {
+        const p = ordered[j]!;
         let v: Cell;
         if (p === "game_time") v = Math.fround(store.colNetTick.get(i) / 64);
         else if (p.startsWith("velocity")) {
@@ -1622,8 +1609,8 @@ function frameFromTicks(store: Store, props: string[], ticks: number[] | null, p
             v = p === "velocity" ? Math.fround(Math.sqrt(Math.fround(Math.fround(d[0]! * d[0]!) + Math.fround(d[1]! * d[1]!)))) : d[AX[p]!];
           }
         } else v = valueAt(store, tl, p, i);
-        cols[j]!.push(v === undefined ? null : v);
-      });
+        cols[j]!.push(v);
+      }
       tickCol.push(tick);
       sidCol.push(store.keySteamid.get(sid)!);
       nameCol.push(store.names.get(sid)?.at(i) ?? null);
@@ -1639,28 +1626,35 @@ function frameFromTicks(store: Store, props: string[], ticks: number[] | null, p
       }
     }
   }
-  const frame: Frame = { columns: [], kinds: [], data: [], emptyList: false };
-  ordered.forEach((p, j) => {
-    // p3_frame_from_df: a column without any value (PropColumn data None) is not emitted
-    if (cols[j]!.every((c) => c === null)) return;
-    frame.columns.push(p);
-    frame.kinds.push(PROP_KIND[p]!);
-    frame.data.push(cols[j]!.map(jsonCell));
-  });
-  frame.columns.push("tick", "steamid", "name");
-  frame.kinds.push("i32", "u64", "str");
-  frame.data.push(tickCol, sidCol, nameCol);
-  return frame;
+  // p3_frame_from_df: a column without any value (PropColumn data None) is not emitted
+  const columns = cols.filter((c) => c.missing < c.n);
+  columns.push(tickCol, sidCol, nameCol);
+  return { columnar: true, emptyList: false, columns };
 }
 
-function frameFromGrenades(store: Store): Frame {
+function frameFromGrenades(store: Store): ColumnarFrame {
   const g = store.grenades;
-  return {
-    columns: ["grenade_type", "grenade_entity_id", "x", "y", "z", "tick", "steamid", "name"],
-    kinds: ["str", "i32", "f32", "f32", "f32", "i32", "u64", "str"],
-    data: [g.type.toArray(), g.entity.toArray(), g.x.toArray(), g.y.toArray(), g.z.toArray(), g.tick.toArray(), g.steamid.toArray(), g.name.toArray()],
-    emptyList: false,
-  };
+  const n = g.tick.length;
+  const type = new ColumnBuilder("grenade_type", "str");
+  const entity = new ColumnBuilder("grenade_entity_id", "i32");
+  const x = new ColumnBuilder("x", "f32");
+  const y = new ColumnBuilder("y", "f32");
+  const z = new ColumnBuilder("z", "f32");
+  const tick = new ColumnBuilder("tick", "i32");
+  const steamid = new ColumnBuilder("steamid", "u64");
+  const name = new ColumnBuilder("name", "str");
+  const f = (c: typeof g.x, i: number) => (c.isNull[i] ? null : c.a[i]!);
+  for (let i = 0; i < n; i++) {
+    type.push(g.type.get(i));
+    entity.push(g.entity.get(i));
+    x.push(f(g.x, i));
+    y.push(f(g.y, i));
+    z.push(f(g.z, i));
+    tick.push(g.tick.get(i));
+    steamid.push(g.steamid.get(i));
+    name.push(g.name.get(i));
+  }
+  return { columnar: true, emptyList: false, columns: [type, entity, x, y, z, tick, steamid, name] };
 }
 
 function headerDict(h: Any): Record<string, string> {
@@ -1686,12 +1680,13 @@ export interface Cs2parserBridge {
 
 /** The gpBridge the shim calls (JSON transport only: there is no callBinary on purpose). */
 export async function createCs2parserBridge(
-  demoPath: string,
+  demo: string | Uint8Array,
   records: unknown[],
+  onProgress?: (fraction: number, stage: string) => void,
 ): Promise<{ bridge: Cs2parserBridge; stats: () => unknown; store: Store }> {
   let collected: Awaited<ReturnType<typeof collect>>;
   try {
-    collected = await collect(demoPath);
+    collected = await collect(demo, onProgress);
   } catch (e) {
     // Fail closed: the adapter could not read the demo (scan or cs2parser error). Every call
     // answers with an error, as demoparser2 does for a demo it cannot parse; nothing is invented.
@@ -1710,52 +1705,52 @@ export async function createCs2parserBridge(
   const calls: { method: string; ms: number; error: string | null }[] = [];
   const answer = (value: unknown) => JSON.stringify({ value, error: null });
   const fail = (error: string) => JSON.stringify({ value: null, error, errorKind: "error" });
+  /** The answer of one call: a JSON value, or a typed column frame (large calls). Throws on error. */
+  const compute = (method: string, a: Any): { value: unknown } | { columnar: ColumnarFrame } => {
+    if (store.unsupported.has("hook-integrity-mismatch")) throw new Error("adapter: cs2parser hook integrity mismatch");
+    switch (method) {
+      case "parseHeader":
+        return { value: headerDict(store.header) };
+      case "listGameEventsNormal":
+        return { value: [...store.eventNames] };
+      case "listUpdatedFieldsNormal":
+        // parse_demo.rs combine_outputs: all_prop_names.sort(); dedup()
+        return { value: [...store.updatedFields].sort() };
+      case "parsePlayerInfoFrame": {
+        const ps = store.playerMd;
+        return {
+          value: {
+            columns: ["steamid", "name", "team_number"],
+            kinds: ["u64", "str", "i32"],
+            data: [ps.map((p) => p.steamid), ps.map((p) => p.name), ps.map((p) => p.team)],
+            emptyList: false,
+          },
+        };
+      }
+      case "parseEventFrame": {
+        const rows = store.events.filter((e) => e.name === a.event_name);
+        return { value: frameFromEvents(rows, a.player ?? [], a.other ?? [], store.unsupported) };
+      }
+      case "parseTicksFrame":
+        return { columnar: frameFromTicks(store, a.props, a.ticks ?? null, a.players ?? null) };
+      case "parseGrenadesFrame":
+        return { columnar: frameFromGrenades(store) };
+      default:
+        throw new Error(`adapter: method not reproduced: ${method}`);
+    }
+  };
   const bridge: Cs2parserBridge = {
     call(method, argsJson) {
       const t = performance.now();
       let out: string;
+      let err: string | null = null;
       try {
-        if (store.unsupported.has("hook-integrity-mismatch")) throw new Error("adapter: cs2parser hook integrity mismatch");
-        const a = JSON.parse(argsJson);
-        switch (method) {
-          case "parseHeader":
-            out = answer(headerDict(store.header));
-            break;
-          case "listGameEventsNormal":
-            out = answer([...store.eventNames]);
-            break;
-          case "listUpdatedFieldsNormal":
-            // parse_demo.rs combine_outputs: all_prop_names.sort(); dedup()
-            out = answer([...store.updatedFields].sort());
-            break;
-          case "parsePlayerInfoFrame": {
-            const ps = store.playerMd;
-            out = answer({
-              columns: ["steamid", "name", "team_number"],
-              kinds: ["u64", "str", "i32"],
-              data: [ps.map((p) => p.steamid), ps.map((p) => p.name), ps.map((p) => p.team)],
-              emptyList: false,
-            });
-            break;
-          }
-          case "parseEventFrame": {
-            const rows = store.events.filter((e) => e.name === a.event_name);
-            out = answer(frameFromEvents(rows, a.player ?? [], a.other ?? [], store.unsupported));
-            break;
-          }
-          case "parseTicksFrame":
-            out = answer(frameFromTicks(store, a.props, a.ticks ?? null, a.players ?? null));
-            break;
-          case "parseGrenadesFrame":
-            out = answer(frameFromGrenades(store));
-            break;
-          default:
-            out = fail(`adapter: method not reproduced: ${method}`);
-        }
+        const r = compute(method, JSON.parse(argsJson));
+        out = answer("columnar" in r ? columnarToJson(r.columnar) : r.value);
       } catch (e) {
-        out = fail(String((e as Error)?.message ?? e));
+        err = String((e as Error)?.message ?? e);
+        out = fail(err);
       }
-      const err = JSON.parse(out).error;
       calls.push({ method, ms: performance.now() - t, error: err });
       records.push({ method, transport: "json", eventName: null, batchSize: null, durationMs: performance.now() - t, preloadMs: 0, wasmMemoryBytes: null, resultChars: out.length, resultBytes: 0, pythonHeapBeforeBytes: null, pythonHeapAfterBytes: null, input: "stream", instanceReused: false, stream: null, error: err, errorKind: null });
       return out;
@@ -1765,19 +1760,20 @@ export async function createCs2parserBridge(
       let out: Uint8Array;
       let err: string | null = null;
       try {
+        const a = JSON.parse(argsJson);
         if (method === "parseEventFrames") {
-          const a = JSON.parse(argsJson);
           const entries = (a.event_names as string[]).map((name) => {
-            const r = JSON.parse(bridge.call("parseEventFrame", JSON.stringify({ event_name: name, player: a.player ?? [], other: a.other ?? [] })));
-            return r.error ? { name, error: String(r.error) } : { name, frame: r.value };
+            try {
+              const r = compute("parseEventFrame", { event_name: name, player: a.player ?? [], other: a.other ?? [] }) as { value: JsonFrame };
+              return { name, frame: r.value };
+            } catch (e) {
+              return { name, error: String((e as Error)?.message ?? e) };
+            }
           });
           out = encodeGpb1(entries);
         } else if (method === "parseEventFrame" || method === "parseTicksFrame" || method === "parseGrenadesFrame") {
-          const r = JSON.parse(bridge.call(method, argsJson));
-          if (r.error) {
-            err = String(r.error);
-            out = encodeGpe1(err, r.errorKind ?? "error");
-          } else out = encodeGpf1(r.value);
+          const r = compute(method, a);
+          out = "columnar" in r ? encodeGpf1Columnar(r.columnar) : encodeGpf1(r.value as JsonFrame);
         } else {
           err = `adapter: no binary form of ${method}`;
           out = encodeGpe1(err, "error");
@@ -1787,6 +1783,7 @@ export async function createCs2parserBridge(
         out = encodeGpe1(err, "error");
       }
       calls.push({ method: `${method}#binary`, ms: performance.now() - t, error: err });
+      records.push({ method, transport: "binary", eventName: null, batchSize: null, durationMs: performance.now() - t, preloadMs: 0, wasmMemoryBytes: null, resultChars: 0, resultBytes: out.byteLength, pythonHeapBeforeBytes: null, pythonHeapAfterBytes: null, input: "stream", instanceReused: false, stream: null, error: err, errorKind: null });
       return out;
     },
     probe() {},

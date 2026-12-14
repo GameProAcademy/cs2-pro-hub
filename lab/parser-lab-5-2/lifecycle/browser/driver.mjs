@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lab 5.1 — lifecycle probe in a real Chrome (HEADLESS, CONTAINER: not a physical test).
+// Lab 5.2 — lifecycle probe (supervisor Worker + synchronous engine Worker) in a real Chrome (HEADLESS, CONTAINER: not a physical test).
 // usage: PLAYWRIGHT_CORE=… node driver.mjs <webDir> <out.json>
 import fs from "node:fs";
 import http from "node:http";
@@ -36,7 +36,7 @@ async function waitState(p, runId, states, timeoutMs) {
     await sleep(250);
   }
 }
-const summarize = (r) => r && { state: r.state, attempt: r.attempt, progress: r.progress, error: r.error, events: r.events.map((e) => e.kind), result: r.result ?? null };
+const summarize = (r) => r && { state: r.state, attempt: r.attempt, lease: r.lease, progress: r.progress, progressSeq: r.progressSeq, error: r.error, events: r.events.map((e) => e.kind), result: r.result ?? null };
 
 // 1. foreground
 {
@@ -69,7 +69,7 @@ const summarize = (r) => r && { state: r.state, attempt: r.attempt, progress: r.
   await p.close();
   const q = await open();
   const early = await q.evaluate(() => window.lab.recover());
-  await sleep(16500);
+  await sleep(31500); // STALE_MS = 30 s
   const late = await q.evaluate(() => window.lab.recover());
   const before = await q.evaluate(() => window.lab.get("closed"));
   await q.evaluate(() => window.lab.start("closed", 3));
@@ -96,6 +96,50 @@ const summarize = (r) => r && { state: r.state, attempt: r.attempt, progress: r.
   await p.evaluate(() => window.lab.cancel("cancel"));
   const w = await waitState(p, "cancel", ["cancelled", "done", "failed"], 30000);
   results.scenarios.cancel = { ...summarize(w.rec), waitedMs: w.waitedMs };
+  await p.close();
+}
+// 6. engine blocked between checkpoints (12 s without a message): supervisor heartbeat stays fresh
+{
+  const p = await open();
+  await p.evaluate(() => window.lab.start("blocked", 14, 12000, 20000));
+  await sleep(8000);
+  const mid = await p.evaluate(async () => { const r = await window.lab.get("blocked"); return { now: Date.now(), heartbeatAgeMs: Date.now() - r.heartbeatAt, progressSeq: r.progressSeq, state: r.state }; });
+  const w = await waitState(p, "blocked", ["done", "failed"], 40000);
+  results.scenarios.blockedEngine = { midRun: mid, final: summarize(w.rec) };
+  await p.close();
+}
+// 7. engine silent beyond the limit (checkpoint every 30 s, limit 5 s): run failed, engine terminated
+{
+  const p = await open();
+  await p.evaluate(() => window.lab.start("silent", 20, 30000, 5000));
+  const w = await waitState(p, "silent", ["done", "failed"], 30000);
+  results.scenarios.silentEngine = { ...summarize(w.rec), waitedMs: w.waitedMs };
+  await p.close();
+}
+// 8. two tabs start the same run: one claims, the other gets not-claimed
+{
+  const a = await open();
+  const b = await open();
+  await Promise.all([a.evaluate(() => window.lab.start("twotabs", 3)), b.evaluate(() => window.lab.start("twotabs", 3))]);
+  const w = await waitState(a, "twotabs", ["done", "failed"], 30000);
+  await sleep(500);
+  const logs = [...(await a.evaluate(() => window.lab.log)), ...(await b.evaluate(() => window.lab.log))].filter((l) => l.includes("supervisor"));
+  results.scenarios.twoTabs = { final: summarize(w.rec), supervisorOutcomes: logs.map((l) => JSON.parse(l.slice(l.indexOf("{"))).outcome).sort() };
+  await a.close();
+  await b.close();
+}
+// 9. hidden tab: another tab in front for 20 s while the run goes on
+{
+  const p = await open();
+  await p.evaluate(() => window.lab.start("hidden", 15));
+  const other = await ctx.newPage();
+  await other.goto("about:blank");
+  await other.bringToFront();
+  const vis = await p.evaluate(() => document.visibilityState);
+  const w = await waitState(p, "hidden", ["done", "failed"], 60000);
+  await p.bringToFront();
+  results.scenarios.hiddenTab = { visibilityWhileBehind: vis, ...summarize(w.rec), waitedMs: w.waitedMs };
+  await other.close();
   await p.close();
 }
 await ctx.close();
