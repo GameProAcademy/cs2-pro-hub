@@ -10,7 +10,7 @@
   "IGNORED_APPROVED": 60,
   "RAW_ONLY": 214
  },
- "digest": "400ca126b0f721713b2273824a4529f26b65529bd14a1d58684689e311f5985a",
+ "digest": "9c55c3a858aa511f4fea76f48df4208577c08bd568882c577ae0b3e122fde0ae",
  "entries": [
   {
    "class": "RAW_ONLY",
@@ -7987,7 +7987,7 @@
   }
  ],
  "schema": 1,
- "source_blob": "3890313eb4855fc58f9636d9688309e3356790b7",
+ "source_blob": "cdf8df739470498075eb1175e71902862ef856d4",
  "source_of_truth": "services/cs2-demo-parser/raw_evidence.py",
  "unmapped_rule": "any observed field not listed here is UNMAPPED_BUT_AVAILABLE and blocks admission"
 }
