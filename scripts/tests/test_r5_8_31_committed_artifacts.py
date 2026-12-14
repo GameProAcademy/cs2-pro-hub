@@ -134,8 +134,10 @@ def test_every_active_repository_pin_names_the_released_runtime():
     """R5.8.31 is historical since R5.8.32 (R-07 round winner evidence): no active pin may still name it."""
     r5832 = json.loads((ROOT / "docs/reference/r5_8_32/spec.json").read_text(encoding="utf-8"))
     assert r5832["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
-    successor = json.loads((ROOT / "docs/reference/r5_8_33/spec.json").read_text(encoding="utf-8"))  # active head
-    assert successor["observed"]["before"]["deployment_id"] == r5832["deployment_id"]
+    r5833 = json.loads((ROOT / "docs/reference/r5_8_33/spec.json").read_text(encoding="utf-8"))
+    assert r5833["observed"]["before"]["deployment_id"] == r5832["deployment_id"]
+    successor = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))  # active head
+    assert successor["observed"]["before"]["deployment_id"] == r5833["deployment_id"]
     for path in ("scripts/parser_runtime_attestation.py", "scripts/h3e91_live_preflight.py",
                  "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")

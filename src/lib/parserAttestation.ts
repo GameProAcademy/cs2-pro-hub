@@ -11,7 +11,7 @@ export const PARSER_ATTESTATION_EXPECTED = {
   commit: "d8d768802cebb1773fec82451e33229ba9ed2f0c",
   // Build revision: exact source commit embedded in the active Railway image.
   buildCommit: "d8d768802cebb1773fec82451e33229ba9ed2f0c",
-  deploymentId: "6f08f497-8037-457d-adab-7e5c78248aa0",
+  deploymentId: "5808f41e-e9e2-447a-967e-6973aebcc3a1",
   deploymentSourceCommit: "d8d768802cebb1773fec82451e33229ba9ed2f0c",
   projectId: "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4",
   serviceId: "706fa246-a263-484f-a986-c74516be862b",

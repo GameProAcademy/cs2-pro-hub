@@ -1251,3 +1251,20 @@ Owner authorization: "PROMPT MESTRE" of 2026-10-18 (Railway config/deploy, manag
   - assertion `dd1f25cc…` → `3dbe4241…` (read-only md5 after the same replacements); workflow guard `f74d8af9…` unchanged.
   - Production dry run before merge: the full DO body reached `R5_8_33_DRY_RUN_OK_ROLLED_BACK`, and both md5s were unchanged afterwards.
 - Rollback: Railway `c372485e` (and the service source back to `4f7466ec`), plus `docs/reference/r5_8_33/rollback.sql`, plus the R5.8.32 app identity values.
+
+## 2026-12-14 — R5.8.34: deployment re-pin after the R5.8.33 rollback drill
+
+- **Rollback drill** (owner-authorized, queue idle):
+  - redeploy of the `c372485e` build → `817be936` served `build.commit 4f7466ec` within ~1 min, without rebuilding;
+  - then redeploy of the `6f08f497` build → `5808f41e` served `d8d76880` again, `declared_revision_matches` true.
+- **Finding:** a Railway redeploy of an older build keeps the **current** service variables.
+  - During the drill `PARSER_REVISION` stayed `git:d8d76880…`, so `declared_revision_matches` was false.
+  - A real rollback must also set `PARSER_REVISION`/`PARSER_BUILD_REVISION` back to the restored commit, then apply `rollback.sql` and put back the previous app identity values.
+- **Pins:**
+  - every redeploy gets a new deployment id, so only the deployment pin moves: `6f08f497…` → `5808f41e…` (1 in the recorder, 1 in the assertion);
+  - commit `d8d76880…`, the critical blobs and parser 0.42.2 are those of R5.8.33.
+- **R5.8.34 migration** (`supabase/migrations/20261214220000_r5_8_34_repin_runtime_release.sql`; spec and rollback in `docs/reference/r5_8_34/`):
+  - recorder `fe6ac663…` → `dc84c457…` (generator = read-only md5);
+  - assertion `3dbe4241…` → `15c15e43…` (read-only md5);
+  - production dry run reached `R5_8_34_DRY_RUN_OK_ROLLED_BACK`.
+- **App identity values:** unchanged (same commit).

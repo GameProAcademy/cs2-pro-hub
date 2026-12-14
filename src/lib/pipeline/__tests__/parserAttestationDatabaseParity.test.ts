@@ -48,6 +48,11 @@ const r5813DeploymentMigration = readFileSync(
 // R5.8.31 after the PM4 round-economy telemetry (PR #319, parser.py and raw_evidence.py blobs);
 // R5.8.32 after the R-07 round winner evidence (PR #379, parser.py and adapter.py blobs);
 // R5.8.33 after Server Parser 2.0 (PR #636, parser.py and raw_evidence.py blobs).
+// R5.8.34 after the R5.8.33 rollback drill (deployment only).
+const r5834ReleaseMigration = readFileSync(
+  resolve("supabase/migrations/20261214220000_r5_8_34_repin_runtime_release.sql"),
+  "utf8",
+);
 const r5833ReleaseMigration = readFileSync(
   resolve("supabase/migrations/20261214183000_r5_8_33_repin_runtime_release.sql"),
   "utf8",
@@ -168,13 +173,20 @@ function parity(args: {
 describe("H.3-E.8.1 database attestation identity parity", () => {
   it("binds application, workflow registry, and database migration to the approved identity", () => {
     expect(workflowRegistry.source_sha).toBe(APPROVED_ATTESTATION_WORKFLOW_SHA);
-    // R5.8.33 lists its pins as arrays: the head identity is in the new-pin list.
+    // R5.8.34 lists its pins as arrays: the head deployment is in the new-pin list; the head commit
+    // comes from R5.8.33 (R5.8.34 re-pins the deployment only).
+    const r5834NewPins = r5834ReleaseMigration.slice(
+      r5834ReleaseMigration.indexOf("_new_pins constant"),
+      r5834ReleaseMigration.indexOf("_counts constant"),
+    );
+    expect(r5834NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.deploymentId}'`);
+    expect(r5834ReleaseMigration).toContain("'6f08f497-8037-457d-adab-7e5c78248aa0'");
     const r5833NewPins = r5833ReleaseMigration.slice(
       r5833ReleaseMigration.indexOf("_new_pins constant"),
       r5833ReleaseMigration.indexOf("_counts constant"),
     );
-    expect(r5833NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.deploymentId}'`);
     expect(r5833NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.commit}'`);
+    expect(r5833NewPins).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
     expect(r5833ReleaseMigration).toContain("'c372485e-b6b4-4209-8c6b-c4d16678b52d'");
     expect(r5832ReleaseMigration).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
     expect(r5832ReleaseMigration).toContain("'584ea563-f978-476a-9ba6-9984d16ca0ab'");

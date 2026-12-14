@@ -22,7 +22,7 @@ COMMIT = "d8d768802cebb1773fec82451e33229ba9ed2f0c"
 # Build revision: exact source commit embedded in the currently served Railway image (BUILD_INFO.json, /version build.commit).
 BUILD_COMMIT = "d8d768802cebb1773fec82451e33229ba9ed2f0c"
 # Active successful Railway deployment observed in production preflight (source commit eaaa2c8d...).
-DEPLOYMENT = "6f08f497-8037-457d-adab-7e5c78248aa0"
+DEPLOYMENT = "5808f41e-e9e2-447a-967e-6973aebcc3a1"
 DEPLOYMENT_SOURCE_COMMIT = BUILD_COMMIT
 PROJECT = "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4"
 SERVICE = "706fa246-a263-484f-a986-c74516be862b"

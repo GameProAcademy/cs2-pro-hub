@@ -130,10 +130,17 @@ def test_rollback_restores_the_r5_8_32_bodies_and_fails_closed():
 
 
 def test_every_active_repository_pin_names_the_released_runtime():
+    """R5.8.33's deployment is historical since R5.8.34 (deployment-only re-pin after the rollback drill);
+    its commit, critical blobs and parser version stay active."""
+    successor = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))  # active head
+    assert successor["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
+    assert (successor["semantic_commit"], successor["build_commit"]) == (NEW_COMMIT, NEW_COMMIT)
+    assert successor["critical_hashes"] == SPEC["critical_hashes"]
     for path in ("scripts/parser_runtime_attestation.py", "scripts/h3e91_live_preflight.py",
                  "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")
-        assert NEW_DEPLOYMENT in text and OLD_DEPLOYMENT not in text, path
+        assert successor["deployment_id"] in text, path
+        assert NEW_DEPLOYMENT not in text and OLD_DEPLOYMENT not in text, path
         assert NEW_COMMIT in text and OLD_COMMIT not in text, path
     adapter = (ROOT / "src/lib/pipeline/parser/adapter.ts").read_text(encoding="utf-8")
     assert f'DEPLOYED_WORKER_REVISION = "git:{NEW_COMMIT}"' in adapter
@@ -142,8 +149,6 @@ def test_every_active_repository_pin_names_the_released_runtime():
         text = (ROOT / path).read_text(encoding="utf-8")
         assert NEW_PARSER in text and OLD_PARSER not in text, path
         assert NEW_RAW in text and OLD_RAW not in text, path
-        for name, blob in SPEC["critical_hashes"].items():
-            assert blob in text, (path, name)
 
 
 def test_migration_comments_name_only_the_released_runtime():
