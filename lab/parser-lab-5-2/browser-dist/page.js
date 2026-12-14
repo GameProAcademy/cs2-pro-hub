@@ -1,5 +1,5 @@
 // <define:BUILD>
-var define_BUILD_default = { commit: "0d1fcf2bc", builtAt: "2026-12-14T23:14:29.572Z" };
+var define_BUILD_default = { commit: "af732f01f", builtAt: "2026-12-14T23:31:50.988Z" };
 
 // <define:EXPECTED>
 var define_EXPECTED_default = { "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2": { name: "test60 (p\xFAblica)", ok: true, fingerprint: "cbaa3c373dfed1872e7f135ccebba3652a0a8c45d28e90b753d87651324fe613" }, "985f5b78847003737acbc3d732edecc5a46056c74c360a743ef71d387d51daa5": { name: "cache112 (privada)", ok: true, fingerprint: "ecc1646356237ec02adfcba3a46601a53380c798e263bb3302fba4189049e91a" } };
@@ -421,7 +421,7 @@ async function render(r) {
   $("status").textContent = JSON.stringify(summary, null, 1);
   $("bar").style.width = `${r.progress * 100}%`;
   $("state").textContent = `${r.state} \xB7 ${r.stage}`;
-  if (r.state !== "running" && r.state !== "queued") {
+  if (r.state === "done" || r.state === "failed" || r.state === "cancelled") {
     say(`final ${r.state} ${JSON.stringify(summary.equivalence ?? r.error)}`);
     await history();
   }
@@ -507,7 +507,18 @@ async function main() {
     store: () => store,
     current: () => current,
     async loadPublicDemo(url, name) {
-      const b = await (await fetch(url)).blob();
+      let b;
+      try {
+        const cache = await caches.open("cs2pro-lab52-public-demos");
+        let r = await cache.match(url);
+        if (!r) {
+          await cache.add(url);
+          r = await cache.match(url);
+        }
+        b = await r.blob();
+      } catch {
+        b = await (await fetch(url)).blob();
+      }
       await useFile(new File([b], name));
       return fileSha;
     },
@@ -517,7 +528,15 @@ async function main() {
       await start();
       return current;
     },
-    status: () => $("status").textContent
+    status: () => $("status").textContent,
+    /** the client limit: a synthetic file just above 128 MiB must be refused before any work */
+    async tryOversize() {
+      file = new File([new Uint8Array(MAX_BYTES + 1)], "synthetic-over-128MiB.dem");
+      fileSha = "synthetic";
+      const before = (await store.list()).length;
+      await start();
+      return { refused: (await store.list()).length === before, log: log.slice(-1) };
+    }
   };
 }
 void main();

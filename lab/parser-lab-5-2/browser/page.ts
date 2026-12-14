@@ -102,7 +102,7 @@ async function render(r: RunRecord) {
   $("status").textContent = JSON.stringify(summary, null, 1);
   $("bar").style.width = `${r.progress * 100}%`;
   $("state").textContent = `${r.state} · ${r.stage}`;
-  if (r.state !== "running" && r.state !== "queued") {
+  if (r.state === "done" || r.state === "failed" || r.state === "cancelled") {
     say(`final ${r.state} ${JSON.stringify((summary as { equivalence?: unknown }).equivalence ?? r.error)}`);
     await history();
   }
@@ -192,7 +192,19 @@ async function main() {
     store: () => store,
     current: () => current,
     async loadPublicDemo(url: string, name: string) {
-      const b = await (await fetch(url)).blob();
+      // kept in this origin's Cache Storage after the first download (public demos only)
+      let b: Blob;
+      try {
+        const cache = await caches.open("cs2pro-lab52-public-demos");
+        let r = await cache.match(url);
+        if (!r) {
+          await cache.add(url);
+          r = await cache.match(url);
+        }
+        b = await r!.blob();
+      } catch {
+        b = await (await fetch(url)).blob();
+      }
       await useFile(new File([b], name));
       return fileSha;
     },
@@ -203,6 +215,14 @@ async function main() {
       return current;
     },
     status: () => $("status").textContent,
+    /** the client limit: a synthetic file just above 128 MiB must be refused before any work */
+    async tryOversize() {
+      file = new File([new Uint8Array(MAX_BYTES + 1)], "synthetic-over-128MiB.dem");
+      fileSha = "synthetic";
+      const before = (await store.list()).length;
+      await start();
+      return { refused: (await store.list()).length === before, log: log.slice(-1) };
+    },
   };
 }
 void main();

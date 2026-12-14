@@ -29152,6 +29152,30 @@ var Store = class {
     steamid: new InternCol(),
     name: new InternCol()
   };
+  /**
+   * Lab 5.2 memory: after the pass, keep only what the official calls read (timelines, columns,
+   * events with their snapshots, header, player metadata, the schema order). The prop-key index
+   * (with cs2parser's decoders), the name map, the reader, the entity slots and the per-pass
+   * memos are dropped: on ancient329 the key index alone retained 116 MiB and the name map 41 MiB
+   * (tools/heapBreakdown.ts).
+   */
+  releaseAfterPass() {
+    const firstIndex = this.keys.firstIndex;
+    const conflicts = this.keys.conflicts;
+    this.keys = { firstIndex, conflicts };
+    this.nameMap = null;
+    this.r = null;
+    this.rawEntities = [];
+    this.playerState = /* @__PURE__ */ new Map();
+    this.rulesLog = [];
+    this.newKeys = [];
+    this.seenRawNames = /* @__PURE__ */ new Set();
+    this.pendingByClass = /* @__PURE__ */ new Map();
+    this.remainingSub = /* @__PURE__ */ new Map();
+    this.reserveLast = /* @__PURE__ */ new WeakMap();
+    this.proxyOf = /* @__PURE__ */ new WeakMap();
+    this.rawOf = /* @__PURE__ */ new WeakMap();
+  }
   /** Release slack capacity of every typed column once the pass is over. */
   shrinkColumns() {
     for (const c of [this.colTick, this.colNetTick, this.colChunk, this.presentSingle, this.presentChunk]) c.shrink();
@@ -30305,6 +30329,7 @@ async function collect(demo, onProgress) {
     outcome: outcome?.status ?? null
   };
   store.shrinkColumns();
+  store.releaseAfterPass();
   const i = store.integrity;
   if (i.scannedPackets !== i.hookedPackets || i.scannedGameEvents !== i.emittedGameEvents || i.scannedFireBullets !== i.emittedFireBullets || i.scannedRankUpdates !== i.emittedRankUpdates || i.scannedConvars !== i.emittedConvars || i.scannedBulletHits !== i.emittedBulletHits || i.scannedSayText !== i.emittedSayText)
     store.unsupported.add("hook-integrity-mismatch");
