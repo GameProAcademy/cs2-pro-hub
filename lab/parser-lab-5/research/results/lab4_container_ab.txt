@@ -1,0 +1,20 @@
+{'label': 'l5_base_1', 'total': 61.1, 'run': 53.0, 'load': 7.8, 'peakTotal': 1966, 'idle': 788.9, 'peakRenderer': 1349.9, 'after10s': 830.6}
+{'label': 'l5_lab_1', 'total': 41.0, 'run': 26.9, 'load': 13.4, 'peakTotal': 2138, 'idle': 819.7, 'peakRenderer': 1497.5, 'after10s': 867.7}
+{'label': 'l5_noprefetch_1', 'total': 49.9, 'run': 41.2, 'load': 8.4, 'peakTotal': 1775, 'idle': 822.2, 'peakRenderer': 1131.3, 'after10s': 861.6}
+{'label': 'l5_lab_2', 'total': 41.5, 'run': 29.8, 'load': 11.3, 'peakTotal': 1695, 'idle': 817.8, 'peakRenderer': 1054.9, 'after10s': 868.6}
+{'label': 'l5_base_2', 'total': 72.8, 'run': 63.5, 'load': 9.1, 'peakTotal': 2020, 'idle': 818.8, 'peakRenderer': 1381.1, 'after10s': 859.7}
+{'label': 'l5_noprefetch_2', 'total': 53.7, 'run': 44.6, 'load': 8.9, 'peakTotal': 1889, 'idle': 815.3, 'peakRenderer': 1246.9, 'after10s': 861.7}
+{'label': 'l5_base_3', 'total': 84.6, 'run': 73.1, 'load': 11.1, 'peakTotal': 2004, 'idle': 808.5, 'peakRenderer': 1371.0, 'after10s': 851.0}
+{'label': 'l5_lab_3', 'total': 43.9, 'run': 30.4, 'load': 13.1, 'peakTotal': 1687, 'idle': 816.2, 'peakRenderer': 1049.7, 'after10s': 871.1}
+{'label': 'l5_noprefetch_3', 'total': 48.2, 'run': 36.8, 'load': 11.0, 'peakTotal': 1873, 'idle': 764.3, 'peakRenderer': 1233.8, 'after10s': 864.9}
+{'label': 'l5_lab_4', 'total': 45.0, 'run': 31.6, 'load': 13.0, 'peakTotal': 1836, 'idle': 793.1, 'peakRenderer': 1217.0, 'after10s': 849.7}
+{'label': 'l5_base_4', 'total': 72.9, 'run': 62.8, 'load': 9.8, 'peakTotal': 2086, 'idle': 819.1, 'peakRenderer': 1446.3, 'after10s': 859.9}
+{'label': 'l5_noprefetch_4', 'total': 49.6, 'run': 39.6, 'load': 9.7, 'peakTotal': 1866, 'idle': 813.5, 'peakRenderer': 1225.4, 'after10s': 859.6}
+{'label': 'l5_base_5', 'total': 74.9, 'run': 65.0, 'load': 9.6, 'peakTotal': 2011, 'idle': 819.4, 'peakRenderer': 1371.4, 'after10s': 860.3}
+{'label': 'l5_lab_5', 'total': 41.4, 'run': 29.6, 'load': 11.4, 'peakTotal': 1883, 'idle': 818.9, 'peakRenderer': 1242.9, 'after10s': 869.1}
+{'label': 'l5_noprefetch_5', 'total': 43.7, 'run': 34.9, 'load': 8.5, 'peakTotal': 1831, 'idle': 820.9, 'peakRenderer': 1190.5, 'after10s': 878.4}
+
+rodada 1 descartada (contaminada por jobs de paridade em paralelo no mesmo container)
+base n 4 total 76.3 s (min 72.8 max 84.6) run 66.1 pico total 2030 MiB (Δ sobre ocioso 1214) renderer 1392 após10s 858
+lab n 4 total 42.9 s (min 41.4 max 45.0) run 30.3 pico total 1775 MiB (Δ sobre ocioso 964) renderer 1141 após10s 865
+noprefetch n 4 total 48.8 s (min 43.7 max 53.7) run 39.0 pico total 1865 MiB (Δ sobre ocioso 1061) renderer 1224 após10s 866

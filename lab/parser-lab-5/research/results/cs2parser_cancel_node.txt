@@ -1,0 +1,4 @@
+{"cancelAfterMs":300,"status":"cancelled","stoppedAtMs":426,"bytesParsed":174490,"rssMiB":88}
+{"cancelAfterMs":1000,"status":"cancelled","stoppedAtMs":1020,"bytesParsed":12882546,"rssMiB":131}
+rss after gc 127
+{"afterCancel":"complete","kills":73,"ms":2244}

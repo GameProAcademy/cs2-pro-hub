@@ -1,0 +1,19 @@
+{"label":"cg4096_lab","status":"done","code":null,"wallS":41,"peakRendererMiB":1060,"peakTotalMiB":1677,"peakWorkerJsHeapMiB":17,"timings":{"assetsMs":351.9000000001397,"pyodideMs":4029.399999999907,"packagesMs":6847.5,"wasmMs":73.60000000009313,"runMs":28027.5,"totalMs":39329.90000000014,"hashMs":1
+CG cg4096_lab limitMiB=4096 maxUsageMiB=1496 failcnt=0 oom=0
+{"label":"cg4096_base","status":"done","code":null,"wallS":65,"peakRendererMiB":1369,"peakTotalMiB":2008,"peakWorkerJsHeapMiB":18,"timings":{"assetsMs":236.19999999995343,"pyodideMs":3268.3000000000466,"packagesMs":4986.5,"wasmMs":55.800000000046566,"runMs":54063,"totalMs":62609.80000000005,"hashMs"
+CG cg4096_base limitMiB=4096 maxUsageMiB=1426 failcnt=0 oom=0
+{"label":"cg4096_cs2p","mode":"worker","demo":"test60.dem","ms":2252,"wall":2291,"status":"complete","out":{"kills":73,"hurt":264,"fire":1590,"bomb":10,"util":122,"positions":40959,"rounds":0},"rssBeforeMiB":832,"rssPeakMiB":933,"rssAfterMiB":892,"rssAfter3sMiB":888,"cpuSec":2.4,"procs":8}
+CG cg4096_cs2p limitMiB=4096 maxUsageMiB=346 failcnt=0 oom=0
+{"label":"cg2048_lab","status":"done","code":null,"wallS":39,"peakRendererMiB":1102,"peakTotalMiB":1743,"peakWorkerJsHeapMiB":18,"timings":{"assetsMs":246.39999999990687,"pyodideMs":4565.90000000014,"packagesMs":6416,"wasmMs":89.39999999990687,"runMs":25663.5,"totalMs":36981.19999999995,"hashMs":154
+CG cg2048_lab limitMiB=2048 maxUsageMiB=1170 failcnt=0 oom=0
+{"label":"cg2048_base","status":"done","code":null,"wallS":60,"peakRendererMiB":1377,"peakTotalMiB":2018,"peakWorkerJsHeapMiB":17,"timings":{"assetsMs":183.9000000001397,"pyodideMs":2773.899999999907,"packagesMs":4504.40000000014,"wasmMs":57,"runMs":50205.299999999814,"totalMs":57724.5,"hashMs":1383
+CG cg2048_base limitMiB=2048 maxUsageMiB=1436 failcnt=0 oom=0
+{"label":"cg2048_cs2p","mode":"worker","demo":"test60.dem","ms":1995,"wall":2028,"status":"complete","out":{"kills":73,"hurt":264,"fire":1590,"bomb":10,"util":122,"positions":40959,"rounds":0},"rssBeforeMiB":834,"rssPeakMiB":934,"rssAfterMiB":892,"rssAfter3sMiB":889,"cpuSec":2.2,"procs":8}
+CG cg2048_cs2p limitMiB=2048 maxUsageMiB=334 failcnt=0 oom=0
+{"label":"cg1024_cs2p","mode":"worker","demo":"test60.dem","ms":2019,"wall":2066,"status":"complete","out":{"kills":73,"hurt":264,"fire":1590,"bomb":10,"util":122,"positions":40959,"rounds":0},"rssBeforeMiB":833,"rssPeakMiB":935,"rssAfterMiB":898,"rssAfter3sMiB":891,"cpuSec":2.2,"procs":8}
+CG cg1024_cs2p limitMiB=1024 maxUsageMiB=328 failcnt=0 oom=0
+{"label":"cg1536_lab","status":"done","code":null,"wallS":37,"peakRendererMiB":1063,"peakTotalMiB":1702,"peakWorkerJsHeapMiB":17,"timings":{"assetsMs":325.5,"pyodideMs":4708.600000000093,"packagesMs":6164.09999999986,"wasmMs":107.30000000004657,"runMs":23983.199999999953,"totalMs":35288.69999999995,
+CG cg1536_lab limitMiB=1536 maxUsageMiB=1111 failcnt=0 oom=0
+ALLDONE
+cg1024_lab: driver sem resultado em 100 s (timeout), maxUsage=1024 MiB, failcnt=0
+cg1024_base: driver sem resultado em 100 s (timeout), maxUsage=1024 MiB, failcnt=0

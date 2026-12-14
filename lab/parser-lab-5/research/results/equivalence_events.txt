@@ -1,0 +1,31 @@
+kills        {'oficial': 62, 'cs2p': 62, 'casados': 62, 'so_oficial': 0, 'so_cs2p': 0}
+hurt         {'oficial': 258, 'cs2p': 258, 'casados': 258, 'so_oficial': 0, 'so_cs2p': 0}
+weapon_fire  {'oficial': 1482, 'cs2p': 1482, 'casados': 1482, 'so_oficial': 0, 'so_cs2p': 0}
+bomb         {'oficial': 18, 'cs2p': 18, 'casados': 18, 'so_oficial': 0, 'so_cs2p': 0}
+utility      {'oficial': 281, 'cs2p': 281, 'casados': 281, 'so_oficial': 0, 'so_cs2p': 0}
+round_end    oficial 10 cs2p 0 casados 0
+kill victim_position: n 62 max|Δ| 2.45355224609375
+positions iguais 4096 / 4096
+economy iguais 4096 / 4096
+players iguais True
+
+--- subconjunto (sem janela de rounds) ---
+kills        oficial=62 cs2p_total=73 oficial_contidos_no_cs2p=62 oficial_ausentes=0
+hurt         oficial=258 cs2p_total=264 oficial_contidos_no_cs2p=258 oficial_ausentes=0
+weapon_fire  oficial=1482 cs2p_total=1590 oficial_contidos_no_cs2p=1482 oficial_ausentes=0
+bomb         oficial=18 cs2p_total=20 oficial_contidos_no_cs2p=18 oficial_ausentes=0
+utility      oficial=281 cs2p_total=282 oficial_contidos_no_cs2p=281 oficial_ausentes=0
+positions iguais 4096 / 4096
+economy iguais 4096 / 4096
+players iguais True
+
+=== cache112 (oficial = engine B Lab 4.0, equivalente ao oficial) ===
+kills        oficial=83 cs2p_total=94 oficial_contidos_no_cs2p=83 oficial_ausentes=0
+hurt         oficial=258 cs2p_total=285 oficial_contidos_no_cs2p=258 oficial_ausentes=0
+weapon_fire  oficial=1634 cs2p_total=1758 oficial_contidos_no_cs2p=1634 oficial_ausentes=0
+bomb         oficial=11 cs2p_total=11 oficial_contidos_no_cs2p=11 oficial_ausentes=0
+utility      oficial=144 cs2p_total=143 oficial_contidos_no_cs2p=143 oficial_ausentes=1
+positions iguais 4096 / 4096
+economy iguais 4096 / 4096
+players iguais False
+{"aim_rows":4096,"compared":4096,"identical":1261,"maxAbsDiffDeg":0.0000152587890625}

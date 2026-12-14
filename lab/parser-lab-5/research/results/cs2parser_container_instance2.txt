@@ -1,0 +1,6 @@
+worker n 5 ms 2427 (min 2309 max 2544) pico total 937 Δ 103 MiB cpu 2.6 s
+workerpipe n 5 ms 2130 (min 1928 max 2301) pico total 972 Δ 139 MiB cpu 3.6 s
+main n 5 ms 2331 (min 2068 max 2668) pico total 933 Δ 99 MiB cpu 2.5 s
+mainpipe n 5 ms 2035 (min 1879 max 2162) pico total 983 Δ 150 MiB cpu 3.4 s
+
+[exited with code 0]
