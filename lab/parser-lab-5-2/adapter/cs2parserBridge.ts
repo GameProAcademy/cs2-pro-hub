@@ -194,6 +194,9 @@ const LIST_EVERY = 32;
 const RAW = Symbol("cs2pro.rawProperties");
 /** The entity's properties without the observation Proxy. */
 const P = (e: Any): Any => e[RAW] ?? e.properties;
+const VER = Symbol("cs2pro.ver");
+/** dirty-tracking version of an instrumented entity (NaN = not instrumented: never "unchanged") */
+const V = (e: Any): number => (e ? (e[VER] ?? NaN) : -1);
 const SEQ = (packet: number, msgIndex: number) => packet * 1e5 + msgIndex;
 const phaseField = (v: Cell): Field => ({ name: "game_phase", kind: v === undefined ? null : "i32", value: v ?? null });
 
@@ -260,8 +263,15 @@ class KeyIndex {
     return this.byClass.get(cls)?.get(dp2Full);
   }
   /** Weapon/grenade props: demoparser2 strips the class, so match `<cls>.<rest>`. */
+  private weaponKeys = new Map<string, Map<string, string | undefined>>();
   weaponKey(cls: string, rest: string): string | undefined {
-    return this.byClass.get(cls)?.get(`${cls}.${rest}`);
+    // memoized (hot path: every weapon read of every collection); same lookup as before
+    let m = this.weaponKeys.get(cls);
+    if (!m) this.weaponKeys.set(cls, (m = new Map()));
+    if (m.has(rest)) return m.get(rest);
+    const k = this.byClass.get(cls)?.get(`${cls}.${rest}`);
+    if (this.byClass.size > 0) m.set(rest, k);
+    return k;
   }
   get size() {
     return this.byClass.size;
@@ -290,6 +300,24 @@ export class Store {
   presentChunk = new I32Col(1024);
   presentSets: string[][] = [];
   private presentIds = new Map<string, number>();
+  /** PlayerMeta objects are replaced (never mutated) when a player changes: key memoized per object */
+  private metaKeys = new WeakMap<PlayerMeta, string>();
+  metaKey(m: PlayerMeta): string {
+    let k = this.metaKeys.get(m);
+    if (k === undefined) this.metaKeys.set(m, (k = `${m.steamid ?? "0"}|${m.pawn}|${m.controller}|${m.name}`));
+    return k;
+  }
+  /** same players (same objects, same order) as the previous collection of this mode: same id */
+  private lastPresent: [PlayerMeta[] | null, PlayerMeta[] | null] = [null, null];
+  private lastPresentId: [number, number] = [-1, -1];
+  private presentIdOf(metas: PlayerMeta[], mode: 0 | 1): number {
+    const prev = this.lastPresent[mode];
+    if (prev && prev.length === metas.length && prev.every((m, i) => m === metas[i])) return this.lastPresentId[mode];
+    const id = this.presentId(metas.map((m) => this.metaKey(m)));
+    this.lastPresent[mode] = metas;
+    this.lastPresentId[mode] = id;
+    return id;
+  }
   private presentId(keys: string[]): number {
     const j = keys.join("\u0001");
     let id = this.presentIds.get(j);
@@ -467,11 +495,25 @@ export class Store {
   }
   controllerIds = new Set<number>();
   rulesTeamIds = new Set<number>();
+  /** per players map: controller id -> what the last pass concluded for an unchanged controller */
+  private refreshMemo = new WeakMap<Map<number, PlayerMeta>, Map<number, { e: Any; ver: number; meta: PlayerMeta | null; pawn: number }>>();
+  dirtyStats = { refreshSkipped: 0, refreshRead: 0, playerSkipped: 0, playerRead: 0 };
   private refreshMap(players: Map<number, PlayerMeta>) {
     const ents = this.rawEntities;
+    let memo = this.refreshMemo.get(players);
+    if (!memo) this.refreshMemo.set(players, (memo = new Map()));
     for (const id of [...this.controllerIds].sort((a, b) => a - b)) {
       const e = ents[id];
       if (!e || e.className !== "CCSPlayerController") continue;
+      // unchanged controller (same object, same version) and the map still holds what it led to
+      const m = memo.get(id);
+      const ver = V(e);
+      if (m && m.e === e && m.ver === ver && (m.meta === null || players.get(m.pawn) === m.meta)) {
+        this.dirtyStats.refreshSkipped++;
+        continue;
+      }
+      this.dirtyStats.refreshRead++;
+      memo.set(id, { e, ver, meta: null, pawn: -1 });
       const team = this.read(e, "CCSPlayerController.m_iTeamNum");
       const name = this.read(e, "CCSPlayerController.m_iszPlayerName");
       const steamRaw = this.read(e, "CCSPlayerController.m_steamID");
@@ -482,8 +524,10 @@ export class Store {
       const teamNum = typeof team === "number" ? team : null;
       if (pawn === -1 || steamid === "0" || teamNum === 1) continue;
       const cur = players.get(pawn);
-      if (cur && cur.steamid === steamid && cur.name === (typeof name === "string" ? name : null) && cur.teamNum === teamNum && cur.controller === id)
+      if (cur && cur.steamid === steamid && cur.name === (typeof name === "string" ? name : null) && cur.teamNum === teamNum && cur.controller === id) {
+        memo.set(id, { e, ver, meta: cur, pawn });
         continue;
+      }
       // should_remove: first entry (BTreeMap order) with the same steamid
       const sorted = [...players.keys()].sort((a, b) => a - b);
       for (const k of sorted) {
@@ -492,7 +536,9 @@ export class Store {
           break;
         }
       }
-      players.set(pawn, { name: typeof name === "string" ? name : null, teamNum, pawn, steamid, controller: id });
+      const meta: PlayerMeta = { name: typeof name === "string" ? name : null, teamNum, pawn, steamid, controller: id };
+      players.set(pawn, meta);
+      memo.set(id, { e, ver, meta, pawn });
     }
   }
   sortedPlayers(players: Map<number, PlayerMeta> = this.players): PlayerMeta[] {
@@ -619,11 +665,23 @@ export class Store {
     };
     const isRules = entity.className === "CCSGameRulesProxy";
     const creationPacket = this.packetIndex;
+    // Lab 5.2 dirty tracking: `ver` changes on ANY access cs2parser makes through the properties
+    // Proxy. Scalars are written through `set`; container elements are written in place, but always
+    // after cs2parser fetched the container through `get` in the same update (writeToContainer /
+    // the update-local fast path / resizeContainer), so a write can never happen without a bump.
+    // The adapter itself reads through RAW (no trap), so its reads never bump. Conservative: a read
+    // by cs2parser also bumps (only costs a re-read).
+    let ver = 0;
     const wrap = (obj: Any): Any => {
       const known = this.proxyOf.get(obj);
       if (known) return known;
       const px = new Proxy(obj, {
+        get(t, k) {
+          ver++;
+          return t[k as string];
+        },
         set(t, k, v) {
+          ver++;
           if (typeof k === "string") {
             if (!(k in t)) store.newKeys.push({ raw: t, key: k });
             if (isRules && !store.freezeMembership) {
@@ -647,12 +705,14 @@ export class Store {
       enumerable: true,
       get: () => px,
       set: (v: Any) => {
+        ver++;
         raw = (this.rawOf.get(v) as Any) ?? v;
         px = wrap(raw);
         for (const k of Object.keys(raw)) this.newKeys.push({ raw, key: k });
       },
     });
     Object.defineProperty(entity, RAW, { configurable: true, enumerable: false, get: () => raw });
+    Object.defineProperty(entity, VER, { configurable: true, enumerable: false, get: () => ver });
   }
   private entityCustomEvents(packet: number, p: { tick: number; peMsgIndex: number[] }) {
     const writes = this.rulesLog.filter((w) => w.packet === packet);
@@ -979,12 +1039,40 @@ export class Store {
     return plan;
   }
   private pawnKeys!: { cell: string[]; vec: string[]; eye: string; life: string; ground: string; stamina: string; active: string };
+  /**
+   * Dirty tracking (Lab 5.2): every player prop is a pure function of the player's meta, its pawn,
+   * its controller, its active weapon entity and that weapon's last written reserve-ammo index. When
+   * none of them changed since this player's previous collection (same objects, same versions), every
+   * value is the one already at the end of its timeline, and the change-only timelines would not
+   * store anything: the player is skipped. Equality against demoparser2 is re-proven by the golden
+   * digests and the end-to-end runs (PARSER_LAB_5_2_EQUIVALENCE_MATRIX.md).
+   */
+  private playerState = new Map<Timeline[], { meta: PlayerMeta; pawnE: Any; pawnV: number; ctrlE: Any; ctrlV: number; wE: Any; wV: number; rl: number | undefined; K: Any; ks: number }>();
+  private weaponOf(pr: Any): Any {
+    const h = pr?.[this.pawnKeys.active];
+    return typeof h === "number" ? (this.ent(entityHandleIndex(h)) ?? null) : null;
+  }
   private collectPlayer(plan: Plan, tl: Timeline[], i: number, meta: PlayerMeta) {
     const pawnEnt = this.ent(meta.pawn);
     const ctrlEnt = this.ent(meta.controller);
     const pr = pawnEnt ? P(pawnEnt) : undefined;
     const cr = ctrlEnt ? P(ctrlEnt) : undefined;
     const K = this.pawnKeys;
+    {
+      const st = this.playerState.get(tl);
+      const pawnV = V(pawnEnt);
+      const ctrlV = V(ctrlEnt);
+      if (st && st.meta === meta && st.K === K && st.ks === this.keys.size && st.pawnE === pawnEnt && st.pawnV === pawnV && st.ctrlE === ctrlEnt && st.ctrlV === ctrlV) {
+        const wE = this.weaponOf(pr);
+        if (st.wE === wE && st.wV === V(wE) && st.rl === (wE ? this.reserveLast.get(wE)?.last : undefined)) {
+          this.dirtyStats.playerSkipped++;
+          return;
+        }
+      }
+      this.dirtyStats.playerRead++;
+      const wE = this.weaponOf(pr);
+      this.playerState.set(tl, { meta, pawnE: pawnEnt, pawnV, ctrlE: ctrlEnt, ctrlV, wE, wV: V(wE), rl: wE ? this.reserveLast.get(wE)?.last : undefined, K, ks: this.keys.size });
+    }
     let xyz: (number | null)[] | null = null;
     let weapon: Any = null;
     let weaponResolved = false;
@@ -1060,9 +1148,9 @@ export class Store {
     this.colNetTick.push(netTick);
     const single = this.sortedPlayers(this.players);
     const chunk = this.sortedPlayers(this.chunkPlayers);
-    const key = (m: PlayerMeta) => `${m.steamid ?? "0"}|${m.pawn}|${m.controller}|${m.name}`;
-    this.presentSingle.push(this.presentId(single.map(key)));
-    this.presentChunk.push(this.presentId(chunk.map(key)));
+    const key = (m: PlayerMeta) => this.metaKey(m);
+    this.presentSingle.push(this.presentIdOf(single, 0));
+    this.presentChunk.push(this.presentIdOf(chunk, 1));
     this.colChunk.push(this.chunkIndex);
     const plan = this.plan ?? (this.plan = this.buildPlan());
     // Rules and team props do not depend on the player: recorded once per collection.
@@ -1440,6 +1528,7 @@ export async function collect(
   store.refreshPlayers();
   store.finalPlayers = store.sortedPlayers(store.players);
   store.integrity = {
+    dirtyTracking: { ...store.dirtyStats },
     ...store.integrity,
     scannedPackets: scan.packets.length,
     hookedPackets: store.packetIndex,
