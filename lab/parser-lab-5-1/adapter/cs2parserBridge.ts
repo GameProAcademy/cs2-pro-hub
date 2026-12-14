@@ -26,6 +26,7 @@
  */
 import { readFileSync } from "node:fs";
 import { scanDemo, type DemoScan, type Occurrence } from "./demoScan";
+import { buildNameMap, type NameMap } from "./dp2Names";
 import {
   coordFromCell,
   convertWeaponPrefix,
@@ -139,7 +140,13 @@ function isProjectileClass(name: string): boolean {
   return (name.includes("Projectile") || name.includes("Grenade") || name.includes("Flash")) && !name.includes("Player");
 }
 /** prop_controller.rs is_grenade_or_weapon (prefix stripped from these classes' prop names). */
+const gwCache = new Map<string, boolean>();
 function isGrenadeOrWeaponClass(cls: string): boolean {
+  let v = gwCache.get(cls);
+  if (v === undefined) gwCache.set(cls, (v = isGrenadeOrWeaponClassUncached(cls)));
+  return v;
+}
+function isGrenadeOrWeaponClassUncached(cls: string): boolean {
   const weapon =
     ((cls.includes("Weapon") || cls.includes("AK")) && !cls.includes("Player")) ||
     cls.includes("Knife") || cls.includes("CDEagle") || cls.includes("C4") || cls.includes("Molo") ||
@@ -157,6 +164,7 @@ export interface AdapterStats {
   rowsStored: number;
   grenadeRows: number;
   snapshots: number;
+  perf: Record<string, number>;
   unsupported: string[];
   integrity: Record<string, unknown>;
 }
@@ -182,9 +190,29 @@ interface EventRow {
   /** demoparser2 push order: packet * 1e5 + wire position (wrong-order events: end of packet) */
   seq: number;
 }
+const LIST_EVERY = 32;
+const RAW = Symbol("cs2pro.rawProperties");
+/** The entity's properties without the observation Proxy. */
+const P = (e: Any): Any => e[RAW] ?? e.properties;
 const SEQ = (packet: number, msgIndex: number) => packet * 1e5 + msgIndex;
 const phaseField = (v: Cell): Field => ({ name: "game_phase", kind: v === undefined ? null : "i32", value: v ?? null });
 
+interface PlanEntry {
+  prop: string;
+  kind: "pawn" | "ctrl" | "rules" | "team" | "custom";
+  key?: string;
+}
+interface Plan {
+  player: PlanEntry[];
+  rules: PlanEntry[];
+  team: PlanEntry[];
+  index: Map<string, { where: "player" | "rules" | "team"; j: number }>;
+}
+/** norm() for the values cs2parser stores (bigint and vector objects). */
+function nv(v: Cell): Cell {
+  if (v === undefined || typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
+  return norm(v);
+}
 const ALL_PROPS = [...new Set([...PROP_ORDER, ...Object.keys(FRIENDLY_PATH), ...CUSTOM_ORDER, "active_weapon_ammo", "total_ammo_left"])];
 
 /** Change-only timeline over collection indices. */
@@ -293,9 +321,14 @@ export class Store {
   presentChunk: string[][] = [];
   colChunk: number[] = [];
   keySteamid = new Map<string, string>();
-  timelines = new Map<string, Map<string, Timeline>>(); // player key -> prop -> timeline
+  timelines = new Map<string, Timeline[]>(); // player key -> plan.player index -> timeline
   names = new Map<string, Timeline>();
   changeCount = 0;
+  /** time spent by the adapter inside cs2parser's parse, per step (ms) */
+  perf: Record<string, number> = {};
+  private t(k: string, t0: number) {
+    this.perf[k] = (this.perf[k] ?? 0) + performance.now() - t0;
+  }
   grenades = {
     tick: [] as number[], entity: [] as number[], type: [] as string[], x: [] as (number | null)[],
     y: [] as (number | null)[], z: [] as (number | null)[], steamid: [] as string[], name: [] as string[],
@@ -315,6 +348,88 @@ export class Store {
   r: Any;
   private rawEntities: Any[] = [];
   private seenRawNames = new Set<string>();
+  nameMap: NameMap | null = null;
+  extraClasses: string[] = [];
+  unmappedKeys = new Set<string>();
+  ambiguousVectorKeys = new Set<string>();
+  private listName(dp2FullName: string) {
+    if (shouldEmitPropToListen(dp2FullName)) this.updatedFields.add(convertWeaponPrefix(dp2FullName));
+  }
+  /**
+   * Container keys whose element writes are still to be listed, by class. A container key is
+   * dropped once every element field of it has been listed (or, for a vector of values, once one
+   * element write was seen).
+   */
+  private pendingByClass = new Map<string, Set<string>>();
+  private remainingSub = new Map<string, Set<string>>();
+  private addPending(key: string) {
+    const cls = key.slice(0, key.indexOf("."));
+    let set = this.pendingByClass.get(cls);
+    if (!set) this.pendingByClass.set(cls, (set = new Set()));
+    set.add(key);
+  }
+  listWrittenFields(rescanContainers = true) {
+    const nm = this.nameMap;
+    if (!nm) return;
+    if (this.remainingSub.size === 0 && nm.sub.size > 0) {
+      for (const id of nm.sub.keys()) {
+        const [k, sk] = id.split("\u0000") as [string, string];
+        let r = this.remainingSub.get(k);
+        if (!r) this.remainingSub.set(k, (r = new Set()));
+        r.add(sk);
+      }
+    }
+    const keys = this.newKeys;
+    this.newKeys = [];
+    for (const { raw, key } of keys) {
+      if (this.seenRawNames.has(key)) continue;
+      this.seenRawNames.add(key);
+      const plain = nm.plain.get(key);
+      if (plain !== undefined && !nm.vectorsOfValues.has(key)) {
+        this.listName(plain);
+        continue;
+      }
+      const v = raw[key];
+      if (plain !== undefined || Array.isArray(v) || ArrayBuffer.isView(v)) this.addPending(key);
+      else this.unmappedKeys.add(key);
+    }
+    if (!rescanContainers || this.pendingByClass.size === 0) return;
+    for (const e of this.rawEntities) {
+      if (!e) continue;
+      const pend = this.pendingByClass.get(e.className);
+      if (!pend || pend.size === 0) continue;
+      const raw = P(e);
+      for (const key of [...pend]) {
+        const v = raw[key] as Any;
+        if (!v || typeof v.length !== "number") continue;
+        const plain = nm.plain.get(key);
+        if (plain !== undefined) {
+          for (let i = 0; i < v.length; i++)
+            if (v[i] !== undefined) {
+              this.listName(plain);
+              pend.delete(key);
+              break;
+            }
+          continue;
+        }
+        const remaining = this.remainingSub.get(key);
+        for (const el of v) {
+          if (!el || typeof el !== "object") continue;
+          for (const sk of Object.keys(el)) {
+            const id = `${key}\u0000${sk}`;
+            if (this.seenRawNames.has(id)) continue;
+            this.seenRawNames.add(id);
+            remaining?.delete(sk);
+            const name = nm.sub.get(id);
+            if (name === undefined) this.unmappedKeys.add(`${key}[].${sk}`);
+            else this.listName(name);
+          }
+        }
+        if (!remaining || remaining.size === 0) pend.delete(key);
+      }
+    }
+  }
+
 
   constructor(header: Any) {
     this.header = header;
@@ -332,7 +447,7 @@ export class Store {
     if (!e) return undefined;
     const k = this.keys.key(e.className, dp2Full);
     if (k === undefined) return undefined;
-    const v = e.properties?.[k];
+    const v = P(e)?.[k];
     return v === undefined ? undefined : norm(v);
   }
   /** A float weapon/grenade prop with demoparser2's f32 decoding (quantized floats re-derived). */
@@ -340,7 +455,7 @@ export class Store {
     if (!e) return undefined;
     const k = this.keys.weaponKey(e.className, rest);
     if (k === undefined) return undefined;
-    const v = e.properties?.[k];
+    const v = P(e)?.[k];
     if (typeof v !== "number") return v;
     const dec = this.keys.decoder(k, this.r);
     if (dec && typeof dec === "object" && dec.decoder && typeof dec.decoder.bit_count === "number" && !dec.decoder.no_scale)
@@ -351,7 +466,7 @@ export class Store {
     if (!e) return undefined;
     const k = this.keys.weaponKey(e.className, rest);
     if (k === undefined) return undefined;
-    const v = e.properties?.[k];
+    const v = P(e)?.[k];
     return v === undefined ? undefined : norm(v);
   }
 
@@ -360,9 +475,11 @@ export class Store {
     this.refreshMap(this.players);
     this.refreshMap(this.chunkPlayers);
   }
+  controllerIds = new Set<number>();
+  rulesTeamIds = new Set<number>();
   private refreshMap(players: Map<number, PlayerMeta>) {
     const ents = this.rawEntities;
-    for (let id = 0; id < ents.length; id++) {
+    for (const id of [...this.controllerIds].sort((a, b) => a - b)) {
       const e = ents[id];
       if (!e || e.className !== "CCSPlayerController") continue;
       const team = this.read(e, "CCSPlayerController.m_iTeamNum");
@@ -492,40 +609,60 @@ export class Store {
   rulesLog: { packet: number; field: string; value: Cell; creation: boolean }[] = [];
   rulesCreationAmbiguous = 0;
   private rulesLast: Record<string, Cell> = {};
-  private rulesProxies = new WeakSet<object>();
-  instrumentRules(entity: Any) {
+  /**
+   * Every stored entity's `properties` object is wrapped in a Proxy whose `set` trap (1) records the
+   * first write of each property key (list_updated_fields is the set of decoded field names) and
+   * (2) logs, for the rules entity, every write of the four fields that drive demoparser2's custom
+   * events. The adapter itself reads the unwrapped object (RAW).
+   */
+  private proxyOf = new WeakMap<object, object>();
+  private rawOf = new WeakMap<object, object>();
+  newKeys: { raw: Any; key: string }[] = [];
+  instrumentEntity(entity: Any) {
+    if (entity[RAW] !== undefined) return;
     const store = this;
-    const FIELDS: Record<string, string> = {
+    const RULES_FIELDS: Record<string, string> = {
       "CCSGameRulesProxy.CCSGameRules.m_nRoundEndCount": "endCount",
       "CCSGameRulesProxy.CCSGameRules.m_eRoundWinReason": "reason",
       "CCSGameRulesProxy.CCSGameRules.m_nRoundStartCount": "startCount",
       "CCSGameRulesProxy.CCSGameRules.m_nMatchEndCount": "matchEnd",
     };
+    const isRules = entity.className === "CCSGameRulesProxy";
     const creationPacket = this.packetIndex;
-    const wrap = (obj: Any) => {
-      if (this.rulesProxies.has(obj)) return obj;
+    const wrap = (obj: Any): Any => {
+      const known = this.proxyOf.get(obj);
+      if (known) return known;
       const px = new Proxy(obj, {
         set(t, k, v) {
-          if (typeof k === "string" && !store.freezeMembership) {
-            const f = FIELDS[demoparser2Name(k)];
-            if (f) store.rulesLog.push({ packet: store.packetIndex, field: f, value: norm(v), creation: store.packetIndex === creationPacket });
+          if (typeof k === "string") {
+            if (!(k in t)) store.newKeys.push({ raw: t, key: k });
+            if (isRules && !store.freezeMembership) {
+              const f = RULES_FIELDS[demoparser2Name(k)];
+              if (f) store.rulesLog.push({ packet: store.packetIndex, field: f, value: norm(v), creation: store.packetIndex === creationPacket });
+            }
           }
           t[k] = v;
           return true;
         },
       });
-      this.rulesProxies.add(px);
+      this.proxyOf.set(obj, px);
+      this.rawOf.set(px, obj);
       return px;
     };
-    let props = wrap(entity.properties ?? {});
+    let raw: Any = entity.properties ?? {};
+    let px = wrap(raw);
+    for (const k of Object.keys(raw)) this.newKeys.push({ raw, key: k });
     Object.defineProperty(entity, "properties", {
       configurable: true,
       enumerable: true,
-      get: () => props,
-      set: (v) => {
-        props = wrap(v);
+      get: () => px,
+      set: (v: Any) => {
+        raw = (this.rawOf.get(v) as Any) ?? v;
+        px = wrap(raw);
+        for (const k of Object.keys(raw)) this.newKeys.push({ raw, key: k });
       },
     });
+    Object.defineProperty(entity, RAW, { configurable: true, enumerable: false, get: () => raw });
   }
   private entityCustomEvents(packet: number, p: { tick: number; peMsgIndex: number[] }) {
     const writes = this.rulesLog.filter((w) => w.packet === packet);
@@ -589,7 +726,8 @@ export class Store {
   refreshCache() {
     this.cache.rules = undefined;
     this.cache.teams = new Map();
-    for (const e of this.rawEntities) {
+    for (const id of this.rulesTeamIds) {
+      const e = this.rawEntities[id];
       if (!e) continue;
       if (e.className === "CCSGameRulesProxy") this.cache.rules = e;
       else if (e.className === "CCSTeam") {
@@ -614,7 +752,10 @@ export class Store {
             store.projectiles.delete(id);
             store.chunkProjectiles.delete(id);
           }
-          if (value !== undefined && value !== prev && value?.className === "CCSGameRulesProxy") store.instrumentRules(value);
+          if (value !== undefined && value !== prev && typeof value === "object") store.instrumentEntity(value);
+          if (value !== undefined && typeof value?.className === "string" && isGrenadeOrWeaponClass(value.className)) store.weaponIds.add(id);
+          if (value?.className === "CCSPlayerController") store.controllerIds.add(id);
+          if (value?.className === "CCSGameRulesProxy" || value?.className === "CCSTeam") store.rulesTeamIds.add(id);
           if (value === undefined) {
           } else if (value !== prev && typeof value?.className === "string" && isProjectileClass(value.className)) {
             store.projectiles.add(id);
@@ -662,15 +803,19 @@ export class Store {
     const props = new Map<Any, Any>();
     for (const e of slots) {
       if (!e) continue;
-      props.set(e, e.properties);
+      const raw = P(e);
+      props.set(e, raw);
       const copy: Any = {};
-      for (const k of Object.keys(e.properties)) copy[k] = structuredClone(e.properties[k]);
+      for (const k of Object.keys(raw)) copy[k] = structuredClone(raw[k]);
       e.properties = copy;
     }
     this.fullSave = { slots, props };
     this.freezeMembership = true;
   }
   private endFull() {
+    // list_updated_fields runs in the multi-threaded mode, whose chunks DO parse the full packet's
+    // entities: the names decoded there count.
+    this.listWrittenFields();
     const save = this.fullSave!;
     const raw = this.rawEntities;
     const n = Math.max(raw.length, save.slots.length);
@@ -712,7 +857,29 @@ export class Store {
     this.packetIndex++;
     this.boundary(this.packetIndex);
   }
+  /**
+   * Observation patch (does not change any value): vectors of values are stored by cs2parser in
+   * zero-filled typed arrays, so an element written as 0 cannot be told from a resize. demoparser2
+   * lists an element write, not a resize. Before the first entity is decoded, the adapter removes
+   * `elementCtor` from the metadata of variable-length vectors of values, so cs2parser stores them
+   * in plain arrays whose unwritten slots stay empty.
+   */
+  private vectorsPatched = false;
+  private patchVectorsOfValues() {
+    const info = this.r?.propIdToInfo;
+    if (this.vectorsPatched || !info) return;
+    this.vectorsPatched = true;
+    let n = 0;
+    for (const m of Object.values(info) as Any[]) {
+      if (m && m.elementCtor && m.fixedLength === undefined && m.containerKey === m.name && m.subKey === undefined) {
+        delete m.elementCtor;
+        n++;
+      }
+    }
+    this.integrity.vectorsOfValuesPatched = n;
+  }
   boundary(b: number) {
+    this.patchVectorsOfValues();
     if (this.fullSave) this.endFull();
     if (b % 2048 === 0) for (const k of this.snapshots.keys()) if (k < b - 4096) this.snapshots.delete(k);
     if (b > 0) {
@@ -720,16 +887,22 @@ export class Store {
       if (p && !p.full && p.peNetTicks.length > 0) {
         if (p.peNetTicks.length > 1) this.unsupported.add("packet-with-several-PacketEntities");
         if (this.keys.size === 0) this.keys.build(this.r.propIdToName, this.r.propIdToInfo);
+        let t0 = performance.now();
         this.refreshPlayers();
         this.refreshCache();
+        this.t("refresh", t0);
+        t0 = performance.now();
         this.entityCustomEvents(b - 1, p);
+        this.t("entityEvents", t0);
         this.collect(p.tick, p.peNetTicks[p.peNetTicks.length - 1]!);
       }
     }
     if (this.needSnap.has(b) && !this.snapshots.has(b)) {
       if (this.keys.size === 0 && this.r.propIdToName) this.keys.build(this.r.propIdToName, this.r.propIdToInfo);
       this.refreshPlayers();
+      const t0 = performance.now();
       this.snapshots.set(b, this.capture());
+      this.t("snapshots", t0);
     }
     if (this.scan.packets[b]?.full) this.beginFull();
   }
@@ -765,27 +938,152 @@ export class Store {
    * every element is written). A write of an unchanged value cannot be seen through cs2parser.
    */
   reserveLast = new WeakMap<Any, { arr: Any; prev: number[]; last: number | undefined }>();
+  weaponIds = new Set<number>();
   private trackReserveAmmo() {
-    for (const e of this.rawEntities) {
+    for (const id of this.weaponIds) {
+      const e = this.rawEntities[id];
       if (!e || !isGrenadeOrWeaponClass(e.className)) continue;
-      const arr = this.readWeapon(e, "m_pReserveAmmo") as Any;
+      const arr = this.readWeapon(e, "m_pReserveAmmo") as ArrayLike<number> | undefined;
       if (arr === undefined) continue;
-      const cur = Array.from(arr as ArrayLike<number>);
       const t = this.reserveLast.get(e);
       if (!t || t.arr !== arr) {
-        this.reserveLast.set(e, { arr, prev: cur, last: cur.length - 1 });
+        this.reserveLast.set(e, { arr, prev: Array.from(arr), last: arr.length - 1 });
         continue;
       }
       let changed = -1;
-      for (let i = 0; i < cur.length; i++) if (cur[i] !== t.prev[i]) changed = i;
+      for (let i = 0; i < arr.length; i++)
+        if (arr[i] !== t.prev[i]) {
+          changed = i;
+          t.prev[i] = arr[i]!;
+        }
       if (changed >= 0) t.last = changed;
-      t.prev = cur;
+    }
+  }
+
+  /**
+   * Collection plan: every supported prop resolved once to the cs2parser key of the class that
+   * holds it (prop_controller.rs PropType: Player = pawn, Controller, Rules, Team, Custom).
+   */
+  plan: Plan | null = null;
+  rulesTL: Timeline[] = [];
+  teamTL = new Map<number, Timeline[]>();
+  private buildPlan(): Plan {
+    const k = (cls: string, path: string) => this.keys.key(cls, path);
+    const plan: Plan = { player: [], rules: [], team: [], index: new Map() };
+    const CUSTOM = new Set([...CUSTOM_ORDER, "active_weapon_ammo", "total_ammo_left"]);
+    for (const prop of ALL_PROPS) {
+      if (prop === "game_time" || prop.startsWith("velocity")) continue;
+      if (CUSTOM.has(prop)) {
+        plan.index.set(prop, { where: "player", j: plan.player.length });
+        plan.player.push({ prop, kind: "custom" });
+        continue;
+      }
+      const path = FRIENDLY_PATH[prop];
+      if (!path) continue;
+      if (path.startsWith("CCSGameRulesProxy.")) {
+        plan.index.set(prop, { where: "rules", j: plan.rules.length });
+        plan.rules.push({ prop, kind: "rules", key: k("CCSGameRulesProxy", path) });
+      } else if (path.startsWith("CCSTeam.")) {
+        plan.index.set(prop, { where: "team", j: plan.team.length });
+        plan.team.push({ prop, kind: "team", key: k("CCSTeam", path) });
+      } else if (path.startsWith("CCSPlayerController.")) {
+        plan.index.set(prop, { where: "player", j: plan.player.length });
+        plan.player.push({ prop, kind: "ctrl", key: k("CCSPlayerController", path) });
+      } else {
+        plan.index.set(prop, { where: "player", j: plan.player.length });
+        plan.player.push({ prop, kind: "pawn", key: k("CCSPlayerPawn", path) });
+      }
+    }
+    this.rulesTL = plan.rules.map(() => new Timeline());
+    const pk = (path: string) => k("CCSPlayerPawn", path) ?? "\u0000missing";
+    this.pawnKeys = {
+      cell: ["X", "Y", "Z"].map((a) => pk(`CCSPlayerPawn.CBodyComponentBaseAnimGraph.m_cell${a}`)),
+      vec: ["X", "Y", "Z"].map((a) => pk(`CCSPlayerPawn.CBodyComponentBaseAnimGraph.m_vec${a}`)),
+      eye: pk("CCSPlayerPawn.m_angEyeAngles"),
+      life: pk("CCSPlayerPawn.m_lifeState"),
+      ground: pk("CCSPlayerPawn.m_hGroundEntity"),
+      stamina: pk("CCSPlayerPawn.CCSPlayer_MovementServices.m_flStamina"),
+      active: pk("CCSPlayerPawn.CCSPlayer_WeaponServices.m_hActiveWeapon"),
+    };
+    return plan;
+  }
+  private pawnKeys!: { cell: string[]; vec: string[]; eye: string; life: string; ground: string; stamina: string; active: string };
+  private collectPlayer(plan: Plan, tl: Timeline[], i: number, meta: PlayerMeta) {
+    const pawnEnt = this.ent(meta.pawn);
+    const ctrlEnt = this.ent(meta.controller);
+    const pr = pawnEnt ? P(pawnEnt) : undefined;
+    const cr = ctrlEnt ? P(ctrlEnt) : undefined;
+    const K = this.pawnKeys;
+    let xyz: (number | null)[] | null = null;
+    let weapon: Any = null;
+    let weaponResolved = false;
+    for (let j = 0; j < plan.player.length; j++) {
+      const s = plan.player[j]!;
+      let v: Cell;
+      if (s.kind === "pawn") v = pr && s.key !== undefined ? nv(pr[s.key]) : undefined;
+      else if (s.kind === "ctrl") v = cr && s.key !== undefined ? nv(cr[s.key]) : undefined;
+      else {
+        switch (s.prop) {
+          case "X":
+          case "Y":
+          case "Z": {
+            if (!xyz) xyz = pr ? [0, 1, 2].map((a) => coordFromCell(pr[K.cell[a]!], pr[K.vec[a]!])) : [null, null, null];
+            v = xyz[s.prop === "X" ? 0 : s.prop === "Y" ? 1 : 2] ?? undefined;
+            break;
+          }
+          case "pitch":
+          case "yaw": {
+            const a = pr?.[K.eye];
+            const c = Array.isArray(a) ? a[s.prop === "pitch" ? 0 : 1] : undefined;
+            v = typeof c === "number" ? qanglePresF32(c) : undefined;
+            break;
+          }
+          case "is_alive":
+            v = pr?.[K.life] === 0;
+            break;
+          case "is_airborne":
+            v = pr?.[K.ground] === 0xffffff;
+            break;
+          case "stamina":
+            v = f32(pr?.[K.stamina]) ?? undefined;
+            break;
+          default: {
+            if (!weaponResolved) {
+              weaponResolved = true;
+              const h = pr?.[K.active];
+              weapon = typeof h === "number" ? (this.ent(entityHandleIndex(h)) ?? null) : null;
+            }
+            if (!weapon) {
+              v = undefined;
+              break;
+            }
+            if (s.prop === "active_weapon_name") {
+              const def = this.readWeapon(weapon, "m_iItemDefinitionIndex");
+              v = typeof def === "number" ? (WEAPON_NAMES[String(def)] ?? undefined) : undefined;
+            } else if (s.prop === "active_weapon_ammo") v = this.readWeapon(weapon, "m_iClip1");
+            else if (s.prop === "total_ammo_left") {
+              // demoparser2 gives every element of the fixed array m_pReserveAmmo the same prop id,
+              // so the value is the element written last (see trackReserveAmmo).
+              const r = this.readWeapon(weapon, "m_pReserveAmmo") as Any;
+              const last = this.reserveLast.get(weapon)?.last;
+              v = r === undefined || last === undefined ? undefined : r[last];
+            } else {
+              this.unsupported.add(`prop:${s.prop}`);
+              v = undefined;
+            }
+          }
+        }
+      }
+      if (tl[j]!.push(i, v)) this.changeCount++;
     }
   }
 
   /** collect_entities (players) + collect_projectiles, once per non-full PacketEntities. */
   private collect(tick: number, netTick: number) {
+    let t0 = performance.now();
     this.trackReserveAmmo();
+    this.t("reserveAmmo", t0);
+    t0 = performance.now();
     const i = this.colTick.length;
     this.colTick.push(tick);
     this.colNetTick.push(netTick);
@@ -795,6 +1093,17 @@ export class Store {
     this.presentSingle.push(single.map(key));
     this.presentChunk.push(chunk.map(key));
     this.colChunk.push(this.chunkIndex);
+    const plan = this.plan ?? (this.plan = this.buildPlan());
+    // Rules and team props do not depend on the player: recorded once per collection.
+    const rules = this.cache.rules ? P(this.cache.rules) : undefined;
+    for (let j = 0; j < plan.rules.length; j++) this.rulesTL[j]!.push(i, rules ? nv(rules[plan.rules[j]!.key!]) : undefined);
+    for (const [num, ent] of this.cache.teams) {
+      let ttl = this.teamTL.get(num);
+      if (!ttl) this.teamTL.set(num, (ttl = plan.team.map(() => new Timeline())));
+      const raw = P(ent);
+      for (let j = 0; j < plan.team.length; j++) ttl[j]!.push(i, nv(raw[plan.team[j]!.key!]));
+    }
+    for (const [num, ttl] of this.teamTL) if (!this.cache.teams.has(num)) for (const t of ttl) t.push(i, undefined);
     const done = new Set<string>();
     for (const meta of [...single, ...chunk]) {
       const sid = key(meta);
@@ -802,14 +1111,8 @@ export class Store {
       done.add(sid);
       this.keySteamid.set(sid, meta.steamid ?? "0");
       let tl = this.timelines.get(sid);
-      if (!tl) this.timelines.set(sid, (tl = new Map()));
-      const xyz = this.playerXYZ(this.ent(meta.pawn));
-      for (const p of ALL_PROPS) {
-        if (p === "game_time" || p.startsWith("velocity")) continue;
-        let t = tl.get(p);
-        if (!t) tl.set(p, (t = new Timeline()));
-        if (t.push(i, this.propValue(p, meta, xyz))) this.changeCount++;
-      }
+      if (!tl) this.timelines.set(sid, (tl = plan.player.map(() => new Timeline())));
+      this.collectPlayer(plan, tl, i, meta);
       let n = this.names.get(sid);
       if (!n) this.names.set(sid, (n = new Timeline()));
       n.push(i, meta.name);
@@ -817,6 +1120,8 @@ export class Store {
 
     // collect_projectiles: BTreeSet order
     const g = this.grenades;
+    this.t("playerProps", t0);
+    t0 = performance.now();
     // parse_grenades has no player props: multi-threaded mode (per-chunk projectiles and players)
     for (const id of [...this.chunkProjectiles].sort((a, b) => a - b)) {
       const e = this.rawEntities[id];
@@ -845,15 +1150,14 @@ export class Store {
       g.steamid.push(meta.steamid ?? "0");
       g.name.push(meta.name);
     }
-    // uniq_prop_names (list_updated_fields): every property name written so far
-    for (const e of this.rawEntities) {
-      if (!e) continue;
-      for (const k in e.properties) {
-        if (this.seenRawNames.has(k)) continue;
-        this.seenRawNames.add(k);
-        if (shouldEmitPropToListen(k)) this.updatedFields.add(convertWeaponPrefix(demoparser2Name(k)));
-      }
-    }
+    this.t("grenades", t0);
+    t0 = performance.now();
+    // uniq_prop_names (list_updated_fields): demoparser2's full_name of every decoded value field.
+    // Scanned every LIST_EVERY collections, before every full packet is undone and at the end:
+    // property keys only disappear when an entity is deleted or re-created (HYPOTHESIS: no field
+    // name exists only on an entity that lives shorter than LIST_EVERY collections).
+    this.listWrittenFields(i % LIST_EVERY === 0);
+    this.t("updatedFields", t0);
   }
 
   takeSnapshot(b: number): Snapshot {
@@ -962,6 +1266,7 @@ function refFields(ref: EventRow["refs"][number], playerProps: string[], unsuppo
 export async function collect(demoPath: string): Promise<{ store: Store; stats: AdapterStats }> {
   const mod: Any = await import("cs2parser");
   const chunk: Any = await import(new URL(PINNED_CHUNK, CS2PARSER_DIST).href);
+  const entityChunk: Any = await import(new URL("entityParser-CRY9Z89M.mjs", CS2PARSER_DIST).href);
   const { DemoReader, EntityMode } = mod;
   const snappy = new chunk.l();
   const file = new Uint8Array(readFileSync(demoPath));
@@ -969,9 +1274,20 @@ export async function collect(demoPath: string): Promise<{ store: Store; stats: 
   const scan = scanDemo(file, (b) => snappy.uncompress(b).slice());
   const scanMs = performance.now() - t0;
   const header = DemoReader.parseHeader(demoPath);
-  const r: Any = new DemoReader({ entities: EntityMode.GAMEPLAY });
   const store = new Store(header);
   store.prepare(scan);
+  // demoparser2 decodes every entity; cs2parser's GAMEPLAY mode stores a subset of classes. The
+  // classes the official calls can observe beyond that subset are added: classes with a field that
+  // list_updated_fields would list, and classes demoparser2 treats as projectiles.
+  const extra = new Set<string>();
+  if (scan.sendTablesData) {
+    store.nameMap = buildNameMap(scan.sendTablesData, (b) => entityChunk.p.decode(b), new Set(scan.classNames));
+    for (const [k, v] of [...store.nameMap.plain, ...store.nameMap.sub])
+      if (shouldEmitPropToListen(v)) extra.add(k.slice(0, k.indexOf(".")));
+  } else store.unsupported.add("no-send-tables");
+  for (const c of scan.classNames) if (isProjectileClass(c) || isGrenadeOrWeaponClass(c)) extra.add(c);
+  store.extraClasses = [...extra].sort();
+  const r: Any = new DemoReader({ entities: EntityMode.gameplayWith(store.extraClasses) });
   let descriptors: Record<number, { name: string; keys: { name: string; type: number }[] }> = {};
   let geIndex = 0;
   let fbIndex = 0;
@@ -1122,9 +1438,11 @@ export async function collect(demoPath: string): Promise<{ store: Store; stats: 
   if (outcome?.status && outcome.status !== "complete") store.incomplete = outcome.status;
   store.boundary(scan.packets.length);
   store.packetIndex++;
+  store.listWrittenFields();
   store.refreshPlayers();
   store.finalPlayers = store.sortedPlayers(store.players);
   store.integrity = {
+    ...store.integrity,
     scannedPackets: scan.packets.length,
     hookedPackets: store.packetIndex,
     scannedGameEvents: scan.gameEvents.length,
@@ -1136,9 +1454,13 @@ export async function collect(demoPath: string): Promise<{ store: Store; stats: 
     scannedConvars: scan.convars.length,
     emittedConvars: cvIndex,
     multiPePackets: scan.multiPePackets,
+    storedExtraClasses: store.extraClasses.length,
     fullPackets: scan.packets.filter((p) => p.full).length,
     fullPacketClassDivergences: store.fullPacketDivergences,
     rulesCreationAmbiguousWrites: store.rulesCreationAmbiguous,
+    unmappedPropertyKeys: [...store.unmappedKeys].slice(0, 50),
+    unmappedPropertyKeyCount: store.unmappedKeys.size,
+    ambiguousVectorKeys: [...store.ambiguousVectorKeys].slice(0, 50),
     keyConflicts: store.keys.conflicts.length,
     outcome: outcome?.status ?? null,
   };
@@ -1156,6 +1478,7 @@ export async function collect(demoPath: string): Promise<{ store: Store; stats: 
       rowsStored: store.changeCount,
       grenadeRows: store.grenades.tick.length,
       snapshots: store.snapshotCount,
+      perf: store.perf,
       unsupported: [...store.unsupported],
       integrity: store.integrity,
     },
@@ -1227,6 +1550,20 @@ const NON_MULTITHREADABLE = new Set([
 ]);
 const REAL_NAME: Record<string, string> = { total_ammo_left: "m_pReserveAmmo", active_weapon_ammo: "m_iClip1" };
 
+/** Value of a prop for one player at collection i (rules/team props from their own timelines). */
+function valueAt(store: Store, tl: Timeline[], prop: string, i: number): Cell {
+  const plan = store.plan;
+  if (!plan) return undefined;
+  const ix = plan.index.get(prop);
+  if (!ix) return undefined;
+  if (ix.where === "player") return tl[ix.j]!.at(i);
+  if (ix.where === "rules") return store.rulesTL[ix.j]!.at(i);
+  // collect_data.rs find_team_prop: team of the pawn (m_iTeamNum), then that CCSTeam entity
+  const team = tl[plan.index.get("team_num")!.j]!.at(i);
+  if (typeof team !== "number" || team < 1 || team > 3) return undefined;
+  return store.teamTL.get(team)?.[ix.j]!.at(i);
+}
+
 function frameFromTicks(store: Store, props: string[], ticks: number[] | null, players: string[] | null): Frame {
   for (const p of props)
     if (realName(p) === undefined && !CUSTOM_ORDER.includes(p) && p !== "game_time") throw new Error(`adapter: property not reproduced: ${p}`);
@@ -1267,7 +1604,7 @@ function frameFromTicks(store: Store, props: string[], ticks: number[] | null, p
             const d = [0, 1, 2].map((k) => Math.fround(Math.fround(h.last![k]! * 64) - Math.fround(h.prev![k]! * 64)));
             v = p === "velocity" ? Math.fround(Math.sqrt(Math.fround(Math.fround(d[0]! * d[0]!) + Math.fround(d[1]! * d[1]!)))) : d[AX[p]!];
           }
-        } else v = tl.get(p)?.at(i);
+        } else v = valueAt(store, tl, p, i);
         cols[j]!.push(v === undefined ? null : v);
       });
       tickCol.push(tick);
@@ -1277,7 +1614,7 @@ function frameFromTicks(store: Store, props: string[], ticks: number[] | null, p
     if (needsVel) {
       for (const sid of rowsSids) {
         const tl = store.timelines.get(sid)!;
-        const xyz = ["X", "Y", "Z"].map((a) => tl.get(a)?.at(i));
+        const xyz = ["X", "Y", "Z"].map((a) => valueAt(store, tl, a, i));
         const h = hist.get(sid) ?? { last: null, prev: null };
         h.prev = h.last;
         h.last = xyz.every((v) => typeof v === "number") ? (xyz as number[]) : null;
@@ -1352,7 +1689,8 @@ export async function createCs2parserBridge(
             out = answer([...store.eventNames]);
             break;
           case "listUpdatedFieldsNormal":
-            out = answer([...store.updatedFields]);
+            // parse_demo.rs combine_outputs: all_prop_names.sort(); dedup()
+            out = answer([...store.updatedFields].sort());
             break;
           case "parsePlayerInfoFrame": {
             const ps = store.playerMd;

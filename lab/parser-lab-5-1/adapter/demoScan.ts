@@ -57,6 +57,9 @@ export interface DemoScan {
   bulletHits: Occurrence[];
   multiPePackets: number;
   frames: number;
+  /** CDemoSendTables.data and the class network names (CDemoClassInfo), for the naming port */
+  sendTablesData: Uint8Array | null;
+  classNames: string[];
 }
 
 function varint(buf: Uint8Array, pos: { p: number }): number {
@@ -116,12 +119,19 @@ class Bits {
   }
   read(n: number): number {
     let v = 0;
-    for (let i = 0; i < n; i++) {
-      const byte = this.b[(this.bit >> 3)]!;
-      v += ((byte >> (this.bit & 7)) & 1) * 2 ** i;
-      this.bit++;
+    let got = 0;
+    while (got < n) {
+      const off = this.bit & 7;
+      const take = Math.min(8 - off, n - got);
+      const bits = (this.b[this.bit >> 3]! >> off) & ((1 << take) - 1);
+      v += bits * 2 ** got;
+      got += take;
+      this.bit += take;
     }
     return v;
+  }
+  skip(nBytes: number) {
+    this.bit += nBytes * 8;
   }
   ubitvar(): number {
     const ret = this.read(6);
@@ -157,9 +167,33 @@ class Bits {
   }
 }
 
+/** CDemoClassInfo { repeated class_t classes = 1 { class_id = 1; network_name = 2; } } */
+function classNamesOf(body: Uint8Array): string[] {
+  const out: string[] = [];
+  const dec = new TextDecoder();
+  const pos = { p: 0 };
+  while (pos.p < body.length) {
+    const key = varint(body, pos);
+    const wt = key & 7;
+    if (wt !== 2) {
+      if (wt === 0) varint(body, pos);
+      else if (wt === 1) pos.p += 8;
+      else if (wt === 5) pos.p += 4;
+      continue;
+    }
+    const len = varint(body, pos);
+    const sub = body.subarray(pos.p, pos.p + len);
+    pos.p += len;
+    if (key >> 3 !== 1) continue;
+    const name = lenField(sub, 2);
+    if (name) out.push(dec.decode(name));
+  }
+  return out;
+}
+
 export function scanDemo(file: Uint8Array, snappy: (input: Uint8Array) => Uint8Array): DemoScan {
   const packets: ScannedPacket[] = [];
-  const scan: DemoScan = { packets, gameEvents: [], fireBullets: [], rankUpdates: [], convars: [], sayText: [], sayText2: [], bulletHits: [], multiPePackets: 0, frames: 0 };
+  const scan: DemoScan = { packets, gameEvents: [], fireBullets: [], rankUpdates: [], convars: [], sayText: [], sayText2: [], bulletHits: [], multiPePackets: 0, frames: 0, sendTablesData: null, classNames: [] };
   let netTick = 0;
   const pos = { p: 16 };
   while (pos.p + 3 <= file.length) {
@@ -174,6 +208,12 @@ export function scanDemo(file: Uint8Array, snappy: (input: Uint8Array) => Uint8A
     const payload = file.subarray(pos.p, pos.p + size);
     pos.p += size;
     if (type === DEM.Stop) break;
+    if (type === 4 || type === 5) {
+      const body = compressed ? snappy(payload) : payload;
+      if (type === 4) scan.sendTablesData = lenField(body, 1)?.slice() ?? null;
+      else scan.classNames = classNamesOf(body);
+      continue;
+    }
     if (type !== DEM.Packet && type !== DEM.SignonPacket && type !== DEM.FullPacket) continue;
     const body = compressed ? snappy(payload) : payload;
     let data: Uint8Array | null;
@@ -194,12 +234,12 @@ export function scanDemo(file: Uint8Array, snappy: (input: Uint8Array) => Uint8A
     while (bits.remaining() > 8) {
       const id = bits.ubitvar();
       const len = bits.varint32();
-      const msg = bits.bytes(len);
+      const msg = id === MSG.net_Tick ? bits.bytes(len) : (bits.skip(len), null);
       const occ = { packet: packetIndex, pesBefore: pes, tick, msgIndex: ids.length };
       ids.push(id);
       switch (id) {
         case MSG.net_Tick:
-          netTick = varintField(msg, 1) ?? 0;
+          netTick = varintField(msg!, 1) ?? 0;
           break;
         case MSG.svc_PacketEntities:
           pes++;

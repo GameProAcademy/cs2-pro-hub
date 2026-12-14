@@ -203,10 +203,20 @@ export function shouldEmitPropToListen(name: string): boolean {
     return true;
   return isWeaponProp(name) || isGrenadeProp(name);
 }
+/** prop_controller.rs is_grenade_or_weapon (first segment only). */
+export function isGrenadeOrWeaponName(fullName: string): boolean {
+  const a = fullName.split(".")[0] ?? "";
+  const weapon =
+    ((a.includes("Weapon") || a.includes("AK")) && !a.includes("Player")) || a.includes("Knife") || a.includes("CDEagle") ||
+    a.includes("C4") || a.includes("Molo") || a.includes("Inc") || a.includes("Infer");
+  const proj = (a.includes("Projectile") || a.includes("Grenade") || a.includes("Flash")) && !a.includes("Player");
+  return weapon || proj;
+}
+/** entities.rs convert_weapon_prefix_to_general */
 export function convertWeaponPrefix(fullName: string): string {
   const s = fullName.split(".");
   if (isGrenadeProp(fullName)) return "Grenade." + s.slice(1).join(".");
-  if (isWeaponProp(fullName) || isGrenadeProp(fullName)) return "Weapon." + s.slice(1).join(".");
+  if (isGrenadeOrWeaponName(fullName)) return "Weapon." + s.slice(1).join(".");
   return fullName;
 }
 

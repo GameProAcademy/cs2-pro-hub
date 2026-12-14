@@ -64,10 +64,15 @@ def main():
         args = json.loads(g['args'])
         label = f"{i:02d} {g['method']} {args.get('event_name','')}"
         ok = r.get('equal') or r.get('value') == 'EQUAL' or (r.get('list', {}).get('nOnlyGolden') == 0 and r.get('list', {}).get('nOnlyAdapter') == 0 and r['list'].get('orderEqual'))
-        neq += 0 if ok else 1
-        report.append({'call': label, 'equal': bool(ok), **r})
-        print(('EQUAL ' if ok else 'DIFF  ') + label, '' if ok else json.dumps({k: v for k, v in r.items() if k != 'equal'}, default=str)[:900])
-    print(f'calls={len(report)} equal={len(report)-neq} diff={neq}')
+        # A list with the same elements in another order is reported apart: it is equal only for a
+        # consumer that reads it as a set (parser.py _available_events/_discover_updated_fields do).
+        as_set = not ok and r.get('list', {}).get('nOnlyGolden') == 0 and r.get('list', {}).get('nOnlyAdapter') == 0 and r['list'].get('golden') == r['list'].get('adapter')
+        neq += 0 if ok or as_set else 1
+        status = 'EQUAL' if ok else ('EQUAL_AS_SET' if as_set else 'DIFF')
+        report.append({'call': label, 'equal': bool(ok), 'status': status, **r})
+        print(f'{status:<13}' + label, '' if ok or as_set else json.dumps({k: v for k, v in r.items() if k != 'equal'}, default=str)[:900])
+    n_set = sum(1 for x in report if x['status'] == 'EQUAL_AS_SET')
+    print(f'calls={len(report)} equal={len(report)-neq-n_set} equal_as_set={n_set} diff={neq}')
     if len(sys.argv) > 3:
         json.dump(report, open(sys.argv[3], 'w'), indent=1, default=str)
 
