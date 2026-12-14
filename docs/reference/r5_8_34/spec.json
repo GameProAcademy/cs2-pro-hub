@@ -1,0 +1,74 @@
+{
+ "deployment_id": "5808f41e-e9e2-447a-967e-6973aebcc3a1",
+ "branch": "main",
+ "semantic_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+ "build_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+ "deployment_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+ "workflow_source_sha": "f5e8ffb19d03dca410591f8d2fd38dc47a3ca485",
+ "parser_version": "0.42.2",
+ "critical_hashes": {
+  "parser.py": "56eabe888484f20ab76d3b2c840bf74954357ea9",
+  "adapter.py": "b95b430f3783e7f637c8321eff0f86618a1525a6",
+  "worker.py": "23a5f8624955181ad9033221cfae00138c7228dc",
+  "raw_evidence.py": "cdf8df739470498075eb1175e71902862ef856d4",
+  "settings.py": "8bcadce307bb39895965fa7583fc272e2763b39d"
+ },
+ "database_target_md5": {
+  "assert_verified_parser_provenance": "15c15e439125ef320684d859e6cdf353",
+  "enforce_approved_attestation_workflow": "f74d8af991b7ec6f33d9aabbef00c4fc"
+ },
+ "recorder_target_md5": "dc84c4578c4d3ba163cbee98ef573285",
+ "observed": {
+  "observed_at": "2026-12-14T21:52:23Z",
+  "railway_deployment": {
+   "id": "5808f41e-e9e2-447a-967e-6973aebcc3a1",
+   "status": "SUCCESS",
+   "commitHash": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+   "branch": "main",
+   "reason": "redeploy",
+   "created_at": "2026-12-14T21:51:48.918Z",
+   "release_control": "rollback drill authorized by the owner: redeploy of the c372485e build (817be936, served 4f7466ec, declared_revision_matches false because Railway keeps the current PARSER_REVISION variables) then redeploy of the 6f08f497 build (5808f41e): no rebuild, same image and same commit d8d76880; 6f08f497 and 817be936 are REMOVED",
+   "failed_builds_never_served": [],
+   "previous_deployment_status_after_release": "6f08f497 REMOVED (can roll back)",
+   "service_source_after_release": {
+    "repo": "GameProAcademy/cs2-pro-hub",
+    "branch": "main",
+    "commitSha": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
+    "rootDirectory": "services/cs2-demo-parser"
+   }
+  },
+  "railway_variables_changed": {},
+  "version_hosts": "OBSERVED_2026-12-14T21:52Z: cs2-demo-parser-production.up.railway.app/version: demoparser2 0.42.2, revision = semantic = build = git:d8d768802cebb1773fec82451e33229ba9ed2f0c, build.commit d8d768802cebb1773fec82451e33229ba9ed2f0c, embedded true, declared_revision_matches true",
+  "before": {
+   "deployment_id": "6f08f497-8037-457d-adab-7e5c78248aa0",
+   "semantic_revision": "git:d8d768802cebb1773fec82451e33229ba9ed2f0c",
+   "build_revision": "git:d8d768802cebb1773fec82451e33229ba9ed2f0c",
+   "parser_version": "0.42.2"
+  },
+  "managed_start_state": {
+   "read_at": "2026-12-14T21:55:00Z",
+   "record_parser_runtime_attestation": "fe6ac66390d7cce23d088d22596232f0",
+   "assert_verified_parser_provenance": "3dbe4241184fddc8bd728fa55cbcbc2d",
+   "enforce_approved_attestation_workflow": "f74d8af991b7ec6f33d9aabbef00c4fc",
+   "pin_occurrences": {
+    "deployment": [
+     1,
+     1
+    ]
+   },
+   "target_md5_computed_read_only": {
+    "record_parser_runtime_attestation": "dc84c4578c4d3ba163cbee98ef573285",
+    "assert_verified_parser_provenance": "15c15e439125ef320684d859e6cdf353"
+   }
+  },
+  "production_dry_run": "the full migration DO body ran with a final RAISE and reached R5_8_34_DRY_RUN_OK_ROLLED_BACK (2026-12-14); md5 of both functions unchanged afterwards (fe6ac663, 3dbe4241)"
+ },
+ "release_status": "CANDIDATE_RUNTIME_OBSERVED_PENDING_MANAGED_MIGRATION",
+ "supersedes": "docs/reference/r5_8_33/spec.json",
+ "pin_role": "R5.8.34: re-pin only the Railway deployment after the R5.8.33 rollback drill (same commit, same build, same blobs, same parser version)",
+ "r5_8_33_recorder_target_md5": "fe6ac66390d7cce23d088d22596232f0",
+ "r5_8_33_database_target_md5": {
+  "assert_verified_parser_provenance": "3dbe4241184fddc8bd728fa55cbcbc2d",
+  "enforce_approved_attestation_workflow": "f74d8af991b7ec6f33d9aabbef00c4fc"
+ }
+}

@@ -19,7 +19,7 @@ RECORDER = "fe3250af2b461f03f459adf36b43ec21"
 sys.path.insert(0, str(ROOT / "scripts/repin"))
 import r5_8_11  # noqa: E402
 
-ACTIVE_SPEC = json.loads((ROOT / "docs/reference/r5_8_33/spec.json").read_text(encoding="utf-8"))
+ACTIVE_SPEC = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))
 ACTIVE_RECORDER = r5_8_11.target_md5(ACTIVE_SPEC)
 MANAGED_2026_10_13 = {
     # Schema 4 (gate semantics v2): the schema-3 observation of 2026-10-13 plus the v2 fields,
@@ -68,12 +68,12 @@ MANAGED_2026_10_13 = {
             ("settings.py", "35eecfb06223812137a4a2f17114aae57cb7fe54"))}}]},
 }
 # The active runtime after the R5.8.10 re-pin (deployment 25df86c3).
-# Active R5.8.33 pins: deployment 6f08f497 (controlled release of d8d76880, Server Parser 2.0).
+# Active R5.8.34 pins: deployment 5808f41e (same build as the R5.8.33 release of d8d76880, Server Parser 2.0).
 ACTIVE = {
-    "deployment_id": "6f08f497-8037-457d-adab-7e5c78248aa0", "project_id": "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4",
+    "deployment_id": "5808f41e-e9e2-447a-967e-6973aebcc3a1", "project_id": "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4",
     "service_id": "706fa246-a263-484f-a986-c74516be862b", "environment_id": "2385d707-795d-4e32-a00b-0afaba0a9b7e",
     "branch": "main", "semantic_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c",
-    "build_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c", "deployment_created_at": "2026-12-14T18:07:17.839Z",
+    "build_commit": "d8d768802cebb1773fec82451e33229ba9ed2f0c", "deployment_created_at": "2026-12-14T21:51:48.918Z",
     "workflow_source_sha": "f5e8ffb19d03dca410591f8d2fd38dc47a3ca485",
     "workflow_ref": "GameProAcademy/cs2-pro-hub/.github/workflows/parser-runtime-attestation.yml@refs/heads/main",
     "critical_hashes": {f"services/cs2-demo-parser/{n}": b for n, b in (
@@ -82,7 +82,7 @@ ACTIVE = {
         ("settings.py", "8bcadce307bb39895965fa7583fc272e2763b39d"))},
 }
 NOW = datetime.fromisoformat("2026-10-13T03:30:00+00:00").timestamp()
-ACTIVE_NOW = datetime.fromisoformat("2026-12-14T20:00:00+00:00").timestamp()
+ACTIVE_NOW = datetime.fromisoformat("2026-12-14T23:30:00+00:00").timestamp()
 
 
 def run(snapshot, now=NOW, recorder=RECORDER, runtime=ACTIVE):
@@ -376,7 +376,7 @@ def test_the_snapshot_checks_exactly_the_guards_the_quarantine_migration_install
 
 
 def active_row(**changes):
-    row = {"created_at": "2026-12-14T19:10:00.000000Z", "deployment_id": ACTIVE["deployment_id"],
+    row = {"created_at": "2026-12-14T22:40:00.000000Z", "deployment_id": ACTIVE["deployment_id"],
            "railway_project_id": ACTIVE["project_id"], "railway_service_id": ACTIVE["service_id"],
            "railway_environment_id": ACTIVE["environment_id"], "railway_branch": "main",
            "git_commit": ACTIVE["semantic_commit"], "deployment_source_commit": ACTIVE["build_commit"],
@@ -391,11 +391,11 @@ def active_row(**changes):
 
 
 def with_rows(*rows):
-    # This fixture represents a fresh snapshot after deployment 6f08f497 and a
+    # This fixture represents a fresh snapshot after deployment 5808f41e and a
     # verified attestation of that deployment. Its clock is later than both
     # deployment creation and attestation creation.
     snapshot = copy.deepcopy(MANAGED_2026_10_13)
-    snapshot["snapshot_at"] = "2026-12-14T19:30:00Z"
+    snapshot["snapshot_at"] = "2026-12-14T23:00:00Z"
     snapshot["provenance"] = {"verified_rows": 3 + len(rows), "latest": list(rows) + snapshot["provenance"]["latest"]}
     return run(snapshot, now=ACTIVE_NOW)["gates"]
 
@@ -440,7 +440,7 @@ def test_the_activation_gate_derives_its_snapshot_pins_from_the_committed_spec()
     pins = gate.snapshot_pins(ROOT)
     assert pins["recorder_md5"] == ACTIVE_RECORDER
     runtime = pins["runtime"]
-    assert runtime["deployment_id"] == "6f08f497-8037-457d-adab-7e5c78248aa0"
+    assert runtime["deployment_id"] == "5808f41e-e9e2-447a-967e-6973aebcc3a1"
     assert (runtime["semantic_commit"], runtime["build_commit"]) == ("d8d768802cebb1773fec82451e33229ba9ed2f0c", "d8d768802cebb1773fec82451e33229ba9ed2f0c")
     assert runtime["critical_hashes"] == ACTIVE["critical_hashes"]
     assert runtime["workflow_source_sha"] == ACTIVE["workflow_source_sha"]
