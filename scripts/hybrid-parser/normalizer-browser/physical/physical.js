@@ -1522,6 +1522,7 @@ function* walkFrames(input) {
   const frames = [];
   let p = 0;
   let sincePause = 0;
+  let copyWork = 0;
   const need = (n) => {
     if (p + n > input.length) throw new ZstdDecodeError("UNEXPECTED_INPUT_EOF");
   };
@@ -1546,7 +1547,8 @@ function* walkFrames(input) {
         contentSize: null,
         blocks: { raw: 0, rle: 0, compressed: 0 },
         blocksStart: p,
-        minOutput: 0
+        minOutput: 0,
+        windowSize: 0
       });
       continue;
     }
@@ -1561,9 +1563,12 @@ function* walkFrames(input) {
     const single = fhd >> 5 & 1;
     const checksumFlag = (fhd >> 2 & 1) === 1;
     const dictBytes = [0, 1, 2, 4][fhd & 3];
+    let windowSize = 0;
     if (!single) {
       need(1);
-      p += 1;
+      const wd = input[p++];
+      const base = 2 ** (10 + (wd >> 3));
+      windowSize = base + base / 8 * (wd & 7);
     }
     need(dictBytes);
     p += dictBytes;
@@ -1576,12 +1581,18 @@ function* walkFrames(input) {
       contentSize = fcsBytes === 2 ? v + 256 : v;
     }
     p += fcsBytes;
+    if (single) windowSize = contentSize ?? 0;
+    if (windowSize > MAX_ZSTD_WINDOW) throw new ZstdDecodeError("ZSTD_WINDOW_TOO_LARGE");
+    const blockMax = Math.min(windowSize, BLOCK_MAX);
     const blocksStart = p;
     const blocks = { raw: 0, rle: 0, compressed: 0 };
     let minOutput = 0;
     for (; ; ) {
       const b = readBlock(input, p);
       p = b.end;
+      if (b.size > blockMax) throw new ZstdDecodeError("ZSTD_BLOCK_TOO_LARGE");
+      copyWork += windowSize;
+      if (copyWork > MAX_ZSTD_COPY_WORK) throw new ZstdDecodeError("ZSTD_DECODE_WORK_EXCEEDED");
       if (b.type === 0) blocks.raw += 1;
       else if (b.type === 1) blocks.rle += 1;
       else blocks.compressed += 1;
@@ -1607,7 +1618,8 @@ function* walkFrames(input) {
       contentSize,
       blocks,
       blocksStart,
-      minOutput
+      minOutput,
+      windowSize
     });
   }
   if (!frames.some((f) => !f.skippable)) throw new ZstdDecodeError("NOT_ZSTD_DATA");
@@ -1672,6 +1684,7 @@ async function decodeZstd(input, options) {
     let pieceStart = f.start;
     let pieceBound = 0;
     let pieceExact = 0;
+    let pieceWork = 0;
     let p = f.blocksStart;
     let sincePause = 0;
     for (; ; ) {
@@ -1679,8 +1692,9 @@ async function decodeZstd(input, options) {
       p = b.end;
       pieceBound += b.type === 2 ? BLOCK_MAX : b.size;
       if (b.type !== 2) pieceExact += b.size;
+      pieceWork += f.windowSize;
       const pieceEnd = b.last ? f.end : b.end;
-      if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET) {
+      if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET || pieceWork >= PIECE_COPY_WORK) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
         try {
@@ -1694,6 +1708,7 @@ async function decodeZstd(input, options) {
         pieceStart = pieceEnd;
         pieceBound = 0;
         pieceExact = 0;
+        pieceWork = 0;
         sincePause = 0;
         if (doYield) {
           await yieldTask();
@@ -1722,7 +1737,7 @@ async function decodeZstd(input, options) {
     slicesDecoded: slices
   };
 }
-var ZstdDecodeError, MAGIC, BLOCK_MAX, MAX_ZSTD_FRAMES, SCAN_PAUSE_BLOCKS, PIECE_OUTPUT_BUDGET, u322, ChunkSink;
+var ZstdDecodeError, MAGIC, BLOCK_MAX, MAX_ZSTD_FRAMES, SCAN_PAUSE_BLOCKS, PIECE_OUTPUT_BUDGET, MAX_ZSTD_WINDOW, MAX_ZSTD_COPY_WORK, PIECE_COPY_WORK, u322, ChunkSink;
 var init_zstdDecode = __esm({
   "../../../src/lib/importer/zstdDecode.ts"() {
     "use strict";
@@ -1742,6 +1757,9 @@ var init_zstdDecode = __esm({
     MAX_ZSTD_FRAMES = 65536;
     SCAN_PAUSE_BLOCKS = 16384;
     PIECE_OUTPUT_BUDGET = 4 * 1024 * 1024;
+    MAX_ZSTD_WINDOW = 128 * 1024 * 1024;
+    MAX_ZSTD_COPY_WORK = 256 * 1024 ** 3;
+    PIECE_COPY_WORK = 4 * 1024 ** 3;
     u322 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
     ChunkSink = class {
       done = [];
@@ -1948,7 +1966,8 @@ async function normalizeDemo(input, options) {
     if (code2 === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code2);
     if (code2 === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code2);
-    if (code2 === "ZSTD_TOO_MANY_FRAMES") throw fail("TOO_MANY_FRAMES", "decompress", code2);
+    if (code2 === "ZSTD_TOO_MANY_FRAMES" || code2 === "ZSTD_WINDOW_TOO_LARGE" || code2 === "ZSTD_DECODE_WORK_EXCEEDED")
+      throw fail("ZSTD_LIMIT_EXCEEDED", "decompress", code2);
     if (code2 === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code2);
     throw fail("DECOMPRESSION_FAILED", "decompress", code2);
   } finally {
@@ -2004,7 +2023,7 @@ function toDemoFileError(error) {
     case "EXPANSION_RATIO_EXCEEDED":
     case "INPUT_TOO_LARGE":
       return make("OUTPUT_TOO_LARGE");
-    case "TOO_MANY_FRAMES":
+    case "ZSTD_LIMIT_EXCEEDED":
       return make("LIMIT_EXCEEDED");
     case "TRUNCATED_DEMO":
     case "CRC_MISMATCH":
@@ -2135,11 +2154,17 @@ function zstdRawFrame(payload, blockSize = 128 * 1024) {
   return out;
 }
 function manyBlocksFrame(demo, empty) {
-  const out = new Uint8Array(6 + 3 + demo.length + empty * 3);
-  out.set([40, 181, 47, 253, 0, 88]);
-  const h0 = demo.length << 3;
-  out.set([h0 & 255, h0 >> 8 & 255, h0 >> 16 & 255], 6);
-  out.set(demo, 9);
+  const parts = Math.ceil(demo.length / 1024);
+  const out = new Uint8Array(6 + parts * 3 + demo.length + empty * 3);
+  out.set([40, 181, 47, 253, 0, 0]);
+  let o = 6;
+  for (let i = 0; i < parts; i += 1) {
+    const chunk = demo.subarray(i * 1024, (i + 1) * 1024);
+    const h = chunk.length << 3;
+    out.set([h & 255, h >> 8 & 255, h >> 16 & 255], o);
+    out.set(chunk, o + 3);
+    o += 3 + chunk.length;
+  }
   out[out.length - 3] = 1;
   return out;
 }

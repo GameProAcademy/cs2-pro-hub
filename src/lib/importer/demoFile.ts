@@ -21,7 +21,7 @@ export type DemoFileErrorCode =
   | "NOT_A_CS2_DEMO"
   | "UNSUPPORTED_ARCHIVE"
   | "OUTPUT_TOO_LARGE"
-  /** 1.1.1: a safety limit other than size (e.g. more than MAX_ZSTD_FRAMES zstd frames). */
+  /** A safety limit other than size: zstd frames, window size or decode work. */
   | "LIMIT_EXCEEDED"
   /** 1.1.1: truncated, checksum/CRC/content-size mismatch, undecodable container. */
   | "DEMO_CORRUPTED"

@@ -62,7 +62,8 @@ export type NormalizeErrorCode =
   | "DECOMPRESSION_FAILED"
   | "NORMALIZE_TIMEOUT"
   | "NORMALIZE_CANCELLED"
-  | "TOO_MANY_FRAMES";
+  /** zstd structure beyond a safety limit: frames, window size or decode work (detail says which). */
+  | "ZSTD_LIMIT_EXCEEDED";
 
 export type NormalizeStage = "detect" | "decompress" | "validate" | "hash";
 
@@ -299,7 +300,12 @@ export async function normalizeDemo(
     if (code === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code);
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
-    if (code === "ZSTD_TOO_MANY_FRAMES") throw fail("TOO_MANY_FRAMES", "decompress", code);
+    if (
+      code === "ZSTD_TOO_MANY_FRAMES" ||
+      code === "ZSTD_WINDOW_TOO_LARGE" ||
+      code === "ZSTD_DECODE_WORK_EXCEEDED"
+    )
+      throw fail("ZSTD_LIMIT_EXCEEDED", "decompress", code);
     // A decoder may only report its own cancel when our signal fired (handled above); never
     // let a stray one read as corruption.
     if (code === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code);
@@ -373,7 +379,7 @@ export function toDemoFileError(error: NormalizeError): DemoFileError {
     case "EXPANSION_RATIO_EXCEEDED":
     case "INPUT_TOO_LARGE":
       return make("OUTPUT_TOO_LARGE");
-    case "TOO_MANY_FRAMES":
+    case "ZSTD_LIMIT_EXCEEDED":
       return make("LIMIT_EXCEEDED");
     case "TRUNCATED_DEMO":
     case "CRC_MISMATCH":

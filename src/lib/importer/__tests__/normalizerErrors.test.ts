@@ -31,7 +31,9 @@ async function viaDecoder(code: ZstdErrorCode) {
 
 describe("decoder codes → normalizer → adapter → category", () => {
   it.each<[ZstdErrorCode, string, string, string]>([
-    ["ZSTD_TOO_MANY_FRAMES", "TOO_MANY_FRAMES", "LIMIT_EXCEEDED", "limit"],
+    ["ZSTD_TOO_MANY_FRAMES", "ZSTD_LIMIT_EXCEEDED", "LIMIT_EXCEEDED", "limit"],
+    ["ZSTD_WINDOW_TOO_LARGE", "ZSTD_LIMIT_EXCEEDED", "LIMIT_EXCEEDED", "limit"],
+    ["ZSTD_DECODE_WORK_EXCEEDED", "ZSTD_LIMIT_EXCEEDED", "LIMIT_EXCEEDED", "limit"],
     ["ZSTD_CHECKSUM_MISMATCH", "CHECKSUM_MISMATCH", "DEMO_CORRUPTED", "corrupted"],
     ["ZSTD_CONTENT_SIZE_MISMATCH", "CONTENT_SIZE_MISMATCH", "DEMO_CORRUPTED", "corrupted"],
     ["OUTPUT_TOO_LARGE", "EXPANSION_RATIO_EXCEEDED", "OUTPUT_TOO_LARGE", "limit"],
@@ -86,7 +88,7 @@ describe("real bytes reach the same categories (no stub)", () => {
     const one = Uint8Array.from([...ZSTD_MAGIC, 0x00, 0x58, 0x01, 0x00, 0x00]); // 9 B, empty
     const many = new Uint8Array(one.length * (MAX_ZSTD_FRAMES + 1));
     for (let i = 0; i <= MAX_ZSTD_FRAMES; i += 1) many.set(one, i * one.length);
-    expect(await code(many)).toBe("LIMIT_EXCEEDED TOO_MANY_FRAMES:ZSTD_TOO_MANY_FRAMES");
+    expect(await code(many)).toBe("LIMIT_EXCEEDED ZSTD_LIMIT_EXCEEDED:ZSTD_TOO_MANY_FRAMES");
   });
 
   it("declared content size that the blocks do not produce → DEMO_CORRUPTED", async () => {
@@ -106,6 +108,26 @@ describe("real bytes reach the same categories (no stub)", () => {
       (h >> 16) & 0xff,
     ]);
     expect(await code(z)).toBe("DEMO_CORRUPTED DECOMPRESSION_FAILED:ZSTD_BLOCK_TOO_LARGE");
+  });
+
+  it("window above 128 MiB (zstd's default decoder limit) → LIMIT_EXCEEDED before any allocation", async () => {
+    const z = Uint8Array.from([...ZSTD_MAGIC, 0x00, 0x90, 0x01, 0x00, 0x00]); // 256 MiB window
+    expect(await code(z)).toBe("LIMIT_EXCEEDED ZSTD_LIMIT_EXCEEDED:ZSTD_WINDOW_TOO_LARGE");
+  });
+
+  it("block larger than its window → DEMO_CORRUPTED", async () => {
+    const h = (2048 << 3) | 1; // raw 2 KiB block, 1 KiB window
+    const z = new Uint8Array(9 + 2048);
+    z.set([...ZSTD_MAGIC, 0x00, 0x00, h & 0xff, (h >> 8) & 0xff, (h >> 16) & 0xff]);
+    expect(await code(z)).toBe("DEMO_CORRUPTED DECOMPRESSION_FAILED:ZSTD_BLOCK_TOO_LARGE");
+  });
+
+  it("decode work (blocks × window) above budget → LIMIT_EXCEEDED, found by the scan", async () => {
+    const n = 2100; // × 128 MiB window > 256 GiB of window copies
+    const z = new Uint8Array(6 + n * 3);
+    z.set([...ZSTD_MAGIC, 0x00, 0x88]); // 128 MiB window
+    z[z.length - 3] = 1;
+    expect(await code(z)).toBe("LIMIT_EXCEEDED ZSTD_LIMIT_EXCEEDED:ZSTD_DECODE_WORK_EXCEEDED");
   });
 
   it("a valid synthetic demo is still accepted", async () => {

@@ -41,11 +41,19 @@ function zstdRawFrame(payload: Uint8Array, blockSize = 128 * 1024): Uint8Array {
 }
 
 function manyBlocksFrame(demo: Uint8Array, empty: number): Uint8Array {
-  const out = new Uint8Array(6 + 3 + demo.length + empty * 3);
-  out.set([0x28, 0xb5, 0x2f, 0xfd, 0x00, 0x58]);
-  const h0 = demo.length << 3;
-  out.set([h0 & 0xff, (h0 >> 8) & 0xff, (h0 >> 16) & 0xff], 6);
-  out.set(demo, 9);
+  // 1.1.2: demo in 1 KiB raw blocks + empty raw blocks, 1 KiB window (a 2 MiB window would be
+  // refused by the decode-work limit, which is the point of that limit).
+  const parts = Math.ceil(demo.length / 1024);
+  const out = new Uint8Array(6 + parts * 3 + demo.length + empty * 3);
+  out.set([0x28, 0xb5, 0x2f, 0xfd, 0x00, 0x00]);
+  let o = 6;
+  for (let i = 0; i < parts; i += 1) {
+    const chunk = demo.subarray(i * 1024, (i + 1) * 1024);
+    const h = chunk.length << 3;
+    out.set([h & 0xff, (h >> 8) & 0xff, (h >> 16) & 0xff], o);
+    out.set(chunk, o + 3);
+    o += 3 + chunk.length;
+  }
   out[out.length - 3] = 1;
   return out;
 }

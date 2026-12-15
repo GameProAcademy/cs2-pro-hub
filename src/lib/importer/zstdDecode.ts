@@ -33,6 +33,8 @@ export type ZstdErrorCode =
   | "ZSTD_RESERVED_BLOCK"
   | "ZSTD_BLOCK_TOO_LARGE"
   | "ZSTD_TOO_MANY_FRAMES"
+  | "ZSTD_WINDOW_TOO_LARGE"
+  | "ZSTD_DECODE_WORK_EXCEEDED"
   | "ZSTD_CHECKSUM_MISMATCH"
   | "ZSTD_CONTENT_SIZE_MISMATCH"
   | "OUTPUT_TOO_LARGE"
@@ -61,6 +63,8 @@ export interface ZstdFrame {
   blocksStart: number;
   /** Output the raw + RLE blocks will produce (exact, known without decoding). */
   minOutput: number;
+  /** Window_Size (RFC 8878 §3.1.1.1.2; = Frame_Content_Size for single-segment frames). */
+  windowSize: number;
 }
 
 const MAGIC = 0xfd2fb528;
@@ -71,6 +75,22 @@ export const MAX_ZSTD_FRAMES = 65_536;
 export const SCAN_PAUSE_BLOCKS = 16_384;
 /** Max possible output of one push to the decoder (NORMALIZER 1.1.1 overflow bound). */
 export const PIECE_OUTPUT_BUDGET = 4 * 1024 * 1024;
+/**
+ * NORMALIZER 1.1.2 — fzstd's streaming decoder shifts its whole window after EVERY block
+ * (node_modules/fzstd/lib/index.js: `cpw(this.s.w, 0, blk.length)` = copyWithin over the window),
+ * so a block costs O(window), whatever its size. Measured in Node: 50 µs per block with a 2 MiB
+ * window, 348 µs with 8 MiB; a physical Edge 159 run of 16 M empty blocks did not finish in 180 s.
+ * And the window buffer is allocated from the header alone (up to ~2 GB).
+ *  - MAX_ZSTD_WINDOW: 128 MiB = the reference zstd decoder's default limit (ZSTD_WINDOWLOG_LIMIT
+ *    _DEFAULT 27); larger windows need `--long` on the reference decoder too.
+ *  - MAX_ZSTD_COPY_WORK: Σ blocks × window ≤ 256 GiB (~11 s at the measured 24 GB/s). A 1.5 GB
+ *    demo in 128 KiB blocks stays under it up to a 16 MiB window (zstd level 3 uses 2 MiB).
+ *  - PIECE_COPY_WORK: a single push to the decoder does at most 4 GiB of window copies
+ *    (~0.2 s), so a cancel or Worker termination takes effect quickly even with tiny blocks.
+ */
+export const MAX_ZSTD_WINDOW = 128 * 1024 * 1024;
+export const MAX_ZSTD_COPY_WORK = 256 * 1024 ** 3;
+export const PIECE_COPY_WORK = 4 * 1024 ** 3;
 
 const u32 = (b: Uint8Array, o: number) =>
   (b[o]! | (b[o + 1]! << 8) | (b[o + 2]! << 16) | (b[o + 3]! << 24)) >>> 0;
@@ -105,6 +125,7 @@ function* walkFrames(input: Uint8Array): Generator<void, ZstdFrame[], void> {
   const frames: ZstdFrame[] = [];
   let p = 0;
   let sincePause = 0;
+  let copyWork = 0;
   const need = (n: number) => {
     if (p + n > input.length) throw new ZstdDecodeError("UNEXPECTED_INPUT_EOF");
   };
@@ -130,6 +151,7 @@ function* walkFrames(input: Uint8Array): Generator<void, ZstdFrame[], void> {
         blocks: { raw: 0, rle: 0, compressed: 0 },
         blocksStart: p,
         minOutput: 0,
+        windowSize: 0,
       });
       continue;
     }
@@ -144,9 +166,12 @@ function* walkFrames(input: Uint8Array): Generator<void, ZstdFrame[], void> {
     const single = (fhd >> 5) & 1;
     const checksumFlag = ((fhd >> 2) & 1) === 1;
     const dictBytes = [0, 1, 2, 4][fhd & 3]!;
+    let windowSize = 0;
     if (!single) {
       need(1);
-      p += 1; // window descriptor
+      const wd = input[p++]!;
+      const base = 2 ** (10 + (wd >> 3));
+      windowSize = base + (base / 8) * (wd & 7);
     }
     need(dictBytes);
     p += dictBytes;
@@ -159,12 +184,18 @@ function* walkFrames(input: Uint8Array): Generator<void, ZstdFrame[], void> {
       contentSize = fcsBytes === 2 ? v + 256 : v;
     }
     p += fcsBytes;
+    if (single) windowSize = contentSize ?? 0;
+    if (windowSize > MAX_ZSTD_WINDOW) throw new ZstdDecodeError("ZSTD_WINDOW_TOO_LARGE");
+    const blockMax = Math.min(windowSize, BLOCK_MAX);
     const blocksStart = p;
     const blocks = { raw: 0, rle: 0, compressed: 0 };
     let minOutput = 0;
     for (;;) {
       const b = readBlock(input, p);
       p = b.end;
+      if (b.size > blockMax) throw new ZstdDecodeError("ZSTD_BLOCK_TOO_LARGE");
+      copyWork += windowSize;
+      if (copyWork > MAX_ZSTD_COPY_WORK) throw new ZstdDecodeError("ZSTD_DECODE_WORK_EXCEEDED");
       if (b.type === 0) blocks.raw += 1;
       else if (b.type === 1) blocks.rle += 1;
       else blocks.compressed += 1;
@@ -191,6 +222,7 @@ function* walkFrames(input: Uint8Array): Generator<void, ZstdFrame[], void> {
       blocks,
       blocksStart,
       minOutput,
+      windowSize,
     });
   }
   if (!frames.some((f) => !f.skippable)) throw new ZstdDecodeError("NOT_ZSTD_DATA");
@@ -337,6 +369,7 @@ export async function decodeZstd(
     let pieceStart = f.start;
     let pieceBound = 0;
     let pieceExact = 0;
+    let pieceWork = 0;
     let p = f.blocksStart;
     let sincePause = 0;
     for (;;) {
@@ -344,8 +377,14 @@ export async function decodeZstd(
       p = b.end;
       pieceBound += b.type === 2 ? BLOCK_MAX : b.size;
       if (b.type !== 2) pieceExact += b.size;
+      pieceWork += f.windowSize;
       const pieceEnd = b.last ? f.end : b.end;
-      if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET) {
+      if (
+        b.last ||
+        pieceEnd - pieceStart >= SLICE ||
+        pieceBound >= PIECE_OUTPUT_BUDGET ||
+        pieceWork >= PIECE_COPY_WORK
+      ) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
         try {
@@ -359,6 +398,7 @@ export async function decodeZstd(
         pieceStart = pieceEnd;
         pieceBound = 0;
         pieceExact = 0;
+        pieceWork = 0;
         sincePause = 0;
         if (doYield) {
           await yieldTask();
