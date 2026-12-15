@@ -1,0 +1,14 @@
+{
+  "name": "cs2pro-parser-lab-5-2",
+  "private": true,
+  "description": "Laboratory only (Lab 5.1). Isolated dependency of the cs2parser adapter; not part of the app build.",
+  "type": "module",
+  "dependencies": {
+    "cs2parser": "3.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "1.63.0"
+  }
+}

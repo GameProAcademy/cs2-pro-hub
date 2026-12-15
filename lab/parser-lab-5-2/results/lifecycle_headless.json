@@ -1,0 +1,193 @@
+{
+ "environment": "headless Chrome in a Linux container (NOT physical)",
+ "chrome": "158.0.8127.107",
+ "scenarios": {
+  "foreground": {
+   "state": "done",
+   "attempt": 1,
+   "lease": 1,
+   "progress": 1,
+   "progressSeq": 5,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 1852422050,
+    "elapsedMs": 4002
+   },
+   "waitedMs": 4087
+  },
+  "frozen": {
+   "state": "done",
+   "attempt": 1,
+   "lease": 1,
+   "progress": 1,
+   "progressSeq": 7,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 2097931415,
+    "elapsedMs": 6002
+   },
+   "frozenForMs": 5000,
+   "totalAfterFreezeMs": 5010
+  },
+  "closedReopened": {
+   "recoverRightAfterReopen": {
+    "done": [
+     "fg",
+     "frozen"
+    ],
+    "interrupted": [],
+    "running": [
+     "closed"
+    ]
+   },
+   "recoverAfterStaleLimit": {
+    "done": [
+     "fg",
+     "frozen"
+    ],
+    "interrupted": [
+     "closed"
+    ],
+    "running": []
+   },
+   "stateBeforeRestart": "interrupted",
+   "final": {
+    "state": "done",
+    "attempt": 2,
+    "lease": 2,
+    "progress": 1,
+    "progressSeq": 3,
+    "error": null,
+    "events": [
+     "claim",
+     "pagehide",
+     "visibility:hidden",
+     "interrupted",
+     "claim",
+     "done"
+    ],
+    "result": {
+     "x": 1262677501,
+     "elapsedMs": 3002
+    }
+   }
+  },
+  "reloadAfterDone": {
+   "state": "done",
+   "attempt": 1,
+   "lease": 1,
+   "progress": 1,
+   "progressSeq": 3,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 1563153770,
+    "elapsedMs": 2001
+   }
+  },
+  "cancel": {
+   "state": "cancelled",
+   "attempt": 1,
+   "lease": 1,
+   "progress": 0.101,
+   "progressSeq": 2,
+   "error": "cancelled by user",
+   "events": [
+    "claim",
+    "cancel-request",
+    "cancelled"
+   ],
+   "result": null,
+   "waitedMs": 9
+  },
+  "blockedEngine": {
+   "midRun": {
+    "now": 1797287670552,
+    "heartbeatAgeMs": 1991,
+    "progressSeq": 1,
+    "state": "running"
+   },
+   "final": {
+    "state": "done",
+    "attempt": 1,
+    "lease": 1,
+    "progress": 1,
+    "progressSeq": 2,
+    "error": null,
+    "events": [
+     "claim",
+     "done"
+    ],
+    "result": {
+     "x": 131880943,
+     "elapsedMs": 14001
+    }
+   }
+  },
+  "silentEngine": {
+   "state": "failed",
+   "attempt": 1,
+   "lease": 1,
+   "progress": 0.0003,
+   "progressSeq": 1,
+   "error": "engine silent for 5983 ms",
+   "events": [
+    "claim",
+    "failed"
+   ],
+   "result": null,
+   "waitedMs": 6127
+  },
+  "twoTabs": {
+   "final": {
+    "state": "done",
+    "attempt": 1,
+    "lease": 1,
+    "progress": 1,
+    "progressSeq": 3,
+    "error": null,
+    "events": [
+     "claim",
+     "done"
+    ],
+    "result": {
+     "x": 347430926,
+     "elapsedMs": 3004
+    }
+   },
+   "supervisorOutcomes": [
+    "done",
+    "not-claimed"
+   ]
+  },
+  "hiddenTab": {
+   "visibilityWhileBehind": "visible",
+   "state": "done",
+   "attempt": 1,
+   "lease": 1,
+   "progress": 1,
+   "progressSeq": 15,
+   "error": null,
+   "events": [
+    "claim",
+    "done"
+   ],
+   "result": {
+    "x": 797551036,
+    "elapsedMs": 15001
+   },
+   "waitedMs": 15026
+  }
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "environment": "PHYSICAL: user's Windows PC 'predador' (20 logical CPUs, navigator.deviceMemory 16), Microsoft Edge 159 (Edg/159.0.0.0, 'Browser 1') and Google Chrome 158 ('Browser 2'), driven by the Claude in Chrome extension; lab code from raw.githubusercontent.com at a pinned commit with SHA-256 checks (browser/bootstrap.js); page origin parser-lab-lab.up.railway.app (existing lab server, not modified); Pyodide 314.0.8 runtime and wheels from jsDelivr, every file checked against the product pins",
+ "demo": "test60 (public, SHA-256 84a1a419\u2026cb2, 60,601,900 bytes), kept in the origin's Cache Storage",
+ "verdict_method": "fingerprint of the digest trees of parsed + prepared_evidence + hot (tools/fingerprint.py) == fingerprint of the CPython reference (demoparser2 0.42.2, official modules)",
+ "expected_fingerprint": "cbaa3c373dfed1872e7f135ccebba3652a0a8c45d28e90b753d87651324fe613",
+ "runs": [
+  {
+   "run": "run-1797289708701",
+   "engine": "cs2parser (Lab 5.2, commit 0d1fcf2)",
+   "state": "done",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 223226,
+   "stages_ms_cumulative": {
+    "assets": 1084,
+    "pyodide": 6633,
+    "packages": 16649,
+    "read": 16926,
+    "adapter": 42954,
+    "official": 221599,
+    "digests": 223226
+   },
+   "adapter_pass_ms": 25494,
+   "pyodide_heap_mib": 670
+  },
+  {
+   "run": "run-1797290099266",
+   "engine": "dp2 (official browser path, Lab 4.0 baseline)",
+   "state": "done",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 234954,
+   "stages_ms_cumulative": {
+    "assets": 261,
+    "pyodide": 5567,
+    "packages": 15389,
+    "wasm": 17057,
+    "official": 233224,
+    "digests": 234954
+   },
+   "pyodide_heap_mib": 702
+  },
+  {
+   "run": "run-1797290341330",
+   "engine": "cs2parser",
+   "state": "done",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 225163,
+   "note": "tab hidden for the last 44 s (visibility:hidden 23:22:02, done 23:22:46): finished and stored with the tab hidden",
+   "adapter_pass_ms": 28876,
+   "pyodide_heap_mib": 702
+  },
+  {
+   "run": "run-1797290580819",
+   "engine": "cs2parser",
+   "state": "cancelled",
+   "scenario": "cancel during the synchronous adapter pass",
+   "cancel_to_terminal_ms": 107
+  },
+  {
+   "run": "run-1797290611328",
+   "engine": "cs2parser",
+   "scenario": "page reload during the adapter pass",
+   "attempt1": "interrupted (no heartbeat for 48178 ms)",
+   "attempt2": {
+    "lease": 2,
+    "state": "done",
+    "verdict": "EQUIVALENT",
+    "wall_ms": 230784,
+    "adapter_pass_ms": 24561
+   }
+  },
+  {
+   "run": "run-1797291208654",
+   "engine": "cs2parser",
+   "scenario": "tab closed during the run; then two supervisor Workers restart the same run in the same millisecond",
+   "attempt1": "pagehide + visibility:hidden recorded, interrupted after 35 s",
+   "restart_race": [
+    "claimed (attempt 2, lease 2)",
+    "not-claimed"
+   ],
+   "attempt2": {
+    "state": "done",
+    "verdict": "EQUIVALENT",
+    "wall_ms": 231521,
+    "adapter_pass_ms": 29612
+   }
+  },
+  {
+   "run": "run-1797291500631",
+   "engine": "dp2",
+   "state": "done",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 228400
+  },
+  {
+   "scenario": "synthetic file of 134,217,729 bytes",
+   "result": "NOT STARTED: DEMO_TOO_LARGE, no run record created"
+  }
+ ],
+ "not_tested_physically": [
+  "minimized window",
+  "real page freeze/discard",
+  "network loss",
+  "two real tabs racing (done with two Workers in one tab)",
+  "cache112 in Edge (the user selected it in Chrome)"
+ ],
+ "chrome_runs": [
+  {
+   "browser": "Chrome 158 (Browser 2, authorized by the user)",
+   "run": "run-1797292054519",
+   "demo": "test60",
+   "engine": "cs2parser",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 162302,
+   "adapter_pass_ms": 3650,
+   "stages_ms_cumulative": {
+    "assets": 1981,
+    "pyodide": 3263,
+    "packages": 5306,
+    "read": 5343,
+    "adapter": 9092,
+    "official": 160736,
+    "digests": 162270
+   }
+  },
+  {
+   "browser": "Chrome 158",
+   "run": "run-1797292219414",
+   "demo": "cache112 (private, selected locally by the user)",
+   "engine": "dp2",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 166630,
+   "stages_ms_cumulative": {
+    "assets": 124,
+    "pyodide": 5190,
+    "packages": 14632,
+    "wasm": 14775,
+    "official": 165139,
+    "digests": 166630
+   }
+  },
+  {
+   "browser": "Chrome 158",
+   "run": "run-1797292387313",
+   "demo": "cache112",
+   "engine": "cs2parser",
+   "scenario": "cancel during the adapter pass",
+   "state": "cancelled",
+   "cancel_to_terminal_ms": 90
+  },
+  {
+   "browser": "Chrome 158",
+   "run": "run-1797292457224",
+   "demo": "cache112",
+   "engine": "cs2parser",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 226394,
+   "adapter_pass_ms": 37407,
+   "stages_ms_cumulative": {
+    "assets": 114,
+    "pyodide": 5117,
+    "packages": 16649,
+    "read": 16993,
+    "adapter": 55492,
+    "official": 224973,
+    "digests": 226394
+   }
+  },
+  {
+   "browser": "Chrome 158",
+   "run": "run-1797292684498",
+   "demo": "test60",
+   "engine": "dp2",
+   "verdict": "EQUIVALENT",
+   "wall_ms": 223400
+  }
+ ],
+ "timing_caveat": "physical wall times are not comparable between runs: adapter pass 3.6 s (test60) vs 37.4 s (cache112) on the same machine (container ratio 1.6x); visibility toggled many times during the runs (the tool alternated browsers, the user used the machine). HYPOTHESIS: Windows lowers the priority of an unfocused browser window."
+}

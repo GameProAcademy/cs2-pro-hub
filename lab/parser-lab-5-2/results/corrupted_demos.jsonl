@@ -1,0 +1,6 @@
+{"file":"bitflip64","official":{"ok": true, "error_type": null},"lab52":{"ok": false, "error_type": "Exception"}}
+{"file":"header16","official":{"ok": false, "error_type": "CorruptedDemoError"},"lab52":{"ok": false, "error_type": "CorruptedDemoError"}}
+{"file":"magic8","official":{"ok": false, "error_type": "CorruptedDemoError"},"lab52":{"ok": false, "error_type": "CorruptedDemoError"}}
+{"file":"trunc50","official":{"ok": false, "error_type": "CorruptedDemoError"},"lab52":{"ok": false, "error_type": "CorruptedDemoError"}}
+{"file":"trunc90","official":{"ok": false, "error_type": "CorruptedDemoError"},"lab52":{"ok": false, "error_type": "CorruptedDemoError"}}
+{"file":"zero4k_at40","official":{"ok": false, "error_type": "CorruptedDemoError"},"lab52":{"ok": false, "error_type": "CorruptedDemoError"}}
