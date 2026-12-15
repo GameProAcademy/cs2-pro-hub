@@ -52,7 +52,15 @@ export type ClientParserWorkerEvent =
     }
   | { type: "READY"; requestId: string; wasmLoadMs: number }
   | { type: "COMPLETE"; requestId: string; envelope: ClientParserEnvelope }
-  | { type: "ERROR"; requestId: string; code: ClientParserErrorCode }
+  /** P1.1: required results missing; never a success. */
+  | { type: "PARTIAL"; requestId: string; envelope: ClientParserEnvelope }
+  | {
+      type: "ERROR";
+      requestId: string;
+      code: ClientParserErrorCode;
+      /** Stage where the failure happened (fixed stage names only). */
+      stage?: ClientParserStage | null;
+    }
   | { type: "CANCELLED"; requestId: string };
 
 export function isClientParserWorkerEvent(value: unknown): value is ClientParserWorkerEvent {
@@ -70,8 +78,10 @@ export function isClientParserWorkerEvent(value: unknown): value is ClientParser
     );
   if (event["type"] === "READY")
     return typeof event["wasmLoadMs"] === "number" && Number.isFinite(event["wasmLoadMs"]);
-  if (event["type"] === "COMPLETE")
+  if (event["type"] === "COMPLETE" || event["type"] === "PARTIAL")
     return Boolean(
+      envelopeStatus(event["envelope"]) ===
+        (event["type"] === "COMPLETE" ? "COMPLETE" : "PARTIAL") &&
       event["envelope"] &&
       typeof event["envelope"] === "object" &&
       !Array.isArray(event["envelope"]) &&
@@ -85,8 +95,28 @@ export function isClientParserWorkerEvent(value: unknown): value is ClientParser
       !Array.isArray(event["envelope"].manifest),
     );
   if (event["type"] === "ERROR")
-    return typeof event["code"] === "string" && CLIENT_WORKER_ERROR_CODES.has(event["code"]);
+    return (
+      typeof event["code"] === "string" &&
+      CLIENT_WORKER_ERROR_CODES.has(event["code"]) &&
+      (event["stage"] === undefined ||
+        event["stage"] === null ||
+        (typeof event["stage"] === "string" &&
+          CLIENT_PARSER_STAGES.includes(event["stage"] as ClientParserStage)))
+    );
   return event["type"] === "CANCELLED";
+}
+
+/** COMPLETE requires processingStatus COMPLETE with no failures; PARTIAL the opposite. */
+function envelopeStatus(envelope: unknown): "COMPLETE" | "PARTIAL" | null {
+  if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)) return null;
+  const result = (envelope as { result?: unknown }).result;
+  if (!result || typeof result !== "object" || Array.isArray(result)) return null;
+  const status = (result as { processingStatus?: unknown }).processingStatus;
+  const failures = (result as { failures?: unknown }).failures;
+  if (!Array.isArray(failures)) return null;
+  if (status === "COMPLETE" && failures.length === 0) return "COMPLETE";
+  if (status === "PARTIAL" && failures.length > 0) return "PARTIAL";
+  return null;
 }
 
 // Never forward arbitrary worker strings (which could contain private diagnostics).
@@ -118,6 +148,7 @@ const CLIENT_WORKER_ERROR_CODES: ReadonlySet<string> = new Set<ClientParserError
   "CLIENT_CONTRACT_MISMATCH",
   "CLIENT_PARSER_IDENTITY_MISMATCH",
   "CLIENT_RESULT_DIGEST_MISMATCH",
+  "CLIENT_PARSE_PARTIAL",
   "CLIENT_CANCELLED",
   "CLIENT_STALE_RESULT",
 ]);

@@ -50,6 +50,7 @@ function parserMock() {
       _other?: unknown[],
     ) => [{ event_name: "round_end", tick: 64 }],
     parseGrenades: (_file: Uint8Array) => [],
+    parseGrenadesColumns: (_file: Uint8Array) => ({ tick: [1] }),
     parseTicks: (...args: [Uint8Array, unknown[], Int32Array, unknown[], boolean]) => {
       if (args.length !== 5 || !Array.isArray(args[3]) || typeof args[4] !== "boolean")
         throw new Error("INVALID_WASM_TICK_SIGNATURE");
@@ -72,6 +73,14 @@ it("mock rejects a struct-of-arrays flag in the wantedPlayers position", () => {
 function result(): ClientParseResult {
   const value: ClientParseResult = {
     schemaVersion: CLIENT_PARSER_SCHEMA_VERSION,
+    processingStatus: "COMPLETE",
+    failures: [],
+    updatedFieldInventory: {
+      status: "AVAILABLE",
+      orderNormalization: "UTF16_CODE_UNIT_ASC",
+      semantics: "UPDATED_PROPERTY_NAMES",
+      fields: ["health"],
+    },
     parser: {
       name: CLIENT_PARSER_NAME,
       version: CLIENT_PARSER_VERSION,
@@ -137,6 +146,7 @@ function result(): ClientParseResult {
     },
     playerInventory: {
       status: "AVAILABLE",
+      identityAuthority: "SERVER",
       count: 1,
       players: [
         {
@@ -151,6 +161,7 @@ function result(): ClientParseResult {
     },
     eventDiscovery: {
       status: "AVAILABLE",
+      orderNormalization: "UTF16_CODE_UNIT_ASC",
       discoveredEventsRaw: ["round_end"],
       discoveredEventCount: 1,
       discoveredEventNamesInOrder: ["round_end"],
@@ -206,8 +217,8 @@ function result(): ClientParseResult {
     },
     roundEvidence: [],
     tickDomainEvidence: {
-      source: "header_probe",
-      provenance: "demoparser2.parseHeader+parseTicks",
+      source: "event_tick_probe",
+      provenance: "demoparser2.parseEvents+parseTicks",
       firstTick: 64,
       lastTick: 64,
       tickCount: 64,
@@ -420,11 +431,47 @@ describe("client parser compact contract", () => {
         }),
       ),
     ],
+    [
+      "pre-P1.1 updated-field semantics (F12)",
+      resign(
+        mutate((v) => {
+          (v.result.updatedFieldInventory as unknown as Record<string, unknown>)["semantics"] =
+            "WASM_RETURNS_GAME_EVENT_NAMES";
+        }),
+      ),
+    ],
+    [
+      "updated-field inventory equal to the event inventory (F12)",
+      resign(
+        mutate((v) => {
+          if (v.result.eventDiscovery.discoveredEventsRaw.length === 0)
+            throw new Error("fixture_events_missing");
+          v.result.updatedFieldInventory = {
+            ...v.result.updatedFieldInventory,
+            fields: [...v.result.eventDiscovery.discoveredEventsRaw],
+          };
+        }),
+      ),
+    ],
     ["missing result", { manifest: envelope().manifest }],
     ["wrong types", { result: "x", manifest: [] }],
   ])("rejects %s", (_name, value) =>
     expect(validateClientParserResult(value).accepted).toBe(false),
   );
+  it("accepts a re-signed result whose property inventory differs from the event inventory (F12 control)", () => {
+    const value = resign(
+      mutate((v) => {
+        v.result.updatedFieldInventory = {
+          ...v.result.updatedFieldInventory,
+          fields: ["CCSPlayerPawn.m_iHealth", "CCSPlayerPawn.m_vecOrigin"],
+        };
+      }),
+    );
+    expect(value.result.updatedFieldInventory.fields).not.toEqual(
+      value.result.eventDiscovery.discoveredEventsRaw,
+    );
+    expect(validateClientParserResult(value).accepted).toBe(true);
+  });
   it("rejects abusive nested objects", () => {
     let nested: Record<string, unknown> = {};
     const value = nested;
@@ -651,16 +698,29 @@ describe("client parser compact contract", () => {
     const surface = inspectRuntimeSurface({
       parseHeader() {},
       listGameEvents() {},
-      parseEvent() {},
+      listUpdatedFields() {},
+      parseEvents() {},
+      parseGrenadesColumns() {},
       parseTicks() {},
     });
     expect(surface.minimumReady).toBe(true);
     expect(surface.observedExports).toEqual([
       "listGameEvents",
-      "parseEvent",
+      "parseEvents",
+      "parseGrenadesColumns",
       "parseHeader",
       "parseTicks",
+      "listUpdatedFields",
     ]);
+    // The pre-P1.1 surface (one parseEvent per event, no columnar grenades) is not ready.
+    expect(
+      inspectRuntimeSurface({
+        parseHeader() {},
+        listGameEvents() {},
+        parseEvent() {},
+        parseTicks() {},
+      }).minimumReady,
+    ).toBe(false);
     expect(
       capabilitiesForSurface(surface).find((item) => item.id === "parsePlayerInfo"),
     ).toMatchObject({
@@ -718,6 +778,7 @@ describe("client parser compact contract", () => {
     );
     expect(inventory).toEqual({
       status: "AVAILABLE",
+      identityAuthority: "SERVER",
       count: 1,
       players: [
         {

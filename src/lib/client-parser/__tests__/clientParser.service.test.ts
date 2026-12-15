@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientParserService } from "../clientParser.service";
 import { CLIENT_DEMO_MAX_BYTES, CLIENT_PARSE_TIMEOUT_MS } from "../clientParser.types";
-import { fatalWasmErrorCode } from "../clientParser.errors";
+import { ClientParserPartialError, fatalWasmErrorCode } from "../clientParser.errors";
 import { isClientParserWorkerEvent } from "../clientParser.protocol";
 
 const hash = vi.hoisted(() => vi.fn());
@@ -64,6 +64,23 @@ describe("synthetic lifecycle mechanics, never DEM/parity proof", () => {
     const large = file();
     Object.defineProperty(large, "size", { value: CLIENT_DEMO_MAX_BYTES + 1 });
     await expect(service.parse(large)).rejects.toMatchObject({ code: "CLIENT_DEMO_TOO_LARGE" });
+  });
+  it("P2: admits one heavy parse per page; a second service is refused until the first settles", async () => {
+    const first = new ClientParserService();
+    const second = new ClientParserService();
+    const running = first.parse(file());
+    const firstAssertion = expect(running).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+    expect(SyntheticWorker.instances).toHaveLength(1);
+    await expect(second.parse(file())).rejects.toMatchObject({ code: "CLIENT_PARSER_BUSY" });
+    expect(SyntheticWorker.instances).toHaveLength(1);
+    first.cancel();
+    await firstAssertion;
+    const retry = second.parse(file());
+    const retryAssertion = expect(retry).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+    expect(SyntheticWorker.instances).toHaveLength(2);
+    second.cancel();
+    await retryAssertion;
+    expect(worker().terminate).toHaveBeenCalledOnce();
   });
   it("settles constructor failure and permits a fresh retry", async () => {
     vi.stubGlobal(
@@ -224,7 +241,9 @@ describe("synthetic lifecycle mechanics, never DEM/parity proof", () => {
   it("rejects premature completion and private error strings", async () => {
     const pending = new ClientParserService().parse(file());
     const assertion = expect(pending).rejects.toMatchObject({ code: "CLIENT_RESULT_INVALID" });
-    await worker().emit("COMPLETE", { envelope: { result: {}, manifest: {} } });
+    await worker().emit("COMPLETE", {
+      envelope: { result: { processingStatus: "COMPLETE", failures: [] }, manifest: {} },
+    });
     await assertion;
     expect(
       isClientParserWorkerEvent({ type: "ERROR", requestId: "x", code: "https://private.test" }),
@@ -241,5 +260,107 @@ describe("synthetic lifecycle mechanics, never DEM/parity proof", () => {
       "CLIENT_WASM_MEMORY_FAILURE",
     );
     expect(fatalWasmErrorCode(new Error("invalid input"))).toBeNull();
+  });
+});
+
+describe("P1.1 outcome delivery: PARTIAL, staged errors and cleanup", () => {
+  const partialEnvelope = () => ({
+    result: {
+      processingStatus: "PARTIAL",
+      failures: [
+        {
+          stage: "PARSING_EVENTS",
+          api: "parseEvents",
+          requirement: "EVENTS",
+          code: "CLIENT_PARSE_FAILED",
+          parserErrorKind: "EntityNotFound",
+          eventName: null,
+        },
+      ],
+    },
+    manifest: {},
+  });
+  const toParsing = async () => {
+    const pending = new ClientParserService().parse(file());
+    await worker().emit("READY", { wasmLoadMs: 1 });
+    await vi.advanceTimersByTimeAsync(0);
+    await flush();
+    expect(worker().postMessage.mock.calls.some(([command]) => command?.type === "PARSE")).toBe(
+      true,
+    );
+    // Wrapped: awaiting the bare promise would wait for the parse itself.
+    return { pending };
+  };
+
+  it("never resolves a PARTIAL result as success", async () => {
+    const { pending } = await toParsing();
+    const assertion = expect(pending).rejects.toBeInstanceOf(ClientParserPartialError);
+    await worker().emit("PARTIAL", { envelope: partialEnvelope() });
+    await assertion;
+    await expect(pending).rejects.toMatchObject({
+      code: "CLIENT_PARSE_PARTIAL",
+      envelope: { result: { processingStatus: "PARTIAL" } },
+    });
+    expect(worker().terminate).toHaveBeenCalledOnce();
+  });
+
+  it("refuses a COMPLETE event that carries a PARTIAL envelope", async () => {
+    expect(
+      isClientParserWorkerEvent({ type: "COMPLETE", requestId: "x", envelope: partialEnvelope() }),
+    ).toBe(false);
+    expect(
+      isClientParserWorkerEvent({
+        type: "PARTIAL",
+        requestId: "x",
+        envelope: { result: { processingStatus: "COMPLETE", failures: [] }, manifest: {} },
+      }),
+    ).toBe(false);
+    const { pending } = await toParsing();
+    const assertion = expect(pending).rejects.toMatchObject({ code: "CLIENT_WORKER_FAILED" });
+    await worker().emit("COMPLETE", { envelope: partialEnvelope() });
+    await assertion;
+  });
+
+  it("keeps the stage of a worker error, e.g. a WASM initialization failure", async () => {
+    const pending = new ClientParserService().parse(file());
+    const assertion = expect(pending).rejects.toMatchObject({
+      code: "CLIENT_WASM_INIT_FAILED",
+      stage: "LOADING_WASM",
+    });
+    await worker().emit("ERROR", { code: "CLIENT_WASM_INIT_FAILED", stage: "LOADING_WASM" });
+    await assertion;
+    expect(
+      isClientParserWorkerEvent({
+        type: "ERROR",
+        requestId: "x",
+        code: "CLIENT_PARSE_FAILED",
+        stage: "/private",
+      }),
+    ).toBe(false);
+  });
+
+  it("settles and releases ownership even when Worker.terminate throws", async () => {
+    const service = new ClientParserService();
+    const pending = service.parse(file());
+    worker().terminate.mockImplementation(() => {
+      throw new Error("terminate failed");
+    });
+    const assertion = expect(pending).rejects.toMatchObject({ code: "CLIENT_PARSE_FAILED" });
+    await worker().emit("ERROR", { code: "CLIENT_PARSE_FAILED" });
+    await assertion;
+    expect(worker().onmessage).toBeNull();
+    // Ownership was released: a new parse starts a new Worker.
+    const retry = service.parse(file());
+    expect(SyntheticWorker.instances).toHaveLength(2);
+    service.cancel();
+    await expect(retry).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+  });
+
+  it("keeps cancellation distinct from failure", async () => {
+    const service = new ClientParserService();
+    const pending = service.parse(file());
+    service.cancel();
+    await expect(pending).rejects.toMatchObject({ code: "CLIENT_CANCELLED" });
+    expect(worker().terminate).toHaveBeenCalledOnce();
   });
 });
