@@ -25,17 +25,14 @@ describe("prepareDemoBytes (shared by every adapter)", () => {
 
   it("decompresses bzip2 (Steam) and gzip, by content not by name", async () => {
     // SIMULATED synthetic demo in Valve's bzip2 container (the old bz2 vectors are not CS2-shaped).
-    const sim = JSON.parse(
-      readFileSync(
-        new URL("../../../test-fixtures/simulated-containers.json", import.meta.url),
-        "utf8",
-      ),
-    ) as { size: number; positive: Record<string, string> };
+    const dir = new URL("../../../test-fixtures/simulated/", import.meta.url);
+    const sim = JSON.parse(readFileSync(new URL("manifest.json", dir), "utf8")) as {
+      size: number;
+      positive: Record<string, string>;
+    };
     const bz = await prepareDemoBytes(
-      Uint8Array.from(Buffer.from(sim.positive["steam_bz2"]!, "base64")),
-      {
-        bunzip,
-      },
+      new Uint8Array(readFileSync(new URL(sim.positive["steam_bz2"]!, dir))),
+      { bunzip },
     );
     expect(bz.container).toBe("bzip2");
     expect(bz.chunks.reduce((n, c) => n + c.length, 0)).toBe(sim.size);

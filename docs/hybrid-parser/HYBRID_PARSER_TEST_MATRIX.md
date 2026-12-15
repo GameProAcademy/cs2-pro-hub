@@ -10,7 +10,7 @@
 | Suite completa `vitest run`                    | 4641 passaram, 2 falharam | as 2 falhas também acontecem sem a mudança local: `r25NoPersonalEmails` (timeout de 30 s neste ambiente) e `uploadLifecycleConcurrency` (`initdb` ausente, exit 127) |
 | `tsc --noEmit`, `eslint`                       | limpos                    | 0 erros (125 avisos preexistentes)                                                                                                                                   |
 
-Fixtures: `src/test-fixtures/simulated-containers.json`, gerado por `scripts/hybrid-parser/make_simulated_containers.py` (determinístico; o SHA do JSON regenerado foi igual nas duas execuções). O gerador TS e o Python produzem a mesma demo byte a byte (teste).
+Fixtures: `src/test-fixtures/simulated/` (um arquivo binário por caso + `manifest.json`), gerados por `scripts/hybrid-parser/make_simulated_containers.py` (determinístico). Arquivos binários, e não base64 em JSON: a primeira versão em base64 fez o `git grep` do teste R-25 levar 36,7 s só no fixture (timeout de 30 s no CI run 49447701444); com binários o `git grep -I` os ignora. O gerador TS e o Python produzem a mesma demo byte a byte (teste).
 
 ## Equivalência entre contêineres
 

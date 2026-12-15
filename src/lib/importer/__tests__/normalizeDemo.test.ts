@@ -1,6 +1,6 @@
 /**
  * HYBRID PARSER INTEGRATION 1.0 — Phase 1 (normalizer) + Phase 2 (SIMULATED platform homologation).
- * Every fixture here is SIMULATED (src/test-fixtures/simulated-containers.json): synthetic CS2-shaped
+ * Every fixture here is SIMULATED (src/test-fixtures/simulated/): synthetic CS2-shaped
  * bytes wrapped in the real container formats. No real or private demo is used.
  */
 import { readFileSync } from "node:fs";
@@ -18,19 +18,16 @@ import {
   NORMALIZER_VERSION,
 } from "../normalizeDemo";
 
-const FX = JSON.parse(
-  readFileSync(
-    new URL("../../../test-fixtures/simulated-containers.json", import.meta.url),
-    "utf8",
-  ),
-) as {
+const DIR = new URL("../../../test-fixtures/simulated/", import.meta.url);
+const FX = JSON.parse(readFileSync(new URL("manifest.json", DIR), "utf8")) as {
   size: number;
   sha256: string;
   positive: Record<string, string>;
   negative: Record<string, [string, string]>;
   known_gaps: Record<string, string>;
 };
-const bytes = (b64: string) => Uint8Array.from(Buffer.from(b64, "base64"));
+/** Reads a SIMULATED case file named in the manifest. */
+const bytes = (file: string) => new Uint8Array(readFileSync(new URL(file, DIR)));
 const bunzip = (b: Uint8Array, _p: (f: number) => void, max: number) =>
   bunzip2(b, { maxOutputBytes: max });
 const join = (chunks: Uint8Array[]) => Buffer.concat(chunks.map((c) => Buffer.from(c)));
@@ -67,8 +64,8 @@ describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
 
   it.each(Object.entries(FX.negative))(
     "refuses %s with a typed error",
-    async (_key, [b64, codes]) => {
-      const err = await normalizeDemo(bytes(b64), { bunzip }).catch((e: unknown) => e);
+    async (_key, [file, codes]) => {
+      const err = await normalizeDemo(bytes(file), { bunzip }).catch((e: unknown) => e);
       expect(err).toBeInstanceOf(NormalizeError);
       expect(codes.split("|")).toContain((err as NormalizeError).code);
       // Structured, never carries the payload.

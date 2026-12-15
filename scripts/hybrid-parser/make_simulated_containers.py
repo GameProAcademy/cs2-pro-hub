@@ -4,10 +4,12 @@
 Rebuilds src/test-fixtures/syntheticDemo.ts byte-for-byte (same xorshift32) and wraps the SAME
 synthetic demo in the three platform containers (Steam .dem.bz2, FACEIT .dem.zst, gzip) plus the
 negative cases. No real or private demo is read. Output is deterministic:
-  python3 scripts/hybrid-parser/make_simulated_containers.py > src/test-fixtures/simulated-containers.json
+  python3 scripts/hybrid-parser/make_simulated_containers.py src/test-fixtures/simulated
+Each case is written as its own raw file (`<name>.bin`) plus one `manifest.json`. Raw files, not
+base64 in JSON: long base64 lines make the repository-wide `git grep` e-mail scan (R-25) quadratic.
 Requires: python3 stdlib + `zstandard` (pip) for the FACEIT container.
 """
-import base64, bz2, gzip, hashlib, io, json, struct, sys
+import bz2, gzip, hashlib, io, json, os, struct, sys
 
 import zstandard
 
@@ -38,8 +40,19 @@ def zst(b, **kw):
     return zstandard.ZstdCompressor(level=3, write_content_size=True, **kw).compress(b)
 
 
-def b64(b):
-    return base64.b64encode(b).decode()
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+for f in os.listdir(OUT):
+    os.remove(os.path.join(OUT, f))
+
+
+def b64(b, _n=[0]):
+    """Writes the case to its own file and returns the file name (kept as `b64` for a small diff)."""
+    _n[0] += 1
+    name = f"case{_n[0]:02d}.bin"
+    with open(os.path.join(OUT, name), "wb") as fh:
+        fh.write(b)
+    return name
 
 
 demo = synthetic_demo()
@@ -83,7 +96,7 @@ doc = {
         "html_login": [b64(b"\xef\xbb\xbf  \n<!DOCTYPE html><html><body>Sign in</body></html>"), "HTML_RESPONSE"],
         "json_error": [b64(b'{"error":"AccessDenied"}'), "HTML_RESPONSE"],
         "xml_s3_error": [b64(b'<?xml version="1.0"?><Error><Code>NoSuchKey</Code></Error>'), "HTML_RESPONSE"],
-        "empty": ["", "EMPTY_FILE"],
+        "empty": [b64(b""), "EMPTY_FILE"],
         "random": [b64(bytes(range(7, 200))), "NOT_A_CS2_DEMO"],
     },
     # PROVEN GAP (documented in UNIVERSAL_DEMO_NORMALIZER.md): fzstd 0.1.1 skips the optional zstd
@@ -93,5 +106,6 @@ doc = {
         "zst_corrupt_payload_undetected": b64(bytes(zs_corrupt)),
     },
 }
-json.dump(doc, sys.stdout, indent=1, sort_keys=True)
-sys.stdout.write("\n")
+with open(os.path.join(OUT, "manifest.json"), "w") as fh:
+    json.dump(doc, fh, indent=2, sort_keys=True)
+    fh.write("\n")
