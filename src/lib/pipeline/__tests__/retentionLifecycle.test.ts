@@ -214,7 +214,9 @@ describe("demo-retention-v2 (6 h after successful processing) U-Z", () => {
   });
 
   it("Z0 widens the policy-version check to v2 while keeping v1 rows valid, atomically", () => {
-    expect(v2Code).toContain("retention_policy_version IN ('demo-retention-v1', 'demo-retention-v2')");
+    expect(v2Code).toContain(
+      "retention_policy_version IN ('demo-retention-v1', 'demo-retention-v2')",
+    );
     expect(v2Code.trimStart().startsWith("BEGIN;")).toBe(true);
     expect(v2Code.trimEnd().endsWith("COMMIT;")).toBe(true);
   });
