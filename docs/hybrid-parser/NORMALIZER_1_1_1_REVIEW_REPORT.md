@@ -1,3 +1,5 @@
+> Superado pelo relatório final do PR: `NORMALIZER_1_1_2_RELEASE_READINESS.md` (este fica como histórico da revisão 1.1.1).
+
 # Universal Demo Normalizer 1.1.1 — Revisão: varredura zstd cancelável e limites de recursos
 
 Data: 2026-12-15 (America/Sao_Paulo). Branch `hardening/normalizer-1-1-1`, base `main` `3424de4fc4eb` (1.1 = #644 `ea1d1caf`, publicado `75ee3219`).
