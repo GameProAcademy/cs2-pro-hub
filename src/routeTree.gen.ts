@@ -94,6 +94,7 @@ import { Route as ApiPublicParserAttestationRuntimeRouteImport } from './routes/
 import { Route as ApiPublicPipelineCronRouteImport } from './routes/api/public/pipeline-cron'
 import { Route as ApiPublicPredemManagedSnapshotRouteImport } from './routes/api/public/predem-managed-snapshot'
 import { Route as ApiPublicTeamRetentionCronRouteImport } from './routes/api/public/team-retention-cron'
+import { Route as ApiPublicStorageTransferR2RouteImport } from './routes/api/public/storage-transfer-r2'
 import { Route as TeamInviteTokenRouteImport } from './routes/team.invite.$token'
 import { Route as AuthenticatedAdminUsersUserIdRouteImport } from './routes/_authenticated/admin/users_.$userId'
 import { Route as AuthenticatedTeamLabIndexRouteImport } from './routes/_authenticated/team.lab.index'
@@ -560,6 +561,12 @@ const ApiPublicTeamRetentionCronRoute =
     path: '/api/public/team-retention-cron',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicStorageTransferR2Route =
+  ApiPublicStorageTransferR2RouteImport.update({
+    id: '/api/public/storage-transfer-r2',
+    path: '/api/public/storage-transfer-r2',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TeamInviteTokenRoute = TeamInviteTokenRouteImport.update({
   id: '/team/invite/$token',
   path: '/team/invite/$token',
@@ -690,6 +697,7 @@ export interface FileRoutesByFullPath {
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
   '/api/public/team-retention-cron': typeof ApiPublicTeamRetentionCronRoute
+  '/api/public/storage-transfer-r2': typeof ApiPublicStorageTransferR2Route
   '/team/invite/$token': typeof TeamInviteTokenRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/team/': typeof AuthenticatedTeamIndexRoute
@@ -783,6 +791,7 @@ export interface FileRoutesByTo {
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
   '/api/public/team-retention-cron': typeof ApiPublicTeamRetentionCronRoute
+  '/api/public/storage-transfer-r2': typeof ApiPublicStorageTransferR2Route
   '/team/invite/$token': typeof TeamInviteTokenRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/team': typeof AuthenticatedTeamIndexRoute
@@ -879,6 +888,7 @@ export interface FileRoutesById {
   '/api/public/pipeline-cron': typeof ApiPublicPipelineCronRoute
   '/api/public/predem-managed-snapshot': typeof ApiPublicPredemManagedSnapshotRoute
   '/api/public/team-retention-cron': typeof ApiPublicTeamRetentionCronRoute
+  '/api/public/storage-transfer-r2': typeof ApiPublicStorageTransferR2Route
   '/team/invite/$token': typeof TeamInviteTokenRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/team/': typeof AuthenticatedTeamIndexRoute
@@ -975,6 +985,7 @@ export interface FileRouteTypes {
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
     | '/api/public/team-retention-cron'
+    | '/api/public/storage-transfer-r2'
     | '/team/invite/$token'
     | '/admin/'
     | '/team/'
@@ -1068,6 +1079,7 @@ export interface FileRouteTypes {
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
     | '/api/public/team-retention-cron'
+    | '/api/public/storage-transfer-r2'
     | '/team/invite/$token'
     | '/admin'
     | '/team'
@@ -1163,6 +1175,7 @@ export interface FileRouteTypes {
     | '/api/public/pipeline-cron'
     | '/api/public/predem-managed-snapshot'
     | '/api/public/team-retention-cron'
+    | '/api/public/storage-transfer-r2'
     | '/team/invite/$token'
     | '/_authenticated/admin/'
     | '/_authenticated/team/'
@@ -1208,6 +1221,7 @@ export interface RootRouteChildren {
   ApiPublicPipelineCronRoute: typeof ApiPublicPipelineCronRoute
   ApiPublicPredemManagedSnapshotRoute: typeof ApiPublicPredemManagedSnapshotRoute
   ApiPublicTeamRetentionCronRoute: typeof ApiPublicTeamRetentionCronRoute
+  ApiPublicStorageTransferR2Route: typeof ApiPublicStorageTransferR2Route
   TeamInviteTokenRoute: typeof TeamInviteTokenRoute
   ApiInternalH3e9PreflightRoute: typeof ApiInternalH3e9PreflightRoute
   ApiPublicPipelineWorkerActionRoute: typeof ApiPublicPipelineWorkerActionRoute
@@ -1812,6 +1826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTeamRetentionCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/storage-transfer-r2': {
+      id: '/api/public/storage-transfer-r2'
+      path: '/api/public/storage-transfer-r2'
+      fullPath: '/api/public/storage-transfer-r2'
+      preLoaderRoute: typeof ApiPublicStorageTransferR2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/team/invite/$token': {
       id: '/team/invite/$token'
       path: '/team/invite/$token'
@@ -2040,6 +2061,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPipelineCronRoute: ApiPublicPipelineCronRoute,
   ApiPublicPredemManagedSnapshotRoute: ApiPublicPredemManagedSnapshotRoute,
   ApiPublicTeamRetentionCronRoute: ApiPublicTeamRetentionCronRoute,
+  ApiPublicStorageTransferR2Route: ApiPublicStorageTransferR2Route,
   TeamInviteTokenRoute: TeamInviteTokenRoute,
   ApiInternalH3e9PreflightRoute: ApiInternalH3e9PreflightRoute,
   ApiPublicPipelineWorkerActionRoute: ApiPublicPipelineWorkerActionRoute,
