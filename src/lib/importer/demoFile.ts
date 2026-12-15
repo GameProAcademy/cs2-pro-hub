@@ -23,12 +23,12 @@ export type DemoFileErrorCode =
   | "OUTPUT_TOO_LARGE"
   /** A safety limit other than size: zstd frames, window size or decode work. */
   | "LIMIT_EXCEEDED"
-  /** 1.1.1: truncated, checksum/CRC/content-size mismatch, undecodable container. */
+  /** 1.1.2: truncated, checksum/CRC/content-size mismatch, undecodable container. */
   | "DEMO_CORRUPTED"
-  /** Kept for compatibility; normalizeDemo reports corruption as DEMO_CORRUPTED since 1.1.1. */
+  /** Kept for compatibility; normalizeDemo reports corruption as DEMO_CORRUPTED since 1.1.2. */
   | "DECOMPRESSION_FAILED"
   | "DECODE_CANCELLED"
-  /** 1.1.1: the normalizer time budget ran out (was DECOMPRESSION_FAILED). */
+  /** 1.1.2: the normalizer time budget ran out (was DECOMPRESSION_FAILED). */
   | "DEMO_TIMEOUT";
 
 export class DemoFileError extends Error {

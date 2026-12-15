@@ -3,7 +3,7 @@
 import { decodeZstd, ZstdDecodeError } from "./zstdDecode";
 
 self.onmessage = async (event: MessageEvent<{ input: ArrayBuffer; maxOutputBytes: number }>) => {
-  // 1.1.1: tell the page the Worker runs, so a later crash is never retried in-thread.
+  // 1.1.2: tell the page the Worker runs, so a later crash is never retried in-thread.
   self.postMessage({ type: "started" });
   try {
     const out = await decodeZstd(new Uint8Array(event.data.input), {

@@ -28,7 +28,12 @@ import { DemoFileError, gunzip } from "./demoFile";
 import type { ZstdIntegrity } from "./zstdDecode";
 import { decompressZstd } from "./zstdWorker";
 
-export const NORMALIZER_VERSION = "1.1.1";
+/**
+ * Version of the code that actually runs (returned in every result; not persisted anywhere).
+ * 1.0.0 #642 · 1.1.0 #644 (published) · 1.1.1 = PR #646 review commits (never released) ·
+ * 1.1.2 = PR #646 final: 1.1.1 + error categories, Worker "started", zstd window/work limits.
+ */
+export const NORMALIZER_VERSION = "1.1.2";
 
 /**
  * Compressed inputs above this are refused before decoding. Real CS2 demos barely compress, so a
@@ -356,7 +361,7 @@ export async function normalizeDemo(
 }
 
 /**
- * Maps a normalizer error to the adapter-facing code (NORMALIZER 1.1.1). Five user-facing
+ * Maps a normalizer error to the adapter-facing code (NORMALIZER 1.1.2). Five user-facing
  * categories (see `demoErrorCategory` in demoFile.ts): corrupted, unsupported, safety limit,
  * cancelled, timeout. The precise normalizer code (and the decoder's own code, if any) is kept in
  * `detail` for diagnostics; neither ever carries file content, paths or stack traces.

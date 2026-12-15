@@ -1,5 +1,5 @@
 /**
- * NORMALIZER 1.1.1 — every decoder / normalizer failure reaches the import UIs as one of five
+ * NORMALIZER 1.1.2 — every decoder / normalizer failure reaches the import UIs as one of five
  * categories (corrupted, unsupported, safety limit, cancelled, timeout), keeps its technical code
  * in `detail`, and never carries file content. Inputs are synthetic.
  */

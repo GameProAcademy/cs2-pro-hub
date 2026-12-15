@@ -6,7 +6,7 @@ import { bunzip2, Bunzip2Error } from "./bunzip2";
 
 self.onmessage = async (event: MessageEvent<{ input: ArrayBuffer; maxOutputBytes: number }>) => {
   const total = event.data.input.byteLength || 1;
-  // 1.1.1: tell the page the Worker runs, so a later crash is never retried in-thread.
+  // 1.1.2: tell the page the Worker runs, so a later crash is never retried in-thread.
   self.postMessage({ type: "started" });
   try {
     const chunks = await bunzip2(new Uint8Array(event.data.input), {

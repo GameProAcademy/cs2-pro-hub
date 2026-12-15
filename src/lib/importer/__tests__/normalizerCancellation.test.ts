@@ -169,7 +169,7 @@ describe("zstd / bzip2 — Worker path is terminated", () => {
     expect(w.terminated).toBe(1);
   });
 
-  it("1.1.1: a Worker that started and then crashed is NOT retried in-thread", async () => {
+  it("1.1.2: a Worker that started and then crashed is NOT retried in-thread", async () => {
     const input = file(FX.positive["faceit_zst_checksum"]!); // would decode fine in-thread
     for (const [label, crashAfterStart] of [
       ["crash before 'started'", false],

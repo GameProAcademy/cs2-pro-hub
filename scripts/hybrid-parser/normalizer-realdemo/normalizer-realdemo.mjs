@@ -1705,7 +1705,7 @@ async function decompressZstd(input, call) {
 }
 
 // ../../../src/lib/importer/normalizeDemo.ts
-var NORMALIZER_VERSION = "1.1.1";
+var NORMALIZER_VERSION = "1.1.2";
 var MAX_COMPRESSED_BYTES = MAX_DEMO_SIZE_BYTES;
 var MAX_EXPANSION_RATIO = 16;
 var NORMALIZE_TIMEOUT_MS = 18e4;
