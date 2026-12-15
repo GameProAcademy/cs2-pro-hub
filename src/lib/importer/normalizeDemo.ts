@@ -28,10 +28,17 @@ import { DemoFileError, gunzip, unzstd } from "./demoFile";
 
 export const NORMALIZER_VERSION = "1.0.0";
 
-/** Compressed inputs above this are refused before decoding (largest observed bz2/zst ≈ 150 MiB). */
-export const MAX_COMPRESSED_BYTES = 768 * 1024 * 1024;
-/** CS2 demos compress ≈ 2.5–6×; 40× leaves headroom yet stops zero-filled bombs early. */
-export const MAX_EXPANSION_RATIO = 40;
+/**
+ * Compressed inputs above this are refused before decoding. Real CS2 demos barely compress, so a
+ * valid compressed demo is never larger than the largest accepted `.dem`.
+ */
+export const MAX_COMPRESSED_BYTES = MAX_DEMO_SIZE_BYTES;
+/**
+ * Measured on the public demoparser2 test demo (60.6 MB): bzip2 -9 1.29×, zstd -3 1.25×,
+ * zstd -19 1.44×, gzip -9 1.24× (docs/hybrid-parser/UNIVERSAL_DEMO_NORMALIZER.md). 16× leaves an
+ * order of magnitude of headroom and still stops zero-filled bombs after a few MiB of output.
+ */
+export const MAX_EXPANSION_RATIO = 16;
 export const NORMALIZE_TIMEOUT_MS = 180_000;
 
 export type SourceFormat = "dem" | "bzip2" | "zstd" | "gzip";

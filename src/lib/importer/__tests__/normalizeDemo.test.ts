@@ -10,7 +10,13 @@ import { bunzip2 } from "@/lib/steam/autoimport/bunzip2";
 import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 
 import { prepareDemoBytes } from "../demoFile";
-import { detectFormat, normalizeDemo, NormalizeError, NORMALIZER_VERSION } from "../normalizeDemo";
+import {
+  detectFormat,
+  MAX_EXPANSION_RATIO,
+  normalizeDemo,
+  NormalizeError,
+  NORMALIZER_VERSION,
+} from "../normalizeDemo";
 
 const FX = JSON.parse(
   readFileSync(
@@ -105,7 +111,7 @@ describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
         },
       }),
     ).rejects.toMatchObject({ code: "EXPANSION_RATIO_EXCEEDED" });
-    expect(seen).toEqual([bomb.length * 40]);
+    expect(seen).toEqual([bomb.length * MAX_EXPANSION_RATIO]);
   });
 
   it("times out and cancels with typed errors", async () => {
