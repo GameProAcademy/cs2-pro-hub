@@ -48,6 +48,17 @@ function zstdRawFrame(payload: Uint8Array, blockSize = 128 * 1024): Uint8Array {
   return out;
 }
 
+function manyBlocksFrame(demo: Uint8Array, empty: number): Uint8Array {
+  const out = new Uint8Array(6 + 3 + demo.length + empty * 3);
+  out.set([0x28, 0xb5, 0x2f, 0xfd, 0x00, 0x58]);
+  const h0 = demo.length << 3; // raw, not last
+  out.set([h0 & 0xff, (h0 >> 8) & 0xff, (h0 >> 16) & 0xff], 6);
+  out.set(demo, 9);
+  // empty raw blocks are all-zero headers; only the last one carries the last-block bit
+  out[out.length - 3] = 1;
+  return out;
+}
+
 async function main() {
   const m = await (await fetch("./fixtures/manifest.json")).json();
   // 1. every positive fixture through the real Workers / streams
@@ -89,6 +100,9 @@ async function main() {
   //    run.mjs correlates the MARKs with Worker "close" events and Chrome CPU time.
   const probes: Array<[string, Uint8Array]> = [
     ["zstd", zstdRawFrame(syntheticDemo(64 * 1024 * 1024))],
+    // 1.1.1: one 96 KiB raw block with the demo + 16 M empty raw blocks (48 MB of block
+    // headers): most of the time is the frame scan, so cancel/timeout land inside it.
+    ["zstd-scan", manyBlocksFrame(syntheticDemo(96 * 1024), 16_000_000)],
     ["bzip2", await get("../large.dem.bz2")],
   ];
   for (const [kind, big] of probes) {

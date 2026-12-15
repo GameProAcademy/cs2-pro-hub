@@ -115,7 +115,9 @@ describe("zstd — in-thread (no Worker) decode really stops", () => {
       },
     });
     clearInterval(iv);
-    expect(out.slicesDecoded).toBe(Math.ceil(z.length / (1 << 20)));
+    // 1.1.1: pieces end on block boundaries (≥ 1 MiB of input each), so 16 or 17 for 16 MiB.
+    expect(out.slicesDecoded).toBeGreaterThanOrEqual(Math.floor(z.length / (1 << 20)));
+    expect(out.slicesDecoded).toBeLessThanOrEqual(Math.ceil(z.length / (1 << 20)));
     expect(ticksBeforeDone).toBeGreaterThan(0);
   });
 });

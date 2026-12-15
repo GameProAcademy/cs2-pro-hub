@@ -23,3 +23,12 @@ Atualizado: 2026-12-14. Branch `feat/hybrid-parser-integration-1-0`. Relatório:
 | Relatório   | `docs/hybrid-parser/NORMALIZER_1_1_HARDENING_REPORT.md`                                                                                      |
 | Inalterados | Server Parser 2.0, extensão, Browser Parser, shadow, banco, Railway                                                                          |
 | Pendente    | demo FACEIT real (checksum presente?), Edge/Chrome físicos                                                                                   |
+
+## Normalizer 1.1.1 (revisão) — 2026-12-15
+
+| Item      | Valor                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------- |
+| Branch    | `hardening/normalizer-1-1-1` (base `3424de4fc4eb`)                                                                   |
+| Entregue  | varredura zstd cancelável; excedente limitado a 4 MiB + 1 bloco; pré-recusa por cabeçalho; saída em buffers de 1 MiB |
+| Relatório | `docs/hybrid-parser/NORMALIZER_1_1_1_REVIEW_REPORT.md`                                                               |
+| Produção  | não alterada; segue `75ee3219` (1.1) até a revisão do PR                                                             |

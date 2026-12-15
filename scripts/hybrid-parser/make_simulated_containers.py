@@ -89,6 +89,8 @@ bz_corrupt[len(bz) // 2] ^= 0xFF
 zs_corrupt = bytearray(zs)
 zs_corrupt[len(zs) // 2] ^= 0xFF
 bomb = b"PBDEMS2\x00" + b"\x00" * (8 * 1024 * 1024)
+_pat = b"".join(hashlib.sha256(bytes([i])).digest() for i in range(31))
+cbomb = b"PBDEMS2\x00" + _pat * (64 * 1024 * 1024 // len(_pat))
 truncated_dem = demo[: SIZE - 4096]  # header offsets now point past the end
 
 doc = {
@@ -129,6 +131,10 @@ doc = {
         "bz2_bomb": [b64(bz2.compress(bomb, 9)), "EXPANSION_RATIO_EXCEEDED"],
         "zst_bomb": [b64(zst(bomb)), "EXPANSION_RATIO_EXCEEDED"],
         "gz_bomb": [b64(gz(bomb)), "EXPANSION_RATIO_EXCEEDED"],
+        # 1.1.1: compressed-block bombs (a repeated 992-byte pattern, 64 MiB): zstd emits
+        # compressed blocks, not RLE, so only the bounded-piece decode can stop them.
+        "zst_compressed_bomb_no_fcs": [b64(zstandard.ZstdCompressor(level=3, write_checksum=True, write_content_size=False).compress(cbomb)), "EXPANSION_RATIO_EXCEEDED"],
+        "zst_compressed_bomb_fcs": [b64(zstandard.ZstdCompressor(level=3, write_checksum=True).compress(cbomb)), "EXPANSION_RATIO_EXCEEDED"],
         "dem_truncated": [b64(truncated_dem), "TRUNCATED_DEMO"],
         "dem_too_small": [b64(demo[:16] + b"\x00" * 1000), "DEMO_TOO_SMALL|TRUNCATED_DEMO"],
         "bz2_not_demo": [b64(bz2.compress(b"".join(hashlib.sha256(str(i).encode()).hexdigest().encode() for i in range(3000)), 9)), "NOT_A_CS2_DEMO"],

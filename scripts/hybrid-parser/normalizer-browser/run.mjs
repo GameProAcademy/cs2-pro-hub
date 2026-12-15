@@ -125,7 +125,7 @@ server.close();
 // cancel/timeout rejection, and how long the Worker lived after the rejection.
 const mark = (n) => lifecycle.find((l) => l.ev === "mark" && l.name === n);
 const cancellation = [];
-for (const kind of ["zstd", "bzip2"]) {
+for (const kind of ["zstd", "zstd-scan", "bzip2"]) {
   const cs = mark(`${kind}-control-start`),
     cd = mark(`${kind}-control-done`);
   const control = { cpuMs: cd.chromeCpuMs - cs.chromeCpuMs, wallMs: cd.t - cs.t };

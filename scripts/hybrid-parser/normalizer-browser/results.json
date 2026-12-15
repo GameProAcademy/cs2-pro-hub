@@ -1,171 +1,211 @@
 {
   "browser": "Chromium 158.0.8127.107 (headless)",
-  "date": "2026-12-15T04:29:05.220Z",
+  "date": "2026-12-15T06:05:23.832Z",
   "inputs": "SIMULATED fixtures + synthetic 64 MiB demo (no real or private demo)",
   "workers": {
-    "created": 27,
-    "closed": 27,
+    "created": 32,
+    "closed": 32,
     "allClosed": true,
     "lifecycle": [
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 128
+        "t": 92
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 160
+        "t": 125
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 188
+        "t": 150
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 216
+        "t": 170
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 224
+        "t": 181
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 246
+        "t": 207
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 262
+        "t": 209
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 288
+        "t": 229
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 299
+        "t": 234
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 324
+        "t": 256
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 331
+        "t": 264
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 354
+        "t": 283
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 362
+        "t": 289
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 384
-      },
-      {
-        "ev": "created",
-        "name": "bunzip2.worker.js",
-        "t": 402
-      },
-      {
-        "ev": "closed",
-        "name": "bunzip2.worker.js",
-        "t": 428
+        "t": 308
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 439
+        "t": 325
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 465
+        "t": 349
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 475
+        "t": 360
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 489
+        "t": 386
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 499
+        "t": 395
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 522
+        "t": 407
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 532
+        "t": 413
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 561
+        "t": 435
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 571
+        "t": 442
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 581
+        "t": 470
       },
       {
         "ev": "created",
-        "name": "zstd.worker.js",
-        "t": 632
+        "name": "bunzip2.worker.js",
+        "t": 476
       },
       {
         "ev": "closed",
-        "name": "zstd.worker.js",
-        "t": 664
-      },
-      {
-        "ev": "created",
-        "name": "zstd.worker.js",
-        "t": 673
-      },
-      {
-        "ev": "closed",
-        "name": "zstd.worker.js",
-        "t": 696
+        "name": "bunzip2.worker.js",
+        "t": 486
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 704
+        "t": 529
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 712
+        "t": 537
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 543
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 563
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 569
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 578
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 584
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 603
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 610
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 618
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 624
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 702
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 710
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 718
       },
       {
         "ev": "created",
@@ -175,203 +215,261 @@
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 745
+        "t": 730
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 756
+        "t": 735
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 763
+        "t": 741
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 769
+        "t": 749
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 776
-      },
-      {
-        "ev": "created",
-        "name": "zstd.worker.js",
-        "t": 782
-      },
-      {
-        "ev": "closed",
-        "name": "zstd.worker.js",
-        "t": 786
-      },
-      {
-        "ev": "created",
-        "name": "zstd.worker.js",
-        "t": 794
-      },
-      {
-        "ev": "closed",
-        "name": "zstd.worker.js",
-        "t": 836
+        "t": 788
       },
       {
         "ev": "mark",
         "name": "zstd-control-start",
-        "t": 2727,
-        "chromeCpuMs": 4410
+        "t": 2596,
+        "chromeCpuMs": 4080
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 2770
-      },
-      {
-        "ev": "closed",
-        "name": "zstd.worker.js",
-        "t": 4659
+        "t": 2642
       },
       {
         "ev": "mark",
         "name": "zstd-control-done",
-        "t": 4660,
-        "chromeCpuMs": 6460
+        "t": 4282,
+        "chromeCpuMs": 5850
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 4283
       },
       {
         "ev": "mark",
         "name": "zstd-cancel-start",
-        "t": 5164,
-        "chromeCpuMs": 6500
+        "t": 4782,
+        "chromeCpuMs": 5860
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 5210
+        "t": 4823
       },
       {
         "ev": "mark",
         "name": "zstd-cancel-rejected",
-        "t": 5356,
-        "chromeCpuMs": 6730
+        "t": 4967,
+        "chromeCpuMs": 6080
       },
       {
         "ev": "closed",
         "name": "zstd.worker.js",
-        "t": 5366
+        "t": 4977
       },
       {
         "ev": "mark",
         "name": "zstd-cancel-quiet-end",
-        "t": 6856,
-        "chromeCpuMs": 6800
+        "t": 6470,
+        "chromeCpuMs": 6150
       },
       {
         "ev": "mark",
         "name": "zstd-timeout-start",
-        "t": 6858,
-        "chromeCpuMs": 6810
+        "t": 6471,
+        "chromeCpuMs": 6160
       },
       {
         "ev": "created",
         "name": "zstd.worker.js",
-        "t": 6905
-      },
-      {
-        "ev": "closed",
-        "name": "zstd.worker.js",
-        "t": 7008
+        "t": 6507
       },
       {
         "ev": "mark",
         "name": "zstd-timeout-rejected",
-        "t": 7009,
-        "chromeCpuMs": 6990
+        "t": 6618,
+        "chromeCpuMs": 6320
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 6628
       },
       {
         "ev": "mark",
         "name": "zstd-timeout-quiet-end",
-        "t": 8512,
-        "chromeCpuMs": 7050
+        "t": 8119,
+        "chromeCpuMs": 6360
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-control-start",
+        "t": 8120,
+        "chromeCpuMs": 6360
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 8151
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-control-done",
+        "t": 11198,
+        "chromeCpuMs": 9660
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 11201
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-cancel-start",
+        "t": 11695,
+        "chromeCpuMs": 9730
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 11725
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-cancel-rejected",
+        "t": 11869,
+        "chromeCpuMs": 9930
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 11872
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-cancel-quiet-end",
+        "t": 13370,
+        "chromeCpuMs": 9970
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-timeout-start",
+        "t": 13371,
+        "chromeCpuMs": 9970
+      },
+      {
+        "ev": "created",
+        "name": "zstd.worker.js",
+        "t": 13394
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-timeout-rejected",
+        "t": 13520,
+        "chromeCpuMs": 10150
+      },
+      {
+        "ev": "closed",
+        "name": "zstd.worker.js",
+        "t": 13522
+      },
+      {
+        "ev": "mark",
+        "name": "zstd-scan-timeout-quiet-end",
+        "t": 15020,
+        "chromeCpuMs": 10180
       },
       {
         "ev": "mark",
         "name": "bzip2-control-start",
-        "t": 8514,
-        "chromeCpuMs": 7060
+        "t": 15021,
+        "chromeCpuMs": 10180
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 8529
+        "t": 15039
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 12578
+        "t": 18561
       },
       {
         "ev": "mark",
         "name": "bzip2-control-done",
-        "t": 12578,
-        "chromeCpuMs": 11460
+        "t": 18561,
+        "chromeCpuMs": 13910
       },
       {
         "ev": "mark",
         "name": "bzip2-cancel-start",
-        "t": 13077,
-        "chromeCpuMs": 11460
+        "t": 19062,
+        "chromeCpuMs": 13910
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 13100
+        "t": 19077
       },
       {
         "ev": "mark",
         "name": "bzip2-cancel-rejected",
-        "t": 13248,
-        "chromeCpuMs": 11690
+        "t": 19222,
+        "chromeCpuMs": 14100
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 13335
+        "t": 19230
       },
       {
         "ev": "mark",
         "name": "bzip2-cancel-quiet-end",
-        "t": 14748,
-        "chromeCpuMs": 11830
+        "t": 20724,
+        "chromeCpuMs": 14150
       },
       {
         "ev": "mark",
         "name": "bzip2-timeout-start",
-        "t": 14749,
-        "chromeCpuMs": 11830
+        "t": 20725,
+        "chromeCpuMs": 14150
       },
       {
         "ev": "created",
         "name": "bunzip2.worker.js",
-        "t": 14770
+        "t": 20742
       },
       {
         "ev": "mark",
         "name": "bzip2-timeout-rejected",
-        "t": 14896,
-        "chromeCpuMs": 11990
+        "t": 20875,
+        "chromeCpuMs": 14330
       },
       {
         "ev": "closed",
         "name": "bunzip2.worker.js",
-        "t": 14953
+        "t": 20911
       },
       {
         "ev": "mark",
         "name": "bzip2-timeout-quiet-end",
-        "t": 16399,
-        "chromeCpuMs": 12120
+        "t": 22376,
+        "chromeCpuMs": 14400
       }
     ]
   },
@@ -380,8 +478,8 @@
       "kind": "zstd",
       "mode": "cancel",
       "control": {
-        "cpuMs": 2050,
-        "wallMs": 1933
+        "cpuMs": 1770,
+        "wallMs": 1686
       },
       "chromeCpuMsIn1500msAfterReject": 70,
       "workerClosedMsAfterReject": 10,
@@ -391,33 +489,55 @@
       "kind": "zstd",
       "mode": "timeout",
       "control": {
-        "cpuMs": 2050,
-        "wallMs": 1933
+        "cpuMs": 1770,
+        "wallMs": 1686
       },
-      "chromeCpuMsIn1500msAfterReject": 60,
-      "workerClosedMsAfterReject": -1,
+      "chromeCpuMsIn1500msAfterReject": 40,
+      "workerClosedMsAfterReject": 10,
+      "ok": true
+    },
+    {
+      "kind": "zstd-scan",
+      "mode": "cancel",
+      "control": {
+        "cpuMs": 3300,
+        "wallMs": 3078
+      },
+      "chromeCpuMsIn1500msAfterReject": 40,
+      "workerClosedMsAfterReject": 3,
+      "ok": true
+    },
+    {
+      "kind": "zstd-scan",
+      "mode": "timeout",
+      "control": {
+        "cpuMs": 3300,
+        "wallMs": 3078
+      },
+      "chromeCpuMsIn1500msAfterReject": 30,
+      "workerClosedMsAfterReject": 2,
       "ok": true
     },
     {
       "kind": "bzip2",
       "mode": "cancel",
       "control": {
-        "cpuMs": 4400,
-        "wallMs": 4064
+        "cpuMs": 3730,
+        "wallMs": 3540
       },
-      "chromeCpuMsIn1500msAfterReject": 140,
-      "workerClosedMsAfterReject": 87,
+      "chromeCpuMsIn1500msAfterReject": 50,
+      "workerClosedMsAfterReject": 8,
       "ok": true
     },
     {
       "kind": "bzip2",
       "mode": "timeout",
       "control": {
-        "cpuMs": 4400,
-        "wallMs": 4064
+        "cpuMs": 3730,
+        "wallMs": 3540
       },
-      "chromeCpuMsIn1500msAfterReject": 130,
-      "workerClosedMsAfterReject": 57,
+      "chromeCpuMsIn1500msAfterReject": 70,
+      "workerClosedMsAfterReject": 36,
       "ok": true
     }
   ],
@@ -627,6 +747,18 @@
     },
     {
       "test": "negative",
+      "case": "zst_compressed_bomb_fcs",
+      "ok": true,
+      "got": "EXPANSION_RATIO_EXCEEDED"
+    },
+    {
+      "test": "negative",
+      "case": "zst_compressed_bomb_no_fcs",
+      "ok": true,
+      "got": "EXPANSION_RATIO_EXCEEDED"
+    },
+    {
+      "test": "negative",
       "case": "zst_reserved_block",
       "ok": true,
       "got": "DECOMPRESSION_FAILED"
@@ -651,14 +783,14 @@
     {
       "test": "zstd-worker-control",
       "ok": true,
-      "msToFinish": 1933,
+      "msToFinish": 1685,
       "integrity": "CHECKSUM_VERIFIED"
     },
     {
       "test": "zstd-worker-cancel",
       "ok": true,
       "got": "NORMALIZE_CANCELLED",
-      "msToReject": 195,
+      "msToReject": 187,
       "progressAfterReject": 0
     },
     {
@@ -669,16 +801,36 @@
       "progressAfterReject": 0
     },
     {
+      "test": "zstd-scan-worker-control",
+      "ok": true,
+      "msToFinish": 3075,
+      "integrity": "UNVERIFIED"
+    },
+    {
+      "test": "zstd-scan-worker-cancel",
+      "ok": true,
+      "got": "NORMALIZE_CANCELLED",
+      "msToReject": 174,
+      "progressAfterReject": 0
+    },
+    {
+      "test": "zstd-scan-worker-timeout",
+      "ok": true,
+      "got": "NORMALIZE_TIMEOUT",
+      "msToReject": 150,
+      "progressAfterReject": 0
+    },
+    {
       "test": "bzip2-worker-control",
       "ok": true,
-      "msToFinish": 4069,
+      "msToFinish": 3539,
       "integrity": "CRC_VERIFIED"
     },
     {
       "test": "bzip2-worker-cancel",
       "ok": true,
       "got": "NORMALIZE_CANCELLED",
-      "msToReject": 167,
+      "msToReject": 163,
       "progressAfterReject": 0
     },
     {
