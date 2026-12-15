@@ -10,6 +10,18 @@ export const CLIENT_TICK_PROPERTIES = surfaceManifest.fields
   .filter((entry) => entry.sourceApi === "parseTicks")
   .map((entry) => entry.propertyName);
 
+/**
+ * P1.1: tick properties actually requested at runtime — only fields the pinned upstream
+ * accepts (runtimeRequestable && upstreamSupported), as in the A9.1 reference. Catalogued
+ * aliases such as `tick` can make a whole parseTicks call fail.
+ */
+export const CLIENT_RUNTIME_TICK_PROPERTIES = surfaceManifest.fields
+  .filter(
+    (entry) =>
+      entry.sourceApi === "parseTicks" && entry.runtimeRequestable && entry.upstreamSupported,
+  )
+  .map((entry) => entry.propertyName);
+
 export const CLIENT_PRIORITY_EVENTS = surfaceManifest.events.map((entry) => entry.eventName);
 
 export const CLIENT_EVENT_CATALOG = Object.fromEntries(

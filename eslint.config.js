@@ -16,6 +16,8 @@ export default tseslint.config(
       "src/integrations/supabase/previewAuthStorage.ts",
       "src/routeTree.gen.ts",
       "public/client-parser/demoparser2/0.42.0/demoparser2.js",
+      // Generated wasm-bindgen glue, pinned by SHA-256 (P1.1); never edited by hand.
+      "public/client-parser/demoparser2/0.42.2/demoparser2.js",
     ],
   },
   {

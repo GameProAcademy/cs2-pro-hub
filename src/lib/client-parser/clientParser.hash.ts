@@ -6,7 +6,8 @@ export function stableClientJson(value: unknown): string {
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, item]) => item !== undefined)
-      .sort(([a], [b]) => a.localeCompare(b));
+      // Code-unit order, never localeCompare: digests must not depend on the browser locale.
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${stableClientJson(item)}`).join(",")}}`;
   }
   if (typeof value === "number" && !Number.isFinite(value))
@@ -32,6 +33,20 @@ export function computeClientResultDigest<T extends object>(result: T): string {
     performance?: unknown;
   };
   const normalized = { ...deterministic } as Record<string, unknown>;
+  // P1.1: call durations are operational telemetry, never part of the semantic digest.
+  const parser = normalized["parser"];
+  if (parser && typeof parser === "object" && !Array.isArray(parser)) {
+    const calls = (parser as Record<string, unknown>)["apiCalls"];
+    if (Array.isArray(calls))
+      normalized["parser"] = {
+        ...(parser as Record<string, unknown>),
+        apiCalls: calls.map((call) =>
+          call && typeof call === "object" && !Array.isArray(call)
+            ? { ...(call as Record<string, unknown>), durationMs: null }
+            : call,
+        ),
+      };
+  }
   const demo = normalized["demo"];
   if (demo && typeof demo === "object" && !Array.isArray(demo)) {
     const {
@@ -39,6 +54,16 @@ export function computeClientResultDigest<T extends object>(result: T): string {
       lastModified: _lastModified,
       ...semanticDemo
     } = demo as Record<string, unknown>;
+    // P1.1: the per-run session reference and receipt time are not demo semantics.
+    const authorization = semanticDemo["authorization"];
+    if (authorization && typeof authorization === "object" && !Array.isArray(authorization)) {
+      const {
+        authorizationRef: _ref,
+        receivedAt: _receivedAt,
+        ...semanticAuthorization
+      } = authorization as Record<string, unknown>;
+      semanticDemo["authorization"] = semanticAuthorization;
+    }
     normalized["demo"] = semanticDemo;
   }
   return sha256Text(stableClientJson(normalized));

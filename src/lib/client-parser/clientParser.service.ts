@@ -1,4 +1,4 @@
-import { ClientParserError } from "./clientParser.errors";
+import { ClientParserError, ClientParserPartialError } from "./clientParser.errors";
 import {
   CLIENT_WASM_BINARY_SHA256,
   CLIENT_WASM_BINARY_URL,
@@ -47,13 +47,31 @@ export class ClientParserService {
       const finish = (error?: ClientParserError, envelope?: ClientParserEnvelope) => {
         if (settled) return;
         settled = true;
-        clearTimeout(timeout);
-        hashAbortController.abort();
+        // P1.1: every cleanup step runs even if an earlier one throws; the promise still settles.
+        try {
+          clearTimeout(timeout);
+        } catch {
+          /* ignore */
+        }
+        try {
+          hashAbortController.abort();
+        } catch {
+          /* ignore */
+        }
         if (worker) {
-          worker.onmessage = null;
-          worker.onerror = null;
-          worker.onmessageerror = null;
-          worker.terminate();
+          const current = worker;
+          worker = null;
+          try {
+            current.onmessage = null;
+            current.onerror = null;
+            current.onmessageerror = null;
+          } finally {
+            try {
+              current.terminate();
+            } catch {
+              /* the Worker is unreachable from here on either way */
+            }
+          }
         }
         if (this.active === run) this.active = null;
         if (error) reject(error);
@@ -176,8 +194,15 @@ export class ClientParserService {
               return;
             }
             finish(undefined, event.envelope);
+          } else if (event.type === "PARTIAL") {
+            // Never resolved: callers that treat resolution as success cannot accept it.
+            finish(
+              phase === "PARSING"
+                ? new ClientParserPartialError(event.envelope)
+                : new ClientParserError("CLIENT_RESULT_INVALID"),
+            );
           } else if (event.type === "ERROR") {
-            finish(new ClientParserError(event.code));
+            finish(new ClientParserError(event.code, event.stage ?? null));
           } else if (event.type === "CANCELLED") {
             finish(new ClientParserError("CLIENT_CANCELLED"));
           }
