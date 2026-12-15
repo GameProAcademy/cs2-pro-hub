@@ -8,6 +8,7 @@ import {
   DEMO_RETENTION_HOURS,
   DEMO_RETENTION_POLICY_VERSION,
   FAILED_DEMO_RETENTION_HOURS,
+  INCOMPLETE_DEMO_HARD_LIMIT_HOURS,
 } from "@/config/pipeline";
 import { PipelineError } from "@/lib/pipeline/errors";
 import { assertDemoStoragePath, demoStoragePath } from "@/lib/pipeline/storage.server";
@@ -21,6 +22,8 @@ const migration = [
 ]
   .map((path) => readFileSync(path, "utf8"))
   .join("\n");
+const v2 = readFileSync("supabase/migrations/20261215190000_demo_retention_v2_6h.sql", "utf8");
+const v2Code = v2.replace(/--[^\n]*/g, "");
 const jobs = readFileSync("src/lib/pipeline/jobs.server.ts", "utf8");
 const storage = readFileSync("src/lib/pipeline/storage.server.ts", "utf8");
 const cron = readFileSync("src/routes/api/public/pipeline-cron.ts", "utf8");
@@ -28,9 +31,9 @@ const admin = readFileSync("src/lib/pipeline-admin.functions.ts", "utf8");
 const pipelineFunctions = readFileSync("src/lib/pipeline.functions.ts", "utf8");
 
 describe("G.6 DEM retention and verified deletion A-Q", () => {
-  it("A-C versions exact success/failure windows", () => {
-    expect(DEMO_RETENTION_POLICY_VERSION).toBe("demo-retention-v1");
-    expect(DEMO_RETENTION_HOURS).toBe(24);
+  it("A-C versions exact success/failure windows (v1 history kept; v2 is live)", () => {
+    expect(DEMO_RETENTION_POLICY_VERSION).toBe("demo-retention-v2");
+    expect(DEMO_RETENTION_HOURS).toBe(6);
     expect(FAILED_DEMO_RETENTION_HOURS).toBe(72);
     expect(DEMO_CLEANUP_CLAIM_SECONDS).toBe(300);
     expect(migration).toContain("NEW.finished_at + interval '24 hours'");
@@ -122,10 +125,12 @@ describe("G.6 DEM retention and verified deletion A-Q", () => {
 });
 
 describe("G.6-R legacy shutdown and single authority R-T", () => {
-  it("R disables every automatic and administrative deletion trigger", () => {
+  it("R keeps one deletion entry point: the cron batch (v2); admin and app functions never delete", () => {
     expect(DEMO_CLEANUP_AUTHORITY).toBe("G6_VERIFIED_DELETE_ONLY");
-    expect(DEMO_CLEANUP_EXECUTION_ENABLED).toBe(false);
-    expect(cron).not.toContain("cleanupExpiredDemos(");
+    expect(DEMO_CLEANUP_EXECUTION_ENABLED).toBe(true);
+    expect(cron.match(/cleanupExpiredDemos\(/g)).toHaveLength(1);
+    expect(cron).toContain("cleanupExpiredDemos(DEMO_CLEANUP_BATCH)");
+    expect(cron).toContain('console.error("[cron] demo_cleanup_error")');
     expect(admin).not.toContain("cleanupExpiredDemos(");
     expect(pipelineFunctions).not.toContain("cleanupExpiredDemos(");
     expect(jobs.match(/cleanupExpiredDemos\(5\)/g)).toBeNull();
@@ -151,5 +156,74 @@ describe("G.6-R legacy shutdown and single authority R-T", () => {
     expect(migration).not.toMatch(/DELETE\s+FROM\s+storage\.objects/i);
     expect(migration).not.toMatch(/storage\.from\([^)]*\)\.remove/i);
     expect(storage.match(/\.remove\(\[storagePath\]\)/g)).toHaveLength(1);
+  });
+});
+
+describe("demo-retention-v2 (6 h after successful processing) U-Z", () => {
+  it("U deletes a processed DEM 6 h after finished_at (UTC), not after upload", () => {
+    expect(v2Code).toContain("NEW.retain_until := NEW.finished_at + interval '6 hours'");
+    expect(v2Code).toContain("NEW.retention_policy_version := 'demo-retention-v2'");
+    expect(v2Code).not.toMatch(/created_at\s*\+\s*interval/i);
+    expect(v2Code).not.toMatch(/uploaded_at/i);
+  });
+
+  it("V keeps failure/blocked 72 h, cancellation immediate, and every v1 safety guard", () => {
+    expect(v2Code).toContain("NEW.retain_until := NEW.finished_at + interval '72 hours'");
+    expect(v2Code).toContain("NEW.retain_until := NEW.finished_at;");
+    for (const guard of [
+      "'JOB_NOT_TERMINAL'",
+      "'ACTIVE_WORKER_OR_LEASE'",
+      "'CLEANUP_ALREADY_CLAIMED'",
+      "'RETENTION_ACTIVE'",
+      "'RETENTION_MISSING'",
+      "'PATH_OWNERSHIP_MISMATCH'",
+      "'ALREADY_VERIFIED'",
+      "RAISE EXCEPTION 'DEMO_EXPIRED'",
+      "RAISE EXCEPTION 'DEMO_CLEANUP_IN_PROGRESS'",
+    ]) {
+      expect(v2Code).toContain(guard);
+    }
+  });
+
+  it("W bounds incomplete RAW/Canonical with an explicit hard limit instead of holding forever", () => {
+    expect(INCOMPLETE_DEMO_HARD_LIMIT_HOURS).toBe(72);
+    expect(v2Code).toContain("_job.finished_at + interval '72 hours' <= now()");
+    expect(v2Code).toContain("'ELIGIBLE_INCOMPLETE_HARD_LIMIT'");
+    expect(v2Code).toContain("'RAW_ADMISSION_INCOMPLETE'");
+    expect(v2Code).toContain("'CANONICAL_PERSISTENCE_INCOMPLETE'");
+  });
+
+  it("X enables the database authority, service-role only, with an empty search_path", () => {
+    expect(v2Code).toContain("'execution_enabled', true");
+    expect(v2Code).toContain("'retention_policy_version', 'demo-retention-v2'");
+    expect(v2Code).toContain(
+      "REVOKE ALL ON FUNCTION public.get_demo_cleanup_authority() FROM PUBLIC, anon, authenticated",
+    );
+    expect(v2Code).toContain(
+      "REVOKE ALL ON FUNCTION public.evaluate_demo_deletion_gate(uuid) FROM PUBLIC, anon, authenticated",
+    );
+    expect(v2Code.match(/SET search_path = ''/g)).toHaveLength(3);
+  });
+
+  it("Y never deletes rows, Storage objects or analytical data", () => {
+    expect(v2Code).not.toMatch(/DELETE\s+FROM/i);
+    expect(v2Code).not.toMatch(/TRUNCATE/i);
+    expect(v2Code).not.toMatch(/storage\.objects/i);
+    expect(v2Code).not.toMatch(/UPDATE\s+public\.(uploads|matches|match_|raw_|round_)/i);
+    expect(v2Code.match(/UPDATE\s+public\.demo_jobs/g)).toHaveLength(1);
+  });
+
+  it("Z0 widens the policy-version check to v2 while keeping v1 rows valid, atomically", () => {
+    expect(v2Code).toContain(
+      "retention_policy_version IN ('demo-retention-v1', 'demo-retention-v2')",
+    );
+    expect(v2Code.trimStart().startsWith("BEGIN;")).toBe(true);
+    expect(v2Code.trimEnd().endsWith("COMMIT;")).toBe(true);
+  });
+
+  it("Z re-stamps only not-yet-deleted terminal jobs through the lifecycle trigger", () => {
+    expect(v2Code).toContain("SET retain_until = retain_until");
+    expect(v2Code).toContain("status IN ('processed','failed','blocked_raw_audit','cancelled')");
+    expect(v2Code).toContain("storage_delete_verified_at IS NULL");
   });
 });

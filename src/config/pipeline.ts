@@ -62,20 +62,32 @@ export const DEMO_CONTENT_TYPE = "application/octet-stream";
 /** Private bucket that temporarily holds the uploaded demo files. */
 export const DEMO_BUCKET = "demos";
 
-/** How long a demo file is kept after a successful, validated processing. */
-export const DEMO_RETENTION_HOURS = 24;
+/**
+ * How long a demo file is kept after a successful, validated processing (owner decision 2026-12-15:
+ * 6 hours after the successful completion, UTC). The database trigger is the authority.
+ */
+export const DEMO_RETENTION_HOURS = 6;
 
 /** How long a failed demo is kept for retry/debug purposes. */
 export const FAILED_DEMO_RETENTION_HOURS = 72;
 
 /** Auditable identity of the centralized original-DEMO retention policy. */
-export const DEMO_RETENTION_POLICY_VERSION = "demo-retention-v1";
+export const DEMO_RETENTION_POLICY_VERSION = "demo-retention-v2";
+
+/**
+ * A processed job whose RAW admission or Canonical persistence is still incomplete is held for review
+ * only up to this bound after finished_at; then the gate makes it eligible (ELIGIBLE_INCOMPLETE_HARD_LIMIT).
+ */
+export const INCOMPLETE_DEMO_HARD_LIMIT_HOURS = 72;
 
 /** The only architecture allowed to remove an original DEM. */
 export const DEMO_CLEANUP_AUTHORITY = "G6_VERIFIED_DELETE_ONLY" as const;
 
-/** Fail-closed during G.6-R; enabling deletion requires a separate approved gate. */
-export const DEMO_CLEANUP_EXECUTION_ENABLED = false;
+/**
+ * Enabled by the owner on 2026-12-15 (demo-retention-v2). The batch runs from the pipeline cron and only
+ * deletes what the database gate (evaluate_demo_deletion_gate) declares eligible.
+ */
+export const DEMO_CLEANUP_EXECUTION_ENABLED = true;
 
 /** Short lease used to serialize Storage cleanup against retry/recovery. */
 export const DEMO_CLEANUP_CLAIM_SECONDS = 300;

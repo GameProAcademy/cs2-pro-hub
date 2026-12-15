@@ -5,7 +5,8 @@
  * Bearer-secret authenticated with the existing Lovable cron helper or the
  * database-backed scheduler secret used by native pg_cron. It:
  *  - re-queues demo jobs stuck in `processing` past the stale window;
- *  - reports that DEM deletion is disabled during the G.6-R safety closure;
+ *  - runs the G.6 verified DEM deletion (demo-retention-v2: 6 h after a successful processing), one
+ *    bounded batch, isolated so a failure never affects the other steps;
  *  - advances at most one queued demo job (concurrency-limited) when the
  *    parser preflight gate is fully ready;
  *  - runs the FACEIT worker: stale recovery, atomic claim, execution and state
@@ -21,6 +22,8 @@ import { authenticatePipelineCronRequest } from "@/integrations/supabase/pipelin
 
 /** Wall-clock budget for the FACEIT part of this invocation. */
 const FACEIT_WORKER_BUDGET_MS = 20_000;
+/** DEM files deleted per invocation at most (the cron runs every minute). */
+const DEMO_CLEANUP_BATCH = 10;
 /** Wall-clock budget for Steam match discovery (History API only; no demo download). */
 const STEAM_DISCOVERY_BUDGET_MS = 12_000;
 
@@ -31,8 +34,12 @@ export const Route = createFileRoute("/api/public/pipeline-cron")({
         const unauthorized = await authenticatePipelineCronRequest(request);
         if (unauthorized) return unauthorized;
 
-        const { reconcileDurableDemoQueue, reconcileOrphanDemoUploads, recoverStaleJobs } =
-          await import("@/lib/pipeline/jobs.server");
+        const {
+          cleanupExpiredDemos,
+          reconcileDurableDemoQueue,
+          reconcileOrphanDemoUploads,
+          recoverStaleJobs,
+        } = await import("@/lib/pipeline/jobs.server");
         const { enqueueDueFaceitAutoSyncs, runFaceitSyncWorker } =
           await import("@/lib/faceit/faceit.sync.server");
 
@@ -41,6 +48,15 @@ export const Route = createFileRoute("/api/public/pipeline-cron")({
           reconcileDurableDemoQueue(25),
           reconcileOrphanDemoUploads(15, 25),
         ]);
+
+        // G.6 verified DEM deletion: only what evaluate_demo_deletion_gate declares eligible.
+        let demoCleanup: Awaited<ReturnType<typeof cleanupExpiredDemos>> | { error: string };
+        try {
+          demoCleanup = await cleanupExpiredDemos(DEMO_CLEANUP_BATCH);
+        } catch {
+          console.error("[cron] demo_cleanup_error");
+          demoCleanup = { error: "cleanup_error" };
+        }
 
         // FACEIT synchronisation shares the scheduler but not the demo queue.
         let faceit: {
@@ -103,11 +119,7 @@ export const Route = createFileRoute("/api/public/pipeline-cron")({
           reconciled,
           orphansReconciled,
           recovered,
-          demoCleanup: {
-            authority: "G6_VERIFIED_DELETE_ONLY",
-            executionEnabled: false,
-            reason: "G6_R_RELEASE_GATE",
-          },
+          demoCleanup,
           faceit,
           steam,
         });

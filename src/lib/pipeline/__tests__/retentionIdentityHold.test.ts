@@ -39,7 +39,10 @@ describe("G.6-R4 identity retention hold", () => {
 
   it("touches no row, grant or cleanup switch", () => {
     expect(code).not.toMatch(/\b(INSERT|UPDATE|DELETE|TRUNCATE|GRANT|REVOKE)\b/i);
-    expect(DEMO_CLEANUP_EXECUTION_ENABLED).toBe(false);
+    // The global switch is owned by demo-retention-v2 (retentionLifecycle.test.ts); this migration
+    // must never touch it.
+    expect(code).not.toMatch(/execution_enabled/i);
+    expect(typeof DEMO_CLEANUP_EXECUTION_ENABLED).toBe("boolean");
   });
 
   it.runIf(hasPostgres)(
