@@ -27541,6 +27541,7 @@ var T_TRUE = 3;
 var T_FALSE = 4;
 var T_REF = 5;
 function sameCell(a, b) {
+  if (typeof a === "number" && typeof b === "number") return Object.is(a, b);
   if (a === b) return true;
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => x === b[i]);
   return false;
@@ -27930,6 +27931,7 @@ var ColumnBuilder = class {
     switch (this.kind) {
       case "f32":
         if (typeof v !== "number") throw new Error(`column ${this.name}: f32 cell is not a number`);
+        if (!Number.isNaN(v) && !Object.is(Math.fround(v), v)) throw new Error(`column ${this.name}: f32 cell ${v} is not an exact f32`);
         this.num[i] = v;
         return;
       case "i32":

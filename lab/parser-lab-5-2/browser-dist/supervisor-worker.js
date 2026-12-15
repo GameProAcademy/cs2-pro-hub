@@ -51,7 +51,7 @@ var RunStore = class {
   async findOpenByDemo(demoHash) {
     const tx = this.db.transaction(RUNS, "readonly");
     const all = await req(tx.objectStore(RUNS).index("demoHash").getAll(demoHash));
-    return all.find((r) => r.state === "queued" || r.state === "running");
+    return all.find((r) => r.state === "queued" || r.state === "running" || r.state === "interrupted");
   }
   /**
    * Idempotent create: get-or-add in ONE readwrite transaction (IndexedDB serializes readwrite
@@ -282,7 +282,12 @@ var CHANNEL = "cs2pro-parser-lab-5-2";
 function superviseRun(store, runId, ownerId, startEngine, opts, env) {
   return new Promise((resolve) => {
     void (async () => {
-      const claimed = await store.claim(runId, ownerId);
+      let claimed;
+      try {
+        claimed = await store.claim(runId, ownerId);
+      } catch {
+        return resolve("failed");
+      }
       if (!claimed) return resolve("not-claimed");
       const lease = claimed.lease;
       const ch = env.BroadcastChannel ? new env.BroadcastChannel(CHANNEL) : null;

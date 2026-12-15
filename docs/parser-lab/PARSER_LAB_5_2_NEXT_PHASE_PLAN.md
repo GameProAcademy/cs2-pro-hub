@@ -18,7 +18,7 @@ Plano de integração, não de descoberta. **Só começa com aprovação do dono
 | # | Entrega | Base já pronta no laboratório | Critério de aceite |
 |---|---|---|---|
 | 1 | Módulo de produto `browserParser.capability` | `hybrid/contracts.ts` `decideBrowserCapability` | testes iguais aos do lab + telemetria só com motivos |
-| 2 | Supervisor + motor como Workers do app (origem própria, CSP com `worker-src blob:` e `wasm-unsafe-eval`) | `lifecycle/supervisor.ts`, `lifecycle/runStore.ts`, `browser/engine-worker.ts` | os 12 testes de ciclo de vida + sonda física em Chrome e Edge no domínio do app |
+| 2 | Supervisor + motor como Workers do app (origem própria, CSP com `worker-src blob:` e `wasm-unsafe-eval`) | `lifecycle/supervisor.ts`, `lifecycle/runStore.ts`, `browser/engine-worker.ts` | os 14 testes de ciclo de vida + sonda física em Chrome e Edge no domínio do app |
 | 3 | Tabela de execuções no servidor (`ExecutionRecord`) com a chave de idempotência por motor | `hybrid/contracts.ts` | migração revisada; nenhuma escrita sem chave; RLS por usuário |
 | 4 | Roteador: tenta o navegador; recusa, falha ou interrupção → upload oficial (o servidor processa) | `FALLBACK_MATRIX` | cada linha da matriz com teste de integração |
 | 5 | Shadow: o servidor calcula o fingerprint e compara com o candidato | `tools/fingerprint.py`, `browser/page.ts` | divergências registradas só com caminhos; autoridade = servidor |

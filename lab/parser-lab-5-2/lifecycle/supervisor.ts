@@ -58,7 +58,12 @@ export function superviseRun(
 ): Promise<SupervisorOutcome> {
   return new Promise((resolve) => {
     void (async () => {
-      const claimed = await store.claim(runId, ownerId);
+      let claimed;
+      try {
+        claimed = await store.claim(runId, ownerId);
+      } catch {
+        return resolve("failed"); // storage error: nothing claimed, nothing started
+      }
       if (!claimed) return resolve("not-claimed");
       const lease = claimed.lease;
       const ch = env.BroadcastChannel ? new env.BroadcastChannel(CHANNEL) : null;

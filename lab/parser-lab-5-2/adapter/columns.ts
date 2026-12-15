@@ -20,6 +20,8 @@ const T_FALSE = 4;
 const T_REF = 5;
 
 function sameCell(a: Cell, b: Cell): boolean {
+  // Object.is: a change 0 -> -0 is a change (=== would drop the sign); NaN -> NaN is not
+  if (typeof a === "number" && typeof b === "number") return Object.is(a, b);
   if (a === b) return true;
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => x === b[i]);
   return false;

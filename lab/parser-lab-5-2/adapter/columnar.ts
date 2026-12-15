@@ -70,6 +70,8 @@ export class ColumnBuilder {
     switch (this.kind) {
       case "f32":
         if (typeof v !== "number") throw new Error(`column ${this.name}: f32 cell is not a number`);
+        // a value a Float32Array cannot hold exactly is refused, never rounded (NaN/±Infinity/-0 are exact)
+        if (!Number.isNaN(v) && !Object.is(Math.fround(v), v)) throw new Error(`column ${this.name}: f32 cell ${v} is not an exact f32`);
         this.num![i] = v;
         return;
       case "i32":

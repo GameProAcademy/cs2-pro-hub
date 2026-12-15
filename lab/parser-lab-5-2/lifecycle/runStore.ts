@@ -108,7 +108,8 @@ export class RunStore {
   async findOpenByDemo(demoHash: string): Promise<RunRecord | undefined> {
     const tx = this.db.transaction(RUNS, "readonly");
     const all = (await req(tx.objectStore(RUNS).index("demoHash").getAll(demoHash))) as RunRecord[];
-    return all.find((r) => r.state === "queued" || r.state === "running");
+    // an interrupted run is still open (it waits for a restart): a new run must not be created beside it
+    return all.find((r) => r.state === "queued" || r.state === "running" || r.state === "interrupted");
   }
 
   /**

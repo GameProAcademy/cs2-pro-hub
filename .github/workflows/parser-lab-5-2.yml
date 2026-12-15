@@ -112,7 +112,7 @@ jobs:
           mkdir -p /tmp/lcweb && cp lab/parser-lab-5-2/lifecycle/browser/index.html /tmp/lcweb/
           lab/parser-lab-5-2/node_modules/.bin/esbuild lab/parser-lab-5-2/lifecycle/browser/page.ts lab/parser-lab-5-2/lifecycle/browser/supervisor-worker.ts lab/parser-lab-5-2/lifecycle/browser/probe-engine.ts --bundle --format=esm --outdir=/tmp/lcweb
           node lab/parser-lab-5-2/lifecycle/browser/driver.mjs /tmp/lcweb /tmp/lab52-lifecycle.json
-          node -e "const r=require('/tmp/lab52-lifecycle.json').scenarios; const ok = r.foreground.state==='done' && r.cancel.state==='cancelled' && r.closedReopened.final.state==='done' && r.closedReopened.final.attempt===2 && r.silentEngine.state==='failed' && JSON.stringify(r.twoTabs.supervisorOutcomes)==='[\"done\",\"not-claimed\"]' && r.blockedEngine.midRun.heartbeatAgeMs < 5000; if (!ok) { console.error(JSON.stringify(r)); process.exit(1); }"
+          node -e "const r=require('/tmp/lab52-lifecycle.json').scenarios; const ok = r.foreground.state==='done' && r.cancel.state==='cancelled' && r.closedReopened.final.state==='done' && r.closedReopened.final.attempt===2 && r.silentEngine.state==='failed' && JSON.stringify(r.twoTabs.supervisorOutcomes)==='[\"done\",\"not-claimed\"]' && r.blockedEngine.midRun.heartbeatAgeMs < 5000 && r.frozen.state==='done' && r.reloadAfterDone.state==='done' && r.reloadAfterDone.result !== null; if (!ok) { console.error(JSON.stringify(r)); process.exit(1); }"
       - name: Keep the reports (verdicts, digests, timings; no demo data)
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

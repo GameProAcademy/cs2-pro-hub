@@ -18,16 +18,18 @@
 
 ## 1. Tempo total até um resultado válido (s)
 
-| Demo | Lab 4.0 (B) | Lab 5.1 (E JSON) | Lab 5.2 final (E binário) | 5.2 vs 4.0 |
+| Demo | Lab 4.0 (B) | Lab 5.1 (E JSON) | Lab 5.2 (E binário): `b056900`… / **final pós-auditoria `g`** | 5.2 final vs 4.0 |
 |---|---|---|---|---|
-| test60 (60,6 MB) | 76,2 / 72,2 / 72,8 (mediana **72,8**) | 81,7 / 81,8 (**81,8**) | 69,1 / 70,0 (**69,5**) | **−4,5%** |
-| cache112 (112,2 MB) | 94,1 / 82,2 / 77,7 (**82,2**) | 102,1 / 91,7 (**96,9**) | 70,2 / 72,7 (**71,4**) | **−13%** |
-| ancient329 (329,1 MB) | 272,2 | **OOM** | 231,1 | **−15%** |
-| mirage266 (266,5 MB) | 231,5 | NT | 196,9 (*) | **−15%** |
-| demo362 (362,2 MB) | 291,9 | NT | 232,9 (*) | **−20%** |
-| mirage391 (390,8 MB) | 352,1 (comparação encerrada por OOM do `compare.py`); 344,9 em modo digest | NT | 297,0 (*); **304,9** final em modo digest, EQUIVALENT | −12% (modo digest) |
+| test60 (60,6 MB) | 76,2 / 72,2 / 72,8 (mediana **72,8**) | 81,7 / 81,8 (**81,8**) | 69,1 / 70,0 / **68,0** (mediana **69,1**) | **−5,1%** |
+| cache112 (112,2 MB) | 94,1 / 82,2 / 77,7 (**82,2**) | 102,1 / 91,7 (**96,9**) | 70,2 / 72,7 / **71,2** (mediana **71,2**) | **−13%** |
+| ancient329 (329,1 MB) | 272,2 | **OOM** | 231,1 / **231,0** | **−15%** |
+| mirage266 (266,5 MB) | 231,5 | NT | 196,9 (*) / **200,4** | **−13%** |
+| demo362 (362,2 MB) | 291,9 | NT | 232,9 (*) / **225,9** | **−23%** |
+| mirage391 (390,8 MB) | 352,1 (comparação encerrada por OOM do `compare.py`); 344,9 em modo digest | NT | 297,0 (*); 304,9 / **278,4** em modo digest, EQUIVALENT | −12% a −19% (modo digest) |
 
-(*) Commit anterior ao `b056900`, sem `releaseAfterPass`. A liberação só reduz memória: test60, cache112 e ancient têm as duas versões, e o tempo não piorou.
+(*) Commit anterior ao `b056900`, sem `releaseAfterPass`.
+
+**`g` = código final depois das correções da auditoria independente:** coluna f32 estrita e `-0` preservado na timeline. As 6 demos rodaram de novo nesse código, todas EQUIVALENT.
 
 **Outras variantes do 5.2, todas EQUIVALENT:**
 
@@ -68,8 +70,8 @@ Ver a análise de memória:
 
 | Faixa | Resultado |
 |---|---|
-| Faixa do navegador (≤ 128 MiB) | +2% (test60) e +10% (cache112) sobre o Lab 4.0 |
-| Demos grandes | +11% a +20% |
+| Faixa do navegador (≤ 128 MiB) | test60 +2,4% e cache112 +13,1% (médias de todas as rodadas finais) sobre o Lab 4.0 |
+| Demos grandes | +11% a +41% |
 | ancient329 | o OOM do 5.1 foi resolvido |
 
 ## 4. mirage391 em modo digest
@@ -83,7 +85,7 @@ O `compare.py` com os dois documentos completos (~1 GB cada) foi encerrado pelo 
 | B | 344,9 s | 3.118 MiB | 3.299 MiB | EQUIVALENT, 0 diferenças |
 | E 5.2 final | 304,9 s | 3.753 MiB | 3.922 MiB | EQUIVALENT, 0 diferenças (1.094 digests + 248.746 folhas do `hot`) |
 
-E fica −12% em tempo e +20% em memória. O modo digest guarda menos (sem a cópia profunda de `parsed`), por isso os picos são menores que os da execução completa.
+E fica −12% em tempo e +20% em memória. Na rodada final `g`: 278,4 s e 4.408 MiB (+41%). O Pyodide cresceu até 3.081 MiB, contra 2.974, mostrando que a memória em demos grandes varia centenas de MiB entre rodadas. O modo digest guarda menos (sem a cópia profunda de `parsed`), por isso os picos são menores que os da execução completa.
 
 ## 5. Navegador
 
@@ -102,7 +104,7 @@ E fica −12% em tempo e +20% em memória. O modo digest guarda menos (sem a có
 
 | Meta | Base | Medido | Estado |
 |---|---|---|---|
-| Tempo total ≤ Lab 4.0 no contêiner, nas 6 demos | o 5.1 era +12% a +21% | −4,5% a −20% | **atingida** |
-| Pico de memória ≤ Lab 4.0 + 10% na faixa do navegador | 5.1: +46% (cache112) | +2% / +10% | **atingida no limite** (cache112 exatamente +10%) |
-| Sem OOM evitável em demos grandes no contêiner de 8 GB | 5.1: OOM em ancient | 4 demos grandes OK (mirage391: E 5,66 GiB completo / 3,75 GiB em digest) | **atingida** |
-| Pico ≤ Lab 4.0 em demos grandes | — | +11% a +20% | **não atingida** (causa e próximo passo na análise de memória §4–5) |
+| Tempo total ≤ Lab 4.0 no contêiner, nas 6 demos | o 5.1 era +12% a +21% | −5% a −23% (final `g`) | **atingida** |
+| Pico de memória ≤ Lab 4.0 + 10% na faixa do navegador | 5.1: +46% (cache112) | +2,4% / +13,1% (média), +3,3% / +15,2% (mediana) | **não atingida** em cache112 |
+| Sem OOM evitável em demos grandes no contêiner de 8 GB | 5.1: OOM em ancient | 4 demos grandes OK; maior `maxrss` 5.663 MiB (mirage391 completo) | **atingida** |
+| Pico ≤ Lab 4.0 em demos grandes | — | +11% a +41% | **não atingida** (causa e próximo passo na análise de memória §4–5) |

@@ -1,5 +1,5 @@
 // <define:BUILD>
-var define_BUILD_default = { commit: "b056900fb", builtAt: "2026-12-14T23:43:33.692Z" };
+var define_BUILD_default = { commit: "2e7f03c4b", builtAt: "2026-12-15T00:59:44.442Z" };
 
 // <define:EXPECTED>
 var define_EXPECTED_default = { "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2": { name: "test60 (p\xFAblica)", ok: true, fingerprint: "cbaa3c373dfed1872e7f135ccebba3652a0a8c45d28e90b753d87651324fe613" }, "985f5b78847003737acbc3d732edecc5a46056c74c360a743ef71d387d51daa5": { name: "cache112 (privada)", ok: true, fingerprint: "ecc1646356237ec02adfcba3a46601a53380c798e263bb3302fba4189049e91a" } };
@@ -59,7 +59,7 @@ var RunStore = class {
   async findOpenByDemo(demoHash) {
     const tx = this.db.transaction(RUNS, "readonly");
     const all = await req(tx.objectStore(RUNS).index("demoHash").getAll(demoHash));
-    return all.find((r) => r.state === "queued" || r.state === "running");
+    return all.find((r) => r.state === "queued" || r.state === "running" || r.state === "interrupted");
   }
   /**
    * Idempotent create: get-or-add in ONE readwrite transaction (IndexedDB serializes readwrite

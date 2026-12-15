@@ -97,12 +97,11 @@
   }
  ],
  "not_tested_physically": [
-  "Google Chrome (the extension in use is in Edge; a second connected browser was not selected without the user's choice)",
-  "cache112 and other private demos (need the user's file selection)",
   "minimized window",
   "real page freeze/discard",
   "network loss",
-  "two real tabs racing (done with two Workers in one tab)"
+  "two real tabs racing (done with two Workers in one tab)",
+  "cache112 in Edge (the user selected it in Chrome)"
  ],
  "chrome_runs": [
   {

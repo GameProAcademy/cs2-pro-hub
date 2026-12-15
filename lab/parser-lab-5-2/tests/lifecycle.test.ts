@@ -226,3 +226,22 @@ describe("run store: concurrent creation", () => {
     expect((await store.list()).length).toBe(1);
   });
 });
+
+describe("audit fixes", () => {
+  it("an interrupted run is still the open run of its demo", async () => {
+    let t = 1_000_000;
+    const store = await freshStore(() => t);
+    await store.create({ runId: "i1", demoHash: "h", demoName: "d", demoBytes: 1 });
+    await store.claim("i1", "A");
+    t += STALE_MS + 1;
+    await store.sweepStale();
+    expect((await store.findOpenByDemo("h"))?.runId).toBe("i1");
+  });
+  it("a storage error at claim resolves the supervisor instead of hanging", async () => {
+    const { env } = fakeEnv();
+    const broken = { claim: async () => { throw new Error("idb"); } } as unknown as RunStore;
+    const eng = fakeEngine();
+    expect(await superviseRun(broken, "x", "S", eng.start, { engineSilenceMs: 1000 }, env)).toBe("failed");
+    expect(eng.e.handle).toBeNull();
+  });
+});

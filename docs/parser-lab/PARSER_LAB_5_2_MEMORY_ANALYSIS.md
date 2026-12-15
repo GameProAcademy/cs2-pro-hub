@@ -44,19 +44,21 @@ Nova tentativa do 5.1 no Lab 5.2 (`E51J_anc`): OOM de novo (`Worker exited unexp
 
 | Demo (bytes) | Lab 4.0 (B) | Lab 5.1 (E JSON) | Lab 5.2 final (E binário) |
 |---|---|---|---|
-| test60 (60,6 MB) | 1.873 / 2.064 | 2.012 / 2.154 | 1.893 / 2.122 |
-| cache112 (112,2 MB) | 1.914 / 1.962 | 2.827 / 2.839 | 2.056 / 2.206 |
-| ancient329 (329,1 MB) | 4.719 | **OOM** | 5.220 |
-| mirage266 (266,5 MB) | 3.753 | NT | 4.405 |
-| demo362 (362,2 MB) | 4.055 | NT | 4.563 |
-| mirage391 (390,8 MB) | 4.812 (completo) / 3.118 (digest) | NT | 5.663 (completo, anterior à liberação) / 3.753 (digest, final) |
+| test60 (60,6 MB) | 2.064 / 1.873 / 1.907 | 2.012 / 2.154 | 1.893 / 2.122 / 1.971 (`g`) |
+| cache112 (112,2 MB) | 1.962 / 1.914 / 1.912 | 2.827 / 2.839 | 2.206 / 2.056 / 2.286 (`g`) |
+| ancient329 (329,1 MB) | 4.719 | **OOM** | 5.220 / 5.581 (`g`) |
+| mirage266 (266,5 MB) | 3.753 | NT | 4.405 / 4.537 (`g`) |
+| demo362 (362,2 MB) | 4.055 | NT | 4.563 / 4.588 (`g`) |
+| mirage391 (390,8 MB) | 4.812 (completo) / 3.118 (digest) | NT | 5.663 (completo, anterior à liberação) / 3.753 e 4.408 (`g`) em digest |
 
-Valores em MiB (`maxrss`); duas rodadas quando houve.
+Valores em MiB (`maxrss`), uma coluna por rodada (o Lab 4.0 tem 3 rodadas nas demos pequenas).
 
 **Leitura:**
-- **Até 128 MiB (o que o navegador processa):** médias do 5.2 em relação ao Lab 4.0: test60 +2% (2.008 vs 1.969 MiB), cache112 +10% (2.131 vs 1.938 MiB).
+- **Até 128 MiB (o que o navegador processa)**, 5.2 em relação ao Lab 4.0, todas as rodadas:
+  - test60: média +2,4% (1.995 vs 1.948 MiB), mediana +3,3%;
+  - cache112: média +13,1% (2.183 vs 1.929 MiB), mediana +15,2%.
 - **No 5.1** cache112 era +46%.
-- **Demos grandes:** +11% a +20%. O OOM do 5.1 está **resolvido** (ancient329 EQUIVALENT em 5,2 GiB).
+- **Demos grandes:** +11% a +41% (a variação entre rodadas do mesmo código chega a ~650 MiB em mirage391, digest). O OOM do 5.1 está **resolvido** (ancient329 EQUIVALENT com `maxrss` de 5.220 MiB = 5,10 GiB).
 
 ## 4. Onde está a diferença que sobra (PROVADO por etapa, `STAGES_OUT`)
 
@@ -80,7 +82,7 @@ O heap do Pyodide no fim é **idêntico** entre os motores (cache112 763 MiB, de
 
 - **Ganho estimado:** a diferença na ponte pronta (cache112 ~390 MiB, demo362 ~1 GiB) menos o store. Isso deixaria o 5.2 a menos de ~5% do B em todas as demos.
 - **Por que não foi feito nesta missão:** exige serializar e reidratar o store inteiro (timelines, eventos com snapshots), com toda a matriz de equivalência de novo.
-- Na faixa do navegador a diferença já é pequena (+2% a +10%). Ficou como primeira tarefa da próxima rodada de otimização (relatório final §L).
+- Na faixa do navegador a diferença é +2% a +13% na média. Ficou como primeira tarefa da próxima rodada de otimização (relatório final §L).
 
 ## 6. Memória no navegador
 

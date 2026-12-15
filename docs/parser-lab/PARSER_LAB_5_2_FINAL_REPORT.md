@@ -24,10 +24,10 @@ O Browser Parser 5.2 é um motor (cs2parser 3.1.1 + adaptador) que reproduz o co
 | Dimensão | Resultado | Evidência |
 |---|---|---|
 | Equivalência, demos válidas | **6/6 EQUIVALENT, 0 diferenças**: test60, cache112, ancient329, mirage266, demo362, mirage391 (pequenas, médias e grandes; cache, ancient e mirage; pública, FACEIT e GC) | CT |
-| Navegador | equivalente no Chrome headless (CT e CI) e **fisicamente** no Edge 159 e no Chrome 158 (test60 e cache112) | FÍS, CI, HL |
-| Tempo total vs. Lab 4.0, mesmo contêiner | **−4,5% a −20%** (o 5.1 era +12% a +21%) | CT |
-| Memória vs. Lab 4.0, faixa do navegador | **+2% e +10%** (o 5.1 era +46% em cache112) | CT |
-| Memória vs. Lab 4.0, demos grandes | +11% a +20% | CT |
+| Navegador | equivalente no Chrome headless (CT e CI) e **fisicamente** no Edge 159 (test60) e no Chrome 158 (test60 e cache112) | FÍS, CI, HL |
+| Tempo total vs. Lab 4.0, mesmo contêiner | **−5% a −23%** no código final (o 5.1 era +12% a +21%) | CT |
+| Memória vs. Lab 4.0, faixa do navegador | **+2,4% (test60) e +13,1% (cache112)**, médias das rodadas finais; o 5.1 era +46% em cache112 | CT |
+| Memória vs. Lab 4.0, demos grandes | +11% a +41% (variação grande entre rodadas) | CT |
 | OOM de ancient329 do 5.1 | **resolvido** | CT |
 | Ciclo de vida | supervisor com lease, heartbeat independente do motor, cancelamento atômico no commit, recuperação e concorrência | UNIT, HL, CI, FÍS |
 | Integração híbrida | contratos preparados (tipos, testes, matriz de fallback); **nenhuma integração implementada** | DOC + UNIT |
@@ -40,14 +40,14 @@ Mesmo contêiner, rodadas alternadas. Tempos em segundos (medianas); picos em Mi
 
 | Indicador | Lab 4.0 | Lab 5.1 | Lab 5.2 |
 |---|---|---|---|
-| Tempo total test60 | 72,8 | 81,8 | **69,5** |
-| Tempo total cache112 | 82,2 | 96,9 | **71,4** |
-| Tempo total ancient329 | 272,2 | OOM | **231,1** |
+| Tempo total test60 | 72,8 | 81,8 | **69,1** |
+| Tempo total cache112 | 82,2 | 96,9 | **71,2** |
+| Tempo total ancient329 | 272,2 | OOM | **231,0** |
 | Parsing (chamadas ao parser) test60 / cache112 | 12,1 / 22,4 (chamadas dp2) | passe 14–21 s + chamadas (relatório 5.1) | 8,2 + 1,2 / 12,6 + 1,0 (passe + chamadas) |
 | Python oficial + HOT (resto) test60 | ~60 | ~10 s acima do B (relatório 5.1) | ~60 |
-| Pico de RSS test60 / cache112 | 1.969 / 1.938 (médias) | 2.083 / 2.833 | 2.008 / 2.131 |
+| Pico de RSS test60 / cache112 | 1.948 / 1.929 (médias de 3 rodadas) | 2.083 / 2.833 | 1.995 / 2.183 (médias de 3 rodadas finais) |
 | Heap JS no fim test60 / ancient | 95 / 95 | (retido 394 / 1.277) | 169 / 314 |
-| Heap do Python (Pyodide) | igual nos dois motores (test60 703, cache112 325–763, ancient 2.499 MiB) | — | igual |
+| Heap do Python (Pyodide) | test60 703, cache112 325–763, ancient 2.499 MiB | — | o mesmo, com ±30 MiB entre rodadas (test60 675–703) |
 | Equivalência | referência | test60, cache112 | 6 demos + físico |
 | OOM | não | sim (ancient) | não |
 | Ciclo de vida | — | headless, sem motor real | UNIT, HL, CI e FÍS com o motor real |
@@ -136,7 +136,7 @@ Relatório: `PARSER_LAB_5_2_BROWSER_COMPATIBILITY.md`.
 | Navegador | Execuções | Resultado |
 |---|---|---|
 | **Edge 159 físico** | 6 | EQUIVALENT |
-| **Chrome 158 físico** | 4 | EQUIVALENT + cancelamento |
+| **Chrome 158 físico** | 5 (4 EQUIVALENT + 1 cancelamento) | EQUIVALENT + cancelamento |
 | Chrome headless (CT e CI) | — | EQUIVALENT nos dois motores |
 | Firefox, Safari | — | **NOT TESTED** |
 
@@ -184,28 +184,28 @@ Nada foi apagado.
 | Item | Valor |
 |---|---|
 | Branch | `lab/parser-lab-5-2` |
-| Commits (base `db3ea85`) | `29c7ca9`, `afd7567`, `d2d0d67`, `a4a3b37`, `0d1fcf2`, `af732f0`, `b056900`, `1fcce07`, `cb8b011`, `ccf824a` + o deste relatório |
+| Commits (base `db3ea85`) | `29c7ca9`, `afd7567`, `d2d0d67`, `a4a3b37`, `0d1fcf2`, `af732f0`, `b056900`, `1fcce07`, `cb8b011`, `ccf824a`, `2e7f03c` + o commit das correções da auditoria (SHA final no PR #641) |
 | PR | #641, Draft, base `lab/parser-lab-5-1` |
 | Workflow | `.github/workflows/parser-lab-5-2.yml`, só `push` na branch do laboratório + `workflow_dispatch`, sem `continue-on-error` |
 
 **Jobs do workflow:**
-- (1) unitários (31) + digests e paridade binária;
+- (1) unitários (35) + digests e paridade binária;
 - (2) motor de navegador headless nos dois motores com `REQUIRE_EQUIVALENT` + sonda de ciclo de vida com asserts.
 
-Run 49424397625: **2/2 verdes**.
+Runs verdes (2/2 jobs): 49424397625 (`ccf824a`) e 49432585389 (`2e7f03c`). A do commit final está no PR.
 
 ## J. Matriz de gates
 
 | Gate | Item | Estado | Evidência |
 |---|---|---|---|
-| A Funcionalidade | adaptador, contrato, resultado válido, demos pequenas/médias/grandes | **PASS** | 6 demos EQUIVALENT (CT) |
-| B Equivalência | chamadas cobertas, sem diferença inexplicada, sem prop inventada, sem None → zero | **PASS** (demos válidas) | §C; `bitflip64` FAIL no caminho de erro, explicado |
-| C Performance e memória | benchmark reproduzível, gargalos investigados, regressão de tempo corrigida, OOM evitável resolvido, pico documentado | **PARTIAL** | tempo PASS; memória +10% (cache112) e +11–20% (grandes) **sem paridade** |
-| D Worker e persistência | heartbeat, cancelamento, recuperação, concorrência, IndexedDB, ciclo de vida | **PASS** (UNIT, HL, CI, FÍS) / PARTIAL fisicamente | minimizado, freeze e descarte reais NT |
+| A Funcionalidade | adaptador, contrato, resultado válido, demos pequenas/médias/grandes | **PASS** | 6 demos EQUIVALENT no código final `g` (CT); mirage391 em modo digest |
+| B Equivalência | chamadas cobertas, sem diferença inexplicada, sem prop inventada, sem None → zero | **PASS** (demos válidas), com ressalvas: mirage391 só em modo digest (igualdade exata por hash de subárvore, sem a comparação completa, que estourou a memória do comparador; o auditor classificou como PARTIAL); `bitflip64` FAIL no caminho de erro, explicado | §C |
+| C Performance e memória | benchmark reproduzível, gargalos investigados, regressão de tempo corrigida, OOM evitável resolvido, pico documentado | **PARTIAL** | tempo PASS (−5% a −23%); memória +13% (cache112) e +11–41% (grandes) **sem paridade** |
+| D Worker e persistência | heartbeat, cancelamento, recuperação, concorrência, IndexedDB, ciclo de vida | **PARTIAL** | PASS em UNIT, CI e FÍS (incluindo aba oculta real por 44 s); o cenário `hiddenTab` headless não ocultou a aba e não conta; minimizado, freeze e descarte reais NT |
 | E Navegadores | Chrome físico, Edge físico, demais documentados, simulado separado | **PARTIAL** | Edge e Chrome FÍS **PASS**; Firefox e Safari **NOT TESTED** |
 | F Arquitetura híbrida futura | contratos, idempotência, candidato, autoridade, fallback, shadow, interfaces; nada integrado | **PASS** (como preparação: DOC + UNIT) | `hybrid/contracts.ts` |
 | G Segurança e isolamento | produção, demos privadas, segredos, dependências, escopo | **PASS** | §H |
-| H Entrega | código, testes, CI verde, relatórios, auditoria, Draft PR, sem merge/deploy | **PASS** depois da auditoria independente (§M) | run 49424397625 |
+| H Entrega | código, testes, CI verde, relatórios, auditoria, Draft PR, sem merge/deploy | **PASS** | CI verde no HEAD (§I); auditoria §M |
 
 ## K. Próxima fase
 
@@ -215,7 +215,7 @@ Run 49424397625: **2/2 verdes**.
 
 | Motor | A favor | Contra |
 |---|---|---|
-| 5.2 (cs2parser + adaptador) | mais rápido no contêiner (−4,5% a −20%) | +2% a +10% de memória na faixa do navegador; depende de internals do cs2parser (isolados e com contrato) |
+| 5.2 (cs2parser + adaptador) | mais rápido no contêiner (−5% a −23%) | +2% a +13% de memória na faixa do navegador; depende de internals do cs2parser (isolados e com contrato) |
 | Oficial dp2 WASM | sem o acoplamento ao cs2parser | o caminho mais lento |
 
 Os dois são equivalentes ao oficial.
@@ -233,4 +233,33 @@ Os dois são equivalentes ao oficial.
 
 ## M. Auditoria independente
 
-Resultado na seção seguinte, feita por um agente separado sobre o diff, os testes, a CI e os documentos.
+Feita por um agente separado, só leitura, sobre o HEAD `2e7f03c`: diff, testes rodados de novo, CI, dados brutos × relatórios, código de risco e estado do GitHub.
+
+| Item | Classificação do auditor |
+|---|---|
+| Escopo do diff (72 arquivos, todos dentro do laboratório; sem `.dem`, segredos ou SteamIDs de jogador) | PASS |
+| Workflow | PASS |
+| Testes locais (31/31; digests 58/58; binário 54/54) | PASS |
+| Estado do GitHub | PASS |
+| Números × dados brutos | PARTIAL |
+| Revisão de código | PARTIAL |
+| Gates | PARTIAL |
+
+**Achados e o que foi feito:**
+
+| Achado | Ação |
+|---|---|
+| Coluna f32 arredondava em silêncio um double não-f32 (`columnar.ts`) | **Corrigido:** agora recusa (erro explícito). Teste novo. |
+| Timeline perdia a transição 0 → −0 (`columns.ts`, `===`) | **Corrigido:** `Object.is`. Teste novo. `compare.py` não distingue −0 (limitação do comparador, registrada). |
+| `superviseRun` nunca resolvia se o IndexedDB falhasse no claim | **Corrigido:** resolve `failed`. Teste novo. |
+| `findOpenByDemo` ignorava runs interrompidos | **Corrigido.** Teste novo. |
+| Laço de espera do `headless.mjs` podia ignorar o limite de tempo | **Corrigido.** |
+| Números de memória: rodadas omitidas; ancient "5,2 GiB" (era 5,10); contagem do Chrome; Edge citado com cache112 | **Corrigidos nos relatórios.** As médias agora usam todas as rodadas finais. |
+| `hiddenTab` headless contado como PASS; CI checava só 6 dos 9 cenários | Corrigido: o relatório não conta o cenário e a CI agora verifica 8. |
+
+**Depois das correções, as 6 demos rodaram de novo no código final** (rodada `g`): todas EQUIVALENT. Digest test60 58/58 + binário 54/54; replay cache112 53 + 1; unitários 35/35.
+
+**Ressalvas do auditor que ficam:**
+- mirage391 só em modo digest;
+- "demos privadas nunca saíram" só é verificável no repositório;
+- os contratos híbridos são preparação (DOC + UNIT), não execução.

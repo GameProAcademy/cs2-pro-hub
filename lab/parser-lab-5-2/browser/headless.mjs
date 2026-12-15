@@ -32,6 +32,7 @@ await page.click("#go");
 let status = null;
 for (;;) {
   await new Promise((r) => setTimeout(r, 1000));
+  if (Date.now() - t0 > 900000) break;
   const txt = await page.textContent("#status");
   try { status = JSON.parse(txt); } catch { continue; }
   if (["done", "failed", "cancelled"].includes(status.state) && (status.state !== "done" || status.equivalence)) break;
