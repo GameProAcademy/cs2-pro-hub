@@ -50,3 +50,13 @@ Atualizado: 2026-12-14. Branch `feat/hybrid-parser-integration-1-0`. Relatório:
 | Publicação      | Lovable `1dcb1301` em gamepro.network (Chrome físico); bundle com `1.1.2`; Workers smoke PASS |
 | Pendente (dono) | importações reais FACEIT/GC/Steam na conta de teste (contas sem partidas/não conectadas)      |
 | Rollback        | `git revert -m 1 24fdf409` via PR + publicar                                                  |
+
+## Normalizer 1.1.2 — homologação sintética de produção — 2026-12-15
+
+| Item            | Valor                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| PR              | #648 (aberto, sem merge) — workflow `Normalizer E2E` em stack descartável; `docs/hybrid-parser/NORMALIZER_1_1_2_SYNTHETIC_HOMOLOGATION.md` |
+| E2E sintético   | run `49528951615`: `.dem`/zstd±checksum/bzip2/gzip → Normalizer → upload → fila → demoparser2 0.42.2 → RAW/HOT → processed → ACK: PASS     |
+| Negativos       | zstd checksum, bzip2 CRC, gzip CRC32, zstd truncado recusados antes do upload                                                              |
+| Produção        | inalterada: Lovable `1dcb1301`, Railway `5808f41e`, fila 0 pendentes                                                                       |
+| Pendente (dono) | autorizar merge de #648 (só testes/docs, sem publicação); partidas reais FACEIT/GC/Steam continuam NOT TESTED                              |
