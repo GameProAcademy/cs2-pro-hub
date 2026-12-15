@@ -217,8 +217,23 @@ def main() -> int:
     evidence["pass"] = ok
     evidence["finished_at"] = time.time()
     OUT.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({"pass": ok, "cases": {k: v["pass"] for k, v in evidence["cases"].items()},
-                      "parser_output_digests_distinct": len(parser_digests)}, indent=2))
+    summary = {}
+    for label, case in evidence["cases"].items():
+        n = case["normalizer"]
+        row = {"pass": case["pass"], "container_bytes": case["container_bytes"],
+               "format": n.get("format"), "integrity": n.get("integrity"), "error": n.get("error"),
+               "normalized_sha256": n.get("sha256")}
+        job = case.get("pipeline")
+        if job:
+            row |= {"upload_sha256": job["upload_sha256"], "worker_read_sha256": job["worker_read_sha256"],
+                    "parser_input_sha256": job["parser_input_sha256"], "checkpoint": job["checkpoint"],
+                    "parser": job["parser"], "hot_digest": job["hot_digest"],
+                    "parser_execution_count": job["parser_execution_count"], "final": job["final"]}
+        summary[label] = row
+    print(json.dumps({"pass": ok, "commit": evidence["commit"], "fixture": evidence["fixture"],
+                      "parser_output_digests_distinct": len(parser_digests),
+                      "parser_counts_distinct": evidence.get("parser_counts_distinct"),
+                      "cases": summary}, indent=2, sort_keys=True))
     return 0 if ok else 1
 
 
