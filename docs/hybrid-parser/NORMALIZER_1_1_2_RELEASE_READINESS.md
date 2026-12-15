@@ -87,6 +87,27 @@ Correções em `zstdDecode.ts`, feitas na varredura, antes de qualquer alocaçã
 - Correção: `eslint.config.js` passa a ignorar `scripts/hybrid-parser/normalizer-browser/physical/**` e `scripts/hybrid-parser/normalizer-realdemo/normalizer-realdemo.mjs` (gerados por `build-physical.mjs`/`build.mjs`), como já faz com `public/client-parser/demoparser2/0.42.0/demoparser2.js`.
 - Os fontes (`physical.ts`, `cli.ts`, `run.mjs`) continuam no lint.
 
+### 1.6 Timeout aplicado pelo próprio decoder (missão final, commit `7aa247b0`)
+
+- **Problema provado:** no Edge 159 físico, um `setTimeout` de 150 ms da página disparou aos 37.303 ms. Timers da página podem ser estrangulados por aba em segundo plano, economia de energia ou modo eficiência.
+- **Correção:** o orçamento de tempo do `normalizeDemo` agora também é aplicado pelo próprio decoder, com `performance.now()`, sem timer:
+  - zstd: em cada pausa da varredura e a cada pedaço;
+  - bzip2: a cada bloco, no Worker e no fallback;
+  - gzip: após cada leitura.
+  - Estouro → `DECODE_TIMEOUT` / `DEMO_TIMEOUT` → `NORMALIZE_TIMEOUT`, com o código de origem em `detail`.
+  - O timer da página continua como reserva e ainda termina o Worker.
+- **Teste Node:** com `setTimeout` congelado por fake timers (página totalmente estrangulada), o `normalizeDemo` ainda falha com `NORMALIZE_TIMEOUT`, `detail` `DECODE_TIMEOUT`. Também cobertos: Worker que reporta `DECODE_TIMEOUT` é terminado; fallbacks bzip2 e gzip respeitam o orçamento.
+- **Teste físico, aba em segundo plano** (aba do harness oculta por outra aba ativa, `visibilitychange: hidden` registrado):
+
+| Navegador  | Timeout 150 ms, zstd 64 MiB                     | Timeout 150 ms, varredura 16 M blocos | Antes (1.1.2 sem esta correção) |
+| ---------- | ----------------------------------------------- | ------------------------------------- | ------------------------------- |
+| Chrome 159 | rejeitou em 322 ms (mensagem `error` do Worker) | 212 ms                                | ~1.000 ms (aba visível)         |
+| Edge 159   | rejeitou em 229 ms                              | 196 ms                                | 37.303 ms e ~1.000 ms           |
+
+- Nesses runs o **cancelamento** levou ~1.000 ms porque o próprio harness agenda o `abort()` com `setTimeout`, que é estrangulado. Atraso do harness, não do normalizer.
+- **Janela minimizada:** NOT TESTED (a automação disponível não minimiza janelas).
+- **Limitação que permanece:** com o navegador inteiro suspenso (aba descartada pelo navegador, sistema em suspensão) nenhum código roda. Nesse caso o processamento simplesmente não avança e é refeito ao voltar.
+
 ## 2. Limites de recursos
 
 ### 2.1 Excedente máximo de saída: prova
