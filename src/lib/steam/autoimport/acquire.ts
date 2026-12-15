@@ -22,7 +22,7 @@ import {
   type GcpdMatch,
   type GcpdTab,
 } from "./gcpd";
-import { isCs2DemoHeader } from "./bunzip2";
+import { prepareDemoBytes } from "@/lib/importer/demoFile";
 
 export const MAX_GCPD_PAGES_PER_TAB = 6;
 export const MAX_DOWNLOADS_PER_RUN = 3;
@@ -107,7 +107,11 @@ export interface AcquireDeps {
     }>;
     scanComplete: boolean;
   }): Promise<ServerResult<{ acquire: string[] }>>;
-  decompress(bytes: Uint8Array, onProgress: (fraction: number) => void): Promise<Uint8Array[]>;
+  decompress(
+    bytes: Uint8Array,
+    onProgress: (fraction: number) => void,
+    maxOutputBytes?: number,
+  ): Promise<Uint8Array[]>;
   submit(file: File, onProgress: (percent: number) => void): Promise<{ jobId: string | null }>;
   link(input: { valveMatchId: string; jobId: string }): Promise<ServerResult<object>>;
   fail(input: { valveMatchId: string; code: string }): Promise<unknown>;
@@ -230,12 +234,11 @@ export async function acquireSteamDemos(deps: AcquireDeps): Promise<AcquireSumma
       const compressed = await deps.companion.fetchReplay(url, ({ received, total }) =>
         deps.onEvent?.({ kind: "download", valveMatchId, received, total }),
       );
-      const chunks = await deps.decompress(compressed, (fraction) =>
-        deps.onEvent?.({ kind: "decompress", valveMatchId, fraction }),
-      );
-      if (!chunks.length || !isCs2DemoHeader(chunks[0]!)) {
-        throw Object.assign(new Error("NOT_A_CS2_DEMO"), { code: "NOT_A_CS2_DEMO" });
-      }
+      // Universal Demo Normalizer: signature detection, bomb/ratio caps, header + truncation checks.
+      const { chunks } = await prepareDemoBytes(compressed, {
+        bunzip: (bytes, onProgress, cap) => deps.decompress(bytes, onProgress, cap),
+        onProgress: (fraction) => deps.onEvent?.({ kind: "decompress", valveMatchId, fraction }),
+      });
       const file = new File(chunks as BlobPart[], `steam_${valveMatchId}.dem`, {
         type: "application/octet-stream",
       });

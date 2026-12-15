@@ -1,3 +1,4 @@
+import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 import { describe, expect, it, vi } from "vitest";
 
 import { acquireSteamDemos, scanGcpd } from "../acquire";
@@ -5,7 +6,7 @@ import { CompanionError, type Companion } from "../companion";
 import { cell } from "./fixtures/gcpdCell";
 
 const STEAM = "76561198000000001";
-const DEMO = new Uint8Array([0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00, 1, 2, 3]);
+const DEMO = syntheticDemo(); // SIMULATED
 const URL_A = "http://replay183.valve.net/730/003741234567890123456_1234567890.dem.bz2";
 const URL_B = "http://replay12.valve.net/730/003741234567890123999_99.dem.bz2";
 
@@ -198,7 +199,7 @@ describe("acquireSteamDemos", () => {
     const c = companion(PAGES, {
       replay: async (u) => {
         if (u === URL_A) throw new CompanionError("REPLAY_EXPIRED");
-        return new Uint8Array([1]);
+        return new Uint8Array([0x42, 0x5a, 0x68]); // bzip2 signature (decoder mocked)
       },
     });
     const d = deps(c);

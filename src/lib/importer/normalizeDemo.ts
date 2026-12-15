@@ -1,0 +1,305 @@
+/**
+ * HYBRID PARSER INTEGRATION 1.0 — UNIVERSAL DEMO NORMALIZER.
+ *
+ * One entry point that turns whatever a platform hands us (Gamers Club `.dem`, Steam `.dem.bz2`,
+ * FACEIT `.dem.zst`, or `.dem.gz`) into a validated CS2 demo, before the EXISTING upload flow
+ * (`submitDemo` → SHA-256 → createDemoUpload → bucket → enqueueDemoJob) and before any browser engine.
+ *
+ * Rules (docs/hybrid-parser/UNIVERSAL_DEMO_NORMALIZER.md):
+ *  - the format is decided from the bytes only (magic numbers), never from the URL, MIME or file name;
+ *  - ZIP, RAR and 7z are refused explicitly (never opened, never guessed);
+ *  - an HTML / JSON / text body (login page, 404, CDN error) is refused with its own code;
+ *  - no decoder is duplicated: bzip2 = `steam/autoimport/bunzip2` (injected, worker-backed in the app),
+ *    zstd = `fzstd` via `unzstd`, gzip = `DecompressionStream` via `gunzip`, all from `demoFile.ts`;
+ *  - bombs are stopped WHILE decoding: the output cap passed to every decoder is
+ *    min(maxOutputBytes, compressedBytes × maxExpansionRatio);
+ *  - the result must start with `PBDEMS2\0`, be at least MIN_DEMO_SIZE_BYTES, and its header
+ *    file-info offset must not point past the end (a provably truncated download);
+ *  - SHA-256 is incremental (no second full copy). It is an idempotency key only: integrity is still
+ *    proved server-side by re-hashing the stored object.
+ *
+ * Nothing here talks to the network or the database.
+ */
+import { MAX_DEMO_SIZE_BYTES, MIN_DEMO_SIZE_BYTES } from "@/config/pipeline";
+import { Sha256 } from "@/lib/pipeline/sha256";
+import { isCs2DemoHeader } from "@/lib/steam/autoimport/bunzip2";
+
+import { DemoFileError, gunzip, unzstd } from "./demoFile";
+
+export const NORMALIZER_VERSION = "1.0.0";
+
+/**
+ * Compressed inputs above this are refused before decoding. Real CS2 demos barely compress, so a
+ * valid compressed demo is never larger than the largest accepted `.dem`.
+ */
+export const MAX_COMPRESSED_BYTES = MAX_DEMO_SIZE_BYTES;
+/**
+ * Measured on the public demoparser2 test demo (60.6 MB): bzip2 -9 1.29×, zstd -3 1.25×,
+ * zstd -19 1.44×, gzip -9 1.24× (docs/hybrid-parser/UNIVERSAL_DEMO_NORMALIZER.md). 16× leaves an
+ * order of magnitude of headroom and still stops zero-filled bombs after a few MiB of output.
+ */
+export const MAX_EXPANSION_RATIO = 16;
+export const NORMALIZE_TIMEOUT_MS = 180_000;
+
+export type SourceFormat = "dem" | "bzip2" | "zstd" | "gzip";
+export type DetectedFormat = SourceFormat | "zip" | "rar" | "7z" | "html" | "empty" | "unknown";
+
+export type NormalizeErrorCode =
+  | "EMPTY_FILE"
+  | "UNSUPPORTED_ARCHIVE"
+  | "HTML_RESPONSE"
+  | "NOT_A_CS2_DEMO"
+  | "INPUT_TOO_LARGE"
+  | "OUTPUT_TOO_LARGE"
+  | "EXPANSION_RATIO_EXCEEDED"
+  | "DEMO_TOO_SMALL"
+  | "TRUNCATED_DEMO"
+  | "CRC_MISMATCH"
+  | "DECOMPRESSION_FAILED"
+  | "NORMALIZE_TIMEOUT"
+  | "NORMALIZE_CANCELLED";
+
+export type NormalizeStage = "detect" | "decompress" | "validate" | "hash";
+
+export class NormalizeError extends Error {
+  constructor(
+    readonly code: NormalizeErrorCode,
+    readonly stage: NormalizeStage,
+    readonly format: DetectedFormat,
+    /** Decoder code when the decoder raised one (e.g. bzip2 UNEXPECTED_INPUT_EOF). Never user data. */
+    readonly detail?: string,
+  ) {
+    super(code);
+    this.name = "NormalizeError";
+  }
+}
+
+export interface NormalizeOptions {
+  /** bzip2 decoder (worker-backed `decompressReplay` in the app, `bunzip2` in tests). */
+  bunzip: (
+    bytes: Uint8Array,
+    onProgress: (fraction: number) => void,
+    maxOutputBytes: number,
+  ) => Promise<Uint8Array[]>;
+  onProgress?: (fraction: number) => void;
+  maxCompressedBytes?: number;
+  maxOutputBytes?: number;
+  minOutputBytes?: number;
+  maxExpansionRatio?: number;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  /** Skip SHA-256 when the caller hashes anyway (submitDemo does). Default: hash. */
+  hash?: boolean;
+  now?: () => number;
+}
+
+export interface NormalizedDemo {
+  chunks: Uint8Array[];
+  sourceFormat: SourceFormat;
+  compressedBytes: number;
+  normalizedBytes: number;
+  /** Lower-case hex of the normalized `.dem`; null when `hash: false`. */
+  sha256: string | null;
+  normalizerVersion: string;
+  durationMs: number;
+  validation: {
+    header: "PBDEMS2";
+    fileInfoOffset: number;
+    spawnGroupsOffset: number;
+    /** false when the header offsets are 0 (demo written without its trailer); still accepted. */
+    trailerPresent: boolean;
+  };
+}
+
+const startsWith = (b: Uint8Array, sig: number[]) =>
+  b.length >= sig.length && sig.every((v, i) => b[i] === v);
+
+/** Format from the first bytes only. */
+export function detectFormat(head: Uint8Array): DetectedFormat {
+  if (!head.length) return "empty";
+  if (isCs2DemoHeader(head)) return "dem";
+  if (startsWith(head, [0x42, 0x5a, 0x68])) return "bzip2";
+  if (startsWith(head, [0x28, 0xb5, 0x2f, 0xfd])) return "zstd";
+  if (startsWith(head, [0x1f, 0x8b])) return "gzip";
+  if (startsWith(head, [0x50, 0x4b, 0x03, 0x04]) || startsWith(head, [0x50, 0x4b, 0x05, 0x06]))
+    return "zip";
+  if (startsWith(head, [0x52, 0x61, 0x72, 0x21, 0x1a, 0x07])) return "rar";
+  if (startsWith(head, [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c])) return "7z";
+  if (looksLikeText(head)) return "html";
+  return "unknown";
+}
+
+/** An HTML/JSON/XML/plain-text body: optional BOM + whitespace, then `<`, `{` or `[`. */
+function looksLikeText(head: Uint8Array): boolean {
+  let i = startsWith(head, [0xef, 0xbb, 0xbf]) ? 3 : 0;
+  while (
+    i < head.length &&
+    (head[i] === 0x20 || head[i] === 0x09 || head[i] === 0x0a || head[i] === 0x0d)
+  )
+    i += 1;
+  const c = head[i];
+  return c === 0x3c || c === 0x7b || c === 0x5b;
+}
+
+function readI32(chunks: Uint8Array[], offset: number): number {
+  const b = new Uint8Array(4);
+  let pos = 0;
+  let filled = 0;
+  for (const c of chunks) {
+    if (filled === 4) break;
+    const end = pos + c.length;
+    while (filled < 4 && offset + filled < end) {
+      if (offset + filled >= pos) b[filled] = c[offset + filled - pos]!;
+      filled += 1;
+    }
+    pos = end;
+  }
+  return new DataView(b.buffer).getInt32(0, true);
+}
+
+function headOf(chunks: Uint8Array[], n: number): Uint8Array {
+  const out = new Uint8Array(n);
+  let off = 0;
+  for (const c of chunks) {
+    const take = Math.min(n - off, c.length);
+    out.set(c.subarray(0, take), off);
+    off += take;
+    if (off >= n) break;
+  }
+  return out.subarray(0, off);
+}
+
+function decoderCode(error: unknown): string | undefined {
+  if (error && typeof error === "object" && "code" in error) {
+    const c = (error as { code: unknown }).code;
+    if (typeof c === "string" && /^[A-Z0-9_]{2,48}$/.test(c)) return c;
+  }
+  return undefined;
+}
+
+export async function normalizeDemo(
+  input: Uint8Array,
+  options: NormalizeOptions,
+): Promise<NormalizedDemo> {
+  const now = options.now ?? (() => Date.now());
+  const started = now();
+  const maxIn = options.maxCompressedBytes ?? MAX_COMPRESSED_BYTES;
+  const maxOut = options.maxOutputBytes ?? MAX_DEMO_SIZE_BYTES;
+  const minOut = options.minOutputBytes ?? MIN_DEMO_SIZE_BYTES;
+  const ratio = options.maxExpansionRatio ?? MAX_EXPANSION_RATIO;
+  const timeoutMs = options.timeoutMs ?? NORMALIZE_TIMEOUT_MS;
+
+  const format = detectFormat(input.subarray(0, 16));
+  const fail = (code: NormalizeErrorCode, stage: NormalizeStage, detail?: string) =>
+    new NormalizeError(code, stage, format, detail);
+
+  if (options.signal?.aborted) throw fail("NORMALIZE_CANCELLED", "detect");
+  if (format === "empty") throw fail("EMPTY_FILE", "detect");
+  if (format === "zip" || format === "rar" || format === "7z")
+    throw fail("UNSUPPORTED_ARCHIVE", "detect");
+  if (format === "html") throw fail("HTML_RESPONSE", "detect");
+  if (format === "unknown") throw fail("NOT_A_CS2_DEMO", "detect");
+  if (format !== "dem" && input.length > maxIn) throw fail("INPUT_TOO_LARGE", "detect");
+
+  // Streaming cap: the decoders stop as soon as output exceeds `cap`.
+  const ratioCap = format === "dem" ? Infinity : input.length * ratio;
+  const cap = Math.min(maxOut, ratioCap);
+  const overCap = () =>
+    cap < maxOut
+      ? fail("EXPANSION_RATIO_EXCEEDED", "decompress")
+      : fail("OUTPUT_TOO_LARGE", "decompress");
+
+  const decode = async (): Promise<Uint8Array[]> => {
+    switch (format) {
+      case "dem":
+        if (input.length > maxOut) throw fail("OUTPUT_TOO_LARGE", "decompress");
+        return [input];
+      case "zstd":
+        return unzstd(input, cap);
+      case "gzip":
+        return gunzip(input, cap);
+      case "bzip2":
+        return options.bunzip(input, options.onProgress ?? (() => undefined), cap);
+    }
+  };
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let onAbort: (() => void) | undefined;
+  const guard = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(fail("NORMALIZE_TIMEOUT", "decompress")), timeoutMs);
+    onAbort = () => reject(fail("NORMALIZE_CANCELLED", "decompress"));
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+  });
+  let chunks: Uint8Array[];
+  try {
+    chunks = await Promise.race([decode(), guard]);
+  } catch (error) {
+    if (error instanceof NormalizeError) throw error;
+    const code = decoderCode(error);
+    if (code === "OUTPUT_TOO_LARGE") throw overCap();
+    if (code === "CRC_MISMATCH") throw fail("CRC_MISMATCH", "decompress", code);
+    if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
+    throw fail("DECOMPRESSION_FAILED", "decompress", code);
+  } finally {
+    clearTimeout(timer);
+    if (onAbort) options.signal?.removeEventListener("abort", onAbort);
+  }
+  if (options.signal?.aborted) throw fail("NORMALIZE_CANCELLED", "validate");
+
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  if (!isCs2DemoHeader(headOf(chunks, 8))) throw fail("NOT_A_CS2_DEMO", "validate");
+  if (total < minOut) throw fail("DEMO_TOO_SMALL", "validate");
+  const fileInfoOffset = readI32(chunks, 8);
+  const spawnGroupsOffset = readI32(chunks, 12);
+  if (
+    fileInfoOffset < 0 ||
+    spawnGroupsOffset < 0 ||
+    fileInfoOffset >= total ||
+    spawnGroupsOffset >= total
+  )
+    throw fail("TRUNCATED_DEMO", "validate");
+
+  let sha256: string | null = null;
+  if (options.hash !== false) {
+    const h = new Sha256();
+    for (const c of chunks) h.update(c);
+    sha256 = h.hex();
+  }
+  options.onProgress?.(1);
+  return {
+    chunks,
+    sourceFormat: format,
+    compressedBytes: input.length,
+    normalizedBytes: total,
+    sha256,
+    normalizerVersion: NORMALIZER_VERSION,
+    durationMs: Math.max(0, now() - started),
+    validation: {
+      header: "PBDEMS2",
+      fileInfoOffset,
+      spawnGroupsOffset,
+      trailerPresent: fileInfoOffset > 0 && spawnGroupsOffset > 0,
+    },
+  };
+}
+
+/** Maps a normalizer error to the older adapter codes (kept stable for the import UIs). */
+export function toDemoFileError(error: NormalizeError): DemoFileError {
+  switch (error.code) {
+    case "EMPTY_FILE":
+      return new DemoFileError("EMPTY_FILE");
+    case "UNSUPPORTED_ARCHIVE":
+      return new DemoFileError("UNSUPPORTED_ARCHIVE");
+    case "OUTPUT_TOO_LARGE":
+    case "EXPANSION_RATIO_EXCEEDED":
+    case "INPUT_TOO_LARGE":
+      return new DemoFileError("OUTPUT_TOO_LARGE");
+    case "CRC_MISMATCH":
+    case "DECOMPRESSION_FAILED":
+    case "NORMALIZE_TIMEOUT":
+    case "NORMALIZE_CANCELLED":
+      return new DemoFileError("DECOMPRESSION_FAILED");
+    default:
+      return new DemoFileError("NOT_A_CS2_DEMO");
+  }
+}

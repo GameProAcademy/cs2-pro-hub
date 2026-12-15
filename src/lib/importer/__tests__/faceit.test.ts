@@ -1,3 +1,4 @@
+import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
@@ -8,7 +9,7 @@ import { detectContainer, prepareDemoBytes, unzstd } from "../demoFile";
 import { faceitUploadName, importFaceitOffer } from "../faceit";
 
 const read = (p: string) => readFileSync(new URL(`../../../../${p}`, import.meta.url), "utf8");
-const DEMO = new Uint8Array([0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00, 1, 2, 3, 4, 5]);
+const DEMO = syntheticDemo(); // SIMULATED
 const bunzip = () => Promise.reject(new Error("not bzip2"));
 
 /** Minimal valid Zstandard frame made of raw (stored) blocks — no compressor needed. */

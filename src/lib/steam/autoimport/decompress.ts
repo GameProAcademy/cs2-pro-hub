@@ -9,7 +9,9 @@ import { bunzip2, Bunzip2Error } from "./bunzip2";
 export async function decompressReplay(
   input: Uint8Array,
   onProgress?: (fraction: number) => void,
+  maxOutputBytes: number = MAX_DEMO_SIZE_BYTES,
 ): Promise<Uint8Array[]> {
+  const cap = Math.min(maxOutputBytes, MAX_DEMO_SIZE_BYTES);
   const total = input.byteLength || 1;
   if (typeof Worker !== "undefined") {
     try {
@@ -36,7 +38,7 @@ export async function decompressReplay(
           reject(new Error("WORKER_UNAVAILABLE"));
         };
         const copy = input.slice().buffer;
-        worker.postMessage({ input: copy, maxOutputBytes: MAX_DEMO_SIZE_BYTES }, [copy]);
+        worker.postMessage({ input: copy, maxOutputBytes: cap }, [copy]);
       });
     } catch (error) {
       if (error instanceof Bunzip2Error) throw error;
@@ -44,7 +46,7 @@ export async function decompressReplay(
     }
   }
   return bunzip2(input, {
-    maxOutputBytes: MAX_DEMO_SIZE_BYTES,
+    maxOutputBytes: cap,
     onBlock: async ({ inputBytes }) => {
       onProgress?.(inputBytes / total);
       await new Promise((r) => setTimeout(r, 0));

@@ -1,3 +1,4 @@
+import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 import { describe, expect, it, vi } from "vitest";
 
 import { CompanionError, type Companion } from "@/lib/steam/autoimport/companion";
@@ -16,7 +17,7 @@ import {
 } from "../gamersclub";
 
 const STEAM = "76561198000000001";
-const DEMO = new Uint8Array([0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00, 7, 7]);
+const DEMO = syntheticDemo(); // SIMULATED
 const demoUrl = (id: string) =>
   `https://demos.gamersclub.com.br/2026-11-29__2106__1__${id}__de_dust2__team-a__vs__team-b.dem`;
 
