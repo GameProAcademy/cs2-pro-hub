@@ -36,8 +36,24 @@ def gz(b):  # mtime=0 → deterministic
     return buf.getvalue()
 
 
-def zst(b, **kw):
-    return zstandard.ZstdCompressor(level=3, write_content_size=True, **kw).compress(b)
+def zst(b, checksum=False, content_size=True):
+    return zstandard.ZstdCompressor(
+        level=3, write_content_size=content_size, write_checksum=checksum
+    ).compress(b)
+
+
+def mixed_demo():
+    """Synthetic demo whose zstd frame holds raw (random), RLE (zeros) and compressed blocks."""
+    body = bytearray(synthetic_demo())
+    rnd = bytearray()
+    i = 0
+    while len(rnd) < 160 * 1024:
+        rnd += hashlib.sha256(f"raw:{i}".encode()).digest()
+        i += 1
+    body += rnd[: 160 * 1024] + b"\x00" * (288 * 1024)
+    size = len(body)
+    struct.pack_into("<ii", body, 8, size - 18, size - 23)
+    return bytes(body)
 
 
 OUT = sys.argv[1]
@@ -58,7 +74,16 @@ def b64(b, _n=[0]):
 demo = synthetic_demo()
 bz = bz2.compress(demo, 9)
 zs = zst(demo)
+zs_ck = zst(demo, checksum=True)
 gzb = gz(demo)
+mixed = mixed_demo()
+zs_ck_wrong = bytearray(zs_ck)
+zs_ck_wrong[-1] ^= 0xFF  # only the stored checksum changes
+zs_ck_payload = bytearray(zs_ck)
+zs_ck_payload[len(zs_ck) // 2] ^= 0x01  # payload changes, checksum kept
+gz_corrupt = bytearray(gzb)
+gz_corrupt[len(gzb) // 2] ^= 0x01
+skippable = struct.pack("<II", 0x184D2A50, 6) + b"SIMSKP"
 bz_corrupt = bytearray(bz)
 bz_corrupt[len(bz) // 2] ^= 0xFF
 zs_corrupt = bytearray(zs)
@@ -71,6 +96,8 @@ doc = {
     "scripts/hybrid-parser/make_simulated_containers.py; do not edit by hand.",
     "size": SIZE,
     "sha256": hashlib.sha256(demo).hexdigest(),
+    "mixed_sha256": hashlib.sha256(mixed).hexdigest(),
+    "mixed_size": len(mixed),
     "positive": {
         "gamersclub_dem": b64(demo),
         "steam_bz2": b64(bz),
@@ -78,12 +105,27 @@ doc = {
         "gzip": b64(gzb),
         "steam_bz2_multistream": b64(bz2.compress(demo[:30000], 9) + bz2.compress(demo[30000:], 9)),
         "faceit_zst_multiframe": b64(zst(demo[:30000]) + zst(demo[30000:])),
+        "faceit_zst_checksum": b64(zs_ck),
+        "faceit_zst_checksum_multiframe": b64(zst(demo[:30000], True) + zst(demo[30000:], True)),
+        "faceit_zst_partial_checksum": b64(zst(demo[:30000], True) + zst(demo[30000:], False)),
+        "faceit_zst_no_content_size": b64(zst(demo, True, content_size=False)),
+        "faceit_zst_skippable_prefix": b64(skippable + zs_ck),
+    },
+    # Same mixed demo (raw + RLE + compressed blocks); its own SHA is `mixed_sha256`.
+    "mixed": {
+        "zst_checksum": b64(zst(mixed, True)),
     },
     "negative": {
         "bz2_truncated": [b64(bz[: len(bz) // 2]), "TRUNCATED_DEMO"],
         "bz2_corrupt": [b64(bytes(bz_corrupt)), "CRC_MISMATCH|DECOMPRESSION_FAILED"],
         "zst_truncated": [b64(zs[: len(zs) // 2]), "DECOMPRESSION_FAILED|TRUNCATED_DEMO"],
         "gz_truncated": [b64(gzb[: len(gzb) // 2]), "DECOMPRESSION_FAILED"],
+        "gz_corrupt": [b64(bytes(gz_corrupt)), "DECOMPRESSION_FAILED"],
+        "zst_checksum_wrong": [b64(bytes(zs_ck_wrong)), "CHECKSUM_MISMATCH"],
+        "zst_checksum_payload_corrupt": [b64(bytes(zs_ck_payload)), "CHECKSUM_MISMATCH|DECOMPRESSION_FAILED"],
+        "zst_checksum_truncated": [b64(zs_ck[:-2]), "TRUNCATED_DEMO"],
+        "zst_reserved_block": [b64(bytes([0x28, 0xB5, 0x2F, 0xFD, 0x00, 0x40, 0x07, 0x00, 0x00])), "DECOMPRESSION_FAILED"],
+        "zst_trailing_garbage": [b64(zs_ck + b"GARBAGE!"), "DECOMPRESSION_FAILED"],
         "bz2_bomb": [b64(bz2.compress(bomb, 9)), "EXPANSION_RATIO_EXCEEDED"],
         "zst_bomb": [b64(zst(bomb)), "EXPANSION_RATIO_EXCEEDED"],
         "gz_bomb": [b64(gz(bomb)), "EXPANSION_RATIO_EXCEEDED"],
@@ -99,9 +141,8 @@ doc = {
         "empty": [b64(b""), "EMPTY_FILE"],
         "random": [b64(bytes(range(7, 200))), "NOT_A_CS2_DEMO"],
     },
-    # PROVEN GAP (documented in UNIVERSAL_DEMO_NORMALIZER.md): fzstd 0.1.1 skips the optional zstd
-    # content checksum, so a bit flip inside a literal block decodes to a different, still CS2-shaped
-    # payload. The normalizer cannot detect it; the server parser remains the integrity authority.
+    # A frame WITHOUT a checksum cannot prove its content (RFC 8878 makes the checksum optional).
+    # Normalizer 1.1 accepts it but flags `containerIntegrity: "UNVERIFIED"` (never silently).
     "known_gaps": {
         "zst_corrupt_payload_undetected": b64(bytes(zs_corrupt)),
     },

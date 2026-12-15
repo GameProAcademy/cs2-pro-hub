@@ -1,17 +1,19 @@
-# Universal Demo Normalizer 1.0
+# Universal Demo Normalizer (1.0 → 1.1)
+
+Versão atual: **1.1.0** (`NORMALIZER_VERSION`). Hardening 1.1: `docs/hybrid-parser/NORMALIZER_1_1_HARDENING_REPORT.md`.
 
 Arquivo: `src/lib/importer/normalizeDemo.ts` (`NORMALIZER_VERSION = "1.0.0"`). Testes: `src/lib/importer/__tests__/normalizeDemo.test.ts`.
 
 ## Detecção (só por bytes)
 
-| Assinatura                       | Formato        | Origem                            | Decodificador reutilizado                                      |
-| -------------------------------- | -------------- | --------------------------------- | -------------------------------------------------------------- |
-| `PBDEMS2\0`                      | dem            | Gamers Club / arquivo direto      | —                                                              |
-| `BZh`                            | bzip2          | Steam `.dem.bz2`                  | `steam/autoimport/bunzip2.ts` (via `decompressReplay`, Worker) |
-| `28 B5 2F FD`                    | zstd           | FACEIT `.dem.zst`                 | `fzstd` via `unzstd` (`demoFile.ts`)                           |
-| `1F 8B`                          | gzip           | `.dem.gz`                         | `DecompressionStream` via `gunzip` (`demoFile.ts`)             |
-| `PK..`, `Rar!`, `7z..`           | zip / rar / 7z | —                                 | **recusado**: `UNSUPPORTED_ARCHIVE`                            |
-| `<`, `{`, `[` (após BOM/espaços) | html           | página de login, 404, erro S3/CDN | **recusado**: `HTML_RESPONSE`                                  |
+| Assinatura                       | Formato        | Origem                            | Decodificador reutilizado                                                              |
+| -------------------------------- | -------------- | --------------------------------- | -------------------------------------------------------------------------------------- |
+| `PBDEMS2\0`                      | dem            | Gamers Club / arquivo direto      | —                                                                                      |
+| `BZh`                            | bzip2          | Steam `.dem.bz2`                  | `steam/autoimport/bunzip2.ts` (via `decompressReplay`, Worker)                         |
+| `28 B5 2F FD`                    | zstd           | FACEIT `.dem.zst`                 | `fzstd` dentro de `zstdDecode.ts` (frame walker + XXH64), em Worker (`zstd.worker.ts`) |
+| `1F 8B`                          | gzip           | `.dem.gz`                         | `DecompressionStream` via `gunzip` (`demoFile.ts`)                                     |
+| `PK..`, `Rar!`, `7z..`           | zip / rar / 7z | —                                 | **recusado**: `UNSUPPORTED_ARCHIVE`                                                    |
+| `<`, `{`, `[` (após BOM/espaços) | html           | página de login, 404, erro S3/CDN | **recusado**: `HTML_RESPONSE`                                                          |
 
 Nenhum decodificador novo foi escrito. `prepareDemoBytes` virou um wrapper do normalizador (códigos antigos preservados para as UIs) e `acquireSteamDemos` passou a usá-lo no lugar da checagem só de cabeçalho.
 
@@ -39,6 +41,13 @@ O limite efetivo passado a cada decodificador é `min(1,5 GB, comprimido × 16)`
 `{ chunks, sourceFormat, compressedBytes, normalizedBytes, sha256, normalizerVersion, durationMs, validation }`.
 Erros: `NormalizeError { code, stage, format, detail? }`, mensagem = código, nunca o conteúdo. Códigos: `EMPTY_FILE, UNSUPPORTED_ARCHIVE, HTML_RESPONSE, NOT_A_CS2_DEMO, INPUT_TOO_LARGE, OUTPUT_TOO_LARGE, EXPANSION_RATIO_EXCEEDED, DEMO_TOO_SMALL, TRUNCATED_DEMO, CRC_MISMATCH, DECOMPRESSION_FAILED, NORMALIZE_TIMEOUT, NORMALIZE_CANCELLED`.
 
-## Lacuna PROVADA
+## Lacuna da 1.0 — CORRIGIDA na 1.1
 
-`fzstd 0.1.1` pula o checksum opcional do zstd (`lib/index.js`, `bt = st.b + (st.c * 4)`). Um bit invertido num bloco literal decodifica para outro payload com cara de demo, com SHA diferente. O normalizador não detecta isso (teste `PROVEN GAP`). Impacto: o servidor recebe bytes errados e falha ou produz outro resultado. Como o servidor é a autoridade e o navegador não publica, o risco fica num job com falha. Correção possível: verificar XXH64 quando a flag de checksum do frame estiver ligada (não feito).
+1.0: `fzstd 0.1.1` pula o checksum opcional do zstd (`node_modules/fzstd/lib/index.js`, `bt = st.b + (st.c * 4)`), então um bit invertido passava sem aviso.
+
+1.1:
+
+- `zstdDecode.ts` percorre os frames (RFC 8878) sem decodificar;
+- calcula XXH64 (`xxh64.ts`, verificado contra `xxhash` 4.1.0) da saída de cada frame e compara com o checksum gravado: `CHECKSUM_MISMATCH`;
+- confere `Frame_Content_Size` quando declarado: `CONTENT_SIZE_MISMATCH`;
+- frame sem checksum continua aceito (o RFC o torna opcional), mas o resultado sai com `containerIntegrity: "UNVERIFIED"`. Nunca é silencioso.

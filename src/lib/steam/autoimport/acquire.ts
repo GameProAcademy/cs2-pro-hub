@@ -111,6 +111,7 @@ export interface AcquireDeps {
     bytes: Uint8Array,
     onProgress: (fraction: number) => void,
     maxOutputBytes?: number,
+    signal?: AbortSignal,
   ): Promise<Uint8Array[]>;
   submit(file: File, onProgress: (percent: number) => void): Promise<{ jobId: string | null }>;
   link(input: { valveMatchId: string; jobId: string }): Promise<ServerResult<object>>;
@@ -236,7 +237,8 @@ export async function acquireSteamDemos(deps: AcquireDeps): Promise<AcquireSumma
       );
       // Universal Demo Normalizer: signature detection, bomb/ratio caps, header + truncation checks.
       const { chunks } = await prepareDemoBytes(compressed, {
-        bunzip: (bytes, onProgress, cap) => deps.decompress(bytes, onProgress, cap),
+        bunzip: (bytes, onProgress, cap, signal) => deps.decompress(bytes, onProgress, cap, signal),
+        ...(deps.signal ? { signal: deps.signal } : {}),
         onProgress: (fraction) => deps.onEvent?.({ kind: "decompress", valveMatchId, fraction }),
       });
       const file = new File(chunks as BlobPart[], `steam_${valveMatchId}.dem`, {

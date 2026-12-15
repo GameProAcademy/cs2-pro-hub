@@ -12,3 +12,13 @@ Atualizado: 2026-12-14. Branch `feat/hybrid-parser-integration-1-0`. Relatório:
 | Merge        | #642 → `main` `d02972431a44` (CI verde em `f8aeb875`)                                                                                              |
 | Publicação   | Lovable `9228edf3` iniciada; conferir no app publicado                                                                                             |
 | Próxima ação | Dono: decidir as pendências 1, 2 e 5 do relatório (regra do POC, hospedagem dos assets, telemetria). Testar uma importação real de FACEIT/GC/Steam |
+
+## Normalizer 1.1 (hardening) — 2026-12-15
+
+| Item        | Valor                                                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Branch      | `hardening/normalizer-1-1` (base `e59244137b85`)                                                                                             |
+| Entregue    | XXH64 por frame zstd + walker RFC 8878; cancelamento real (Workers terminados e cedendo tarefa, leitor gzip cancelado); `containerIntegrity` |
+| Relatório   | `docs/hybrid-parser/NORMALIZER_1_1_HARDENING_REPORT.md`                                                                                      |
+| Inalterados | Server Parser 2.0, extensão, Browser Parser, shadow, banco, Railway                                                                          |
+| Pendente    | demo FACEIT real (checksum presente?), Edge/Chrome físicos                                                                                   |
