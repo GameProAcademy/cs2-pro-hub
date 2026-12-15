@@ -28,7 +28,7 @@ import { DemoFileError, gunzip } from "./demoFile";
 import type { ZstdIntegrity } from "./zstdDecode";
 import { decompressZstd } from "./zstdWorker";
 
-export const NORMALIZER_VERSION = "1.1.0";
+export const NORMALIZER_VERSION = "1.1.1";
 
 /**
  * Compressed inputs above this are refused before decoding. Real CS2 demos barely compress, so a
@@ -61,7 +61,8 @@ export type NormalizeErrorCode =
   | "CONTENT_SIZE_MISMATCH"
   | "DECOMPRESSION_FAILED"
   | "NORMALIZE_TIMEOUT"
-  | "NORMALIZE_CANCELLED";
+  | "NORMALIZE_CANCELLED"
+  | "TOO_MANY_FRAMES";
 
 export type NormalizeStage = "detect" | "decompress" | "validate" | "hash";
 
@@ -298,6 +299,10 @@ export async function normalizeDemo(
     if (code === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code);
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
+    if (code === "ZSTD_TOO_MANY_FRAMES") throw fail("TOO_MANY_FRAMES", "decompress", code);
+    // A decoder may only report its own cancel when our signal fired (handled above); never
+    // let a stray one read as corruption.
+    if (code === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code);
     throw fail("DECOMPRESSION_FAILED", "decompress", code);
   } finally {
     clearTimeout(timer);
@@ -344,25 +349,41 @@ export async function normalizeDemo(
   };
 }
 
-/** Maps a normalizer error to the older adapter codes (kept stable for the import UIs). */
+/**
+ * Maps a normalizer error to the adapter-facing code (NORMALIZER 1.1.1). Five user-facing
+ * categories (see `demoErrorCategory` in demoFile.ts): corrupted, unsupported, safety limit,
+ * cancelled, timeout. The precise normalizer code (and the decoder's own code, if any) is kept in
+ * `detail` for diagnostics; neither ever carries file content, paths or stack traces.
+ * Legacy codes are kept where they already meant the right thing (EMPTY_FILE,
+ * UNSUPPORTED_ARCHIVE, NOT_A_CS2_DEMO, OUTPUT_TOO_LARGE).
+ */
 export function toDemoFileError(error: NormalizeError): DemoFileError {
+  const detail = error.detail ? `${error.code}:${error.detail}` : error.code;
+  const make = (code: DemoFileError["code"]) => new DemoFileError(code, detail);
   switch (error.code) {
     case "EMPTY_FILE":
-      return new DemoFileError("EMPTY_FILE");
+      return make("EMPTY_FILE");
     case "UNSUPPORTED_ARCHIVE":
-      return new DemoFileError("UNSUPPORTED_ARCHIVE");
+      return make("UNSUPPORTED_ARCHIVE");
+    case "HTML_RESPONSE":
+    case "NOT_A_CS2_DEMO":
+    case "DEMO_TOO_SMALL":
+      return make("NOT_A_CS2_DEMO");
     case "OUTPUT_TOO_LARGE":
     case "EXPANSION_RATIO_EXCEEDED":
     case "INPUT_TOO_LARGE":
-      return new DemoFileError("OUTPUT_TOO_LARGE");
+      return make("OUTPUT_TOO_LARGE");
+    case "TOO_MANY_FRAMES":
+      return make("LIMIT_EXCEEDED");
+    case "TRUNCATED_DEMO":
     case "CRC_MISMATCH":
     case "CHECKSUM_MISMATCH":
     case "CONTENT_SIZE_MISMATCH":
     case "DECOMPRESSION_FAILED":
+      return make("DEMO_CORRUPTED");
     case "NORMALIZE_TIMEOUT":
+      return make("DEMO_TIMEOUT");
     case "NORMALIZE_CANCELLED":
-      return new DemoFileError("DECOMPRESSION_FAILED");
-    default:
-      return new DemoFileError("NOT_A_CS2_DEMO");
+      return make("DECODE_CANCELLED");
   }
 }

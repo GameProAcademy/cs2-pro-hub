@@ -21,13 +21,51 @@ export type DemoFileErrorCode =
   | "NOT_A_CS2_DEMO"
   | "UNSUPPORTED_ARCHIVE"
   | "OUTPUT_TOO_LARGE"
+  /** 1.1.1: a safety limit other than size (e.g. more than MAX_ZSTD_FRAMES zstd frames). */
+  | "LIMIT_EXCEEDED"
+  /** 1.1.1: truncated, checksum/CRC/content-size mismatch, undecodable container. */
+  | "DEMO_CORRUPTED"
+  /** Kept for compatibility; normalizeDemo reports corruption as DEMO_CORRUPTED since 1.1.1. */
   | "DECOMPRESSION_FAILED"
-  | "DECODE_CANCELLED";
+  | "DECODE_CANCELLED"
+  /** 1.1.1: the normalizer time budget ran out (was DECOMPRESSION_FAILED). */
+  | "DEMO_TIMEOUT";
 
 export class DemoFileError extends Error {
-  constructor(readonly code: DemoFileErrorCode) {
+  constructor(
+    readonly code: DemoFileErrorCode,
+    /** Internal normalizer/decoder code for diagnostics (e.g. "CHECKSUM_MISMATCH:ZSTD_CHECKSUM_MISMATCH"). */
+    readonly detail?: string,
+  ) {
     super(code);
     this.name = "DemoFileError";
+  }
+}
+
+export type DemoErrorCategory = "corrupted" | "unsupported" | "limit" | "cancelled" | "timeout";
+
+/**
+ * User-facing category of an import failure code (any code an adapter may report), or null when
+ * the code is not a demo-file problem (network, extension, account…). Pure; used by the import UIs.
+ */
+export function demoErrorCategory(code: string): DemoErrorCategory | null {
+  switch (code) {
+    case "DEMO_CORRUPTED":
+    case "DECOMPRESSION_FAILED":
+      return "corrupted";
+    case "NOT_A_CS2_DEMO":
+    case "UNSUPPORTED_ARCHIVE":
+    case "EMPTY_FILE":
+      return "unsupported";
+    case "OUTPUT_TOO_LARGE":
+    case "LIMIT_EXCEEDED":
+      return "limit";
+    case "DECODE_CANCELLED":
+      return "cancelled";
+    case "DEMO_TIMEOUT":
+      return "timeout";
+    default:
+      return null;
   }
 }
 

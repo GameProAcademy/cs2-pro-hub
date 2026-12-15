@@ -12,6 +12,8 @@ export interface WorkerLike {
 }
 
 export type WorkerMessage =
+  /** Sent by the Worker before any decoding: from here on a failure is NOT "unavailable". */
+  | { type: "started" }
   | { type: "progress"; fraction: number }
   | { type: "done"; chunks: Uint8Array[]; meta?: Record<string, unknown> }
   | { type: "error"; code: string };
@@ -53,6 +55,7 @@ export function runDecodeWorker(
     worker.onmessage = (event: MessageEvent) => {
       started = true;
       const m = event.data as WorkerMessage;
+      if (m.type === "started") return;
       if (m.type === "progress") opts.onProgress?.(m.fraction);
       else if (m.type === "done")
         finish(() => resolve(m.meta ? { chunks: m.chunks, meta: m.meta } : { chunks: m.chunks }));

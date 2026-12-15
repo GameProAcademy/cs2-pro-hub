@@ -169,6 +169,28 @@ describe("zstd / bzip2 — Worker path is terminated", () => {
     expect(w.terminated).toBe(1);
   });
 
+  it("1.1.1: a Worker that started and then crashed is NOT retried in-thread", async () => {
+    const input = file(FX.positive["faceit_zst_checksum"]!); // would decode fine in-thread
+    for (const [label, crashAfterStart] of [
+      ["crash before 'started'", false],
+      ["crash after 'started'", true],
+    ] as const) {
+      const w = fakeWorker();
+      const p = decompressZstd(input, { maxOutputBytes: 1e7, makeWorker: () => w });
+      if (crashAfterStart) w.reply({ type: "started" });
+      w.onerror?.({} as ErrorEvent);
+      const r = await p.then(
+        (ok) => `fallback:${ok.integrity}`,
+        (e: { code: string }) => `error:${e.code}`,
+      );
+      expect([label, r]).toEqual([
+        label,
+        crashAfterStart ? "error:DECOMPRESSION_FAILED" : "fallback:CHECKSUM_VERIFIED",
+      ]);
+      expect(w.terminated).toBe(1);
+    }
+  });
+
   it("cancel terminates the bzip2 Worker (Steam)", async () => {
     const w = fakeWorker();
     const ac = new AbortController();

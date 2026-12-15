@@ -189,6 +189,15 @@ export const m3Fr = {
   "m3.faceitimp.expired":
     "Le téléchargement a expiré (15 minutes). Retélécharge la démo sur FACEIT.",
   "m3.faceitimp.notDemo": "Le fichier téléchargé n'est pas une démo CS2.",
+  "m3.demoerr.corrupted":
+    "La démo est corrompue ou incomplète. Téléchargez-la à nouveau et réessayez. ({code})",
+  "m3.demoerr.unsupported":
+    "Ce fichier n'est pas une démo CS2 prise en charge (.dem, .dem.bz2, .dem.zst ou .dem.gz). ({code})",
+  "m3.demoerr.limit":
+    "Le fichier dépasse les limites de sécurité pour les démos et n'a pas été traité. ({code})",
+  "m3.demoerr.cancelled": "La préparation de la démo a été annulée. ({code})",
+  "m3.demoerr.timeout":
+    "La préparation de la démo a pris trop de temps et a été interrompue. Réessayez. ({code})",
   "m3.faceitimp.live.download": "Téléchargement",
   "m3.faceitimp.live.prepare": "Préparation",
   "m3.faceitimp.live.upload": "Envoi",
