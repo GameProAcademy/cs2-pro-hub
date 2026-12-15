@@ -10,7 +10,10 @@ import {
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ClientParserAuditReport } from "@/components/pipeline/ClientParserAuditReport";
-import { ClientParserError } from "@/lib/client-parser/clientParser.errors";
+import {
+  ClientParserError,
+  ClientParserPartialError,
+} from "@/lib/client-parser/clientParser.errors";
 import { verifyClientParserResult } from "@/lib/client-parser/clientParser.functions";
 import type { ClientParserProgress } from "@/lib/client-parser/clientParser.service";
 import { ClientParserService } from "@/lib/client-parser/clientParser.service";
@@ -79,7 +82,19 @@ export function ClientParserPoc() {
     try {
       setResult(await current.parse(file, setProgress));
     } catch (reason) {
-      setError(reason instanceof ClientParserError ? reason.code : "CLIENT_WORKER_FAILED");
+      // P1.1: PARTIAL is shown as an error with its failed requirements, never as a result.
+      if (reason instanceof ClientParserPartialError)
+        setError(
+          `${reason.code}: ${reason.envelope.result.failures
+            .map(
+              (item) =>
+                `${item.requirement}@${item.stage}${item.parserErrorKind ? `(${item.parserErrorKind})` : ""}`,
+            )
+            .join(", ")}`,
+        );
+      else if (reason instanceof ClientParserError)
+        setError(reason.stage ? `${reason.code}@${reason.stage}` : reason.code);
+      else setError("CLIENT_WORKER_FAILED");
     } finally {
       setRunning(false);
       service.current = null;

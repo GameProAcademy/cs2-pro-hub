@@ -40,6 +40,7 @@ export function buildClientParserManifest(result: ClientParseResult): ClientPars
     ].sort(),
     coverage: result.coverage,
     semanticStatus: result.semanticStatus,
+    processingStatus: result.processingStatus,
     resultDigest: result.resultDigest,
     manifestDigest: "",
     generatedAt: new Date().toISOString(),

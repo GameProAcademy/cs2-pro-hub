@@ -1,0 +1,73 @@
+name: Browser Parser (experimental) WASM provenance
+
+# Rebuilds the EXPERIMENTAL browser-official demoparser2 variant (P3 frames, GPF1 binary
+# frames, streaming input) twice from the pinned upstream tag v0.42.2 with the pinned
+# toolchain and fails unless both builds are byte-identical to each other AND to the
+# committed files under scripts/browser-official/artifact/demoparser2-0.42.2/, the manifest
+# matches the reviewed patch sources, the TypeScript pins match the bytes, and the
+# production artifact under public/ stays separate (no experimental export, different
+# bytes). Separate from, and in addition to, p11-wasm-0422-provenance.yml (production).
+# It never receives a demo or a secret, changes nothing outside the runner and authorizes
+# nothing: the Browser Parser stays OFF.
+
+on:
+  pull_request:
+    paths:
+      - "scripts/browser-official/**"
+      - "scripts/client-parser/**"
+      - "scripts/a91/wasm_patches.py"
+      - "src/lib/browser-official/browserOfficial.constants.ts"
+      - "public/client-parser/demoparser2/0.42.2/**"
+      - ".github/workflows/browser-official-wasm-provenance.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: browser-official-wasm-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild-and-verify:
+    name: Rebuild experimental browser-official WASM and verify provenance and separation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUST_VERSION: 1.91.1
+      WASM_PACK_VERSION: 0.13.1
+      WASM_BINDGEN_VERSION: 0.2.100
+      WORK_DIR: /tmp/cs2pro-demoparser-0422
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup target add wasm32-unknown-unknown --toolchain "${RUST_VERSION}"
+          rustup default "${RUST_VERSION}"
+          rustc --version
+      - name: Install pinned wasm-pack and wasm-bindgen CLI
+        run: |
+          cargo +"${RUST_VERSION}" install wasm-pack --version "${WASM_PACK_VERSION}" --locked
+          cargo +"${RUST_VERSION}" install wasm-bindgen-cli --version "${WASM_BINDGEN_VERSION}" --locked
+      - name: Build 1 (browser-official variant)
+        run: python scripts/client-parser/build_demoparser2_wasm_0422.py --variant browser-official --work-dir "$WORK_DIR" --out-dir "$RUNNER_TEMP/build-1"
+      - name: Build 2 (reproducibility)
+        run: python scripts/client-parser/build_demoparser2_wasm_0422.py --variant browser-official --work-dir "$WORK_DIR" --out-dir "$RUNNER_TEMP/build-2"
+      - name: Upload CI-built experimental artifact
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-official-demoparser2-0422-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/build-1/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Verify provenance, pins and separation from the production artifact
+        run: python scripts/browser-official/verify_experimental_artifact.py --build "$RUNNER_TEMP/build-1" --build "$RUNNER_TEMP/build-2"

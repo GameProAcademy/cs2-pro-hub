@@ -23,6 +23,15 @@ const executablePatterns = [
   /\bparser\.(?:parseTicks|parseEvent|parseHeader|parseEvents|parseGrenades|parsePlayerInfo)\s*\(/g,
   /\bparser\.parse_(?:ticks|event|events|header|grenades|player_info)\s*\(/g,
   /\bnew Worker\(new URL\("\.\/clientParser\.worker\.ts"/g,
+  /\bnew Worker\(new URL\("\.\/clientParser\.step\.worker\.ts"/g,
+  // P1.1: the browser Worker invokes the WASM API dynamically (fresh instance per call);
+  // the orchestration call and the dynamic invocation are both execution sites.
+  /\bawait executeClientParse\s*\(/g,
+  /\(fn as \(\.\.\.input: unknown\[\]\) => unknown\)\(preloaded/g,
+  // P3-P8: the browser official-pipeline runner (flag OFF, refused in production builds).
+  /\bnew Worker\(new URL\("\.\/browserOfficial\.worker\.ts"/g,
+  /\bawait runOfficialPipeline\s*\(/g,
+  /\(fn as \(\.\.\.input: unknown\[\]\) => unknown\)\(file, \.\.\.callArgs\)/g,
 ];
 
 // All matching sites must be classified. References/definitions are intentionally
@@ -36,6 +45,25 @@ const classified: Record<string, { classification: string }> = {
   },
   "src/lib/client-parser/clientParser.worker.ts": {
     classification: "PRODUCTION_EXECUTION_SURFACE:BROWSER_WASM_POC",
+  },
+  // P1.1 G8: disposable step Worker spawned only by clientParser.worker.ts (one call each).
+  "src/lib/client-parser/clientParser.step.worker.ts": {
+    classification: "PRODUCTION_EXECUTION_SURFACE:BROWSER_WASM_POC",
+  },
+  // P3-P8 browser official-pipeline runner: the official parser.py executed in the user's
+  // browser (Pyodide + pinned WASM). Flag OFF by default, refused in production builds,
+  // never persisted, never recorded as a server execution (UNTRUSTED_CLIENT_RESULT).
+  "src/lib/browser-official/browserOfficial.service.ts": {
+    classification: "PRODUCTION_EXECUTION_SURFACE:BROWSER_OFFICIAL_PIPELINE_FLAG_OFF",
+  },
+  "src/lib/browser-official/browserOfficial.worker.ts": {
+    classification: "PRODUCTION_EXECUTION_SURFACE:BROWSER_OFFICIAL_PIPELINE_FLAG_OFF",
+  },
+  "src/lib/browser-official/browserOfficial.bridge.ts": {
+    classification: "PRODUCTION_EXECUTION_SURFACE:BROWSER_OFFICIAL_PIPELINE_FLAG_OFF",
+  },
+  "src/lib/browser-official/python/cs2pro_browser_runner.py": {
+    classification: "PRODUCTION_EXECUTION_SURFACE:BROWSER_OFFICIAL_PIPELINE_FLAG_OFF",
   },
   "services/cs2-demo-parser/app.py": {
     classification: "PRODUCTION_EXECUTION_SURFACE:RAILWAY_DURABLE_WORKER+RAILWAY_V1_PARSE",
@@ -120,6 +148,8 @@ describe("H.3-E.9.1 execution source discovery", () => {
       return matches.length ? [[path, matches.length]] : [];
     });
     expect(Object.fromEntries(sites)).toEqual({
+      // P3-P8: the browser runner imports the official parse_demo_file (flag OFF).
+      "src/lib/browser-official/python/cs2pro_browser_runner.py": 1,
       "services/cs2-demo-parser/app.py": 1,
       "services/cs2-demo-parser/parser_child.py": 1,
       "services/cs2-demo-parser/worker.py": 1,
@@ -155,6 +185,21 @@ describe("H.3-E.9.1 execution source discovery", () => {
         ),
       );
     expect(reachable).toEqual([]);
+    // P3-P8: the browser official-pipeline runner is reachable from no product module, and
+    // its service refuses production builds through the flag.
+    const officialReachable = productionRoots
+      .slice(0, 2)
+      .flatMap(productionFiles)
+      .filter((path) => !path.startsWith("src/lib/browser-official/"))
+      .filter((path) =>
+        /(?:import\s*\(|from\s*["'])[^\n]*browserOfficial\.(?:service|worker|sources|core|bridge)/.test(
+          read(path),
+        ),
+      );
+    expect(officialReachable).toEqual([]);
+    expect(read("src/lib/browser-official/browserOfficial.flag.ts")).toMatch(
+      /if \(env\.PROD === true\) return \{ mode: "off", reason: "PRODUCTION_BUILD" \}/,
+    );
   });
 
   it("does not confuse an additive identity schema with a functioning writer", () => {

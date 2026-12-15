@@ -1,0 +1,819 @@
+{
+  "approximateVsExactReference": {
+    "bitflip64": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 1372,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "cache112": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "demo2_362": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 225469,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "faceit266": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 216496,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "header16": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "magic8": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "mirage390": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 248746,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "nuke415": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 217799,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "test60": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {
+        "$.hot.parser.build_revision": 1
+      },
+      "semanticDifferences": 1,
+      "verdict": "DIFFERENT"
+    },
+    "trunc50": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "trunc90": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "zero4k_at40": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    }
+  },
+  "artifact": {
+    "builds": 2,
+    "bytes": 3450249,
+    "glueSha256": "b3e99c939bb1ae1cc9e73cb96bdb903afd8f5068aa63dd49640016eff29ac919",
+    "identical": true,
+    "wasmSha256": "bf6e0d34c45a58a4bc02702197335ddfaeda54203630add7e370434c0cffa6bc"
+  },
+  "auditVsExactReference": {
+    "cache112": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    }
+  },
+  "boundedVsExactReference": {
+    "cache112": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "faceit266": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 216496,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    }
+  },
+  "chrome158": {
+    "c6_budget1g_cache112": {
+      "code": null,
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1665,
+      "reused": 10,
+      "settle": 223,
+      "st": "done",
+      "tot": 2298,
+      "wall": 56,
+      "wasmMax": 238
+    },
+    "c6_budget512_cache112": {
+      "code": "CLIENT_WASM_MEMORY_FAILURE",
+      "n": 0,
+      "pyheap": 0,
+      "rend": 1358,
+      "reused": 0,
+      "settle": 231,
+      "st": "error",
+      "tot": 1994,
+      "wall": 36,
+      "wasmMax": 0
+    },
+    "c6_budget512_reprocess_cache112": {
+      "code": "CLIENT_WASM_MEMORY_FAILURE",
+      "n": 0,
+      "pyheap": 0,
+      "rend": 1492,
+      "reused": 0,
+      "settle": 215,
+      "st": "error",
+      "tot": 2119,
+      "wall": 69,
+      "wasmMax": 0
+    },
+    "c6_cancel20000_cache112": {
+      "code": null,
+      "firstRun": {
+        "code": "CLIENT_CANCELLED",
+        "status": "error"
+      },
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1669,
+      "reused": 10,
+      "settle": 225,
+      "st": "done",
+      "tot": 2300,
+      "wall": 76,
+      "wasmMax": 231
+    },
+    "c6_default_nuke415": {
+      "code": "CLIENT_WASM_MEMORY_FAILURE",
+      "n": 0,
+      "pyheap": 0,
+      "rend": 3746,
+      "reused": 0,
+      "settle": 225,
+      "st": "error",
+      "tot": 4381,
+      "wall": 111,
+      "wasmMax": 0
+    },
+    "c6_fresh_cache112": {
+      "code": null,
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1664,
+      "reused": 0,
+      "settle": 228,
+      "st": "done",
+      "tot": 2303,
+      "wall": 54,
+      "wasmMax": 233
+    },
+    "c6_fresh_faceit266": {
+      "code": null,
+      "n": 14,
+      "pyheap": 1485,
+      "rend": 3417,
+      "reused": 0,
+      "settle": 220,
+      "st": "done",
+      "tot": 4059,
+      "wall": 160,
+      "wasmMax": 731
+    },
+    "c6_fresh_nuke415": {
+      "code": null,
+      "n": 14,
+      "pyheap": 2478,
+      "rend": 5049,
+      "reused": 0,
+      "settle": 222,
+      "st": "done",
+      "tot": 5688,
+      "wall": 235,
+      "wasmMax": 1005
+    },
+    "c6_fresh_test60": {
+      "code": null,
+      "n": 14,
+      "pyheap": 702,
+      "rend": 1331,
+      "reused": 0,
+      "settle": 227,
+      "st": "done",
+      "tot": 1972,
+      "wall": 48,
+      "wasmMax": 203
+    },
+    "c6_reuse_cache112": {
+      "code": null,
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1704,
+      "reused": 10,
+      "settle": 225,
+      "st": "done",
+      "tot": 2336,
+      "wall": 51,
+      "wasmMax": 233
+    },
+    "c6_reuse_faceit266": {
+      "code": null,
+      "n": 14,
+      "pyheap": 1485,
+      "rend": 4242,
+      "reused": 13,
+      "settle": 224,
+      "st": "done",
+      "tot": 4882,
+      "wall": 151,
+      "wasmMax": 731
+    },
+    "c6_reuse_nuke415": {
+      "code": null,
+      "n": 14,
+      "pyheap": 2476,
+      "rend": 5543,
+      "reused": 13,
+      "settle": 206,
+      "st": "done",
+      "tot": 5988,
+      "wall": 240,
+      "wasmMax": 979
+    },
+    "c6_reuse_test60": {
+      "code": null,
+      "n": 14,
+      "pyheap": 702,
+      "rend": 1705,
+      "reused": 13,
+      "settle": 234,
+      "st": "done",
+      "tot": 2346,
+      "wall": 48,
+      "wasmMax": 197
+    },
+    "c7_bounded_cache112": {
+      "code": null,
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1677,
+      "reused": 10,
+      "settle": 227,
+      "st": "done",
+      "tot": 2313,
+      "wall": 63,
+      "wasmMax": 240
+    },
+    "c7_bounded_faceit266": {
+      "code": null,
+      "n": 14,
+      "pyheap": 1485,
+      "rend": 3331,
+      "reused": 10,
+      "settle": 228,
+      "st": "done",
+      "tot": 3971,
+      "wall": 162,
+      "wasmMax": 720
+    },
+    "c7_bounded_nuke415": {
+      "code": null,
+      "n": 14,
+      "pyheap": 2476,
+      "rend": 5021,
+      "reused": 10,
+      "settle": 230,
+      "st": "done",
+      "tot": 5664,
+      "wall": 239,
+      "wasmMax": 999
+    },
+    "c7_bounded_test60": {
+      "code": null,
+      "n": 14,
+      "pyheap": 702,
+      "rend": 1350,
+      "reused": 13,
+      "settle": 223,
+      "st": "done",
+      "tot": 1968,
+      "wall": 52,
+      "wasmMax": 202
+    },
+    "c7_fresh_test60": {
+      "code": null,
+      "n": 14,
+      "pyheap": 702,
+      "rend": 1370,
+      "reused": 0,
+      "settle": 218,
+      "st": "done",
+      "tot": 1999,
+      "wall": 51,
+      "wasmMax": 203
+    }
+  },
+  "chrome158AfterReviewFixes": {
+    "c9_budget1g_cache112": {
+      "code": null,
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1690,
+      "reused": 10,
+      "settle": 219,
+      "st": "done",
+      "tot": 2325,
+      "wall": 58,
+      "wasmMax": 233
+    },
+    "c9_budget512_cache112": {
+      "code": "CLIENT_WASM_MEMORY_FAILURE",
+      "n": 0,
+      "pyheap": 0,
+      "rend": 1400,
+      "reused": 0,
+      "settle": 228,
+      "st": "error",
+      "tot": 2034,
+      "wall": 32,
+      "wasmMax": 0
+    },
+    "c9_default_nuke415": {
+      "code": "CLIENT_WASM_MEMORY_FAILURE",
+      "n": 0,
+      "pyheap": 0,
+      "rend": 4545,
+      "reused": 0,
+      "settle": 226,
+      "st": "error",
+      "tot": 5186,
+      "wall": 231,
+      "wasmMax": 0
+    },
+    "c9_dig_cache112": {
+      "code": null,
+      "n": 11,
+      "pyheap": 762,
+      "rend": 1667,
+      "reused": 10,
+      "settle": 227,
+      "st": "done",
+      "tot": 2301,
+      "wall": 89,
+      "wasmMax": 232
+    },
+    "c9_dig_test60": {
+      "code": null,
+      "n": 14,
+      "pyheap": 702,
+      "rend": 1364,
+      "reused": 13,
+      "settle": 229,
+      "st": "done",
+      "tot": 1986,
+      "wall": 81,
+      "wasmMax": 197
+    },
+    "note": "heap cap = budget - 256 MiB (bounded), instance kept only after all post-call checks"
+  },
+  "chromeVsExactReference": {
+    "cache112_afterReviewFixes": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "cache112_reuse": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60_afterReviewFixes": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60_bounded": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60_reuse": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    }
+  },
+  "exactReference": {
+    "freeze": [
+      "annotated-types==0.8.0",
+      "anyio==4.16.0",
+      "certifi==2026.11.20",
+      "click==8.5.1",
+      "demoparser2==0.42.2",
+      "fastapi==0.115.6",
+      "h11==0.16.0",
+      "httpcore==1.0.9",
+      "httptools==0.9.0",
+      "httpx==0.28.1",
+      "idna==3.20",
+      "numpy==2.5.5",
+      "pandas==3.1.1",
+      "polars==2.2.0",
+      "polars-runtime-32==2.2.0",
+      "pyarrow==26.0.1",
+      "pydantic==2.14.4",
+      "pydantic_core==2.50.5",
+      "python-dateutil==4.0.0",
+      "python-dotenv==1.2.4",
+      "PyYAML==6.0.4",
+      "starlette==0.41.3",
+      "tqdm==4.70.1",
+      "typing-inspection==0.4.5",
+      "typing_extensions==4.16.0",
+      "tzdata==2026.6",
+      "uvicorn==0.34.0",
+      "uvloop==0.23.0",
+      "watchfiles==1.3.0",
+      "websockets==17.4"
+    ],
+    "maxrssMiB": {
+      "cache112": 1346,
+      "demo2_362": 3554,
+      "faceit266": 3323,
+      "mirage390": 4737,
+      "nuke415": 4488,
+      "test60": 1094
+    },
+    "python": "3.12.16"
+  },
+  "node": {
+    "bounded": {
+      "cache112": {
+        "calls": 11,
+        "dur": 73.6,
+        "pyheap": 325,
+        "reused": 10,
+        "rss": 1315,
+        "wasm": 231
+      },
+      "faceit266": {
+        "calls": 14,
+        "dur": 228.0,
+        "pyheap": 1386,
+        "reused": 10,
+        "rss": 1956,
+        "wasm": 731
+      },
+      "test60": {
+        "calls": 14,
+        "dur": 68.2,
+        "pyheap": 703,
+        "reused": 13,
+        "rss": 1258,
+        "wasm": 202
+      }
+    },
+    "fresh": {
+      "cache112": {
+        "calls": 11,
+        "dur": 68.7,
+        "pyheap": 325,
+        "reused": 0,
+        "rss": 1103,
+        "wasm": 233
+      },
+      "test60": {
+        "calls": 14,
+        "dur": 61.5,
+        "pyheap": 703,
+        "reused": 0,
+        "rss": 1118,
+        "wasm": 209
+      }
+    },
+    "heapCap": {
+      "cache112_cap1500MiB": {
+        "ok": true
+      },
+      "cache112_cap600MiB": {
+        "bridgeCalls": 11,
+        "error_type": "MemoryError",
+        "failure_class": "RESOURCE_EXHAUSTED",
+        "ok": false
+      }
+    },
+    "reuse": {
+      "cache112": {
+        "calls": 11,
+        "dur": 72.8,
+        "pyheap": 325,
+        "reused": 10,
+        "rss": 1288,
+        "wasm": 233
+      },
+      "demo2_362": {
+        "calls": 14,
+        "dur": 242.1,
+        "pyheap": 1497,
+        "reused": 13,
+        "rss": 2660,
+        "wasm": 773
+      },
+      "faceit266": {
+        "calls": 14,
+        "dur": 204.0,
+        "pyheap": 1498,
+        "reused": 13,
+        "rss": 2533,
+        "wasm": 726
+      },
+      "mirage390": {
+        "calls": 14,
+        "dur": 295.7,
+        "pyheap": 2974,
+        "reused": 13,
+        "rss": 3888,
+        "wasm": 1171
+      },
+      "nuke415": {
+        "calls": 14,
+        "dur": 307.7,
+        "pyheap": 2085,
+        "reused": 13,
+        "rss": 3422,
+        "wasm": 979
+      },
+      "test60": {
+        "calls": 14,
+        "dur": 65.1,
+        "pyheap": 703,
+        "reused": 13,
+        "rss": 1278,
+        "wasm": 203
+      }
+    },
+    "roundTwoFresh": {
+      "cache112": {
+        "calls": 11,
+        "dur": 72.3,
+        "pyheap": 325,
+        "reused": 0,
+        "rss": 1096,
+        "wasm": 233
+      },
+      "demo2_362": {
+        "calls": 14,
+        "dur": 263.9,
+        "pyheap": 1497,
+        "reused": 0,
+        "rss": 2107,
+        "wasm": 773
+      },
+      "faceit266": {
+        "calls": 14,
+        "dur": 221.3,
+        "pyheap": 1386,
+        "reused": 0,
+        "rss": 1966,
+        "wasm": 709
+      },
+      "mirage390": {
+        "calls": 14,
+        "dur": 332.6,
+        "pyheap": 2974,
+        "reused": 0,
+        "rss": 3101,
+        "wasm": 1171
+      },
+      "nuke415": {
+        "calls": 14,
+        "dur": 330.9,
+        "pyheap": 2477,
+        "reused": 0,
+        "rss": 2993,
+        "wasm": 978
+      },
+      "test60": {
+        "calls": 14,
+        "dur": 67.2,
+        "pyheap": 703,
+        "reused": 0,
+        "rss": 1118,
+        "wasm": 204
+      }
+    }
+  },
+  "nodeVsExactReference": {
+    "bitflip64": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 1372,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "cache112": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "demo2_362": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 225469,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "faceit266": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 216496,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "header16": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "magic8": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "mirage390": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 248746,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "nuke415": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 217799,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "trunc50": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "trunc90": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    },
+    "zero4k_at40": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 3,
+      "sameFailure": true,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "NOT_COMPARABLE"
+    }
+  },
+  "note": "Counts, verdicts, timings and memory only. No player data. Raw runs stay outside the repository (/tmp/bp/h1).",
+  "productionEnvironment": {
+    "baseImage": "docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b",
+    "commit": "4f7466ec",
+    "configDigest": "sha256:c3a2fcba8332035220fedbdc0d1c1b882732d989281a8ec9486aaf8aff045cfc",
+    "deployment": "c372485e-b6b4-4209-8c6b-c4d16678b52d",
+    "imageDigest": "sha256:10ece6806aee6426ddc2bfd52991ed3ed2c2edab1fe059ea0b79b44a7f5e04fd",
+    "pip": "25.0.1",
+    "python": "3.12.16 (docker-library repo-info abe9d013)",
+    "source": "Railway build log, read-only"
+  },
+  "pyodideHeapCapPatchSha256": "3314f0a57a81cee66636561cf29d455cb253d7bcbc9acaa23230627b8f2dfeca",
+  "reuseVsFresh": {
+    "cache112": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 188810,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    },
+    "test60": {
+      "environmentDifferences": 0,
+      "leafCellsCompared": 214575,
+      "sameFailure": false,
+      "semanticDifferencePaths": {},
+      "semanticDifferences": 0,
+      "verdict": "EQUIVALENT"
+    }
+  },
+  "schema": "cs2pro.browser-official-hardening-round3/1"
+}
