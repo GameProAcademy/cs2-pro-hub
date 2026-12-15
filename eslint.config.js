@@ -16,6 +16,9 @@ export default tseslint.config(
       "src/integrations/supabase/previewAuthStorage.ts",
       "src/routeTree.gen.ts",
       "public/client-parser/demoparser2/0.42.0/demoparser2.js",
+      // Generated Normalizer homologation bundles (rebuilt from source by their build scripts).
+      "scripts/hybrid-parser/normalizer-browser/physical/**",
+      "scripts/hybrid-parser/normalizer-realdemo/normalizer-realdemo.mjs",
     ],
   },
   {

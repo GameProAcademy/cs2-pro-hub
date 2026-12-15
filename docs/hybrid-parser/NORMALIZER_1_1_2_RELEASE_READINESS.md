@@ -80,6 +80,13 @@ Correções em `zstdDecode.ts`, feitas na varredura, antes de qualquer alocaçã
 | `PIECE_COPY_WORK` por push               | 4 GiB                | um push ao decoder fica em ~0,2 s, então o cancelamento continua rápido mesmo com blocos minúsculos                                                                  |
 | `Block_Maximum_Size`                     | min(janela, 128 KiB) | RFC 8878; antes só 128 KiB                                                                                                                                           |
 
+### 1.5 Lint dos bundles gerados
+
+- O primeiro CI do head `56516e5c` falhou no `eslint .`: 790 erros `prettier/prettier`, só nos bundles gerados dos harnesses.
+- As execuções locais anteriores tinham passado porque um `eslint --fix` havia formatado os bundles antes de serem regenerados. Erro de processo meu, não do código.
+- Correção: `eslint.config.js` passa a ignorar `scripts/hybrid-parser/normalizer-browser/physical/**` e `scripts/hybrid-parser/normalizer-realdemo/normalizer-realdemo.mjs` (gerados por `build-physical.mjs`/`build.mjs`), como já faz com `public/client-parser/demoparser2/0.42.0/demoparser2.js`.
+- Os fontes (`physical.ts`, `cli.ts`, `run.mjs`) continuam no lint.
+
 ## 2. Limites de recursos
 
 ### 2.1 Excedente máximo de saída: prova
