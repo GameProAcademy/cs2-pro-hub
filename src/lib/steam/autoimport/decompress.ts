@@ -22,15 +22,23 @@ export async function decompressReplay(
   onProgress?: (fraction: number) => void,
   maxOutputBytes: number = MAX_DEMO_SIZE_BYTES,
   signal?: AbortSignal,
+  /** 1.1.2: wall-clock budget enforced by the decoder itself (Worker or fallback): DECODE_TIMEOUT. */
+  budgetMs?: number,
   /** Test seam: Worker factory (null = no Worker). */
   makeWorker: (() => WorkerLike) | null | undefined = undefined,
 ): Promise<Uint8Array[]> {
   const cap = Math.min(maxOutputBytes, MAX_DEMO_SIZE_BYTES);
+  const deadline = budgetMs !== undefined ? performance.now() + budgetMs : Infinity;
   const make = makeWorker === undefined ? defaultWorker() : makeWorker;
   if (make) {
     try {
       const copy = input.slice().buffer;
-      const r = await runDecodeWorker(make, { input: copy, maxOutputBytes: cap }, [copy], {
+      const msg = {
+        input: copy,
+        maxOutputBytes: cap,
+        ...(budgetMs !== undefined ? { budgetMs } : {}),
+      };
+      const r = await runDecodeWorker(make, msg, [copy], {
         ...(signal ? { signal } : {}),
         ...(onProgress ? { onProgress } : {}),
       });
@@ -38,7 +46,7 @@ export async function decompressReplay(
     } catch (error) {
       if (!(error instanceof WorkerRunError)) throw error;
       if (error.code !== "WORKER_UNAVAILABLE") {
-        if (error.code === "DECODE_CANCELLED") throw error;
+        if (error.code === "DECODE_CANCELLED" || error.code === "DECODE_TIMEOUT") throw error;
         throw new Bunzip2Error(error.code as Bunzip2Error["code"]);
       }
       // fall through to the main thread
@@ -51,6 +59,7 @@ export async function decompressReplay(
       onProgress?.(inputBytes / total);
       await yieldTask();
       if (signal?.aborted) throw new WorkerRunError("DECODE_CANCELLED");
+      if (performance.now() > deadline) throw new WorkerRunError("DECODE_TIMEOUT");
     },
   });
 }

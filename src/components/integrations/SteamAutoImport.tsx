@@ -62,6 +62,7 @@ import {
   type SteamImportStatus,
   type SteamMatchView,
 } from "@/lib/steamAutoImport.functions";
+import { demoErrorKey } from "@/components/integrations/demoErrorKey";
 import { fill } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -931,7 +932,9 @@ export function SteamAutoImport() {
                   ) : null}
                   {m.acquisitionError && m.state === "acquisition_failed" ? (
                     <p className="w-full text-xs text-destructive">
-                      {fill(t("steamimp.list.errorCode"), { code: m.acquisitionError })}
+                      {fill(t(demoErrorKey(m.acquisitionError) ?? "steamimp.list.errorCode"), {
+                        code: m.acquisitionError,
+                      })}
                     </p>
                   ) : null}
                 </li>

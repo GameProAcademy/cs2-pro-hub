@@ -62,6 +62,7 @@ describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
     expect(out.normalizedBytes).toBe(FX.size);
     expect(out.compressedBytes).toBe(input.length);
     expect(out.normalizerVersion).toBe(NORMALIZER_VERSION);
+    expect(NORMALIZER_VERSION).toBe("1.1.2");
     expect(out.validation).toEqual({
       header: "PBDEMS2",
       fileInfoOffset: FX.size - 18,
@@ -200,6 +201,8 @@ describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
     expect(await legacy("rar")).toBe("UNSUPPORTED_ARCHIVE");
     expect(await legacy("zst_bomb")).toBe("OUTPUT_TOO_LARGE");
     expect(await legacy("empty")).toBe("EMPTY_FILE");
-    expect(await legacy("dem_truncated")).toBe("NOT_A_CS2_DEMO");
+    // 1.1.2: a truncated demo is reported as corrupted, no longer as "not a CS2 demo".
+    expect(await legacy("dem_truncated")).toBe("DEMO_CORRUPTED");
+    expect(await legacy("zst_checksum_wrong")).toBe("DEMO_CORRUPTED");
   });
 });

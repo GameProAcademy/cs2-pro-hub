@@ -21,13 +21,51 @@ export type DemoFileErrorCode =
   | "NOT_A_CS2_DEMO"
   | "UNSUPPORTED_ARCHIVE"
   | "OUTPUT_TOO_LARGE"
+  /** A safety limit other than size: zstd frames, window size or decode work. */
+  | "LIMIT_EXCEEDED"
+  /** 1.1.2: truncated, checksum/CRC/content-size mismatch, undecodable container. */
+  | "DEMO_CORRUPTED"
+  /** Kept for compatibility; normalizeDemo reports corruption as DEMO_CORRUPTED since 1.1.2. */
   | "DECOMPRESSION_FAILED"
-  | "DECODE_CANCELLED";
+  | "DECODE_CANCELLED"
+  /** 1.1.2: the normalizer time budget ran out (was DECOMPRESSION_FAILED). */
+  | "DEMO_TIMEOUT";
 
 export class DemoFileError extends Error {
-  constructor(readonly code: DemoFileErrorCode) {
+  constructor(
+    readonly code: DemoFileErrorCode,
+    /** Internal normalizer/decoder code for diagnostics (e.g. "CHECKSUM_MISMATCH:ZSTD_CHECKSUM_MISMATCH"). */
+    readonly detail?: string,
+  ) {
     super(code);
     this.name = "DemoFileError";
+  }
+}
+
+export type DemoErrorCategory = "corrupted" | "unsupported" | "limit" | "cancelled" | "timeout";
+
+/**
+ * User-facing category of an import failure code (any code an adapter may report), or null when
+ * the code is not a demo-file problem (network, extension, account…). Pure; used by the import UIs.
+ */
+export function demoErrorCategory(code: string): DemoErrorCategory | null {
+  switch (code) {
+    case "DEMO_CORRUPTED":
+    case "DECOMPRESSION_FAILED":
+      return "corrupted";
+    case "NOT_A_CS2_DEMO":
+    case "UNSUPPORTED_ARCHIVE":
+    case "EMPTY_FILE":
+      return "unsupported";
+    case "OUTPUT_TOO_LARGE":
+    case "LIMIT_EXCEEDED":
+      return "limit";
+    case "DECODE_CANCELLED":
+      return "cancelled";
+    case "DEMO_TIMEOUT":
+      return "timeout";
+    default:
+      return null;
   }
 }
 
@@ -51,8 +89,15 @@ export function detectContainer(head: Uint8Array): DemoContainer {
 export async function gunzip(
   bytes: Uint8Array,
   max: number,
-  opts: { signal?: AbortSignal; onProgress?: (fraction: number) => void; onRead?: () => void } = {},
+  opts: {
+    signal?: AbortSignal;
+    onProgress?: (fraction: number) => void;
+    onRead?: () => void;
+    /** 1.1.2: wall-clock budget checked after every read (DECODE_TIMEOUT), independent of timers. */
+    budgetMs?: number;
+  } = {},
 ): Promise<Uint8Array[]> {
+  const deadline = opts.budgetMs !== undefined ? performance.now() + opts.budgetMs : Infinity;
   if (typeof DecompressionStream === "undefined") throw new DemoFileError("UNSUPPORTED_ARCHIVE");
   if (opts.signal?.aborted) throw new DemoFileError("DECODE_CANCELLED");
   const stream = new Blob([bytes as BlobPart])
@@ -77,6 +122,7 @@ export async function gunzip(
         break;
       }
       opts.onRead?.();
+      if (performance.now() > deadline) throw new DemoFileError("DEMO_TIMEOUT");
       total += step.value.length;
       if (total > max) throw new DemoFileError("OUTPUT_TOO_LARGE");
       chunks.push(step.value);
@@ -99,6 +145,7 @@ export interface PrepareOptions {
     onProgress: (fraction: number) => void,
     maxOutputBytes: number,
     signal?: AbortSignal,
+    budgetMs?: number,
   ) => Promise<Uint8Array[]>;
   onProgress?: (fraction: number) => void;
   maxOutputBytes?: number;

@@ -185,6 +185,15 @@ export const m3Es = {
   "m3.faceitimp.error": "No se pudo enviar ({code}).",
   "m3.faceitimp.expired": "La descarga caducó (15 minutos). Descarga la demo de nuevo en FACEIT.",
   "m3.faceitimp.notDemo": "El archivo descargado no es una demo de CS2.",
+  "m3.demoerr.corrupted":
+    "La demo está dañada o incompleta. Descárgala de nuevo e inténtalo otra vez. ({code})",
+  "m3.demoerr.unsupported":
+    "Este archivo no es una demo de CS2 compatible (.dem, .dem.bz2, .dem.zst o .dem.gz). ({code})",
+  "m3.demoerr.limit":
+    "El archivo supera los límites de seguridad para demos y no se procesó. ({code})",
+  "m3.demoerr.cancelled": "Se canceló la preparación de la demo. ({code})",
+  "m3.demoerr.timeout":
+    "La preparación de la demo tardó demasiado y se detuvo. Inténtalo de nuevo. ({code})",
   "m3.faceitimp.live.download": "Descargando",
   "m3.faceitimp.live.prepare": "Preparando",
   "m3.faceitimp.live.upload": "Subiendo",

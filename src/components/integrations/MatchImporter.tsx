@@ -32,6 +32,7 @@ import {
   type GcImportStatus,
   type GcImportView,
 } from "@/lib/gcImport.functions";
+import { demoErrorKey } from "@/components/integrations/demoErrorKey";
 import { fill } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -389,7 +390,9 @@ export function GamersClubImportPanel({ env }: { env: ImportEnvironmentState }) 
                 ) : null}
                 {m.state === "acquisition_failed" && m.acquisitionError ? (
                   <p className="w-full text-xs text-destructive">
-                    {fill(t("steamimp.list.errorCode"), { code: m.acquisitionError })}
+                    {fill(t(demoErrorKey(m.acquisitionError) ?? "steamimp.list.errorCode"), {
+                      code: m.acquisitionError,
+                    })}
                   </p>
                 ) : null}
               </li>
@@ -407,7 +410,7 @@ function faceitErrorKey(code: string): TranslationKey {
   if (code === "FACEIT_OFFER_EXPIRED") return "m3.faceitimp.expired";
   if (code === "NOT_A_CS2_DEMO") return "m3.faceitimp.notDemo";
   if (code === "EXTENSION_OUTDATED") return "m3.faceitimp.outdated";
-  return "m3.faceitimp.error";
+  return demoErrorKey(code) ?? "m3.faceitimp.error";
 }
 
 export function FaceitImportPanel({

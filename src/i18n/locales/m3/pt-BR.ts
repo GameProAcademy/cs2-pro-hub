@@ -182,6 +182,15 @@ export const m3PtBR = {
   "m3.faceitimp.error": "Não foi possível enviar ({code}).",
   "m3.faceitimp.expired": "O download expirou (15 minutos). Baixe a demo de novo na FACEIT.",
   "m3.faceitimp.notDemo": "O arquivo baixado não é uma demo de CS2.",
+  "m3.demoerr.corrupted":
+    "A demo está corrompida ou incompleta. Baixe-a de novo e tente outra vez. ({code})",
+  "m3.demoerr.unsupported":
+    "Este arquivo não é uma demo de CS2 suportada (.dem, .dem.bz2, .dem.zst ou .dem.gz). ({code})",
+  "m3.demoerr.limit":
+    "O arquivo excede os limites de segurança para demos e não foi processado. ({code})",
+  "m3.demoerr.cancelled": "A preparação da demo foi cancelada. ({code})",
+  "m3.demoerr.timeout":
+    "A preparação da demo demorou demais e foi interrompida. Tente de novo. ({code})",
   "m3.faceitimp.live.download": "Baixando",
   "m3.faceitimp.live.prepare": "Preparando",
   "m3.faceitimp.live.upload": "Enviando",

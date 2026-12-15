@@ -28,7 +28,12 @@ import { DemoFileError, gunzip } from "./demoFile";
 import type { ZstdIntegrity } from "./zstdDecode";
 import { decompressZstd } from "./zstdWorker";
 
-export const NORMALIZER_VERSION = "1.1.0";
+/**
+ * Version of the code that actually runs (returned in every result; not persisted anywhere).
+ * 1.0.0 #642 · 1.1.0 #644 (published) · 1.1.1 = PR #646 review commits (never released) ·
+ * 1.1.2 = PR #646 final: 1.1.1 + error categories, Worker "started", zstd window/work limits.
+ */
+export const NORMALIZER_VERSION = "1.1.2";
 
 /**
  * Compressed inputs above this are refused before decoding. Real CS2 demos barely compress, so a
@@ -61,7 +66,9 @@ export type NormalizeErrorCode =
   | "CONTENT_SIZE_MISMATCH"
   | "DECOMPRESSION_FAILED"
   | "NORMALIZE_TIMEOUT"
-  | "NORMALIZE_CANCELLED";
+  | "NORMALIZE_CANCELLED"
+  /** zstd structure beyond a safety limit: frames, window size or decode work (detail says which). */
+  | "ZSTD_LIMIT_EXCEEDED";
 
 export type NormalizeStage = "detect" | "decompress" | "validate" | "hash";
 
@@ -85,11 +92,17 @@ export interface NormalizeOptions {
     onProgress: (fraction: number) => void,
     maxOutputBytes: number,
     signal?: AbortSignal,
+    budgetMs?: number,
   ) => Promise<Uint8Array[]>;
   /** zstd decoder; default: Worker-backed `decompressZstd` (cooperative in-thread fallback). */
   zstd?: (
     bytes: Uint8Array,
-    call: { maxOutputBytes: number; signal: AbortSignal; onProgress?: (fraction: number) => void },
+    call: {
+      maxOutputBytes: number;
+      signal: AbortSignal;
+      onProgress?: (fraction: number) => void;
+      budgetMs?: number;
+    },
   ) => Promise<{ chunks: Uint8Array[]; integrity: ZstdIntegrity }>;
   onProgress?: (fraction: number) => void;
   maxCompressedBytes?: number;
@@ -245,7 +258,12 @@ export async function normalizeDemo(
   };
   const onExternalAbort = () => stop("cancel");
   options.signal?.addEventListener("abort", onExternalAbort, { once: true });
+  // Two independent timeouts (1.1.2): this page timer (cancels the decoder, terminates the
+  // Worker) and a wall-clock budget the decoder enforces itself (`budget()`), because browsers
+  // may throttle page timers (physical Edge 159: 150 ms fired after 37 s).
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
+  const deadlineAt = performance.now() + timeoutMs;
+  const budget = () => Math.max(0, deadlineAt - performance.now());
   const stopped = () =>
     stopReason === "timeout"
       ? fail("NORMALIZE_TIMEOUT", "decompress")
@@ -263,17 +281,18 @@ export async function normalizeDemo(
           maxOutputBytes: cap,
           signal: ctl.signal,
           onProgress: progress,
+          budgetMs: budget(),
         });
         integrity = r.integrity;
         return r.chunks;
       }
       case "gzip": {
-        const chunks = await gunzip(input, cap, { signal: ctl.signal });
+        const chunks = await gunzip(input, cap, { signal: ctl.signal, budgetMs: budget() });
         integrity = "TRAILER_VERIFIED";
         return chunks;
       }
       case "bzip2": {
-        const chunks = await options.bunzip(input, progress, cap, ctl.signal);
+        const chunks = await options.bunzip(input, progress, cap, ctl.signal, budget());
         integrity = "CRC_VERIFIED";
         return chunks;
       }
@@ -298,6 +317,19 @@ export async function normalizeDemo(
     if (code === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code);
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
+    // The decoder's own wall-clock deadline (inside the Worker): a timeout even when the page's
+    // timer is throttled and has not fired yet.
+    if (code === "DECODE_TIMEOUT" || code === "DEMO_TIMEOUT")
+      throw fail("NORMALIZE_TIMEOUT", "decompress", code);
+    if (
+      code === "ZSTD_TOO_MANY_FRAMES" ||
+      code === "ZSTD_WINDOW_TOO_LARGE" ||
+      code === "ZSTD_DECODE_WORK_EXCEEDED"
+    )
+      throw fail("ZSTD_LIMIT_EXCEEDED", "decompress", code);
+    // A decoder may only report its own cancel when our signal fired (handled above); never
+    // let a stray one read as corruption.
+    if (code === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code);
     throw fail("DECOMPRESSION_FAILED", "decompress", code);
   } finally {
     clearTimeout(timer);
@@ -344,25 +376,41 @@ export async function normalizeDemo(
   };
 }
 
-/** Maps a normalizer error to the older adapter codes (kept stable for the import UIs). */
+/**
+ * Maps a normalizer error to the adapter-facing code (NORMALIZER 1.1.2). Five user-facing
+ * categories (see `demoErrorCategory` in demoFile.ts): corrupted, unsupported, safety limit,
+ * cancelled, timeout. The precise normalizer code (and the decoder's own code, if any) is kept in
+ * `detail` for diagnostics; neither ever carries file content, paths or stack traces.
+ * Legacy codes are kept where they already meant the right thing (EMPTY_FILE,
+ * UNSUPPORTED_ARCHIVE, NOT_A_CS2_DEMO, OUTPUT_TOO_LARGE).
+ */
 export function toDemoFileError(error: NormalizeError): DemoFileError {
+  const detail = error.detail ? `${error.code}:${error.detail}` : error.code;
+  const make = (code: DemoFileError["code"]) => new DemoFileError(code, detail);
   switch (error.code) {
     case "EMPTY_FILE":
-      return new DemoFileError("EMPTY_FILE");
+      return make("EMPTY_FILE");
     case "UNSUPPORTED_ARCHIVE":
-      return new DemoFileError("UNSUPPORTED_ARCHIVE");
+      return make("UNSUPPORTED_ARCHIVE");
+    case "HTML_RESPONSE":
+    case "NOT_A_CS2_DEMO":
+    case "DEMO_TOO_SMALL":
+      return make("NOT_A_CS2_DEMO");
     case "OUTPUT_TOO_LARGE":
     case "EXPANSION_RATIO_EXCEEDED":
     case "INPUT_TOO_LARGE":
-      return new DemoFileError("OUTPUT_TOO_LARGE");
+      return make("OUTPUT_TOO_LARGE");
+    case "ZSTD_LIMIT_EXCEEDED":
+      return make("LIMIT_EXCEEDED");
+    case "TRUNCATED_DEMO":
     case "CRC_MISMATCH":
     case "CHECKSUM_MISMATCH":
     case "CONTENT_SIZE_MISMATCH":
     case "DECOMPRESSION_FAILED":
+      return make("DEMO_CORRUPTED");
     case "NORMALIZE_TIMEOUT":
+      return make("DEMO_TIMEOUT");
     case "NORMALIZE_CANCELLED":
-      return new DemoFileError("DECOMPRESSION_FAILED");
-    default:
-      return new DemoFileError("NOT_A_CS2_DEMO");
+      return make("DECODE_CANCELLED");
   }
 }

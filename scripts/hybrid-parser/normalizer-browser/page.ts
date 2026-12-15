@@ -19,11 +19,21 @@ const zstdWorker = () =>
   new Worker("./zstd.worker.js", { type: "module" }) as unknown as WorkerLike;
 const bz2Worker = () =>
   new Worker("./bunzip2.worker.js", { type: "module" }) as unknown as WorkerLike;
-const bunzip = (b: Uint8Array, p: (f: number) => void, cap: number, s?: AbortSignal) =>
-  decompressReplay(b, p, cap, s, bz2Worker);
+const bunzip = (
+  b: Uint8Array,
+  p: (f: number) => void,
+  cap: number,
+  s?: AbortSignal,
+  budgetMs?: number,
+) => decompressReplay(b, p, cap, s, budgetMs, bz2Worker);
 const zstd = (
   b: Uint8Array,
-  c: { maxOutputBytes: number; signal: AbortSignal; onProgress?: (f: number) => void },
+  c: {
+    maxOutputBytes: number;
+    signal: AbortSignal;
+    onProgress?: (f: number) => void;
+    budgetMs?: number;
+  },
 ) => decompressZstd(b, { ...c, makeWorker: zstdWorker });
 
 async function get(name: string) {
@@ -45,6 +55,24 @@ function zstdRawFrame(payload: Uint8Array, blockSize = 128 * 1024): Uint8Array {
     o += 3 + chunk.length;
   }
   new DataView(out.buffer).setUint32(o, new Xxh64().update(payload).low32(), true);
+  return out;
+}
+
+function manyBlocksFrame(demo: Uint8Array, empty: number): Uint8Array {
+  // 1.1.2: demo in 1 KiB raw blocks + empty raw blocks, 1 KiB window (a 2 MiB window would be
+  // refused by the decode-work limit, which is the point of that limit).
+  const parts = Math.ceil(demo.length / 1024);
+  const out = new Uint8Array(6 + parts * 3 + demo.length + empty * 3);
+  out.set([0x28, 0xb5, 0x2f, 0xfd, 0x00, 0x00]);
+  let o = 6;
+  for (let i = 0; i < parts; i += 1) {
+    const chunk = demo.subarray(i * 1024, (i + 1) * 1024);
+    const h = chunk.length << 3;
+    out.set([h & 0xff, (h >> 8) & 0xff, (h >> 16) & 0xff], o);
+    out.set(chunk, o + 3);
+    o += 3 + chunk.length;
+  }
+  out[out.length - 3] = 1;
   return out;
 }
 
@@ -89,6 +117,9 @@ async function main() {
   //    run.mjs correlates the MARKs with Worker "close" events and Chrome CPU time.
   const probes: Array<[string, Uint8Array]> = [
     ["zstd", zstdRawFrame(syntheticDemo(64 * 1024 * 1024))],
+    // 1.1.1: one 96 KiB raw block with the demo + 16 M empty raw blocks (48 MB of block
+    // headers): most of the time is the frame scan, so cancel/timeout land inside it.
+    ["zstd-scan", manyBlocksFrame(syntheticDemo(96 * 1024), 16_000_000)],
     ["bzip2", await get("../large.dem.bz2")],
   ];
   for (const [kind, big] of probes) {
