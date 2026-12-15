@@ -517,19 +517,25 @@ export const getAdminParserWorkerStatus = createServerFn({ method: "GET" })
     return { ...probe, appContractVersion: PARSER_CONTRACT_VERSION };
   });
 
-/** Reports the fail-closed G.6-R cleanup gate; it never removes a DEM. */
+/**
+ * Reports the G.6 cleanup authority; it never removes a DEM itself. Deletion runs only from the
+ * pipeline cron batch (demo-retention-v2), through the database gate.
+ */
 export const adminCleanupDemos = createServerFn({ method: "POST" })
   .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Ctx);
     const { recoverStaleJobs } = await import("@/lib/pipeline/jobs.server");
+    const { DEMO_CLEANUP_EXECUTION_ENABLED, DEMO_RETENTION_POLICY_VERSION } =
+      await import("@/config/pipeline");
     const recovered = await recoverStaleJobs();
     return {
       recovered,
       demoCleanup: {
         authority: "G6_VERIFIED_DELETE_ONLY" as const,
-        executionEnabled: false,
-        reason: "G6_R_RELEASE_GATE" as const,
+        executionEnabled: DEMO_CLEANUP_EXECUTION_ENABLED,
+        policyVersion: DEMO_RETENTION_POLICY_VERSION,
+        runsFrom: "pipeline-cron" as const,
       },
     };
   });
