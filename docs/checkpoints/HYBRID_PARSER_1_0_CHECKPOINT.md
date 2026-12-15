@@ -41,3 +41,12 @@ Atualizado: 2026-12-14. Branch `feat/hybrid-parser-integration-1-0`. Relatório:
 | Entregue       | versão 1.1.2; 5 categorias de erro; Worker "started"; limites de janela/trabalho do zstd; harness físico; CLI privada para demos reais |
 | Relatório      | `docs/hybrid-parser/NORMALIZER_1_1_2_RELEASE_READINESS.md`                                                                             |
 | Produção       | inalterada; merge/publicação dependem de autorização separada                                                                          |
+
+## Normalizer 1.1.2 — produção — 2026-12-15
+
+| Item            | Valor                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| Merge           | #646 → `main` `24fdf409` (head validado `c4d941b9`, 5 gates verdes)                           |
+| Publicação      | Lovable `1dcb1301` em gamepro.network (Chrome físico); bundle com `1.1.2`; Workers smoke PASS |
+| Pendente (dono) | importações reais FACEIT/GC/Steam na conta de teste (contas sem partidas/não conectadas)      |
+| Rollback        | `git revert -m 1 24fdf409` via PR + publicar                                                  |

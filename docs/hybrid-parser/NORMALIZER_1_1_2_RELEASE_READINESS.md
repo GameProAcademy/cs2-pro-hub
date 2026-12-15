@@ -262,3 +262,117 @@ Execução por `normalizer-realdemo.mjs` (sha256 do bundle `0e5977bd…` na `2ff
    - Workers publicados com as fixtures SIMULATED do commit, como foi feito na 1.1.
 4. Fazer uma importação real FACEIT, uma Steam e uma GC pela extensão, em conta de teste, para medir os contêineres originais.
 5. Rollback: `git revert` do merge e nova publicação (sem banco, sem Railway).
+
+## 10. Release em produção (missão final, 2026-12-15)
+
+### 10.1 Estado inicial (auditado antes de qualquer alteração, ~08:43 UTC)
+
+| Componente            | Estado                                                                                                      | Evidência                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| PR #646               | aberta, não draft, não mesclada, base `main`, `mergeable_state: clean`, 0 reviews, 0 comentários, 0 threads | API do GitHub (`pulls/646`, `/reviews`, `/ccr/review_threads`) |
+| Branch / head         | `34293f54a916`; o commit informado é o head; nenhum commit posterior                                        | `git merge-base --is-ancestor`, `git log`                      |
+| Main                  | `3424de4fc4eb`; a branch não está atrás da main (0 commits)                                                 | `git rev-list`                                                 |
+| CI                    | os 5 gates success em `34293f54` (run 49493704017)                                                          | check-runs                                                     |
+| Lovable               | `latest_commit_sha` `3424de4f`                                                                              | `get_project`                                                  |
+| Produção              | gamepro.network `x-deployment-id` `75ee3219` (1.1)                                                          | fetch no domínio                                               |
+| Railway               | `5808f41e` SUCCESS (#636)                                                                                   | `list-deployments`                                             |
+| Browser Parser/shadow | fora do bundle e sem flags alteradas                                                                        | varredura do bundle (10.4)                                     |
+
+### 10.2 Correções desta missão
+
+- **Timeout aplicado pelo decoder** (`7aa247b0`, seção 1.6), em resposta ao achado dos 37 s no Edge.
+- **Documentação** (`c4d941b9`).
+- Nenhuma outra alteração de código. Os demais itens da revisão (versão, erros, Workers, limites zstd, prova do excedente) foram reconferidos no código e pelos testes, sem mudança.
+
+### 10.3 Merge
+
+| Item                               | Valor                                                                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Head validado                      | `c4d941b98a94`                                                                                                                   |
+| Gates nesse head (run 49502245651) | Web tests / lint / build ✔, CS2 parser tests ✔, Contract-sensitive parser tests ✔, F553 R11.2 EXECUTION ✔, Main required gates ✔ |
+| Merge                              | merge commit, travado no SHA validado (`sha=c4d941b9`)                                                                           |
+| SHA do merge                       | `24fdf409e72a22adb63b053aef4f83363544d6c7`                                                                                       |
+| Conferência                        | árvore de `main` = árvore de `c4d941b9` (`git rev-parse ^{tree}`); `NORMALIZER_VERSION = "1.1.2"` em `main`                      |
+
+### 10.4 Publicação
+
+| Item                       | Valor                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lovable sincronizado       | `latest_commit_sha` = `24fdf409`                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Publicações solicitadas    | `e768a65d` (09:24 UTC; nunca foi servida); `2ae00d96` (09:33; servida em gameprohub.lovable.app); `1dcb1301` (10:03)                                                                                                                                                                                                                                                                                                                                       |
+| Servido em gamepro.network | `x-deployment-id` **`1dcb1301-1b4a-5c19-8824-7aeecb3dc069`**, entry `index-BTZtpqQe.js` (Chrome físico, edge Cloudflare GRU, ~10:20 UTC)                                                                                                                                                                                                                                                                                                                   |
+| Observação (causa provada) | O painel do app desktop continuou recebendo `75ee3219` porque tinha o cookie `__dpl`, que fixa a sessão na publicação anterior (proteção de versão da hospedagem). No mesmo painel, às 10:31 UTC: `fetch` **sem** cookies → `1dcb1301`; **com** cookies → `75ee3219`. Visitantes novos recebem a 1.1.2 na hora. Sessões já abertas migram quando o `__dpl` expira ou é renovado. O tempo de expiração não é visível pelo `document.cookie`: **não medido** |
+| Versão no bundle           | `useExternalLinks-azbg-zqR.js` contém `` `1.1.2` `` e `ZSTD_LIMIT_EXCEEDED`, `ZSTD_WINDOW_TOO_LARGE`, `ZSTD_DECODE_WORK_EXCEEDED`, `DECODE_TIMEOUT`, `DEMO_CORRUPTED`, `LIMIT_EXCEEDED`; `i18n` contém `m3.demoerr.*`                                                                                                                                                                                                                                      |
+| Workers                    | `zstd.worker-C5Wzoo4X.js` e `bunzip2.worker-Df78etAf.js` referenciados e servidos                                                                                                                                                                                                                                                                                                                                                                          |
+| Browser Parser             | nenhum de `pyodide`, `cs2parser`, `browser-cs2parser-adapter`, `demoparser2_bg`, `browserOfficial` nos 339 chunks alcançáveis                                                                                                                                                                                                                                                                                                                              |
+| Erros de carregamento      | `/connected-accounts` recarregado: nenhum erro ou exceção no console (Chrome físico)                                                                                                                                                                                                                                                                                                                                                                       |
+
+### 10.5 Testes em produção (gamepro.network, Chrome 159 físico, Workers publicados, fixtures SIMULATED do commit `24fdf409`)
+
+Todos os Workers enviaram `started` antes de responder.
+
+| Caso                                                                  | Esperado                               | Obtido                                                    |
+| --------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------- |
+| zstd com checksum / multiframe / prefixo skippable                    | aceito, `CHECKSUM_VERIFIED`, SHA igual | ✔ (55 / 62 / 61 ms)                                       |
+| zstd sem checksum                                                     | aceito, `UNVERIFIED`, SHA igual        | ✔                                                         |
+| zstd checksum errado / payload corrompido                             | recusado                               | `ZSTD_CHECKSUM_MISMATCH` ✔                                |
+| zstd truncado                                                         | recusado                               | `UNEXPECTED_INPUT_EOF` ✔                                  |
+| zstd lixo após frame                                                  | recusado                               | `DECOMPRESSION_FAILED` ✔                                  |
+| bomba RLE / bomba com tamanho declarado / bomba sem tamanho declarado | recusada                               | `OUTPUT_TOO_LARGE` ✔ (13 / 27 / 246 ms)                   |
+| janela de 256 MiB                                                     | recusada antes de alocar               | `ZSTD_WINDOW_TOO_LARGE` ✔ (19 ms)                         |
+| orçamento de 5 ms num decode de 64 MiB                                | timeout pelo próprio Worker            | `DECODE_TIMEOUT` ✔ (169 ms)                               |
+| bzip2 / bzip2 multistream                                             | aceito, SHA igual                      | ✔                                                         |
+| bzip2 corrompido / truncado                                           | recusado                               | `CRC_MISMATCH` / `UNEXPECTED_INPUT_EOF` ✔                 |
+| Extensão Match Importer na conta de teste                             | ativa                                  | `Ativa · v1.3.0`; "Procurar downloads" respondeu sem erro |
+
+### 10.6 Integrações reais
+
+| Integração                                               | Estado         | Motivo exato                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FACEIT                                                   | **BLOCKED**    | A conta de teste (sessão `teste…@gamepro.academy` no Chrome) tem a FACEIT `zabumba10` conectada, mas com **0 partidas** de CS2. A extensão só oferece um download feito pelo próprio jogador nos últimos 15 minutos. Não usei demo de terceiros: não autorizada. |
+| Gamers Club                                              | **BLOCKED**    | "GAMERS CLUB · NÃO CONECTADA" na conta de teste                                                                                                                                                                                                                  |
+| Steam                                                    | **BLOCKED**    | "STEAM · NÃO CONECTADA" na conta de teste (exige vínculo e códigos de autenticação do dono)                                                                                                                                                                      |
+| Upload → job → Server Parser 2.0 com arquivo normalizado | **NOT TESTED** | Depende das três linhas acima. O upload manual em `/upload` não usa o normalizer e está congelado por decisão do dono. Server Parser em `5808f41e`, inalterado                                                                                                   |
+
+**Ações do dono para fechar:**
+
+1. Na conta de teste, no Chrome com a extensão: baixar a demo de uma partida FACEIT da própria conta conectada e clicar em "Enviar" em Contas Conectadas.
+2. Conectar Gamers Club e Steam na conta de teste.
+3. Acompanhar o job até `processed`.
+
+### 10.7 Matriz final
+
+| Item                                                                            | Estado                                                                                                         |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Versão 1.1.2 no código, nos testes e no bundle publicado                        | PASS                                                                                                           |
+| Erros categorizados, 5 idiomas, códigos técnicos preservados                    | PASS                                                                                                           |
+| Workers (`started`, sem fallback após iniciar, terminados, listeners removidos) | PASS                                                                                                           |
+| Limites zstd (janela, trabalho, bloco, frames, expansão, saída)                 | PASS                                                                                                           |
+| Excedente ≤ BUDGET + BLOCK_MAX (prova + teste)                                  | PASS                                                                                                           |
+| Cancelamento                                                                    | PASS (Node, Chromium, Chrome e Edge físicos)                                                                   |
+| Timeout com aba em segundo plano                                                | PASS (Chrome e Edge físicos, aplicado pelo decoder)                                                            |
+| Timeout com janela minimizada                                                   | NOT TESTED                                                                                                     |
+| Chromium headless                                                               | PASS (48/48)                                                                                                   |
+| Chrome físico                                                                   | PASS                                                                                                           |
+| Edge físico                                                                     | PASS após a correção (2 runs em segundo plano/visível); o run anterior à correção fica registrado como PARTIAL |
+| Firefox / Safari                                                                | NOT TESTED                                                                                                     |
+| Seleção manual de arquivo pelo usuário                                          | NOT TESTED (só `DataTransfer` em `<input type=file>`)                                                          |
+| Formatos com conteúdo real recomprimido localmente                              | PASS                                                                                                           |
+| Contêineres originais das plataformas                                           | NOT TESTED                                                                                                     |
+| Merge #646                                                                      | PASS (`24fdf409`)                                                                                              |
+| Publicação Lovable / gamepro.network                                            | PASS (`1dcb1301` no Chrome físico), com a ressalva de 10.4                                                     |
+| Workers publicados, smoke em produção                                           | PASS                                                                                                           |
+| FACEIT / Gamers Club / Steam reais                                              | BLOCKED                                                                                                        |
+| Processamento oficial de um arquivo normalizado                                 | NOT TESTED                                                                                                     |
+| Railway, banco, migrations, extensão, Server Parser                             | inalterados                                                                                                    |
+
+### 10.8 Rollback
+
+1. Abrir um PR com `git revert -m 1 24fdf409` (sem reescrever histórico) e esperar os 5 gates.
+2. Mesclar e publicar no Lovable. Conferir em gamepro.network:
+   - `x-deployment-id` novo;
+   - bundle sem `` `1.1.2` ``;
+   - Workers funcionando com as fixtures do commit revertido.
+3. Smoke da página Contas Conectadas.
+4. Não mexer em banco, Railway nem Server Parser: esta mudança não os tocou.
+5. Preservar este relatório e as evidências.
