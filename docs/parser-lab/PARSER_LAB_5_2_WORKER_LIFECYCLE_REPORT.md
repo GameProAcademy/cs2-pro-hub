@@ -81,7 +81,7 @@ Branch `lab/parser-lab-5-2`. Somente laboratório.
 
 **Ambiente:**
 - máquina do usuário "predador", Windows 10/11 x64, 20 threads lógicos, `navigator.deviceMemory` = 16;
-- **Microsoft Edge 159** (`Edg/159.0.0.0`), controlado pela extensão Claude in Chrome;
+- **Microsoft Edge 159** (`Edg/159.0.0.0`) e **Chrome 158**, controlados pela extensão Claude in Chrome;
 - o laboratório roda numa aba da origem do laboratório Railway já existente (`parser-lab-lab.up.railway.app`), **sem nenhuma alteração** no servidor nem no Lab 4.0;
 - código carregado de `raw.githubusercontent.com` no commit do laboratório, com SHA-256 fixado (`browser/bootstrap.js`);
 - Pyodide e wheels vêm do jsDelivr e o motor confere cada SHA-256 contra os pins do produto;
@@ -102,11 +102,18 @@ Branch `lab/parser-lab-5-2`. Somente laboratório.
 - os dois motores ficaram igualmente lentos na mesma máquina e na mesma sessão (E 223–231 s, B 235 s);
 - **HIPÓTESE** (não medida): a janela do Edge não estava em primeiro plano no Windows, porque o usuário estava em outro app. O próprio Lab 4.0 avisa que uma aba sem primeiro plano roda ~4× mais devagar no Windows (medido no Lab 3.0).
 
+**Chrome 158 físico** (Browser 2, usado com autorização do usuário):
+- test60 no motor 5.2: EQUIVALENT, 162,3 s;
+- test60 no dp2: EQUIVALENT, 223,4 s;
+- cache112 (escolhida pelo usuário, só local) no dp2: EQUIVALENT, 166,6 s;
+- cache112 no 5.2: EQUIVALENT, 226,4 s;
+- cancelamento: 90 ms.
+
+Os tempos físicos variam muito (ver a compatibilidade dos navegadores §3). Detalhe em `results/physical_edge_chrome.json`.
+
 **Não testados fisicamente:**
-- Chrome: a extensão está no Edge; um segundo navegador conectado ("Browser 2") não foi usado sem a escolha do usuário;
 - janela minimizada; freeze real de página; descarte da aba;
 - perda de conexão;
-- cache112 física: demo privada, exige que o usuário escolha o arquivo;
 - duas **abas** reais disputando o mesmo instante: feito com dois Workers numa aba.
 
 ## 5. Riscos que permanecem
