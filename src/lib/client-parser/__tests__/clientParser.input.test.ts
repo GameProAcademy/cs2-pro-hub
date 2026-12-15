@@ -9,7 +9,7 @@ describe("client parser input boundary", () => {
   it("declares the audited WASM runtime as contiguous and non-streaming", () => {
     expect(CLIENT_DEMO_PARSER_CAPABILITY).toMatchObject({
       parserName: "demoparser2",
-      parserVersion: "0.42.0",
+      parserVersion: "0.42.2",
       inputCapability: "CONTIGUOUS_BUFFER",
       requiresContiguousBuffer: true,
       streamingSupported: false,
