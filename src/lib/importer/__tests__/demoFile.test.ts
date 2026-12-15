@@ -1,3 +1,4 @@
+import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
@@ -12,7 +13,7 @@ const fx = JSON.parse(
     "utf8",
   ),
 ) as Record<string, { bz2: string; len: number }>;
-const DEMO = new Uint8Array([0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00, 9, 9, 9]);
+const DEMO = syntheticDemo(); // SIMULATED
 const bunzip = (b: Uint8Array) => bunzip2(b, { maxOutputBytes: 1_500 * 1024 * 1024 });
 
 describe("prepareDemoBytes (shared by every adapter)", () => {
@@ -23,11 +24,21 @@ describe("prepareDemoBytes (shared by every adapter)", () => {
   });
 
   it("decompresses bzip2 (Steam) and gzip, by content not by name", async () => {
-    const bz = await prepareDemoBytes(Uint8Array.from(Buffer.from(fx["small"]!.bz2, "base64")), {
-      bunzip,
-    });
+    // SIMULATED synthetic demo in Valve's bzip2 container (the old bz2 vectors are not CS2-shaped).
+    const sim = JSON.parse(
+      readFileSync(
+        new URL("../../../test-fixtures/simulated-containers.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { size: number; positive: Record<string, string> };
+    const bz = await prepareDemoBytes(
+      Uint8Array.from(Buffer.from(sim.positive["steam_bz2"]!, "base64")),
+      {
+        bunzip,
+      },
+    );
     expect(bz.container).toBe("bzip2");
-    expect(bz.chunks.reduce((n, c) => n + c.length, 0)).toBe(fx["small"]!.len);
+    expect(bz.chunks.reduce((n, c) => n + c.length, 0)).toBe(sim.size);
     const gz = await prepareDemoBytes(new Uint8Array(gzipSync(Buffer.from(DEMO))), { bunzip });
     expect(gz.container).toBe("gzip");
     expect(Buffer.concat(gz.chunks.map((c) => Buffer.from(c)))).toEqual(Buffer.from(DEMO));

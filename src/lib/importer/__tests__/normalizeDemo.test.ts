@@ -1,0 +1,158 @@
+/**
+ * HYBRID PARSER INTEGRATION 1.0 — Phase 1 (normalizer) + Phase 2 (SIMULATED platform homologation).
+ * Every fixture here is SIMULATED (src/test-fixtures/simulated-containers.json): synthetic CS2-shaped
+ * bytes wrapped in the real container formats. No real or private demo is used.
+ */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import { bunzip2 } from "@/lib/steam/autoimport/bunzip2";
+import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
+
+import { prepareDemoBytes } from "../demoFile";
+import { detectFormat, normalizeDemo, NormalizeError, NORMALIZER_VERSION } from "../normalizeDemo";
+
+const FX = JSON.parse(
+  readFileSync(
+    new URL("../../../test-fixtures/simulated-containers.json", import.meta.url),
+    "utf8",
+  ),
+) as {
+  size: number;
+  sha256: string;
+  positive: Record<string, string>;
+  negative: Record<string, [string, string]>;
+  known_gaps: Record<string, string>;
+};
+const bytes = (b64: string) => Uint8Array.from(Buffer.from(b64, "base64"));
+const bunzip = (b: Uint8Array, _p: (f: number) => void, max: number) =>
+  bunzip2(b, { maxOutputBytes: max });
+const join = (chunks: Uint8Array[]) => Buffer.concat(chunks.map((c) => Buffer.from(c)));
+
+describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
+  it("the TS and Python synthetic generators agree byte-for-byte", async () => {
+    const out = await normalizeDemo(syntheticDemo(FX.size), { bunzip });
+    expect(out.sha256).toBe(FX.sha256);
+  });
+
+  it.each([
+    ["gamersclub_dem", "dem"],
+    ["steam_bz2", "bzip2"],
+    ["faceit_zst", "zstd"],
+    ["gzip", "gzip"],
+    ["steam_bz2_multistream", "bzip2"],
+    ["faceit_zst_multiframe", "zstd"],
+  ])("%s → same normalized demo and SHA-256 (%s)", async (key, format) => {
+    const input = bytes(FX.positive[key]!);
+    const out = await normalizeDemo(input, { bunzip });
+    expect(out.sourceFormat).toBe(format);
+    expect(out.sha256).toBe(FX.sha256);
+    expect(out.normalizedBytes).toBe(FX.size);
+    expect(out.compressedBytes).toBe(input.length);
+    expect(out.normalizerVersion).toBe(NORMALIZER_VERSION);
+    expect(out.validation).toEqual({
+      header: "PBDEMS2",
+      fileInfoOffset: FX.size - 18,
+      spawnGroupsOffset: FX.size - 23,
+      trailerPresent: true,
+    });
+    expect(join(out.chunks)).toEqual(Buffer.from(syntheticDemo(FX.size)));
+  });
+
+  it.each(Object.entries(FX.negative))(
+    "refuses %s with a typed error",
+    async (_key, [b64, codes]) => {
+      const err = await normalizeDemo(bytes(b64), { bunzip }).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(NormalizeError);
+      expect(codes.split("|")).toContain((err as NormalizeError).code);
+      // Structured, never carries the payload.
+      expect((err as NormalizeError).message).toBe((err as NormalizeError).code);
+    },
+  );
+
+  it("PROVEN GAP: a corrupted zstd literal block is not detected (no checksum in fzstd 0.1.1)", async () => {
+    const out = await normalizeDemo(bytes(FX.known_gaps["zst_corrupt_payload_undetected"]!), {
+      bunzip,
+    });
+    // Decodes to a CS2-shaped payload whose hash differs from the original: integrity stays server-side.
+    expect(out.sourceFormat).toBe("zstd");
+    expect(out.sha256).not.toBe(FX.sha256);
+  });
+
+  it("distinguishes the absolute size cap from the expansion-ratio cap", async () => {
+    const z = bytes(FX.positive["faceit_zst"]!);
+    await expect(normalizeDemo(z, { bunzip, maxOutputBytes: 10_000 })).rejects.toMatchObject({
+      code: "OUTPUT_TOO_LARGE",
+    });
+    await expect(normalizeDemo(z, { bunzip, maxExpansionRatio: 1 })).rejects.toMatchObject({
+      code: "EXPANSION_RATIO_EXCEEDED",
+      stage: "decompress",
+      format: "zstd",
+    });
+    await expect(
+      normalizeDemo(bytes(FX.positive["steam_bz2"]!), { bunzip, maxCompressedBytes: 100 }),
+    ).rejects.toMatchObject({ code: "INPUT_TOO_LARGE", stage: "detect" });
+  });
+
+  it("passes the streaming cap to the injected bzip2 decoder (bomb stops while decoding)", async () => {
+    const seen: number[] = [];
+    const bomb = bytes(FX.negative["bz2_bomb"]![0]);
+    await expect(
+      normalizeDemo(bomb, {
+        bunzip: (b, p, max) => {
+          seen.push(max);
+          return bunzip(b, p, max);
+        },
+      }),
+    ).rejects.toMatchObject({ code: "EXPANSION_RATIO_EXCEEDED" });
+    expect(seen).toEqual([bomb.length * 40]);
+  });
+
+  it("times out and cancels with typed errors", async () => {
+    const never = () => new Promise<Uint8Array[]>(() => undefined);
+    const bz = bytes(FX.positive["steam_bz2"]!);
+    await expect(normalizeDemo(bz, { bunzip: never, timeoutMs: 20 })).rejects.toMatchObject({
+      code: "NORMALIZE_TIMEOUT",
+    });
+    const ac = new AbortController();
+    const p = normalizeDemo(bz, { bunzip: never, signal: ac.signal, timeoutMs: 10_000 });
+    ac.abort();
+    await expect(p).rejects.toMatchObject({ code: "NORMALIZE_CANCELLED" });
+    await expect(normalizeDemo(bz, { bunzip, signal: ac.signal })).rejects.toMatchObject({
+      code: "NORMALIZE_CANCELLED",
+      stage: "detect",
+    });
+  });
+
+  it("accepts a demo written without its trailer offsets, and flags it", async () => {
+    const d = syntheticDemo(FX.size);
+    d.fill(0, 8, 16);
+    const out = await normalizeDemo(d, { bunzip });
+    expect(out.validation.trailerPresent).toBe(false);
+  });
+
+  it("hash:false skips SHA-256 (callers that hash anyway)", async () => {
+    const out = await normalizeDemo(syntheticDemo(FX.size), { bunzip, hash: false });
+    expect(out.sha256).toBeNull();
+  });
+
+  it("detects formats from bytes only", () => {
+    expect(detectFormat(new Uint8Array())).toBe("empty");
+    expect(detectFormat(bytes(FX.positive["steam_bz2"]!))).toBe("bzip2");
+    expect(detectFormat(bytes(FX.positive["faceit_zst"]!))).toBe("zstd");
+    expect(detectFormat(bytes(FX.positive["gzip"]!))).toBe("gzip");
+    expect(detectFormat(new TextEncoder().encode("  [1,2]"))).toBe("html");
+  });
+
+  it("the adapter wrapper keeps its legacy codes", async () => {
+    const legacy = async (key: string) =>
+      prepareDemoBytes(bytes(FX.negative[key]![0]), { bunzip }).catch(
+        (e: { code: string }) => e.code,
+      );
+    expect(await legacy("html_login")).toBe("NOT_A_CS2_DEMO");
+    expect(await legacy("rar")).toBe("UNSUPPORTED_ARCHIVE");
+    expect(await legacy("zst_bomb")).toBe("OUTPUT_TOO_LARGE");
+    expect(await legacy("empty")).toBe("EMPTY_FILE");
+    expect(await legacy("dem_truncated")).toBe("NOT_A_CS2_DEMO");
+  });
+});

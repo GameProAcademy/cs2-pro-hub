@@ -16,6 +16,8 @@ import { Decompress as ZstdDecompress } from "fzstd";
 
 import { isCs2DemoHeader } from "@/lib/steam/autoimport/bunzip2";
 
+import { normalizeDemo, NormalizeError, toDemoFileError } from "./normalizeDemo";
+
 export type DemoFileErrorCode =
   | "EMPTY_FILE"
   | "NOT_A_CS2_DEMO"
@@ -69,7 +71,7 @@ export function unzstd(bytes: Uint8Array, max: number): Uint8Array[] {
   return chunks;
 }
 
-async function gunzip(bytes: Uint8Array, max: number): Promise<Uint8Array[]> {
+export async function gunzip(bytes: Uint8Array, max: number): Promise<Uint8Array[]> {
   if (typeof DecompressionStream === "undefined") throw new DemoFileError("UNSUPPORTED_ARCHIVE");
   const stream = new Blob([bytes as BlobPart])
     .stream()
@@ -93,55 +95,37 @@ async function gunzip(bytes: Uint8Array, max: number): Promise<Uint8Array[]> {
 }
 
 export interface PrepareOptions {
-  /** bzip2 decoder (worker-backed in the app, direct in tests). */
-  bunzip: (bytes: Uint8Array, onProgress: (fraction: number) => void) => Promise<Uint8Array[]>;
+  /** bzip2 decoder (worker-backed in the app, direct in tests). The cap is the streaming output limit. */
+  bunzip: (
+    bytes: Uint8Array,
+    onProgress: (fraction: number) => void,
+    maxOutputBytes: number,
+  ) => Promise<Uint8Array[]>;
   onProgress?: (fraction: number) => void;
   maxOutputBytes?: number;
+  /** Lower bound on the decompressed demo; defaults to MIN_DEMO_SIZE_BYTES (adapters keep it). */
+  minOutputBytes?: number;
 }
 
-/** Returns validated CS2 demo chunks; throws DemoFileError (or the bzip2 decoder's coded error). */
+/**
+ * Returns validated CS2 demo chunks; throws DemoFileError. Thin compatibility wrapper over the
+ * Universal Demo Normalizer (normalizeDemo.ts) so every adapter shares ONE decode/validate path.
+ */
 export async function prepareDemoBytes(
   bytes: Uint8Array,
   options: PrepareOptions,
 ): Promise<{ chunks: Uint8Array[]; container: DemoContainer }> {
-  if (!bytes.length) throw new DemoFileError("EMPTY_FILE");
-  const max = options.maxOutputBytes ?? MAX_DEMO_SIZE_BYTES;
-  const container = detectContainer(bytes.subarray(0, 8));
-  let chunks: Uint8Array[];
-  switch (container) {
-    case "dem":
-      if (bytes.length > max) throw new DemoFileError("OUTPUT_TOO_LARGE");
-      chunks = [bytes];
-      break;
-    case "bzip2":
-      chunks = await options.bunzip(bytes, options.onProgress ?? (() => undefined));
-      break;
-    case "gzip":
-      chunks = await gunzip(bytes, max);
-      break;
-    case "zstd":
-      chunks = unzstd(bytes, max);
-      break;
-    case "zip":
-      // Not observed on Steam or Gamers Club; refused rather than guessed.
-      throw new DemoFileError("UNSUPPORTED_ARCHIVE");
-    default:
-      throw new DemoFileError("NOT_A_CS2_DEMO");
+  try {
+    const out = await normalizeDemo(bytes, {
+      bunzip: options.bunzip,
+      maxOutputBytes: options.maxOutputBytes ?? MAX_DEMO_SIZE_BYTES,
+      hash: false,
+      ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+      ...(options.minOutputBytes !== undefined ? { minOutputBytes: options.minOutputBytes } : {}),
+    });
+    return { chunks: out.chunks, container: out.sourceFormat };
+  } catch (error) {
+    if (error instanceof NormalizeError) throw toDemoFileError(error);
+    throw error;
   }
-  const first = chunks.find((c) => c.length > 0);
-  const head = first && first.length >= 8 ? first : concatHead(chunks, 8);
-  if (!isCs2DemoHeader(head)) throw new DemoFileError("NOT_A_CS2_DEMO");
-  return { chunks, container };
-}
-
-function concatHead(chunks: Uint8Array[], n: number): Uint8Array {
-  const out = new Uint8Array(n);
-  let off = 0;
-  for (const c of chunks) {
-    const take = Math.min(n - off, c.length);
-    out.set(c.subarray(0, take), off);
-    off += take;
-    if (off >= n) break;
-  }
-  return out.subarray(0, off);
 }

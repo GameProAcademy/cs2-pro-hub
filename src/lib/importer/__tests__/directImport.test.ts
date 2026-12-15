@@ -1,3 +1,4 @@
+import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 /** Match Importer 1.3.0 — app side of the direct import (real importers, fake network/server). */
 import { describe, expect, it, vi } from "vitest";
 
@@ -15,18 +16,7 @@ import type { DemoJobView } from "@/lib/pipeline.functions";
 import type { Companion } from "@/lib/steam/autoimport/companion";
 
 const RID = "11111111-2222-4333-8444-555555555555";
-// A minimal CS2 demo header (PBDEMS2) + padding: enough for the container check.
-const DEM = new Uint8Array([
-  0x50,
-  0x42,
-  0x44,
-  0x45,
-  0x4d,
-  0x53,
-  0x32,
-  0x00,
-  ...new Array(64).fill(1),
-]);
+const DEM = syntheticDemo(); // SIMULATED CS2-shaped bytes
 
 function job(over: Partial<DemoJobView>): DemoJobView {
   return {
