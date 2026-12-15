@@ -2,11 +2,13 @@
 
 Atualizado: 2026-12-14. Branch `feat/hybrid-parser-integration-1-0`. Relatório: `docs/hybrid-parser/HYBRID_PARSER_FINAL_REPORT.md`.
 
-| Item         | Valor                                                                                                                             |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Política     | shadow permanente; servidor é a única autoridade (decisão do dono, 2026-12-14)                                                    |
-| Entregue     | normalizador 1.0 (FACEIT/GC/Steam), router/contrato puro, 8 docs                                                                  |
-| Railway      | inalterado (`5808f41e`)                                                                                                           |
-| Banco        | sem migration                                                                                                                     |
-| Não repetir  | auditoria Fase 0; pergunta de política (já respondida)                                                                            |
-| Próxima ação | CI do PR → merge → sincronização/publicação normal do Lovable; promoção do motor do navegador depende das pendências do relatório |
+| Item         | Valor                                                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Política     | shadow permanente; servidor é a única autoridade (decisão do dono, 2026-12-14)                                                                     |
+| Entregue     | normalizador 1.0 (FACEIT/GC/Steam), router/contrato puro, 8 docs                                                                                   |
+| Railway      | inalterado (`5808f41e`)                                                                                                                            |
+| Banco        | sem migration                                                                                                                                      |
+| Não repetir  | auditoria Fase 0; pergunta de política (já respondida)                                                                                             |
+| Merge        | #642 → `main` `d02972431a44` (CI verde em `f8aeb875`)                                                                                              |
+| Publicação   | Lovable `9228edf3` iniciada; conferir no app publicado                                                                                             |
+| Próxima ação | Dono: decidir as pendências 1, 2 e 5 do relatório (regra do POC, hospedagem dos assets, telemetria). Testar uma importação real de FACEIT/GC/Steam |
