@@ -320,8 +320,11 @@ async function bunzip2(input, options) {
 }
 
 // ../../../src/lib/steam/autoimport/bunzip2.worker.ts
+var DecodeTimeout = class extends Error {
+};
 self.onmessage = async (event) => {
   const total = event.data.input.byteLength || 1;
+  const deadline = event.data.budgetMs !== void 0 ? performance.now() + event.data.budgetMs : Infinity;
   self.postMessage({ type: "started" });
   try {
     const chunks = await bunzip2(new Uint8Array(event.data.input), {
@@ -329,6 +332,7 @@ self.onmessage = async (event) => {
       onBlock: async ({ inputBytes }) => {
         self.postMessage({ type: "progress", fraction: inputBytes / total });
         await yieldTask();
+        if (performance.now() > deadline) throw new DecodeTimeout();
       }
     });
     self.postMessage(
@@ -338,7 +342,7 @@ self.onmessage = async (event) => {
   } catch (error) {
     self.postMessage({
       type: "error",
-      code: error instanceof Bunzip2Error ? error.code : "DATA_ERROR"
+      code: error instanceof DecodeTimeout ? "DECODE_TIMEOUT" : error instanceof Bunzip2Error ? error.code : "DATA_ERROR"
     });
   }
 };

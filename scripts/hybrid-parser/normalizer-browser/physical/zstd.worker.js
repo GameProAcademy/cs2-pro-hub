@@ -950,12 +950,14 @@ function scanZstdFrames(input) {
 }
 async function scanZstdFramesAsync(input, opts = {}) {
   if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  const late = () => opts.deadline !== void 0 && performance.now() > opts.deadline;
   const it = walkFrames(input);
   let r = it.next();
   while (!r.done) {
     opts.onPause?.();
     await yieldTask();
     if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+    if (late()) throw new ZstdDecodeError("DECODE_TIMEOUT");
     r = it.next();
   }
   return r.value;
@@ -987,11 +989,18 @@ var ChunkSink = class {
 };
 async function decodeZstd(input, options) {
   const doYield = options.yieldBetweenSlices !== false;
+  const deadline = options.budgetMs !== void 0 ? performance.now() + options.budgetMs : void 0;
+  const checkDeadline = () => {
+    if (deadline !== void 0 && performance.now() > deadline)
+      throw new ZstdDecodeError("DECODE_TIMEOUT");
+  };
   const frames = doYield ? await scanZstdFramesAsync(input, {
     ...options.signal ? { signal: options.signal } : {},
-    ...options.onScanPause ? { onPause: options.onScanPause } : {}
+    ...options.onScanPause ? { onPause: options.onScanPause } : {},
+    ...deadline !== void 0 ? { deadline } : {}
   }) : scanZstdFrames(input);
   if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  checkDeadline();
   const cap = options.maxOutputBytes;
   let declared = 0;
   let minimum = 0;
@@ -1038,6 +1047,7 @@ async function decodeZstd(input, options) {
       const pieceEnd = b.last ? f.end : b.end;
       if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET || pieceWork >= PIECE_COPY_WORK) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+        checkDeadline();
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
         try {
           dec.push(input.subarray(pieceStart, pieceEnd), b.last);
@@ -1086,6 +1096,8 @@ self.onmessage = async (event) => {
   try {
     const out = await decodeZstd(new Uint8Array(event.data.input), {
       maxOutputBytes: event.data.maxOutputBytes,
+      // Wall-clock deadline enforced here, independent of the page's (throttleable) timers.
+      ...event.data.budgetMs !== void 0 ? { budgetMs: event.data.budgetMs } : {},
       // Yield between slices: terminate() only takes effect between tasks (yieldTask.ts).
       onProgress: (fraction) => self.postMessage({ type: "progress", fraction })
     });

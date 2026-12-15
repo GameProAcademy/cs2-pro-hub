@@ -19,11 +19,21 @@ const zstdWorker = () =>
   new Worker("./zstd.worker.js", { type: "module" }) as unknown as WorkerLike;
 const bz2Worker = () =>
   new Worker("./bunzip2.worker.js", { type: "module" }) as unknown as WorkerLike;
-const bunzip = (b: Uint8Array, p: (f: number) => void, cap: number, s?: AbortSignal) =>
-  decompressReplay(b, p, cap, s, bz2Worker);
+const bunzip = (
+  b: Uint8Array,
+  p: (f: number) => void,
+  cap: number,
+  s?: AbortSignal,
+  budgetMs?: number,
+) => decompressReplay(b, p, cap, s, budgetMs, bz2Worker);
 const zstd = (
   b: Uint8Array,
-  c: { maxOutputBytes: number; signal: AbortSignal; onProgress?: (f: number) => void },
+  c: {
+    maxOutputBytes: number;
+    signal: AbortSignal;
+    onProgress?: (f: number) => void;
+    budgetMs?: number;
+  },
 ) => decompressZstd(b, { ...c, makeWorker: zstdWorker });
 
 async function get(name: string) {

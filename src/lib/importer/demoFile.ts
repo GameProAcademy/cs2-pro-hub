@@ -89,8 +89,15 @@ export function detectContainer(head: Uint8Array): DemoContainer {
 export async function gunzip(
   bytes: Uint8Array,
   max: number,
-  opts: { signal?: AbortSignal; onProgress?: (fraction: number) => void; onRead?: () => void } = {},
+  opts: {
+    signal?: AbortSignal;
+    onProgress?: (fraction: number) => void;
+    onRead?: () => void;
+    /** 1.1.2: wall-clock budget checked after every read (DECODE_TIMEOUT), independent of timers. */
+    budgetMs?: number;
+  } = {},
 ): Promise<Uint8Array[]> {
+  const deadline = opts.budgetMs !== undefined ? performance.now() + opts.budgetMs : Infinity;
   if (typeof DecompressionStream === "undefined") throw new DemoFileError("UNSUPPORTED_ARCHIVE");
   if (opts.signal?.aborted) throw new DemoFileError("DECODE_CANCELLED");
   const stream = new Blob([bytes as BlobPart])
@@ -115,6 +122,7 @@ export async function gunzip(
         break;
       }
       opts.onRead?.();
+      if (performance.now() > deadline) throw new DemoFileError("DEMO_TIMEOUT");
       total += step.value.length;
       if (total > max) throw new DemoFileError("OUTPUT_TOO_LARGE");
       chunks.push(step.value);
@@ -137,6 +145,7 @@ export interface PrepareOptions {
     onProgress: (fraction: number) => void,
     maxOutputBytes: number,
     signal?: AbortSignal,
+    budgetMs?: number,
   ) => Promise<Uint8Array[]>;
   onProgress?: (fraction: number) => void;
   maxOutputBytes?: number;

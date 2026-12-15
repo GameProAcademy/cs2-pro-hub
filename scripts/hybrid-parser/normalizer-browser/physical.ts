@@ -68,11 +68,21 @@ async function run(base: string, workerCode: { zstd: string; bzip2: string }) {
   );
   const zstdWorker = () => new Worker(zUrl, { type: "module" }) as unknown as WorkerLike;
   const bz2Worker = () => new Worker(bUrl, { type: "module" }) as unknown as WorkerLike;
-  const bunzip = (b: Uint8Array, p: (f: number) => void, cap: number, s?: AbortSignal) =>
-    decompressReplay(b, p, cap, s, bz2Worker);
+  const bunzip = (
+    b: Uint8Array,
+    p: (f: number) => void,
+    cap: number,
+    s?: AbortSignal,
+    budgetMs?: number,
+  ) => decompressReplay(b, p, cap, s, budgetMs, bz2Worker);
   const zstd = (
     b: Uint8Array,
-    c: { maxOutputBytes: number; signal: AbortSignal; onProgress?: (f: number) => void },
+    c: {
+      maxOutputBytes: number;
+      signal: AbortSignal;
+      onProgress?: (f: number) => void;
+      budgetMs?: number;
+    },
   ) => decompressZstd(b, { ...c, makeWorker: zstdWorker });
   const hb = new BroadcastChannel("normalizer-heartbeat");
   let beats = 0;

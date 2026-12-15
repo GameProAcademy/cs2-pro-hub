@@ -92,11 +92,17 @@ export interface NormalizeOptions {
     onProgress: (fraction: number) => void,
     maxOutputBytes: number,
     signal?: AbortSignal,
+    budgetMs?: number,
   ) => Promise<Uint8Array[]>;
   /** zstd decoder; default: Worker-backed `decompressZstd` (cooperative in-thread fallback). */
   zstd?: (
     bytes: Uint8Array,
-    call: { maxOutputBytes: number; signal: AbortSignal; onProgress?: (fraction: number) => void },
+    call: {
+      maxOutputBytes: number;
+      signal: AbortSignal;
+      onProgress?: (fraction: number) => void;
+      budgetMs?: number;
+    },
   ) => Promise<{ chunks: Uint8Array[]; integrity: ZstdIntegrity }>;
   onProgress?: (fraction: number) => void;
   maxCompressedBytes?: number;
@@ -252,7 +258,12 @@ export async function normalizeDemo(
   };
   const onExternalAbort = () => stop("cancel");
   options.signal?.addEventListener("abort", onExternalAbort, { once: true });
+  // Two independent timeouts (1.1.2): this page timer (cancels the decoder, terminates the
+  // Worker) and a wall-clock budget the decoder enforces itself (`budget()`), because browsers
+  // may throttle page timers (physical Edge 159: 150 ms fired after 37 s).
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
+  const deadlineAt = performance.now() + timeoutMs;
+  const budget = () => Math.max(0, deadlineAt - performance.now());
   const stopped = () =>
     stopReason === "timeout"
       ? fail("NORMALIZE_TIMEOUT", "decompress")
@@ -270,17 +281,18 @@ export async function normalizeDemo(
           maxOutputBytes: cap,
           signal: ctl.signal,
           onProgress: progress,
+          budgetMs: budget(),
         });
         integrity = r.integrity;
         return r.chunks;
       }
       case "gzip": {
-        const chunks = await gunzip(input, cap, { signal: ctl.signal });
+        const chunks = await gunzip(input, cap, { signal: ctl.signal, budgetMs: budget() });
         integrity = "TRAILER_VERIFIED";
         return chunks;
       }
       case "bzip2": {
-        const chunks = await options.bunzip(input, progress, cap, ctl.signal);
+        const chunks = await options.bunzip(input, progress, cap, ctl.signal, budget());
         integrity = "CRC_VERIFIED";
         return chunks;
       }
@@ -305,6 +317,10 @@ export async function normalizeDemo(
     if (code === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code);
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
+    // The decoder's own wall-clock deadline (inside the Worker): a timeout even when the page's
+    // timer is throttled and has not fired yet.
+    if (code === "DECODE_TIMEOUT" || code === "DEMO_TIMEOUT")
+      throw fail("NORMALIZE_TIMEOUT", "decompress", code);
     if (
       code === "ZSTD_TOO_MANY_FRAMES" ||
       code === "ZSTD_WINDOW_TOO_LARGE" ||

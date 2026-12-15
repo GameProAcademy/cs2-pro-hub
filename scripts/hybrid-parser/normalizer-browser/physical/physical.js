@@ -557,6 +557,7 @@ function detectContainer(head) {
   return "unknown";
 }
 async function gunzip(bytes, max, opts = {}) {
+  const deadline = opts.budgetMs !== void 0 ? performance.now() + opts.budgetMs : Infinity;
   if (typeof DecompressionStream === "undefined") throw new DemoFileError("UNSUPPORTED_ARCHIVE");
   if (opts.signal?.aborted) throw new DemoFileError("DECODE_CANCELLED");
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -579,6 +580,7 @@ async function gunzip(bytes, max, opts = {}) {
         break;
       }
       opts.onRead?.();
+      if (performance.now() > deadline) throw new DemoFileError("DEMO_TIMEOUT");
       total += step.value.length;
       if (total > max) throw new DemoFileError("OUTPUT_TOO_LARGE");
       chunks.push(step.value);
@@ -1633,23 +1635,32 @@ function scanZstdFrames(input) {
 }
 async function scanZstdFramesAsync(input, opts = {}) {
   if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  const late = () => opts.deadline !== void 0 && performance.now() > opts.deadline;
   const it = walkFrames(input);
   let r = it.next();
   while (!r.done) {
     opts.onPause?.();
     await yieldTask();
     if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+    if (late()) throw new ZstdDecodeError("DECODE_TIMEOUT");
     r = it.next();
   }
   return r.value;
 }
 async function decodeZstd(input, options) {
   const doYield = options.yieldBetweenSlices !== false;
+  const deadline = options.budgetMs !== void 0 ? performance.now() + options.budgetMs : void 0;
+  const checkDeadline = () => {
+    if (deadline !== void 0 && performance.now() > deadline)
+      throw new ZstdDecodeError("DECODE_TIMEOUT");
+  };
   const frames = doYield ? await scanZstdFramesAsync(input, {
     ...options.signal ? { signal: options.signal } : {},
-    ...options.onScanPause ? { onPause: options.onScanPause } : {}
+    ...options.onScanPause ? { onPause: options.onScanPause } : {},
+    ...deadline !== void 0 ? { deadline } : {}
   }) : scanZstdFrames(input);
   if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  checkDeadline();
   const cap = options.maxOutputBytes;
   let declared = 0;
   let minimum = 0;
@@ -1696,6 +1707,7 @@ async function decodeZstd(input, options) {
       const pieceEnd = b.last ? f.end : b.end;
       if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET || pieceWork >= PIECE_COPY_WORK) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+        checkDeadline();
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
         try {
           dec.push(input.subarray(pieceStart, pieceEnd), b.last);
@@ -1797,7 +1809,11 @@ async function decompressZstd(input, call) {
       const copy = input.slice().buffer;
       const r = await runDecodeWorker(
         make,
-        { input: copy, maxOutputBytes: call.maxOutputBytes },
+        {
+          input: copy,
+          maxOutputBytes: call.maxOutputBytes,
+          ...call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {}
+        },
         [copy],
         {
           ...call.signal ? { signal: call.signal } : {},
@@ -1817,6 +1833,7 @@ async function decompressZstd(input, call) {
   }
   const out = await decodeZstd(input, {
     maxOutputBytes: call.maxOutputBytes,
+    ...call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {},
     ...call.signal ? { signal: call.signal } : {},
     ...call.onProgress ? { onProgress: call.onProgress } : {}
   });
@@ -1920,6 +1937,8 @@ async function normalizeDemo(input, options) {
   const onExternalAbort = () => stop("cancel");
   options.signal?.addEventListener("abort", onExternalAbort, { once: true });
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
+  const deadlineAt = performance.now() + timeoutMs;
+  const budget = () => Math.max(0, deadlineAt - performance.now());
   const stopped = () => stopReason === "timeout" ? fail("NORMALIZE_TIMEOUT", "decompress") : fail("NORMALIZE_CANCELLED", "decompress");
   let integrity = "NONE";
   const progress = options.onProgress ?? (() => void 0);
@@ -1932,18 +1951,19 @@ async function normalizeDemo(input, options) {
         const r = await (options.zstd ?? decompressZstd)(input, {
           maxOutputBytes: cap,
           signal: ctl.signal,
-          onProgress: progress
+          onProgress: progress,
+          budgetMs: budget()
         });
         integrity = r.integrity;
         return r.chunks;
       }
       case "gzip": {
-        const chunks2 = await gunzip(input, cap, { signal: ctl.signal });
+        const chunks2 = await gunzip(input, cap, { signal: ctl.signal, budgetMs: budget() });
         integrity = "TRAILER_VERIFIED";
         return chunks2;
       }
       case "bzip2": {
-        const chunks2 = await options.bunzip(input, progress, cap, ctl.signal);
+        const chunks2 = await options.bunzip(input, progress, cap, ctl.signal, budget());
         integrity = "CRC_VERIFIED";
         return chunks2;
       }
@@ -1966,6 +1986,8 @@ async function normalizeDemo(input, options) {
     if (code2 === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code2);
     if (code2 === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code2);
+    if (code2 === "DECODE_TIMEOUT" || code2 === "DEMO_TIMEOUT")
+      throw fail("NORMALIZE_TIMEOUT", "decompress", code2);
     if (code2 === "ZSTD_TOO_MANY_FRAMES" || code2 === "ZSTD_WINDOW_TOO_LARGE" || code2 === "ZSTD_DECODE_WORK_EXCEEDED")
       throw fail("ZSTD_LIMIT_EXCEEDED", "decompress", code2);
     if (code2 === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code2);
@@ -2081,13 +2103,19 @@ init_bunzip2();
 var defaultWorker2 = () => typeof Worker === "undefined" ? null : () => new Worker(new URL("./bunzip2.worker.ts", import.meta.url), {
   type: "module"
 });
-async function decompressReplay(input, onProgress, maxOutputBytes = MAX_DEMO_SIZE_BYTES, signal, makeWorker = void 0) {
+async function decompressReplay(input, onProgress, maxOutputBytes = MAX_DEMO_SIZE_BYTES, signal, budgetMs, makeWorker = void 0) {
   const cap = Math.min(maxOutputBytes, MAX_DEMO_SIZE_BYTES);
+  const deadline = budgetMs !== void 0 ? performance.now() + budgetMs : Infinity;
   const make = makeWorker === void 0 ? defaultWorker2() : makeWorker;
   if (make) {
     try {
       const copy = input.slice().buffer;
-      const r = await runDecodeWorker(make, { input: copy, maxOutputBytes: cap }, [copy], {
+      const msg = {
+        input: copy,
+        maxOutputBytes: cap,
+        ...budgetMs !== void 0 ? { budgetMs } : {}
+      };
+      const r = await runDecodeWorker(make, msg, [copy], {
         ...signal ? { signal } : {},
         ...onProgress ? { onProgress } : {}
       });
@@ -2095,7 +2123,7 @@ async function decompressReplay(input, onProgress, maxOutputBytes = MAX_DEMO_SIZ
     } catch (error) {
       if (!(error instanceof WorkerRunError)) throw error;
       if (error.code !== "WORKER_UNAVAILABLE") {
-        if (error.code === "DECODE_CANCELLED") throw error;
+        if (error.code === "DECODE_CANCELLED" || error.code === "DECODE_TIMEOUT") throw error;
         throw new Bunzip2Error(error.code);
       }
     }
@@ -2107,6 +2135,7 @@ async function decompressReplay(input, onProgress, maxOutputBytes = MAX_DEMO_SIZ
       onProgress?.(inputBytes / total);
       await yieldTask();
       if (signal?.aborted) throw new WorkerRunError("DECODE_CANCELLED");
+      if (performance.now() > deadline) throw new WorkerRunError("DECODE_TIMEOUT");
     }
   });
 }
@@ -2178,7 +2207,7 @@ async function run(base, workerCode) {
   );
   const zstdWorker = () => new Worker(zUrl, { type: "module" });
   const bz2Worker = () => new Worker(bUrl, { type: "module" });
-  const bunzip = (b, p, cap, s) => decompressReplay(b, p, cap, s, bz2Worker);
+  const bunzip = (b, p, cap, s, budgetMs) => decompressReplay(b, p, cap, s, budgetMs, bz2Worker);
   const zstd = (b, c) => decompressZstd(b, { ...c, makeWorker: zstdWorker });
   const hb = new BroadcastChannel("normalizer-heartbeat");
   let beats = 0;

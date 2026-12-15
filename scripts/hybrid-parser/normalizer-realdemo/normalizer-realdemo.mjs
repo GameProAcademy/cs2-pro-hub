@@ -501,6 +501,7 @@ var DemoFileError = class extends Error {
   detail;
 };
 async function gunzip(bytes, max, opts = {}) {
+  const deadline = opts.budgetMs !== void 0 ? performance.now() + opts.budgetMs : Infinity;
   if (typeof DecompressionStream === "undefined") throw new DemoFileError("UNSUPPORTED_ARCHIVE");
   if (opts.signal?.aborted) throw new DemoFileError("DECODE_CANCELLED");
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -523,6 +524,7 @@ async function gunzip(bytes, max, opts = {}) {
         break;
       }
       opts.onRead?.();
+      if (performance.now() > deadline) throw new DemoFileError("DEMO_TIMEOUT");
       total += step.value.length;
       if (total > max) throw new DemoFileError("OUTPUT_TOO_LARGE");
       chunks.push(step.value);
@@ -1537,12 +1539,14 @@ function scanZstdFrames(input) {
 }
 async function scanZstdFramesAsync(input, opts = {}) {
   if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  const late = () => opts.deadline !== void 0 && performance.now() > opts.deadline;
   const it = walkFrames(input);
   let r = it.next();
   while (!r.done) {
     opts.onPause?.();
     await yieldTask();
     if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+    if (late()) throw new ZstdDecodeError("DECODE_TIMEOUT");
     r = it.next();
   }
   return r.value;
@@ -1574,11 +1578,18 @@ var ChunkSink = class {
 };
 async function decodeZstd(input, options) {
   const doYield = options.yieldBetweenSlices !== false;
+  const deadline = options.budgetMs !== void 0 ? performance.now() + options.budgetMs : void 0;
+  const checkDeadline = () => {
+    if (deadline !== void 0 && performance.now() > deadline)
+      throw new ZstdDecodeError("DECODE_TIMEOUT");
+  };
   const frames = doYield ? await scanZstdFramesAsync(input, {
     ...options.signal ? { signal: options.signal } : {},
-    ...options.onScanPause ? { onPause: options.onScanPause } : {}
+    ...options.onScanPause ? { onPause: options.onScanPause } : {},
+    ...deadline !== void 0 ? { deadline } : {}
   }) : scanZstdFrames(input);
   if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  checkDeadline();
   const cap = options.maxOutputBytes;
   let declared = 0;
   let minimum = 0;
@@ -1625,6 +1636,7 @@ async function decodeZstd(input, options) {
       const pieceEnd = b.last ? f.end : b.end;
       if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET || pieceWork >= PIECE_COPY_WORK) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+        checkDeadline();
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
         try {
           dec.push(input.subarray(pieceStart, pieceEnd), b.last);
@@ -1678,7 +1690,11 @@ async function decompressZstd(input, call) {
       const copy = input.slice().buffer;
       const r = await runDecodeWorker(
         make,
-        { input: copy, maxOutputBytes: call.maxOutputBytes },
+        {
+          input: copy,
+          maxOutputBytes: call.maxOutputBytes,
+          ...call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {}
+        },
         [copy],
         {
           ...call.signal ? { signal: call.signal } : {},
@@ -1698,6 +1714,7 @@ async function decompressZstd(input, call) {
   }
   const out = await decodeZstd(input, {
     maxOutputBytes: call.maxOutputBytes,
+    ...call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {},
     ...call.signal ? { signal: call.signal } : {},
     ...call.onProgress ? { onProgress: call.onProgress } : {}
   });
@@ -1809,6 +1826,8 @@ async function normalizeDemo(input, options) {
   const onExternalAbort = () => stop("cancel");
   options.signal?.addEventListener("abort", onExternalAbort, { once: true });
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
+  const deadlineAt = performance.now() + timeoutMs;
+  const budget = () => Math.max(0, deadlineAt - performance.now());
   const stopped = () => stopReason === "timeout" ? fail("NORMALIZE_TIMEOUT", "decompress") : fail("NORMALIZE_CANCELLED", "decompress");
   let integrity = "NONE";
   const progress = options.onProgress ?? (() => void 0);
@@ -1821,18 +1840,19 @@ async function normalizeDemo(input, options) {
         const r = await (options.zstd ?? decompressZstd)(input, {
           maxOutputBytes: cap,
           signal: ctl.signal,
-          onProgress: progress
+          onProgress: progress,
+          budgetMs: budget()
         });
         integrity = r.integrity;
         return r.chunks;
       }
       case "gzip": {
-        const chunks2 = await gunzip(input, cap, { signal: ctl.signal });
+        const chunks2 = await gunzip(input, cap, { signal: ctl.signal, budgetMs: budget() });
         integrity = "TRAILER_VERIFIED";
         return chunks2;
       }
       case "bzip2": {
-        const chunks2 = await options.bunzip(input, progress, cap, ctl.signal);
+        const chunks2 = await options.bunzip(input, progress, cap, ctl.signal, budget());
         integrity = "CRC_VERIFIED";
         return chunks2;
       }
@@ -1855,6 +1875,8 @@ async function normalizeDemo(input, options) {
     if (code === "ZSTD_CONTENT_SIZE_MISMATCH")
       throw fail("CONTENT_SIZE_MISMATCH", "decompress", code);
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
+    if (code === "DECODE_TIMEOUT" || code === "DEMO_TIMEOUT")
+      throw fail("NORMALIZE_TIMEOUT", "decompress", code);
     if (code === "ZSTD_TOO_MANY_FRAMES" || code === "ZSTD_WINDOW_TOO_LARGE" || code === "ZSTD_DECODE_WORK_EXCEEDED")
       throw fail("ZSTD_LIMIT_EXCEEDED", "decompress", code);
     if (code === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code);

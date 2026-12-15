@@ -9,6 +9,8 @@ export interface ZstdDecodeCall {
   maxOutputBytes: number;
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
+  /** Wall-clock budget enforced inside the decoder / Worker (DECODE_TIMEOUT). */
+  budgetMs?: number;
   /** Test seam: Worker factory. Default: the bundled zstd.worker.ts (none outside browsers). */
   makeWorker?: (() => WorkerLike) | null;
 }
@@ -31,7 +33,11 @@ export async function decompressZstd(
       const copy = input.slice().buffer;
       const r = await runDecodeWorker(
         make,
-        { input: copy, maxOutputBytes: call.maxOutputBytes },
+        {
+          input: copy,
+          maxOutputBytes: call.maxOutputBytes,
+          ...(call.budgetMs !== undefined ? { budgetMs: call.budgetMs } : {}),
+        },
         [copy],
         {
           ...(call.signal ? { signal: call.signal } : {}),
@@ -54,6 +60,7 @@ export async function decompressZstd(
   }
   const out = await decodeZstd(input, {
     maxOutputBytes: call.maxOutputBytes,
+    ...(call.budgetMs !== undefined ? { budgetMs: call.budgetMs } : {}),
     ...(call.signal ? { signal: call.signal } : {}),
     ...(call.onProgress ? { onProgress: call.onProgress } : {}),
   });

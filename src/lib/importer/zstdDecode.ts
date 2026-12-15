@@ -39,7 +39,8 @@ export type ZstdErrorCode =
   | "ZSTD_CONTENT_SIZE_MISMATCH"
   | "OUTPUT_TOO_LARGE"
   | "DECOMPRESSION_FAILED"
-  | "DECODE_CANCELLED";
+  | "DECODE_CANCELLED"
+  | "DECODE_TIMEOUT";
 
 export class ZstdDecodeError extends Error {
   constructor(readonly code: ZstdErrorCode) {
@@ -243,15 +244,17 @@ export function scanZstdFrames(input: Uint8Array): ZstdFrame[] {
  */
 export async function scanZstdFramesAsync(
   input: Uint8Array,
-  opts: { signal?: AbortSignal; onPause?: () => void } = {},
+  opts: { signal?: AbortSignal; onPause?: () => void; deadline?: number } = {},
 ): Promise<ZstdFrame[]> {
   if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  const late = () => opts.deadline !== undefined && performance.now() > opts.deadline;
   const it = walkFrames(input);
   let r = it.next();
   while (!r.done) {
     opts.onPause?.();
     await yieldTask();
     if (opts.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+    if (late()) throw new ZstdDecodeError("DECODE_TIMEOUT");
     r = it.next();
   }
   return r.value;
@@ -304,6 +307,13 @@ export interface ZstdDecodeOptions {
   sliceBytes?: number;
   /** Evidence seam: called at every cooperative pause of the frame scan. */
   onScanPause?: () => void;
+  /**
+   * NORMALIZER 1.1.2 — wall-clock budget enforced BY THE DECODER (inside the Worker in the app),
+   * checked at every scan pause and every piece with `performance.now()`. Page timers can be
+   * throttled for a long time (physical Edge 159: a 150 ms timeout fired after 37 s); this check
+   * does not depend on them. Exceeding it throws DECODE_TIMEOUT.
+   */
+  budgetMs?: number;
 }
 
 export interface ZstdDecodeResult {
@@ -320,13 +330,21 @@ export async function decodeZstd(
   options: ZstdDecodeOptions,
 ): Promise<ZstdDecodeResult> {
   const doYield = options.yieldBetweenSlices !== false;
+  const deadline =
+    options.budgetMs !== undefined ? performance.now() + options.budgetMs : undefined;
+  const checkDeadline = () => {
+    if (deadline !== undefined && performance.now() > deadline)
+      throw new ZstdDecodeError("DECODE_TIMEOUT");
+  };
   const frames = doYield
     ? await scanZstdFramesAsync(input, {
         ...(options.signal ? { signal: options.signal } : {}),
         ...(options.onScanPause ? { onPause: options.onScanPause } : {}),
+        ...(deadline !== undefined ? { deadline } : {}),
       })
     : scanZstdFrames(input);
   if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+  checkDeadline();
   const cap = options.maxOutputBytes;
   // Refuse before decoding anything when the frame headers already prove the cap is exceeded:
   // declared content sizes, or the exact output of raw + RLE blocks (an RLE bomb costs 4 input
@@ -386,6 +404,7 @@ export async function decodeZstd(
         pieceWork >= PIECE_COPY_WORK
       ) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
+        checkDeadline();
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
         try {
           dec.push(input.subarray(pieceStart, pieceEnd), b.last);

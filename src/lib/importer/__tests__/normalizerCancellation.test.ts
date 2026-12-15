@@ -194,7 +194,14 @@ describe("zstd / bzip2 — Worker path is terminated", () => {
   it("cancel terminates the bzip2 Worker (Steam)", async () => {
     const w = fakeWorker();
     const ac = new AbortController();
-    const p = decompressReplay(file(FX.positive["steam_bz2"]!), undefined, 1e8, ac.signal, () => w);
+    const p = decompressReplay(
+      file(FX.positive["steam_bz2"]!),
+      undefined,
+      1e8,
+      ac.signal,
+      undefined,
+      () => w,
+    );
     ac.abort();
     await expect(p).rejects.toMatchObject({ code: "DECODE_CANCELLED" });
     expect(w.terminated).toBe(1);
@@ -212,6 +219,7 @@ describe("zstd / bzip2 — Worker path is terminated", () => {
       },
       1e8,
       ac.signal,
+      undefined,
       null,
     );
     await expect(p).rejects.toMatchObject({ code: "DECODE_CANCELLED" });
@@ -270,4 +278,54 @@ describe("resources", () => {
       expect(add.mock.calls.length).toBe(remove.mock.calls.length);
     },
   );
+});
+
+describe("1.1.2 — the decoder enforces its own wall-clock deadline (page timers may be throttled)", () => {
+  it("zstd: budget exceeded → DECODE_TIMEOUT after a few slices", async () => {
+    const z = bigZst();
+    let slices = 0;
+    await expect(
+      decodeZstd(z, {
+        maxOutputBytes: 64 * 1024 * 1024,
+        budgetMs: 1,
+        onProgress: () => (slices += 1),
+      }),
+    ).rejects.toMatchObject({ code: "DECODE_TIMEOUT" });
+    expect(slices).toBeLessThan(Math.ceil(z.length / (1 << 20)));
+  });
+
+  it("normalizeDemo times out through the decoder even when the page timer never fires", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }); // a fully throttled page timer
+    try {
+      const err = (await normalizeDemo(bigZst(), { bunzip, timeoutMs: 5 }).catch(
+        (e: unknown) => e,
+      )) as { code: string; detail?: string };
+      expect(err.code).toBe("NORMALIZE_TIMEOUT");
+      expect(err.detail).toBe("DECODE_TIMEOUT"); // raised by the decoder, not by setTimeout
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("Worker reports DECODE_TIMEOUT → NORMALIZE_TIMEOUT and the Worker is terminated", async () => {
+    const w = fakeWorker();
+    const p = normalizeDemo(file(FX.positive["faceit_zst_checksum"]!), {
+      bunzip,
+      timeoutMs: 60_000,
+      zstd: (b, call) => decompressZstd(b, { ...call, makeWorker: () => w }),
+    });
+    await sleep(5);
+    w.reply({ type: "started" });
+    w.reply({ type: "error", code: "DECODE_TIMEOUT" });
+    await expect(p).rejects.toMatchObject({ code: "NORMALIZE_TIMEOUT", detail: "DECODE_TIMEOUT" });
+    expect(w.terminated).toBe(1);
+  });
+
+  it("bzip2 in-thread fallback and gzip stop on their budget", async () => {
+    await expect(
+      decompressReplay(file(FX.negative["bz2_bomb"]![0]), undefined, 1e8, undefined, 0, null),
+    ).rejects.toMatchObject({ code: "DECODE_TIMEOUT" });
+    const gz = new Uint8Array(gzipSync(Buffer.from(syntheticDemo(8 * 1024 * 1024)), { level: 1 }));
+    await expect(gunzip(gz, 1e9, { budgetMs: 0 })).rejects.toMatchObject({ code: "DEMO_TIMEOUT" });
+  });
 });
