@@ -1,0 +1,145 @@
+name: Data Layer Recovery Lab
+
+# Isolated recovery laboratory for the CS2 PRO data layer (PostgreSQL, PGMQ demo_parse,
+# demo_jobs, storage references). Synthetic data only. No secrets are used, and nothing here
+# connects to Lovable Cloud, the production database, production Storage or Railway.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/data-layer-recovery/**"
+      - "docs/data-layer-recovery/**"
+      - "supabase/migrations/**"
+      - "scripts/queue/**"
+      - ".github/workflows/data-layer-recovery-lab.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 6 * * 2"
+
+concurrency:
+  group: data-layer-recovery-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tool-tests:
+    name: Recovery tool tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Unit tests (local disposable PostgreSQL for the database cases)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql age > /dev/null
+          python3 -m unittest discover -s tools/data-layer-recovery/tests -v
+
+  recovery-lab:
+    name: Backup → isolated restore → validation → reconciliation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: tool-tests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: PostgreSQL 17 client tools (same major as the managed database)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359
+        with:
+          version: 2.118.0
+      - name: Start the local disposable stack
+        env:
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+        run: |
+          set -euo pipefail
+          supabase start
+      - name: Build the source schema from the repository migrations only
+        env:
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+        run: supabase db reset --local
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Worker dependencies (for the official recovery-protocol probe)
+        run: python -m pip install -q -r services/cs2-demo-parser/requirements.txt
+      - name: Run the recovery laboratory
+        run: |
+          set -euo pipefail
+          export DLR_SOURCE_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)"
+          export DLR_LAB_WORK="$RUNNER_TEMP/dlr-lab"
+          bash tools/data-layer-recovery/lab/run_lab.sh 2>&1 | tee "$RUNNER_TEMP/dlr-lab.log"
+      - name: Assert the laboratory results
+        run: python3 tools/data-layer-recovery/lab/assert_lab.py "$RUNNER_TEMP/dlr-lab/lab-summary.json"
+      - name: A2 owner scripts on the synthetic archive (run_a2.sh + negative_tests.sh)
+        run: |
+          set -euo pipefail
+          export DLR_SOURCE_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)"
+          L="$RUNNER_TEMP/dlr-lab"
+          bash tools/data-layer-recovery/a2/run_a2.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" 2>&1 | tee "$RUNNER_TEMP/a2.log"
+          bash tools/data-layer-recovery/a2/negative_tests.sh "$L/lab.dump" "$L/lab.manifest.json" "$L/inv-source.json" "$RUNNER_TEMP/a2" "$RUNNER_TEMP/a2-neg" || true
+          python3 tools/data-layer-recovery/a2/assert_a2_ci.py "$RUNNER_TEMP/a2/shareable/a2-summary.json" "$RUNNER_TEMP/a2-neg/negative-tests.json" "$RUNNER_TEMP/a2/protected/scan.json"
+          docker rm -f dlr-a2-target > /dev/null
+      - name: A2 autopilot on the synthetic archive (LAB mode; never counts for A2)
+        run: |
+          set -euo pipefail
+          export DLR_SOURCE_CONTAINER="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)"
+          export A2_HOME="$RUNNER_TEMP/a2-autopilot"
+          L="$RUNNER_TEMP/dlr-lab"
+          AP=tools/data-layer-recovery/a2/autopilot.py
+          python3 $AP doctor > "$RUNNER_TEMP/ap-doctor.json" || true
+          python3 $AP inventory --import "$L/inv-source.json"
+          python3 $AP inspect-export --export "$L/lab.dump" --label lab-ci
+          python3 $AP restore --lab | tee "$RUNNER_TEMP/ap-restore.json"
+          python3 $AP validate --lab | tee "$RUNNER_TEMP/ap-validate.json"
+          python3 $AP inspect-export --export "$L/lab.dump" --label lab-ci > /dev/null   # idempotent re-run
+          python3 $AP report > "$RUNNER_TEMP/ap-report.json"
+          python3 $AP status | tee "$RUNNER_TEMP/ap-status.json"
+          python3 - "$A2_HOME/state.json" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))["steps"]
+          checks = s["validate"]["checks"]
+          failed = [k for k, v in checks.items() if not v and k != "reconcileConsistent"]  # lab seeds queue anomalies
+          assert s["restore"]["status"] == "LAB" and s["validate"]["status"] == "LAB", s
+          assert s["validate"]["negativeTests"]["passed"] == s["validate"]["negativeTests"]["total"] > 0, s["validate"]
+          assert s["validate"]["scan"] == "PASS"
+          print(json.dumps({"autopilotChecks": checks, "failed": failed}, indent=1))
+          sys.exit(1 if failed else 0)
+          PY
+          python3 $AP cleanup --yes > /dev/null
+      - name: Collect reports (JSON only; no archive, no object files)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          cd "$RUNNER_TEMP/dlr-lab" 2>/dev/null || exit 0
+          cp -- *.json "$RUNNER_TEMP/evidence/" 2>/dev/null || true
+          for d in restore1 restore2; do [ -f "$d/restore-report.json" ] && cp "$d/restore-report.json" "$RUNNER_TEMP/evidence/$d-report.json"; done
+          rm -f "$RUNNER_TEMP/evidence/seed.json"
+          mkdir -p "$RUNNER_TEMP/evidence/a2"
+          cp "$RUNNER_TEMP"/a2/shareable/*.json "$RUNNER_TEMP/evidence/a2/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/a2-neg/negative-tests.json" "$RUNNER_TEMP/evidence/a2/" 2>/dev/null || true
+          mkdir -p "$RUNNER_TEMP/evidence/a2-autopilot"
+          cp "$RUNNER_TEMP"/a2-autopilot/runs/run-*/shareable/auth-storage-audit.json "$RUNNER_TEMP/evidence/a2-autopilot/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/a2-autopilot/reports/a2-autopilot-report-*.json "$RUNNER_TEMP/evidence/a2-autopilot/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/ap-status.json "$RUNNER_TEMP/evidence/a2-autopilot/" 2>/dev/null || true
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: data-layer-recovery-lab-evidence
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
