@@ -17,7 +17,8 @@ Atualizado: 2026-12-14. Branch `feat/hybrid-parser-integration-1-0`. Relatório:
 
 | Item        | Valor                                                                                                                                        |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Branch      | `hardening/normalizer-1-1` (base `e59244137b85`)                                                                                             |
+| Branch / PR | `hardening/normalizer-1-1` → #644 mesclado em `main` `ea1d1cafc02f` (CI verde, incluindo F553)                                               |
+| Publicação  | Lovable `75ee3219` servindo em gamepro.network; Workers publicados validados com fixtures SIMULATED                                          |
 | Entregue    | XXH64 por frame zstd + walker RFC 8878; cancelamento real (Workers terminados e cedendo tarefa, leitor gzip cancelado); `containerIntegrity` |
 | Relatório   | `docs/hybrid-parser/NORMALIZER_1_1_HARDENING_REPORT.md`                                                                                      |
 | Inalterados | Server Parser 2.0, extensão, Browser Parser, shadow, banco, Railway                                                                          |
