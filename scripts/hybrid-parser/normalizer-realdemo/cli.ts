@@ -2,8 +2,11 @@
  * NORMALIZER 1.1.x — private real-demo homologation CLI (Node). Runs ON THE OWNER'S MACHINE
  * against demos that never leave it; prints only sizes, format, timings, integrity and SHA-256
  * (no file names, no content). Usage: node normalizer-realdemo.mjs <label>=<path> ...
+ * NORMALIZER_OUT_DIR=<dir>: also write each normalized `.dem` to <dir>/<label>.dem (used by the
+ * disposable Normalizer → Server Parser 2.0 end-to-end harness, scripts/hybrid-parser/normalizer-e2e).
  */
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { normalizeDemo, NormalizeError } from "@/lib/importer/normalizeDemo";
 import { bunzip2 } from "@/lib/steam/autoimport/bunzip2";
@@ -27,6 +30,8 @@ for (const arg of process.argv.slice(2)) {
   try {
     const out = await normalizeDemo(input, { bunzip, timeoutMs: 600_000 });
     const cpu = process.cpuUsage(cpu0);
+    const outDir = process.env["NORMALIZER_OUT_DIR"];
+    if (outDir) writeFileSync(join(outDir, `${label}.dem`), Buffer.concat(out.chunks));
     console.log(
       JSON.stringify({
         label,

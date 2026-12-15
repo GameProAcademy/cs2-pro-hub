@@ -1,5 +1,6 @@
 // cli.ts
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 // ../../../src/config/pipeline.ts
 var MAX_DEMO_SIZE_BYTES = 1500 * 1024 * 1024;
@@ -184,7 +185,6 @@ var Bunzip2Error = class extends Error {
     this.code = code;
     this.name = "Bunzip2Error";
   }
-  code;
 };
 var MAX_HUFCODE_BITS = 20;
 var MAX_SYMBOLS = 258;
@@ -211,7 +211,6 @@ var BitReader = class {
   constructor(data) {
     this.data = data;
   }
-  data;
   pos = 0;
   bitOffset = 0;
   curByte = 0;
@@ -260,7 +259,6 @@ var ChunkWriter = class {
   constructor(max) {
     this.max = max;
   }
-  max;
   chunks = [];
   cur = new Uint8Array(CHUNK);
   n = 0;
@@ -497,8 +495,6 @@ var DemoFileError = class extends Error {
     this.detail = detail;
     this.name = "DemoFileError";
   }
-  code;
-  detail;
 };
 async function gunzip(bytes, max, opts = {}) {
   const deadline = opts.budgetMs !== void 0 ? performance.now() + opts.budgetMs : Infinity;
@@ -547,7 +543,6 @@ var WorkerRunError = class extends Error {
     this.code = code;
     this.name = "WorkerRunError";
   }
-  code;
 };
 function runDecodeWorker(make, message, transfer, opts) {
   if (opts.signal?.aborted) return Promise.reject(new WorkerRunError("DECODE_CANCELLED"));
@@ -1402,7 +1397,6 @@ var ZstdDecodeError = class extends Error {
     this.code = code;
     this.name = "ZstdDecodeError";
   }
-  code;
 };
 var MAGIC = 4247762216;
 var BLOCK_MAX = 128 * 1024;
@@ -1735,10 +1729,6 @@ var NormalizeError = class extends Error {
     this.detail = detail;
     this.name = "NormalizeError";
   }
-  code;
-  stage;
-  format;
-  detail;
 };
 var startsWith = (b, sig) => b.length >= sig.length && sig.every((v, i) => b[i] === v);
 function detectFormat(head) {
@@ -1937,6 +1927,8 @@ for (const arg of process.argv.slice(2)) {
   try {
     const out = await normalizeDemo(input, { bunzip, timeoutMs: 6e5 });
     const cpu = process.cpuUsage(cpu0);
+    const outDir = process.env["NORMALIZER_OUT_DIR"];
+    if (outDir) writeFileSync(join(outDir, `${label}.dem`), Buffer.concat(out.chunks));
     console.log(
       JSON.stringify({
         label,
