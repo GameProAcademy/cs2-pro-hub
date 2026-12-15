@@ -76,7 +76,11 @@ async function run(base: string, workerCode: { zstd: string; bzip2: string }) {
   ) => decompressZstd(b, { ...c, makeWorker: zstdWorker });
   const hb = new BroadcastChannel("normalizer-heartbeat");
   let beats = 0;
-  hb.onmessage = () => (beats += 1);
+  let beatLog: Array<[number, string]> = [];
+  hb.onmessage = (e: MessageEvent) => {
+    beats += 1;
+    beatLog.push([performance.now(), String(e.data)]);
+  };
   const get = async (f: string) => new Uint8Array(await (await fetch(base + f)).arrayBuffer());
   const m = await (await fetch(base + "manifest.json")).json();
 
@@ -169,6 +173,8 @@ async function run(base: string, workerCode: { zstd: string; bzip2: string }) {
       );
       rejected = true;
       const msToReject = Math.round(performance.now() - t1);
+      const rejectAt = performance.now();
+      beatLog = [];
       await new Promise((r) => setTimeout(r, 50)); // in-flight messages
       beats = 0;
       await new Promise((r) => setTimeout(r, 1500));
@@ -182,6 +188,8 @@ async function run(base: string, workerCode: { zstd: string; bzip2: string }) {
         msToReject,
         progressAfterReject: progressAfter,
         heartbeatsIn1500msAfterReject: beats,
+        // every heartbeat received after the rejection: [ms after rejection, message type]
+        heartbeatsAfterReject: beatLog.map(([t, type]) => [Math.round(t - rejectAt), type]),
       });
     }
   }
