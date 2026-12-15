@@ -24,9 +24,11 @@ import { MAX_DEMO_SIZE_BYTES, MIN_DEMO_SIZE_BYTES } from "@/config/pipeline";
 import { Sha256 } from "@/lib/pipeline/sha256";
 import { isCs2DemoHeader } from "@/lib/steam/autoimport/bunzip2";
 
-import { DemoFileError, gunzip, unzstd } from "./demoFile";
+import { DemoFileError, gunzip } from "./demoFile";
+import type { ZstdIntegrity } from "./zstdDecode";
+import { decompressZstd } from "./zstdWorker";
 
-export const NORMALIZER_VERSION = "1.0.0";
+export const NORMALIZER_VERSION = "1.1.0";
 
 /**
  * Compressed inputs above this are refused before decoding. Real CS2 demos barely compress, so a
@@ -55,6 +57,8 @@ export type NormalizeErrorCode =
   | "DEMO_TOO_SMALL"
   | "TRUNCATED_DEMO"
   | "CRC_MISMATCH"
+  | "CHECKSUM_MISMATCH"
+  | "CONTENT_SIZE_MISMATCH"
   | "DECOMPRESSION_FAILED"
   | "NORMALIZE_TIMEOUT"
   | "NORMALIZE_CANCELLED";
@@ -80,7 +84,13 @@ export interface NormalizeOptions {
     bytes: Uint8Array,
     onProgress: (fraction: number) => void,
     maxOutputBytes: number,
+    signal?: AbortSignal,
   ) => Promise<Uint8Array[]>;
+  /** zstd decoder; default: Worker-backed `decompressZstd` (cooperative in-thread fallback). */
+  zstd?: (
+    bytes: Uint8Array,
+    call: { maxOutputBytes: number; signal: AbortSignal; onProgress?: (fraction: number) => void },
+  ) => Promise<{ chunks: Uint8Array[]; integrity: ZstdIntegrity }>;
   onProgress?: (fraction: number) => void;
   maxCompressedBytes?: number;
   maxOutputBytes?: number;
@@ -102,6 +112,12 @@ export interface NormalizedDemo {
   sha256: string | null;
   normalizerVersion: string;
   durationMs: number;
+  /**
+   * What the container itself proved about the bytes: bzip2 block + stream CRC; gzip trailer
+   * (CRC-32/ISIZE, checked by the platform); zstd XXH64 per frame when the frame carries it.
+   * "UNVERIFIED" = zstd frames without a checksum: accepted, but not proven by the container.
+   */
+  containerIntegrity: "NONE" | "CRC_VERIFIED" | "TRAILER_VERIFIED" | ZstdIntegrity;
   validation: {
     header: "PBDEMS2";
     fileInfoOffset: number;
@@ -120,6 +136,15 @@ export function detectFormat(head: Uint8Array): DetectedFormat {
   if (isCs2DemoHeader(head)) return "dem";
   if (startsWith(head, [0x42, 0x5a, 0x68])) return "bzip2";
   if (startsWith(head, [0x28, 0xb5, 0x2f, 0xfd])) return "zstd";
+  // zstd skippable frame first (e.g. pzstd output): 0x184D2A5? little-endian
+  if (
+    head.length >= 4 &&
+    (head[0]! & 0xf0) === 0x50 &&
+    head[1] === 0x2a &&
+    head[2] === 0x4d &&
+    head[3] === 0x18
+  )
+    return "zstd";
   if (startsWith(head, [0x1f, 0x8b])) return "gzip";
   if (startsWith(head, [0x50, 0x4b, 0x03, 0x04]) || startsWith(head, [0x50, 0x4b, 0x05, 0x06]))
     return "zip";
@@ -209,40 +234,75 @@ export async function normalizeDemo(
       ? fail("EXPANSION_RATIO_EXCEEDED", "decompress")
       : fail("OUTPUT_TOO_LARGE", "decompress");
 
+  // One internal controller: an external cancel or the timeout ABORTS the decoder itself
+  // (Worker terminated, gzip reader cancelled, zstd/bzip2 fallback stops at the next slice/block).
+  const ctl = new AbortController();
+  let stopReason: "cancel" | "timeout" | null = null;
+  const stop = (why: "cancel" | "timeout") => {
+    if (stopReason) return;
+    stopReason = why;
+    ctl.abort();
+  };
+  const onExternalAbort = () => stop("cancel");
+  options.signal?.addEventListener("abort", onExternalAbort, { once: true });
+  const timer = setTimeout(() => stop("timeout"), timeoutMs);
+  const stopped = () =>
+    stopReason === "timeout"
+      ? fail("NORMALIZE_TIMEOUT", "decompress")
+      : fail("NORMALIZE_CANCELLED", "decompress");
+
+  let integrity: NormalizedDemo["containerIntegrity"] = "NONE";
+  const progress = options.onProgress ?? (() => undefined);
   const decode = async (): Promise<Uint8Array[]> => {
     switch (format) {
       case "dem":
         if (input.length > maxOut) throw fail("OUTPUT_TOO_LARGE", "decompress");
         return [input];
-      case "zstd":
-        return unzstd(input, cap);
-      case "gzip":
-        return gunzip(input, cap);
-      case "bzip2":
-        return options.bunzip(input, options.onProgress ?? (() => undefined), cap);
+      case "zstd": {
+        const r = await (options.zstd ?? decompressZstd)(input, {
+          maxOutputBytes: cap,
+          signal: ctl.signal,
+          onProgress: progress,
+        });
+        integrity = r.integrity;
+        return r.chunks;
+      }
+      case "gzip": {
+        const chunks = await gunzip(input, cap, { signal: ctl.signal });
+        integrity = "TRAILER_VERIFIED";
+        return chunks;
+      }
+      case "bzip2": {
+        const chunks = await options.bunzip(input, progress, cap, ctl.signal);
+        integrity = "CRC_VERIFIED";
+        return chunks;
+      }
     }
   };
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let onAbort: (() => void) | undefined;
+  // Safety net for an injected decoder that ignores the signal: the caller is released anyway.
   const guard = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(fail("NORMALIZE_TIMEOUT", "decompress")), timeoutMs);
-    onAbort = () => reject(fail("NORMALIZE_CANCELLED", "decompress"));
-    options.signal?.addEventListener("abort", onAbort, { once: true });
+    ctl.signal.addEventListener("abort", () => reject(stopped()), { once: true });
   });
+  guard.catch(() => undefined); // settles after a normal finish too; never an unhandled rejection
   let chunks: Uint8Array[];
   try {
     chunks = await Promise.race([decode(), guard]);
   } catch (error) {
+    if (stopReason) throw stopped();
     if (error instanceof NormalizeError) throw error;
     const code = decoderCode(error);
     if (code === "OUTPUT_TOO_LARGE") throw overCap();
     if (code === "CRC_MISMATCH") throw fail("CRC_MISMATCH", "decompress", code);
+    if (code === "ZSTD_CHECKSUM_MISMATCH") throw fail("CHECKSUM_MISMATCH", "decompress", code);
+    if (code === "ZSTD_CONTENT_SIZE_MISMATCH")
+      throw fail("CONTENT_SIZE_MISMATCH", "decompress", code);
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
     throw fail("DECOMPRESSION_FAILED", "decompress", code);
   } finally {
     clearTimeout(timer);
-    if (onAbort) options.signal?.removeEventListener("abort", onAbort);
+    options.signal?.removeEventListener("abort", onExternalAbort);
+    if (!stopReason) ctl.abort(); // releases the guard listener; decoders are already done
   }
   if (options.signal?.aborted) throw fail("NORMALIZE_CANCELLED", "validate");
 
@@ -274,6 +334,7 @@ export async function normalizeDemo(
     sha256,
     normalizerVersion: NORMALIZER_VERSION,
     durationMs: Math.max(0, now() - started),
+    containerIntegrity: integrity,
     validation: {
       header: "PBDEMS2",
       fileInfoOffset,
@@ -295,6 +356,8 @@ export function toDemoFileError(error: NormalizeError): DemoFileError {
     case "INPUT_TOO_LARGE":
       return new DemoFileError("OUTPUT_TOO_LARGE");
     case "CRC_MISMATCH":
+    case "CHECKSUM_MISMATCH":
+    case "CONTENT_SIZE_MISMATCH":
     case "DECOMPRESSION_FAILED":
     case "NORMALIZE_TIMEOUT":
     case "NORMALIZE_CANCELLED":

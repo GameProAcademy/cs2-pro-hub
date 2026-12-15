@@ -10,6 +10,7 @@ import { bunzip2 } from "@/lib/steam/autoimport/bunzip2";
 import { syntheticDemo } from "@/test-fixtures/syntheticDemo";
 
 import { prepareDemoBytes } from "../demoFile";
+import { scanZstdFrames } from "../zstdDecode";
 import {
   detectFormat,
   MAX_EXPANSION_RATIO,
@@ -25,6 +26,9 @@ const FX = JSON.parse(readFileSync(new URL("manifest.json", DIR), "utf8")) as {
   positive: Record<string, string>;
   negative: Record<string, [string, string]>;
   known_gaps: Record<string, string>;
+  mixed: Record<string, string>;
+  mixed_sha256: string;
+  mixed_size: number;
 };
 /** Reads a SIMULATED case file named in the manifest. */
 const bytes = (file: string) => new Uint8Array(readFileSync(new URL(file, DIR)));
@@ -45,6 +49,11 @@ describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
     ["gzip", "gzip"],
     ["steam_bz2_multistream", "bzip2"],
     ["faceit_zst_multiframe", "zstd"],
+    ["faceit_zst_checksum", "zstd"],
+    ["faceit_zst_checksum_multiframe", "zstd"],
+    ["faceit_zst_partial_checksum", "zstd"],
+    ["faceit_zst_no_content_size", "zstd"],
+    ["faceit_zst_skippable_prefix", "zstd"],
   ])("%s → same normalized demo and SHA-256 (%s)", async (key, format) => {
     const input = bytes(FX.positive[key]!);
     const out = await normalizeDemo(input, { bunzip });
@@ -73,13 +82,48 @@ describe("Universal Demo Normalizer — SIMULATED fixtures", () => {
     },
   );
 
-  it("PROVEN GAP: a corrupted zstd literal block is not detected (no checksum in fzstd 0.1.1)", async () => {
+  it.each([
+    ["gamersclub_dem", "NONE"],
+    ["steam_bz2", "CRC_VERIFIED"],
+    ["gzip", "TRAILER_VERIFIED"],
+    ["faceit_zst", "UNVERIFIED"],
+    ["faceit_zst_multiframe", "UNVERIFIED"],
+    ["faceit_zst_checksum", "CHECKSUM_VERIFIED"],
+    ["faceit_zst_checksum_multiframe", "CHECKSUM_VERIFIED"],
+    ["faceit_zst_partial_checksum", "PARTIALLY_VERIFIED"],
+    ["faceit_zst_skippable_prefix", "CHECKSUM_VERIFIED"],
+  ])("%s reports container integrity %s", async (key, integrity) => {
+    const out = await normalizeDemo(bytes(FX.positive[key]!), { bunzip });
+    expect(out.containerIntegrity).toBe(integrity);
+  });
+
+  it("zstd frame with raw, RLE and compressed blocks + checksum decodes exactly", async () => {
+    const z = bytes(FX.mixed["zst_checksum"]!);
+    const frames = scanZstdFrames(z);
+    const blocks = frames.reduce(
+      (t, f) => ({
+        raw: t.raw + f.blocks.raw,
+        rle: t.rle + f.blocks.rle,
+        compressed: t.compressed + f.blocks.compressed,
+      }),
+      { raw: 0, rle: 0, compressed: 0 },
+    );
+    expect(blocks.raw).toBeGreaterThan(0);
+    expect(blocks.rle).toBeGreaterThan(0);
+    expect(blocks.compressed).toBeGreaterThan(0);
+    const out = await normalizeDemo(z, { bunzip });
+    expect(out.sha256).toBe(FX.mixed_sha256);
+    expect(out.normalizedBytes).toBe(FX.mixed_size);
+    expect(out.containerIntegrity).toBe("CHECKSUM_VERIFIED");
+  });
+
+  it("a corrupted zstd frame WITHOUT checksum is never silent: flagged UNVERIFIED", async () => {
     const out = await normalizeDemo(bytes(FX.known_gaps["zst_corrupt_payload_undetected"]!), {
       bunzip,
     });
-    // Decodes to a CS2-shaped payload whose hash differs from the original: integrity stays server-side.
-    expect(out.sourceFormat).toBe("zstd");
+    // RFC 8878 makes the checksum optional: the container cannot prove these bytes.
     expect(out.sha256).not.toBe(FX.sha256);
+    expect(out.containerIntegrity).toBe("UNVERIFIED");
   });
 
   it("distinguishes the absolute size cap from the expansion-ratio cap", async () => {

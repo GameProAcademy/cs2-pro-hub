@@ -12,8 +12,6 @@
  */
 import { MAX_DEMO_SIZE_BYTES } from "@/config/pipeline";
 
-import { Decompress as ZstdDecompress } from "fzstd";
-
 import { isCs2DemoHeader } from "@/lib/steam/autoimport/bunzip2";
 
 import { normalizeDemo, NormalizeError, toDemoFileError } from "./normalizeDemo";
@@ -23,7 +21,8 @@ export type DemoFileErrorCode =
   | "NOT_A_CS2_DEMO"
   | "UNSUPPORTED_ARCHIVE"
   | "OUTPUT_TOO_LARGE"
-  | "DECOMPRESSION_FAILED";
+  | "DECOMPRESSION_FAILED"
+  | "DECODE_CANCELLED";
 
 export class DemoFileError extends Error {
   constructor(readonly code: DemoFileErrorCode) {
@@ -43,53 +42,52 @@ export function detectContainer(head: Uint8Array): DemoContainer {
   return "unknown";
 }
 
-/** Zstandard, streamed in 1 MiB input slices so the output cap is enforced before memory runs out. */
-export function unzstd(bytes: Uint8Array, max: number): Uint8Array[] {
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  let overflow = false;
-  const stream = new ZstdDecompress((chunk) => {
-    if (overflow) return;
-    total += chunk.length;
-    if (total > max) {
-      overflow = true;
-      return;
-    }
-    chunks.push(chunk);
-  });
-  const SLICE = 1 << 20;
-  try {
-    for (let off = 0; off < bytes.length && !overflow; off += SLICE) {
-      const end = Math.min(off + SLICE, bytes.length);
-      stream.push(bytes.subarray(off, end), end === bytes.length);
-    }
-  } catch {
-    throw new DemoFileError("DECOMPRESSION_FAILED");
-  }
-  if (overflow) throw new DemoFileError("OUTPUT_TOO_LARGE");
-  if (!total) throw new DemoFileError("DECOMPRESSION_FAILED");
-  return chunks;
-}
-
-export async function gunzip(bytes: Uint8Array, max: number): Promise<Uint8Array[]> {
+/**
+ * gzip via the platform `DecompressionStream` (native, async: the event loop stays free; the
+ * gzip trailer CRC-32 / ISIZE is verified by the platform). NORMALIZER 1.1: on cap overflow,
+ * failure or abort the reader is CANCELLED, which tears down the decompression pipe instead of
+ * leaving it running behind a rejected promise.
+ */
+export async function gunzip(
+  bytes: Uint8Array,
+  max: number,
+  opts: { signal?: AbortSignal; onProgress?: (fraction: number) => void; onRead?: () => void } = {},
+): Promise<Uint8Array[]> {
   if (typeof DecompressionStream === "undefined") throw new DemoFileError("UNSUPPORTED_ARCHIVE");
+  if (opts.signal?.aborted) throw new DemoFileError("DECODE_CANCELLED");
   const stream = new Blob([bytes as BlobPart])
     .stream()
     .pipeThrough(new DecompressionStream("gzip"));
   const reader = stream.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
+  let done = false;
+  let cancelled = false;
+  const onAbort = () => {
+    cancelled = true;
+    void reader.cancel().catch(() => undefined);
+  };
+  opts.signal?.addEventListener("abort", onAbort, { once: true });
   try {
     for (;;) {
       const step = await reader.read();
-      if (step.done) break;
+      if (cancelled) throw new DemoFileError("DECODE_CANCELLED");
+      if (step.done) {
+        done = true;
+        break;
+      }
+      opts.onRead?.();
       total += step.value.length;
       if (total > max) throw new DemoFileError("OUTPUT_TOO_LARGE");
       chunks.push(step.value);
     }
   } catch (error) {
+    if (cancelled) throw new DemoFileError("DECODE_CANCELLED");
     if (error instanceof DemoFileError) throw error;
     throw new DemoFileError("DECOMPRESSION_FAILED");
+  } finally {
+    opts.signal?.removeEventListener("abort", onAbort);
+    if (!done && !cancelled) await reader.cancel().catch(() => undefined);
   }
   return chunks;
 }
@@ -100,9 +98,11 @@ export interface PrepareOptions {
     bytes: Uint8Array,
     onProgress: (fraction: number) => void,
     maxOutputBytes: number,
+    signal?: AbortSignal,
   ) => Promise<Uint8Array[]>;
   onProgress?: (fraction: number) => void;
   maxOutputBytes?: number;
+  signal?: AbortSignal;
   /** Lower bound on the decompressed demo; defaults to MIN_DEMO_SIZE_BYTES (adapters keep it). */
   minOutputBytes?: number;
 }
@@ -121,6 +121,7 @@ export async function prepareDemoBytes(
       maxOutputBytes: options.maxOutputBytes ?? MAX_DEMO_SIZE_BYTES,
       hash: false,
       ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+      ...(options.signal ? { signal: options.signal } : {}),
       ...(options.minOutputBytes !== undefined ? { minOutputBytes: options.minOutputBytes } : {}),
     });
     return { chunks: out.chunks, container: out.sourceFormat };

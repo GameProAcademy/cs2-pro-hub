@@ -1,0 +1,115 @@
+{
+  "_comment": "Reference XXH64 (seed 0) from Python xxhash 4.1.0; data = sha256(f'{seed}:{i}') blocks concatenated, truncated to len.",
+  "vectors": [
+    {
+      "len": 0,
+      "seed": 0,
+      "xxh64": "ef46db3751d8e999"
+    },
+    {
+      "len": 1,
+      "seed": 1,
+      "xxh64": "db3a37b824eaec5b"
+    },
+    {
+      "len": 3,
+      "seed": 3,
+      "xxh64": "e2f85b6898278dd1"
+    },
+    {
+      "len": 4,
+      "seed": 4,
+      "xxh64": "8c3d5072622aaf73"
+    },
+    {
+      "len": 5,
+      "seed": 5,
+      "xxh64": "f6cb9c13fa846202"
+    },
+    {
+      "len": 7,
+      "seed": 7,
+      "xxh64": "d5a952545c2f797e"
+    },
+    {
+      "len": 8,
+      "seed": 8,
+      "xxh64": "57af0737c9c6bc6f"
+    },
+    {
+      "len": 9,
+      "seed": 9,
+      "xxh64": "00c04c3f3182d53d"
+    },
+    {
+      "len": 15,
+      "seed": 15,
+      "xxh64": "9a2b8ba3828d3f21"
+    },
+    {
+      "len": 16,
+      "seed": 16,
+      "xxh64": "94ac0d6b57495111"
+    },
+    {
+      "len": 31,
+      "seed": 31,
+      "xxh64": "fd5f8d64934d15a7"
+    },
+    {
+      "len": 32,
+      "seed": 32,
+      "xxh64": "06258a5556e02c55"
+    },
+    {
+      "len": 33,
+      "seed": 33,
+      "xxh64": "9ee84a046bec4108"
+    },
+    {
+      "len": 35,
+      "seed": 35,
+      "xxh64": "303de014fd04a2df"
+    },
+    {
+      "len": 63,
+      "seed": 63,
+      "xxh64": "adfefba6f70f1fc1"
+    },
+    {
+      "len": 64,
+      "seed": 64,
+      "xxh64": "5ba9109e57a7aead"
+    },
+    {
+      "len": 65,
+      "seed": 65,
+      "xxh64": "4089c7498d642b54"
+    },
+    {
+      "len": 100,
+      "seed": 100,
+      "xxh64": "da3d736e104fc5e3"
+    },
+    {
+      "len": 255,
+      "seed": 255,
+      "xxh64": "ba87ea23098d6d60"
+    },
+    {
+      "len": 1000,
+      "seed": 1000,
+      "xxh64": "336a12e5265f772f"
+    },
+    {
+      "len": 4096,
+      "seed": 4096,
+      "xxh64": "9c63bf29c9c4e91a"
+    },
+    {
+      "len": 100003,
+      "seed": 100003,
+      "xxh64": "d8697a233b404ed6"
+    }
+  ]
+}

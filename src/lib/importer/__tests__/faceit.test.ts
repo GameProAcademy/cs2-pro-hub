@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { supportsFaceit } from "@/lib/steam/autoimport/companion";
 
-import { detectContainer, prepareDemoBytes, unzstd } from "../demoFile";
+import { detectContainer, prepareDemoBytes } from "../demoFile";
+import { decodeZstd } from "../zstdDecode";
 import { faceitUploadName, importFaceitOffer } from "../faceit";
 
 const read = (p: string) => readFileSync(new URL(`../../../../${p}`, import.meta.url), "utf8");
@@ -82,19 +83,23 @@ describe("Zstandard demos (FACEIT .dem.zst)", () => {
     expect(Buffer.concat(out.chunks.map((c) => Buffer.from(c)))).toEqual(Buffer.from(DEMO));
   });
 
-  it("handles multi-block frames and enforces the output cap", () => {
+  it("handles multi-block frames and enforces the output cap", async () => {
     const big = new Uint8Array(300_000);
     big.set(DEMO);
     const z = zstdRawFrame(big);
-    expect(unzstd(z, 1_000_000).reduce((n, c) => n + c.length, 0)).toBe(300_000);
-    expect(() => unzstd(z, 100_000)).toThrow(expect.objectContaining({ code: "OUTPUT_TOO_LARGE" }));
+    const out = await decodeZstd(z, { maxOutputBytes: 1_000_000 });
+    expect(out.chunks.reduce((n, c) => n + c.length, 0)).toBe(300_000);
+    expect(out.integrity).toBe("UNVERIFIED"); // this hand-built frame carries no checksum
+    await expect(decodeZstd(z, { maxOutputBytes: 100_000 })).rejects.toMatchObject({
+      code: "OUTPUT_TOO_LARGE",
+    });
   });
 
   it("refuses a corrupt frame and a zstd payload that is not a CS2 demo", async () => {
     const z = zstdRawFrame(DEMO);
-    expect(() => unzstd(z.subarray(0, 9), 1_000)).toThrow(
-      expect.objectContaining({ code: "DECOMPRESSION_FAILED" }),
-    );
+    await expect(decodeZstd(z.subarray(0, 9), { maxOutputBytes: 1_000 })).rejects.toMatchObject({
+      code: "UNEXPECTED_INPUT_EOF",
+    });
     await expect(
       prepareDemoBytes(zstdRawFrame(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9])), { bunzip }),
     ).rejects.toMatchObject({ code: "NOT_A_CS2_DEMO" });
