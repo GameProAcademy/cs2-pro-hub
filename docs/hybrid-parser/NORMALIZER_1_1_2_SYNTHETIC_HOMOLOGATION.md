@@ -83,8 +83,20 @@ upload = SHA lido pelo worker = SHA da entrada do parser = `demo_jobs.demo_sha25
 | gzip com CRC32 trocado         | recusado `DECOMPRESSION_FAILED`, nada enviado | PASS      |
 | zstd cortado ao meio           | recusado `TRUNCATED_DEMO`, nada enviado       | PASS      |
 
-Determinismo: os cinco jobs produziram **um único** `parser_output_digest` e as mesmas contagens
-de jogadores, rounds e eventos.
+Segundo run, com o resumo por caso no log: `49530530746` em `ee71c8b0` (merge ref do PR
+`1a99c3f8`): **success**.
+
+| Caso              | Bytes do contêiner | SHA normalizado = upload = worker = parser | Checkpoint   | Parser      | Jogadores/rounds/eventos | `parser_output_digest` | Job       | RAW | Jobs/upload | PGMQ arquivada/pendente |
+| ----------------- | ------------------ | ------------------------------------------ | ------------ | ----------- | ------------------------ | ---------------------- | --------- | --- | ----------- | ----------------------- |
+| dem               | 60 601 900         | `84a1a419…`                                | ACKNOWLEDGED | PASS 0.42.2 | 10/10/2752               | `2fdb9d4d2428…`        | processed | 1   | 1           | 1/0                     |
+| zstd com checksum | 48 258 036         | `84a1a419…`                                | ACKNOWLEDGED | PASS 0.42.2 | 10/10/2752               | `2fdb9d4d2428…`        | processed | 1   | 1           | 1/0                     |
+| zstd sem checksum | 48 258 032         | `84a1a419…`                                | ACKNOWLEDGED | PASS 0.42.2 | 10/10/2752               | `2fdb9d4d2428…`        | processed | 1   | 1           | 1/0                     |
+| bzip2             | 47 088 062         | `84a1a419…`                                | ACKNOWLEDGED | PASS 0.42.2 | 10/10/2752               | `2fdb9d4d2428…`        | processed | 1   | 1           | 1/0                     |
+| gzip              | 48 909 840         | `84a1a419…`                                | ACKNOWLEDGED | PASS 0.42.2 | 10/10/2752               | `2fdb9d4d2428…`        | processed | 1   | 1           | 1/0                     |
+
+Determinismo: os cinco jobs produziram **um único** `parser_output_digest` e as mesmas contagens.
+O digest HOT difere por job porque o HOT carrega a identidade do job/upload/RAW (esperado).
+`parser_execution_count` = 1 em todos.
 
 ### 1.4 Contrato Normalizer ↔ Server Parser 2.0 (leitura de código)
 
