@@ -237,6 +237,34 @@ Ações que só o dono pode fazer, necessárias antes da W6:
 - **Situação da W2:** login, sessão, dados e logs comprovados. Continuam pendentes com evidência: recuperação de
   senha, confirmação de e-mail e SMTP; Site URL e Redirect URLs; Turnstile.
 
+### W3/W5 — objetos no R2 e parser de staging (16/12/2026)
+
+- **Mergeado:** #665 (camada R2 e bindings de staging), #666 (pipeline de demos e evidências no R2, URLs
+  assinadas) e #670. O #670 juntou #667–#669 para que nenhum estado intermediário mexesse no fluxo protegido
+  `/upload` e traz: gateway v2, mídia, upload fragmentado, URL do parser por ambiente e bridge por hash. Gates 7/7.
+- **Deploy do staging:** `3a43b50a`, com autoverificação da trava OK. Buckets: só os `-staging`. Logs: config
+  mínima mantida. No teste HTTP real a trava deu 107/0; uma rodada teve um `000` (rede, sem resposta), e a
+  repetição deu 107/0.
+- **Gateway `gamepro-r2-gateway`:** v2 publicada pela API com o conteúdo exato dos commits (SHA-256 conferido,
+  etags `f82c2e1d` e `d959ef48`). Smoke: v1 dá 401 sem token; na v2, sem assinatura 405, forjada 403, PUT em
+  demo 405, ambiente desconhecido 404 e `prd` 503, porque ainda não há chave de produção.
+- **Parser de staging:** serviço `cs2-demo-parser-staging`, no projeto Railway GamePro Ops, a partir de `main`.
+  Memória limitada a 4 GB. Domínio `cs2-demo-parser-staging-production.up.railway.app`. Healthcheck OK. As
+  consultas à fila deram 401 até o deploy `3a43b50a` e passaram a funcionar às 11:15:03 UTC.
+  - Custo: o Railway projeta US$ 1,49 de uso no período, contra US$ 5 incluídos no Hobby. Estimativa do serviço
+    parado: US$ 1,5 a 2,5 por mês, dentro do incluído.
+- **Testes automatizados novos:** 67 no total. Camada 7, despacho 5, URLs assinadas 5, contrato app↔gateway 5,
+  compat e mídia 4, upload fragmentado 11, URL do parser 3, bridge 3, deploy e entrada atualizados, parser 3.
+- **Falta para aprovar a W3 (evidência real):** demos pequena, média e grande enviadas pelo dono na tela de
+  staging com a conta de teste. A conferência é: objeto no R2, job processado pelo parser de staging,
+  evidências RAW no bucket de staging, leitura pelo app e exclusão em 6 h. O teste depende do dono porque o
+  login exige CAPTCHA, a chave de serviço só existe no Worker, e não será criado nenhum desvio.
+- **Achados para a W6:**
+  - Os 401 da bridge não geraram `worker.auth_failed` em `security_events`. Hipótese: a gravação best-effort
+    falha em silêncio no Worker.
+  - A sonda do admin mostra "parser indisponível" no staging, porque não há `DEMO_PARSER_TOKEN` no app. É uma
+    escolha: o modo durável não precisa do token, e assim nenhum segredo cruza entre sistemas.
+
 ## Falta para o corte
 
 1. Demos novas no R2: transporte do upload (sem mudar a interface do `/upload`), download do worker, gravação das
