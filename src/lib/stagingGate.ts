@@ -13,7 +13,7 @@
  *
  * Proofs accepted (the token itself is never stored server-side; only its SHA-256):
  * - header `x-staging-access: <token>` (machine callers: scheduler, test runner);
- * - cookie `__Host-gp_staging=<token>` set by POST /__staging (HttpOnly, Secure, SameSite=Strict).
+ * - cookie `__Host-gp_staging=<token>` set by POST /__staging (HttpOnly, Secure, SameSite=Lax).
  * The token never travels in a URL. Refused requests get 404 with no app content and `noindex`.
  */
 
@@ -154,7 +154,7 @@ export async function evaluateStagingGate(
         headers: {
           ...BASE_HEADERS,
           location: "/",
-          "set-cookie": `${STAGING_COOKIE}=${encodeURIComponent(token!)}; Path=/; Max-Age=${STAGING_COOKIE_MAX_AGE_SECONDS}; HttpOnly; Secure; SameSite=Strict`,
+          "set-cookie": `${STAGING_COOKIE}=${encodeURIComponent(token!)}; Path=/; Max-Age=${STAGING_COOKIE_MAX_AGE_SECONDS}; HttpOnly; Secure; SameSite=Lax`,
         },
       }),
     };

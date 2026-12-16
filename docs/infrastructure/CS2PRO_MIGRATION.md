@@ -144,6 +144,13 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   - Header e cookie inválidos → 404. Formulário `/__staging`: 200 sem script; token errado → 401.
   - Com prova: `/login` 200, `/` 307, arquivo estático 200, resposta com `noindex`.
   - Cookie com `HttpOnly`, `Secure` e `SameSite=Strict`; com ele, `/upload` → 200.
+- **Ajuste depois da aprovação (PR #658): cookie da trava `SameSite=Strict` → `SameSite=Lax`.**
+  - Motivo (fato do protocolo): com `Strict`, o navegador não envia o cookie na volta de outro site. Isso
+    inclui o link do e-mail de recuperação de senha e de confirmação do Supabase e o retorno do OAuth da
+    FACEIT e da Steam. Essas requisições cairiam no 404 da trava e a W6 não teria como passar.
+  - `Lax` envia o cookie só em navegação GET de topo; POST, iframe e `fetch` de outro site continuam sem
+    cookie. `HttpOnly`, `Secure` e o prefixo `__Host-` continuam.
+  - O teste real é repetido depois do deploy, esperando `SameSite=Lax`.
   - O roteiro do teste fica na variável `CHECK_SCRIPT` do serviço. O token fica em `STAGING_TOKEN` e nunca é
     impresso.
   - Endereço do staging: `https://cs2pro-web.site-f51.workers.dev`. `workers.dev` ligado desde 05:31 UTC.

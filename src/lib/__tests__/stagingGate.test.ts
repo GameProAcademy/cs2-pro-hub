@@ -129,7 +129,7 @@ describe("staging gate — proofs", () => {
     expect(d.response.status).toBe(401);
     expect(d.response.headers.get("set-cookie")).toBeNull();
   });
-  it("L: POST /__staging with the token sets a __Host- HttpOnly Secure SameSite=Strict cookie and redirects to /", async () => {
+  it("L: POST /__staging with the token sets a __Host- HttpOnly Secure SameSite=Lax cookie and redirects to /", async () => {
     const body = new URLSearchParams({ token: TOKEN });
     const d = await evaluateStagingGate(req("/__staging", { method: "POST", body }), ON);
     if (d.kind !== "respond") throw new Error("expected respond");
@@ -137,7 +137,7 @@ describe("staging gate — proofs", () => {
     expect(d.response.headers.get("location")).toBe("/");
     const c = d.response.headers.get("set-cookie") ?? "";
     expect(c.startsWith(`${STAGING_COOKIE}=`)).toBe(true);
-    for (const attr of ["Path=/", "HttpOnly", "Secure", "SameSite=Strict", "Max-Age=43200"])
+    for (const attr of ["Path=/", "HttpOnly", "Secure", "SameSite=Lax", "Max-Age=43200"])
       expect(c).toContain(attr);
     expect(c).not.toContain("Domain=");
   });
