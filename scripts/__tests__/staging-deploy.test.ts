@@ -54,6 +54,14 @@ describe("staging deploy — config patch", () => {
     });
     expect(p.routes).toBeUndefined();
     expect(p.main).toBe("staging-gate-entry.mjs");
+    expect(p.observability).toEqual({
+      enabled: true,
+      head_sampling_rate: 1,
+      logs: { enabled: true, invocation_logs: false, head_sampling_rate: 1 },
+      traces: { enabled: false },
+    });
+    expect(p.logpush).toBeUndefined();
+    expect(p.tail_consumers).toBeUndefined();
   });
   it("J: an unexpected nitro main is refused (the wrapper must wrap index.mjs)", () => {
     expect(() => patchConfig({ ...BASE, main: "other.mjs" })).toThrow("WRANGLER_MAIN_UNEXPECTED");
