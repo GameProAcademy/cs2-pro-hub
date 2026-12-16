@@ -120,6 +120,19 @@ export function installGate(serverDir, sourceDir = HERE) {
 }
 
 /**
+ * Cloudflare's managed robots.txt replaces the body of the gate's 404 for GET /robots.txt with its own
+ * "content signals" text (observed 16/12/2026). Accepted only when the response still carries the gate's own
+ * CSP and none of the app's robots.txt.
+ */
+export async function isManagedRobotsOverGate(res) {
+  if (res.status !== 200) return false;
+  const csp = res.headers.get("content-security-policy") ?? "";
+  if (!csp.startsWith("default-src 'none'")) return false;
+  const body = await res.text();
+  return /content.signal/i.test(body) && !/googlebot/i.test(body);
+}
+
+/**
  * After the deploy: every SELF_CHECK_PATHS request without proof must be 404 and /__staging must
  * be the bare form (200, no <script>). On any failure the workers.dev route is switched off
  * through the API token Workers Builds provides, and the deploy fails.
@@ -143,7 +156,10 @@ export async function selfCheck(
   for (const path of SELF_CHECK_PATHS) {
     for (const method of ["GET", "POST"]) {
       const res = await fetchImpl(base + path, { method, redirect: "manual" });
-      if (res.status !== 404) failures.push(`${method} ${path} -> ${res.status}`);
+      if (res.status === 404) continue;
+      if (method === "GET" && path === "/robots.txt" && (await isManagedRobotsOverGate(res)))
+        continue;
+      failures.push(`${method} ${path} -> ${res.status}`);
     }
   }
   const form = await fetchImpl(`${base}/__staging`, { redirect: "manual" });

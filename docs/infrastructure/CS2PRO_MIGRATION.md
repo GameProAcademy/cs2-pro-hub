@@ -127,8 +127,26 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   - Exposição: só a janela da autoverificação, de cerca de 10 a 20 s.
   - Correção (PR "W1 main"): `main` → `staging-gate-entry.mjs`, recusa de `main` inesperado e testes A, H e J
     exigindo isso. São 36 testes.
-- **Critério para concluir a W1:** deploy pela entrada nova e job `staging-gate-check` com 0 falhas. Sem isso, o
-  `workers.dev` continua desligado.
+- **Terceiro deploy, build `58efd9ec` (commit `497da869`, PR #657).**
+  - Fato: o `main` passou a ser `staging-gate-entry.mjs`. A autoverificação encontrou uma única diferença,
+    `GET /robots.txt` → 200. O build falhou e o `workers.dev` foi desligado. A versão `7858ea02` ficou publicada.
+  - Fato (diagnóstico em 05:32 UTC): a resposta traz os cabeçalhos da própria trava (CSP `default-src 'none'`,
+    `no-store`, `X-Frame-Options: DENY`). O corpo é o texto "content signals" do robots.txt gerenciado da
+    Cloudflare. O `robots.txt` do app, que começa com `User-agent: Googlebot`, não aparece. `POST`, `PUT`,
+    `DELETE` e `OPTIONS` em `/robots.txt` dão 404.
+  - Conclusão: a camada da Cloudflare troca o corpo do 404 da trava. Não há conteúdo do app exposto.
+  - Ajuste: o teste e a autoverificação aceitam esse caso só com a CSP da trava, o texto de content signal e
+    nenhum conteúdo do app. Os testes O e P cobrem isso (38 no total).
+- **W1 APROVADA (16/12/2026, 05:35 UTC).** O job Railway `staging-gate-check` rodou contra a versão `7858ea02`
+  com `workers.dev` ligado: **pass=107 fail=0**.
+  - Sem prova: 19 caminhos (páginas, `/admin`, `/upload`, APIs, server functions, arquivos estáticos, token na
+    URL) × GET/POST/PUT/DELETE/OPTIONS, mais HEAD → todos 404.
+  - Header e cookie inválidos → 404. Formulário `/__staging`: 200 sem script; token errado → 401.
+  - Com prova: `/login` 200, `/` 307, arquivo estático 200, resposta com `noindex`.
+  - Cookie com `HttpOnly`, `Secure` e `SameSite=Strict`; com ele, `/upload` → 200.
+  - O roteiro do teste fica na variável `CHECK_SCRIPT` do serviço. O token fica em `STAGING_TOKEN` e nunca é
+    impresso.
+  - Endereço do staging: `https://cs2pro-web.site-f51.workers.dev`. `workers.dev` ligado desde 05:31 UTC.
 
 ### W2 — deploy do staging (16/12/2026, em andamento)
 
