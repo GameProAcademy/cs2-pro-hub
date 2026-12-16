@@ -30,6 +30,11 @@ export const WORKER_NAME = "cs2pro-web";
 export const LOVABLE_PROD_REF = "gafvvcsnotcczgktourw";
 export const CONFIG_CANDIDATES = [".output/server/wrangler.json", "dist/server/wrangler.json"];
 export const GATE_ENTRY = "staging-gate-entry.mjs";
+export const STAGING_R2_BUCKETS = [
+  { binding: "DEMOS", bucket_name: "cs2pro-demos-staging" },
+  { binding: "MEDIA", bucket_name: "cs2pro-media-staging" },
+  { binding: "EVIDENCE", bucket_name: "cs2pro-raw-evidence-staging" },
+];
 export const GATE_MODULE = "staging-gate.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -84,6 +89,8 @@ export function patchConfig(cfg) {
     traces: { enabled: false },
   };
   delete out.logpush;
+  // W3: staging buckets only (production buckets are bound by the production deploy at the cutover).
+  out.r2_buckets = STAGING_R2_BUCKETS.map((b) => ({ ...b }));
   delete out.tail_consumers;
   if (out.assets && typeof out.assets === "object") {
     out.assets = { ...out.assets, run_worker_first: true };

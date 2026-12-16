@@ -160,6 +160,8 @@ export function createGatedWorker(app) {
       }
       if (gate.kind === "off") return plain(503, "Staging gate is required on this Worker.");
       if (gate.kind === "respond") return gate.response;
+      // W3: the nitro entry never passes env to the app; publish the bindings (R2 buckets) for it.
+      globalThis.__CS2PRO_BINDINGS__ = env;
       return markStagingResponse(await app.fetch(request, env, ctx));
     },
   };
