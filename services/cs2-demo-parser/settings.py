@@ -190,3 +190,16 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         if previous is not None:
             os.environ.clear()
             os.environ.update(previous)
+
+
+def app_bridge_headers(settings: Settings, secret: str) -> dict[str, str]:
+    """Headers for every call from the parser to the app (bridge, H3E91 event and lifecycle).
+
+    The staging app sits behind an access gate that answers 404 to anything without proof; the
+    staging parser proves access with STAGING_ACCESS_TOKEN. Production never configures it.
+    """
+    headers = {"authorization": f"Bearer {secret}"}
+    if settings.staging_access_token:
+        headers["x-staging-access"] = settings.staging_access_token
+    return headers
+
