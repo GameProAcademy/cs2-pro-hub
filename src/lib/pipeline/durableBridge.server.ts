@@ -76,15 +76,27 @@ function digest(value: string): Buffer {
   return createHash("sha256").update(value).digest();
 }
 
+/**
+ * W5: the expected secret's SHA-256 (hex). `DEMO_PIPELINE_BRIDGE_SECRET_SHA256` lets an environment
+ * store only the hash (the staging parser's secret is generated inside Railway and never leaves it);
+ * `DEMO_PIPELINE_BRIDGE_SECRET` keeps working unchanged. A malformed hash disables the worker auth.
+ */
+export function expectedBridgeDigest(env: Record<string, string | undefined>): Buffer | null {
+  const secret = env["DEMO_PIPELINE_BRIDGE_SECRET"] ?? "";
+  if (secret) return digest(secret);
+  const hex = (env["DEMO_PIPELINE_BRIDGE_SECRET_SHA256"] ?? "").trim().toLowerCase();
+  return /^[0-9a-f]{64}$/.test(hex) ? Buffer.from(hex, "hex") : null;
+}
+
 export function authenticateDurableWorker(request: Request): Response | null {
-  const expected = process.env["DEMO_PIPELINE_BRIDGE_SECRET"] ?? "";
+  const expected = expectedBridgeDigest(process.env);
   const header = request.headers.get("authorization") ?? "";
   const [scheme, supplied = ""] = header.split(" ", 2);
   if (
     !expected ||
     scheme?.toLowerCase() !== "bearer" ||
     !supplied ||
-    !timingSafeEqual(digest(expected), digest(supplied))
+    !timingSafeEqual(expected, digest(supplied))
   ) {
     // Security Program Phase 9: failed worker authentication is recorded (best effort; never
     // the supplied value). A wrong secret from the real worker shows up here first.
