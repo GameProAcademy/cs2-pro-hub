@@ -34,6 +34,8 @@ export const UPLOAD_ACCESS_MODULES = [
   "src/lib/pipeline.functions.ts",
   "src/lib/pipeline-identity.functions.ts",
   "src/lib/client-parser/clientParser.functions.ts",
+  // W3: chunked R2 demo upload (start/part/complete/abort) — same upload-session requirement.
+  "src/lib/pipeline/r2Upload.functions.ts",
 ] as const;
 
 export const ACCOUNT_INACTIVE_ERROR = "Unauthorized: account session is not active";

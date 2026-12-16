@@ -154,15 +154,13 @@ describe("chunked R2 demo upload — end to end over an in-memory R2", () => {
     expect(b.objects.has(PATH)).toBe(false);
     expect(b.uploads.size).toBe(0);
   });
-  it("a renamed non-demo is refused at part 1 without retries", async () => {
+  it("a renamed non-demo is stored like before; enqueue (readDemoHeader) stays the single refusal", async () => {
     const b = new FakeR2();
     const file = new Uint8Array(1000).fill(65);
     const h = harness(b, file.length);
-    await expect(uploadDemoToR2(new Blob([file]), PATH, {}, h.deps)).rejects.toThrow(
-      "INVALID_DEMO_FORMAT",
-    );
+    await uploadDemoToR2(new Blob([file]), PATH, {}, h.deps);
     expect(h.calls.parts).toBe(1);
-    expect(b.objects.size).toBe(0);
+    expect(b.objects.get(PATH)?.bytes.slice(0, 8)).toEqual(new Uint8Array(8).fill(65));
   });
   it("an upload that is no longer pending is refused before any byte is sent", async () => {
     const b = new FakeR2();

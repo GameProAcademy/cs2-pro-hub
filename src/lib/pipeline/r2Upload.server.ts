@@ -1,5 +1,7 @@
 /**
- * W3 — chunked demo upload into R2 (Worker runtime). Pure checks + R2 calls; the server functions in
+ * W3 — chunked demo upload into R2 (Worker runtime). The CS2 demo signature is NOT checked here: as
+ * with the TUS upload, enqueue (`readDemoHeader`, now reading R2) is the single place that refuses a
+ * non-demo with INVALID_DEMO_FORMAT, so the protected /upload flow behaves exactly as before. Pure checks + R2 calls; the server functions in
  * r2Upload.functions.ts add authentication and the database lookup.
  *
  * Why chunked: a Worker request body is limited to 100 MB, demos reach 1.5 GB. R2 multipart: parts of
@@ -107,8 +109,6 @@ export async function uploadPart(
   if (bytes.length !== expectedPartLength(fileSize, partNumber)) {
     throw new PipelineError("STORAGE_ERROR", "UPLOAD_PART_SIZE");
   }
-  if (partNumber === 1 && !hasDemoMagic(bytes))
-    throw new PipelineError("INVALID_DEMO_FORMAT", "NOT_A_CS2_DEMO");
   try {
     return await bucket.resumeMultipartUpload(key, mpuId).uploadPart(partNumber, bytes);
   } catch (e) {
