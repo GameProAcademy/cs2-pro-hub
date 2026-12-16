@@ -11,8 +11,30 @@
  */
 export const TURNSTILE_SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 export const TURNSTILE_TIMEOUT_MS = 5000;
-/** Hostnames a valid token may have been solved on (production). */
+/** Hostnames a valid token may have been solved on (production default). */
 export const TURNSTILE_ALLOWED_HOSTNAMES = ["gamepro.network", "www.gamepro.network"] as const;
+
+const HOSTNAME_RE =
+  /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+/**
+ * Hostnames accepted for this environment. `TURNSTILE_ALLOWED_HOSTNAMES` (comma separated) replaces
+ * the production default, e.g. on the staging Worker, whose widget only covers its own host. Any
+ * malformed entry invalidates the override (fail closed to the production list, which a staging token
+ * can never match).
+ */
+export function turnstileAllowedHostnames(
+  raw: string | undefined = process.env["TURNSTILE_ALLOWED_HOSTNAMES"],
+): readonly string[] {
+  if (!raw || !raw.trim()) return TURNSTILE_ALLOWED_HOSTNAMES;
+  const list = raw
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  if (list.length === 0 || list.some((h) => !HOSTNAME_RE.test(h)))
+    return TURNSTILE_ALLOWED_HOSTNAMES;
+  return list;
+}
 
 export type TurnstileVerdict =
   | { ok: true; mode: "verified" | "disabled" }
@@ -29,7 +51,12 @@ export function turnstileSecret(): string | null {
 
 export async function verifyTurnstileToken(
   input: { token: string | null | undefined; action: string; remoteIp?: string | null },
-  deps: { secret?: string | null; fetchImpl?: Fetch; timeoutMs?: number } = {},
+  deps: {
+    secret?: string | null;
+    fetchImpl?: Fetch;
+    timeoutMs?: number;
+    allowedHostnames?: readonly string[];
+  } = {},
 ): Promise<TurnstileVerdict> {
   const secret = deps.secret === undefined ? turnstileSecret() : deps.secret;
   // Not configured yet: the protection is off (the flow keeps its other controls).
@@ -67,8 +94,8 @@ export async function verifyTurnstileToken(
         return { ok: false, reason: "unavailable" };
       return { ok: false, reason: "invalid" };
     }
-    if (!out.hostname || !(TURNSTILE_ALLOWED_HOSTNAMES as readonly string[]).includes(out.hostname))
-      return { ok: false, reason: "invalid" };
+    const allowed = deps.allowedHostnames ?? turnstileAllowedHostnames();
+    if (!out.hostname || !allowed.includes(out.hostname)) return { ok: false, reason: "invalid" };
     if (out.action !== input.action) return { ok: false, reason: "invalid" };
     return { ok: true, mode: "verified" };
   } catch {
