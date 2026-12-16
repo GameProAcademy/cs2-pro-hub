@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { evaluateStagingGate, markStagingResponse } from "./lib/stagingGate";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -110,11 +111,27 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Staging gate first: nothing of the app (pages, assets, server functions, /api/*) runs for a
+    // request that does not prove the staging token. Off unless env STAGING_GATE is set.
+    let gate: Awaited<ReturnType<typeof evaluateStagingGate>>;
+    try {
+      gate = await evaluateStagingGate(request, env);
+    } catch {
+      return new Response("Staging gate error.", {
+        status: 503,
+        headers: { "cache-control": "no-store", "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+    if (gate.kind === "respond") return gate.response;
     try {
       bindAttestationRuntimeSecrets(env);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
+      const finalResponse = withSecurityHeaders(
+        request,
+        await normalizeCatastrophicSsrResponse(response),
+      );
+      return gate.kind === "pass" ? markStagingResponse(finalResponse) : finalResponse;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
