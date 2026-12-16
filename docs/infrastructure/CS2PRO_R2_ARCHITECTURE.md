@@ -56,3 +56,22 @@ Demo pequena, média e grande (> 100 MB), upload interrompido e retomado, upload
 download, parser indisponível, retry, falha de escrita e de leitura no R2, URL assinada expirada, exclusão
 depois de 6 h, proteção contra exclusão durante o processamento, isolamento entre usuários. Só com arquivos
 controlados.
+
+## Implementação (16/12/2026) — o que mudou em relação à decisão acima
+
+- **Contagem corrigida.** "10 arquivos" estava errado: a busca por `storage.from(` não pegava chamadas quebradas em
+  várias linhas. Uma busca por método (`.storage`, `.download(`, `.createSignedUrl(`…) encontrou mais 10 pontos.
+  Todos passam pelo R2 no Worker, exceto `r2Transfer.server.ts`, a cópia Lovable → R2, que lê a origem por
+  definição.
+- **Mídia** (avatares e mídia de equipes): é lida por URL assinada só-GET pelo gateway (`/v2/o/{env}/media/...`,
+  com imagem verificada, `nosniff` e CSP sandbox). A escrita é feita só por funções de servidor, com as regras
+  das políticas antigas. Não foi criada rota nova no app, porque o `routeTree.gen.ts` é gerado.
+- **Upload de demo**: o flag de transporte fica dentro de `uploadDemoResumably` (`resumableUpload.ts`), e o
+  `client.ts`, protegido pelo teste do fluxo `/upload`, continua idêntico byte a byte. A assinatura de demo não é
+  checada nas partes: o enqueue (`readDemoHeader`, agora lendo o R2) continua sendo o único ponto que recusa uma
+  não-demo, como antes.
+- **Bridge do parser de staging**: o app aceita só o hash do segredo (`DEMO_PIPELINE_BRIDGE_SECRET_SHA256`). O
+  segredo é gerado no Railway (`${{secret(48)}}`) e não sai de lá. O token da trava chega ao parser por
+  referência de variável no mesmo projeto Railway. Nenhum segredo passou por conversa ou log.
+- **Formas legadas sem dados** (`r5-forensic-staging`, órfão H3E): no R2 essas formas relatam o objeto como
+  ausente, porque demo antiga não é migrada.
