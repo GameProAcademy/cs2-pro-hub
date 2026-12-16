@@ -21,11 +21,11 @@ logger = logging.getLogger("cs2-demo-parser")
 
 async def _bridge(client: httpx.AsyncClient, settings: Settings, action: str, body: dict[str, Any]) -> dict[str, Any]:
     assert settings.bridge_url and settings.bridge_secret
-    response = await client.post(
-        f"{settings.bridge_url}/{action}",
-        headers={"authorization": f"Bearer {settings.bridge_secret}"},
-        json=body,
-    )
+    headers = {"authorization": f"Bearer {settings.bridge_secret}"}
+    if settings.staging_access_token:
+        # Staging app access gate (never configured in production).
+        headers["x-staging-access"] = settings.staging_access_token
+    response = await client.post(f"{settings.bridge_url}/{action}", headers=headers, json=body)
     response.raise_for_status()
     payload = response.json()
     if not isinstance(payload, dict):

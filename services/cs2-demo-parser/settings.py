@@ -86,6 +86,9 @@ class Settings:
     worker_id: str = "railway-parser-1"
     queue_poll_seconds: float = 5.0
     queue_heartbeat_seconds: float = 60.0
+    # W5: staging only. The staging app sits behind an access gate; the parser proves access with
+    # this token on the bridge calls. Never set in production (empty -> no header is sent).
+    staging_access_token: str | None = None
 
     @property
     def is_production(self) -> bool:
@@ -181,6 +184,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
             worker_id=(source.get("DEMO_PIPELINE_WORKER_ID") or "railway-parser-1").strip(),
             queue_poll_seconds=_float_env("DEMO_QUEUE_POLL_SECONDS", 5.0),
             queue_heartbeat_seconds=_float_env("DEMO_QUEUE_HEARTBEAT_SECONDS", 60.0),
+            staging_access_token=(source.get("STAGING_ACCESS_TOKEN") or "").strip() or None,
         )
     finally:
         if previous is not None:

@@ -84,9 +84,31 @@ export function parserTransportDiagnostic(error: unknown): string {
   return (joined || "unknown_transport_error").slice(0, MAX_DIAGNOSTIC_LENGTH);
 }
 
+/**
+ * W3/W5 — parser endpoint per environment.
+ * - Staging Worker (STAGING_GATE set): DEMO_PARSER_URL is required and may never point at the
+ *   production parser host; otherwise the parser is "not configured" (fail closed, no fallback).
+ * - Production build (NODE_ENV=production, no staging gate): pinned to the production parser.
+ * - Local/dev: DEMO_PARSER_URL or the production URL (unchanged behaviour).
+ */
+export function parserUrlFor(env: Record<string, string | undefined>): string {
+  const staging = Boolean((env["STAGING_GATE"] ?? "").trim());
+  if (staging) {
+    const configured = (env["DEMO_PARSER_URL"] ?? "").trim();
+    if (!configured) return "";
+    try {
+      if (new URL(configured).hostname === new URL(PRODUCTION_PARSER_URL).hostname) return "";
+    } catch {
+      return "";
+    }
+    return configured;
+  }
+  if ((env["NODE_ENV"] ?? "") === "production") return PRODUCTION_PARSER_URL;
+  return env["DEMO_PARSER_URL"] || PRODUCTION_PARSER_URL;
+}
+
 function rawUrl(): string {
-  if ((process.env["NODE_ENV"] ?? "") === "production") return PRODUCTION_PARSER_URL;
-  return process.env["DEMO_PARSER_URL"] || PRODUCTION_PARSER_URL;
+  return parserUrlFor(process.env);
 }
 
 function token(): string {
