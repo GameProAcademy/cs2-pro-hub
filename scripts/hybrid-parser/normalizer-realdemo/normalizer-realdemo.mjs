@@ -9,82 +9,19 @@ var MAX_PARSER_PAYLOAD_BYTES = 96 * 1024 * 1024;
 
 // ../../../src/lib/pipeline/sha256.ts
 var K = new Uint32Array([
-  1116352408,
-  1899447441,
-  3049323471,
-  3921009573,
-  961987163,
-  1508970993,
-  2453635748,
-  2870763221,
-  3624381080,
-  310598401,
-  607225278,
-  1426881987,
-  1925078388,
-  2162078206,
-  2614888103,
-  3248222580,
-  3835390401,
-  4022224774,
-  264347078,
-  604807628,
-  770255983,
-  1249150122,
-  1555081692,
-  1996064986,
-  2554220882,
-  2821834349,
-  2952996808,
-  3210313671,
-  3336571891,
-  3584528711,
-  113926993,
-  338241895,
-  666307205,
-  773529912,
-  1294757372,
-  1396182291,
-  1695183700,
-  1986661051,
-  2177026350,
-  2456956037,
-  2730485921,
-  2820302411,
-  3259730800,
-  3345764771,
-  3516065817,
-  3600352804,
-  4094571909,
-  275423344,
-  430227734,
-  506948616,
-  659060556,
-  883997877,
-  958139571,
-  1322822218,
-  1537002063,
-  1747873779,
-  1955562222,
-  2024104815,
-  2227730452,
-  2361852424,
-  2428436474,
-  2756734187,
-  3204031479,
-  3329325298
+  1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221,
+  3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580,
+  3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986,
+  2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895,
+  666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037,
+  2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344,
+  430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779,
+  1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298,
 ]);
-var rotr = (x, n) => x >>> n | x << 32 - n;
+var rotr = (x, n) => (x >>> n) | (x << (32 - n));
 var Sha256 = class {
   h = new Uint32Array([
-    1779033703,
-    3144134277,
-    1013904242,
-    2773480762,
-    1359893119,
-    2600822924,
-    528734635,
-    1541459225
+    1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225,
   ]);
   buffer = new Uint8Array(64);
   bufferLength = 0;
@@ -133,12 +70,12 @@ var Sha256 = class {
     const w = this.w;
     for (let i = 0; i < 16; i += 1) {
       const j = offset + i * 4;
-      w[i] = (block[j] << 24 | block[j + 1] << 16 | block[j + 2] << 8 | block[j + 3]) >>> 0;
+      w[i] = ((block[j] << 24) | (block[j + 1] << 16) | (block[j + 2] << 8) | block[j + 3]) >>> 0;
     }
     for (let i = 16; i < 64; i += 1) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ w[i - 15] >>> 3;
-      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ w[i - 2] >>> 10;
-      w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
     }
     let [a, b, c, d, e, f, g, h] = [
       this.h[0],
@@ -148,32 +85,32 @@ var Sha256 = class {
       this.h[4],
       this.h[5],
       this.h[6],
-      this.h[7]
+      this.h[7],
     ];
     for (let i = 0; i < 64; i += 1) {
       const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-      const ch = e & f ^ ~e & g;
-      const temp1 = h + S1 + ch + K[i] + w[i] >>> 0;
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
       const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-      const maj = a & b ^ a & c ^ b & c;
-      const temp2 = S0 + maj >>> 0;
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) >>> 0;
       h = g;
       g = f;
       f = e;
-      e = d + temp1 >>> 0;
+      e = (d + temp1) >>> 0;
       d = c;
       c = b;
       b = a;
-      a = temp1 + temp2 >>> 0;
+      a = (temp1 + temp2) >>> 0;
     }
-    this.h[0] = this.h[0] + a >>> 0;
-    this.h[1] = this.h[1] + b >>> 0;
-    this.h[2] = this.h[2] + c >>> 0;
-    this.h[3] = this.h[3] + d >>> 0;
-    this.h[4] = this.h[4] + e >>> 0;
-    this.h[5] = this.h[5] + f >>> 0;
-    this.h[6] = this.h[6] + g >>> 0;
-    this.h[7] = this.h[7] + h >>> 0;
+    this.h[0] = (this.h[0] + a) >>> 0;
+    this.h[1] = (this.h[1] + b) >>> 0;
+    this.h[2] = (this.h[2] + c) >>> 0;
+    this.h[3] = (this.h[3] + d) >>> 0;
+    this.h[4] = (this.h[4] + e) >>> 0;
+    this.h[5] = (this.h[5] + f) >>> 0;
+    this.h[6] = (this.h[6] + g) >>> 0;
+    this.h[7] = (this.h[7] + h) >>> 0;
   }
 };
 var HASH_CHUNK_BYTES = 8 * 1024 * 1024;
@@ -202,7 +139,7 @@ var CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let i = 0; i < 256; i += 1) {
     let c = i << 24;
-    for (let k = 0; k < 8; k += 1) c = c & 2147483648 ? c << 1 ^ 79764919 : c << 1;
+    for (let k = 0; k < 8; k += 1) c = c & 2147483648 ? (c << 1) ^ 79764919 : c << 1;
     t[i] = c >>> 0;
   }
   return t;
@@ -228,13 +165,13 @@ var BitReader = class {
       this.ensureByte();
       const remaining = 8 - this.bitOffset;
       if (bits >= remaining) {
-        result = result << remaining | this.curByte & (1 << remaining) - 1;
+        result = (result << remaining) | (this.curByte & ((1 << remaining) - 1));
         this.hasByte = false;
         this.bitOffset = 0;
         bits -= remaining;
       } else {
         const shift = remaining - bits;
-        result = result << bits | this.curByte >> shift & (1 << bits) - 1;
+        result = (result << bits) | ((this.curByte >> shift) & ((1 << bits) - 1));
         this.bitOffset += bits;
         bits = 0;
       }
@@ -294,7 +231,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
   }
   if (hi !== BLOCK_MAGIC_HI || lo !== BLOCK_MAGIC_LO) throw new Bunzip2Error("NOT_BZIP_DATA");
   const targetBlockCRC = reader.read(32) >>> 0;
-  stream.crc = (targetBlockCRC ^ (stream.crc << 1 | stream.crc >>> 31)) >>> 0;
+  stream.crc = (targetBlockCRC ^ ((stream.crc << 1) | (stream.crc >>> 31))) >>> 0;
   if (reader.read(1)) throw new Bunzip2Error("OBSOLETE_INPUT");
   const origPointer = reader.read(24);
   if (origPointer > dbufSize) throw new Bunzip2Error("DATA_ERROR");
@@ -302,10 +239,10 @@ function decodeBlock(reader, dbufSize, out, stream) {
   const symToByte = new Uint8Array(256);
   let symTotal = 0;
   for (let i = 0; i < 16; i += 1) {
-    if (t & 1 << 15 - i) {
+    if (t & (1 << (15 - i))) {
       const o = i * 16;
       const k = reader.read(16);
-      for (let j = 0; j < 16; j += 1) if (k & 1 << 15 - j) symToByte[symTotal++] = o + j;
+      for (let j = 0; j < 16; j += 1) if (k & (1 << (15 - j))) symToByte[symTotal++] = o + j;
     }
   }
   const groupCount = reader.read(3);
@@ -327,7 +264,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
     const temp = new Uint16Array(MAX_HUFCODE_BITS + 1);
     t = reader.read(5);
     for (let i = 0; i < symCount; i += 1) {
-      for (; ; ) {
+      for (;;) {
         if (t < 1 || t > MAX_HUFCODE_BITS) throw new Bunzip2Error("DATA_ERROR");
         if (!reader.read(1)) break;
         if (!reader.read(1)) t += 1;
@@ -346,7 +283,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
       limit: new Int32Array(MAX_HUFCODE_BITS + 2),
       base: new Int32Array(MAX_HUFCODE_BITS + 1),
       minLen,
-      maxLen
+      maxLen,
     };
     let pp = 0;
     for (let i = minLen; i <= maxLen; i += 1) {
@@ -378,7 +315,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
   const dbuf = new Uint32Array(dbufSize);
   symCount = 0;
   let group = groups[0];
-  for (; ; ) {
+  for (;;) {
     if (!symCount--) {
       symCount = GROUP_SIZE - 1;
       if (selector >= nSelectors) throw new Bunzip2Error("DATA_ERROR");
@@ -389,7 +326,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
     for (; ; i += 1) {
       if (i > group.maxLen) throw new Bunzip2Error("DATA_ERROR");
       if (j <= group.limit[i]) break;
-      j = j << 1 | reader.read(1);
+      j = (j << 1) | reader.read(1);
     }
     j -= group.base[i];
     if (j < 0 || j >= MAX_SYMBOLS) throw new Bunzip2Error("DATA_ERROR");
@@ -451,7 +388,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
       outbyte = current;
     }
     while (copies--) {
-      crc = crc << 8 ^ CRC_TABLE[(crc >>> 24 ^ outbyte) & 255];
+      crc = (crc << 8) ^ CRC_TABLE[((crc >>> 24) ^ outbyte) & 255];
       out.byte(outbyte);
     }
     if (current !== previous) rle = 0;
@@ -512,7 +449,7 @@ async function gunzip(bytes, max, opts = {}) {
   };
   opts.signal?.addEventListener("abort", onAbort, { once: true });
   try {
-    for (; ; ) {
+    for (;;) {
       const step = await reader.read();
       if (cancelled) throw new DemoFileError("DECODE_CANCELLED");
       if (step.done) {
@@ -575,9 +512,10 @@ function runDecodeWorker(make, message, transfer, opts) {
         finish(() => resolve(m.meta ? { chunks: m.chunks, meta: m.meta } : { chunks: m.chunks }));
       else finish(() => reject(new WorkerRunError(m.code)));
     };
-    worker.onerror = () => finish(
-      () => reject(new WorkerRunError(started ? "DECOMPRESSION_FAILED" : "WORKER_UNAVAILABLE"))
-    );
+    worker.onerror = () =>
+      finish(() =>
+        reject(new WorkerRunError(started ? "DECOMPRESSION_FAILED" : "WORKER_UNAVAILABLE")),
+      );
     worker.postMessage(message, transfer);
   });
 }
@@ -588,35 +526,25 @@ var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i16 = Int16Array;
 var i32 = Int32Array;
-var slc = function(v, s, e) {
-  if (u8.prototype.slice)
-    return u8.prototype.slice.call(v, s, e);
-  if (s == null || s < 0)
-    s = 0;
-  if (e == null || e > v.length)
-    e = v.length;
+var slc = function (v, s, e) {
+  if (u8.prototype.slice) return u8.prototype.slice.call(v, s, e);
+  if (s == null || s < 0) s = 0;
+  if (e == null || e > v.length) e = v.length;
   var n = new u8(e - s);
   n.set(v.subarray(s, e));
   return n;
 };
-var fill = function(v, n, s, e) {
-  if (u8.prototype.fill)
-    return u8.prototype.fill.call(v, n, s, e);
-  if (s == null || s < 0)
-    s = 0;
-  if (e == null || e > v.length)
-    e = v.length;
-  for (; s < e; ++s)
-    v[s] = n;
+var fill = function (v, n, s, e) {
+  if (u8.prototype.fill) return u8.prototype.fill.call(v, n, s, e);
+  if (s == null || s < 0) s = 0;
+  if (e == null || e > v.length) e = v.length;
+  for (; s < e; ++s) v[s] = n;
   return v;
 };
-var cpw = function(v, t, s, e) {
-  if (u8.prototype.copyWithin)
-    return u8.prototype.copyWithin.call(v, t, s, e);
-  if (s == null || s < 0)
-    s = 0;
-  if (e == null || e > v.length)
-    e = v.length;
+var cpw = function (v, t, s, e) {
+  if (u8.prototype.copyWithin) return u8.prototype.copyWithin.call(v, t, s, e);
+  if (s == null || s < 0) s = 0;
+  if (e == null || e > v.length) e = v.length;
   while (s < e) {
     v[t++] = v[s++];
   }
@@ -627,33 +555,33 @@ var ec = [
   "invalid block type",
   "FSE accuracy too high",
   "match distance too far back",
-  "unexpected EOF"
+  "unexpected EOF",
 ];
-var err = function(ind, msg, nt) {
+var err = function (ind, msg, nt) {
   var e = new Error(msg || ec[ind]);
   e.code = ind;
-  if (Error.captureStackTrace)
-    Error.captureStackTrace(e, err);
-  if (!nt)
-    throw e;
+  if (Error.captureStackTrace) Error.captureStackTrace(e, err);
+  if (!nt) throw e;
   return e;
 };
-var rb = function(d, b, n) {
-  var i = 0, o = 0;
-  for (; i < n; ++i)
-    o |= d[b++] << (i << 3);
+var rb = function (d, b, n) {
+  var i = 0,
+    o = 0;
+  for (; i < n; ++i) o |= d[b++] << (i << 3);
   return o;
 };
-var b4 = function(d, b) {
-  return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
+var b4 = function (d, b) {
+  return (d[b] | (d[b + 1] << 8) | (d[b + 2] << 16) | (d[b + 3] << 24)) >>> 0;
 };
-var rzfh = function(dat, w) {
-  var n3 = dat[0] | dat[1] << 8 | dat[2] << 16;
+var rzfh = function (dat, w) {
+  var n3 = dat[0] | (dat[1] << 8) | (dat[2] << 16);
   if (n3 == 3126568 && dat[3] == 253) {
     var flg = dat[4];
-    var ss = flg >> 5 & 1, cc = flg >> 2 & 1, df = flg & 3, fcf = flg >> 6;
-    if (flg & 8)
-      err(0);
+    var ss = (flg >> 5) & 1,
+      cc = (flg >> 2) & 1,
+      df = flg & 3,
+      fcf = flg >> 6;
+    if (flg & 8) err(0);
     var bt = 6 - ss;
     var db = df == 3 ? 4 : df;
     var di = rb(dat, bt, db);
@@ -662,13 +590,12 @@ var rzfh = function(dat, w) {
     var fss = rb(dat, bt, fsb) + (fcf == 1 && 256);
     var ws = fss;
     if (!ss) {
-      var wb = 1 << 10 + (dat[5] >> 3);
+      var wb = 1 << (10 + (dat[5] >> 3));
       ws = wb + (wb >> 3) * (dat[5] & 7);
     }
-    if (ws > 2145386496)
-      err(1);
+    if (ws > 2145386496) err(1);
     var buf = new u8((w == 1 ? fss || ws : w ? 0 : ws) + 12);
-    buf[0] = 1, buf[4] = 4, buf[8] = 8;
+    ((buf[0] = 1), (buf[4] = 4), (buf[8] = 8));
     return {
       b: bt + fsb,
       y: 0,
@@ -679,26 +606,28 @@ var rzfh = function(dat, w) {
       o: new i32(buf.buffer, 0, 3),
       u: fss,
       c: cc,
-      m: Math.min(131072, ws)
+      m: Math.min(131072, ws),
     };
-  } else if ((n3 >> 4 | dat[3] << 20) == 25481893) {
+  } else if (((n3 >> 4) | (dat[3] << 20)) == 25481893) {
     return b4(dat, 4) + 8;
   }
   err(0);
 };
-var msb = function(val) {
+var msb = function (val) {
   var bits = 0;
-  for (; 1 << bits <= val; ++bits)
-    ;
+  for (; 1 << bits <= val; ++bits);
   return bits - 1;
 };
-var rfse = function(dat, bt, mal) {
+var rfse = function (dat, bt, mal) {
   var tpos = (bt << 3) + 4;
   var al = (dat[bt] & 15) + 5;
-  if (al > mal)
-    err(3);
+  if (al > mal) err(3);
   var sz = 1 << al;
-  var probs = sz, sym = -1, re = -1, i = -1, ht = sz;
+  var probs = sz,
+    sym = -1,
+    re = -1,
+    i = -1,
+    ht = sz;
   var buf = new ab(512 + (sz << 2));
   var freq = new i16(buf, 0, 256);
   var dstate = new u16(buf, 0, 256);
@@ -709,35 +638,31 @@ var rfse = function(dat, bt, mal) {
   while (sym < 255 && probs > 0) {
     var bits = msb(probs + 1);
     var cbt = tpos >> 3;
-    var msk = (1 << bits + 1) - 1;
-    var val = (dat[cbt] | dat[cbt + 1] << 8 | dat[cbt + 2] << 16) >> (tpos & 7) & msk;
+    var msk = (1 << (bits + 1)) - 1;
+    var val = ((dat[cbt] | (dat[cbt + 1] << 8) | (dat[cbt + 2] << 16)) >> (tpos & 7)) & msk;
     var msk1fb = (1 << bits) - 1;
     var msv = msk - probs - 1;
     var sval = val & msk1fb;
-    if (sval < msv)
-      tpos += bits, val = sval;
+    if (sval < msv) ((tpos += bits), (val = sval));
     else {
       tpos += bits + 1;
-      if (val > msk1fb)
-        val -= msv;
+      if (val > msk1fb) val -= msv;
     }
     freq[++sym] = --val;
     if (val == -1) {
       probs += val;
       syms[--ht] = sym;
-    } else
-      probs -= val;
+    } else probs -= val;
     if (!val) {
       do {
         var rbt = tpos >> 3;
-        re = (dat[rbt] | dat[rbt + 1] << 8) >> (tpos & 7) & 3;
+        re = ((dat[rbt] | (dat[rbt + 1] << 8)) >> (tpos & 7)) & 3;
         tpos += 2;
         sym += re;
       } while (re == 3);
     }
   }
-  if (sym > 255 || probs)
-    err(0);
+  if (sym > 255 || probs) err(0);
   var sympos = 0;
   var sstep = (sz >> 1) + (sz >> 3) + 3;
   var smask = sz - 1;
@@ -750,59 +675,64 @@ var rfse = function(dat, bt, mal) {
     for (i = 0; i < sf; ++i) {
       syms[sympos] = s;
       do {
-        sympos = sympos + sstep & smask;
+        sympos = (sympos + sstep) & smask;
       } while (sympos >= ht);
     }
   }
-  if (sympos)
-    err(0);
+  if (sympos) err(0);
   for (i = 0; i < sz; ++i) {
     var ns = dstate[syms[i]]++;
-    var nb = nbits[i] = al - msb(ns);
+    var nb = (nbits[i] = al - msb(ns));
     nstate[i] = (ns << nb) - sz;
   }
-  return [tpos + 7 >> 3, {
-    b: al,
-    s: syms,
-    n: nbits,
-    t: nstate
-  }];
+  return [
+    (tpos + 7) >> 3,
+    {
+      b: al,
+      s: syms,
+      n: nbits,
+      t: nstate,
+    },
+  ];
 };
-var rhu = function(dat, bt) {
-  var i = 0, wc = -1;
-  var buf = new u8(292), hb = dat[bt];
+var rhu = function (dat, bt) {
+  var i = 0,
+    wc = -1;
+  var buf = new u8(292),
+    hb = dat[bt];
   var hw = buf.subarray(0, 256);
   var rc = buf.subarray(256, 268);
   var ri = new u16(buf.buffer, 268);
   if (hb < 128) {
-    var _a = rfse(dat, bt + 1, 6), ebt = _a[0], fdt = _a[1];
+    var _a = rfse(dat, bt + 1, 6),
+      ebt = _a[0],
+      fdt = _a[1];
     bt += hb;
     var epos = ebt << 3;
     var lb = dat[bt];
-    if (!lb)
-      err(0);
-    var st1 = 0, st2 = 0, btr1 = fdt.b, btr2 = btr1;
+    if (!lb) err(0);
+    var st1 = 0,
+      st2 = 0,
+      btr1 = fdt.b,
+      btr2 = btr1;
     var fpos = (++bt << 3) - 8 + msb(lb);
-    for (; ; ) {
+    for (;;) {
       fpos -= btr1;
-      if (fpos < epos)
-        break;
+      if (fpos < epos) break;
       var cbt = fpos >> 3;
-      st1 += (dat[cbt] | dat[cbt + 1] << 8) >> (fpos & 7) & (1 << btr1) - 1;
+      st1 += ((dat[cbt] | (dat[cbt + 1] << 8)) >> (fpos & 7)) & ((1 << btr1) - 1);
       hw[++wc] = fdt.s[st1];
       fpos -= btr2;
-      if (fpos < epos)
-        break;
+      if (fpos < epos) break;
       cbt = fpos >> 3;
-      st2 += (dat[cbt] | dat[cbt + 1] << 8) >> (fpos & 7) & (1 << btr2) - 1;
+      st2 += ((dat[cbt] | (dat[cbt + 1] << 8)) >> (fpos & 7)) & ((1 << btr2) - 1);
       hw[++wc] = fdt.s[st2];
       btr1 = fdt.n[st1];
       st1 = fdt.t[st1];
       btr2 = fdt.n[st2];
       st2 = fdt.t[st2];
     }
-    if (++wc > 255)
-      err(0);
+    if (++wc > 255) err(0);
   } else {
     wc = hb - 127;
     for (; i < wc; i += 2) {
@@ -815,186 +745,135 @@ var rhu = function(dat, bt) {
   var wes = 0;
   for (i = 0; i < wc; ++i) {
     var wt = hw[i];
-    if (wt > 11)
-      err(0);
-    wes += wt && 1 << wt - 1;
+    if (wt > 11) err(0);
+    wes += wt && 1 << (wt - 1);
   }
   var mb = msb(wes) + 1;
   var ts = 1 << mb;
   var rem = ts - wes;
-  if (rem & rem - 1)
-    err(0);
+  if (rem & (rem - 1)) err(0);
   hw[wc++] = msb(rem) + 1;
   for (i = 0; i < wc; ++i) {
     var wt = hw[i];
-    ++rc[hw[i] = wt && mb + 1 - wt];
+    ++rc[(hw[i] = wt && mb + 1 - wt)];
   }
   var hbuf = new u8(ts << 1);
-  var syms = hbuf.subarray(0, ts), nb = hbuf.subarray(ts);
+  var syms = hbuf.subarray(0, ts),
+    nb = hbuf.subarray(ts);
   ri[mb] = 0;
   for (i = mb; i > 0; --i) {
     var pv = ri[i];
-    fill(nb, i, pv, ri[i - 1] = pv + rc[i] * (1 << mb - i));
+    fill(nb, i, pv, (ri[i - 1] = pv + rc[i] * (1 << (mb - i))));
   }
-  if (ri[0] != ts)
-    err(0);
+  if (ri[0] != ts) err(0);
   for (i = 0; i < wc; ++i) {
     var bits = hw[i];
     if (bits) {
       var code = ri[bits];
-      fill(syms, i, code, ri[bits] = code + (1 << mb - bits));
+      fill(syms, i, code, (ri[bits] = code + (1 << (mb - bits))));
     }
   }
-  return [bt, {
-    n: nb,
-    b: mb,
-    s: syms
-  }];
+  return [
+    bt,
+    {
+      n: nb,
+      b: mb,
+      s: syms,
+    },
+  ];
 };
-var dllt = rfse(/* @__PURE__ */ new u8([
-  81,
-  16,
-  99,
-  140,
-  49,
-  198,
-  24,
-  99,
-  12,
-  33,
-  196,
-  24,
-  99,
-  102,
-  102,
-  134,
-  70,
-  146,
-  4
-]), 0, 6)[1];
-var dmlt = rfse(/* @__PURE__ */ new u8([
-  33,
-  20,
-  196,
-  24,
-  99,
-  140,
-  33,
-  132,
-  16,
-  66,
-  8,
-  33,
-  132,
-  16,
-  66,
-  8,
-  33,
-  68,
-  68,
-  68,
-  68,
-  68,
-  68,
-  68,
-  68,
-  36,
-  9
-]), 0, 6)[1];
-var doct = rfse(/* @__PURE__ */ new u8([
-  32,
-  132,
-  16,
-  66,
-  102,
-  70,
-  68,
-  68,
-  68,
-  68,
-  36,
-  73,
-  2
-]), 0, 5)[1];
-var b2bl = function(b, s) {
-  var len = b.length, bl = new i32(len);
+var dllt = rfse(
+  /* @__PURE__ */ new u8([
+    81, 16, 99, 140, 49, 198, 24, 99, 12, 33, 196, 24, 99, 102, 102, 134, 70, 146, 4,
+  ]),
+  0,
+  6,
+)[1];
+var dmlt = rfse(
+  /* @__PURE__ */ new u8([
+    33, 20, 196, 24, 99, 140, 33, 132, 16, 66, 8, 33, 132, 16, 66, 8, 33, 68, 68, 68, 68, 68, 68,
+    68, 68, 36, 9,
+  ]),
+  0,
+  6,
+)[1];
+var doct = rfse(
+  /* @__PURE__ */ new u8([32, 132, 16, 66, 102, 70, 68, 68, 68, 68, 36, 73, 2]),
+  0,
+  5,
+)[1];
+var b2bl = function (b, s) {
+  var len = b.length,
+    bl = new i32(len);
   for (var i = 0; i < len; ++i) {
     bl[i] = s;
     s += 1 << b[i];
   }
   return bl;
 };
-var llb = /* @__PURE__ */ new u8((/* @__PURE__ */ new i32([
+var llb = /* @__PURE__ */ new u8(
+  /* @__PURE__ */ new i32([0, 0, 0, 0, 16843009, 50528770, 134678020, 202050057, 269422093]).buffer,
   0,
-  0,
-  0,
-  0,
-  16843009,
-  50528770,
-  134678020,
-  202050057,
-  269422093
-])).buffer, 0, 36);
+  36,
+);
 var llbl = /* @__PURE__ */ b2bl(llb, 0);
-var mlb = /* @__PURE__ */ new u8((/* @__PURE__ */ new i32([
+var mlb = /* @__PURE__ */ new u8(
+  /* @__PURE__ */ new i32([
+    0, 0, 0, 0, 0, 0, 0, 0, 16843009, 50528770, 117769220, 185207048, 252579084, 16,
+  ]).buffer,
   0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  16843009,
-  50528770,
-  117769220,
-  185207048,
-  252579084,
-  16
-])).buffer, 0, 53);
+  53,
+);
 var mlbl = /* @__PURE__ */ b2bl(mlb, 3);
-var dhu = function(dat, out, hu) {
-  var len = dat.length, ss = out.length, lb = dat[len - 1], msk = (1 << hu.b) - 1, eb = -hu.b;
-  if (!lb)
-    err(0);
-  var st = 0, btr = hu.b, pos = (len << 3) - 8 + msb(lb) - btr, i = -1;
-  for (; pos > eb && i < ss; ) {
+var dhu = function (dat, out, hu) {
+  var len = dat.length,
+    ss = out.length,
+    lb = dat[len - 1],
+    msk = (1 << hu.b) - 1,
+    eb = -hu.b;
+  if (!lb) err(0);
+  var st = 0,
+    btr = hu.b,
+    pos = (len << 3) - 8 + msb(lb) - btr,
+    i = -1;
+  for (; pos > eb && i < ss;) {
     var cbt = pos >> 3;
-    var val = (dat[cbt] | dat[cbt + 1] << 8 | dat[cbt + 2] << 16) >> (pos & 7);
-    st = (st << btr | val) & msk;
+    var val = (dat[cbt] | (dat[cbt + 1] << 8) | (dat[cbt + 2] << 16)) >> (pos & 7);
+    st = ((st << btr) | val) & msk;
     out[++i] = hu.s[st];
     pos -= btr = hu.n[st];
   }
-  if (pos != eb || i + 1 != ss)
-    err(0);
+  if (pos != eb || i + 1 != ss) err(0);
 };
-var dhu4 = function(dat, out, hu) {
+var dhu4 = function (dat, out, hu) {
   var bt = 6;
-  var ss = out.length, sz1 = ss + 3 >> 2, sz2 = sz1 << 1, sz3 = sz1 + sz2;
-  dhu(dat.subarray(bt, bt += dat[0] | dat[1] << 8), out.subarray(0, sz1), hu);
-  dhu(dat.subarray(bt, bt += dat[2] | dat[3] << 8), out.subarray(sz1, sz2), hu);
-  dhu(dat.subarray(bt, bt += dat[4] | dat[5] << 8), out.subarray(sz2, sz3), hu);
+  var ss = out.length,
+    sz1 = (ss + 3) >> 2,
+    sz2 = sz1 << 1,
+    sz3 = sz1 + sz2;
+  dhu(dat.subarray(bt, (bt += dat[0] | (dat[1] << 8))), out.subarray(0, sz1), hu);
+  dhu(dat.subarray(bt, (bt += dat[2] | (dat[3] << 8))), out.subarray(sz1, sz2), hu);
+  dhu(dat.subarray(bt, (bt += dat[4] | (dat[5] << 8))), out.subarray(sz2, sz3), hu);
   dhu(dat.subarray(bt), out.subarray(sz3), hu);
 };
-var rzb = function(dat, st, out) {
+var rzb = function (dat, st, out) {
   var _a;
   var bt = st.b;
-  var b0 = dat[bt], btype = b0 >> 1 & 3;
+  var b0 = dat[bt],
+    btype = (b0 >> 1) & 3;
   st.l = b0 & 1;
-  var sz = b0 >> 3 | dat[bt + 1] << 5 | dat[bt + 2] << 13;
+  var sz = (b0 >> 3) | (dat[bt + 1] << 5) | (dat[bt + 2] << 13);
   var ebt = (bt += 3) + sz;
   if (btype == 1) {
-    if (bt >= dat.length)
-      return;
+    if (bt >= dat.length) return;
     st.b = bt + 1;
     if (out) {
-      fill(out, dat[bt], st.y, st.y += sz);
+      fill(out, dat[bt], st.y, (st.y += sz));
       return out;
     }
     return fill(new u8(sz), dat[bt]);
   }
-  if (ebt > dat.length)
-    return;
+  if (ebt > dat.length) return;
   if (btype == 0) {
     st.b = ebt;
     if (out) {
@@ -1005,78 +884,78 @@ var rzb = function(dat, st, out) {
     return slc(dat, bt, ebt);
   }
   if (btype == 2) {
-    var b3 = dat[bt], lbt = b3 & 3, sf = b3 >> 2 & 3;
-    var lss = b3 >> 4, lcs = 0, s4 = 0;
+    var b3 = dat[bt],
+      lbt = b3 & 3,
+      sf = (b3 >> 2) & 3;
+    var lss = b3 >> 4,
+      lcs = 0,
+      s4 = 0;
     if (lbt < 2) {
-      if (sf & 1)
-        lss |= dat[++bt] << 4 | (sf & 2 && dat[++bt] << 12);
-      else
-        lss = b3 >> 3;
+      if (sf & 1) lss |= (dat[++bt] << 4) | (sf & 2 && dat[++bt] << 12);
+      else lss = b3 >> 3;
     } else {
       s4 = sf;
-      if (sf < 2)
-        lss |= (dat[++bt] & 63) << 4, lcs = dat[bt] >> 6 | dat[++bt] << 2;
+      if (sf < 2) ((lss |= (dat[++bt] & 63) << 4), (lcs = (dat[bt] >> 6) | (dat[++bt] << 2)));
       else if (sf == 2)
-        lss |= dat[++bt] << 4 | (dat[++bt] & 3) << 12, lcs = dat[bt] >> 2 | dat[++bt] << 6;
+        ((lss |= (dat[++bt] << 4) | ((dat[++bt] & 3) << 12)),
+          (lcs = (dat[bt] >> 2) | (dat[++bt] << 6)));
       else
-        lss |= dat[++bt] << 4 | (dat[++bt] & 63) << 12, lcs = dat[bt] >> 6 | dat[++bt] << 2 | dat[++bt] << 10;
+        ((lss |= (dat[++bt] << 4) | ((dat[++bt] & 63) << 12)),
+          (lcs = (dat[bt] >> 6) | (dat[++bt] << 2) | (dat[++bt] << 10)));
     }
     ++bt;
     var buf = out ? out.subarray(st.y, st.y + st.m) : new u8(st.m);
     var spl = buf.length - lss;
-    if (lbt == 0)
-      buf.set(dat.subarray(bt, bt += lss), spl);
-    else if (lbt == 1)
-      fill(buf, dat[bt++], spl);
+    if (lbt == 0) buf.set(dat.subarray(bt, (bt += lss)), spl);
+    else if (lbt == 1) fill(buf, dat[bt++], spl);
     else {
       var hu = st.h;
       if (lbt == 2) {
         var hud = rhu(dat, bt);
         lcs += bt - (bt = hud[0]);
         st.h = hu = hud[1];
-      } else if (!hu)
-        err(0);
-      (s4 ? dhu4 : dhu)(dat.subarray(bt, bt += lcs), buf.subarray(spl), hu);
+      } else if (!hu) err(0);
+      (s4 ? dhu4 : dhu)(dat.subarray(bt, (bt += lcs)), buf.subarray(spl), hu);
     }
     var ns = dat[bt++];
     if (ns) {
-      if (ns == 255)
-        ns = (dat[bt++] | dat[bt++] << 8) + 32512;
-      else if (ns > 127)
-        ns = ns - 128 << 8 | dat[bt++];
+      if (ns == 255) ns = (dat[bt++] | (dat[bt++] << 8)) + 32512;
+      else if (ns > 127) ns = ((ns - 128) << 8) | dat[bt++];
       var scm = dat[bt++];
-      if (scm & 3)
-        err(0);
+      if (scm & 3) err(0);
       var dts = [dmlt, doct, dllt];
       for (var i = 2; i > -1; --i) {
-        var md = scm >> (i << 1) + 2 & 3;
+        var md = (scm >> ((i << 1) + 2)) & 3;
         if (md == 1) {
           var rbuf = new u8([0, 0, dat[bt++]]);
           dts[i] = {
             s: rbuf.subarray(2, 3),
             n: rbuf.subarray(0, 1),
             t: new u16(rbuf.buffer, 0, 1),
-            b: 0
+            b: 0,
           };
         } else if (md == 2) {
-          _a = rfse(dat, bt, 9 - (i & 1)), bt = _a[0], dts[i] = _a[1];
+          ((_a = rfse(dat, bt, 9 - (i & 1))), (bt = _a[0]), (dts[i] = _a[1]));
         } else if (md == 3) {
-          if (!st.t)
-            err(0);
+          if (!st.t) err(0);
           dts[i] = st.t[i];
         }
       }
-      var _b = st.t = dts, mlt = _b[0], oct = _b[1], llt = _b[2];
+      var _b = (st.t = dts),
+        mlt = _b[0],
+        oct = _b[1],
+        llt = _b[2];
       var lb = dat[ebt - 1];
-      if (!lb)
-        err(0);
-      var spos = (ebt << 3) - 8 + msb(lb) - llt.b, cbt = spos >> 3, oubt = 0;
-      var lst = (dat[cbt] | dat[cbt + 1] << 8) >> (spos & 7) & (1 << llt.b) - 1;
+      if (!lb) err(0);
+      var spos = (ebt << 3) - 8 + msb(lb) - llt.b,
+        cbt = spos >> 3,
+        oubt = 0;
+      var lst = ((dat[cbt] | (dat[cbt + 1] << 8)) >> (spos & 7)) & ((1 << llt.b) - 1);
       cbt = (spos -= oct.b) >> 3;
-      var ost = (dat[cbt] | dat[cbt + 1] << 8) >> (spos & 7) & (1 << oct.b) - 1;
+      var ost = ((dat[cbt] | (dat[cbt + 1] << 8)) >> (spos & 7)) & ((1 << oct.b) - 1);
       cbt = (spos -= mlt.b) >> 3;
-      var mst = (dat[cbt] | dat[cbt + 1] << 8) >> (spos & 7) & (1 << mlt.b) - 1;
-      for (++ns; --ns; ) {
+      var mst = ((dat[cbt] | (dat[cbt + 1] << 8)) >> (spos & 7)) & ((1 << mlt.b) - 1);
+      for (++ns; --ns;) {
         var llc = llt.s[lst];
         var lbtr = llt.n[lst];
         var mlc = mlt.s[mst];
@@ -1085,17 +964,27 @@ var rzb = function(dat, st, out) {
         var obtr = oct.n[ost];
         cbt = (spos -= ofc) >> 3;
         var ofp = 1 << ofc;
-        var off = ofp + ((dat[cbt] | dat[cbt + 1] << 8 | dat[cbt + 2] << 16 | dat[cbt + 3] << 24) >>> (spos & 7) & ofp - 1);
+        var off =
+          ofp +
+          (((dat[cbt] | (dat[cbt + 1] << 8) | (dat[cbt + 2] << 16) | (dat[cbt + 3] << 24)) >>>
+            (spos & 7)) &
+            (ofp - 1));
         cbt = (spos -= mlb[mlc]) >> 3;
-        var ml = mlbl[mlc] + ((dat[cbt] | dat[cbt + 1] << 8 | dat[cbt + 2] << 16) >> (spos & 7) & (1 << mlb[mlc]) - 1);
+        var ml =
+          mlbl[mlc] +
+          (((dat[cbt] | (dat[cbt + 1] << 8) | (dat[cbt + 2] << 16)) >> (spos & 7)) &
+            ((1 << mlb[mlc]) - 1));
         cbt = (spos -= llb[llc]) >> 3;
-        var ll = llbl[llc] + ((dat[cbt] | dat[cbt + 1] << 8 | dat[cbt + 2] << 16) >> (spos & 7) & (1 << llb[llc]) - 1);
+        var ll =
+          llbl[llc] +
+          (((dat[cbt] | (dat[cbt + 1] << 8) | (dat[cbt + 2] << 16)) >> (spos & 7)) &
+            ((1 << llb[llc]) - 1));
         cbt = (spos -= lbtr) >> 3;
-        lst = llt.t[lst] + ((dat[cbt] | dat[cbt + 1] << 8) >> (spos & 7) & (1 << lbtr) - 1);
+        lst = llt.t[lst] + (((dat[cbt] | (dat[cbt + 1] << 8)) >> (spos & 7)) & ((1 << lbtr) - 1));
         cbt = (spos -= mbtr) >> 3;
-        mst = mlt.t[mst] + ((dat[cbt] | dat[cbt + 1] << 8) >> (spos & 7) & (1 << mbtr) - 1);
+        mst = mlt.t[mst] + (((dat[cbt] | (dat[cbt + 1] << 8)) >> (spos & 7)) & ((1 << mbtr) - 1));
         cbt = (spos -= obtr) >> 3;
-        ost = oct.t[ost] + ((dat[cbt] | dat[cbt + 1] << 8) >> (spos & 7) & (1 << obtr) - 1);
+        ost = oct.t[ost] + (((dat[cbt] | (dat[cbt + 1] << 8)) >> (spos & 7)) & ((1 << obtr) - 1));
         if (off > 3) {
           st.o[2] = st.o[1];
           st.o[1] = st.o[0];
@@ -1104,27 +993,24 @@ var rzb = function(dat, st, out) {
           var idx = off - (ll != 0);
           if (idx) {
             off = idx == 3 ? st.o[0] - 1 : st.o[idx];
-            if (idx > 1)
-              st.o[2] = st.o[1];
+            if (idx > 1) st.o[2] = st.o[1];
             st.o[1] = st.o[0];
             st.o[0] = off;
-          } else
-            off = st.o[0];
+          } else off = st.o[0];
         }
         for (var i = 0; i < ll; ++i) {
           buf[oubt + i] = buf[spl + i];
         }
-        oubt += ll, spl += ll;
+        ((oubt += ll), (spl += ll));
         var stin = oubt - off;
         if (stin < 0) {
           var len = -stin;
           var bs = st.e + stin;
-          if (len > ml)
-            len = ml;
+          if (len > ml) len = ml;
           for (var i = 0; i < len; ++i) {
             buf[oubt + i] = st.w[bs + i];
           }
-          oubt += len, ml -= len, stin = 0;
+          ((oubt += len), (ml -= len), (stin = 0));
         }
         for (var i = 0; i < ml; ++i) {
           buf[oubt + i] = buf[stin + i];
@@ -1135,12 +1021,9 @@ var rzb = function(dat, st, out) {
         while (spl < buf.length) {
           buf[oubt++] = buf[spl++];
         }
-      } else
-        oubt = buf.length;
-      if (out)
-        st.y += oubt;
-      else
-        buf = slc(buf, 0, oubt);
+      } else oubt = buf.length;
+      if (out) st.y += oubt;
+      else buf = slc(buf, 0, oubt);
     } else if (out) {
       st.y += lss;
       if (spl) {
@@ -1148,16 +1031,14 @@ var rzb = function(dat, st, out) {
           buf[i] = buf[spl + i];
         }
       }
-    } else if (spl)
-      buf = slc(buf, spl);
+    } else if (spl) buf = slc(buf, spl);
     st.b = ebt;
     return buf;
   }
   err(2);
 };
-var cct = function(bufs, ol) {
-  if (bufs.length == 1)
-    return bufs[0];
+var cct = function (bufs, ol) {
+  if (bufs.length == 1) return bufs[0];
   var buf = new u8(ol);
   for (var i = 0, b = 0; i < bufs.length; ++i) {
     var chk = bufs[i];
@@ -1166,14 +1047,14 @@ var cct = function(bufs, ol) {
   }
   return buf;
 };
-var Decompress = /* @__PURE__ */ (function() {
+var Decompress = /* @__PURE__ */ (function () {
   function Decompress2(ondata) {
     this.ondata = ondata;
     this.c = [];
     this.l = 0;
     this.z = 0;
   }
-  Decompress2.prototype.push = function(chunk, final) {
+  Decompress2.prototype.push = function (chunk, final) {
     if (typeof this.s == "number") {
       var sub = Math.min(chunk.length, this.s);
       chunk = chunk.subarray(sub);
@@ -1187,8 +1068,7 @@ var Decompress = /* @__PURE__ */ (function() {
           this.ondata(new u8(0), true);
           return;
         }
-        if (ncs < 5)
-          err(5);
+        if (ncs < 5) err(5);
       } else if (ncs < 18) {
         this.c.push(chunk);
         this.l = ncs;
@@ -1200,13 +1080,11 @@ var Decompress = /* @__PURE__ */ (function() {
         this.c = [];
         this.l = 0;
       }
-      if (typeof (this.s = rzfh(chunk)) == "number")
-        return this.push(chunk, final);
+      if (typeof (this.s = rzfh(chunk)) == "number") return this.push(chunk, final);
     }
     if (typeof this.s != "number") {
       if (ncs < (this.z || 3)) {
-        if (final)
-          err(5);
+        if (final) err(5);
         this.c.push(chunk);
         this.l = ncs;
         return;
@@ -1217,22 +1095,27 @@ var Decompress = /* @__PURE__ */ (function() {
         this.c = [];
         this.l = 0;
       }
-      if (!this.z && ncs < (this.z = chunk[this.s.b] & 2 ? 4 : 3 + (chunk[this.s.b] >> 3 | chunk[this.s.b + 1] << 5 | chunk[this.s.b + 2] << 13))) {
-        if (final)
-          err(5);
+      if (
+        !this.z &&
+        ncs <
+          (this.z =
+            chunk[this.s.b] & 2
+              ? 4
+              : 3 +
+                ((chunk[this.s.b] >> 3) | (chunk[this.s.b + 1] << 5) | (chunk[this.s.b + 2] << 13)))
+      ) {
+        if (final) err(5);
         this.c.push(chunk);
         this.l = ncs;
         return;
-      } else
-        this.z = 0;
-      for (; ; ) {
+      } else this.z = 0;
+      for (;;) {
         var blk = rzb(chunk, this.s);
         if (!blk) {
-          if (final)
-            err(5);
+          if (final) err(5);
           var adc = chunk.subarray(this.s.b);
           this.s.b = 0;
-          this.c.push(adc), this.l += adc.length;
+          (this.c.push(adc), (this.l += adc.length));
           return;
         } else {
           this.ondata(blk, false);
@@ -1246,8 +1129,7 @@ var Decompress = /* @__PURE__ */ (function() {
           return;
         }
       }
-    } else if (final)
-      err(5);
+    } else if (final) err(5);
   };
   return Decompress2;
 })();
@@ -1265,17 +1147,17 @@ function mul32(a, b) {
   const b0 = b & 65535;
   const b1 = b >>> 16;
   const mid = a1 * b0 + a0 * b1;
-  const low = a0 * b0 + mid % 65536 * 65536;
+  const low = a0 * b0 + (mid % 65536) * 65536;
   const hi = a1 * b1 + Math.floor(mid / 65536) + Math.floor(low / TWO32);
-  return [hi % TWO32 >>> 0, low % TWO32 >>> 0];
+  return [(hi % TWO32) >>> 0, (low % TWO32) >>> 0];
 }
 function mul(a, b) {
   const [h, l] = mul32(a[1], b[1]);
-  return [h + Math.imul(a[0], b[1]) + Math.imul(a[1], b[0]) >>> 0, l];
+  return [(h + Math.imul(a[0], b[1]) + Math.imul(a[1], b[0])) >>> 0, l];
 }
 function add(a, b) {
   const lo = a[1] + b[1];
-  return [a[0] + b[0] + (lo >= TWO32 ? 1 : 0) >>> 0, lo >>> 0];
+  return [(a[0] + b[0] + (lo >= TWO32 ? 1 : 0)) >>> 0, lo >>> 0];
 }
 function xor(a, b) {
   return [(a[0] ^ b[0]) >>> 0, (a[1] ^ b[1]) >>> 0];
@@ -1287,11 +1169,11 @@ function rotl(a, r) {
     r -= 32;
   }
   if (r === 0) return [h, l];
-  return [(h << r | l >>> 32 - r) >>> 0, (l << r | h >>> 32 - r) >>> 0];
+  return [((h << r) | (l >>> (32 - r))) >>> 0, ((l << r) | (h >>> (32 - r))) >>> 0];
 }
 function shr(a, s) {
-  if (s >= 32) return [0, a[0] >>> s - 32];
-  return [a[0] >>> s, (a[1] >>> s | a[0] << 32 - s) >>> 0];
+  if (s >= 32) return [0, a[0] >>> (s - 32)];
+  return [a[0] >>> s, ((a[1] >>> s) | (a[0] << (32 - s))) >>> 0];
 }
 function round(acc, input) {
   return mul(rotl(add(acc, mul(input, P2)), 31), P1);
@@ -1299,7 +1181,7 @@ function round(acc, input) {
 function mergeRound(acc, val) {
   return add(mul(xor(acc, round([0, 0], val)), P1), P4);
 }
-var u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+var u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
 var u64 = (b, o) => [u32(b, o + 4), u32(b, o)];
 var Xxh64 = class {
   v1 = add(P1, P2);
@@ -1406,11 +1288,11 @@ var PIECE_OUTPUT_BUDGET = 4 * 1024 * 1024;
 var MAX_ZSTD_WINDOW = 128 * 1024 * 1024;
 var MAX_ZSTD_COPY_WORK = 256 * 1024 ** 3;
 var PIECE_COPY_WORK = 4 * 1024 ** 3;
-var u322 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+var u322 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
 function readBlock(input, p) {
   if (p + 3 > input.length) throw new ZstdDecodeError("UNEXPECTED_INPUT_EOF");
-  const h = input[p] | input[p + 1] << 8 | input[p + 2] << 16;
-  const type = h >> 1 & 3;
+  const h = input[p] | (input[p + 1] << 8) | (input[p + 2] << 16);
+  const type = (h >> 1) & 3;
   const size = h >>> 3;
   if (type === 3) throw new ZstdDecodeError("ZSTD_RESERVED_BLOCK");
   if (size > BLOCK_MAX) throw new ZstdDecodeError("ZSTD_BLOCK_TOO_LARGE");
@@ -1448,7 +1330,7 @@ function* walkFrames(input) {
         blocks: { raw: 0, rle: 0, compressed: 0 },
         blocksStart: p,
         minOutput: 0,
-        windowSize: 0
+        windowSize: 0,
       });
       continue;
     }
@@ -1460,15 +1342,15 @@ function* walkFrames(input) {
     const fhd = input[p++];
     if (fhd & 8) throw new ZstdDecodeError("ZSTD_RESERVED_BIT");
     const fcsFlag = fhd >> 6;
-    const single = fhd >> 5 & 1;
-    const checksumFlag = (fhd >> 2 & 1) === 1;
+    const single = (fhd >> 5) & 1;
+    const checksumFlag = ((fhd >> 2) & 1) === 1;
     const dictBytes = [0, 1, 2, 4][fhd & 3];
     let windowSize = 0;
     if (!single) {
       need(1);
       const wd = input[p++];
       const base = 2 ** (10 + (wd >> 3));
-      windowSize = base + base / 8 * (wd & 7);
+      windowSize = base + (base / 8) * (wd & 7);
     }
     need(dictBytes);
     p += dictBytes;
@@ -1487,7 +1369,7 @@ function* walkFrames(input) {
     const blocksStart = p;
     const blocks = { raw: 0, rle: 0, compressed: 0 };
     let minOutput = 0;
-    for (; ; ) {
+    for (;;) {
       const b = readBlock(input, p);
       p = b.end;
       if (b.size > blockMax) throw new ZstdDecodeError("ZSTD_BLOCK_TOO_LARGE");
@@ -1519,7 +1401,7 @@ function* walkFrames(input) {
       blocks,
       blocksStart,
       minOutput,
-      windowSize
+      windowSize,
     });
   }
   if (!frames.some((f) => !f.skippable)) throw new ZstdDecodeError("NOT_ZSTD_DATA");
@@ -1577,11 +1459,13 @@ async function decodeZstd(input, options) {
     if (deadline !== void 0 && performance.now() > deadline)
       throw new ZstdDecodeError("DECODE_TIMEOUT");
   };
-  const frames = doYield ? await scanZstdFramesAsync(input, {
-    ...options.signal ? { signal: options.signal } : {},
-    ...options.onScanPause ? { onPause: options.onScanPause } : {},
-    ...deadline !== void 0 ? { deadline } : {}
-  }) : scanZstdFrames(input);
+  const frames = doYield
+    ? await scanZstdFramesAsync(input, {
+        ...(options.signal ? { signal: options.signal } : {}),
+        ...(options.onScanPause ? { onPause: options.onScanPause } : {}),
+        ...(deadline !== void 0 ? { deadline } : {}),
+      })
+    : scanZstdFrames(input);
   if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
   checkDeadline();
   const cap = options.maxOutputBytes;
@@ -1621,14 +1505,19 @@ async function decodeZstd(input, options) {
     let pieceWork = 0;
     let p = f.blocksStart;
     let sincePause = 0;
-    for (; ; ) {
+    for (;;) {
       const b = readBlock(input, p);
       p = b.end;
       pieceBound += b.type === 2 ? BLOCK_MAX : b.size;
       if (b.type !== 2) pieceExact += b.size;
       pieceWork += f.windowSize;
       const pieceEnd = b.last ? f.end : b.end;
-      if (b.last || pieceEnd - pieceStart >= SLICE || pieceBound >= PIECE_OUTPUT_BUDGET || pieceWork >= PIECE_COPY_WORK) {
+      if (
+        b.last ||
+        pieceEnd - pieceStart >= SLICE ||
+        pieceBound >= PIECE_OUTPUT_BUDGET ||
+        pieceWork >= PIECE_COPY_WORK
+      ) {
         if (options.signal?.aborted) throw new ZstdDecodeError("DECODE_CANCELLED");
         checkDeadline();
         if (total + pieceExact > cap) throw new ZstdDecodeError("OUTPUT_TOO_LARGE");
@@ -1666,17 +1555,26 @@ async function decodeZstd(input, options) {
   if (!total) throw new ZstdDecodeError("DECOMPRESSION_FAILED");
   return {
     chunks: out.finish(),
-    integrity: checksummed === data ? "CHECKSUM_VERIFIED" : checksummed ? "PARTIALLY_VERIFIED" : "UNVERIFIED",
+    integrity:
+      checksummed === data
+        ? "CHECKSUM_VERIFIED"
+        : checksummed
+          ? "PARTIALLY_VERIFIED"
+          : "UNVERIFIED",
     frames: data,
     checksummedFrames: checksummed,
-    slicesDecoded: slices
+    slicesDecoded: slices,
   };
 }
 
 // ../../../src/lib/importer/zstdWorker.ts
-var defaultWorker = () => typeof Worker === "undefined" ? null : () => new Worker(new URL("./zstd.worker.ts", import.meta.url), {
-  type: "module"
-});
+var defaultWorker = () =>
+  typeof Worker === "undefined"
+    ? null
+    : () =>
+        new Worker(new URL("./zstd.worker.ts", import.meta.url), {
+          type: "module",
+        });
 async function decompressZstd(input, call) {
   const make = call.makeWorker === void 0 ? defaultWorker() : call.makeWorker;
   if (make) {
@@ -1687,30 +1585,30 @@ async function decompressZstd(input, call) {
         {
           input: copy,
           maxOutputBytes: call.maxOutputBytes,
-          ...call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {}
+          ...(call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {}),
         },
         [copy],
         {
-          ...call.signal ? { signal: call.signal } : {},
-          ...call.onProgress ? { onProgress: call.onProgress } : {}
-        }
+          ...(call.signal ? { signal: call.signal } : {}),
+          ...(call.onProgress ? { onProgress: call.onProgress } : {}),
+        },
       );
       return {
         chunks: r.chunks,
-        integrity: r.meta?.["integrity"] ?? "UNVERIFIED"
+        integrity: r.meta?.["integrity"] ?? "UNVERIFIED",
       };
     } catch (error) {
       if (!(error instanceof WorkerRunError) || error.code !== "WORKER_UNAVAILABLE")
         throw new ZstdDecodeError(
-          error instanceof WorkerRunError ? error.code : "DECOMPRESSION_FAILED"
+          error instanceof WorkerRunError ? error.code : "DECOMPRESSION_FAILED",
         );
     }
   }
   const out = await decodeZstd(input, {
     maxOutputBytes: call.maxOutputBytes,
-    ...call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {},
-    ...call.signal ? { signal: call.signal } : {},
-    ...call.onProgress ? { onProgress: call.onProgress } : {}
+    ...(call.budgetMs !== void 0 ? { budgetMs: call.budgetMs } : {}),
+    ...(call.signal ? { signal: call.signal } : {}),
+    ...(call.onProgress ? { onProgress: call.onProgress } : {}),
   });
   return { chunks: out.chunks, integrity: out.integrity };
 }
@@ -1736,11 +1634,16 @@ function detectFormat(head) {
   if (isCs2DemoHeader(head)) return "dem";
   if (startsWith(head, [66, 90, 104])) return "bzip2";
   if (startsWith(head, [40, 181, 47, 253])) return "zstd";
-  if (head.length >= 4 && (head[0] & 240) === 80 && head[1] === 42 && head[2] === 77 && head[3] === 24)
+  if (
+    head.length >= 4 &&
+    (head[0] & 240) === 80 &&
+    head[1] === 42 &&
+    head[2] === 77 &&
+    head[3] === 24
+  )
     return "zstd";
   if (startsWith(head, [31, 139])) return "gzip";
-  if (startsWith(head, [80, 75, 3, 4]) || startsWith(head, [80, 75, 5, 6]))
-    return "zip";
+  if (startsWith(head, [80, 75, 3, 4]) || startsWith(head, [80, 75, 5, 6])) return "zip";
   if (startsWith(head, [82, 97, 114, 33, 26, 7])) return "rar";
   if (startsWith(head, [55, 122, 188, 175, 39, 28])) return "7z";
   if (looksLikeText(head)) return "html";
@@ -1805,7 +1708,10 @@ async function normalizeDemo(input, options) {
   if (format !== "dem" && input.length > maxIn) throw fail("INPUT_TOO_LARGE", "detect");
   const ratioCap = format === "dem" ? Infinity : input.length * ratio;
   const cap = Math.min(maxOut, ratioCap);
-  const overCap = () => cap < maxOut ? fail("EXPANSION_RATIO_EXCEEDED", "decompress") : fail("OUTPUT_TOO_LARGE", "decompress");
+  const overCap = () =>
+    cap < maxOut
+      ? fail("EXPANSION_RATIO_EXCEEDED", "decompress")
+      : fail("OUTPUT_TOO_LARGE", "decompress");
   const ctl = new AbortController();
   let stopReason = null;
   const stop = (why) => {
@@ -1818,7 +1724,10 @@ async function normalizeDemo(input, options) {
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
   const deadlineAt = performance.now() + timeoutMs;
   const budget = () => Math.max(0, deadlineAt - performance.now());
-  const stopped = () => stopReason === "timeout" ? fail("NORMALIZE_TIMEOUT", "decompress") : fail("NORMALIZE_CANCELLED", "decompress");
+  const stopped = () =>
+    stopReason === "timeout"
+      ? fail("NORMALIZE_TIMEOUT", "decompress")
+      : fail("NORMALIZE_CANCELLED", "decompress");
   let integrity = "NONE";
   const progress = options.onProgress ?? (() => void 0);
   const decode = async () => {
@@ -1831,7 +1740,7 @@ async function normalizeDemo(input, options) {
           maxOutputBytes: cap,
           signal: ctl.signal,
           onProgress: progress,
-          budgetMs: budget()
+          budgetMs: budget(),
         });
         integrity = r.integrity;
         return r.chunks;
@@ -1867,7 +1776,11 @@ async function normalizeDemo(input, options) {
     if (code === "UNEXPECTED_INPUT_EOF") throw fail("TRUNCATED_DEMO", "decompress", code);
     if (code === "DECODE_TIMEOUT" || code === "DEMO_TIMEOUT")
       throw fail("NORMALIZE_TIMEOUT", "decompress", code);
-    if (code === "ZSTD_TOO_MANY_FRAMES" || code === "ZSTD_WINDOW_TOO_LARGE" || code === "ZSTD_DECODE_WORK_EXCEEDED")
+    if (
+      code === "ZSTD_TOO_MANY_FRAMES" ||
+      code === "ZSTD_WINDOW_TOO_LARGE" ||
+      code === "ZSTD_DECODE_WORK_EXCEEDED"
+    )
       throw fail("ZSTD_LIMIT_EXCEEDED", "decompress", code);
     if (code === "DECODE_CANCELLED") throw fail("NORMALIZE_CANCELLED", "decompress", code);
     throw fail("DECOMPRESSION_FAILED", "decompress", code);
@@ -1882,7 +1795,12 @@ async function normalizeDemo(input, options) {
   if (total < minOut) throw fail("DEMO_TOO_SMALL", "validate");
   const fileInfoOffset = readI32(chunks, 8);
   const spawnGroupsOffset = readI32(chunks, 12);
-  if (fileInfoOffset < 0 || spawnGroupsOffset < 0 || fileInfoOffset >= total || spawnGroupsOffset >= total)
+  if (
+    fileInfoOffset < 0 ||
+    spawnGroupsOffset < 0 ||
+    fileInfoOffset >= total ||
+    spawnGroupsOffset >= total
+  )
     throw fail("TRUNCATED_DEMO", "validate");
   let sha256 = null;
   if (options.hash !== false) {
@@ -1904,8 +1822,8 @@ async function normalizeDemo(input, options) {
       header: "PBDEMS2",
       fileInfoOffset,
       spawnGroupsOffset,
-      trailerPresent: fileInfoOffset > 0 && spawnGroupsOffset > 0
-    }
+      trailerPresent: fileInfoOffset > 0 && spawnGroupsOffset > 0,
+    },
   };
 }
 
@@ -1921,7 +1839,7 @@ for (const arg of process.argv.slice(2)) {
   const readMs = performance.now() - t0;
   const rss0 = process.memoryUsage().rss;
   let peak = rss0;
-  const iv = setInterval(() => peak = Math.max(peak, process.memoryUsage().rss), 20);
+  const iv = setInterval(() => (peak = Math.max(peak, process.memoryUsage().rss)), 20);
   const t1 = performance.now();
   const cpu0 = process.cpuUsage();
   try {
@@ -1942,17 +1860,18 @@ for (const arg of process.argv.slice(2)) {
         readMs: Math.round(readMs),
         normalizeMs: Math.round(performance.now() - t1),
         cpuMs: Math.round((cpu.user + cpu.system) / 1e3),
-        rssPeakMB: Math.round(Math.max(peak, process.memoryUsage().rss) / 2 ** 20)
-      })
+        rssPeakMB: Math.round(Math.max(peak, process.memoryUsage().rss) / 2 ** 20),
+      }),
     );
   } catch (e) {
     console.log(
       JSON.stringify({
         label,
         inputBytes: bytes,
-        error: e instanceof NormalizeError ? `${e.code}:${e.stage}:${e.detail ?? ""}` : "UNEXPECTED",
-        normalizeMs: Math.round(performance.now() - t1)
-      })
+        error:
+          e instanceof NormalizeError ? `${e.code}:${e.stage}:${e.detail ?? ""}` : "UNEXPECTED",
+        normalizeMs: Math.round(performance.now() - t1),
+      }),
     );
   }
   clearInterval(iv);
