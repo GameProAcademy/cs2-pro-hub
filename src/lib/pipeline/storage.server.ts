@@ -7,6 +7,43 @@
  */
 import { DEMO_BUCKET, DEMO_RETENTION_HOURS, FAILED_DEMO_RETENTION_HOURS } from "@/config/pipeline";
 import { PipelineError } from "@/lib/pipeline/errors";
+import { objectBackend, r2Bucket } from "@/lib/storage/bindings.server";
+import {
+  copyObjectVerified,
+  deleteObjectVerified,
+  headObject,
+  putObject,
+  readRange,
+  readStream,
+} from "@/lib/storage/objectStore.server";
+import type { R2BucketLike } from "@/lib/storage/r2Types";
+
+/**
+ * W3 — on the Worker (bindings published) demos and RAW evidence live in R2; in Lovable they stay in
+ * Supabase Storage until the cutover. R2 keys keep the old layout: demos `{user}/{upload}.dem` in the
+ * DEMOS bucket; RAW evidence `cs2-raw-evidence/{path}` in the EVIDENCE bucket (the layout used by the
+ * M6 copy of the 4,866 existing objects, so they are read in place).
+ */
+function demosBucket(): R2BucketLike | null {
+  return objectBackend() === "r2" ? r2Bucket("DEMOS") : null;
+}
+function evidenceBucket(): R2BucketLike | null {
+  return objectBackend() === "r2" ? r2Bucket("EVIDENCE") : null;
+}
+export function rawEvidenceR2Key(storagePath: string): string {
+  return `${RAW_EVIDENCE_BUCKET}/${storagePath}`;
+}
+async function r2Call<T>(
+  code: "PERSISTENCE_ERROR" | "CLEANUP_ERROR" | "DEMO_NOT_FOUND",
+  fn: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (error instanceof PipelineError) throw error;
+    throw new PipelineError(code, error instanceof Error ? error.message : "R2_ERROR");
+  }
+}
 
 const SIGNED_URL_TTL_SECONDS = 60 * 15;
 export const RAW_EVIDENCE_BUCKET = "cs2-raw-evidence";
@@ -21,6 +58,15 @@ export function retainUntil(success: boolean): string {
 }
 
 export async function createDemoSignedUrl(storagePath: string): Promise<string> {
+  if (demosBucket()) {
+    const { signedObjectUrl } = await import("@/lib/storage/signedUrls.server");
+    return signedObjectUrl({
+      method: "GET",
+      bucket: "demos",
+      key: storagePath,
+      ttlSeconds: SIGNED_URL_TTL_SECONDS,
+    });
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.storage
     .from(DEMO_BUCKET)
@@ -32,6 +78,15 @@ export async function createDemoSignedUrl(storagePath: string): Promise<string> 
 }
 
 export async function createRawEvidenceSignedUploadUrl(storagePath: string): Promise<string> {
+  if (evidenceBucket()) {
+    const { signedObjectUrl } = await import("@/lib/storage/signedUrls.server");
+    return signedObjectUrl({
+      method: "PUT",
+      bucket: "evidence",
+      key: rawEvidenceR2Key(storagePath),
+      ttlSeconds: SIGNED_URL_TTL_SECONDS,
+    });
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.storage
     .from(RAW_EVIDENCE_BUCKET)
@@ -43,6 +98,13 @@ export async function createRawEvidenceSignedUploadUrl(storagePath: string): Pro
 }
 
 export async function uploadRawEvidenceManifest(storagePath: string, body: string): Promise<void> {
+  const r2 = evidenceBucket();
+  if (r2) {
+    await r2Call("PERSISTENCE_ERROR", () =>
+      putObject(r2, rawEvidenceR2Key(storagePath), body, { contentType: "application/json" }),
+    );
+    return;
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.storage
     .from(RAW_EVIDENCE_BUCKET)
@@ -51,6 +113,14 @@ export async function uploadRawEvidenceManifest(storagePath: string, body: strin
 }
 
 export async function rawEvidenceObjectSha256(storagePath: string): Promise<string> {
+  const r2 = evidenceBucket();
+  if (r2) {
+    const obj = await r2Call("PERSISTENCE_ERROR", () =>
+      readStream(r2, rawEvidenceR2Key(storagePath)),
+    );
+    if (!obj) throw new PipelineError("PERSISTENCE_ERROR", "raw object unavailable");
+    return sha256FromStream(obj.stream);
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.storage
     .from(RAW_EVIDENCE_BUCKET)
@@ -61,6 +131,11 @@ export async function rawEvidenceObjectSha256(storagePath: string): Promise<stri
 }
 
 export async function demoExists(storagePath: string): Promise<{ size: number } | null> {
+  const r2 = demosBucket();
+  if (r2) {
+    const info = await r2Call("PERSISTENCE_ERROR", () => headObject(r2, storagePath));
+    return info ? { size: info.size } : null;
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const slash = storagePath.lastIndexOf("/");
   const folder = storagePath.slice(0, slash);
@@ -90,6 +165,8 @@ export async function readDemoHeader(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Uint8Array | null> {
   try {
+    const r2 = demosBucket();
+    if (r2) return await readRange(r2, storagePath, 0, 8);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin.storage
       .from(DEMO_BUCKET)
@@ -125,6 +202,21 @@ export function assertDemoStoragePath(storagePath: string, userId: string, uploa
   }
 }
 
+async function copyDemoObject(source: string, destination: string, failure: string): Promise<void> {
+  const r2 = demosBucket();
+  if (r2) {
+    await r2Call("PERSISTENCE_ERROR", () => copyObjectVerified(r2, source, destination));
+    return;
+  }
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.storage.from(DEMO_BUCKET).copy(source, destination);
+  if (error)
+    throw new PipelineError(
+      "PERSISTENCE_ERROR",
+      failure === "DEMO_COPY_FAILED" ? failure : error.message,
+    );
+}
+
 /** Copies an owned DEM inside private storage and verifies the destination bytes. */
 export async function copyDemoVerified(args: {
   sourcePath: string;
@@ -157,11 +249,7 @@ export async function copyDemoVerified(args: {
   const existing = await demoExists(args.destinationPath);
   let outcome: "COPIED" | "ALREADY_COPIED" = "ALREADY_COPIED";
   if (!existing) {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.storage
-      .from(DEMO_BUCKET)
-      .copy(args.sourcePath, args.destinationPath);
-    if (error) throw new PipelineError("PERSISTENCE_ERROR", error.message);
+    await copyDemoObject(args.sourcePath, args.destinationPath, "PERSISTENCE_ERROR");
     outcome = "COPIED";
   } else if (existing.size !== args.expectedSize) {
     throw new PipelineError("PERSISTENCE_ERROR", "DESTINATION_ALREADY_EXISTS_MISMATCH");
@@ -213,11 +301,7 @@ export async function copyDemoForNewAttempt(args: {
   const existing = await demoExists(args.destinationPath);
   let outcome: "COPIED" | "ALREADY_COPIED" = "ALREADY_COPIED";
   if (!existing) {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.storage
-      .from(DEMO_BUCKET)
-      .copy(args.sourcePath, args.destinationPath);
-    if (error) throw new PipelineError("PERSISTENCE_ERROR", "DEMO_COPY_FAILED");
+    await copyDemoObject(args.sourcePath, args.destinationPath, "DEMO_COPY_FAILED");
     outcome = "COPIED";
   }
   const destination = await demoExists(args.destinationPath);
@@ -234,6 +318,8 @@ export async function deleteDemoVerified(
   uploadId: string,
 ): Promise<DemoDeletionOutcome> {
   assertDemoStoragePath(storagePath, userId, uploadId);
+  const r2 = demosBucket();
+  if (r2) return r2Call("CLEANUP_ERROR", () => deleteObjectVerified(r2, storagePath));
   const before = await demoExists(storagePath);
   if (!before) return "ALREADY_ABSENT";
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -275,6 +361,12 @@ export async function sha256FromStream(stream: ReadableStream<Uint8Array>): Prom
  * server-side from the file actually present in the private bucket.
  */
 export async function computeStoredDemoSha256(storagePath: string): Promise<string> {
+  const r2 = demosBucket();
+  if (r2) {
+    const obj = await r2Call("DEMO_NOT_FOUND", () => readStream(r2, storagePath));
+    if (!obj) throw new PipelineError("DEMO_NOT_FOUND", "download failed (404)");
+    return sha256FromStream(obj.stream);
+  }
   const signedUrl = await createDemoSignedUrl(storagePath);
   const response = await fetch(signedUrl);
   if (!response.ok || !response.body) {
