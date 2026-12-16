@@ -110,7 +110,7 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   - Com `run_worker_first`, arquivos estáticos também passam pela trava.
   - Autoverificação pós-deploy: 10 caminhos × GET/POST sem prova precisam dar 404 e `/__staging` precisa dar 200
     sem script. Qualquer falha desliga o `workers.dev` pela API e falha o build.
-  - Testes: 34 (16 da trava do app, 12 do deploy, 6 da entrada externa e paridade).
+  - Testes: 35 (16 da trava do app, 13 do deploy, 6 da entrada externa e paridade). Sem o token de build, o deploy recusa antes de publicar.
 - **Critério para concluir a W1:** deploy pela entrada nova e job `staging-gate-check` com 0 falhas. Sem isso, o
   `workers.dev` continua desligado.
 

@@ -36,7 +36,7 @@ var CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let i = 0; i < 256; i += 1) {
     let c = i << 24;
-    for (let k = 0; k < 8; k += 1) c = c & 2147483648 ? c << 1 ^ 79764919 : c << 1;
+    for (let k = 0; k < 8; k += 1) c = c & 2147483648 ? (c << 1) ^ 79764919 : c << 1;
     t[i] = c >>> 0;
   }
   return t;
@@ -63,13 +63,13 @@ var BitReader = class {
       this.ensureByte();
       const remaining = 8 - this.bitOffset;
       if (bits >= remaining) {
-        result = result << remaining | this.curByte & (1 << remaining) - 1;
+        result = (result << remaining) | (this.curByte & ((1 << remaining) - 1));
         this.hasByte = false;
         this.bitOffset = 0;
         bits -= remaining;
       } else {
         const shift = remaining - bits;
-        result = result << bits | this.curByte >> shift & (1 << bits) - 1;
+        result = (result << bits) | ((this.curByte >> shift) & ((1 << bits) - 1));
         this.bitOffset += bits;
         bits = 0;
       }
@@ -130,7 +130,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
   }
   if (hi !== BLOCK_MAGIC_HI || lo !== BLOCK_MAGIC_LO) throw new Bunzip2Error("NOT_BZIP_DATA");
   const targetBlockCRC = reader.read(32) >>> 0;
-  stream.crc = (targetBlockCRC ^ (stream.crc << 1 | stream.crc >>> 31)) >>> 0;
+  stream.crc = (targetBlockCRC ^ ((stream.crc << 1) | (stream.crc >>> 31))) >>> 0;
   if (reader.read(1)) throw new Bunzip2Error("OBSOLETE_INPUT");
   const origPointer = reader.read(24);
   if (origPointer > dbufSize) throw new Bunzip2Error("DATA_ERROR");
@@ -138,10 +138,10 @@ function decodeBlock(reader, dbufSize, out, stream) {
   const symToByte = new Uint8Array(256);
   let symTotal = 0;
   for (let i = 0; i < 16; i += 1) {
-    if (t & 1 << 15 - i) {
+    if (t & (1 << (15 - i))) {
       const o = i * 16;
       const k = reader.read(16);
-      for (let j = 0; j < 16; j += 1) if (k & 1 << 15 - j) symToByte[symTotal++] = o + j;
+      for (let j = 0; j < 16; j += 1) if (k & (1 << (15 - j))) symToByte[symTotal++] = o + j;
     }
   }
   const groupCount = reader.read(3);
@@ -163,7 +163,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
     const temp = new Uint16Array(MAX_HUFCODE_BITS + 1);
     t = reader.read(5);
     for (let i = 0; i < symCount; i += 1) {
-      for (; ; ) {
+      for (;;) {
         if (t < 1 || t > MAX_HUFCODE_BITS) throw new Bunzip2Error("DATA_ERROR");
         if (!reader.read(1)) break;
         if (!reader.read(1)) t += 1;
@@ -182,7 +182,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
       limit: new Int32Array(MAX_HUFCODE_BITS + 2),
       base: new Int32Array(MAX_HUFCODE_BITS + 1),
       minLen,
-      maxLen
+      maxLen,
     };
     let pp = 0;
     for (let i = minLen; i <= maxLen; i += 1) {
@@ -214,7 +214,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
   const dbuf = new Uint32Array(dbufSize);
   symCount = 0;
   let group = groups[0];
-  for (; ; ) {
+  for (;;) {
     if (!symCount--) {
       symCount = GROUP_SIZE - 1;
       if (selector >= nSelectors) throw new Bunzip2Error("DATA_ERROR");
@@ -225,7 +225,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
     for (; ; i += 1) {
       if (i > group.maxLen) throw new Bunzip2Error("DATA_ERROR");
       if (j <= group.limit[i]) break;
-      j = j << 1 | reader.read(1);
+      j = (j << 1) | reader.read(1);
     }
     j -= group.base[i];
     if (j < 0 || j >= MAX_SYMBOLS) throw new Bunzip2Error("DATA_ERROR");
@@ -287,7 +287,7 @@ function decodeBlock(reader, dbufSize, out, stream) {
       outbyte = current;
     }
     while (copies--) {
-      crc = crc << 8 ^ CRC_TABLE[(crc >>> 24 ^ outbyte) & 255];
+      crc = (crc << 8) ^ CRC_TABLE[((crc >>> 24) ^ outbyte) & 255];
       out.byte(outbyte);
     }
     if (current !== previous) rle = 0;
@@ -320,11 +320,11 @@ async function bunzip2(input, options) {
 }
 
 // ../../../src/lib/steam/autoimport/bunzip2.worker.ts
-var DecodeTimeout = class extends Error {
-};
+var DecodeTimeout = class extends Error {};
 self.onmessage = async (event) => {
   const total = event.data.input.byteLength || 1;
-  const deadline = event.data.budgetMs !== void 0 ? performance.now() + event.data.budgetMs : Infinity;
+  const deadline =
+    event.data.budgetMs !== void 0 ? performance.now() + event.data.budgetMs : Infinity;
   self.postMessage({ type: "started" });
   try {
     const chunks = await bunzip2(new Uint8Array(event.data.input), {
@@ -333,16 +333,21 @@ self.onmessage = async (event) => {
         self.postMessage({ type: "progress", fraction: inputBytes / total });
         await yieldTask();
         if (performance.now() > deadline) throw new DecodeTimeout();
-      }
+      },
     });
     self.postMessage(
       { type: "done", chunks },
-      chunks.map((c) => c.buffer)
+      chunks.map((c) => c.buffer),
     );
   } catch (error) {
     self.postMessage({
       type: "error",
-      code: error instanceof DecodeTimeout ? "DECODE_TIMEOUT" : error instanceof Bunzip2Error ? error.code : "DATA_ERROR"
+      code:
+        error instanceof DecodeTimeout
+          ? "DECODE_TIMEOUT"
+          : error instanceof Bunzip2Error
+            ? error.code
+            : "DATA_ERROR",
     });
   }
 };

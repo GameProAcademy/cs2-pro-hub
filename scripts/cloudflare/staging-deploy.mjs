@@ -162,6 +162,9 @@ export async function selfCheck(
 
 export function main(root = process.cwd(), env = process.env, run = execFileSync) {
   if (env.CS2PRO_DEPLOY_TARGET !== "staging") throw new Error("CS2PRO_DEPLOY_TARGET_NOT_STAGING");
+  // The post-deploy self check needs the build token; refuse BEFORE deploying if it is not there.
+  if (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN)
+    throw new Error("SELF_CHECK_NO_API_CREDENTIALS");
   const configPath = findConfig(root);
   if (!configPath) throw new Error("WRANGLER_CONFIG_NOT_FOUND");
   const cfg = JSON.parse(readFileSync(configPath, "utf8"));

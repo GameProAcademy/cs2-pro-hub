@@ -29,7 +29,12 @@ function fixture(bundle: string, cfg: object = BASE) {
   writeFileSync(join(root, ".output/public/assets/app.js"), bundle);
   return root;
 }
-const env = { CS2PRO_DEPLOY_TARGET: "staging", CS2PRO_EXPECT_SUPABASE_REF: STAGING };
+const env = {
+  CS2PRO_DEPLOY_TARGET: "staging",
+  CS2PRO_EXPECT_SUPABASE_REF: STAGING,
+  CLOUDFLARE_ACCOUNT_ID: "acc",
+  CLOUDFLARE_API_TOKEN: "tok",
+};
 
 describe("staging deploy — config patch", () => {
   it("A: forces name, gate var, run_worker_first, keep_vars, workers.dev, no routes", () => {
@@ -158,6 +163,18 @@ describe("staging deploy — post-deploy self check", () => {
     const disable = calls.find((c) => c.url.endsWith("/scripts/cs2pro-web/subdomain"));
     expect(disable?.method).toBe("POST");
     expect(JSON.parse(disable!.body!)).toEqual({ enabled: false, previews_enabled: false });
+  });
+  it("N: without the build token nothing is deployed (refused before wrangler)", () => {
+    let ran = false;
+    const noToken = {
+      CS2PRO_DEPLOY_TARGET: "staging",
+      CS2PRO_EXPECT_SUPABASE_REF: STAGING,
+      CLOUDFLARE_ACCOUNT_ID: "acc",
+    };
+    expect(() => main(process.cwd(), noToken, () => (ran = true))).toThrow(
+      "SELF_CHECK_NO_API_CREDENTIALS",
+    );
+    expect(ran).toBe(false);
   });
   it("M: without API credentials the check refuses", async () => {
     await expect(selfCheck({}, fakeFetch(() => 404).f, noSleep)).rejects.toThrow(
