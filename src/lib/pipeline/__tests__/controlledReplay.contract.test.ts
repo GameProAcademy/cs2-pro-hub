@@ -43,7 +43,17 @@ describe("G.6-R.3 controlled replay contract", () => {
     );
     expect(copyBlock).toContain("assertDemoStoragePath(args.sourcePath");
     expect(copyBlock).toContain("assertDemoStoragePath(");
-    expect(copyBlock).toContain(".copy(args.sourcePath, args.destinationPath)");
+    // W3: the server-side copy goes through copyDemoObject (Supabase `.copy` in Lovable, verified R2
+    // copy on the Worker); both branches stay server-side and never delete the source.
+    expect(copyBlock).toContain("copyDemoObject(args.sourcePath, args.destinationPath");
+    const helper = storageSource.slice(
+      storageSource.indexOf("async function copyDemoObject"),
+      storageSource.indexOf("/** Copies an owned DEM"),
+    );
+    expect(helper).toContain(".copy(source, destination)");
+    expect(helper).toContain("copyObjectVerified(r2, source, destination)");
+    expect(helper).not.toContain(".remove(");
+    expect(helper).not.toContain("delete");
     expect(copyBlock).toContain("computeStoredDemoSha256(args.destinationPath)");
     expect(copyBlock).toContain("computeStoredDemoSha256(args.sourcePath)");
     expect(copyBlock).toContain("SOURCE_NOT_PRESERVED");
