@@ -95,12 +95,19 @@ Ações que só o dono pode fazer, necessárias antes da W6:
     04:18 e 04:19 UTC, isto é, a janela do teste. Nenhuma fora dela.
   - **Dados afetados:** o banco por trás é o `cs2pro` de staging, ainda sem usuários de produção conectados.
     O Lovable de produção não foi tocado.
-  - **Causa raiz (fato, lido no código):** no build nitro, `@lovable.dev/vite-tanstack-config` 2.28.0 usa o preset
-    `lovableFetchBundlePreset`. A entrada desse preset é `runtime/fetch-entry.mjs`, que chama
-    `useNitroApp().fetch(request)` direto. `src/server.ts`, onde a trava estava, não fica no caminho da
-    requisição. Os 16 testes unitários testavam `src/server.ts` isolado, por isso passaram.
-  - **Efeito colateral (fato):** `withSecurityHeaders` e `bindAttestationRuntimeSecrets` de `src/server.ts`
-    também não rodam nesse build. Isso precisa de paridade antes do corte (W6).
+  - **Causa raiz.**
+    - Fato, lido no código: no build nitro, `@lovable.dev/vite-tanstack-config` 2.28.0 usa o preset
+      `lovableFetchBundlePreset`. A entrada desse preset é `runtime/fetch-entry.mjs`, que chama
+      `useNitroApp().fetch(request)` só com a requisição. As bindings do Worker (`env`), entre elas
+      `STAGING_GATE`, não chegam ao app por esse caminho.
+    - Fato, observado: com `STAGING_GATE=on` na versão publicada, a trava se comportou como desligada.
+    - Hipótese, não verificada: há duas explicações possíveis. Ou `src/server.ts` não fica no caminho da
+      requisição, ou fica mas recebe `env` vazio e cai em `off`. Nos dois casos, a trava dentro do app não
+      serve.
+    - Os 16 testes unitários chamavam `src/server.ts` direto com `env` preenchido, por isso passaram.
+  - **Efeito colateral (hipótese, a verificar na W6):** `bindAttestationRuntimeSecrets` (lê as bindings) e
+    `withSecurityHeaders` podem não estar valendo nesse build. É preciso testar com requisição real antes do
+    corte.
 - **Correção (PR "W1 fix"):** a trava passa a ser a entrada mais externa do Worker.
   - `scripts/cloudflare/staging-gate.mjs` é a mesma lógica de `src/lib/stagingGate.ts`, em JS puro. Um teste de
     paridade exige decisão, status e corpo iguais.
