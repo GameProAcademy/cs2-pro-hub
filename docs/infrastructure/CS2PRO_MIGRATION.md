@@ -191,6 +191,52 @@ Ações que só o dono pode fazer, necessárias antes da W6:
 - **Critério para concluir a W2:** login real no staging contra o `cs2pro`. Pendente das ações 1 e 2; será
   medido na W6.
 
+### W2 — validação técnica da autenticação (16/12/2026, 07:20–08:06 UTC)
+
+- **Falha encontrada (auditoria somente leitura, 07:20 UTC).**
+  - Fato: as duas contas entravam e recebiam "conta inativa".
+  - Fato: o servidor do app lê `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`
+    (`src/integrations/supabase/client.server.ts:36–37`, `auth-middleware.ts:36–37`). O Worker só tinha as
+    variáveis `VITE_*`.
+  - Fato: `checkSignIn` falhava antes de chegar ao banco. Os edge logs mostram apenas chamadas do navegador e um
+    logout cerca de 1 s depois de cada login. `finishSignIn` trata qualquer falha como `blocked`
+    (`src/lib/security/postSignIn.ts:20–32`).
+  - Os dados das contas estavam iguais aos do Lovable.
+- **Correção (aprovada pelo dono, 07:28 UTC).**
+  - `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` adicionadas como texto no `cs2pro-web`. Os 7 secrets não foram
+    tocados e nenhum dado foi alterado.
+  - Workers Logs na configuração mínima: só console e exceções, `invocation_logs=false`,
+    `redact_query_string=true`, sem traces, Logpush ou Tail Worker. Custo esperado $0 (franquia do plano Paid).
+- **Evidência pós-correção (logins feitos pelo dono, 07:47 UTC):**
+
+  | Conta                   | Senha aceita (`/token` 200) | Lado servidor executado                                                | `last_login_at`                | Sessão até o logout                            | Hashes                       |
+  | ----------------------- | --------------------------- | ---------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------- | ---------------------------- |
+  | `teste@gamepro.academy` | 07:47:20                    | `profiles(email,status)`, `account_network_touch`, `account_ban_check` | 07:47:21.9 (antes 15/12 04:17) | 8 s, com chamadas `/auth/v1/user` do dashboard | iguais ao snapshot das 07:29 |
+  | `ia@gamepro.academy`    | 07:47:32                    | idem                                                                   | 07:47:33.7 (antes 12/12 02:00) | 22 s, idem                                     | iguais ao snapshot das 07:29 |
+  - Hashes de perfil (exceto `last_login_at` e `updated_at`), Auth (e-mail, senha, confirmação, ban,
+    metadados) e identities sem mudança.
+  - Os logouts têm o padrão de um logout manual entre as duas contas: sessão de vários segundos, com o dashboard
+    carregando. Não é o logout automático de 1 s visto antes da correção.
+
+- **Workers Logs.**
+  - Fato: config ativa e conferida pela API. 0 eventos do `cs2pro-web` nas 3 h analisadas, porque o caminho de
+    sucesso não escreve nada no console; a API de logs responde, com 252 eventos de outro Worker da conta.
+  - Fato: a varredura de vazamento (Bearer, JWT, `sb_secret_`, cookies, campo `password`) não encontrou nada.
+  - Fato: o PR #660 (`a119baeb`) fez o Workers Logs sobreviver ao deploy, mas o wrangler voltou
+    `redact_query_string` para `false`. O valor foi restaurado pela API e o PR #661 fixa o campo.
+- **Configuração do Auth do `cs2pro`.**
+  - Fato (`GET /auth/v1/settings`, 08:05 UTC): e-mail ligado, cadastro aberto, confirmação de e-mail exigida
+    (`mailer_autoconfirm:false`), nenhum provedor externo.
+  - Fato: o login funcionou sem token de captcha, então o Turnstile não está ativo no Auth do `cs2pro`. No
+    Lovable ele estava ativo. Isso é um gate de segurança para a W6.
+  - Sem evidência: Site URL, Redirect URLs e SMTP não aparecem na API pública e não há ferramenta de gestão do
+    Auth nesta sessão.
+  - O envio real de recuperação de senha para a conta de teste foi bloqueado pelo modo automático desta sessão,
+    por enviar e-mail. O teste de recuperação e de confirmação de e-mail precisa ser feito pelo dono, ou
+    autorizado explicitamente.
+- **Situação da W2:** login, sessão, dados e logs comprovados. Continuam pendentes com evidência: recuperação de
+  senha, confirmação de e-mail e SMTP; Site URL e Redirect URLs; Turnstile.
+
 ## Falta para o corte
 
 1. Demos novas no R2: transporte do upload (sem mudar a interface do `/upload`), download do worker, gravação das
