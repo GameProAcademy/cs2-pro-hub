@@ -184,6 +184,30 @@ describe("staging deploy — post-deploy self check", () => {
     );
     expect(ran).toBe(false);
   });
+  it("O: GET /robots.txt replaced by Cloudflare's managed text over the gate 404 is accepted", async () => {
+    const gateCsp = "default-src 'none'; style-src 'unsafe-inline'";
+    const managed = "# content signals\nUser-agent: *\nContent-Signal: search=yes\n";
+    const { f, calls } = fakeFetch(() => 404);
+    const wrapped = async (url: string, init: RequestInit = {}) =>
+      url.endsWith("/robots.txt") && (init.method ?? "GET") === "GET"
+        ? new Response(managed, { status: 200, headers: { "content-security-policy": gateCsp } })
+        : f(url, init);
+    await selfCheck(env, wrapped, noSleep);
+    expect(calls.some((c) => c.url.endsWith("/scripts/cs2pro-web/subdomain"))).toBe(false);
+  });
+  it("P: the app's own robots.txt (no gate CSP, or app content) is a failure", async () => {
+    const appRobots = "User-agent: Googlebot\nAllow: /\n";
+    for (const headers of [{}, { "content-security-policy": "default-src 'none'" }]) {
+      const { f } = fakeFetch(() => 404);
+      const wrapped = async (url: string, init: RequestInit = {}) =>
+        url.endsWith("/robots.txt") && (init.method ?? "GET") === "GET"
+          ? new Response(appRobots, { status: 200, headers })
+          : f(url, init);
+      await expect(selfCheck(env, wrapped, noSleep)).rejects.toThrow(
+        "SELF_CHECK_FAILED_WORKERS_DEV_DISABLED",
+      );
+    }
+  });
   it("M: without API credentials the check refuses", async () => {
     await expect(selfCheck({}, fakeFetch(() => 404).f, noSleep)).rejects.toThrow(
       "SELF_CHECK_NO_API_CREDENTIALS",

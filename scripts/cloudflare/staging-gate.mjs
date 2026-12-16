@@ -121,7 +121,7 @@ export async function evaluateStagingGate(request, rawEnv) {
         headers: {
           ...BASE_HEADERS,
           location: "/",
-          "set-cookie": `${STAGING_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${STAGING_COOKIE_MAX_AGE_SECONDS}; HttpOnly; Secure; SameSite=Strict`,
+          "set-cookie": `${STAGING_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${STAGING_COOKIE_MAX_AGE_SECONDS}; HttpOnly; Secure; SameSite=Lax`,
         },
       }),
     };
