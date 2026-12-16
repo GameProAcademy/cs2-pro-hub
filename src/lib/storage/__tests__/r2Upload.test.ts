@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { MAX_PART_ATTEMPTS, uploadDemoToR2, type R2UploadDeps } from "@/lib/pipeline/r2Upload";
@@ -16,8 +17,7 @@ import {
 } from "@/lib/pipeline/r2Upload.server";
 import { FakeR2 } from "./fakeR2";
 
-const sha = async (b: Uint8Array) =>
-  Buffer.from(await crypto.subtle.digest("SHA-256", b)).toString("hex");
+const sha = async (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
 const U = "5a6c7ea3-21af-42d3-85b7-0e80df30a0b0";
 const OTHER = "7a680ca4-dbb5-4506-9aea-ebcbdf5bf6e1";
@@ -25,7 +25,7 @@ const UP = "0f29a642-0589-43f1-8385-afb1555cf4aa";
 const PATH = `${U}/${UP}.dem`;
 const MAGIC = [0x50, 0x42, 0x44, 0x45, 0x4d, 0x53, 0x32, 0x00];
 
-function demo(size: number): Uint8Array {
+function demo(size: number): Uint8Array<ArrayBuffer> {
   const b = new Uint8Array(size);
   b.set(MAGIC, 0);
   for (let i = 8; i < size; i += 4096) b[i] = i % 251;

@@ -5,11 +5,9 @@
 import { describe, expect, it } from "vitest";
 
 // @ts-expect-error -- plain ESM module without type declarations
-import {
-  MAX_TTL_SECONDS,
-  ROUTES,
-  verifySignedRequest,
-} from "../../../../ops/r2-gateway/signed.mjs";
+import * as gateway from "../../../../ops/r2-gateway/signed.mjs";
+
+const { MAX_TTL_SECONDS, ROUTES, verifySignedRequest } = gateway;
 import { signedObjectUrl } from "../signedUrls.server";
 
 const STG = "a".repeat(40);
