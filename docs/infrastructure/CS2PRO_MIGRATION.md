@@ -83,6 +83,36 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   sessão).
 - **Critério para concluir:** requisição real ao staging sem prova → 404 e com prova → app. Pendente até haver
   deploy (W2).
+- **INCIDENTE — a trava do PR #654 não rodou no deploy real (16/12/2026).**
+  - **Fato:** o build `e3ae70d1` do Workers Builds (commit `3ad42efe`) publicou a versão `ed594fbd` do
+    `cs2pro-web` às 04:16:14 UTC, com `workers.dev` ligado.
+  - **Fato:** o teste HTTP real (job Railway `staging-gate-check`, 04:18:59–04:19:21 UTC) deu 16 aprovações e 107
+    falhas. `/login`, `/admin`, `/upload` e `/api/public/*` responderam 200 sem prova; `/__staging` respondeu o 404
+    do app.
+  - **Contenção (≈04:21 UTC):** `workers.dev` desligado pela API, sem rotas; variável de build
+    `CS2PRO_DEPLOY_TARGET` removida, para o script de deploy recusar novos deploys.
+  - **Exposição:** ≈5 min (04:16–04:21 UTC). O analytics do Worker registra 136 requisições, todas entre
+    04:18 e 04:19 UTC, isto é, a janela do teste. Nenhuma fora dela.
+  - **Dados afetados:** o banco por trás é o `cs2pro` de staging, ainda sem usuários de produção conectados.
+    O Lovable de produção não foi tocado.
+  - **Causa raiz (fato, lido no código):** no build nitro, `@lovable.dev/vite-tanstack-config` 2.28.0 usa o preset
+    `lovableFetchBundlePreset`. A entrada desse preset é `runtime/fetch-entry.mjs`, que chama
+    `useNitroApp().fetch(request)` direto. `src/server.ts`, onde a trava estava, não fica no caminho da
+    requisição. Os 16 testes unitários testavam `src/server.ts` isolado, por isso passaram.
+  - **Efeito colateral (fato):** `withSecurityHeaders` e `bindAttestationRuntimeSecrets` de `src/server.ts`
+    também não rodam nesse build. Isso precisa de paridade antes do corte (W6).
+- **Correção (PR "W1 fix"):** a trava passa a ser a entrada mais externa do Worker.
+  - `scripts/cloudflare/staging-gate.mjs` é a mesma lógica de `src/lib/stagingGate.ts`, em JS puro. Um teste de
+    paridade exige decisão, status e corpo iguais.
+  - `staging-gate-entry.mjs` importa o `index.mjs` do nitro e só o chama depois da trava. O deploy copia os dois
+    arquivos para `.output/server` e troca o `main`; o deploy recusa se o `main` do nitro não for `index.mjs`.
+  - No Worker de staging, trava ausente → 503, nunca o app. Exceção na trava → 503.
+  - Com `run_worker_first`, arquivos estáticos também passam pela trava.
+  - Autoverificação pós-deploy: 10 caminhos × GET/POST sem prova precisam dar 404 e `/__staging` precisa dar 200
+    sem script. Qualquer falha desliga o `workers.dev` pela API e falha o build.
+  - Testes: 34 (16 da trava do app, 12 do deploy, 6 da entrada externa e paridade).
+- **Critério para concluir a W1:** deploy pela entrada nova e job `staging-gate-check` com 0 falhas. Sem isso, o
+  `workers.dev` continua desligado.
 
 ### W2 — deploy do staging (16/12/2026, em andamento)
 
@@ -94,7 +124,8 @@ Ações que só o dono pode fazer, necessárias antes da W6:
      conexão não pode criar o token de build (403).
   2. Cadastrar o secret `SUPABASE_SERVICE_ROLE_KEY` no Worker.
   3. Incluir o redirect de staging no Auth do `cs2pro`.
-- **BLOQUEIO DE ARQUITETURA (16/12, 02:10 UTC):** a conta Cloudflare está no plano Free do Workers. A API
+- **Resolvido em 16/12 (≈04:10 UTC):** o dono contratou o Workers Paid; `limits.cpu_ms=30000` foi aceito.
+- **Histórico — BLOQUEIO DE ARQUITETURA (16/12, 02:10 UTC):** a conta Cloudflare está no plano Free do Workers. A API
   recusou `limits.cpu_ms` com o erro 100328 ("CPU limits are not supported for the Free plan"). No Free, cada
   requisição tem 10 ms de CPU e o script, 3 MB comprimidos. O app (SSR, consultas, SHA-256 de demos de
   centenas de MB) não cabe nisso. Hospedar o app no Workers exige o plano Workers Paid (US$ 5/mês), que

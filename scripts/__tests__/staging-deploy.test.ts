@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,8 @@ import {
   clientFiles,
   main,
   patchConfig,
+  selfCheck,
+  SELF_CHECK_PATHS,
 } from "../cloudflare/staging-deploy.mjs";
 
 const STAGING = "wnrqnkvuclvtfdkuuabs";
@@ -120,5 +122,46 @@ describe("staging deploy — main", () => {
   it("I: no wrangler.json -> refused", () => {
     const root = mkdtempSync(join(tmpdir(), "stg-"));
     expect(() => main(root, env, () => undefined)).toThrow("WRANGLER_CONFIG_NOT_FOUND");
+  });
+});
+
+describe("staging deploy — post-deploy self check", () => {
+  const env = { CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok" };
+  function fakeFetch(statusFor: (url: string, method: string) => number) {
+    const calls: Array<{ url: string; method: string; body?: string }> = [];
+    const f = async (url: string, init: RequestInit = {}) => {
+      const method = init.method ?? "GET";
+      calls.push({ url, method, body: init.body as string | undefined });
+      if (url.endsWith("/workers/subdomain"))
+        return Response.json({ result: { subdomain: "site-x" } });
+      if (url.endsWith("/workers/scripts/cs2pro-web/subdomain"))
+        return Response.json({ success: true });
+      if (url.endsWith("/__staging")) return new Response("<form method=post>", { status: 200 });
+      return new Response("Not found.", { status: statusFor(url, method) });
+    };
+    return { f, calls };
+  }
+  const noSleep = async () => undefined;
+  it("K: all paths 404 -> ok, nothing disabled", async () => {
+    const { f, calls } = fakeFetch(() => 404);
+    await selfCheck(env, f, noSleep);
+    expect(calls.filter((c) => c.url.includes("cs2pro-web.site-x.workers.dev")).length).toBe(
+      SELF_CHECK_PATHS.length * 2 + 1,
+    );
+    expect(calls.some((c) => c.url.endsWith("/scripts/cs2pro-web/subdomain"))).toBe(false);
+  });
+  it("L: one open path -> workers.dev disabled through the API and the deploy fails", async () => {
+    const { f, calls } = fakeFetch((url) => (url.endsWith("/robots.txt") ? 200 : 404));
+    await expect(selfCheck(env, f, noSleep)).rejects.toThrow(
+      "SELF_CHECK_FAILED_WORKERS_DEV_DISABLED",
+    );
+    const disable = calls.find((c) => c.url.endsWith("/scripts/cs2pro-web/subdomain"));
+    expect(disable?.method).toBe("POST");
+    expect(JSON.parse(disable!.body!)).toEqual({ enabled: false, previews_enabled: false });
+  });
+  it("M: without API credentials the check refuses", async () => {
+    await expect(selfCheck({}, fakeFetch(() => 404).f, noSleep)).rejects.toThrow(
+      "SELF_CHECK_NO_API_CREDENTIALS",
+    );
   });
 });

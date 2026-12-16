@@ -15,12 +15,40 @@
  * the staging gate in src/server.ts.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const WORKER_NAME = "cs2pro-web";
 export const LOVABLE_PROD_REF = "gafvvcsnotcczgktourw";
 export const CONFIG_CANDIDATES = [".output/server/wrangler.json", "dist/server/wrangler.json"];
+export const GATE_ENTRY = "staging-gate-entry.mjs";
+export const GATE_MODULE = "staging-gate.mjs";
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Paths that must answer 404 to a request WITHOUT the staging proof right after the deploy
+ * (pages, admin, API, server functions, static files). /__staging must serve only the form.
+ */
+export const SELF_CHECK_PATHS = [
+  "/",
+  "/login",
+  "/register",
+  "/upload",
+  "/admin",
+  "/api/public/pipeline-cron",
+  "/api/public/storage-transfer-r2",
+  "/_serverFn/x",
+  "/robots.txt",
+  "/favicon.ico",
+];
 
 export function findConfig(root) {
   for (const rel of CONFIG_CANDIDATES) {
@@ -81,6 +109,57 @@ export function checkSupabaseTarget(files, expectedRef) {
   return expectedHits;
 }
 
+/** Installs the gate entry next to nitro's index.mjs. */
+export function installGate(serverDir, sourceDir = HERE) {
+  if (!existsSync(join(serverDir, "index.mjs"))) throw new Error("NITRO_ENTRY_MISSING");
+  copyFileSync(join(sourceDir, GATE_MODULE), join(serverDir, GATE_MODULE));
+  copyFileSync(join(sourceDir, GATE_ENTRY), join(serverDir, GATE_ENTRY));
+}
+
+/**
+ * After the deploy: every SELF_CHECK_PATHS request without proof must be 404 and /__staging must
+ * be the bare form (200, no <script>). On any failure the workers.dev route is switched off
+ * through the API token Workers Builds provides, and the deploy fails.
+ */
+export async function selfCheck(
+  env,
+  fetchImpl = fetch,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+) {
+  const account = env.CLOUDFLARE_ACCOUNT_ID;
+  const token = env.CLOUDFLARE_API_TOKEN;
+  if (!account || !token) throw new Error("SELF_CHECK_NO_API_CREDENTIALS");
+  const api = `https://api.cloudflare.com/client/v4/accounts/${account}`;
+  const auth = { authorization: `Bearer ${token}` };
+  const sub = await (await fetchImpl(`${api}/workers/subdomain`, { headers: auth })).json();
+  const host = sub?.result?.subdomain;
+  if (!host) throw new Error("SELF_CHECK_NO_SUBDOMAIN");
+  const base = `https://${WORKER_NAME}.${host}.workers.dev`;
+  const failures = [];
+  await sleep(8000);
+  for (const path of SELF_CHECK_PATHS) {
+    for (const method of ["GET", "POST"]) {
+      const res = await fetchImpl(base + path, { method, redirect: "manual" });
+      if (res.status !== 404) failures.push(`${method} ${path} -> ${res.status}`);
+    }
+  }
+  const form = await fetchImpl(`${base}/__staging`, { redirect: "manual" });
+  const formBody = await form.text();
+  if (form.status !== 200 || /<script/i.test(formBody))
+    failures.push(`GET /__staging -> ${form.status}`);
+  if (failures.length) {
+    await fetchImpl(`${api}/workers/scripts/${WORKER_NAME}/subdomain`, {
+      method: "POST",
+      headers: { ...auth, "content-type": "application/json" },
+      body: JSON.stringify({ enabled: false, previews_enabled: false }),
+    });
+    throw new Error(`SELF_CHECK_FAILED_WORKERS_DEV_DISABLED ${failures.join("; ")}`);
+  }
+  console.log(
+    JSON.stringify({ event: "staging_self_check_ok", checked: SELF_CHECK_PATHS.length * 2 + 1 }),
+  );
+}
+
 export function main(root = process.cwd(), env = process.env, run = execFileSync) {
   if (env.CS2PRO_DEPLOY_TARGET !== "staging") throw new Error("CS2PRO_DEPLOY_TARGET_NOT_STAGING");
   const configPath = findConfig(root);
@@ -93,6 +172,7 @@ export function main(root = process.cwd(), env = process.env, run = execFileSync
     env.CS2PRO_EXPECT_SUPABASE_REF,
   );
   const patched = patchConfig(cfg);
+  installGate(serverDir);
   writeFileSync(configPath, JSON.stringify(patched, null, 2));
   console.log(
     JSON.stringify({
@@ -114,6 +194,7 @@ export function main(root = process.cwd(), env = process.env, run = execFileSync
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
   try {
     main();
+    await selfCheck(process.env);
   } catch (e) {
     console.error(`[staging-deploy] refused: ${e instanceof Error ? e.message : String(e)}`);
     process.exit(1);
