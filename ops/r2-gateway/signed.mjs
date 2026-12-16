@@ -7,10 +7,12 @@ export const ROUTES = {
   stg: {
     demos: { binding: "DEMOS_STG", method: "GET" },
     evidence: { binding: "EVIDENCE_STG", method: "PUT" },
+    media: { binding: "MEDIA_STG", method: "GET" },
   },
   prd: {
     demos: { binding: "DEMOS_PRD", method: "GET" },
     evidence: { binding: "EVIDENCE", method: "PUT" },
+    media: { binding: "MEDIA_PRD", method: "GET" },
   },
 };
 export const SECRET_NAMES = { stg: "SIGNING_KEY_STG", prd: "SIGNING_KEY_PRD" };
@@ -58,7 +60,7 @@ export function validObjectKey(key) {
  * {ok:false, status}. Never returns or logs the signature.
  */
 export async function verifySignedRequest(url, method, env, nowSeconds) {
-  const m = url.pathname.match(/^\/v2\/o\/(stg|prd)\/(demos|evidence)\/(.+)$/);
+  const m = url.pathname.match(/^\/v2\/o\/(stg|prd)\/(demos|evidence|media)\/(.+)$/);
   if (!m) return { ok: false, status: 404 };
   const [, kid, bucket, rawKey] = m;
   let key;

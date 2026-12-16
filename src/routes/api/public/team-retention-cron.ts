@@ -34,7 +34,8 @@ export const Route = createFileRoute("/api/public/team-retention-cron")({
         let removed = 0;
         let failed = 0;
         if (paths.length) {
-          const { error } = await db.storage.from("team-media").remove(paths);
+          const { compatRemove } = await import("@/lib/storage/storageCompat.server");
+          const { error } = await compatRemove(db, "team-media", paths);
           if (error) {
             failed = paths.length;
             for (const q of (queued ?? []) as Array<{ path: string; attempts: number }>)

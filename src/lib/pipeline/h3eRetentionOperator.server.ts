@@ -31,6 +31,15 @@ async function admin() {
 
 /** Size of one object read from the Storage API listing, or null when absent. */
 export async function storageObjectSize(bucket: string, path: string): Promise<number | null> {
+  // W3: on the Worker, demos live in R2. Legacy buckets (e.g. r5-forensic-staging) hold OLD demos,
+  // which are not migrated by the owner's rule: they are absent there, never looked up elsewhere.
+  const { objectBackend, r2Bucket } = await import("@/lib/storage/bindings.server");
+  if (objectBackend() === "r2") {
+    if (bucket !== DEMO_BUCKET) return null;
+    const { headObject } = await import("@/lib/storage/objectStore.server");
+    const info = await headObject(r2Bucket("DEMOS")!, path);
+    return info ? info.size : null;
+  }
   const db = await admin();
   const slash = path.lastIndexOf("/");
   const folder = path.slice(0, slash);
@@ -183,7 +192,8 @@ export async function runRetentionAction(
   if (size !== RETENTION_ORPHAN_SIZE)
     return { action, outcome: "REFUSED_ORPHAN_IDENTITY_CHANGED", size };
   const db = await admin();
-  const { error } = await db.storage.from(DEMO_BUCKET).remove([RETENTION_ORPHAN_PATH]);
+  const { compatRemove } = await import("@/lib/storage/storageCompat.server");
+  const { error } = await compatRemove(db, DEMO_BUCKET, [RETENTION_ORPHAN_PATH]);
   if (error) return { action, outcome: "FAILED:STORAGE_REMOVE" };
   const remaining = await storageObjectSize(DEMO_BUCKET, RETENTION_ORPHAN_PATH);
   return {

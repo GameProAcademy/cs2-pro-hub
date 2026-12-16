@@ -97,13 +97,19 @@ async function handleSigned(req, env, url) {
   if (!v.ok) return json(v.status, { error: v.reason === "expired" ? "expired" : "forbidden" });
   const bucket = env[v.route.binding];
   if (!bucket) return json(503, { error: "bucket_not_bound" });
-  if (v.bucket === "demos") {
+  if (v.bucket === "demos" || v.bucket === "media") {
     const obj = req.method === "HEAD" ? await bucket.head(v.key) : await bucket.get(v.key);
     if (!obj) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
+    const isMedia = v.bucket === "media";
+    const type = obj.httpMetadata?.contentType || "";
     const headers = new Headers({
-      "cache-control": "no-store",
-      "content-type": "application/octet-stream",
+      // Media: only the image types the app writes; private, short browser cache (URL expires anyway).
+      "cache-control": isMedia ? "private, max-age=300" : "no-store",
+      "content-type":
+        isMedia && /^image\/(webp|png|jpeg)$/.test(type) ? type : "application/octet-stream",
       "content-length": String(obj.size),
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; sandbox",
     });
     return new Response(req.method === "HEAD" ? null : obj.body, { status: 200, headers });
   }
