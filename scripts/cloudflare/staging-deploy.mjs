@@ -74,6 +74,16 @@ export function patchConfig(cfg) {
   delete out.route;
   delete out.env;
   out.vars = { ...(cfg.vars ?? {}), STAGING_GATE: "on" };
+  // Workers Logs, minimum config approved by the owner (16/12/2026): console logs and exceptions
+  // only; no invocation logs (no URLs/headers), query strings redacted, no traces, no Logpush.
+  out.observability = {
+    enabled: true,
+    head_sampling_rate: 1,
+    logs: { enabled: true, invocation_logs: false, head_sampling_rate: 1 },
+    traces: { enabled: false },
+  };
+  delete out.logpush;
+  delete out.tail_consumers;
   if (out.assets && typeof out.assets === "object") {
     out.assets = { ...out.assets, run_worker_first: true };
   }
