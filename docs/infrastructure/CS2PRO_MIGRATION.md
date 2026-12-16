@@ -1,0 +1,110 @@
+# Migração CS2 PRO: Lovable Cloud → Supabase `cs2pro` (estado em 16/12/2026, 01:30 UTC)
+
+> **Status: ENSAIO COMPLETO NO DESTINO REAL. O corte não foi feito**: o app em gamepro.network continua no
+> Lovable Cloud. O banco `cs2pro` tem os dados do export de 15/12 14:29 UTC e será recarregado com um export novo,
+> pelo mesmo runner, no momento do corte.
+
+## Peças
+
+| Peça                     | Onde                                                                           | Evidência                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rota de cópia e hand-off | `src/routes/api/public/storage-transfer-r2.ts`, `src/lib/r2Transfer.server.ts` | PR #651 (`0c734d8f`); migration `20261215230000` aplicada em produção com registro (md5 `8fd35047…`); 10 testes; publicação Lovable `4afcedbc` |
+| Runner                   | `ops/cs2pro-migration/` (Railway "GamePro Ops" → `cs2pro-migration`)           | PR #652 (`1bf27f62`); deploy `1afc8438`                                                                                                        |
+| Pós-restauração          | `ops/cs2pro-migration/post-restore.sql` (papel `postgres`)                     | executado com aprovação do dono em 16/12 ~00:55 UTC                                                                                            |
+| Gateway R2               | Worker `gamepro-r2-gateway`                                                    | tokens de escrita por prefixo (`SCOPED_TOKENS`), gerados dentro do banco do Lovable (só o SHA-256 saiu); etag `0fdd2a47…`                      |
+
+## Resultados
+
+| #   | Verificação                                                              | Resultado                                                                                                                                                                                                                                                                              |
+| --- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Export baixado do Storage do Lovable pela URL assinada                   | 24.241.587 bytes, SHA-256 `bd6336c3…3176` (igual ao arquivo enviado pelo dono) — PASS                                                                                                                                                                                                  |
+| M2  | Cópia cifrada (age) do export no R2                                      | `migration/lovable-export/20261215T224723Z/` — PASS                                                                                                                                                                                                                                    |
+| M3  | Restore no `cs2pro` (`gp_migrator`)                                      | 148 tabelas, 130.987 linhas idênticas tabela a tabela; 318 funções, 83 triggers, 236 policies, 415 índices, 146 tabelas com RLS, 178 FKs — `count_diff: []`, `object_diff: []` — PASS                                                                                                  |
+| M4  | Pós-restauração                                                          | 10/10 usuários e identidades; 10 perfis (sem duplicata); 65 FKs para `auth.users` validadas; trigger `on_auth_user_created`; 2 buckets + 5 policies; fila `demo_parse`; 0 objetos do `gp_migrator`, papel sem login nem associações; 0 funções `public` fora do dono `postgres` — PASS |
+| M5  | Isolamento entre duas contas de teste (JWT simulado, transação desfeita) | sem sessão: 0 linhas visíveis — mesmo comportamento da produção Lovable; com sessão válida: `full`, cada conta vê exatamente o seu (A: 1 perfil/4 uploads/4 jobs; B: 1/42/40) e 0 da outra; `authenticated` sem acesso a `auth.users` — PASS                                           |
+| M6  | Evidências RAW → R2 `cs2pro-raw-evidence`                                | 4.866/4.866 objetos, 628.352.474 bytes = origem; 0 erros; conferido também pela API do R2 (todas com SHA-256, nenhuma `.dem`, nenhuma fora do prefixo) — PASS                                                                                                                          |
+
+## Decisões e limites registrados
+
+- Sessões e refresh tokens do Auth **não** são migrados (o JWT e a chave de sessão do cliente mudam com o projeto):
+  todos os usuários entram de novo depois do corte.
+- `sandbox_exec` (papel interno do Lovable, 175 GRANTs) não existe no Supabase próprio; os GRANTs são removidos
+  no banco descartável antes do restore.
+- `DEFAULT PRIVILEGES FOR ROLE postgres` do export não são aplicados (o Supabase já os define; só o próprio
+  `postgres` pode alterá-los).
+- Demos passadas ficam no Lovable (decisão do dono, 15/12/2026). Avatars e team-media estavam vazios.
+- Cron jobs **não** foram criados no `cs2pro`: até o corte, gamepro.network ainda é o app do Lovable, e o cron
+  dispararia o pipeline de produção em duplicidade. Eles serão recriados no corte.
+
+## Plano de execução até o corte (registrado em 16/12/2026, 01:50 UTC)
+
+Estado de partida:
+
+- Worker `cs2pro-web` criado na conta Cloudflare do dono (placeholder 503, sem domínio). Os 5 segredos do dono
+  (`OPENROUTER_API_KEY`, `FACEIT_CLIENT_SECRET`, `FACEIT_DATA_API_KEY`, `STEAM_WEB_API_KEY`, `SENDER_API_TOKEN`)
+  estão lá como `secret_text`: foram cadastrados como Text e convertidos dentro da Cloudflare, sem o valor sair dela.
+- Workers Builds já enxerga este repositório (app GitHub da Cloudflare instalado na org): Bun, `vite build`.
+  O build usa nitro `cloudflare-module` (`@lovable.dev/vite-tanstack-config` 2.28.0), que gera
+  `.output/server/wrangler.json`. `bun install --frozen-lockfile` funciona fora do Lovable (o cache npm do lockfile
+  é público, como mostra o CI).
+- A URL e a chave pública do Supabase no navegador vêm de `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` no
+  build (`vite.config.ts`), com fallback para o projeto do Lovable: o build para o `cs2pro` só precisa das duas
+  variáveis de build.
+
+| Fase | Entrega                                                                                                                                                                                    | Prova exigida                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| W1   | Trava de staging em `src/server.ts`: com `STAGING_ACCESS_TOKEN` definido, toda requisição sem o cookie de acesso recebe 404 (a cópia com dados reais nunca fica aberta em `*.workers.dev`) | teste + requisição real sem/ com cookie                                                                  |
+| W2   | Workers Builds → `cs2pro-web` (branch de staging), variáveis de build e de runtime (`SUPABASE_URL`, chave de serviço do `cs2pro`, token Hostinger novo, tokens do parser lidos do Railway) | build verde; app abre com a trava; login de conta de teste                                               |
+| W3   | Demos no R2: upload multipart pelo Worker com binding R2 (mesma interface do `/upload`), URL de download curta assinada pelo app para o worker, exclusão pelo protocolo G.6 via binding    | upload real de demo de teste; `cleanupExpiredDemos` apagando do R2 com verificação de ausência           |
+| W4   | Worker do parser (Railway): download pela URL do app, gravação das evidências RAW no R2 (gateway, token com prefixo); app lê RAW do R2                                                     | parse ponta a ponta de uma demo de teste no `cs2pro`; paridade das métricas com a mesma demo na produção |
+| W5   | Instância de staging do worker do parser apontando para o `cs2pro` (dentro do uso incluído do Railway; sem custo novo)                                                                     | job processado de ponta a ponta                                                                          |
+| W6   | Testes: CI completo, segurança (RLS, rotas públicas, trava), funcionais (login, cadastro, recuperação, MFA, sessões, upload, processamento, Coach/OpenRouter, FACEIT, Steam, Sender)       | matriz PASS/FAIL com evidência                                                                           |
+| W7   | Corte: export novo → runner → `post-restore.sql` → cron/segredo do agendador → trava desligada → domínio `gamepro.network` no Worker → DNS na Hostinger                                    | checklist de rollback; Lovable intacto                                                                   |
+
+Ações que só o dono pode fazer, necessárias antes da W6:
+
+1. Supabase `cs2pro` → Authentication: SMTP (mesmo remetente da Hostinger), Site URL `https://gamepro.network`
+   e Redirect URLs (o domínio de produção e o de staging) — o conector não expõe a configuração do Auth.
+2. FACEIT e Steam: os redirects registrados são de `gamepro.network`; o login por eles só é testável depois do
+   corte, ou com um redirect extra de staging cadastrado pelo dono no portal da FACEIT.
+
+## Registro das fases
+
+### W1 — trava de staging (16/12/2026)
+
+- **Entrega:** PR #654. `src/lib/stagingGate.ts` mais o primeiro passo de `fetch` em `src/server.ts`, antes de
+  carregar o servidor do TanStack.
+  - Ativação só com `STAGING_GATE`, falha fechada.
+  - Header `x-staging-access` ou cookie `__Host-gp_staging`; token nunca em URL; só o SHA-256 no ambiente.
+- **Testes:** 16 unitários (12 caminhos × 7 métodos sem prova → 404, provas inválidas, cookie, formulário,
+  413, ordem no `server.ts`). Lint e tipos limpos. CI: web/lint/build, parser e contrato verdes; F553 em fila.
+- **Estado do Worker `cs2pro-web`:** placeholder 404 com `STAGING_GATE=on` e o hash do token de acesso.
+  `workers.dev` desligado. O token fica fora do repositório (`/home/claude/.secrets/staging-access.txt` na
+  sessão).
+- **Critério para concluir:** requisição real ao staging sem prova → 404 e com prova → app. Pendente até haver
+  deploy (W2).
+
+### W2 — deploy do staging (16/12/2026, em andamento)
+
+- **Entrega:** PR #655, `scripts/cloudflare/staging-deploy.mjs` (comando de deploy do Workers Builds). Recusa
+  deploy sem `CS2PRO_DEPLOY_TARGET=staging` e com bundle apontando para o Supabase do Lovable ou sem o ref de
+  staging. Força `STAGING_GATE=on`, `keep_vars` e `run_worker_first`. 9 testes.
+- **Ações do dono pedidas:**
+  1. Conectar o repositório ao `cs2pro-web` no painel, com os comandos e as 4 variáveis de build; esta
+     conexão não pode criar o token de build (403).
+  2. Cadastrar o secret `SUPABASE_SERVICE_ROLE_KEY` no Worker.
+  3. Incluir o redirect de staging no Auth do `cs2pro`.
+- **BLOQUEIO DE ARQUITETURA (16/12, 02:10 UTC):** a conta Cloudflare está no plano Free do Workers. A API
+  recusou `limits.cpu_ms` com o erro 100328 ("CPU limits are not supported for the Free plan"). No Free, cada
+  requisição tem 10 ms de CPU e o script, 3 MB comprimidos. O app (SSR, consultas, SHA-256 de demos de
+  centenas de MB) não cabe nisso. Hospedar o app no Workers exige o plano Workers Paid (US$ 5/mês), que
+  depende de aprovação do dono. Alternativa: hospedar no Railway (nitro `node-server`), dentro do uso incluído
+  do plano Hobby. W3 em diante aguardam essa decisão.
+
+## Falta para o corte
+
+1. Demos novas no R2: transporte do upload (sem mudar a interface do `/upload`), download do worker, gravação das
+   evidências RAW pelo worker, exclusão pelo protocolo de 6 h; e leitura das evidências RAW pelo app no R2.
+2. App no Cloudflare Workers (o build já usa o preset cloudflare do nitro), com os segredos fornecidos pelo dono.
+3. Corte: export novo → mesmo runner → pós-restauração → cron → DNS na Hostinger; Lovable intacto para rollback;
+   14 dias de monitoramento.
