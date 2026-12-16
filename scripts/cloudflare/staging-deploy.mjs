@@ -62,7 +62,10 @@ export function patchConfig(cfg) {
   if (!cfg || typeof cfg !== "object" || Array.isArray(cfg))
     throw new Error("WRANGLER_CONFIG_INVALID");
   if (typeof cfg.main !== "string" || !cfg.main) throw new Error("WRANGLER_MAIN_MISSING");
+  if (cfg.main !== "index.mjs") throw new Error("WRANGLER_MAIN_UNEXPECTED");
   const out = { ...cfg };
+  // The gate wraps nitro: our entry imports ./index.mjs and becomes the Worker main.
+  out.main = GATE_ENTRY;
   out.name = WORKER_NAME;
   out.workers_dev = true;
   out.preview_urls = false;

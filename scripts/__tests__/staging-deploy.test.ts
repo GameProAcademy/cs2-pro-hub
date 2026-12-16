@@ -53,6 +53,10 @@ describe("staging deploy — config patch", () => {
       assets: { directory: "../public", binding: "ASSETS", run_worker_first: true },
     });
     expect(p.routes).toBeUndefined();
+    expect(p.main).toBe("staging-gate-entry.mjs");
+  });
+  it("J: an unexpected nitro main is refused (the wrapper must wrap index.mjs)", () => {
+    expect(() => patchConfig({ ...BASE, main: "other.mjs" })).toThrow("WRANGLER_MAIN_UNEXPECTED");
   });
   it("B: a config without a module entry is refused", () => {
     expect(() => patchConfig({})).toThrow("WRANGLER_MAIN_MISSING");
@@ -120,9 +124,13 @@ describe("staging deploy — main", () => {
     const cfg = JSON.parse(readFileSync(join(root, ".output/server/wrangler.json"), "utf8"));
     expect(cfg).toMatchObject({
       name: "cs2pro-web",
+      main: "staging-gate-entry.mjs",
       vars: { STAGING_GATE: "on" },
       assets: { run_worker_first: true },
     });
+    const entry = readFileSync(join(root, ".output/server/staging-gate-entry.mjs"), "utf8");
+    expect(entry).toContain('import app from "./index.mjs"');
+    expect(existsSync(join(root, ".output/server/staging-gate.mjs"))).toBe(true);
   });
   it("I: no wrangler.json -> refused", () => {
     const root = mkdtempSync(join(tmpdir(), "stg-"));

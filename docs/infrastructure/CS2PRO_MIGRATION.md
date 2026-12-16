@@ -118,6 +118,15 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   - Autoverificação pós-deploy: 10 caminhos × GET/POST sem prova precisam dar 404 e `/__staging` precisa dar 200
     sem script. Qualquer falha desliga o `workers.dev` pela API e falha o build.
   - Testes: 35 (16 da trava do app, 13 do deploy, 6 da entrada externa e paridade). Sem o token de build, o deploy recusa antes de publicar.
+- **Segundo deploy, build `3caa48ae` (commit `2b672950`, PR #656):**
+  - Fato: a autoverificação pegou o app aberto (`/login`, `/admin`, `/upload` → 200 sem prova), desligou o
+    `workers.dev` pela API e falhou o build. A versão `6c4ae6f3` ficou publicada, sem rota pública.
+  - Causa (fato, lida no diff): a troca do `main` em `patchConfig` não entrou no PR #656. A substituição
+    automática não achou o texto, que o Prettier tinha quebrado em duas linhas. O teste que exigia o `main` novo
+    também não entrou. Os arquivos da trava foram enviados, mas o Worker continuou entrando pelo `index.mjs`.
+  - Exposição: só a janela da autoverificação, de cerca de 10 a 20 s.
+  - Correção (PR "W1 main"): `main` → `staging-gate-entry.mjs`, recusa de `main` inesperado e testes A, H e J
+    exigindo isso. São 36 testes.
 - **Critério para concluir a W1:** deploy pela entrada nova e job `staging-gate-check` com 0 falhas. Sem isso, o
   `workers.dev` continua desligado.
 
