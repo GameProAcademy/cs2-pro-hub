@@ -70,7 +70,8 @@ describe("Missão 3 · F14 — team dashboard and G3 explanation", () => {
     expect(dash).toContain("url={team.logoUrl}");
     expect(read("src/components/team/TeamRoster.tsx")).toContain("url={m.avatarUrl}");
     const core = read("src/lib/team/teamCore.functions.ts");
-    expect(core).toContain("createSignedUrl(path, 600)");
+    // W3: signed server-side through the Storage/R2 switch (Supabase in Lovable, R2 on the Worker).
+    expect(core).toContain("compatSignedUrl(admin, bucket, path, 600)");
     const view = core.slice(
       core.indexOf("export interface TeamMemberView"),
       core.indexOf("export const getMyTeam = createServerFn"),

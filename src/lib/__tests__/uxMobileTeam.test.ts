@@ -152,8 +152,8 @@ describe("UX 1.1 — players' nick and photo always shown to the team", () => {
   it("one server helper: canonical nick, own avatar file only, signed 10 min", () => {
     expect(ident).toContain('import { canonicalNick } from "@/lib/playerNick";');
     expect(ident).toContain("if (a?.avatar_url && a.avatar_url === ownAvatarPath(id)) {");
-    expect(ident).toContain('.from("avatars")');
-    expect(ident).toContain(".createSignedUrl(a.avatar_url, 600)");
+    // W3: signed through the Storage/R2 switch (Supabase in Lovable, R2 on the Worker), 10 min.
+    expect(ident).toContain('compatSignedUrl(admin, "avatars", a.avatar_url, 600)');
     // only nick and photo URL leave the helper
     expect(ident).toMatch(
       /export interface PlayerIdentity \{[^}]*nickname: string;[^}]*avatarUrl: string \| null;\s*\}/,

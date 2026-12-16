@@ -451,9 +451,10 @@ export const listMyTryouts = createServerFn({ method: "GET" })
       ((data ?? []) as Array<Record<string, unknown>>).map(async (r) => {
         const t = r["team"] as { name: string; slug: string; logo_path: string | null } | null;
         const signed = t?.logo_path
-          ? await (supabaseAdmin as Db).storage
-              .from("team-media")
-              .createSignedUrl(t.logo_path, 600)
+          ? await (
+              await import("@/lib/storage/storageCompat.server")
+            )
+              .compatSignedUrl(supabaseAdmin as Db, "team-media", t.logo_path, 600)
               .catch(() => null)
           : null;
         return {

@@ -900,9 +900,12 @@ export async function finalizeRawArtifact(
     if (artifact.root_digest !== input.rootDigest) {
       throw new PipelineError("PARSER_INVALID_RESPONSE", "READY RAW artifact is immutable");
     }
-    const { data: storedManifest, error: storedManifestError } = await db.storage
-      .from("cs2-raw-evidence")
-      .download(artifact.manifest_storage_path);
+    const { compatDownload } = await import("@/lib/storage/storageCompat.server");
+    const { data: storedManifest, error: storedManifestError } = await compatDownload(
+      db,
+      "cs2-raw-evidence",
+      artifact.manifest_storage_path,
+    );
     const submitted = {
       ...input.manifest,
       audit_status: deriveRawArtifactAuditStatus(input.manifest),

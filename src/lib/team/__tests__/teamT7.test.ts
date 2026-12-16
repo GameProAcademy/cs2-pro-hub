@@ -48,7 +48,8 @@ describe("Times T7 — retention after dissolution", () => {
 
   it("media route reuses the scheduler auth and returns counts only", () => {
     expect(ROUTE).toContain("authenticatePipelineCronRequest(request)");
-    expect(ROUTE).toContain('storage.from("team-media").remove(paths)');
+    // W3: removal goes through the Storage/R2 switch (Supabase in Lovable, R2 on the Worker).
+    expect(ROUTE).toContain('compatRemove(db, "team-media", paths)');
     expect(ROUTE).not.toMatch(/path[s]?\s*[:,]\s*paths\b.*Response/);
     expect(ROUTE).toMatch(/Response\.json\(\{\s*ok/);
   });

@@ -938,9 +938,12 @@ export async function verifyRawArtifact(args: {
   if (rawArtifactSha256(stableRawArtifactJson(summaries)) !== artifact.root_digest) {
     throw new PipelineError("PARSER_INVALID_RESPONSE", "RAW root digest mismatch");
   }
-  const { data: manifestBlob, error: manifestError } = await supabaseAdmin.storage
-    .from(RAW_BUCKET)
-    .download(artifact.manifest_storage_path);
+  const { compatDownload } = await import("@/lib/storage/storageCompat.server");
+  const { data: manifestBlob, error: manifestError } = await compatDownload(
+    supabaseAdmin,
+    RAW_BUCKET,
+    artifact.manifest_storage_path,
+  );
   if (manifestError || !manifestBlob)
     throw new PipelineError("PARSER_INVALID_RESPONSE", "RAW manifest unavailable");
   const manifest = JSON.parse(await manifestBlob.text()) as Record<string, unknown>;
@@ -1015,9 +1018,7 @@ export async function verifyRawArtifact(args: {
     prefix: expectedPrefix,
     chunks,
     download: async (path) => {
-      const { data, error: downloadError } = await supabaseAdmin.storage
-        .from(RAW_BUCKET)
-        .download(path);
+      const { data, error: downloadError } = await compatDownload(supabaseAdmin, RAW_BUCKET, path);
       if (downloadError || !data)
         throw new PipelineError("PARSER_INVALID_RESPONSE", "RAW physical chunk unavailable");
       return data;

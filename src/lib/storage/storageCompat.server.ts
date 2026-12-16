@@ -95,6 +95,19 @@ export async function compatUploadImage(
   }
 }
 
+/** Downloads one object as a Blob (RAW manifests/chunks are small). R2: any mapped bucket. */
+export async function compatDownload(db: Db, bucket: string, path: string): Promise<Result<Blob>> {
+  const loc = r2(bucket);
+  if (!loc) return db.storage.from(bucket).download(path);
+  try {
+    const obj = await loc.b.get(`${loc.prefix}${path}`);
+    if (!obj) return fail("Object not found");
+    return { data: new Blob([await obj.arrayBuffer()]), error: null };
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "DOWNLOAD_FAILED");
+  }
+}
+
 export async function compatRemove(
   db: Db,
   bucket: string,

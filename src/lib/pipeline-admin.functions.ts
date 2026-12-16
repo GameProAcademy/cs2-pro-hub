@@ -118,9 +118,12 @@ export const getAdminRawAuditForensics = createServerFn({ method: "GET" })
     if (artifact.status !== "ready" || artifact.raw_status !== "ready")
       throw new Error(UNAVAILABLE);
 
-    const { data: blob, error: blobError } = await supabaseAdmin.storage
-      .from("cs2-raw-evidence")
-      .download(artifact.manifest_storage_path);
+    const { compatDownload } = await import("@/lib/storage/storageCompat.server");
+    const { data: blob, error: blobError } = await compatDownload(
+      supabaseAdmin,
+      "cs2-raw-evidence",
+      artifact.manifest_storage_path,
+    );
     if (blobError || !blob) throw new Error(UNAVAILABLE);
 
     let manifest: Record<string, unknown>;
