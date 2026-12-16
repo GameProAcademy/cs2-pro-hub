@@ -151,11 +151,13 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   - `Lax` envia o cookie só em navegação GET de topo; POST, iframe e `fetch` de outro site continuam sem
     cookie. `HttpOnly`, `Secure` e o prefixo `__Host-` continuam.
   - O teste real é repetido depois do deploy, esperando `SameSite=Lax`.
+  - **Resultado:** build `f2f2cf1f` publicou a versão `750ba22b`, com a autoverificação `staging_self_check_ok`
+    (21/21). O job `staging-gate-check` às 06:05 UTC deu **pass=107 fail=0**, com cookie `SameSite=Lax`.
   - O roteiro do teste fica na variável `CHECK_SCRIPT` do serviço. O token fica em `STAGING_TOKEN` e nunca é
     impresso.
   - Endereço do staging: `https://cs2pro-web.site-f51.workers.dev`. `workers.dev` ligado desde 05:31 UTC.
 
-### W2 — deploy do staging (16/12/2026, em andamento)
+### W2 — deploy do staging (16/12/2026)
 
 - **Entrega:** PR #655, `scripts/cloudflare/staging-deploy.mjs` (comando de deploy do Workers Builds). Recusa
   deploy sem `CS2PRO_DEPLOY_TARGET=staging` e com bundle apontando para o Supabase do Lovable ou sem o ref de
@@ -172,6 +174,22 @@ Ações que só o dono pode fazer, necessárias antes da W6:
   centenas de MB) não cabe nisso. Hospedar o app no Workers exige o plano Workers Paid (US$ 5/mês), que
   depende de aprovação do dono. Alternativa: hospedar no Railway (nitro `node-server`), dentro do uso incluído
   do plano Hobby. W3 em diante aguardam essa decisão.
+- **Estado em 16/12, 06:10 UTC.**
+  - Workers Builds ligado ao `main` (trigger `0af66724…`), com as 4 variáveis de build.
+  - Deploy automático com autoverificação. Versão `750ba22b`, `workers.dev` ligado e protegido pela trava (W1).
+  - Variáveis de runtime de staging, definidas por mim e sem segredo: `APP_URL`, `PUBLIC_APP_URL`,
+    `APP_ALLOWED_ORIGINS`, `FACEIT_OAUTH_REDIRECT_URI` (`/faceit/callback`), `STEAM_OPENID_REALM` e
+    `STEAM_OPENID_RETURN_URL` (`/api/public/integrations/steam/callback`). Sem elas, a volta da Steam iria
+    para o padrão de produção, `gamepro.network`.
+- **Ações do dono (pendentes):**
+  1. Supabase `cs2pro` → Authentication → URL Configuration: incluir
+     `https://cs2pro-web.site-f51.workers.dev/**` em Redirect URLs. O Site URL só muda no corte (W7).
+  2. FACEIT App Studio: incluir o redirect `https://cs2pro-web.site-f51.workers.dev/faceit/callback` e
+     informar o `FACEIT_CLIENT_ID` como variável do Worker (o client secret já está cadastrado).
+  3. O token de acesso ao staging fica na variável `STAGING_TOKEN` do serviço `staging-gate-check` (Railway
+     GamePro Ops). Abra `/__staging` e cole o token; o cookie vale 12 h.
+- **Critério para concluir a W2:** login real no staging contra o `cs2pro`. Pendente das ações 1 e 2; será
+  medido na W6.
 
 ## Falta para o corte
 
