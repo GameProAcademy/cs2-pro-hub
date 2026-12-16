@@ -15,6 +15,26 @@ import {
 } from "@/lib/pipeline.functions";
 import { isSha256Hex, sha256HexFromBlob } from "@/lib/pipeline/sha256";
 import { uploadDemoResumably, type ResumableUploadOptions } from "@/lib/pipeline/resumableUpload";
+import { uploadDemoToR2 } from "@/lib/pipeline/r2Upload";
+import {
+  demoUploadAbort,
+  demoUploadComplete,
+  demoUploadPart,
+  demoUploadStart,
+  getDemoTransport,
+} from "@/lib/pipeline/r2Upload.functions";
+
+/** W3: chunked R2 upload on the Worker, TUS to Supabase Storage in Lovable (asked once per load). */
+let transportPromise: Promise<"r2-multipart" | "supabase-tus"> | null = null;
+function demoTransport() {
+  transportPromise ??= getDemoTransport()
+    .then((r) => r.transport)
+    .catch(() => {
+      transportPromise = null;
+      return "supabase-tus" as const;
+    });
+  return transportPromise;
+}
 
 export type ClientUploadError =
   | "DEMO_TOO_LARGE"
@@ -83,6 +103,23 @@ const submitDemoDependencies: SubmitDemoDependencies = {
   hash: sha256Hex,
   create: createDemoUpload,
   upload: async (file, storagePath, options) => {
+    if ((await demoTransport()) === "r2-multipart") {
+      try {
+        await uploadDemoToR2(file, storagePath, options, {
+          start: demoUploadStart,
+          part: demoUploadPart,
+          complete: demoUploadComplete,
+          abort: demoUploadAbort,
+          sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message === "INVALID_DEMO_FORMAT") {
+          throw new DemoUploadError("INVALID_DEMO_FORMAT", "server_magic_check");
+        }
+        throw error;
+      }
+      return;
+    }
     await uploadDemoResumably(file, storagePath, options);
   },
   enqueue: enqueueDemoJob,
