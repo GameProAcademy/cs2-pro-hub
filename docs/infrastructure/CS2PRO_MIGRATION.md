@@ -36,6 +36,38 @@
 - Cron jobs **não** foram criados no `cs2pro`: até o corte, gamepro.network ainda é o app do Lovable, e o cron
   dispararia o pipeline de produção em duplicidade. Eles serão recriados no corte.
 
+## Plano de execução até o corte (registrado em 16/12/2026, 01:50 UTC)
+
+Estado de partida:
+
+- Worker `cs2pro-web` criado na conta Cloudflare do dono (placeholder 503, sem domínio). Os 5 segredos do dono
+  (`OPENROUTER_API_KEY`, `FACEIT_CLIENT_SECRET`, `FACEIT_DATA_API_KEY`, `STEAM_WEB_API_KEY`, `SENDER_API_TOKEN`)
+  estão lá como `secret_text`: foram cadastrados como Text e convertidos dentro da Cloudflare, sem o valor sair dela.
+- Workers Builds já enxerga este repositório (app GitHub da Cloudflare instalado na org): Bun, `vite build`.
+  O build usa nitro `cloudflare-module` (`@lovable.dev/vite-tanstack-config` 2.28.0), que gera
+  `.output/server/wrangler.json`. `bun install --frozen-lockfile` funciona fora do Lovable (o cache npm do lockfile
+  é público, como mostra o CI).
+- A URL e a chave pública do Supabase no navegador vêm de `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` no
+  build (`vite.config.ts`), com fallback para o projeto do Lovable: o build para o `cs2pro` só precisa das duas
+  variáveis de build.
+
+| Fase | Entrega                                                                                                                                                                                    | Prova exigida                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| W1   | Trava de staging em `src/server.ts`: com `STAGING_ACCESS_TOKEN` definido, toda requisição sem o cookie de acesso recebe 404 (a cópia com dados reais nunca fica aberta em `*.workers.dev`) | teste + requisição real sem/ com cookie                                                                  |
+| W2   | Workers Builds → `cs2pro-web` (branch de staging), variáveis de build e de runtime (`SUPABASE_URL`, chave de serviço do `cs2pro`, token Hostinger novo, tokens do parser lidos do Railway) | build verde; app abre com a trava; login de conta de teste                                               |
+| W3   | Demos no R2: upload multipart pelo Worker com binding R2 (mesma interface do `/upload`), URL de download curta assinada pelo app para o worker, exclusão pelo protocolo G.6 via binding    | upload real de demo de teste; `cleanupExpiredDemos` apagando do R2 com verificação de ausência           |
+| W4   | Worker do parser (Railway): download pela URL do app, gravação das evidências RAW no R2 (gateway, token com prefixo); app lê RAW do R2                                                     | parse ponta a ponta de uma demo de teste no `cs2pro`; paridade das métricas com a mesma demo na produção |
+| W5   | Instância de staging do worker do parser apontando para o `cs2pro` (dentro do uso incluído do Railway; sem custo novo)                                                                     | job processado de ponta a ponta                                                                          |
+| W6   | Testes: CI completo, segurança (RLS, rotas públicas, trava), funcionais (login, cadastro, recuperação, MFA, sessões, upload, processamento, Coach/OpenRouter, FACEIT, Steam, Sender)       | matriz PASS/FAIL com evidência                                                                           |
+| W7   | Corte: export novo → runner → `post-restore.sql` → cron/segredo do agendador → trava desligada → domínio `gamepro.network` no Worker → DNS na Hostinger                                    | checklist de rollback; Lovable intacto                                                                   |
+
+Ações que só o dono pode fazer, necessárias antes da W6:
+
+1. Supabase `cs2pro` → Authentication: SMTP (mesmo remetente da Hostinger), Site URL `https://gamepro.network`
+   e Redirect URLs (o domínio de produção e o de staging) — o conector não expõe a configuração do Auth.
+2. FACEIT e Steam: os redirects registrados são de `gamepro.network`; o login por eles só é testável depois do
+   corte, ou com um redirect extra de staging cadastrado pelo dono no portal da FACEIT.
+
 ## Falta para o corte
 
 1. Demos novas no R2: transporte do upload (sem mudar a interface do `/upload`), download do worker, gravação das
