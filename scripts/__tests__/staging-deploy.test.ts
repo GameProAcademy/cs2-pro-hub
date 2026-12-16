@@ -62,6 +62,12 @@ describe("staging deploy — config patch", () => {
       traces: { enabled: false },
     });
     expect(p.logpush).toBeUndefined();
+    expect(p.r2_buckets).toEqual([
+      { binding: "DEMOS", bucket_name: "cs2pro-demos-staging" },
+      { binding: "MEDIA", bucket_name: "cs2pro-media-staging" },
+      { binding: "EVIDENCE", bucket_name: "cs2pro-raw-evidence-staging" },
+    ]);
+    for (const b of p.r2_buckets) expect(b.bucket_name).toMatch(/-staging$/);
     expect(p.tail_consumers).toBeUndefined();
   });
   it("J: an unexpected nitro main is refused (the wrapper must wrap index.mjs)", () => {

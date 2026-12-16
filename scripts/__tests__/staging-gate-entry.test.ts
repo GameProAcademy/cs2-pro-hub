@@ -73,6 +73,7 @@ describe("outer Worker entry (wraps nitro)", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.env).toBe(ON);
     expect(calls[0]!.ctx).toBe(ctx);
+    expect((globalThis as Record<string, unknown>)["__CS2PRO_BINDINGS__"]).toBe(ON);
   });
   it("D: cookie from the unlock form opens the app; the form itself never reaches the app", async () => {
     const { app, calls } = fakeApp();
