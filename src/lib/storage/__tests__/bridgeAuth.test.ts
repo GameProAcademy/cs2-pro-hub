@@ -21,23 +21,23 @@ const req = (auth?: string) =>
 afterEach(() => vi.unstubAllEnvs());
 
 describe("bridge worker authentication", () => {
-  it("plain secret keeps working (production unchanged)", () => {
+  it("plain secret keeps working (production unchanged)", async () => {
     vi.stubEnv("DEMO_PIPELINE_BRIDGE_SECRET", SECRET);
-    expect(authenticateDurableWorker(req(`Bearer ${SECRET}`))).toBeNull();
-    expect(authenticateDurableWorker(req(`Bearer ${SECRET}x`))?.status).toBe(401);
+    expect(await authenticateDurableWorker(req(`Bearer ${SECRET}`))).toBeNull();
+    expect((await authenticateDurableWorker(req(`Bearer ${SECRET}x`)))?.status).toBe(401);
   });
-  it("hash-only configuration accepts the secret whose SHA-256 matches", () => {
+  it("hash-only configuration accepts the secret whose SHA-256 matches", async () => {
     vi.stubEnv("DEMO_PIPELINE_BRIDGE_SECRET", "");
     vi.stubEnv("DEMO_PIPELINE_BRIDGE_SECRET_SHA256", HASH.toUpperCase());
-    expect(authenticateDurableWorker(req(`Bearer ${SECRET}`))).toBeNull();
-    expect(authenticateDurableWorker(req(`Bearer ${HASH}`))?.status).toBe(401);
-    expect(authenticateDurableWorker(req()))?.toBeTruthy();
+    expect(await authenticateDurableWorker(req(`Bearer ${SECRET}`))).toBeNull();
+    expect((await authenticateDurableWorker(req(`Bearer ${HASH}`)))?.status).toBe(401);
+    expect(await authenticateDurableWorker(req())).toBeTruthy();
   });
-  it("nothing or a malformed hash configured -> every request refused", () => {
+  it("nothing or a malformed hash configured -> every request refused", async () => {
     expect(expectedBridgeDigest({})).toBeNull();
     expect(expectedBridgeDigest({ DEMO_PIPELINE_BRIDGE_SECRET_SHA256: "abc" })).toBeNull();
     vi.stubEnv("DEMO_PIPELINE_BRIDGE_SECRET", "");
     vi.stubEnv("DEMO_PIPELINE_BRIDGE_SECRET_SHA256", "zz");
-    expect(authenticateDurableWorker(req(`Bearer ${SECRET}`))?.status).toBe(401);
+    expect((await authenticateDurableWorker(req(`Bearer ${SECRET}`)))?.status).toBe(401);
   });
 });

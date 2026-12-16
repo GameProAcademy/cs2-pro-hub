@@ -86,7 +86,7 @@ export const Route = createFileRoute("/api/public/pipeline-worker/$action")({
   server: {
     handlers: {
       POST: async ({ request, params }) => {
-        const unauthorized = authenticateDurableWorker(request);
+        const unauthorized = await authenticateDurableWorker(request);
         if (unauthorized) return unauthorized;
         if (params.action === "complete") return handleCompleteRequest(request);
         try {

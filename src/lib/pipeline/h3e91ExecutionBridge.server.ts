@@ -62,7 +62,7 @@ export const h3e91ExecutionEvent = base
 
 /** Authenticated, bounded transport. Only the database generates event time and digest. */
 export async function handleH3E91ExecutionBridge(request: Request): Promise<Response> {
-  const unauthorized = authenticateDurableWorker(request);
+  const unauthorized = await authenticateDurableWorker(request);
   if (unauthorized) return unauthorized;
 
   const declared = Number(request.headers.get("content-length") ?? "0");
