@@ -4,7 +4,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
-import { verifyTurnstileToken } from "@/lib/security/turnstile.server";
+import {
+  TURNSTILE_ALLOWED_HOSTNAMES,
+  turnstileAllowedHostnames,
+  verifyTurnstileToken,
+} from "@/lib/security/turnstile.server";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const reply = (body: unknown, status = 200) =>
@@ -61,6 +65,45 @@ describe("verifyTurnstileToken", () => {
     expect(src).toContain('"https://challenges.cloudflare.com/turnstile/v0/siteverify"');
     for (const f of ["src/components/security/Turnstile.tsx", "src/routes/login.tsx"])
       expect(read(f)).not.toMatch(/TURNSTILE_SECRET_KEY/);
+  });
+});
+
+describe("allowed hostnames per environment", () => {
+  it("defaults to production and accepts a valid staging override", () => {
+    expect(turnstileAllowedHostnames(undefined)).toEqual(TURNSTILE_ALLOWED_HOSTNAMES);
+    expect(turnstileAllowedHostnames("  ")).toEqual(TURNSTILE_ALLOWED_HOSTNAMES);
+    expect(turnstileAllowedHostnames("cs2pro-web.site-f51.workers.dev")).toEqual([
+      "cs2pro-web.site-f51.workers.dev",
+    ]);
+    expect(turnstileAllowedHostnames("A.example.com, b.example.com")).toEqual([
+      "a.example.com",
+      "b.example.com",
+    ]);
+  });
+  it("a malformed override fails closed to the production list", () => {
+    for (const bad of ["*", "evil", "https://x.com", "a..com", "x.com,", "x.com, *.y.com"])
+      expect(turnstileAllowedHostnames(bad), bad).toEqual(
+        bad === "x.com," ? ["x.com"] : TURNSTILE_ALLOWED_HOSTNAMES,
+      );
+  });
+  it("a staging token is refused by production and accepted where it was configured", async () => {
+    const staging = { ...ok, hostname: "cs2pro-web.site-f51.workers.dev" };
+    const args = { token: "tok", action: "account_support" };
+    const base = { secret: "s", timeoutMs: 50 };
+    expect(
+      await verifyTurnstileToken(args, {
+        ...base,
+        fetchImpl: reply(staging) as unknown as typeof fetch,
+        allowedHostnames: TURNSTILE_ALLOWED_HOSTNAMES,
+      }),
+    ).toEqual({ ok: false, reason: "invalid" });
+    expect(
+      await verifyTurnstileToken(args, {
+        ...base,
+        fetchImpl: reply(staging) as unknown as typeof fetch,
+        allowedHostnames: ["cs2pro-web.site-f51.workers.dev"],
+      }),
+    ).toEqual({ ok: true, mode: "verified" });
   });
 });
 
