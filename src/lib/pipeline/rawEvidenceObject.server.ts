@@ -19,9 +19,8 @@ export async function downloadRawEvidenceChunk(
   )
     throw new PipelineError("PARSER_INVALID_RESPONSE", "invalid RAW chunk metadata");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.storage
-    .from(RAW_EVIDENCE_BUCKET)
-    .download(storagePath);
+  const { compatDownload } = await import("@/lib/storage/storageCompat.server");
+  const { data, error } = await compatDownload(supabaseAdmin, RAW_EVIDENCE_BUCKET, storagePath);
   if (error || !data)
     throw new PipelineError("PERSISTENCE_ERROR", error?.message ?? "raw object unavailable");
   if (data.size !== expectedBytes)

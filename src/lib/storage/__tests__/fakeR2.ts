@@ -90,6 +90,19 @@ export class FakeR2 implements R2BucketLike {
     return this.info(key, stored);
   }
 
+  async list(options?: { prefix?: string; cursor?: string; limit?: number }) {
+    const limit = options?.limit ?? 1000;
+    const keys = [...this.objects.keys()].filter((k) => k.startsWith(options?.prefix ?? "")).sort();
+    const start = options?.cursor ? Number(options.cursor) : 0;
+    const slice = keys.slice(start, start + limit);
+    const truncated = start + limit < keys.length;
+    return {
+      objects: await Promise.all(slice.map(async (k) => (await this.head(k))!)),
+      truncated,
+      ...(truncated ? { cursor: String(start + limit) } : {}),
+    };
+  }
+
   async delete(keys: string | string[]): Promise<void> {
     if (this.deleteIsNoop) return;
     for (const k of Array.isArray(keys) ? keys : [keys]) this.objects.delete(k);

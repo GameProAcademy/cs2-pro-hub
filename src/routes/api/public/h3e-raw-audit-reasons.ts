@@ -42,9 +42,12 @@ async function readRoundDiagnostics(
     return { error: "ROUND_SECTIONS_TOO_LARGE", chunks: chunks.length };
   for (const chunk of chunks) {
     if (chunk.status !== "verified") return { error: "ROUND_SECTIONS_NOT_VERIFIED" };
-    const { data, error: downloadError } = await db.storage
-      .from("cs2-raw-evidence")
-      .download(chunk.storage_path);
+    const { compatDownload } = await import("@/lib/storage/storageCompat.server");
+    const { data, error: downloadError } = await compatDownload(
+      db,
+      "cs2-raw-evidence",
+      chunk.storage_path,
+    );
     if (downloadError || !data) return { error: "ROUND_SECTIONS_UNAVAILABLE" };
     const bytes = new Uint8Array(await data.arrayBuffer());
     if (bytes.byteLength !== chunk.byte_size || rawArtifactBytesSha256(bytes) !== chunk.sha256)
@@ -90,9 +93,12 @@ export async function handleH3ERawAuditReasons(request: Request): Promise<Respon
         { headers },
       );
     }
-    const { data: blob, error: blobError } = await supabaseAdmin.storage
-      .from("cs2-raw-evidence")
-      .download(artifact.manifest_storage_path);
+    const { compatDownload } = await import("@/lib/storage/storageCompat.server");
+    const { data: blob, error: blobError } = await compatDownload(
+      supabaseAdmin,
+      "cs2-raw-evidence",
+      artifact.manifest_storage_path,
+    );
     if (blobError || !blob)
       return Response.json({ error: "MANIFEST_UNAVAILABLE" }, { status: 503, headers });
     const manifest = JSON.parse(await blob.text()) as Record<string, unknown>;

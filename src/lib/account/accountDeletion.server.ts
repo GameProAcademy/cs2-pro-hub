@@ -13,6 +13,10 @@
 type Db = any;
 
 async function removePrefix(db: Db, bucket: string, prefix: string): Promise<number> {
+  // W3: on the Worker the account's objects live in R2 (same layout).
+  const { compatRemovePrefixR2 } = await import("@/lib/storage/storageCompat.server");
+  const r2Removed = await compatRemovePrefixR2(bucket, prefix);
+  if (r2Removed !== null) return r2Removed;
   let removed = 0;
   // list recursively (folders come back as entries without metadata)
   const walk = async (path: string): Promise<string[]> => {

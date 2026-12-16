@@ -36,6 +36,10 @@ async function createDemoSignedUrlForBucketObject(
   bucketId: string,
   storagePath: string,
 ): Promise<string> {
+  // W3: the R5 forensic staging object is an OLD demo, which is not migrated (owner's rule): on the
+  // Worker it does not exist, so the flow reports it missing instead of looking anywhere else.
+  const { objectBackend } = await import("@/lib/storage/bindings.server");
+  if (objectBackend() === "r2") throw new Error("R5_DEM_OBJECT_MISSING");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.storage
     .from(bucketId)

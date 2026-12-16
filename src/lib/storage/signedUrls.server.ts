@@ -13,7 +13,7 @@
 import { PipelineError } from "@/lib/pipeline/errors";
 import { assertObjectKey } from "./objectStore.server";
 
-export type SignedBucket = "demos" | "evidence";
+export type SignedBucket = "demos" | "evidence" | "media";
 export type SignedMethod = "GET" | "PUT";
 
 export const MAX_SIGNED_URL_TTL_SECONDS = 15 * 60;
@@ -83,6 +83,9 @@ export async function signedObjectUrl(
   deps: { config?: SignedUrlConfig; now?: number } = {},
 ): Promise<string> {
   assertObjectKey(input.key);
+  if (input.bucket === "media" && input.method !== "GET") {
+    throw new PipelineError("PARSER_CONFIG_ERROR", "MEDIA_URL_READ_ONLY");
+  }
   if (input.bucket === "demos" && input.method !== "GET") {
     throw new PipelineError("PARSER_CONFIG_ERROR", "DEMO_URL_READ_ONLY");
   }

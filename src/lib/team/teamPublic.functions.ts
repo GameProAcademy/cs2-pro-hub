@@ -55,7 +55,8 @@ export type PublicTeamResult = { state: "OK"; team: PublicTeam } | { state: "NOT
 
 async function signed(db: Db, path: string | null): Promise<string | null> {
   if (!path) return null;
-  const { data } = await db.storage.from("team-media").createSignedUrl(path, SIGNED_URL_SECONDS);
+  const { compatSignedUrl } = await import("@/lib/storage/storageCompat.server");
+  const { data } = await compatSignedUrl(db, "team-media", path, SIGNED_URL_SECONDS);
   return (data?.signedUrl as string | undefined) ?? null;
 }
 
@@ -221,9 +222,18 @@ export const uploadTeamMedia = createServerFn({ method: "POST" })
       return { ok: false, error: "TEAM_BAD_MEDIA" };
     const path = `${data.teamId}/${data.kind}-${Date.now()}.${EXT[mime]}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: upErr } = await (supabaseAdmin as Db).storage
-      .from("team-media")
-      .upload(path, bytes, { contentType: mime, upsert: false });
+    const { compatRemove, compatUploadImage } = await import("@/lib/storage/storageCompat.server");
+    const { error: upErr } = await compatUploadImage(
+      supabaseAdmin as Db,
+      "team-media",
+      path,
+      bytes,
+      {
+        contentType: mime,
+        upsert: false,
+        maxBytes: MEDIA_LIMITS[data.kind],
+      },
+    );
     if (upErr) return { ok: false, error: "TEAM_UNKNOWN" };
     const { error } = await db.rpc("set_team_media", {
       _team_id: data.teamId,
@@ -231,7 +241,7 @@ export const uploadTeamMedia = createServerFn({ method: "POST" })
       _banner_path: data.kind === "banner" ? path : null,
     });
     if (error) {
-      await (supabaseAdmin as Db).storage.from("team-media").remove([path]);
+      await compatRemove(supabaseAdmin as Db, "team-media", [path]);
       return { ok: false, error: teamErrorCode(error) };
     }
     return { ok: true, data: { path } };
@@ -260,10 +270,8 @@ export const removeTeamMedia = createServerFn({ method: "POST" })
     if (typeof old === "string" && old.startsWith(`${data.teamId}/${data.kind}-`)) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       // best effort: a leftover file is private and unreferenced
-      await (supabaseAdmin as Db).storage
-        .from("team-media")
-        .remove([old])
-        .catch(() => null);
+      const { compatRemove } = await import("@/lib/storage/storageCompat.server");
+      await compatRemove(supabaseAdmin as Db, "team-media", [old]).catch(() => null);
     }
     return { ok: true, data: { removed: typeof old === "string" } };
   });

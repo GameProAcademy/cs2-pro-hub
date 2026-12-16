@@ -11,6 +11,38 @@
  * signed URL. Signed URLs are generated on demand for rendering.
  */
 import { supabase } from "@/integrations/supabase/client";
+import {
+  getMediaBackend,
+  removeMyAvatar,
+  signAvatarUrl,
+  uploadMyAvatar,
+} from "@/lib/media.functions";
+
+/**
+ * W3: on the Worker the avatar lives in R2 and every operation goes through server functions; in
+ * Lovable the original Supabase Storage calls below run unchanged. Asked once per page load.
+ */
+let backendPromise: Promise<"r2" | "supabase"> | null = null;
+function mediaBackend(): Promise<"r2" | "supabase"> {
+  backendPromise ??= getMediaBackend()
+    .then((r) => r.backend)
+    .catch(() => {
+      backendPromise = null;
+      return "supabase" as const;
+    });
+  return backendPromise;
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return blob.arrayBuffer().then((buf) => {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  });
+}
 
 export const AVATAR_BUCKET = "avatars";
 export const AVATAR_MAX_BYTES = 200 * 1024;
@@ -79,6 +111,12 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
   const blob = await prepareAvatar(file);
   const path = avatarPathFor(userId);
 
+  if ((await mediaBackend()) === "r2") {
+    const r = await uploadMyAvatar({ data: { dataBase64: await blobToBase64(blob) } });
+    if (!r.ok || r.path !== path) throw new Error(r.error ?? "AVATAR_FAILED");
+    return path;
+  }
+
   const { error: uploadError } = await supabase.storage
     .from(AVATAR_BUCKET)
     .upload(path, blob, { upsert: true, contentType: "image/webp" });
@@ -92,6 +130,11 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
 
 /** Removes the avatar file and clears the reference on the profile. */
 export async function removeAvatar(userId: string) {
+  if ((await mediaBackend()) === "r2") {
+    const r = await removeMyAvatar();
+    if (!r.ok) throw new Error("AVATAR_FAILED");
+    return;
+  }
   await supabase.storage.from(AVATAR_BUCKET).remove([avatarPathFor(userId)]);
   const { error } = await supabase.from("profiles").update({ avatar_url: null }).eq("id", userId);
   if (error) throw new Error("AVATAR_FAILED");
@@ -104,6 +147,9 @@ export async function removeAvatar(userId: string) {
 export async function resolveAvatarUrl(value: string | null | undefined) {
   if (!value) return null;
   if (/^https?:\/\//i.test(value)) return value;
+  if ((await mediaBackend()) === "r2") {
+    return (await signAvatarUrl({ data: { path: value } }).catch(() => ({ url: null }))).url;
+  }
   const { data, error } = await supabase.storage
     .from(AVATAR_BUCKET)
     .createSignedUrl(value, 60 * 60);

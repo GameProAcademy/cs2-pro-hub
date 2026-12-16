@@ -76,6 +76,26 @@ export async function uploadDemoResumably(
   storagePath: string,
   options: ResumableUploadOptions = {},
 ): Promise<void> {
+  // W3: on the Worker (R2 bindings) the same call uploads in parts straight into R2; in Lovable the
+  // TUS upload below runs unchanged. The /upload flow (client.ts, protected) is untouched.
+  const { getDemoTransport } = await import("@/lib/pipeline/r2Upload.functions");
+  const transport = await getDemoTransport()
+    .then((r) => r.transport)
+    .catch(() => "supabase-tus" as const);
+  if (transport === "r2-multipart") {
+    const [{ uploadDemoToR2 }, fns] = await Promise.all([
+      import("@/lib/pipeline/r2Upload"),
+      import("@/lib/pipeline/r2Upload.functions"),
+    ]);
+    await uploadDemoToR2(file, storagePath, options, {
+      start: fns.demoUploadStart,
+      part: fns.demoUploadPart,
+      complete: fns.demoUploadComplete,
+      abort: fns.demoUploadAbort,
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    });
+    return;
+  }
   const baseUrl = import.meta.env["VITE_SUPABASE_URL"];
   if (!baseUrl) throw new Error("STORAGE_ERROR: VITE_SUPABASE_URL is missing");
   if (options.signal?.aborted) throw new DOMException("Upload aborted", "AbortError");

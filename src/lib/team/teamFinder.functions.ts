@@ -426,8 +426,11 @@ export const listFinderTeams = createServerFn({ method: "GET" })
         const starters = ms.filter((m) => m["roster_type"] === "starter").length;
         const media = async (path: unknown) =>
           typeof path === "string" && path
-            ? ((await admin.storage.from("team-media").createSignedUrl(path, 600)).data
-                ?.signedUrl ?? null)
+            ? ((
+                await (
+                  await import("@/lib/storage/storageCompat.server")
+                ).compatSignedUrl(admin, "team-media", path, 600)
+              ).data?.signedUrl ?? null)
             : null;
         const [logo, banner] = await Promise.all([media(t["logo_path"]), media(t["banner_path"])]);
         return {
@@ -549,10 +552,13 @@ export const listMyApplications = createServerFn({ method: "GET" })
     await Promise.all(
       [...t.values()].map(async (x) => {
         if (!x.logo_path) return;
-        const signed = await (supabaseAdmin as Db).storage
-          .from("team-media")
-          .createSignedUrl(x.logo_path, 600)
-          .catch(() => null);
+        const { compatSignedUrl } = await import("@/lib/storage/storageCompat.server");
+        const signed = await compatSignedUrl(
+          supabaseAdmin as Db,
+          "team-media",
+          x.logo_path,
+          600,
+        ).catch(() => null);
         const url = signed?.data?.signedUrl;
         if (url) logos.set(x.id, url);
       }),

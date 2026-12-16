@@ -47,10 +47,8 @@ export async function loadPlayerIdentities(
       const a = account.get(id);
       let avatarUrl: string | null = null;
       if (a?.avatar_url && a.avatar_url === ownAvatarPath(id)) {
-        const signed = await admin.storage
-          .from("avatars")
-          .createSignedUrl(a.avatar_url, 600)
-          .catch(() => null);
+        const { compatSignedUrl } = await import("@/lib/storage/storageCompat.server");
+        const signed = await compatSignedUrl(admin, "avatars", a.avatar_url, 600).catch(() => null);
         avatarUrl = signed?.data?.signedUrl ?? null;
       }
       out.set(id, {

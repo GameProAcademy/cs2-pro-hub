@@ -320,7 +320,11 @@ async function teamMedia(
   const sign = async (bucket: string, path: string) =>
     /^https?:\/\//i.test(path)
       ? path
-      : ((await admin.storage.from(bucket).createSignedUrl(path, 600)).data?.signedUrl ?? null);
+      : ((
+          await (
+            await import("@/lib/storage/storageCompat.server")
+          ).compatSignedUrl(admin, bucket, path, 600)
+        ).data?.signedUrl ?? null);
   const [{ data: rows }, logo, banner] = await Promise.all([
     userIds.length
       ? admin.from("profiles").select("id, avatar_url").in("id", userIds)
