@@ -68,6 +68,39 @@ Ações que só o dono pode fazer, necessárias antes da W6:
 2. FACEIT e Steam: os redirects registrados são de `gamepro.network`; o login por eles só é testável depois do
    corte, ou com um redirect extra de staging cadastrado pelo dono no portal da FACEIT.
 
+## Registro das fases
+
+### W1 — trava de staging (16/12/2026)
+
+- **Entrega:** PR #654. `src/lib/stagingGate.ts` mais o primeiro passo de `fetch` em `src/server.ts`, antes de
+  carregar o servidor do TanStack.
+  - Ativação só com `STAGING_GATE`, falha fechada.
+  - Header `x-staging-access` ou cookie `__Host-gp_staging`; token nunca em URL; só o SHA-256 no ambiente.
+- **Testes:** 16 unitários (12 caminhos × 7 métodos sem prova → 404, provas inválidas, cookie, formulário,
+  413, ordem no `server.ts`). Lint e tipos limpos. CI: web/lint/build, parser e contrato verdes; F553 em fila.
+- **Estado do Worker `cs2pro-web`:** placeholder 404 com `STAGING_GATE=on` e o hash do token de acesso.
+  `workers.dev` desligado. O token fica fora do repositório (`/home/claude/.secrets/staging-access.txt` na
+  sessão).
+- **Critério para concluir:** requisição real ao staging sem prova → 404 e com prova → app. Pendente até haver
+  deploy (W2).
+
+### W2 — deploy do staging (16/12/2026, em andamento)
+
+- **Entrega:** PR #655, `scripts/cloudflare/staging-deploy.mjs` (comando de deploy do Workers Builds). Recusa
+  deploy sem `CS2PRO_DEPLOY_TARGET=staging` e com bundle apontando para o Supabase do Lovable ou sem o ref de
+  staging. Força `STAGING_GATE=on`, `keep_vars` e `run_worker_first`. 9 testes.
+- **Ações do dono pedidas:**
+  1. Conectar o repositório ao `cs2pro-web` no painel, com os comandos e as 4 variáveis de build; esta
+     conexão não pode criar o token de build (403).
+  2. Cadastrar o secret `SUPABASE_SERVICE_ROLE_KEY` no Worker.
+  3. Incluir o redirect de staging no Auth do `cs2pro`.
+- **BLOQUEIO DE ARQUITETURA (16/12, 02:10 UTC):** a conta Cloudflare está no plano Free do Workers. A API
+  recusou `limits.cpu_ms` com o erro 100328 ("CPU limits are not supported for the Free plan"). No Free, cada
+  requisição tem 10 ms de CPU e o script, 3 MB comprimidos. O app (SSR, consultas, SHA-256 de demos de
+  centenas de MB) não cabe nisso. Hospedar o app no Workers exige o plano Workers Paid (US$ 5/mês), que
+  depende de aprovação do dono. Alternativa: hospedar no Railway (nitro `node-server`), dentro do uso incluído
+  do plano Hobby. W3 em diante aguardam essa decisão.
+
 ## Falta para o corte
 
 1. Demos novas no R2: transporte do upload (sem mudar a interface do `/upload`), download do worker, gravação das
