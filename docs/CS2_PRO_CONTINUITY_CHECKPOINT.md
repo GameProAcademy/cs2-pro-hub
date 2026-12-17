@@ -311,6 +311,22 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> Atualização 2026-12-17 05:25 UTC (migração CS2 PRO, W3→W7 — corte BLOQUEADO):
+>
+> - **W3:** 3 demos reais processadas no staging (204 MB, 385,6 MB, dust2). A verificação da exclusão real após 6 h está agendada para 10:45 UTC. Até lá vale a **Regra Zero**: sem merge e sem mudança na retenção ou nos objetos.
+> - **Correções já no `main`:** #675 (prazos do upload), #676 (datas dos cards), #677 (trava com vários digests), #678 (fome da limpeza e reprocesso sem o original).
+> - **Aguardando merge após 10:45:**
+>   - #679 (falhas da W3);
+>   - #680 (11 tarefas agendadas; scripts não aplicados);
+>   - #681 (REVOKE em funções de gatilho; já aplicado no `cs2pro`);
+>   - #682 (auditoria W6/W7);
+>   - #683 (eventos de recusa do agendador);
+>   - #684 ("Parser indisponível": monitor por evidência do banco; não aplicado);
+>   - #685 (corte/rollback).
+> - **Backup:** `cs2pro` incluído no `db-backup` diário, com restauração real provada (186 tabelas, 138.504 linhas). Lacuna: o R2 não tem backup.
+> - **Dependências do dono:** plano pago do Supabase de produção; confirmar que as chaves externas do staging não são as de produção; cliente FACEIT de produção; modelos de e-mail; decidir o _bucket lock_ das evidências RAW.
+> - Detalhes: `docs/infrastructure/CS2PRO_W6_W7_AUDIT.md`, `CS2PRO_CUTOVER.md`, `CS2PRO_SCHEDULED_TASKS.md`, `CS2PRO_MIGRATION.md`.
+
 > Atualização 2026-12-14 (Server Parser 2.0, EM PRODUÇÃO):
 >
 > - Motor B (#636, `d8d76880`) servindo no Railway `5808f41e`; re-pins R5.8.33 (#637) e R5.8.34 (#639) aplicados; attestation `496f75a2` VERIFIED.
