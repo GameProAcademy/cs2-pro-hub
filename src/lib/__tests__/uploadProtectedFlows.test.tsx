@@ -101,10 +101,13 @@ export const AUTHORIZED_CHANGES: Record<string, string> = {
  *   demo was uploaded and the total time. DemoIngestPanel.tsx gains <JobTimesSummary> under the
  *   attempt line (layout otherwise unchanged); pipeline.functions.ts adds `uploadedAt` and
  *   `jobCreatedAt` to DemoJobView. No protected message, modal phase or processing step changed.
+ * - 2026-12-17, "corrija as falhas" (W3 real tests): reprocessing checks the original file before
+ *   reserving a new attempt (DEMO_SOURCE_UNAVAILABLE) and the card then shows the existing
+ *   "send the file again" state instead of a generic retry error. No copy added or changed.
  */
 export const AUTHORIZED_FILE_CHANGES: Record<string, string> = {
-  "src/components/pipeline/DemoIngestPanel.tsx": "2026-12-16",
-  "src/lib/pipeline.functions.ts": "2026-12-16",
+  "src/components/pipeline/DemoIngestPanel.tsx": "2026-12-17",
+  "src/lib/pipeline.functions.ts": "2026-12-17",
 };
 
 const sha = (algo: "sha1" | "sha256", input: string | Buffer) =>

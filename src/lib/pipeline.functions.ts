@@ -606,6 +606,13 @@ export const reprocessDemoWithCurrentParser = createServerFn({ method: "POST" })
     const { assertDemoContentNotQuarantined } = await import("@/lib/pipeline/quarantine.server");
     await assertDemoContentNotQuarantined(supabaseAdmin, job.demo_sha256);
 
+    // W3: verify the original BEFORE reserving the new attempt. A demo already deleted (or one
+    // stored before the move to R2) used to leave a pending reservation behind and a generic
+    // "try again" that could never succeed.
+    const { demoExists } = await import("@/lib/pipeline/storage.server");
+    const source = await demoExists(job.storage_path);
+    if (!source || source.size !== job.file_size) throw new Error("DEMO_SOURCE_UNAVAILABLE");
+
     const { data: upload } = await context.supabase
       .from("uploads")
       .select("id, file_name")

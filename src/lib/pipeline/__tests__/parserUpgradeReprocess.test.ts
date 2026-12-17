@@ -115,6 +115,24 @@ describe("wiring: nothing requeues an older-parser job in place", () => {
     expect(body).not.toContain("requeue_demo_job_after_attachment");
   });
 
+  it("W3: the original file is checked BEFORE the reservation (no dangling pending upload)", () => {
+    const start = pipeline.indexOf("export const reprocessDemoWithCurrentParser");
+    const body = pipeline.slice(start, pipeline.indexOf("export const cancelMyDemoJob"));
+    const check = body.indexOf("demoExists(job.storage_path)");
+    const refuse = body.indexOf('throw new Error("DEMO_SOURCE_UNAVAILABLE")');
+    const reserve = body.indexOf('"reserve_demo_parser_upgrade_attempt"');
+    expect(check).toBeGreaterThan(0);
+    expect(refuse).toBeGreaterThan(check);
+    expect(reserve).toBeGreaterThan(refuse);
+    expect(body).toContain("source.size !== job.file_size");
+  });
+
+  it("W3: a missing original turns the card into the existing re-upload state", () => {
+    expect(panel).toContain('reprocess.error.message.includes("DEMO_SOURCE_UNAVAILABLE")');
+    expect(panel).toContain("!reprocessSourceGone(job.jobId)");
+    expect(panel).toContain('identityActionFor(job) === "reupload_required" ||');
+  });
+
   it("a re-upload of an older-parser processed demo starts the new attempt", () => {
     const start = pipeline.indexOf("export const createDemoUpload");
     const body = pipeline.slice(start, pipeline.indexOf("export const enqueueDemoJob"));
