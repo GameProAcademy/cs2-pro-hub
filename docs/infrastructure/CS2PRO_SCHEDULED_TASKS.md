@@ -12,7 +12,7 @@ O `cs2pro` tinha **0** tarefas, porque a cópia do esquema não inclui o schema 
 | --- | --------------------------- | ------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | 1   | `cs2-demo-pipeline`         | a cada minuto | HTTP `POST /api/public/pipeline-cron` (60 s)          | reconcilia a fila durável, recupera jobs presos, fecha uploads abandonados, **apaga .dem após a retenção (6 h)**, sincronização FACEIT/Steam automática | APIs FACEIT e Steam (leitura); R2 (exclusão de demos) | **ativa** como `cs2-demo-pipeline-staging` (URL de staging + token da trava) desde 17/12 00:55 UTC |
 | 2   | `notification-retention`    | 03:17 diário  | `notification_retention_run(5000, 20)`                | apaga notificações vencidas                                                                                                                             | não                                                   | ativar depois da verificação de 6 h                                                                |
-| 3   | `notification-campaigns`    | a cada minuto | `CALL notification_campaign_run(200, 10)`             | entrega campanhas administrativas (notificações no app)                                                                                                 | não, mas atinge usuários reais                        | **não ativar em staging**                                                                          |
+| 3   | `notification-campaigns`    | a cada minuto | `CALL notification_campaign_run(200, 10)`             | entrega campanhas administrativas (só notificação no app: sem e-mail, sem HTTP)                                                                         | não, mas atinge usuários reais                        | **não ativar em staging**                                                                          |
 | 4   | `team-retention`            | hora:23       | `team_retention_run(50)`                              | retenção de dados de times arquivados                                                                                                                   | não                                                   | ativar depois da verificação                                                                       |
 | 5   | `team-retention-media`      | hora:29       | HTTP `POST /api/public/team-retention-cron` (30 s)    | apaga mídia de times expurgados (R2 `team-media/`)                                                                                                      | R2                                                    | ativar como `team-retention-media-staging`                                                         |
 | 6   | `account-network-retention` | 03:41 diário  | `account_network_retention()`                         | apaga registros de rede de contas vencidos                                                                                                              | não                                                   | ativar depois da verificação                                                                       |
@@ -35,3 +35,49 @@ O `cs2pro` tinha **0** tarefas, porque a cópia do esquema não inclui o schema 
   O monitoramento deve olhar as duas tabelas.
 - **Gate do corte:** depois de `production.sql`, conferir 11 tarefas ativas e a primeira execução de cada uma sem
   erro. Sem a tarefa 1 não há exclusão de 6 h.
+
+## Testes isolados com usuários fictícios (17/12/2026, `cs2pro`)
+
+Script: `ops/cs2pro-cron/isolated-tests.sql`.
+
+- **Como foi isolado:** uma transação no `cs2pro` com 3 usuários fictícios (`cron-test-…@example.invalid`). Termina em `RAISE EXCEPTION`, então nada é gravado. Cada função roda duas vezes, para provar a idempotência.
+- **Aprovação:** o dono aprovou cada execução no Supabase.
+- **Limpeza comprovada:** consulta só de leitura às 07:00:17 UTC mostrou 0 usuários, times, eventos, linhas de outbox, notificações e mídia fictícios.
+
+| #   | Tarefa                         | Resultado | Evidência (mensagem `CRON_TEST_RESULT`)                                                                                                                                                                |
+| --- | ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 6   | `account_network_retention()`  | **PASS**  | IP de 200 dias apagado, IP de 10 dias mantido; 2ª execução: 0                                                                                                                                          |
+| 9   | `marketing_sync_retention()`   | **PASS**  | sobram 2 de 3 linhas: `done` de 10 dias e `pending` de 100 dias; 2ª execução: 0                                                                                                                        |
+| 11  | `security_events_retention()`  | **PASS**  | sobra 1 de 2 eventos (10 dias); 2ª execução: 0; `DELETE` direto continua bloqueado pela proteção da tabela                                                                                             |
+| 2   | `notification_retention_run()` | **PASS**  | status `OK`; sobra 1 de 3 notificações (a recente); sobram 2 de 3 eventos (o de 120 dias tem menos de 180 dias); 2ª execução: `OK`, 0 apagados; execução registrada em `notification_maintenance_runs` |
+| 10  | `team_change_dispatch(200)`    | **PASS**  | 1ª: `{"rows":1,"notices":1}`; o outro membro foi notificado e quem fez a ação não; 2ª: `{"rows":0,"notices":0}`; nada pendente                                                                         |
+| 4   | `team_retention_run(50)`       | **PASS**  | time vencido vira `purged` / `Purged team`, sem dono, 0 membros, logo na fila de mídia; time ainda não vencido continua `archived`; 2ª: `{"purged":0}`                                                 |
+| 3   | `notification_campaign_run`    | não roda  | é _procedure_ com `COMMIT` interno, o que o PostgreSQL proíbe dentro de uma transação aberta; 0 campanhas vencidas no `cs2pro`                                                                         |
+
+A 1ª tentativa (06:58 UTC) teve 2 erros **do script de teste**, não das funções:
+
+- T2: duas notificações para o mesmo evento, mas o banco aceita uma só por evento (`notifications_event_id_key`);
+- T4: o usuário fictício já estava em outro time ativo, e o banco aceita um só (`team_members_one_active_team_idx`).
+
+As duas regras foram confirmadas como corretas e o script foi corrigido.
+
+### Ainda não testado (falta evidência)
+
+| Tarefa                     | O que falta                                     | Como será testada                                                                                                                                                                                                     |
+| -------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 `notification-campaigns` | execução real (precisa estar fora de transação) | `CALL` no `cs2pro` com 0 campanhas vencidas, que não altera nada, e verificação da duração e do registro; campanha fictícia só com um segmento de 1 usuário de teste                                                  |
+| 1 `cs2-demo-pipeline`      | — (em execução no staging desde 17/12 00:55)    | `net._http_response` e as 3 demos da verificação de 6 h                                                                                                                                                               |
+| 5 `team-retention-media`   | rota HTTP no Worker                             | agendar no staging (`staging.sql`) depois das 10:45 e conferir `net._http_response` (200, `ok:true`)                                                                                                                  |
+| 7 `account-lifecycle`      | e-mails e exclusão de contas                    | **só com o PR #687 no ar** (allowlist de e-mail no staging), com `reminders_enabled`/`deactivation_enabled` desligados no staging, uma única chamada manual e 0 jobs de exclusão pendentes; nunca agendada em staging |
+| 8 `marketing-sync`         | Sender                                          | só com o PR #687 (Sender desligado no staging); a chamada deve devolver `not_configured` sem enviar nada                                                                                                              |
+| Concorrência               | duas execuções simultâneas                      | provado por desenho (`FOR UPDATE SKIP LOCKED` em 4/10, `pg_try_advisory_xact_lock` em 2), mas **não executado**                                                                                                       |
+| Monitoramento              | alerta em falha                                 | consulta em `cron.job_run_details` e `net._http_response`; o alerta automático depende da W7                                                                                                                          |
+
+### Achado: mídia órfã de times no R2 (média, ainda não corrigido)
+
+`team_retention_run` procura as mídias extras de um time em `storage.objects` (Supabase Storage). No R2, que é o armazenamento oficial, essa tabela fica vazia. O resultado:
+
+- só o `logo_path` e o `banner_path` atuais entram na fila de exclusão;
+- logos e banners substituídos cujo `compatRemove` falhou ficam em `team-media/<teamId>/` para sempre.
+
+Correção proposta: a rota `team-retention-cron` também remove o prefixo `team-media/<teamId>/` dos times expurgados, como `compatRemovePrefixR2` já faz para contas.
