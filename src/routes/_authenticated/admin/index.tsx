@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { PARSER_RUNTIME_HEALTH } from "@/lib/pipeline/parserRuntimeStatus";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
@@ -55,7 +56,7 @@ import { cn } from "@/lib/utils";
  * Every number comes from an existing, server-authorised read (no new query, no write):
  *  - users: `getAdminOverview` (profiles counts + last logins);
  *  - operations: `getAdminPipelineOverview` (demo_jobs counts + the latest 50 jobs);
- *  - parser worker: `getAdminParserWorkerStatus` (/health + /version probe);
+ *  - parser worker: `getAdminParserWorkerStatus` (database evidence: polls, queue, heartbeats);
  *  - support e-mail: `getSupportEmailStatus`;
  *  - admin activity: `listAuditLogs` (first page).
  * A source that fails or is still loading is shown as "unknown", never as healthy.
@@ -136,19 +137,19 @@ function AdminOverviewPage() {
   const refreshing = sources.some((q) => q.isFetching);
 
   // ── Health (evidence-only) ────────────────────────────────────────────────────────────────
+  // W6/F3: from database evidence (bridge polls, queue, heartbeats), not an HTTP probe.
+  const runtime = worker.data?.runtime ?? null;
   const workerHealth: Health = worker.isError
     ? "fail"
     : !worker.data
       ? "unknown"
-      : worker.data.healthy && !worker.data.error
-        ? "ok"
-        : worker.data.healthy
-          ? "warn"
-          : "fail";
+      : runtime
+        ? PARSER_RUNTIME_HEALTH[runtime.state]
+        : "unknown";
   const p = pipeline.data;
   const queueHealth: Health = !p
     ? "unknown"
-    : !p.parserAvailable
+    : runtime?.state === "queue_stalled"
       ? "fail"
       : p.counts.processing + p.counts.pending > 0
         ? "warn"
@@ -182,18 +183,11 @@ function AdminOverviewPage() {
 
   // ── Alerts that need action (only from evidence) ──────────────────────────────────────────
   const alerts: Array<{ id: string; tone: "fail" | "warn"; text: string; to: AdminPath }> = [];
-  if (worker.data && !worker.data.healthy)
-    alerts.push({
-      id: "worker",
-      tone: "fail",
-      text: `${t("adminx.cc.alert.worker")} (${worker.data.diagnostic ?? worker.data.error ?? "—"})`,
-      to: "/admin/demo-e2e",
-    });
-  if (p && !p.parserAvailable)
+  if (runtime && PARSER_RUNTIME_HEALTH[runtime.state] === "fail")
     alerts.push({
       id: "parser",
       tone: "fail",
-      text: t("adminx.cc.alert.parser"),
+      text: `${t("adminx.cc.alert.parser")}: ${t(`adminx.parser.state.${runtime.state}`)}`,
       to: "/admin/pipeline",
     });
   if (ops && ops.failed24h.length > 0)
@@ -289,9 +283,17 @@ function AdminOverviewPage() {
             loading={worker.isLoading}
             detail={
               worker.data
-                ? worker.data.healthy
-                  ? `HTTP ${worker.data.healthStatus ?? "—"} · ${worker.data.identity ? `${worker.data.identity.name}@${worker.data.identity.version}` : t("adminx.cc.noIdentity")}`
-                  : (worker.data.diagnostic ?? worker.data.error ?? "—")
+                ? runtime
+                  ? [
+                      t(`adminx.parser.state.${runtime.state}`),
+                      runtime.lastPollAgeSec !== null
+                        ? t("adminx.parser.lastPoll").replace("{s}", String(runtime.lastPollAgeSec))
+                        : t("adminx.parser.neverPolled"),
+                      runtime.revisionMatches === false ? t("adminx.parser.revisionDiffers") : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : t("adminx.cc.unreachable")
                 : worker.isError
                   ? t("adminx.cc.unreachable")
                   : null

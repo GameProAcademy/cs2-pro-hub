@@ -188,6 +188,13 @@ export function validateDurableClaim(value: unknown): ValidatedDurableClaim | nu
 
 export async function claimDurableDemo(workerId: string) {
   const { rpc } = await context();
+  // W6/F3: presence for the admin monitor (throttled in SQL to one write per 30 s per worker).
+  // Best effort: a failure here must never block a claim.
+  try {
+    await rpc("record_parser_worker_poll", { _worker_id: workerId });
+  } catch {
+    /* monitoring only */
+  }
   const { data, error } = await rpc("claim_demo_parse_message", {
     _worker_id: workerId,
     _visibility_seconds: VISIBILITY_SECONDS,
