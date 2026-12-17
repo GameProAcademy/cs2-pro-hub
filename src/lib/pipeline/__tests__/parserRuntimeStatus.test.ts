@@ -6,6 +6,7 @@ import {
   POLL_STALE_SEC,
   QUEUE_STALLED_SEC,
   classifyParserRuntime,
+  durableParserServing,
   parseRuntimeSnapshot,
   type ParserRuntimeSnapshot,
 } from "../parserRuntimeStatus";
@@ -126,5 +127,36 @@ describe("W6/F3 — wiring", () => {
     const page = readFileSync("src/routes/_authenticated/admin/index.tsx", "utf8");
     expect(page).toContain("PARSER_RUNTIME_HEALTH");
     expect(page).not.toMatch(/worker\.data\.healthy|p\.parserAvailable/);
+  });
+});
+
+describe("W7 — upload availability in durable mode", () => {
+  it("is available only while a worker polls or runs a job with no failure signal", () => {
+    expect(durableParserServing(classifyParserRuntime(base(), "git:abc"))).toBe(true);
+    expect(
+      durableParserServing(
+        classifyParserRuntime(
+          base({ processing_jobs: 1, oldest_heartbeat_age_sec: 30 }),
+          "git:abc",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      durableParserServing(
+        classifyParserRuntime(base({ last_poll_at: ago(POLL_STALE_SEC + 1) }), "git:abc"),
+      ),
+    ).toBe(false);
+    expect(
+      durableParserServing(classifyParserRuntime(base({ identity_mismatch_30m: 1 }), "git:abc")),
+    ).toBe(false);
+    expect(durableParserServing(null)).toBe(false);
+  });
+
+  it("the upload status no longer depends only on a parser token", () => {
+    const src = readFileSync("src/lib/pipeline.functions.ts", "utf8");
+    const at = src.indexOf("export const getPipelineStatus");
+    const body = src.slice(at, src.indexOf("});", at));
+    expect(body).toContain('rpc("parser_runtime_status")');
+    expect(body).toContain("durableParserServing(view)");
   });
 });

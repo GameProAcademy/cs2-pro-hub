@@ -714,7 +714,22 @@ export const cancelMyDemoJob = createServerFn({ method: "POST" })
 export const getPipelineStatus = createServerFn({ method: "GET" }).handler(async () => {
   const { resolveParserAdapter } = await import("@/lib/pipeline/parser/remoteParser.server");
   const adapter = resolveParserAdapter();
-  return { parserAvailable: adapter.isAvailable(), adapter: adapter.id };
+  if (adapter.isAvailable()) return { parserAvailable: true, adapter: adapter.id };
+  // W7: durable mode. The parser pulls work and the app holds no parser token, so availability
+  // comes from the database runtime state (polls, queue, heartbeats). Only a boolean leaves here.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { durableParserServing, classifyParserRuntime, parseRuntimeSnapshot } =
+    await import("@/lib/pipeline/parserRuntimeStatus");
+  const { expectedParserContract } = await import("@/lib/pipeline/parser/adapter");
+  const rpc = supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as (
+    name: string,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data, error } = await rpc("parser_runtime_status");
+  const snapshot = error ? null : parseRuntimeSnapshot(data);
+  const view = snapshot
+    ? classifyParserRuntime(snapshot, expectedParserContract().revision ?? null)
+    : null;
+  return { parserAvailable: durableParserServing(view), adapter: "durable" };
 });
 
 /**

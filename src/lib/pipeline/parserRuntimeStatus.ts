@@ -109,3 +109,12 @@ export const PARSER_RUNTIME_HEALTH: Record<ParserRuntimeState, "ok" | "warn" | "
   wrong_version: "fail",
   unavailable: "fail",
 };
+
+/**
+ * W7 — the upload page asks "can a demo be processed now?". In durable mode the parser pulls work
+ * and the app holds no parser token, so the answer comes from the runtime state: a worker polling
+ * (or running a job) with no failure signal. Anything else is reported honestly as unavailable.
+ */
+export function durableParserServing(view: ParserRuntimeView | null): boolean {
+  return view !== null && PARSER_RUNTIME_HEALTH[view.state] === "ok";
+}
