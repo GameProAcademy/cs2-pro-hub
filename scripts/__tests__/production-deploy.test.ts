@@ -1,0 +1,110 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  FORBIDDEN_VARS,
+  main,
+  patchProductionConfig,
+  productionCheck,
+} from "../cloudflare/production-deploy.mjs";
+
+const REF = "wnrqnkvuclvtfdkuuabs";
+const base = { main: "index.mjs", name: "x", vars: { A: "1" }, assets: { directory: "../public" } };
+
+function project(bundleText: string, cfg: Record<string, unknown> = base) {
+  const root = mkdtempSync(join(tmpdir(), "prd-"));
+  mkdirSync(join(root, ".output/server"), { recursive: true });
+  mkdirSync(join(root, ".output/public"), { recursive: true });
+  writeFileSync(join(root, ".output/server/wrangler.json"), JSON.stringify(cfg));
+  writeFileSync(join(root, ".output/server/index.mjs"), "export default {}");
+  writeFileSync(join(root, ".output/public/app.js"), bundleText);
+  return root;
+}
+
+describe("W7 — production deploy", () => {
+  it("patches: custom domains, no workers.dev, production buckets, keep_vars, minimum logs", () => {
+    const out = patchProductionConfig(base);
+    expect(out.name).toBe("cs2pro-web");
+    expect(out.main).toBe("index.mjs");
+    expect(out.workers_dev).toBe(false);
+    expect(out.preview_urls).toBe(false);
+    expect(out.keep_vars).toBe(true);
+    expect(out.routes).toEqual([
+      { pattern: "gamepro.network", custom_domain: true },
+      { pattern: "www.gamepro.network", custom_domain: true },
+    ]);
+    expect(out.r2_buckets.map((b: { bucket_name: string }) => b.bucket_name)).toEqual([
+      "cs2pro-demos",
+      "cs2pro-media",
+      "cs2pro-raw-evidence",
+    ]);
+    expect(JSON.stringify(out)).not.toMatch(/-staging/);
+    expect(out.observability.logs.invocation_logs).toBe(false);
+    expect(out.observability.redact_query_string).toBe(true);
+  });
+
+  it("refuses the staging gate entry and staging variables", () => {
+    expect(() => patchProductionConfig({ ...base, main: "staging-gate-entry.mjs" })).toThrow(
+      "WRANGLER_MAIN_UNEXPECTED",
+    );
+    for (const v of FORBIDDEN_VARS)
+      expect(() => patchProductionConfig({ ...base, vars: { [v]: "on" } })).toThrow(
+        "STAGING_VAR_IN_PRODUCTION",
+      );
+  });
+
+  it("refuses without the production target, and a bundle pointing at Lovable", () => {
+    const run = vi.fn();
+    expect(() =>
+      main(
+        project(`x ${REF}.supabase.co`),
+        { CS2PRO_DEPLOY_TARGET: "staging", CS2PRO_EXPECT_SUPABASE_REF: REF },
+        run,
+      ),
+    ).toThrow("CS2PRO_DEPLOY_TARGET_NOT_PRODUCTION");
+    expect(() =>
+      main(
+        project(`x ${REF}.supabase.co gafvvcsnotcczgktourw`),
+        { CS2PRO_DEPLOY_TARGET: "production", CS2PRO_EXPECT_SUPABASE_REF: REF },
+        run,
+      ),
+    ).toThrow("BUNDLE_REFERENCES_LOVABLE_PRODUCTION");
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("deploys with wrangler when every check holds", () => {
+    const run = vi.fn();
+    main(
+      project(`x ${REF}.supabase.co`),
+      { CS2PRO_DEPLOY_TARGET: "production", CS2PRO_EXPECT_SUPABASE_REF: REF },
+      run,
+    );
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run.mock.calls[0]?.[1]).toEqual(expect.arrayContaining(["deploy"]));
+  });
+
+  it("live check: healthy production passes; gate, missing HSTS or open cron fail", async () => {
+    const ok = (url: string, init?: RequestInit) => {
+      if (url.endsWith("/api/public/pipeline-cron"))
+        return Promise.resolve(new Response("", { status: 401 }));
+      return Promise.resolve(
+        new Response("<html><body>CS2 PRO</body></html>", {
+          status: 200,
+          headers: { "strict-transport-security": "max-age=63072000" },
+        }),
+      );
+    };
+    expect(await productionCheck(ok as typeof fetch)).toEqual([]);
+    const gate = () => Promise.resolve(new Response("not found", { status: 404 }));
+    expect((await productionCheck(gate as typeof fetch)).length).toBeGreaterThan(0);
+    const open = (url: string) =>
+      url.endsWith("/api/public/pipeline-cron")
+        ? Promise.resolve(new Response("{}", { status: 200 }))
+        : ok(url);
+    expect(await productionCheck(open as typeof fetch)).toContain(
+      "POST /api/public/pipeline-cron (no auth) -> 200",
+    );
+  });
+});
