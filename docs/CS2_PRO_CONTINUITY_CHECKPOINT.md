@@ -311,6 +311,25 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> **Estado em 2026-12-17 11:20 UTC** (W3 aprovada; W6 e W7 **em andamento**; corte **bloqueado**):
+>
+> - `main` `460270d`, com #679–#688 mergeados. Worker de staging com o deploy de `a2da027`. Quality Gates e atestação R11.2 com `success`.
+> - **Comprovado depois do deploy:**
+>   - eventos `cron.auth_failed`;
+>   - monitor do parser (`available`);
+>   - fingerprints do staging (0 duplicatas);
+>   - 7 tarefas agendadas no staging com 0 falhas;
+>   - Sender bloqueado no staging;
+>   - regressão da trava do staging com 108 aprovadas e 0 falhas.
+> - **Não executado, de propósito:** `account-lifecycle` no staging (avançaria o ciclo de cópias de contas reais); fica para um ensaio em banco descartável.
+> - **Próximos passos técnicos:**
+>   - ensaio do `account-lifecycle`;
+>   - proteção do RAW (depois de D5);
+>   - Worker, buckets e parser de produção (depois de D9);
+>   - zona DNS na Cloudflare (depois de D10);
+>   - ensaio de rollback.
+> - **Dependências do dono D1–D10:** `docs/infrastructure/CS2PRO_READINESS.md`.
+
 > Atualização 2026-12-17 11:00 UTC (migração CS2 PRO, W3→W7 — corte BLOQUEADO):
 >
 > - **W3 APROVADA às 10:46 UTC.** As 3 demos reais foram excluídas após 6 h (`retention_expired`, verificadas, 1ª tentativa). A RAW do staging está idêntica à linha de base (digests banco = R2), e partidas e métricas foram preservadas (`docs/infrastructure/CS2PRO_MIGRATION.md`).
