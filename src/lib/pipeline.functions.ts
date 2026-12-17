@@ -68,6 +68,10 @@ export interface DemoJobView {
   scoreOpponent: number | null;
   queuedAt: string;
   finishedAt: string | null;
+  /** W3 cards: when the upload was registered (`uploads.created_at`, UTC); null if unknown. */
+  uploadedAt?: string | null;
+  /** W3 cards: when the job was created, right after the bytes arrived (`demo_jobs.created_at`). */
+  jobCreatedAt?: string | null;
   attemptNumber: number;
   supersedesJobId: string | null;
   supersededByJobId: string | null;
@@ -353,6 +357,7 @@ function toView(
     observed_nickname: string | null;
     queued_at: string;
     finished_at: string | null;
+    created_at?: string | null;
     attempt_number: number;
     supersedes_job_id: string | null;
     superseded_by_job_id: string | null;
@@ -367,6 +372,7 @@ function toView(
     score_opponent: number | null;
   } | null,
   expectedParserRevision: string | null = null,
+  uploadedAt: string | null = null,
 ): DemoJobView {
   return {
     jobId: row.id,
@@ -404,6 +410,8 @@ function toView(
     scoreOpponent: match?.score_opponent ?? null,
     queuedAt: row.queued_at,
     finishedAt: row.finished_at,
+    uploadedAt,
+    jobCreatedAt: row.created_at ?? null,
     attemptNumber: row.attempt_number,
     supersedesJobId: row.supersedes_job_id,
     supersededByJobId: row.superseded_by_job_id,
@@ -420,7 +428,7 @@ function toView(
 }
 
 const JOB_COLUMNS =
-  "id, upload_id, status, stage, error_code, retry_count, max_retries, match_id, storage_deleted_at, extraction_confidence, partial_parse, rounds_valid, match_integrity, attachment_state, attachment_reason, attachment_method, attachment_source, attachment_confidence_label, attachment_confirmation_status, attachment_participant_key, observed_nickname, queued_at, finished_at, attempt_number, supersedes_job_id, superseded_by_job_id, replacement_reason, parser_revision";
+  "id, upload_id, status, stage, error_code, retry_count, max_retries, match_id, storage_deleted_at, extraction_confidence, partial_parse, rounds_valid, match_integrity, attachment_state, attachment_reason, attachment_method, attachment_source, attachment_confidence_label, attachment_confirmation_status, attachment_participant_key, observed_nickname, queued_at, finished_at, created_at, attempt_number, supersedes_job_id, superseded_by_job_id, replacement_reason, parser_revision";
 
 export const getDemoJobStatus = createServerFn({ method: "POST" })
   .middleware([requireUploadAccess])
@@ -436,7 +444,7 @@ export const getDemoJobStatus = createServerFn({ method: "POST" })
 
     const { data: upload, error: uploadError } = await context.supabase
       .from("uploads")
-      .select("id, file_name")
+      .select("id, file_name, created_at")
       .eq("id", row.upload_id)
       .maybeSingle();
     if (uploadError) throw new Error("DEMO_UPLOAD_QUERY_FAILED");
@@ -449,7 +457,13 @@ export const getDemoJobStatus = createServerFn({ method: "POST" })
           .maybeSingle()
       : { data: null, error: null };
     if (matchError) throw new Error("DEMO_HISTORY_MATCH_QUERY_FAILED");
-    return toView(row, upload?.file_name ?? "", match, await pinnedParserRevision());
+    return toView(
+      row,
+      upload?.file_name ?? "",
+      match,
+      await pinnedParserRevision(),
+      upload?.created_at ?? null,
+    );
   });
 
 /** Player's own processing history. RLS scopes it to the signed-in user. */
@@ -466,11 +480,17 @@ export const listMyDemoJobs = createServerFn({ method: "GET" })
 
     const uploadIds = [...new Set(rows.map((row) => row.upload_id))];
     const { data: uploads, error: uploadsError } = uploadIds.length
-      ? await context.supabase.from("uploads").select("id, file_name").in("id", uploadIds)
+      ? await context.supabase
+          .from("uploads")
+          .select("id, file_name, created_at")
+          .in("id", uploadIds)
       : { data: [], error: null };
     if (uploadsError) throw new Error("DEMO_HISTORY_UPLOAD_QUERY_FAILED");
     const fileNameByUploadId = new Map(
       (uploads ?? []).map((upload) => [upload.id, upload.file_name]),
+    );
+    const uploadedAtById = new Map(
+      (uploads ?? []).map((upload) => [upload.id, upload.created_at as string | null]),
     );
 
     const matchIds = [...new Set(rows.flatMap((row) => (row.match_id ? [row.match_id] : [])))];
@@ -489,6 +509,7 @@ export const listMyDemoJobs = createServerFn({ method: "GET" })
         fileNameByUploadId.get(row.upload_id) ?? "",
         row.match_id ? matchById.get(row.match_id) : null,
         expectedRevision,
+        uploadedAtById.get(row.upload_id) ?? null,
       ),
     );
   });
@@ -779,10 +800,16 @@ export const reportDemoProblem = createServerFn({ method: "POST" })
     if (!row) throw new Error("JOB_NOT_FOUND");
     const { data: upload } = await context.supabase
       .from("uploads")
-      .select("id, file_name")
+      .select("id, file_name, created_at")
       .eq("id", row.upload_id)
       .maybeSingle();
-    const view = toView(row, upload?.file_name ?? "", null, await pinnedParserRevision());
+    const view = toView(
+      row,
+      upload?.file_name ?? "",
+      null,
+      await pinnedParserRevision(),
+      upload?.created_at ?? null,
+    );
     const guidance = classifyDemoJob(view);
     const details = sanitizeReportDetails(data.details);
     const page = sanitizePage(data.page);

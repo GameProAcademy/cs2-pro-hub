@@ -13,6 +13,7 @@ import { vglxEs } from "./vglx/es";
 import { vgl71Es } from "./vgl71/es";
 import { mi13Es } from "./mi13/es";
 import { nav1Es } from "./nav1/es";
+import { jobTimesEs } from "./jobTimes/es";
 import { px2Es } from "./px2/es";
 import { tutorialStepsEs } from "./tutorialSteps/es";
 import { m2Es } from "./m2/es";
@@ -70,6 +71,7 @@ export const es: Dictionary = {
   ...vgl71Es,
   ...mi13Es,
   ...nav1Es,
+  ...jobTimesEs,
   ...px2Es,
   ...tutorialStepsEs,
   ...m2Es,
