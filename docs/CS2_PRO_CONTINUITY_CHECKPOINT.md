@@ -311,21 +311,21 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
-> Atualização 2026-12-17 05:25 UTC (migração CS2 PRO, W3→W7 — corte BLOQUEADO):
+> Atualização 2026-12-17 11:00 UTC (migração CS2 PRO, W3→W7 — corte BLOQUEADO):
 >
-> - **W3:** 3 demos reais processadas no staging (204 MB, 385,6 MB, dust2). A verificação da exclusão real após 6 h está agendada para 10:45 UTC. Até lá vale a **Regra Zero**: sem merge e sem mudança na retenção ou nos objetos.
-> - **Correções já no `main`:** #675 (prazos do upload), #676 (datas dos cards), #677 (trava com vários digests), #678 (fome da limpeza e reprocesso sem o original).
-> - **Aguardando merge após 10:45:**
->   - #679 (falhas da W3);
->   - #680 (11 tarefas agendadas; scripts não aplicados);
->   - #681 (REVOKE em funções de gatilho; já aplicado no `cs2pro`);
->   - #682 (auditoria W6/W7);
+> - **W3 APROVADA às 10:46 UTC.** As 3 demos reais foram excluídas após 6 h (`retention_expired`, verificadas, 1ª tentativa). A RAW do staging está idêntica à linha de base (digests banco = R2), e partidas e métricas foram preservadas (`docs/infrastructure/CS2PRO_MIGRATION.md`).
+> - **Mergeados em 17/12, depois da verificação:**
+>   - #681 (REVOKE em funções de gatilho);
+>   - #684 (monitor do parser; migração aplicada no `cs2pro` antes do merge);
 >   - #683 (eventos de recusa do agendador);
->   - #684 ("Parser indisponível": monitor por evidência do banco; não aplicado);
->   - #685 (corte/rollback).
-> - **Backup:** `cs2pro` incluído no `db-backup` diário, com restauração real provada (186 tabelas, 138.504 linhas). Lacuna: o R2 não tem backup.
-> - **Dependências do dono:** plano pago do Supabase de produção; confirmar que as chaves externas do staging não são as de produção; cliente FACEIT de produção; modelos de e-mail; decidir o _bucket lock_ das evidências RAW.
-> - Detalhes: `docs/infrastructure/CS2PRO_W6_W7_AUDIT.md`, `CS2PRO_CUTOVER.md`, `CS2PRO_SCHEDULED_TASKS.md`, `CS2PRO_MIGRATION.md`.
+>   - #687 (trava de saída no staging);
+>   - #688 (mídia de times no R2);
+>   - #686 (fingerprints de credenciais);
+>   - #680 (11 tarefas agendadas e testes isolados: 6/6 PASS, com rollback);
+>   - #682 (auditoria W6/W7);
+>   - #685 (corte, rollback, FACEIT, RAW, prontidão).
+> - **Backup:** `cs2pro` no `db-backup` diário, com restauração real provada. O R2 ainda sem proteção (proposta em `CS2PRO_RAW_PROTECTION.md`).
+> - **Dependências do dono:** `docs/infrastructure/CS2PRO_READINESS.md`.
 
 > Atualização 2026-12-14 (Server Parser 2.0, EM PRODUÇÃO):
 >
