@@ -17,6 +17,7 @@ import { vglxPtBR } from "./vglx/pt-BR";
 import { vgl71PtBR } from "./vgl71/pt-BR";
 import { mi13PtBR } from "./mi13/pt-BR";
 import { nav1PtBR } from "./nav1/pt-BR";
+import { jobTimesPtBR } from "./jobTimes/pt-BR";
 import { px2PtBR } from "./px2/pt-BR";
 import { tutorialStepsPtBR } from "./tutorialSteps/pt-BR";
 import { m2PtBR } from "./m2/pt-BR";
@@ -74,6 +75,7 @@ export const ptBR = {
   ...vgl71PtBR,
   ...mi13PtBR,
   ...nav1PtBR,
+  ...jobTimesPtBR,
   ...px2PtBR,
   ...tutorialStepsPtBR,
   ...m2PtBR,

@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, FileQuestion, Map, Trophy } from "lucide-react";
+import { FileQuestion, Map, Trophy } from "lucide-react";
 
 import { DemoProcessingStatus } from "@/components/pipeline/DemoProcessingStatus";
 import { HistorySkeleton } from "@/components/common/AppLoaders";
 import { EmptyState } from "@/components/common/States";
-import { useI18n, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/config";
 import { listMyDemoJobs, type DemoJobView } from "@/lib/pipeline.functions";
 import { cn } from "@/lib/utils";
+import { JobTimesSummary } from "@/components/pipeline/JobTimesSummary";
 
 function statusKey(job: DemoJobView): TranslationKey {
   if (job.status === "failed") return "pipeline.processing.failed.title";
@@ -32,7 +33,6 @@ function statusKey(job: DemoJobView): TranslationKey {
 
 function DemoHistoryItem({ job }: { job: DemoJobView }) {
   const t = useT();
-  const { intlTag } = useI18n();
   const unavailable = t("pipeline.history.unavailable");
   const score =
     job.scorePlayer !== null && job.scoreOpponent !== null
@@ -46,12 +46,7 @@ function DemoHistoryItem({ job }: { job: DemoJobView }) {
           <p className="break-words text-sm font-semibold text-foreground">
             {job.fileName || unavailable}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <CalendarDays className="size-3.5" aria-hidden />
-            {new Intl.DateTimeFormat(intlTag, { dateStyle: "medium" }).format(
-              new Date(job.queuedAt),
-            )}
-          </p>
+          <JobTimesSummary job={job} />
           <p className="mt-1 text-xs text-muted-foreground">
             {t("pipeline.history.attempt").replace("{number}", String(job.attemptNumber))}
           </p>

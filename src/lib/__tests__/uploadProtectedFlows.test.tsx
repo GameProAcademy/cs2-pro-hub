@@ -95,6 +95,18 @@ export const AUTHORIZED_CHANGES: Record<string, string> = {
   "analyze.ready": "2026-11-26",
 };
 
+/**
+ * Protected FILES the owner authorized to change (their pinned hash in the fixture was updated):
+ * - 2026-12-16, W3 real-test request: the demo cards show when the analysis was completed, when the
+ *   demo was uploaded and the total time. DemoIngestPanel.tsx gains <JobTimesSummary> under the
+ *   attempt line (layout otherwise unchanged); pipeline.functions.ts adds `uploadedAt` and
+ *   `jobCreatedAt` to DemoJobView. No protected message, modal phase or processing step changed.
+ */
+export const AUTHORIZED_FILE_CHANGES: Record<string, string> = {
+  "src/components/pipeline/DemoIngestPanel.tsx": "2026-12-16",
+  "src/lib/pipeline.functions.ts": "2026-12-16",
+};
+
 const sha = (algo: "sha1" | "sha256", input: string | Buffer) =>
   createHash(algo).update(input).digest("hex");
 
