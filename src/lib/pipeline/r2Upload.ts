@@ -7,6 +7,14 @@
 import type { ResumableUploadOptions } from "@/lib/pipeline/resumableUpload";
 
 export const MAX_PART_ATTEMPTS = 4;
+/**
+ * W3 (16/12 real test): a part request that never answered left the 385.6 MB upload "loading" with no
+ * error and no retry. Every call now has a deadline; an expired part is retried like a network drop.
+ * 8 MiB within 120 s still fits a ~0.6 Mbit/s uplink.
+ */
+export const PART_TIMEOUT_MS = 120_000;
+export const CONTROL_TIMEOUT_MS = 45_000;
+export const CONTROL_ATTEMPTS = 3;
 const PERMANENT = new Set([
   "INVALID_DEMO_FORMAT",
   "UPLOAD_NOT_PENDING",
@@ -44,6 +52,34 @@ function aborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("Upload aborted", "AbortError");
 }
 
+const TIMEOUT = Symbol("timeout");
+
+/** Resolves with the call's result, `TIMEOUT` after `ms`, or rejects with AbortError on abort. */
+function deadline<T>(
+  work: Promise<T>,
+  ms: number,
+  signal?: AbortSignal,
+): Promise<T | typeof TIMEOUT> {
+  return new Promise<T | typeof TIMEOUT>((resolve, reject) => {
+    const onAbort = () => finish(() => reject(new DOMException("Upload aborted", "AbortError")));
+    const timer = setTimeout(() => finish(() => resolve(TIMEOUT)), ms);
+    let settled = false;
+    function finish(action: () => void) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      action();
+    }
+    if (signal?.aborted) return onAbort();
+    signal?.addEventListener("abort", onAbort, { once: true });
+    work.then(
+      (value) => finish(() => resolve(value)),
+      (error: unknown) => finish(() => reject(error)),
+    );
+  });
+}
+
 export async function uploadDemoToR2(
   file: Blob,
   storagePath: string,
@@ -51,8 +87,25 @@ export async function uploadDemoToR2(
   deps: R2UploadDeps,
 ): Promise<void> {
   aborted(options.signal);
-  const started = await deps.start({ data: { storagePath } });
-  if (!started.ok) throw new R2UploadError(started.error ?? "UPLOAD_START_FAILED");
+  type Started = Awaited<ReturnType<R2UploadDeps["start"]>>;
+  let started: Started | null = null;
+  let startError = "UPLOAD_START_FAILED";
+  for (let attempt = 1; attempt <= CONTROL_ATTEMPTS && !started; attempt += 1) {
+    const r = await deadline(
+      deps.start({ data: { storagePath } }).catch(() => ({ ok: false, error: "NETWORK" }) as Fail),
+      CONTROL_TIMEOUT_MS,
+      options.signal,
+    );
+    if (r === TIMEOUT) startError = "UPLOAD_TIMEOUT";
+    else if (r.ok) started = r;
+    else {
+      startError = r.error ?? "UPLOAD_START_FAILED";
+      if (PERMANENT.has(startError)) break;
+    }
+    if (!started && attempt < CONTROL_ATTEMPTS) await deps.sleep(1000 * 2 ** (attempt - 1));
+  }
+  // A multipart opened by a start whose answer was lost is aborted by the bucket lifecycle (1 day).
+  if (!started || !started.ok) throw new R2UploadError(startError);
   if (started.complete) {
     options.onProgress?.({ bytesSent: file.size, bytesTotal: file.size });
     return;
@@ -71,9 +124,14 @@ export async function uploadDemoToR2(
         form.set("mpuId", mpuId);
         form.set("partNumber", String(n));
         form.set("chunk", chunk, "part.bin");
-        const r = await deps
-          .part({ data: form })
-          .catch(() => ({ ok: false, error: "NETWORK" }) as Fail);
+        const answer = await deadline(
+          deps.part({ data: form }).catch(() => ({ ok: false, error: "NETWORK" }) as Fail),
+          PART_TIMEOUT_MS,
+          options.signal,
+        );
+        // Re-sending a part number replaces it in R2, so a late answer to an expired call is harmless.
+        const r: Awaited<ReturnType<R2UploadDeps["part"]>> =
+          answer === TIMEOUT ? { ok: false, error: "UPLOAD_TIMEOUT" } : answer;
         if (r.ok) {
           done.push({ partNumber: r.partNumber, etag: r.etag });
           sent = true;
@@ -86,11 +144,33 @@ export async function uploadDemoToR2(
       if (!sent) throw new R2UploadError(lastError);
       options.onProgress?.({ bytesSent: Math.min(n * partSize, file.size), bytesTotal: file.size });
     }
-    aborted(options.signal);
-    const fin = await deps.complete({ data: { storagePath, mpuId, parts: done } });
-    if (!fin.ok) throw new R2UploadError(fin.error ?? "UPLOAD_COMPLETE_FAILED");
+    let completeError = "UPLOAD_COMPLETE_FAILED";
+    let completed = false;
+    // Completion is idempotent on the server (an object already at the right size counts as done).
+    for (let attempt = 1; attempt <= CONTROL_ATTEMPTS && !completed; attempt += 1) {
+      aborted(options.signal);
+      const fin = await deadline(
+        deps
+          .complete({ data: { storagePath, mpuId, parts: done } })
+          .catch(() => ({ ok: false, error: "NETWORK" }) as Fail),
+        CONTROL_TIMEOUT_MS,
+        options.signal,
+      );
+      if (fin === TIMEOUT) completeError = "UPLOAD_TIMEOUT";
+      else if (fin.ok) completed = true;
+      else {
+        completeError = fin.error ?? "UPLOAD_COMPLETE_FAILED";
+        if (PERMANENT.has(completeError)) break;
+      }
+      if (!completed && attempt < CONTROL_ATTEMPTS) await deps.sleep(1000 * 2 ** (attempt - 1));
+    }
+    if (!completed) throw new R2UploadError(completeError);
   } catch (error) {
-    await deps.abort({ data: { storagePath, mpuId } }).catch(() => undefined);
+    // Bounded too: a hung abort must not hold the error the user is waiting for.
+    await deadline(
+      deps.abort({ data: { storagePath, mpuId } }).catch(() => undefined),
+      CONTROL_TIMEOUT_MS,
+    ).catch(() => undefined);
     throw error;
   }
 }
