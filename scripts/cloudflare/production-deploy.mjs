@@ -63,9 +63,10 @@ export function patchProductionConfig(cfg) {
 /** Live checks on the production domain. Returns the list of failures (empty = healthy). */
 export async function productionCheck(fetchImpl = fetch) {
   const failures = [];
-  const home = await fetchImpl("https://gamepro.network/", { redirect: "manual" });
+  // The app redirects "/" (locale/login), so follow redirects and judge the final page.
+  const home = await fetchImpl("https://gamepro.network/", { redirect: "follow" });
   const body = await home.text();
-  if (home.status !== 200) failures.push(`GET / -> ${home.status}`);
+  if (home.status !== 200) failures.push(`GET / (final) -> ${home.status}`);
   if (!/<html/i.test(body)) failures.push("GET / -> not html");
   if (/__staging|staging access/i.test(body)) failures.push("GET / -> staging gate answered");
   if (!home.headers.get("strict-transport-security")) failures.push("GET / -> no HSTS");
@@ -76,7 +77,7 @@ export async function productionCheck(fetchImpl = fetch) {
   if (cron.status !== 401)
     failures.push(`POST /api/public/pipeline-cron (no auth) -> ${cron.status}`);
   const www = await fetchImpl("https://www.gamepro.network/", { redirect: "manual" });
-  if (![200, 301, 308].includes(www.status)) failures.push(`GET www -> ${www.status}`);
+  if (![200, 301, 302, 307, 308].includes(www.status)) failures.push(`GET www -> ${www.status}`);
   return failures;
 }
 
