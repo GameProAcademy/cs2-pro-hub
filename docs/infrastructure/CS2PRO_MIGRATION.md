@@ -315,3 +315,13 @@ Cards (#676): "Análise concluída" = `finished_at` (igual a `uploads.processed_
 | teste-faceit-4 204 MB → `PARSER_IDENTITY_MISMATCH`                    | Configuração de revisão (corrigida 00:47)                                                                                                                                                                                                                                                  | Requeue administrativo às 03:42 (`retry_demo_job`, `admin_e2e`, `_allow_permanent=true`) **foi o caminho errado**: o job já tinha um RAW imutável gravado com `dev:unpinned`; o parse novo terminou com `RAW manifest mismatch` (regra D24, `src/lib/pipeline/parserUpgrade.ts`). Sem efeito colateral (demo e RAW preservados). Sem registro em `admin_audit_logs` (exige um administrador real); registrado aqui. Prova correta: novo upload do arquivo (nova tentativa) |
 
 Uploads grandes não podem ser feitos por mim: o Chrome conectado aceita no máximo 3,8 MB por envio, e a pasta Downloads exige o app desktop aberto para conceder acesso.
+
+### Divergência de esquema `cs2pro` × Lovable (17/12/2026, 04:30 UTC)
+
+- **Achado:** a demo de 204 MB processada às 04:22 UTC recebeu `retain_until` de **24 h**. `guard_demo_retention_lifecycle` no `cs2pro` era a versão anterior à v2. A cópia do esquema foi feita antes das migrações de 15/12 `20261215190000_demo_retention_v2_6h` e `20261215230000_r2_storage_transfer`.
+- **Comparação por hash** de ~300 funções `public`: idênticas, exceto `guard_demo_retention_lifecycle`, `evaluate_demo_deletion_gate`, `get_demo_cleanup_authority` (v2 ausente) e `r2_transfer_*` (ausentes). `claim_demo_cleanup_jobs` difere de propósito (#678).
+- **Aplicadas ao `cs2pro`** exatamente como estão no repositório. Depois disso, os hashes das 3 funções de retenção ficaram iguais aos do Lovable. Job `0b167cb3`: `retain_until` 10:22 UTC (finished_at + 6 h), política `demo-retention-v2`.
+- **Paridade conferida depois:**
+  - colunas (1825), gatilhos, políticas RLS (236) e índices de `public` têm hash idêntico ao Lovable; nenhuma tabela sem RLS;
+  - restrições diferem em 3 tabelas só na impressão de parênteses (versões diferentes do PostgreSQL), sem diferença semântica.
+- **Gate W7:** repetir esta comparação imediatamente antes do corte; qualquer migração nova no repositório tem de ser aplicada também ao `cs2pro`.
