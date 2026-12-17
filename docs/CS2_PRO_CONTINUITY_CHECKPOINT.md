@@ -311,7 +311,21 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
-> 2026-12-17 10:46 UTC — **W3 aprovada.** As 3 demos reais foram excluídas após 6 h (`retention_expired`, verificadas), com a RAW idêntica à linha de base, partidas e métricas preservadas (`docs/infrastructure/CS2PRO_MIGRATION.md`). Em seguida: merges #679–#688.
+> Atualização 2026-12-17 11:00 UTC (migração CS2 PRO, W3→W7 — corte BLOQUEADO):
+>
+> - **W3 APROVADA às 10:46 UTC.** As 3 demos reais foram excluídas após 6 h (`retention_expired`, verificadas, 1ª tentativa). A RAW do staging está idêntica à linha de base (digests banco = R2), e partidas e métricas foram preservadas (`docs/infrastructure/CS2PRO_MIGRATION.md`).
+> - **Mergeados em 17/12, depois da verificação:**
+>   - #681 (REVOKE em funções de gatilho);
+>   - #684 (monitor do parser; migração aplicada no `cs2pro` antes do merge);
+>   - #683 (eventos de recusa do agendador);
+>   - #687 (trava de saída no staging);
+>   - #688 (mídia de times no R2);
+>   - #686 (fingerprints de credenciais);
+>   - #680 (11 tarefas agendadas e testes isolados: 6/6 PASS, com rollback);
+>   - #682 (auditoria W6/W7);
+>   - #685 (corte, rollback, FACEIT, RAW, prontidão).
+> - **Backup:** `cs2pro` no `db-backup` diário, com restauração real provada. O R2 ainda sem proteção (proposta em `CS2PRO_RAW_PROTECTION.md`).
+> - **Dependências do dono:** `docs/infrastructure/CS2PRO_READINESS.md`.
 
 > Atualização 2026-12-14 (Server Parser 2.0, EM PRODUÇÃO):
 >

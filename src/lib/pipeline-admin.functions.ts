@@ -514,10 +514,31 @@ export const getAdminParserWorkerStatus = createServerFn({ method: "GET" })
   .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     await requireMaster(context as Ctx);
-    const { probeParserWorker } = await import("@/lib/pipeline/parser/remoteParser.server");
+    const { probeParserWorker, resolveParserAdapter } =
+      await import("@/lib/pipeline/parser/remoteParser.server");
     const { PARSER_CONTRACT_VERSION } = await import("@/config/pipeline");
-    const probe = await probeParserWorker();
-    return { ...probe, appContractVersion: PARSER_CONTRACT_VERSION };
+    const { expectedParserContract } = await import("@/lib/pipeline/parser/adapter");
+    const { classifyParserRuntime, parseRuntimeSnapshot } =
+      await import("@/lib/pipeline/parserRuntimeStatus");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // W6/F3: the durable parser pulls work, so its state comes from the database (polls, queue,
+    // heartbeats). The HTTP probe only runs where a push endpoint is configured, as a diagnostic.
+    const rpc = supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as (
+      name: string,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
+    const { data, error } = await rpc("parser_runtime_status");
+    const snapshot = error ? null : parseRuntimeSnapshot(data);
+    const runtime = snapshot
+      ? classifyParserRuntime(snapshot, expectedParserContract().revision ?? null)
+      : null;
+    const probe = resolveParserAdapter().isAvailable() ? await probeParserWorker() : null;
+    return {
+      runtime,
+      runtimeError: snapshot ? null : "RUNTIME_STATUS_UNAVAILABLE",
+      probe,
+      appContractVersion: PARSER_CONTRACT_VERSION,
+    };
   });
 
 /**

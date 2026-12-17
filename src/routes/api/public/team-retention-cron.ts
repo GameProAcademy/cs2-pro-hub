@@ -48,11 +48,32 @@ export const Route = createFileRoute("/api/public/team-retention-cron")({
             await db.from("team_media_purge_queue").delete().in("path", paths);
           }
         }
+        // W7: on R2, also remove the whole `team-media/<teamId>/` prefix of recently purged teams
+        // (replaced images are not in storage.objects there, so the SQL queue cannot find them).
+        const { purgeTeamMediaPrefixes } = await import("@/lib/team/teamMediaPurge.server");
+        const { compatRemovePrefixR2 } = await import("@/lib/storage/storageCompat.server");
+        const prefixes = await purgeTeamMediaPrefixes(
+          {
+            purgedTeamIds: async (since, limit) => {
+              const { data } = await db
+                .from("teams")
+                .select("id")
+                .eq("status", "purged")
+                .gte("purged_at", since)
+                .order("purged_at")
+                .limit(limit);
+              return ((data ?? []) as Array<{ id: string }>).map((t) => t.id);
+            },
+          },
+          compatRemovePrefixR2,
+        ).catch(() => ({ teams: 0, removed: 0, failed: 1, skipped: false }));
         return Response.json({
           ok: !purge.error,
           purged: (purge.data as { purged?: number } | null)?.purged ?? 0,
           mediaRemoved: removed,
           mediaFailed: failed,
+          mediaPrefixRemoved: prefixes.removed,
+          mediaPrefixFailed: prefixes.failed,
         });
       },
     },

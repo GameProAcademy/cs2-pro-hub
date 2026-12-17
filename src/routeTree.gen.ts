@@ -85,6 +85,7 @@ import { Route as AuthenticatedTeamsIndexRouteImport } from './routes/_authentic
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
 import { Route as ApiPublicAccountLifecycleCronRouteImport } from './routes/api/public/account-lifecycle-cron'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
+import { Route as ApiPublicOpsCredentialAuditRouteImport } from './routes/api/public/ops-credential-audit'
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
 import { Route as ApiPublicH3e91ExecutionEventRouteImport } from './routes/api/public/h3e91-execution-event'
 import { Route as ApiPublicH3e91ExecutionLifecycleRouteImport } from './routes/api/public/h3e91-execution-lifecycle'
@@ -508,6 +509,12 @@ const ApiPublicH3eRawAuditReasonsRoute =
     path: '/api/public/h3e-raw-audit-reasons',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicOpsCredentialAuditRoute =
+  ApiPublicOpsCredentialAuditRouteImport.update({
+    id: '/api/public/ops-credential-audit',
+    path: '/api/public/ops-credential-audit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicH3eRetentionOperatorRoute =
   ApiPublicH3eRetentionOperatorRouteImport.update({
     id: '/api/public/h3e-retention-operator',
@@ -688,6 +695,7 @@ export interface FileRoutesByFullPath {
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
+  '/api/public/ops-credential-audit': typeof ApiPublicOpsCredentialAuditRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
   '/api/public/h3e91-execution-lifecycle': typeof ApiPublicH3e91ExecutionLifecycleRoute
@@ -782,6 +790,7 @@ export interface FileRoutesByTo {
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
+  '/api/public/ops-credential-audit': typeof ApiPublicOpsCredentialAuditRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
   '/api/public/h3e91-execution-lifecycle': typeof ApiPublicH3e91ExecutionLifecycleRoute
@@ -879,6 +888,7 @@ export interface FileRoutesById {
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
+  '/api/public/ops-credential-audit': typeof ApiPublicOpsCredentialAuditRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
   '/api/public/h3e91-execution-lifecycle': typeof ApiPublicH3e91ExecutionLifecycleRoute
@@ -976,6 +986,7 @@ export interface FileRouteTypes {
     | '/api/public/a91-reference-fixture'
     | '/api/public/account-lifecycle-cron'
     | '/api/public/h3e-raw-audit-reasons'
+    | '/api/public/ops-credential-audit'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
     | '/api/public/h3e91-execution-lifecycle'
@@ -1070,6 +1081,7 @@ export interface FileRouteTypes {
     | '/api/public/a91-reference-fixture'
     | '/api/public/account-lifecycle-cron'
     | '/api/public/h3e-raw-audit-reasons'
+    | '/api/public/ops-credential-audit'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
     | '/api/public/h3e91-execution-lifecycle'
@@ -1166,6 +1178,7 @@ export interface FileRouteTypes {
     | '/api/public/a91-reference-fixture'
     | '/api/public/account-lifecycle-cron'
     | '/api/public/h3e-raw-audit-reasons'
+    | '/api/public/ops-credential-audit'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
     | '/api/public/h3e91-execution-lifecycle'
@@ -1212,6 +1225,7 @@ export interface RootRouteChildren {
   ApiPublicA91ReferenceFixtureRoute: typeof ApiPublicA91ReferenceFixtureRoute
   ApiPublicAccountLifecycleCronRoute: typeof ApiPublicAccountLifecycleCronRoute
   ApiPublicH3eRawAuditReasonsRoute: typeof ApiPublicH3eRawAuditReasonsRoute
+  ApiPublicOpsCredentialAuditRoute: typeof ApiPublicOpsCredentialAuditRoute
   ApiPublicH3eRetentionOperatorRoute: typeof ApiPublicH3eRetentionOperatorRoute
   ApiPublicH3e91ExecutionEventRoute: typeof ApiPublicH3e91ExecutionEventRoute
   ApiPublicH3e91ExecutionLifecycleRoute: typeof ApiPublicH3e91ExecutionLifecycleRoute
@@ -1763,6 +1777,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicH3eRawAuditReasonsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ops-credential-audit': {
+      id: '/api/public/ops-credential-audit'
+      path: '/api/public/ops-credential-audit'
+      fullPath: '/api/public/ops-credential-audit'
+      preLoaderRoute: typeof ApiPublicOpsCredentialAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/h3e-retention-operator': {
       id: '/api/public/h3e-retention-operator'
       path: '/api/public/h3e-retention-operator'
@@ -2051,6 +2072,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicA91ReferenceFixtureRoute: ApiPublicA91ReferenceFixtureRoute,
   ApiPublicAccountLifecycleCronRoute: ApiPublicAccountLifecycleCronRoute,
   ApiPublicH3eRawAuditReasonsRoute: ApiPublicH3eRawAuditReasonsRoute,
+  ApiPublicOpsCredentialAuditRoute: ApiPublicOpsCredentialAuditRoute,
   ApiPublicH3eRetentionOperatorRoute: ApiPublicH3eRetentionOperatorRoute,
   ApiPublicH3e91ExecutionEventRoute: ApiPublicH3e91ExecutionEventRoute,
   ApiPublicH3e91ExecutionLifecycleRoute: ApiPublicH3e91ExecutionLifecycleRoute,

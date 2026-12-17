@@ -9,6 +9,7 @@
  * The token (SENDER_API_TOKEN) is read from the server environment per call, never logged or
  * returned. trigger_automation is always false: syncing a contact never sends an e-mail.
  */
+import { stagingSenderAllowed } from "@/lib/security/stagingOutbound";
 import {
   MARKETING_GROUP_TITLES,
   MARKETING_LOCALES,
@@ -142,5 +143,7 @@ export function createSenderProvider(
 }
 
 export function getMarketingProvider(): MarketingProvider {
+  // W6: Sender is off in a staging runtime unless explicitly enabled (STAGING_SENDER_ENABLED=1).
+  if (!stagingSenderAllowed(process.env)) return createSenderProvider(undefined);
   return createSenderProvider(process.env["SENDER_API_TOKEN"]);
 }
