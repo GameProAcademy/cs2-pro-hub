@@ -21,7 +21,9 @@ describe("W6 — credential fingerprints", () => {
       .slice(0, 16);
     expect(await credentialFingerprint(SECRET)).toBe(expected);
     const cliPath = "../../../../scripts/ops/credential-fingerprint.mjs";
-    const cli = (await import(/* @vite-ignore */ cliPath)) as { fingerprint: (v: string) => string };
+    const cli = (await import(/* @vite-ignore */ cliPath)) as {
+      fingerprint: (v: string) => string;
+    };
     expect(cli.fingerprint(SECRET)).toBe(expected);
   });
 
