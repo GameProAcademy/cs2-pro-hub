@@ -114,6 +114,8 @@ describe("parity: Worker gate (JS) === app gate (src/lib/stagingGate.ts)", () =>
     {},
     { STAGING_GATE: "on" },
     { STAGING_GATE: "off", STAGING_ACCESS_TOKEN_SHA256: HASH },
+    { STAGING_GATE: "on", STAGING_ACCESS_TOKEN_SHA256: `${"a".repeat(64)},${HASH}` },
+    { STAGING_GATE: "on", STAGING_ACCESS_TOKEN_SHA256: `${HASH},zz` },
   ];
   const cases: Array<[string, RequestInit]> = [
     ["/", {}],

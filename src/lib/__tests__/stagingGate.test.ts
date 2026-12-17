@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   evaluateStagingGate,
+  MAX_ACCEPTED_TOKENS,
+  parseAcceptedDigests,
   readCookie,
   STAGING_COOKIE,
   STAGING_HEADER,
@@ -158,6 +160,49 @@ describe("staging gate — proofs", () => {
     expect(readCookie(null, "b")).toBeNull();
     expect(await tokenMatches(TOKEN, HASH)).toBe(true);
     expect(await tokenMatches(null, HASH)).toBe(false);
+  });
+});
+
+describe("staging gate — several accepted tokens (W6: people + scheduler)", () => {
+  const SCHED = "scheduler-" + "z".repeat(40);
+  const SCHED_HASH = createHash("sha256").update(SCHED).digest("hex");
+  const TWO = {
+    STAGING_GATE: "on",
+    STAGING_ACCESS_TOKEN_SHA256: `${HASH}, ${SCHED_HASH.toUpperCase()}`,
+  };
+
+  it("Q: each listed token passes by header; an unlisted one does not", async () => {
+    for (const token of [TOKEN, SCHED])
+      expect(
+        await status(
+          "/api/public/pipeline-cron",
+          { method: "POST", headers: { [STAGING_HEADER]: token } },
+          TWO,
+        ),
+      ).toBe("pass");
+    expect(
+      await status("/", { headers: { [STAGING_HEADER]: "other-" + "q".repeat(40) } }, TWO),
+    ).toBe(404);
+  });
+
+  it("R: any malformed entry, an empty entry or too many entries keep the gate closed (503)", async () => {
+    for (const value of [
+      `${HASH},abc`,
+      `${HASH},`,
+      `,${HASH}`,
+      Array.from({ length: MAX_ACCEPTED_TOKENS + 1 }, () => HASH).join(","),
+    ]) {
+      const env = { STAGING_GATE: "on", STAGING_ACCESS_TOKEN_SHA256: value };
+      expect(await status("/", { headers: { [STAGING_HEADER]: TOKEN } }, env)).toBe(503);
+    }
+  });
+
+  it("S: parsing and matching helpers", async () => {
+    expect(parseAcceptedDigests(HASH)).toEqual([HASH]);
+    expect(parseAcceptedDigests(` ${HASH} ,${SCHED_HASH} `)).toEqual([HASH, SCHED_HASH]);
+    expect(parseAcceptedDigests(undefined)).toBeNull();
+    expect(await tokenMatches(SCHED, [HASH, SCHED_HASH])).toBe(true);
+    expect(await tokenMatches(SCHED, [HASH])).toBe(false);
   });
 });
 

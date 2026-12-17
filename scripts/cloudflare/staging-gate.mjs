@@ -30,7 +30,20 @@ function constantTimeEqualHex(a, b) {
 export async function tokenMatches(token, expectedHex) {
   if (typeof token !== "string") return false;
   if (token.length < MIN_TOKEN_LENGTH || token.length > MAX_TOKEN_LENGTH) return false;
-  return constantTimeEqualHex(await sha256Hex(token), expectedHex);
+  const digest = await sha256Hex(token);
+  let matched = false;
+  for (const hex of typeof expectedHex === "string" ? [expectedHex] : expectedHex) {
+    if (constantTimeEqualHex(digest, hex)) matched = true;
+  }
+  return matched;
+}
+
+export const MAX_ACCEPTED_TOKENS = 4;
+export function parseAcceptedDigests(raw) {
+  if (typeof raw !== "string") return null;
+  const list = raw.split(",").map((v) => v.trim().toLowerCase());
+  if (list.length < 1 || list.length > MAX_ACCEPTED_TOKENS) return null;
+  return list.every((v) => HEX64.test(v)) ? list : null;
 }
 
 export function readCookie(header, name) {
@@ -83,12 +96,8 @@ export async function evaluateStagingGate(request, rawEnv) {
   if (env.STAGING_GATE === undefined || env.STAGING_GATE === null || env.STAGING_GATE === "") {
     return { kind: "off" };
   }
-  const expected =
-    typeof env.STAGING_ACCESS_TOKEN_SHA256 === "string"
-      ? env.STAGING_ACCESS_TOKEN_SHA256.toLowerCase()
-      : "";
-  if (!HEX64.test(expected))
-    return { kind: "respond", response: plain(503, "Staging gate misconfigured.") };
+  const expected = parseAcceptedDigests(env.STAGING_ACCESS_TOKEN_SHA256);
+  if (!expected) return { kind: "respond", response: plain(503, "Staging gate misconfigured.") };
 
   let url;
   try {
