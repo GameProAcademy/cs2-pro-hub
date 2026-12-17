@@ -44,8 +44,14 @@ export type EmailSendOutcome =
    * message reached the recipient's inbox, and no UI copy may claim delivery.
    */
   | { status: "accepted"; providerId: string; messageId: string | null }
-  /** Deliberately not sent (no transport configured, duplicate, or in flight). */
-  | { status: "skipped"; reason: "not_configured" | "duplicate" | "in_progress" }
+  /**
+   * Deliberately not sent (no transport configured, duplicate, in flight, or — W6 — a staging
+   * runtime and a recipient outside STAGING_EMAIL_ALLOWLIST).
+   */
+  | {
+      status: "skipped";
+      reason: "not_configured" | "duplicate" | "in_progress" | "staging_blocked";
+    }
   /** Provider refused; `retryable` decides whether the caller may try again. */
   | {
       status: "failed";
