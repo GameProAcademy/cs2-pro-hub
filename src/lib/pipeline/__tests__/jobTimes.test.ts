@@ -48,7 +48,7 @@ describe("W3 card times", () => {
       endedAt: null,
       totalDurationMs: null,
     });
-    const noCreated = deriveJobTimes({ ...REAL, jobCreatedAt: undefined });
+    const noCreated = deriveJobTimes({ ...REAL, jobCreatedAt: null });
     expect(noCreated.completedAt).not.toBeNull();
     expect(noCreated.totalDurationMs).toBeNull();
   });
