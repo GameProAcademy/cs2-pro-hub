@@ -31,9 +31,12 @@ export function bindAttestationRuntimeSecrets(env: unknown): void {
 /**
  * Security Program Phase 8 — headers the platform does not already send.
  *
- * Cloudflare/Lovable already send HSTS (1 year, includeSubDomains), X-Content-Type-Options and
- * Referrer-Policy (verified 2026-12-10). Added here, on the production hosts only (the Lovable
- * editor previews the app in an iframe on its own host, which must keep working):
+ * Lovable's hosting used to send HSTS (1 year, includeSubDomains), X-Content-Type-Options and
+ * Referrer-Policy (verified 2026-12-10). After the cutover to the `cs2pro-web` Worker (17/12) nothing
+ * sends them, so the app sends them itself, with the same HSTS policy browsers already cached.
+ * Added here, on the production hosts only (the Lovable editor previews the app in an iframe on
+ * its own host, which must keep working):
+ *  - HSTS, `nosniff` and `strict-origin-when-cross-origin`;
  *  - framing forbidden (clickjacking): CSP `frame-ancestors 'none'` + `X-Frame-Options: DENY`;
  *  - `base-uri 'self'` and `object-src 'none'` (no script-affecting CSP: no breakage risk);
  *  - Permissions-Policy denying sensors the app never uses;
@@ -42,6 +45,9 @@ export function bindAttestationRuntimeSecrets(env: unknown): void {
  */
 export const PRODUCTION_HOSTS = new Set(["gamepro.network", "www.gamepro.network"]);
 export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
+  ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"],
+  ["X-Content-Type-Options", "nosniff"],
+  ["Referrer-Policy", "strict-origin-when-cross-origin"],
   ["Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"],
   ["X-Frame-Options", "DENY"],
   [

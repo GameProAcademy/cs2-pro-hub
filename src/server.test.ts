@@ -73,6 +73,11 @@ describe("Security Program Phase 8 — security headers", () => {
     expect(res.headers.get("x-frame-options")).toBe("DENY");
     expect(res.headers.get("permissions-policy")).toContain("camera=()");
     expect(res.headers.get("cross-origin-opener-policy")).toBe("same-origin-allow-popups");
+    expect(res.headers.get("strict-transport-security")).toBe(
+      "max-age=31536000; includeSubDomains",
+    );
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
     expect(await res.text()).toBe("ok");
   });
   it("never touches the Lovable preview host or an existing value", async () => {
@@ -94,5 +99,7 @@ describe("Security Program Phase 8 — security headers", () => {
     const res = withSecurityHeaders(new Request("https://gamepro.network/x"), immutable);
     expect(res.status).toBe(302);
     expect(res.headers.get("x-frame-options")).toBe("DENY");
+    // The production live check reads HSTS on the redirect response of `/`.
+    expect(res.headers.get("strict-transport-security")).toContain("max-age=31536000");
   });
 });
