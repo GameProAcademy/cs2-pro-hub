@@ -287,6 +287,15 @@ export function DemoIngestPanel({
     },
   });
 
+  // W3: the server found no original file to copy (a demo already deleted or never stored in the
+  // current storage). Show the existing "send the file again" state instead of a retry that can
+  // never succeed.
+  const reprocessSourceGone = (jobId: string) =>
+    reprocess.isError &&
+    reprocess.variables === jobId &&
+    reprocess.error instanceof Error &&
+    reprocess.error.message.includes("DEMO_SOURCE_UNAVAILABLE");
+
   const cancel = useMutation({
     mutationFn: (jobId: string) => cancelMyDemoJob({ data: { jobId } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pipeline", "jobs"] }),
@@ -575,7 +584,8 @@ export function DemoIngestPanel({
                     </>
                   ) : identityActionFor(job) === "select_and_retry" ? (
                     <DemoPlayerIdentity jobId={job.jobId} recover />
-                  ) : identityActionFor(job) === "reprocess_current_parser" ? (
+                  ) : identityActionFor(job) === "reprocess_current_parser" &&
+                    !reprocessSourceGone(job.jobId) ? (
                     <div className="mt-2 rounded-lg border border-warning/35 bg-warning/8 px-3 py-2.5">
                       <p className="text-sm font-semibold text-warning">
                         {t("pipeline.identify.reprocessTitle")}
@@ -607,7 +617,8 @@ export function DemoIngestPanel({
                         </p>
                       ) : null}
                     </div>
-                  ) : identityActionFor(job) === "reupload_required" ? (
+                  ) : identityActionFor(job) === "reupload_required" ||
+                    reprocessSourceGone(job.jobId) ? (
                     <div className="mt-2 rounded-lg border border-warning/35 bg-warning/8 px-3 py-2.5">
                       <p className="text-sm font-semibold text-warning">
                         {t("pipeline.identify.reuploadTitle")}
