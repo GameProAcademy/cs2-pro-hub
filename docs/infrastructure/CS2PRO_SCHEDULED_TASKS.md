@@ -54,6 +54,8 @@ Script: `ops/cs2pro-cron/isolated-tests.sql`.
 | 4   | `team_retention_run(50)`       | **PASS**  | time vencido vira `purged` / `Purged team`, sem dono, 0 membros, logo na fila de mídia; time ainda não vencido continua `archived`; 2ª: `{"purged":0}`                                                 |
 | 3   | `notification_campaign_run`    | não roda  | é _procedure_ com `COMMIT` interno, o que o PostgreSQL proíbe dentro de uma transação aberta; 0 campanhas vencidas no `cs2pro`                                                                         |
 
+**Execução do script versionado (17/12, ~07:28 UTC, autorizada pelo dono):** o arquivo `ops/cs2pro-cron/isolated-tests.sql` (commit `44ff3fe`, SHA-256 `7685fa5f…21c16`) rodou inteiro de uma vez. Resultado: **T6, T9, T11, T2, T10 e T4: PASS**; T3 não roda dentro de transação (0 campanhas vencidas). A consulta só de leitura às 07:29:00 UTC mostrou 0 usuários, times, eventos, linhas de outbox, notificações, mídia e IPs fictícios.
+
 A 1ª tentativa (06:58 UTC) teve 2 erros **do script de teste**, não das funções:
 
 - T2: duas notificações para o mesmo evento, mas o banco aceita uma só por evento (`notifications_event_id_key`);
