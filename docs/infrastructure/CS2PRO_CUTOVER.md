@@ -70,6 +70,41 @@
    - processamento, métricas e coach;
    - cabeçalhos de segurança (HSTS, CSP, XFO, etc.) medidos no host novo.
 
+## Anexo A — DNS de `gamepro.network` (levantado em 17/12/2026, ~11:10 UTC, só leitura)
+
+**Comprovado:**
+
+- A zona está na **Hostinger**.
+- Na Cloudflare, a conta tem só as zonas `gamepro.academy` e `gamepro.gg`, e **nenhum** domínio personalizado de Workers (`/workers/domains` vazio).
+
+Registros atuais da Hostinger (são a base do rollback):
+
+| Nome                     | Tipo  | Conteúdo                                              | TTL   |
+| ------------------------ | ----- | ----------------------------------------------------- | ----- |
+| `@`                      | A     | `185.158.133.1` (Lovable)                             | 300   |
+| `www`                    | A     | `185.158.133.1` (Lovable)                             | 300   |
+| `@`                      | TXT   | `google-site-verification=…`                          | 14400 |
+| `_lovable`               | TXT   | `lovable_verify=…`                                    | 300   |
+| `_lovable.www`           | TXT   | `lovable_verify=…`                                    | 300   |
+| `parser`                 | CNAME | `oya1wvv0.up.railway.app.` (parser de produção atual) | 14400 |
+| `_railway-verify.parser` | TXT   | `railway-verify=…`                                    | 14400 |
+| `*`                      | CNAME | `gamepro.network.`                                    | 14400 |
+
+Não há MX, ou seja, nenhum e-mail usa este domínio. O domínio de e-mail é `gamepro.academy`.
+
+**Consequência:** para servir `gamepro.network` pelo Worker de produção, a zona precisa estar na Cloudflare. Um Worker com domínio próprio exige zona ativa na conta, e o apex na Hostinger aceita só registro A.
+
+### Plano proposto: corte em duas etapas, com rollback em minutos
+
+| Passo | Ação                                                                                                                                                                                  | Efeito para os jogadores     | Rollback                                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| A1    | Criar a zona `gamepro.network` na Cloudflare (plano Free, US$ 0) com **os 8 registros idênticos** acima, todos _DNS only_ (nuvem cinza), para o Lovable continuar emitindo o SSL dele | nenhum                       | apagar a zona                                                                                          |
+| A2    | **Dono:** trocar os nameservers na Hostinger para os da Cloudflare                                                                                                                    | nenhum (registros idênticos) | voltar os nameservers da Hostinger                                                                     |
+| A3    | Esperar a propagação (até 48 h; com TTL de 300 s no apex, na prática horas) e conferir com `dig` em resolvedores públicos                                                             | nenhum                       | —                                                                                                      |
+| A4    | **No corte:** ligar o domínio personalizado `gamepro.network`/`www` ao Worker de produção, o que troca o A do Lovable                                                                 | o app passa a vir do Worker  | remover o domínio personalizado e recriar os A `185.158.133.1`: **minutos**, sem depender da Hostinger |
+
+O passo A2 é uma mudança em produção: **só com aprovação do dono** e fora de horário de pico. O `parser.gamepro.network`, que aponta para o parser de produção atual no Railway, tem de ser preservado idêntico.
+
 ## 3. Rollback
 
 | Gatilho                                                  | Ação                                                                                                                      | Tempo-alvo                                            |

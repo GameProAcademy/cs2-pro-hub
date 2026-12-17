@@ -83,3 +83,32 @@ As duas regras foram confirmadas como corretas e o script foi corrigido.
 - logos e banners substituídos cujo `compatRemove` falhou ficam em `team-media/<teamId>/` para sempre.
 
 Correção proposta: a rota `team-retention-cron` também remove o prefixo `team-media/<teamId>/` dos times expurgados, como `compatRemovePrefixR2` já faz para contas.
+
+## Ativação no staging (17/12/2026, 10:55 UTC, depois da W3 aprovada)
+
+`ops/cs2pro-cron/staging.sql` foi aplicado no `cs2pro`. A trava `STAGING_GUARD` passou, porque `private.staging_gate_scheduler` existe. Ficaram 8 tarefas ativas:
+
+| jobid | Tarefa                         | Agenda       | Evidência                                                                                                                                                             |
+| ----- | ------------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `cs2-demo-pipeline-staging`    | `* * * * *`  | já existia; 180/180 HTTP 200 em 3 h, inclusive depois do deploy de 10:51                                                                                              |
+| 2     | `notification-retention`       | `17 3 * * *` | testada isolada (PASS); 1ª execução agendada em 18/12 03:17 UTC                                                                                                       |
+| 3     | `team-retention`               | `23 * * * *` | testada isolada (PASS)                                                                                                                                                |
+| 4     | `team-retention-media-staging` | `29 * * * *` | chamada manual às 10:56: HTTP 200 `{"ok":true,"purged":0,"mediaRemoved":0,"mediaFailed":0,"mediaPrefixRemoved":0,"mediaPrefixFailed":0}`, com os campos novos do #688 |
+| 5     | `account-network-retention`    | `41 3 * * *` | testada isolada (PASS)                                                                                                                                                |
+| 6     | `marketing-sync-retention`     | `53 4 * * *` | testada isolada (PASS)                                                                                                                                                |
+| 7     | `team-change-dispatch`         | `* * * * *`  | `cron.job_run_details`: `succeeded` às 10:55 e 10:56                                                                                                                  |
+| 8     | `security-events-retention`    | `53 3 * * *` | testada isolada (PASS)                                                                                                                                                |
+
+Falhas em `cron.job_run_details` na última hora (11:00 UTC): **0**.
+
+### Tarefas que enviam e-mail, falam com o Sender ou excluem contas
+
+- **`marketing-sync` (8): comprovado.** Chamada manual às 10:57 respondeu `{"ok":true,"state":"not_configured"}` com o `SENDER_API_TOKEN` presente no Worker (o fingerprint do token está no relatório do #686). Isso prova que a trava do #687 está ativa no staging. A fila de pendentes continuou em 0.
+- **`account-lifecycle` (7): não executada no staging, por decisão técnica.** A rota marca o lembrete como enviado sempre que o resultado não é `failed`, e um e-mail bloqueado pela trava volta como `skipped` (`src/routes/api/public/account-lifecycle-cron.ts`, laço `sendReminder` → `account_reengagement_mark`). Rodar no staging faria avançar o ciclo de lembrete e desativação de **cópias de contas reais**, mesmo sem nenhum e-mail sair. Medido só com leitura:
+  - os dois interruptores estão ligados (`reminders = true`, `deactivation = true`);
+  - **2 contas** receberiam o lembrete da etapa 1;
+  - 0 jobs de exclusão pendentes.
+
+  **Plano de teste:** um ensaio em banco descartável restaurado do backup (o mesmo processo do `db-backup`), com os e-mails trocados por endereços `@example.invalid`, ou na janela de corte com contas de teste. As duas opções ainda dependem de preparação.
+
+- **`notification-campaigns` (3):** só notificação no app; 0 campanhas vencidas. A execução real (`CALL`) fica para a produção, onde a tarefa será recriada.

@@ -86,3 +86,36 @@ exclusão de contas, Sender).
 
 **Decisão para o corte:** o `cs2pro` contém dados de teste do staging. O roteiro de corte precisa de uma
 sincronização final a partir do Lovable (Lovable congelado), sem apagar o esquema corrigido (#678, v2, #681).
+
+## Evidências depois do deploy (17/12/2026, `main` `a2da027`, Worker de staging versão `0d418b70`, 10:51 UTC)
+
+| Item                                 | Resultado                     | Evidência                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #683, eventos de recusa do agendador | **Comprovado**                | 3 chamadas recusadas às 10:53:56–57 (bearer errado em `pipeline-cron` e em `ops-credential-audit`; bearer ausente em `pipeline-cron`): HTTP 401 e 3 linhas `cron.auth_failed` (`source=pipeline`, `outcome=denied`, motivo `invalid`/`missing`, sem o valor enviado) |
+| #684, monitor do parser              | **Comprovado**                | `private.parser_worker_presence` passou a receber o poll do parser (primeiro às 10:48:56; atualizado a cada ~30 s); `parser_runtime_status()` às 10:51:52 dá fila 0, 0 em processamento, 1 worker consultando, revisão `git:cccdacc7…` → estado `available`          |
+| #686, fingerprints das credenciais   | **Comprovado (lado staging)** | `GET /api/public/ops-credential-audit?probe=1` às 10:53:56, HTTP 200; tabela abaixo                                                                                                                                                                                  |
+| #687, trava de saída no staging      | **Comprovado (Sender)**       | `marketing-sync-cron` → `not_configured` com token presente; a trava de e-mail está coberta por testes, e nenhum envio real foi tentado                                                                                                                              |
+| Trava do staging (regressão)         | **Comprovado**                | `staging-gate-check` às 10:57:39 UTC: `RESULT pass=108 fail=0`                                                                                                                                                                                                       |
+
+### Fingerprints das credenciais externas do Worker de staging (`gamepro-fp-v1`)
+
+| Credencial             | Tamanho | Fingerprint        | O provedor aceita (GET só de leitura) |
+| ---------------------- | ------- | ------------------ | ------------------------------------- |
+| `OPENROUTER_API_KEY`   | 73      | `9c2a2ec831617962` | 200                                   |
+| `FACEIT_DATA_API_KEY`  | 36      | `f8b8fe39b8168b27` | 200                                   |
+| `FACEIT_CLIENT_ID`     | 36      | `77705153c510beb6` | —                                     |
+| `FACEIT_CLIENT_SECRET` | 40      | `37183f72490b5637` | —                                     |
+| `STEAM_WEB_API_KEY`    | 32      | `c4ae55828ddaeba2` | 200                                   |
+| `SENDER_API_TOKEN`     | 1000    | `c61f4940ce120ad6` | 200                                   |
+
+Duplicatas entre nomes: **nenhuma**.
+
+**Falta evidência:**
+
+- Comparação com a **produção**. O Lovable não expõe os valores e o projeto não guarda segredos no `vault`: `vault.secrets` do Lovable tem 0 linhas, lido em 17/12.
+- O dono precisa rodar `node scripts/ops/credential-fingerprint.mjs` com cada valor de produção e comparar com esta tabela. Fingerprint igual significa chave compartilhada, e ela deve ser trocada no staging, não na produção.
+
+### Pré-existente no `main` (não causado por estes merges)
+
+- **`H.3-E activation gate` = failure** em `8ae4c73`, `fba98eb` e `5c044af`, antes dos merges de hoje. É a trava que mantém bloqueado o parsing de produção pelo app (`AGENTS.md`).
+- **`F553 R11.2 POST-COMPLETION ATTESTATION` = failure** nas execuções disparadas pelo **cancelamento** dos "Quality Gates" dos commits intermediários `297091a`, `1901bb0` e `157d0b6` (`R11_EXECUTION_JOB_NOT_SUCCESSFUL`, run `50035429200`). A causa são os merges em sequência rápida; a atestação do `a2da027` ainda está pendente.
