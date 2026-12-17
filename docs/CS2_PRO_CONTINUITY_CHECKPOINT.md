@@ -311,6 +311,8 @@ Documentos de referência: `docs/product/CS2_PRO_PRODUCT_METHODOLOGY.md`,
 
 ## RESUMO PARA PRÓXIMA SESSÃO
 
+> 2026-12-17 10:46 UTC — **W3 aprovada.** As 3 demos reais foram excluídas após 6 h (`retention_expired`, verificadas), com a RAW idêntica à linha de base, partidas e métricas preservadas (`docs/infrastructure/CS2PRO_MIGRATION.md`). Em seguida: merges #679–#688.
+
 > Atualização 2026-12-14 (Server Parser 2.0, EM PRODUÇÃO):
 >
 > - Motor B (#636, `d8d76880`) servindo no Railway `5808f41e`; re-pins R5.8.33 (#637) e R5.8.34 (#639) aplicados; attestation `496f75a2` VERIFIED.

@@ -325,3 +325,26 @@ Uploads grandes não podem ser feitos por mim: o Chrome conectado aceita no máx
   - colunas (1825), gatilhos, políticas RLS (236) e índices de `public` têm hash idêntico ao Lovable; nenhuma tabela sem RLS;
   - restrições diferem em 3 tabelas só na impressão de parênteses (versões diferentes do PostgreSQL), sem diferença semântica.
 - **Gate W7:** repetir esta comparação imediatamente antes do corte; qualquer migração nova no repositório tem de ser aplicada também ao `cs2pro`.
+
+## W3 — APROVADA em 17/12/2026, 10:46 UTC (verificação da retenção de 6 h)
+
+Critérios conferidos no `cs2pro` e no R2. Cada um foi medido; nenhum foi suposto.
+
+| Job        | Demo                          | Fim do processamento | Retenção até | Tentativa / exclusão / verificação | Motivo              | `.dem` no R2 | RAW (objetos)              | Partida                                                                    |
+| ---------- | ----------------------------- | -------------------- | ------------ | ---------------------------------- | ------------------- | ------------ | -------------------------- | -------------------------------------------------------------------------- |
+| `0b167cb3` | teste-faceit-4, 213.863.447 B | 04:22:56             | 10:22:56     | 10:23:00 / 10:23:01 / 10:23:01     | `retention_expired` | **ausente**  | 46 (45 chunks + manifesto) | `839a5017`: 10 participantes, 16 rounds, 3.562 eventos, métricas presentes |
+| `9c569edf` | dust2, 186.610.897 B          | 04:37:23             | 10:37:23     | 10:38:00 / 10:38:00 / 10:38:00     | `retention_expired` | **ausente**  | 54 (53 + manifesto)        | `24c52d57`: 10 / 16 / 2.975, métricas presentes                            |
+| `b94b473d` | teste-faceit-2, 404.367.289 B | 04:40:13             | 10:40:13     | 10:41:02 / 10:41:02 / 10:41:02     | `retention_expired` | **ausente**  | 122 (121 + manifesto)      | `1fc89ca2`: 10 / 30 / 7.053, métricas presentes                            |
+
+Detalhes:
+
+- **Exclusão:** cada `.dem` foi apagado na primeira tentativa (`cleanup_attempt_count = 1`, sem `cleanup_error`), menos de 1 minuto depois de vencer o prazo.
+- **RAW preservado:** o `cs2pro-raw-evidence-staging` continua com 301 objetos. Os digests de `caminho:tamanho` dos chunks (`0ac55a04…40d7d3`) e dos manifestos (`c2b46bdf…65b3de`) são **idênticos** à linha de base das 07:05 UTC.
+- **`cs2pro-demos-staging` tem 2 objetos.** Os dois são de jobs **terminais com falha**, que ficam retidos 72 h por política:
+  - `093fb6c4`, `blocked_raw_audit`, retido até 20/12 03:31;
+  - `0c8c977f`, `failed`, retido até 20/12 03:44.
+
+  Nenhum `.dem` órfão.
+
+- **Agendador `cs2-demo-pipeline-staging`:** ativo, a cada minuto; 180 de 180 respostas HTTP 200 nas últimas 3 h, 0 timeouts, última às 10:45:00 UTC.
+- **Correção de registro:** antes eu tinha anotado o fim do processamento do job `b94b473d` como 04:35:37. O banco mostra 04:40:13.
