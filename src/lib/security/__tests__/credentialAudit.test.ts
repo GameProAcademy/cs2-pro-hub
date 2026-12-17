@@ -84,4 +84,33 @@ describe("W6 — credential fingerprints", () => {
     );
     expect(route).toContain('"cache-control": "no-store"');
   });
+
+  it("FACEIT client probe: invalid_grant = client accepted, invalid_client = rejected, body never returned", async () => {
+    const { probeFaceitClient } = await import("../credentialAudit.server");
+    const calls: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(
+        JSON.stringify({ error: "invalid_grant", access_token: "should-not-leak" }),
+        { status: 400 },
+      );
+    });
+    const ok = await probeFaceitClient("cid-123", "secret-xyz", {});
+    expect(ok).toEqual({ status: 400, outcome: "accepted", oauthError: "invalid_grant" });
+    expect(JSON.stringify(ok)).not.toContain("should-not-leak");
+    expect(calls[0]?.url).toBe("https://api.faceit.com/auth/v1/oauth/token");
+    expect(calls[0]?.init.method).toBe("POST");
+    expect(String(calls[0]?.init.body)).toContain("code=gamepro-credential-audit-invalid-code");
+    vi.stubGlobal(
+      "fetch",
+      async () => new Response(JSON.stringify({ error: "invalid_client" }), { status: 401 }),
+    );
+    expect((await probeFaceitClient("cid", "bad", {})).outcome).toBe("rejected");
+    vi.stubGlobal("fetch", async () => new Response("<html>", { status: 500 }));
+    expect(await probeFaceitClient("cid", "s", {})).toEqual({
+      status: 500,
+      outcome: "error",
+      oauthError: undefined,
+    });
+  });
 });
