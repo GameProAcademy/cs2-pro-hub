@@ -74,6 +74,8 @@ export function duplicateFingerprints(entries: CredentialAuditEntry[]): string[]
 export type ProbeResult = {
   status: number | null;
   outcome: "accepted" | "rejected" | "error" | "skipped";
+  /** OAuth error code only (e.g. invalid_grant), never a body or a token. */
+  oauthError?: string;
 };
 
 const PROBE_TIMEOUT_MS = 5000;
@@ -182,7 +184,9 @@ export async function probeFaceitClient(
         : code === "invalid_client" || res.status === 401
           ? "rejected"
           : "error";
-    return { status: res.status, outcome, oauthError: code || undefined };
+    return code
+      ? { status: res.status, outcome, oauthError: code }
+      : { status: res.status, outcome };
   } catch {
     return { status: null, outcome: "error" };
   } finally {
