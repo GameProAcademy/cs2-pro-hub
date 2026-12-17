@@ -7,7 +7,7 @@ import { readH3E91ExecutionLifecycle } from "@/lib/pipeline/h3e91Lifecycle.serve
 const requestSchema = z.object({ executionId: z.string().uuid() }).strict();
 
 export async function handleH3E91LifecycleRead(request: Request): Promise<Response> {
-  const unauthorized = authenticateDurableWorker(request);
+  const unauthorized = await authenticateDurableWorker(request);
   if (unauthorized) return unauthorized;
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (!Number.isSafeInteger(declared) || declared < 0 || declared > 512) {

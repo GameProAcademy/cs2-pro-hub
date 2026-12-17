@@ -88,7 +88,28 @@ export function expectedBridgeDigest(env: Record<string, string | undefined>): B
   return /^[0-9a-f]{64}$/.test(hex) ? Buffer.from(hex, "hex") : null;
 }
 
-export function authenticateDurableWorker(request: Request): Response | null {
+/** Upper bound on how long a rejected worker call waits for its security event to be written. */
+export const SECURITY_EVENT_WAIT_MS = 1500;
+
+async function withinMs(work: Promise<unknown>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  try {
+    await Promise.race([
+      work.then(
+        () => undefined,
+        () => undefined,
+      ),
+      timeout,
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+export async function authenticateDurableWorker(request: Request): Promise<Response | null> {
   const expected = expectedBridgeDigest(process.env);
   const header = request.headers.get("authorization") ?? "";
   const [scheme, supplied = ""] = header.split(" ", 2);
@@ -100,19 +121,23 @@ export function authenticateDurableWorker(request: Request): Response | null {
   ) {
     // Security Program Phase 9: failed worker authentication is recorded (best effort; never
     // the supplied value). A wrong secret from the real worker shows up here first.
-    void import("@/lib/security/securityEvents.server")
-      .then(async ({ recordSecurityEvent, securityClientHash }) =>
-        recordSecurityEvent({
-          type: "worker.auth_failed",
-          severity: "warning",
-          outcome: "denied",
-          source: "worker",
-          resource: new URL(request.url).pathname.slice(0, 120),
-          clientHash: await securityClientHash(request.headers),
-          context: { scheme: scheme ? scheme.slice(0, 10).toLowerCase() : "none" },
-        }),
-      )
-      .catch(() => undefined);
+    // W6: awaited (bounded). On Cloudflare Workers a promise left running after the response is
+    // returned can be cancelled, so the old fire-and-forget write silently lost these events.
+    await withinMs(
+      import("@/lib/security/securityEvents.server").then(
+        async ({ recordSecurityEvent, securityClientHash }) =>
+          recordSecurityEvent({
+            type: "worker.auth_failed",
+            severity: "warning",
+            outcome: "denied",
+            source: "worker",
+            resource: new URL(request.url).pathname.slice(0, 120),
+            clientHash: await securityClientHash(request.headers),
+            context: { scheme: scheme ? scheme.slice(0, 10).toLowerCase() : "none" },
+          }),
+      ),
+      SECURITY_EVENT_WAIT_MS,
+    );
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   return null;

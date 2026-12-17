@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from settings import PARSER_NAME, PARSER_VERSION, Settings, image_build_identity
+from settings import PARSER_NAME, PARSER_VERSION, Settings, image_build_identity, app_bridge_headers
 
 
 class ExecutionRecorder:
@@ -22,6 +22,7 @@ class ExecutionRecorder:
         self.url = f"{split.scheme}://{split.netloc}/api/public/h3e91-execution-event"
         self.client = client
         self.secret = settings.bridge_secret
+        self.headers = app_bridge_headers(settings, settings.bridge_secret)
         self.settings_revision = settings.revision
         # Image identity comes from BUILD_INFO.json written at image build time;
         # unlike runtime environment variables, it cannot be silently retagged.
@@ -50,7 +51,7 @@ class ExecutionRecorder:
                 "parserVersion": None if intent else PARSER_VERSION,
                 "parserRevision": None if intent else self._revision,
                 "outcomeCode": outcome_code}
-        response = await self.client.post(self.url, headers={"authorization": f"Bearer {self.secret}"}, json=body)
+        response = await self.client.post(self.url, headers=self.headers, json=body)
         if response.status_code not in (200, 201):
             # The bridge deliberately returns stable, non-sensitive diagnostic codes
             # (for example build-identity mismatch or a database rejection). Preserve
@@ -81,7 +82,7 @@ class ExecutionRecorder:
     async def read_lifecycle(self) -> dict[str, Any]:
         response = await self.client.post(
             self.url.replace("h3e91-execution-event", "h3e91-execution-lifecycle"),
-            headers={"authorization": f"Bearer {self.secret}"},
+            headers=self.headers,
             json={"executionId": self.execution_id},
         )
         if response.status_code != 200:

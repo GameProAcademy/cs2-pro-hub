@@ -20,6 +20,7 @@ import { emitDemoFlowEvent } from "@/lib/pipeline/flowEvents";
 import { DemoGuidancePanel } from "@/components/pipeline/DemoGuidancePanel";
 import { ReportProblem } from "@/components/pipeline/ReportProblem";
 import { getDemoUploadFeedback } from "@/components/pipeline/demoUploadFeedback";
+import { JobTimesSummary } from "@/components/pipeline/JobTimesSummary";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/config";
@@ -489,6 +490,7 @@ export function DemoIngestPanel({
                         ? ` · ${Math.round(job.extractionConfidence * 100)}% ${t("pipeline.confidence")}`
                         : ""}
                     </p>
+                    <JobTimesSummary job={job} />
                   </div>
                   <span
                     className={cn(

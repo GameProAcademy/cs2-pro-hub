@@ -131,6 +131,9 @@ export async function completeMultipart(
   try {
     await bucket.resumeMultipartUpload(key, mpuId).complete(parts);
   } catch (e) {
+    // Idempotent: a retry after a lost answer finds the multipart gone but the object complete.
+    const existing = await bucket.head(key).catch(() => null);
+    if (existing && existing.size === fileSize) return { size: existing.size };
     throw new PipelineError(
       "STORAGE_ERROR",
       e instanceof Error ? e.message : "UPLOAD_COMPLETE_FAILED",

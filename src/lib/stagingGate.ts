@@ -51,11 +51,30 @@ function constantTimeEqualHex(a: string, b: string): boolean {
 
 export async function tokenMatches(
   token: string | null | undefined,
-  expectedHex: string,
+  expectedHex: string | readonly string[],
 ): Promise<boolean> {
   if (typeof token !== "string") return false;
   if (token.length < MIN_TOKEN_LENGTH || token.length > MAX_TOKEN_LENGTH) return false;
-  return constantTimeEqualHex(await sha256Hex(token), expectedHex);
+  const digest = await sha256Hex(token);
+  // Every accepted digest is compared (no early exit), so timing does not tell which one matched.
+  let matched = false;
+  for (const hex of typeof expectedHex === "string" ? [expectedHex] : expectedHex) {
+    if (constantTimeEqualHex(digest, hex)) matched = true;
+  }
+  return matched;
+}
+
+/**
+ * W6: `STAGING_ACCESS_TOKEN_SHA256` holds one digest or a comma-separated list of at most
+ * MAX_ACCEPTED_TOKENS (e.g. the people's token and a scheduler's token, each revocable alone).
+ * Any malformed entry rejects the whole value: the gate then answers 503 (never open).
+ */
+export const MAX_ACCEPTED_TOKENS = 4;
+export function parseAcceptedDigests(raw: unknown): string[] | null {
+  if (typeof raw !== "string") return null;
+  const list = raw.split(",").map((v) => v.trim().toLowerCase());
+  if (list.length < 1 || list.length > MAX_ACCEPTED_TOKENS) return null;
+  return list.every((v) => HEX64.test(v)) ? list : null;
 }
 
 export function readCookie(header: string | null, name: string): string | null {
@@ -115,11 +134,8 @@ export async function evaluateStagingGate(
   if (env.STAGING_GATE === undefined || env.STAGING_GATE === null || env.STAGING_GATE === "") {
     return { kind: "off" };
   }
-  const expected =
-    typeof env.STAGING_ACCESS_TOKEN_SHA256 === "string"
-      ? env.STAGING_ACCESS_TOKEN_SHA256.toLowerCase()
-      : "";
-  if (!HEX64.test(expected)) {
+  const expected = parseAcceptedDigests(env.STAGING_ACCESS_TOKEN_SHA256);
+  if (!expected) {
     return { kind: "respond", response: plain(503, "Staging gate misconfigured.") };
   }
 
