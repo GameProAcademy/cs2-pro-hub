@@ -11,28 +11,28 @@ afterEach(() => vi.unstubAllEnvs());
 describe("W6 — staging outbound guard", () => {
   it("production (no STAGING_GATE) is unaffected", () => {
     expect(isStagingRuntime({})).toBe(false);
-    expect(stagingRecipientAllowed("anyone@gmail.com", {})).toBe(true);
+    expect(stagingRecipientAllowed("anyone@example.org", {})).toBe(true);
     expect(stagingSenderAllowed({})).toBe(true);
   });
 
   it("staging with no allowlist sends nothing (fail closed)", () => {
     const env = { STAGING_GATE: "1" };
-    expect(stagingRecipientAllowed("teste@gamepro.academy", env)).toBe(false);
+    expect(stagingRecipientAllowed("teste@corp.example", env)).toBe(false);
     expect(stagingRecipientAllowed("", env)).toBe(false);
   });
 
   it("staging allowlist: exact addresses and @domain, case-insensitive, no suffix tricks", () => {
     const env = {
       STAGING_GATE: "1",
-      STAGING_EMAIL_ALLOWLIST: " @gamepro.academy , Tester@Live.com ",
+      STAGING_EMAIL_ALLOWLIST: " @corp.example , Tester@Example.net ",
     };
-    expect(stagingRecipientAllowed("teste@gamepro.academy", env)).toBe(true);
-    expect(stagingRecipientAllowed("TESTER@live.com", env)).toBe(true);
-    expect(stagingRecipientAllowed("real.player@gmail.com", env)).toBe(false);
-    expect(stagingRecipientAllowed("x@evil-gamepro.academy", env)).toBe(false);
-    expect(stagingRecipientAllowed("x@gamepro.academy.evil.com", env)).toBe(false);
-    expect(stagingRecipientAllowed("other@live.com", env)).toBe(false);
-    expect(stagingRecipientAllowed("@gamepro.academy", env)).toBe(false);
+    expect(stagingRecipientAllowed("teste@corp.example", env)).toBe(true);
+    expect(stagingRecipientAllowed("TESTER@example.net", env)).toBe(true);
+    expect(stagingRecipientAllowed("real.player@example.org", env)).toBe(false);
+    expect(stagingRecipientAllowed("x@evil-corp.example", env)).toBe(false);
+    expect(stagingRecipientAllowed("x@corp.example.evil.test", env)).toBe(false);
+    expect(stagingRecipientAllowed("other@example.net", env)).toBe(false);
+    expect(stagingRecipientAllowed("@corp.example", env)).toBe(false);
   });
 
   it("Sender is off in staging unless STAGING_SENDER_ENABLED=1", () => {
@@ -48,7 +48,7 @@ describe("W6 — staging outbound guard", () => {
     const send = vi.fn();
     const out = await sendTransactionalEmail(
       {
-        to: "real.player@gmail.com",
+        to: "real.player@example.org",
         subject: "s",
         html: "<p>x</p>",
         text: "x",
