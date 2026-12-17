@@ -151,6 +151,7 @@ describe("W3 — upload deadlines (16/12: 385.6 MB stalled on part 28 with no er
     const size = DEMO_PART_SIZE + 100;
     const bytes = new Uint8Array(size);
     const mpu = await startMultipart(bucket, "k", size);
+    if (mpu.complete) throw new Error("multipart expected");
     const parts = [
       await uploadPart(bucket, "k", mpu.mpuId, size, 1, bytes.subarray(0, DEMO_PART_SIZE)),
       await uploadPart(bucket, "k", mpu.mpuId, size, 2, bytes.subarray(DEMO_PART_SIZE)),
