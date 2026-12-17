@@ -304,3 +304,47 @@ Ações que só o dono pode fazer, necessárias antes da W6:
 Cards (#676): "Análise concluída" = `finished_at` (igual a `uploads.processed_at` nos 38 jobs processados), "Enviada" = `uploads.created_at`, "Duração total" = `finished_at − demo_jobs.created_at`. `duration_ms` é só o tempo do parser (95 s de um job de 17 min) e não é usado como total; `queued_at` (reescrito na reentrega) deixou de ser a data do card.
 
 **W3 não aprovada**: falta o reteste real (>350 MB) com processamento completo, RAW no bucket de staging, resultados na tela e exclusão após 6 h.
+
+## W3 — falhas dos testes reais de 17/12/2026 (03:20–03:45 UTC)
+
+| Falha na tela                                                         | Causa comprovada                                                                                                                                                                                                                                                                           | Estado                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nenhuma demo era apagada (retenção de 6 h nunca aplicada)             | `claim_demo_cleanup_jobs` pegava os 10 jobs vencidos mais antigos (lote do agendador) e só depois aplicava o gate; os 10 mais antigos do `cs2pro` são inelegíveis para sempre (1 `RAW_ADMISSION_INCOMPLETE` + 9 `CANONICAL_PERSISTENCE_INCOMPLETE`) → 0 claims por minuto com 29 elegíveis | **Corrigido** (#678, migração `20261217040000`, aplicada ao `cs2pro`). Provado em transação desfeita (10, 10, 9, 0 = 29 jobs distintos) e ao vivo (03:39/03:40: 10 + 10). Sobram 12 `CANONICAL_PERSISTENCE_INCOMPLETE` da era Lovable, retidos pelo gate. O mesmo defeito existe no banco do Lovable (não alterado)                                                                                                                                                        |
+| "Reprocessar com o parser atual" → "Não foi possível iniciar"         | Original do job `8422d4c2` (14/12, era Lovable) não existe no R2; a cópia falhava **depois** da reserva e deixava upload `pending` (03:29:32)                                                                                                                                              | **Corrigido** (#678): checagem do original antes da reserva (`DEMO_SOURCE_UNAVAILABLE`) → card mostra "Enviar o arquivo novamente". O job foi fechado como `already_absent` (03:41:01) e a reserva órfã como abandonada                                                                                                                                                                                                                                                    |
+| de_cache 107 MB → "Análise retida para revisão" (`RAW_AUDIT_BLOCKED`) | Manifest RAW no bucket de staging: `PLAYER-COVERAGE` FAIL e `RAW-EVIDENCE-01` FAIL (este depende de `player_ok`, `services/cs2-demo-parser/raw_evidence.py:654–671`); 6 de 8 gates PASS. Mesmo bloqueio no Lovable (job `e138db3b`, 14/12)                                                 | **Não é falha da migração** (paridade com produção). Investigação do inventário de jogadores do parser para esta demo fica como item separado                                                                                                                                                                                                                                                                                                                              |
+| teste-faceit-4 204 MB → `PARSER_IDENTITY_MISMATCH`                    | Configuração de revisão (corrigida 00:47)                                                                                                                                                                                                                                                  | Requeue administrativo às 03:42 (`retry_demo_job`, `admin_e2e`, `_allow_permanent=true`) **foi o caminho errado**: o job já tinha um RAW imutável gravado com `dev:unpinned`; o parse novo terminou com `RAW manifest mismatch` (regra D24, `src/lib/pipeline/parserUpgrade.ts`). Sem efeito colateral (demo e RAW preservados). Sem registro em `admin_audit_logs` (exige um administrador real); registrado aqui. Prova correta: novo upload do arquivo (nova tentativa) |
+
+Uploads grandes não podem ser feitos por mim: o Chrome conectado aceita no máximo 3,8 MB por envio, e a pasta Downloads exige o app desktop aberto para conceder acesso.
+
+### Divergência de esquema `cs2pro` × Lovable (17/12/2026, 04:30 UTC)
+
+- **Achado:** a demo de 204 MB processada às 04:22 UTC recebeu `retain_until` de **24 h**. `guard_demo_retention_lifecycle` no `cs2pro` era a versão anterior à v2. A cópia do esquema foi feita antes das migrações de 15/12 `20261215190000_demo_retention_v2_6h` e `20261215230000_r2_storage_transfer`.
+- **Comparação por hash** de ~300 funções `public`: idênticas, exceto `guard_demo_retention_lifecycle`, `evaluate_demo_deletion_gate`, `get_demo_cleanup_authority` (v2 ausente) e `r2_transfer_*` (ausentes). `claim_demo_cleanup_jobs` difere de propósito (#678).
+- **Aplicadas ao `cs2pro`** exatamente como estão no repositório. Depois disso, os hashes das 3 funções de retenção ficaram iguais aos do Lovable. Job `0b167cb3`: `retain_until` 10:22 UTC (finished_at + 6 h), política `demo-retention-v2`.
+- **Paridade conferida depois:**
+  - colunas (1825), gatilhos, políticas RLS (236) e índices de `public` têm hash idêntico ao Lovable; nenhuma tabela sem RLS;
+  - restrições diferem em 3 tabelas só na impressão de parênteses (versões diferentes do PostgreSQL), sem diferença semântica.
+- **Gate W7:** repetir esta comparação imediatamente antes do corte; qualquer migração nova no repositório tem de ser aplicada também ao `cs2pro`.
+
+## W3 — APROVADA em 17/12/2026, 10:46 UTC (verificação da retenção de 6 h)
+
+Critérios conferidos no `cs2pro` e no R2. Cada um foi medido; nenhum foi suposto.
+
+| Job        | Demo                          | Fim do processamento | Retenção até | Tentativa / exclusão / verificação | Motivo              | `.dem` no R2 | RAW (objetos)              | Partida                                                                    |
+| ---------- | ----------------------------- | -------------------- | ------------ | ---------------------------------- | ------------------- | ------------ | -------------------------- | -------------------------------------------------------------------------- |
+| `0b167cb3` | teste-faceit-4, 213.863.447 B | 04:22:56             | 10:22:56     | 10:23:00 / 10:23:01 / 10:23:01     | `retention_expired` | **ausente**  | 46 (45 chunks + manifesto) | `839a5017`: 10 participantes, 16 rounds, 3.562 eventos, métricas presentes |
+| `9c569edf` | dust2, 186.610.897 B          | 04:37:23             | 10:37:23     | 10:38:00 / 10:38:00 / 10:38:00     | `retention_expired` | **ausente**  | 54 (53 + manifesto)        | `24c52d57`: 10 / 16 / 2.975, métricas presentes                            |
+| `b94b473d` | teste-faceit-2, 404.367.289 B | 04:40:13             | 10:40:13     | 10:41:02 / 10:41:02 / 10:41:02     | `retention_expired` | **ausente**  | 122 (121 + manifesto)      | `1fc89ca2`: 10 / 30 / 7.053, métricas presentes                            |
+
+Detalhes:
+
+- **Exclusão:** cada `.dem` foi apagado na primeira tentativa (`cleanup_attempt_count = 1`, sem `cleanup_error`), menos de 1 minuto depois de vencer o prazo.
+- **RAW preservado:** o `cs2pro-raw-evidence-staging` continua com 301 objetos. Os digests de `caminho:tamanho` dos chunks (`0ac55a04…40d7d3`) e dos manifestos (`c2b46bdf…65b3de`) são **idênticos** à linha de base das 07:05 UTC.
+- **`cs2pro-demos-staging` tem 2 objetos.** Os dois são de jobs **terminais com falha**, que ficam retidos 72 h por política:
+  - `093fb6c4`, `blocked_raw_audit`, retido até 20/12 03:31;
+  - `0c8c977f`, `failed`, retido até 20/12 03:44.
+
+  Nenhum `.dem` órfão.
+
+- **Agendador `cs2-demo-pipeline-staging`:** ativo, a cada minuto; 180 de 180 respostas HTTP 200 nas últimas 3 h, 0 timeouts, última às 10:45:00 UTC.
+- **Correção de registro:** antes eu tinha anotado o fim do processamento do job `b94b473d` como 04:35:37. O banco mostra 04:40:13.
