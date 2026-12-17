@@ -97,6 +97,13 @@ describe("W7 — production deploy", () => {
       );
     };
     expect(await productionCheck(ok as typeof fetch)).toEqual([]);
+    const followed: RequestInit[] = [];
+    const redirecting = (url: string, init?: RequestInit) => {
+      if (init) followed.push(init);
+      return ok(url, init);
+    };
+    expect(await productionCheck(redirecting as typeof fetch)).toEqual([]);
+    expect(followed[0]?.redirect).toBe("follow");
     const gate = () => Promise.resolve(new Response("not found", { status: 404 }));
     expect((await productionCheck(gate as typeof fetch)).length).toBeGreaterThan(0);
     const open = (url: string) =>
