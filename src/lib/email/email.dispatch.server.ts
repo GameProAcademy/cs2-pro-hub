@@ -28,6 +28,7 @@ import {
   type TransactionalEmailMessage,
 } from "./email.provider";
 import { resolveEmailProvider } from "./email.transport.server";
+import { stagingRecipientAllowed } from "@/lib/security/stagingOutbound";
 import {
   EMAIL_BACKOFF_BASE_MS,
   EMAIL_LEASE_SECONDS as LEASE_SECONDS,
@@ -127,6 +128,14 @@ export async function sendTransactionalEmail(
   message: TransactionalEmailMessage,
   options: DispatchOptions = {},
 ): Promise<EmailSendOutcome> {
+  // W6: a staging runtime never e-mails an address outside its allowlist (copies of real accounts
+  // live in the staging database). Checked before any claim, provider or log row.
+  if (!stagingRecipientAllowed(message.to, process.env)) {
+    console.info(
+      `[email] kind=${message.kind} outcome=skipped reason=staging_blocked to=${maskEmailAddress(message.to)}`,
+    );
+    return { status: "skipped", reason: "staging_blocked" };
+  }
   const resolved =
     options.provider !== undefined
       ? { provider: options.provider, reason: "not_configured" as const }
