@@ -124,10 +124,68 @@ export async function probeCredentials(env: Env): Promise<Record<string, ProbeRe
         })
       : skip,
   ]);
+  // FACEIT OAuth client: exchange a deliberately invalid code. The token endpoint answers
+  // invalid_grant when it ACCEPTED the client id/secret, invalid_client when it did not.
+  const cid = pick(env, AUDITED_CREDENTIALS["FACEIT_CLIENT_ID"] ?? []);
+  const csec = pick(env, AUDITED_CREDENTIALS["FACEIT_CLIENT_SECRET"] ?? []);
+  const faceitOauth: ProbeResult =
+    cid && csec ? await probeFaceitClient(cid.value, csec.value, env) : skip;
   return {
+    FACEIT_OAUTH_CLIENT: faceitOauth,
     OPENROUTER_API_KEY: openrouter,
     FACEIT_DATA_API_KEY: faceitData,
     STEAM_WEB_API_KEY: steam,
     SENDER_API_TOKEN: sender,
   };
+}
+
+export const FACEIT_TOKEN_URL = "https://api.faceit.com/auth/v1/oauth/token";
+
+export async function probeFaceitClient(
+  clientId: string,
+  clientSecret: string,
+  env: Env,
+): Promise<ProbeResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+  try {
+    const body = new URLSearchParams({
+      grant_type: "authorization_code",
+      code: "gamepro-credential-audit-invalid-code",
+      redirect_uri:
+        (env["FACEIT_OAUTH_REDIRECT_URI"] ?? "").trim() ||
+        "https://gamepro.network/faceit/callback",
+      code_verifier: "gamepro-credential-audit-invalid-verifier-0000000000000000000000",
+    });
+    const res = await fetch(FACEIT_TOKEN_URL, {
+      method: "POST",
+      redirect: "manual",
+      signal: controller.signal,
+      headers: {
+        authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+        "content-type": "application/x-www-form-urlencoded",
+        accept: "application/json",
+      },
+      body,
+    });
+    let code = "";
+    try {
+      const j = (await res.json()) as Record<string, unknown>;
+      const e = j["error"];
+      code = typeof e === "string" && /^[a-z_]{3,40}$/.test(e) ? e : "";
+    } catch {
+      code = "";
+    }
+    const outcome: ProbeResult["outcome"] =
+      code === "invalid_grant"
+        ? "accepted"
+        : code === "invalid_client" || res.status === 401
+          ? "rejected"
+          : "error";
+    return { status: res.status, outcome, oauthError: code || undefined };
+  } catch {
+    return { status: null, outcome: "error" };
+  } finally {
+    clearTimeout(timer);
+  }
 }
