@@ -31,8 +31,30 @@ describe("W7 — e-mail self-test", () => {
       "RECIPIENT_NOT_ALLOWED",
     );
     expect(sent).toHaveLength(0);
-    const results = await runEmailSelfTest(transport, EMAIL_SELF_TEST_RECIPIENTS[0], "r");
+    const results = await runEmailSelfTest(transport, EMAIL_SELF_TEST_RECIPIENTS[0], "r", {
+      spacingMs: 0,
+    });
     expect(results.every((r) => r.status === "accepted")).toBe(true);
     expect(new Set(sent)).toEqual(new Set([EMAIL_SELF_TEST_RECIPIENTS[0]]));
+  });
+
+  it("paces sends and can resend only selected templates", async () => {
+    const waits: number[] = [];
+    const transport = {
+      id: "fake",
+      sendTransactionalEmail: async () => ({
+        status: "accepted" as const,
+        providerId: "fake",
+        messageId: null,
+      }),
+    };
+    const results = await runEmailSelfTest(transport, EMAIL_SELF_TEST_RECIPIENTS[0], "r2", {
+      only: ["reminder_1", "team_invite"],
+      sleep: async (ms) => {
+        waits.push(ms);
+      },
+    });
+    expect(results.map((r) => r.id).sort()).toEqual(["reminder_1", "team_invite"]);
+    expect(waits).toEqual([4000]);
   });
 });

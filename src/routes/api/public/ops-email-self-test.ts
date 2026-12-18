@@ -14,9 +14,12 @@ export const Route = createFileRoute("/api/public/ops-email-self-test")({
         const unauthorized = await authenticatePipelineCronRequest(request);
         if (unauthorized) return unauthorized;
         let to = "";
+        let only: string[] | undefined;
         try {
-          const body = (await request.json()) as { to?: unknown };
+          const body = (await request.json()) as { to?: unknown; only?: unknown };
           to = typeof body.to === "string" ? body.to.trim().toLowerCase() : "";
+          if (Array.isArray(body.only))
+            only = body.only.filter((v): v is string => typeof v === "string").slice(0, 40);
         } catch {
           return Response.json({ error: "INVALID_JSON" }, { status: 400 });
         }
@@ -28,7 +31,7 @@ export const Route = createFileRoute("/api/public/ops-email-self-test")({
         const { provider } = resolveEmailProvider();
         if (!provider) return Response.json({ error: "EMAIL_NOT_CONFIGURED" }, { status: 503 });
         const runId = new Date().toISOString();
-        const results = await runEmailSelfTest(provider, to, runId);
+        const results = await runEmailSelfTest(provider, to, runId, only ? { only } : {});
         return Response.json(
           { runId, to, sent: results.length, results },
           { headers: { "cache-control": "no-store" } },
