@@ -129,15 +129,27 @@ export function buildSelfTestCases(locale: EmailLocale = "pt-BR"): SelfTestCase[
   return cases;
 }
 
+/** Hostinger rate-limits bursts (429 ERR_RATE_LIMITED); the self-test paces its sends. */
+export const SELF_TEST_SPACING_MS = 4000;
+
 export async function runEmailSelfTest(
   transport: EmailTransport,
   to: string,
   runId: string,
+  options: {
+    only?: readonly string[];
+    spacingMs?: number;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
 ): Promise<Array<{ id: string; status: string; reason?: string }>> {
   if (!(EMAIL_SELF_TEST_RECIPIENTS as readonly string[]).includes(to))
     throw new Error("RECIPIENT_NOT_ALLOWED");
   const results: Array<{ id: string; status: string; reason?: string }> = [];
-  for (const c of buildSelfTestCases()) {
+  const spacing = options.spacingMs ?? SELF_TEST_SPACING_MS;
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const cases = buildSelfTestCases().filter((c) => !options.only || options.only.includes(c.id));
+  for (const [i, c] of cases.entries()) {
+    if (i > 0 && spacing > 0) await sleep(spacing);
     const outcome = await transport.sendTransactionalEmail({
       to,
       subject: c.subject,
