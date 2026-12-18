@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  AUTH_SUBJECT_MAX,
   AUTH_TEMPLATE_IDS,
   goLocaleSwitch,
   renderAuthEmail,
@@ -48,6 +49,16 @@ describe("auth emails — five locales in one template", () => {
       expect(existsSync(h), id).toBe(true);
       expect(readFileSync(h, "utf8")).toBe(html);
       expect(readFileSync(s, "utf8")).toBe(`${subject}\n`);
+    }
+  });
+
+  it("every multilingual subject fits the auth backend limit and keeps all five languages", () => {
+    for (const id of AUTH_TEMPLATE_IDS) {
+      const { subject } = renderAuthEmailMultilang(id);
+      expect([...subject].length, id).toBeLessThanOrEqual(AUTH_SUBJECT_MAX);
+      for (const l of ["en", "es", "fr", "pt-PT"]) expect(subject, id).toContain(`eq $l "${l}"`);
+      const ptBr = renderAuthEmail(id, "pt-BR").subject.replace(/\s+—\s+GamePro$/, "");
+      expect(subject, id).toContain(`{{else}}${ptBr}{{end}}`);
     }
   });
 });

@@ -487,6 +487,24 @@ export function goLocaleSwitch(parts: Record<EmailLocaleValue, string>): string 
   );
 }
 
+/** Supabase refuses auth subjects longer than this (observed 18/12/2026). */
+export const AUTH_SUBJECT_MAX = 255;
+
+/**
+ * Compact subject switch: the locale is bound once and the " — GamePro" suffix is dropped (the
+ * sender name is already "GamePro"), so the five-language subject fits AUTH_SUBJECT_MAX.
+ */
+export function goLocaleSubjectSwitch(parts: Record<EmailLocaleValue, string>): string {
+  const strip = (v: string) => v.replace(/\s+—\s+GamePro$/, "");
+  return (
+    "{{$l:=.Data.locale}}" +
+    MULTILANG_ORDER.map(
+      (l, i) => `{{${i === 0 ? "if" : "else if"} eq $l "${l}"}}${strip(parts[l])}`,
+    ).join("") +
+    `{{else}}${strip(parts["pt-BR"])}{{end}}`
+  );
+}
+
 /**
  * One auth template carrying the five languages: the backend renders the branch matching the
  * user's `locale` metadata. Subject and HTML both switch; placeholders stay untouched.
@@ -498,14 +516,15 @@ export function renderAuthEmailMultilang(id: AuthTemplateId): { subject: string;
       renderAuthEmail(id, l),
     ]),
   ) as Record<EmailLocaleValue, RenderedEmail>;
-  const pick = (f: (r: RenderedEmail) => string) =>
-    goLocaleSwitch(
-      Object.fromEntries(Object.entries(each).map(([l, r]) => [l, f(r)])) as Record<
-        EmailLocaleValue,
-        string
-      >,
-    );
-  return { subject: pick((r) => r.subject), html: pick((r) => r.html) };
+  const parts = (f: (r: RenderedEmail) => string) =>
+    Object.fromEntries(Object.entries(each).map(([l, r]) => [l, f(r)])) as Record<
+      EmailLocaleValue,
+      string
+    >;
+  return {
+    subject: goLocaleSubjectSwitch(parts((r) => r.subject)),
+    html: goLocaleSwitch(parts((r) => r.html)),
+  };
 }
 
 /* ------------------------------------------------------------------ *
