@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   FORBIDDEN_VARS,
+  PRODUCTION_ENTRY,
   main,
   patchProductionConfig,
   productionCheck,
@@ -27,7 +28,7 @@ describe("W7 — production deploy", () => {
   it("patches: custom domains, no workers.dev, production buckets, keep_vars, minimum logs", () => {
     const out = patchProductionConfig(base);
     expect(out.name).toBe("cs2pro-web");
-    expect(out.main).toBe("index.mjs");
+    expect(out.main).toBe(PRODUCTION_ENTRY);
     expect(out.workers_dev).toBe(false);
     expect(out.preview_urls).toBe(false);
     expect(out.keep_vars).toBe(true);
@@ -83,6 +84,42 @@ describe("W7 — production deploy", () => {
     );
     expect(run).toHaveBeenCalledTimes(1);
     expect(run.mock.calls[0]?.[1]).toEqual(expect.arrayContaining(["deploy"]));
+  });
+
+  it("installs the production entry, which publishes the R2 bindings before the app runs", async () => {
+    const root = project(`x ${REF}.supabase.co`);
+    main(root, { CS2PRO_DEPLOY_TARGET: "production", CS2PRO_EXPECT_SUPABASE_REF: REF }, vi.fn());
+    const server = join(root, ".output/server");
+    const cfg = JSON.parse(readFileSync(join(server, "wrangler.json"), "utf8")) as { main: string };
+    expect(cfg.main).toBe("production-entry.mjs");
+    expect(existsSync(join(server, "production-entry.mjs"))).toBe(true);
+    expect(readFileSync(join(server, "production-entry.mjs"), "utf8")).toContain(
+      'from "./index.mjs"',
+    );
+    const { createProductionWorker } = await import("../cloudflare/production-worker.mjs");
+    const seen: unknown[] = [];
+    const app = {
+      fetch: async () => {
+        seen.push((globalThis as Record<string, unknown>)["__CS2PRO_BINDINGS__"]);
+        return new Response("ok");
+      },
+    };
+    const env = { DEMOS: {}, MEDIA: {}, EVIDENCE: {} };
+    const res = await createProductionWorker(app).fetch(
+      new Request("https://gamepro.network/"),
+      env,
+      {},
+    );
+    expect(await res.text()).toBe("ok");
+    expect(seen[0]).toBe(env);
+  });
+
+  it("the registry key matches the one the app reads", async () => {
+    const { BINDINGS_REGISTRY_KEY } = await import("../cloudflare/production-worker.mjs");
+    const appKey = readFileSync("src/lib/storage/bindings.server.ts", "utf8").match(
+      /BINDINGS_REGISTRY_KEY = "([^"]+)"/,
+    )?.[1];
+    expect(BINDINGS_REGISTRY_KEY).toBe(appKey);
   });
 
   it("live check: healthy production passes; gate, missing HSTS or open cron fail", async () => {

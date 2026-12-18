@@ -8,7 +8,9 @@
  *  1. CS2PRO_DEPLOY_TARGET=production in the build environment;
  *  2. the browser bundle talks to the official Supabase project (CS2PRO_EXPECT_SUPABASE_REF) and
  *     contains no reference to the retired Lovable project (gafvvcsnotcczgktourw);
- *  3. the nitro output has a wrangler.json with index.mjs as entry (no staging gate);
+ *  3. the nitro output has a wrangler.json with index.mjs as entry (no staging gate); the
+ *     production entry (production-entry.mjs) is installed and becomes `main`, so the app sees
+ *     the R2 buckets;
  *  4. the config carries no staging variable (STAGING_GATE, STAGING_ACCESS_TOKEN_SHA256).
  * Then it patches that wrangler.json: name cs2pro-web, custom domains gamepro.network and
  * www.gamepro.network, workers.dev and preview URLs off, keep_vars (dashboard vars and secrets
@@ -16,8 +18,9 @@
  * live domain and, if the check fails, rolls back to the previous version and fails the build.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { checkSupabaseTarget, clientFiles, findConfig } from "./staging-deploy.mjs";
 
@@ -29,6 +32,20 @@ export const PRODUCTION_R2_BUCKETS = [
   { binding: "EVIDENCE", bucket_name: "cs2pro-raw-evidence" },
 ];
 export const FORBIDDEN_VARS = ["STAGING_GATE", "STAGING_ACCESS_TOKEN_SHA256"];
+/** Production entry that publishes the R2 bindings for the app (see production-entry.mjs). */
+export const PRODUCTION_ENTRY = "production-entry.mjs";
+export const PRODUCTION_WORKER_MODULE = "production-worker.mjs";
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** Installs the production entry next to nitro's index.mjs. */
+export function installProductionEntry(serverDir, sourceDir = HERE) {
+  if (!existsSync(join(serverDir, "index.mjs"))) throw new Error("NITRO_ENTRY_MISSING");
+  copyFileSync(
+    join(sourceDir, PRODUCTION_WORKER_MODULE),
+    join(serverDir, PRODUCTION_WORKER_MODULE),
+  );
+  copyFileSync(join(sourceDir, PRODUCTION_ENTRY), join(serverDir, PRODUCTION_ENTRY));
+}
 
 export function patchProductionConfig(cfg) {
   if (!cfg || typeof cfg !== "object" || Array.isArray(cfg))
@@ -38,6 +55,8 @@ export function patchProductionConfig(cfg) {
     if (cfg.vars && Object.prototype.hasOwnProperty.call(cfg.vars, name))
       throw new Error(`STAGING_VAR_IN_PRODUCTION ${name}`);
   const out = { ...cfg };
+  // The entry wraps nitro's index.mjs and publishes the R2 bindings for the app.
+  out.main = PRODUCTION_ENTRY;
   out.name = WORKER_NAME;
   out.workers_dev = false;
   out.preview_urls = false;
@@ -94,6 +113,7 @@ export function main(root = process.cwd(), env = process.env, run = execFileSync
     env.CS2PRO_EXPECT_SUPABASE_REF,
   );
   const patched = patchProductionConfig(cfg);
+  installProductionEntry(serverDir);
   writeFileSync(configPath, JSON.stringify(patched, null, 2));
   console.log(
     JSON.stringify({
