@@ -5,9 +5,9 @@ export const w8PtPT = {
   "faceitcard.demo.title": "Análise completa com a demo",
   "faceitcard.demo.recommended": "Recomendado",
   "faceitcard.demo.body":
-    "Os dados prontos da FACEIT mostram o resultado. A demo mostra o porquê: com ela, o CS2 PRO analisa ronda a ronda as suas mortes, a sua economia e a utilidade, calcula o CS2 PRO Score e o Player DNA e o Coach dá recomendações para o seu jogo. Por isso recomendamos enviar as demos das suas partidas. A extensão CS2 PRO — Match Importer faz isso por si:",
+    "Os dados prontos da FACEIT mostram o resultado. A demo mostra o porquê: com ela, o CS2 INSIGHTS analisa ronda a ronda as suas mortes, a sua economia e a utilidade, calcula o CS2 PRO Score e o Player DNA e o Coach dá recomendações para o seu jogo. Por isso recomendamos enviar as demos das suas partidas. A extensão CS2 INSIGHTS — Match Importer faz isso por si:",
   "faceitcard.demo.step1":
-    "Instale a extensão CS2 PRO — Match Importer (cartão no topo desta página) no Chrome ou no Edge do computador.",
+    "Instale a extensão CS2 INSIGHTS — Match Importer (cartão no topo desta página) no Chrome ou no Edge do computador.",
   "faceitcard.demo.step2":
     "Na FACEIT, abra a sua partida e clique no botão de transferir a demo, da própria FACEIT.",
   "faceitcard.demo.step3":
@@ -15,5 +15,5 @@ export const w8PtPT = {
   "faceitcard.demo.step4":
     "Pronto: a análise completa fica em As minhas partidas, como qualquer demo enviada.",
   "importer.store.how":
-    "Como funciona: com a extensão instalada, continua a usar a Steam, a Gamers Club e a FACEIT como sempre. Ela encontra as demos das suas partidas — pelos códigos de partida da Steam, pela sua conta da Gamers Club aberta neste navegador e pelas transferências que faz na FACEIT — e envia cada uma ao CS2 PRO pelo mesmo caminho do envio manual. As análises aparecem em As minhas partidas.",
+    "Como funciona: com a extensão instalada, continua a usar a Steam, a Gamers Club e a FACEIT como sempre. Ela encontra as demos das suas partidas — pelos códigos de partida da Steam, pela sua conta da Gamers Club aberta neste navegador e pelas transferências que faz na FACEIT — e envia cada uma ao CS2 INSIGHTS pelo mesmo caminho do envio manual. As análises aparecem em As minhas partidas.",
 } as const;

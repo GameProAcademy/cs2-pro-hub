@@ -55,7 +55,7 @@ describe("Match Importer card by environment", () => {
       envOf({ userAgent: ANDROID, uaMobile: true, displayMode: "standalone" }, null),
     );
     expect(html).toContain('data-import-env="use_computer_app"');
-    expect(html).toContain("Você está no CS2 PRO mobile");
+    expect(html).toContain("Você está no CS2 INSIGHTS mobile");
     expect(html).not.toContain("data-importer-store");
   });
   it("desktop app window without a bridge: open in the browser", () => {

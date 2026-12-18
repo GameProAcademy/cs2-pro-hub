@@ -1085,7 +1085,7 @@ export const ptPT: Dictionary = {
   "faceit.title": "Conta FACEIT",
   "faceit.subtitle": "Ligação oficial via OAuth",
   "faceit.notice":
-    "Ligar a sua FACEIT é o primeiro passo: confirma que a conta é sua e permite ao CS2 PRO encontrar as suas partidas de CS2 na FACEIT. A ligação usa o início de sessão oficial da FACEIT e nunca pedimos a sua palavra-passe.",
+    "Ligar a sua FACEIT é o primeiro passo: confirma que a conta é sua e permite ao CS2 INSIGHTS encontrar as suas partidas de CS2 na FACEIT. A ligação usa o início de sessão oficial da FACEIT e nunca pedimos a sua palavra-passe.",
   "faceit.state.disconnected": "Não ligada",
   "faceit.state.connected": "Ligada",
   "faceit.state.syncing": "A sincronizar",

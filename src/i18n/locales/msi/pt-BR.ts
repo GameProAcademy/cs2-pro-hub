@@ -1,37 +1,37 @@
 /** Steam Dual Connect, import environment and FACEIT match intelligence — pt-BR. */
 export const msiPtBR = {
   "env.badge.desktopOnly": "Disponível no computador",
-  "env.copy": "Copiar endereço do CS2 PRO",
+  "env.copy": "Copiar endereço do CS2 INSIGHTS",
   "env.copied": "Endereço copiado",
   "env.copyFailed": "Não foi possível copiar: o endereço é gamepro.network",
   "env.open": "Abrir no navegador",
   "env.recheck": "Já instalei — verificar de novo",
   "env.rest":
-    "O resto do CS2 PRO continua funcionando normalmente aqui: partidas, análises, Player DNA e Coach.",
-  "env.use_computer.eyebrow": "CS2 PRO Match Importer — disponível no computador",
+    "O resto do CS2 INSIGHTS continua funcionando normalmente aqui: partidas, análises, Player DNA e Coach.",
+  "env.use_computer.eyebrow": "CS2 INSIGHTS Match Importer — disponível no computador",
   "env.use_computer.title": "Importe suas demos pelo computador",
   "env.use_computer.text":
-    "A extensão CS2 PRO Match Importer funciona em navegadores de computador. Para importar suas partidas da Steam ou da Gamers Club pela extensão, abra sua conta CS2 PRO no Chrome ou Edge do computador.",
+    "A extensão CS2 INSIGHTS Match Importer funciona em navegadores de computador. Para importar suas partidas da Steam ou da Gamers Club pela extensão, abra sua conta CS2 INSIGHTS no Chrome ou Edge do computador.",
   "env.use_computer.short":
-    "A importação pela extensão é feita no computador (Chrome ou Edge). Aqui no celular você continua usando o resto do CS2 PRO normalmente.",
-  "env.use_computer_app.eyebrow": "Você está no CS2 PRO mobile",
+    "A importação pela extensão é feita no computador (Chrome ou Edge). Aqui no celular você continua usando o resto do CS2 INSIGHTS normalmente.",
+  "env.use_computer_app.eyebrow": "Você está no CS2 INSIGHTS mobile",
   "env.use_computer_app.title": "Importe suas demos pelo computador",
   "env.use_computer_app.text":
-    "A extensão Match Importer precisa de um navegador de computador. Você pode continuar usando o CS2 PRO normalmente no celular, mas para importar demos pela extensão é preciso abrir o CS2 PRO em um computador.",
+    "A extensão Match Importer precisa de um navegador de computador. Você pode continuar usando o CS2 INSIGHTS normalmente no celular, mas para importar demos pela extensão é preciso abrir o CS2 INSIGHTS em um computador.",
   "env.use_computer_app.short":
-    "No app do celular a extensão não funciona: importe as demos pelo CS2 PRO no computador (Chrome ou Edge).",
+    "No app do celular a extensão não funciona: importe as demos pelo CS2 INSIGHTS no computador (Chrome ou Edge).",
   "env.open_in_browser.eyebrow": "App instalado no computador",
-  "env.open_in_browser.title": "Para importar demos, abra o CS2 PRO no navegador",
+  "env.open_in_browser.title": "Para importar demos, abra o CS2 INSIGHTS no navegador",
   "env.open_in_browser.text":
-    "O Match Importer precisa se comunicar com o navegador e a sua extensão. Nesta janela do aplicativo instalado essa comunicação não respondeu. Abra o CS2 PRO no Chrome ou Edge do computador para importar suas partidas.",
+    "O Match Importer precisa se comunicar com o navegador e a sua extensão. Nesta janela do aplicativo instalado essa comunicação não respondeu. Abra o CS2 INSIGHTS no Chrome ou Edge do computador para importar suas partidas.",
   "env.open_in_browser.menuHint":
     "Se o botão abrir outra janela do app, use o menu ⋮ desta janela → “Abrir no Chrome” / “Abrir no Edge”, ou cole o endereço copiado numa aba normal.",
   "env.open_in_browser.short":
-    "Nesta janela do app instalado a extensão não respondeu. Abra o CS2 PRO numa aba normal do Chrome ou Edge para importar.",
+    "Nesta janela do app instalado a extensão não respondeu. Abra o CS2 INSIGHTS numa aba normal do Chrome ou Edge para importar.",
   "env.unsupported_browser.eyebrow": "Navegador sem suporte à extensão",
   "env.unsupported_browser.title": "Use o Chrome ou o Edge para importar",
   "env.unsupported_browser.text":
-    "O CS2 PRO Match Importer é publicado para Chrome e Edge no computador. Abra o CS2 PRO num deles para instalar a extensão e importar suas partidas.",
+    "O CS2 INSIGHTS Match Importer é publicado para Chrome e Edge no computador. Abra o CS2 INSIGHTS num deles para instalar a extensão e importar suas partidas.",
   "env.unsupported_browser.short":
     "A extensão é para Chrome ou Edge no computador; neste navegador ela não está disponível.",
   "steamdual.title": "Steam — conectar sua conta",
@@ -41,9 +41,9 @@ export const msiPtBR = {
   "steamdual.m1.eyebrow": "Método 1",
   "steamdual.m1.title": "Conectar com códigos Steam",
   "steamdual.m1.text":
-    "O servidor do CS2 PRO procura suas novas partidas sozinho, mesmo com o navegador fechado. Pede o código de autenticação e o último código de partida.",
+    "O servidor do CS2 INSIGHTS procura suas novas partidas sozinho, mesmo com o navegador fechado. Pede o código de autenticação e o último código de partida.",
   "steamdual.m2.eyebrow": "Método 2",
-  "steamdual.m2.title": "Instalar CS2 PRO Match Importer",
+  "steamdual.m2.title": "Instalar CS2 INSIGHTS Match Importer",
   "steamdual.m2.text":
     "Sem códigos: a extensão usa a sua sessão da Steam neste navegador do computador para achar as partidas, baixar as demos e enviá-las. Funciona quando você inicia a importação ou abre esta página.",
   "steamdual.m2.howto": "Como instalar",
@@ -120,7 +120,7 @@ export const msiPtBR = {
   "importer.store.step2":
     "Na página da loja, clique em “Usar no Chrome” e confirme “Adicionar extensão”.",
   "importer.store.step3":
-    "Volte a esta página e clique em “Já instalei — verificar de novo”: a extensão aparece como ativa. Ela também funciona no app CS2 PRO instalado no computador.",
+    "Volte a esta página e clique em “Já instalei — verificar de novo”: a extensão aparece como ativa. Ela também funciona no app CS2 INSIGHTS instalado no computador.",
   "importer.store.edge":
     "No Microsoft Edge: na página da loja, aceite “Permitir extensões de outras lojas” e depois clique em “Obter”.",
   "importer.store.privacy":

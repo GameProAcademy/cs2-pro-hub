@@ -172,7 +172,7 @@ export const m3Fr = {
   "m3.marketing.admin.syncNow": "Synchroniser",
   "m3.faceitimp.title": "Envoyer une démo FACEIT",
   "m3.faceitimp.how":
-    "Sur FACEIT, ouvre ton match et télécharge la démo avec le bouton de FACEIT. Pendant 15 minutes, elle apparaît ici pour l'envoyer à CS2 PRO.",
+    "Sur FACEIT, ouvre ton match et télécharge la démo avec le bouton de FACEIT. Pendant 15 minutes, elle apparaît ici pour l'envoyer à CS2 INSIGHTS.",
   "m3.faceitimp.privacy":
     "L'extension ne lit ni ton compte FACEIT, ni tes cookies, ni ton mot de passe : elle utilise seulement le téléchargement que tu as fait.",
   "m3.faceitimp.open": "Ouvrir FACEIT",
@@ -182,9 +182,9 @@ export const m3Fr = {
   "m3.faceitimp.sent": "Envoyée. Suis-la dans Mes matchs.",
   "m3.faceitimp.duplicate": "Cette démo avait déjà été envoyée.",
   "m3.faceitimp.outdated":
-    "Mets à jour l'extension CS2 PRO — Match Importer en version 1.1.0 ou plus pour importer depuis FACEIT.",
+    "Mets à jour l'extension CS2 INSIGHTS — Match Importer en version 1.1.0 ou plus pour importer depuis FACEIT.",
   "m3.faceitimp.needExtension":
-    "Installe l'extension CS2 PRO — Match Importer (ci-dessus) pour importer depuis FACEIT.",
+    "Installe l'extension CS2 INSIGHTS — Match Importer (ci-dessus) pour importer depuis FACEIT.",
   "m3.faceitimp.error": "Envoi impossible ({code}).",
   "m3.faceitimp.expired":
     "Le téléchargement a expiré (15 minutes). Retélécharge la démo sur FACEIT.",
@@ -239,7 +239,7 @@ export const m3Fr = {
   "m3.legal.termsAgree": "J'accepte les Conditions d'utilisation",
   "m3.legal.termsRequired": "Pour créer le compte, tu dois accepter les Conditions d'utilisation.",
   "m3.imp.title": "Importer des matchs",
-  "m3.imp.subtitle": "Steam, Gamers Club et FACEIT via l'extension CS2 PRO — Match Importer.",
+  "m3.imp.subtitle": "Steam, Gamers Club et FACEIT via l'extension CS2 INSIGHTS — Match Importer.",
   "m3.imp.fromExtension": "Vous venez de l'extension. Vérifiez et confirmez l'envoi ci-dessous.",
   "m3.imp.steam.desc": "Vos matchs Steam, choisis par vous.",
   "m3.imp.gc.desc": "Démos des 7 derniers jours sur Gamers Club.",
@@ -249,7 +249,7 @@ export const m3Fr = {
   "m3.imp.steam.connect": "Connecter Steam",
   "m3.imp.install": "Installer l'extension",
   "m3.imp.dialogHint":
-    "Rien n'est envoyé sans votre clic. Les démos suivent l'envoi normal de CS2 PRO, vérifiées et sans doublon.",
+    "Rien n'est envoyé sans votre clic. Les démos suivent l'envoi normal de CS2 INSIGHTS, vérifiées et sans doublon.",
   "m3.imp.desktopOnly": "Disponible sur Chrome ou Edge sur ordinateur.",
   "m3.marketing.admin.invalidToken":
     "Sender a refusé le jeton (SENDER_API_TOKEN invalide ou révoqué). Créez un nouveau jeton dans Sender et mettez à jour le secret dans Lovable Cloud. Rien n'est envoyé ; les consentements attendent dans la file.",
