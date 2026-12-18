@@ -218,11 +218,13 @@ def migration_sql() -> str:
 
 def rollback_sql() -> str:
     header = ("-- R5.8.35 rollback: restore the R5.8.34 recorder and assertion bodies and comments. Never applied by\n"
-              "-- the migration chain; run only by an owner-authorized rollback. Fails closed on any other state.\n")
+              "-- the migration chain; run only by an owner-authorized rollback. Fails closed on any other state.\n"
+              "-- No transaction control: like the R5.8.34 rollback it is also EXECUTEd inside disposable probe\n"
+              "-- transactions; an operator wraps it in BEGIN/COMMIT.\n")
     label = f"{LABEL}_ROLLBACK"
     blocks = "".join(_block(f, forward=False, label=label) for f in (RECORDER, ASSERTION))
     comments = "".join(f"\nCOMMENT ON FUNCTION {f}\n  IS {_lit(ROLLBACK_COMMENTS[f])};" for f in (RECORDER, ASSERTION))
-    return header + "BEGIN;\n" + blocks + comments + "\n\nCOMMIT;\n"
+    return header + blocks + comments + "\n"
 
 
 def main(argv: list[str]) -> int:

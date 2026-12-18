@@ -48,6 +48,18 @@ RESULTS: list[dict] = []
 # then R5.8.11/11b and R5.8.10/10b inside their disposable transaction.
 sys.path.insert(0, str(ROOT / "scripts/repin"))
 import r5_8_11  # noqa: E402
+import r5_8_35  # noqa: E402
+# R5.8.35 (GamePro Ops parser) is the migration-chain head; its targets come from its own generator because it
+# also re-pins the Railway project, service and environment, which the R5.8.11 substitution set does not cover.
+R5835_SPEC = json.loads((ROOT / "docs/reference/r5_8_35/spec.json").read_text(encoding="utf-8"))
+R5835_TARGET_MD5 = r5_8_35.target_md5(r5_8_35.RECORDER)
+R5835_ROLLBACK = ROOT / "docs/reference/r5_8_35/rollback.sql"
+R5835_IDENTITY = (
+    ("'railway_project_id', '" + r5_8_35.PROJECT_OLD + "'", "'railway_project_id', '" + r5_8_35.PROJECT_NEW + "'"),
+    ("'railway_service_id', '" + r5_8_35.SERVICE_OLD + "'", "'railway_service_id', '" + r5_8_35.SERVICE_NEW + "'"),
+    ("'railway_environment_id', '" + r5_8_35.ENVIRONMENT_OLD + "'",
+     "'railway_environment_id', '" + r5_8_35.ENVIRONMENT_NEW + "'"),
+)
 R5834_SPEC = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))
 R5834_TARGET_MD5 = r5_8_11.target_md5(R5834_SPEC)
 R5834_ROLLBACK = ROOT / "docs/reference/r5_8_34/rollback.sql"
@@ -140,6 +152,12 @@ DECLARE _md5 text;
 BEGIN
   SELECT md5(p.prosrc) INTO STRICT _md5 FROM pg_proc p
   WHERE p.oid = 'public.record_parser_runtime_attestation(text,jsonb,text,text,jsonb,timestamptz,text)'::regprocedure;
+  IF __R5835_UNDO__ AND _md5 = '__R5835_TARGET__' THEN
+    EXECUTE __R5835_ROLLBACK__;
+    SELECT md5(p.prosrc) INTO STRICT _md5 FROM pg_proc p
+    WHERE p.oid = 'public.record_parser_runtime_attestation(text,jsonb,text,text,jsonb,timestamptz,text)'::regprocedure;
+    IF _md5 <> '__R5834_TARGET__' THEN RAISE EXCEPTION 'PROBE_BASELINE_R5_8_35_ROLLBACK_MISMATCH: %', _md5; END IF;
+  END IF;
   IF __R5834_UNDO__ AND _md5 = '__R5834_TARGET__' THEN
     EXECUTE __R5834_ROLLBACK__;
     SELECT md5(p.prosrc) INTO STRICT _md5 FROM pg_proc p
@@ -346,9 +364,9 @@ BEGIN
     'schema_version', '3', 'repository', 'GameProAcademy/cs2-pro-hub',
     'railway_branch', 'infra/cs2-parser-worker-v8', 'git_commit', '5703b1d88f21ee57fdd1d83722edf30e0f0c6f76',
     'deployment_id', '1b5778de-3eaf-46f1-9ea5-cba381d95313',
-    'railway_project_id', '7307eceb-00dc-4b8f-b000-f2779215320e',
-    'railway_service_id', 'daa98665-d600-4c1d-b455-7ab71ee3981c',
-    'railway_environment_id', 'd6810adb-47df-42b9-938e-818cb7f82c3c',
+    'railway_project_id', 'aa2176ec-0e35-45f0-8cfa-9f8c0707dca4',
+    'railway_service_id', '706fa246-a263-484f-a986-c74516be862b',
+    'railway_environment_id', '2385d707-795d-4e32-a00b-0afaba0a9b7e',
     'parser_name', 'demoparser2', 'parser_version', '0.42.0', 'contract_version', 1,
     'semantic_revision', _sem, 'build_revision', _sem, 'git_tree', _tree,
     'runtime_identity', jsonb_build_object('repository', 'GameProAcademy/cs2-pro-hub',
@@ -483,6 +501,10 @@ def _r5815_literal(path: Path = R5815_ROLLBACK) -> str:
     return _sql_literal(path, "$r5815_rollback$")
 
 
+def _r5835_literal(path: Path = R5835_ROLLBACK) -> str:
+    return _sql_literal(path, "$r5835_rollback$")
+
+
 def _r5834_literal(path: Path = R5834_ROLLBACK) -> str:
     return _sql_literal(path, "$r5834_rollback$")
 
@@ -575,7 +597,15 @@ def render_prelude(template: str, *, keep_r589: bool = False, keep_current: bool
             raise SystemExit("PRELUDE_PARSER_VERSION_FRAGMENT_MISSING")
         template = template.replace(
             version_fragment, f"'parser_name', 'demoparser2', 'parser_version', '{R5825_PARSER_VERSION}',")
-    return (template.replace("__R5834_UNDO__", "false" if keep_current else "true")
+        # The R5.8.35 head binds the GamePro Ops Railway project, service and environment.
+        for previous, current in R5835_IDENTITY:
+            if template.count(previous) != 1:
+                raise SystemExit("PRELUDE_RAILWAY_IDENTITY_FRAGMENT_MISSING")
+            template = template.replace(previous, current)
+    return (template.replace("__R5835_UNDO__", "false" if keep_current else "true")
+            .replace("__R5835_TARGET__", R5835_TARGET_MD5)
+            .replace("__R5835_ROLLBACK__", _r5835_literal())
+            .replace("__R5834_UNDO__", "false" if keep_current else "true")
             .replace("__R5834_TARGET__", R5834_TARGET_MD5)
             .replace("__R5834_ROLLBACK__", _r5834_literal())
             .replace("__R5833_UNDO__", "false" if keep_current else "true")
@@ -720,11 +750,11 @@ def failed(o: dict, key: str, prefix: str, sqlstate: str = "55000") -> list[str]
 def main() -> int:
     refuse_non_local()
 
-    # ----- R5.8.34 is the repository migration-chain head; the legacy prelude
+    # ----- R5.8.35 is the repository migration-chain head; the legacy prelude
     # then rewinds it transaction-locally before testing R5.8.7/R5.8.8 behavior.
-    scenario("r5834_reset_build_has_current_recorder", """
+    scenario("r5835_reset_build_has_current_recorder", """
 INSERT INTO probe_result SELECT 'reset_md5', to_jsonb((SELECT reset_md5 FROM probe_baseline));
-""", lambda o: [] if o.get("reset_md5") == R5834_TARGET_MD5 else [f"reset_md5={o.get('reset_md5')!r}"])
+""", lambda o: [] if o.get("reset_md5") == R5835_TARGET_MD5 else [f"reset_md5={o.get('reset_md5')!r}"])
 
     # ----- R5.8.7 (D1): recorder definition
     scenario("d1_reset_build_has_managed_recorder_and_properties", """

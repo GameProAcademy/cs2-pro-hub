@@ -1,6 +1,7 @@
 -- R5.8.35 rollback: restore the R5.8.34 recorder and assertion bodies and comments. Never applied by
 -- the migration chain; run only by an owner-authorized rollback. Fails closed on any other state.
-BEGIN;
+-- No transaction control: like the R5.8.34 rollback it is also EXECUTEd inside disposable probe
+-- transactions; an operator wraps it in BEGIN/COMMIT.
 
 DO $r5835rollback$
 DECLARE
@@ -124,5 +125,3 @@ COMMENT ON FUNCTION public.record_parser_runtime_attestation(text,jsonb,text,tex
   IS 'R5.8.34 re-pinned recorder: Railway deployment 5808f41e-e9e2-447a-967e-6973aebcc3a1 (same build as the R5.8.33 release of d8d76880, Server Parser 2.0, after the rollback drill), demoparser2 0.42.2, semantic git:d8d768802cebb1773fec82451e33229ba9ed2f0c, build git:d8d768802cebb1773fec82451e33229ba9ed2f0c, parser.py blob 56eabe888484f20ab76d3b2c840bf74954357ea9, adapter.py blob b95b430f3783e7f637c8321eff0f86618a1525a6, raw_evidence.py blob cdf8df739470498075eb1175e71902862ef856d4, settings.py blob 8bcadce307bb39895965fa7583fc272e2763b39d, approved workflow blob f5e8ffb19d03dca410591f8d2fd38dc47a3ca485.';
 COMMENT ON FUNCTION public.assert_verified_parser_provenance(uuid)
   IS 'R5.8.34 re-pinned provenance assertion: Railway deployment 5808f41e-e9e2-447a-967e-6973aebcc3a1, demoparser2 0.42.2, semantic git:d8d768802cebb1773fec82451e33229ba9ed2f0c, build git:d8d768802cebb1773fec82451e33229ba9ed2f0c, approved workflow blob f5e8ffb19d03dca410591f8d2fd38dc47a3ca485.';
-
-COMMIT;
