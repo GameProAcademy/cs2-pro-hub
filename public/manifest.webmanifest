@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "CS2 PRO Insights",
-  "short_name": "CS2 PRO",
+  "name": "CS2 INSIGHTS",
+  "short_name": "CS2 INSIGHTS",
   "description": "Performance analytics and training for Counter-Strike 2.",
   "start_url": "/dashboard?source=pwa",
   "scope": "/",
