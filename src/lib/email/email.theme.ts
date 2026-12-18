@@ -12,9 +12,10 @@ export const EMAIL_THEME = {
   surface: "#111821",
   surfaceAlt: "#0E141B",
   border: "#1E2A36",
-  /** GamePro signal colour. */
-  primary: "#00E5A0",
-  primaryContrast: "#04120C",
+  /** GamePro lime — the app's --primary (oklch(0.9 0.19 131)) as a literal. */
+  primary: "#B1F765",
+  /** Text on lime — the app's --primary-foreground (oklch(0.22 0.05 133)). */
+  primaryContrast: "#111F05",
   accent: "#4DA3FF",
   danger: "#FF5A5F",
   warning: "#FFB020",
@@ -24,6 +25,10 @@ export const EMAIL_THEME = {
   radius: "12px",
   radiusSmall: "8px",
   maxWidth: "600px",
+  /** Official GamePro logo (public asset of the app; white wordmark, transparent background). */
+  logoUrl: "https://gamepro.network/email/gamepro-logo.png",
+  logoWidth: 180,
+  logoHeight: 39,
   fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif",
   monoFamily: "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
 } as const;

@@ -79,13 +79,13 @@ export const sendSupportEmailTest = createServerFn({ method: "POST" })
     await writeAuditLog(context as Ctx, "SUPPORT_EMAIL_TEST", null, { windowKey });
     const outcome = await sendTransactionalEmail({
       to: SUPPORT_REPORT_RECIPIENT,
-      subject: "[CS2 PRO] Teste da integração de e-mail de suporte",
+      subject: "[CS2 INSIGHTS] Teste da integração de e-mail de suporte",
       text:
-        `Mensagem de teste enviada pelo painel administrativo do CS2 PRO em ${when} (UTC).\n` +
+        `Mensagem de teste enviada pelo painel administrativo do CS2 INSIGHTS em ${when} (UTC).\n` +
         `Se ela chegou a ${SUPPORT_REPORT_RECIPIENT}, os relatórios "Reportar problema" ` +
         `também chegarão.\nNenhuma ação é necessária.`,
       html:
-        `<p>Mensagem de teste enviada pelo painel administrativo do CS2 PRO em <code>${when}</code> (UTC).</p>` +
+        `<p>Mensagem de teste enviada pelo painel administrativo do CS2 INSIGHTS em <code>${when}</code> (UTC).</p>` +
         `<p>Se ela chegou a ${SUPPORT_REPORT_RECIPIENT}, os relatórios "Reportar problema" também chegarão.</p>` +
         `<p>Nenhuma ação é necessária.</p>`,
       idempotencyKey: windowKey,

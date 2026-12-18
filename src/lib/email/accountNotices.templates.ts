@@ -43,10 +43,10 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
   1: {
     "pt-BR": {
       subject: "{name}, sua próxima partida pode mudar seu Score",
-      preheader: "Seu CS2 PRO está pronto para a próxima análise.",
+      preheader: "Seu CS2 INSIGHTS está pronto para a próxima análise.",
       title: "Seu progresso está te esperando",
       paragraphs: [
-        "Faz uma semana que você não aparece por aqui — e o seu CS2 PRO Score, o seu Player DNA e o seu plano de treino continuam exatamente onde você deixou.",
+        "Faz uma semana que você não aparece por aqui — e o seu CS2 INSIGHTS Score, o seu Player DNA e o seu plano de treino continuam exatamente onde você deixou.",
         "Cada demo nova deixa o seu diagnóstico mais preciso: mostra o que melhorou, o que ainda custa rounds e qual é o próximo passo do seu treino. Quem analisa partidas com frequência enxerga padrões que passam despercebidos jogando no automático.",
       ],
       highlight:
@@ -55,10 +55,10 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
     },
     "pt-PT": {
       subject: "{name}, a sua próxima partida pode mudar o seu Score",
-      preheader: "O seu CS2 PRO está pronto para a próxima análise.",
+      preheader: "O seu CS2 INSIGHTS está pronto para a próxima análise.",
       title: "O seu progresso está à sua espera",
       paragraphs: [
-        "Há uma semana que não aparece por cá — e o seu CS2 PRO Score, o seu Player DNA e o seu plano de treino continuam exatamente onde os deixou.",
+        "Há uma semana que não aparece por cá — e o seu CS2 INSIGHTS Score, o seu Player DNA e o seu plano de treino continuam exatamente onde os deixou.",
         "Cada demo nova torna o seu diagnóstico mais preciso: mostra o que melhorou, o que ainda custa rondas e qual é o próximo passo do seu treino. Quem analisa partidas com frequência vê padrões que passam despercebidos a jogar em piloto automático.",
       ],
       highlight:
@@ -67,10 +67,10 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
     },
     en: {
       subject: "{name}, your next match could move your Score",
-      preheader: "Your CS2 PRO is ready for the next analysis.",
+      preheader: "Your CS2 INSIGHTS is ready for the next analysis.",
       title: "Your progress is waiting for you",
       paragraphs: [
-        "It's been a week since your last visit — and your CS2 PRO Score, your Player DNA and your training plan are exactly where you left them.",
+        "It's been a week since your last visit — and your CS2 INSIGHTS Score, your Player DNA and your training plan are exactly where you left them.",
         "Every new demo makes your diagnosis sharper: it shows what improved, what still costs you rounds and what the next step of your training is. Players who review their matches regularly spot patterns that go unnoticed on autopilot.",
       ],
       highlight:
@@ -79,10 +79,10 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
     },
     es: {
       subject: "{name}, tu próxima partida puede cambiar tu Score",
-      preheader: "Tu CS2 PRO está listo para el próximo análisis.",
+      preheader: "Tu CS2 INSIGHTS está listo para el próximo análisis.",
       title: "Tu progreso te está esperando",
       paragraphs: [
-        "Hace una semana que no pasas por aquí — y tu CS2 PRO Score, tu Player DNA y tu plan de entrenamiento siguen exactamente donde los dejaste.",
+        "Hace una semana que no pasas por aquí — y tu CS2 INSIGHTS Score, tu Player DNA y tu plan de entrenamiento siguen exactamente donde los dejaste.",
         "Cada demo nueva hace tu diagnóstico más preciso: muestra lo que mejoró, lo que todavía te cuesta rondas y cuál es el siguiente paso de tu entrenamiento. Quien analiza sus partidas con frecuencia ve patrones que pasan desapercibidos jugando en automático.",
       ],
       highlight:
@@ -91,10 +91,10 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
     },
     fr: {
       subject: "{name}, ton prochain match peut faire bouger ton Score",
-      preheader: "Ton CS2 PRO est prêt pour la prochaine analyse.",
+      preheader: "Ton CS2 INSIGHTS est prêt pour la prochaine analyse.",
       title: "Ta progression t'attend",
       paragraphs: [
-        "Ça fait une semaine que tu n'es pas passé — et ton CS2 PRO Score, ton Player DNA et ton plan d'entraînement sont exactement là où tu les as laissés.",
+        "Ça fait une semaine que tu n'es pas passé — et ton CS2 INSIGHTS Score, ton Player DNA et ton plan d'entraînement sont exactement là où tu les as laissés.",
         "Chaque nouvelle démo rend ton diagnostic plus précis : elle montre ce qui s'est amélioré, ce qui te coûte encore des rounds et la prochaine étape de ton entraînement. Ceux qui analysent leurs matchs régulièrement repèrent des schémas qui passent inaperçus en pilote automatique.",
       ],
       highlight:
@@ -222,58 +222,58 @@ export const REMINDER_COPY: Record<ReminderStage, Record<EmailLocale, Copy>> = {
   },
   4: {
     "pt-BR": {
-      subject: "Última chamada: sua conta CS2 PRO será desativada em 2 dias",
+      subject: "Última chamada: sua conta CS2 INSIGHTS será desativada em 2 dias",
       preheader: "Um clique mantém sua conta, seu Score e seu histórico ativos.",
       title: "Não perca o que você construiu",
       paragraphs: [
         "Faz quase 30 dias que você não entra. Pelas regras da plataforma, contas sem acesso por 30 dias são desativadas — e a sua chega lá em 2 dias.",
-        "Tudo o que você construiu continua guardado: partidas analisadas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach. Para manter a conta ativa, basta entrar uma vez — o botão abaixo já te leva direto, sem senha.",
+        "Tudo o que você construiu continua guardado: partidas analisadas, CS2 INSIGHTS Score, Player DNA, plano de treino e conversas com o Coach. Para manter a conta ativa, basta entrar uma vez — o botão abaixo já te leva direto, sem senha.",
       ],
       highlight: "Um clique agora e nada muda. Depois do prazo, voltar exige enviar uma demo nova.",
       cta: "Manter minha conta ativa",
     },
     "pt-PT": {
-      subject: "Último aviso: a sua conta CS2 PRO será desativada dentro de 2 dias",
+      subject: "Último aviso: a sua conta CS2 INSIGHTS será desativada dentro de 2 dias",
       preheader: "Um clique mantém a sua conta, o seu Score e o seu histórico ativos.",
       title: "Não perca o que construiu",
       paragraphs: [
         "Há quase 30 dias que não entra. Pelas regras da plataforma, as contas sem acesso durante 30 dias são desativadas — e a sua chega lá dentro de 2 dias.",
-        "Tudo o que construiu continua guardado: partidas analisadas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach. Para manter a conta ativa, basta entrar uma vez — o botão abaixo leva-o diretamente, sem palavra-passe.",
+        "Tudo o que construiu continua guardado: partidas analisadas, CS2 INSIGHTS Score, Player DNA, plano de treino e conversas com o Coach. Para manter a conta ativa, basta entrar uma vez — o botão abaixo leva-o diretamente, sem palavra-passe.",
       ],
       highlight: "Um clique agora e nada muda. Depois do prazo, voltar exige enviar uma demo nova.",
       cta: "Manter a minha conta ativa",
     },
     en: {
-      subject: "Last call: your CS2 PRO account will be deactivated in 2 days",
+      subject: "Last call: your CS2 INSIGHTS account will be deactivated in 2 days",
       preheader: "One click keeps your account, your Score and your history active.",
       title: "Don't lose what you've built",
       paragraphs: [
         "You haven't signed in for almost 30 days. Under the platform rules, accounts without access for 30 days are deactivated — and yours gets there in 2 days.",
-        "Everything you've built is still stored: analysed matches, CS2 PRO Score, Player DNA, training plan and Coach conversations. To keep the account active, just sign in once — the button below takes you straight in, no password needed.",
+        "Everything you've built is still stored: analysed matches, CS2 INSIGHTS Score, Player DNA, training plan and Coach conversations. To keep the account active, just sign in once — the button below takes you straight in, no password needed.",
       ],
       highlight:
         "One click now and nothing changes. After the deadline, coming back requires uploading a new demo.",
       cta: "Keep my account active",
     },
     es: {
-      subject: "Último aviso: tu cuenta de CS2 PRO se desactivará en 2 días",
+      subject: "Último aviso: tu cuenta de CS2 INSIGHTS se desactivará en 2 días",
       preheader: "Un clic mantiene activos tu cuenta, tu Score y tu historial.",
       title: "No pierdas lo que construiste",
       paragraphs: [
         "Hace casi 30 días que no entras. Según las reglas de la plataforma, las cuentas sin acceso durante 30 días se desactivan — y la tuya llega en 2 días.",
-        "Todo lo que construiste sigue guardado: partidas analizadas, CS2 PRO Score, Player DNA, plan de entrenamiento y conversaciones con el Coach. Para mantener la cuenta activa, basta con entrar una vez — el botón de abajo te lleva directo, sin contraseña.",
+        "Todo lo que construiste sigue guardado: partidas analizadas, CS2 INSIGHTS Score, Player DNA, plan de entrenamiento y conversaciones con el Coach. Para mantener la cuenta activa, basta con entrar una vez — el botón de abajo te lleva directo, sin contraseña.",
       ],
       highlight:
         "Un clic ahora y nada cambia. Después del plazo, volver exige subir una demo nueva.",
       cta: "Mantener mi cuenta activa",
     },
     fr: {
-      subject: "Dernier rappel : ton compte CS2 PRO sera désactivé dans 2 jours",
+      subject: "Dernier rappel : ton compte CS2 INSIGHTS sera désactivé dans 2 jours",
       preheader: "Un clic garde ton compte, ton Score et ton historique actifs.",
       title: "Ne perds pas ce que tu as construit",
       paragraphs: [
         "Ça fait presque 30 jours que tu ne t'es pas connecté. Selon les règles de la plateforme, les comptes sans accès pendant 30 jours sont désactivés — et le tien y arrive dans 2 jours.",
-        "Tout ce que tu as construit est conservé : matchs analysés, CS2 PRO Score, Player DNA, plan d'entraînement et conversations avec le Coach. Pour garder ton compte actif, il suffit de te connecter une fois — le bouton ci-dessous te connecte directement, sans mot de passe.",
+        "Tout ce que tu as construit est conservé : matchs analysés, CS2 INSIGHTS Score, Player DNA, plan d'entraînement et conversations avec le Coach. Pour garder ton compte actif, il suffit de te connecter une fois — le bouton ci-dessous te connecte directement, sans mot de passe.",
       ],
       highlight:
         "Un clic maintenant et rien ne change. Après l'échéance, revenir demandera d'envoyer une nouvelle démo.",
@@ -289,62 +289,62 @@ export const REMINDER_NO_DEACTIVATION_COPY: Record<EmailLocale, Copy> = {
     preheader: "Seu histórico, seu Score e seu Coach continuam aqui.",
     title: "Faz um mês. Bora retomar?",
     paragraphs: [
-      "Já são quase 30 dias desde o seu último acesso. Tudo o que você construiu continua guardado: partidas analisadas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach.",
+      "Já são quase 30 dias desde o seu último acesso. Tudo o que você construiu continua guardado: partidas analisadas, CS2 INSIGHTS Score, Player DNA, plano de treino e conversas com o Coach.",
       "Voltar é simples: entre, envie a demo da sua última partida e veja na hora o que mudou no seu jogo desde a última vez. Um mês de partidas sem análise é um mês de erros que ninguém apontou.",
     ],
     highlight: "Um clique no botão abaixo e você está de volta — sem senha.",
-    cta: "Voltar ao CS2 PRO",
+    cta: "Voltar ao CS2 INSIGHTS",
   },
   "pt-PT": {
     subject: "Um mês sem si, {name} — o seu jogo ainda tem muito para mostrar",
     preheader: "O seu histórico, o seu Score e o seu Coach continuam aqui.",
     title: "Passou um mês. Vamos retomar?",
     paragraphs: [
-      "Já são quase 30 dias desde o seu último acesso. Tudo o que construiu continua guardado: partidas analisadas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach.",
+      "Já são quase 30 dias desde o seu último acesso. Tudo o que construiu continua guardado: partidas analisadas, CS2 INSIGHTS Score, Player DNA, plano de treino e conversas com o Coach.",
       "Voltar é simples: entre, envie a demo da sua última partida e veja logo o que mudou no seu jogo desde a última vez. Um mês de partidas sem análise é um mês de erros que ninguém apontou.",
     ],
     highlight: "Um clique no botão abaixo e está de volta — sem palavra-passe.",
-    cta: "Voltar ao CS2 PRO",
+    cta: "Voltar ao CS2 INSIGHTS",
   },
   en: {
     subject: "A month without you, {name} — your game still has a lot to show",
     preheader: "Your history, your Score and your Coach are still here.",
     title: "It's been a month. Ready to pick it up?",
     paragraphs: [
-      "It's been almost 30 days since your last visit. Everything you built is still stored: analysed matches, CS2 PRO Score, Player DNA, training plan and Coach conversations.",
+      "It's been almost 30 days since your last visit. Everything you built is still stored: analysed matches, CS2 INSIGHTS Score, Player DNA, training plan and Coach conversations.",
       "Coming back is simple: sign in, upload your latest demo and instantly see what changed in your game since last time. A month of matches without review is a month of mistakes nobody pointed out.",
     ],
     highlight: "One click on the button below and you're back — no password needed.",
-    cta: "Back to CS2 PRO",
+    cta: "Back to CS2 INSIGHTS",
   },
   es: {
     subject: "Un mes sin ti, {name} — tu juego todavía tiene mucho que mostrar",
     preheader: "Tu historial, tu Score y tu Coach siguen aquí.",
     title: "Ya pasó un mes. ¿Retomamos?",
     paragraphs: [
-      "Ya son casi 30 días desde tu último acceso. Todo lo que construiste sigue guardado: partidas analizadas, CS2 PRO Score, Player DNA, plan de entrenamiento y conversaciones con el Coach.",
+      "Ya son casi 30 días desde tu último acceso. Todo lo que construiste sigue guardado: partidas analizadas, CS2 INSIGHTS Score, Player DNA, plan de entrenamiento y conversaciones con el Coach.",
       "Volver es simple: entra, sube la demo de tu última partida y mira al instante qué cambió en tu juego desde la última vez. Un mes de partidas sin análisis es un mes de errores que nadie señaló.",
     ],
     highlight: "Un clic en el botón de abajo y estás de vuelta — sin contraseña.",
-    cta: "Volver a CS2 PRO",
+    cta: "Volver a CS2 INSIGHTS",
   },
   fr: {
     subject: "Un mois sans toi, {name} — ton jeu a encore beaucoup à montrer",
     preheader: "Ton historique, ton Score et ton Coach sont toujours là.",
     title: "Ça fait un mois. On reprend ?",
     paragraphs: [
-      "Ça fait presque 30 jours depuis ta dernière visite. Tout ce que tu as construit est conservé : matchs analysés, CS2 PRO Score, Player DNA, plan d'entraînement et conversations avec le Coach.",
+      "Ça fait presque 30 jours depuis ta dernière visite. Tout ce que tu as construit est conservé : matchs analysés, CS2 INSIGHTS Score, Player DNA, plan d'entraînement et conversations avec le Coach.",
       "Revenir est simple : connecte-toi, envoie la démo de ton dernier match et vois tout de suite ce qui a changé dans ton jeu depuis la dernière fois. Un mois de matchs sans analyse, c'est un mois d'erreurs que personne n'a signalées.",
     ],
     highlight: "Un clic sur le bouton ci-dessous et tu es de retour — sans mot de passe.",
-    cta: "Revenir sur CS2 PRO",
+    cta: "Revenir sur CS2 INSIGHTS",
   },
 };
 
 export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> = {
   final_notice: {
     "pt-BR": {
-      subject: "Sua conta CS2 PRO será desativada em 2 dias",
+      subject: "Sua conta CS2 INSIGHTS será desativada em 2 dias",
       preheader: "Aviso de inatividade.",
       title: "Aviso de inatividade",
       paragraphs: [
@@ -354,7 +354,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Entrar na minha conta",
     },
     "pt-PT": {
-      subject: "A sua conta CS2 PRO será desativada dentro de 2 dias",
+      subject: "A sua conta CS2 INSIGHTS será desativada dentro de 2 dias",
       preheader: "Aviso de inatividade.",
       title: "Aviso de inatividade",
       paragraphs: [
@@ -364,7 +364,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Entrar na minha conta",
     },
     en: {
-      subject: "Your CS2 PRO account will be deactivated in 2 days",
+      subject: "Your CS2 INSIGHTS account will be deactivated in 2 days",
       preheader: "Inactivity notice.",
       title: "Inactivity notice",
       paragraphs: [
@@ -374,7 +374,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Sign in to my account",
     },
     es: {
-      subject: "Tu cuenta de CS2 PRO se desactivará en 2 días",
+      subject: "Tu cuenta de CS2 INSIGHTS se desactivará en 2 días",
       preheader: "Aviso de inactividad.",
       title: "Aviso de inactividad",
       paragraphs: [
@@ -384,7 +384,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Entrar en mi cuenta",
     },
     fr: {
-      subject: "Ton compte CS2 PRO sera désactivé dans 2 jours",
+      subject: "Ton compte CS2 INSIGHTS sera désactivé dans 2 jours",
       preheader: "Avis d'inactivité.",
       title: "Avis d'inactivité",
       paragraphs: [
@@ -396,61 +396,61 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
   },
   deactivated_inactivity: {
     "pt-BR": {
-      subject: "Sua conta CS2 PRO foi desativada por inatividade",
+      subject: "Sua conta CS2 INSIGHTS foi desativada por inatividade",
       preheader: "Seus dados estão guardados. Veja como reativar.",
       title: "Conta desativada por inatividade",
       paragraphs: [
         "O que aconteceu: sua conta foi desativada.",
         "Por quê: ela ficou 30 dias sem nenhum acesso, mesmo depois dos nossos lembretes. Desativamos contas paradas para proteger os dados de quem não está usando a plataforma.",
-        "Seus dados continuam guardados: partidas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach.",
+        "Seus dados continuam guardados: partidas, CS2 INSIGHTS Score, Player DNA, plano de treino e conversas com o Coach.",
         "Como reativar: clique no botão abaixo (ele já te conecta, sem senha) e envie uma demo nova de uma partida sua. Assim que ela for processada, a conta volta ao normal, com tudo no lugar.",
       ],
       cta: "Reativar minha conta",
     },
     "pt-PT": {
-      subject: "A sua conta CS2 PRO foi desativada por inatividade",
+      subject: "A sua conta CS2 INSIGHTS foi desativada por inatividade",
       preheader: "Os seus dados estão guardados. Veja como reativar.",
       title: "Conta desativada por inatividade",
       paragraphs: [
         "O que aconteceu: a sua conta foi desativada.",
         "Porquê: esteve 30 dias sem qualquer acesso, mesmo depois dos nossos lembretes. Desativamos contas paradas para proteger os dados de quem não está a usar a plataforma.",
-        "Os seus dados continuam guardados: partidas, CS2 PRO Score, Player DNA, plano de treino e conversas com o Coach.",
+        "Os seus dados continuam guardados: partidas, CS2 INSIGHTS Score, Player DNA, plano de treino e conversas com o Coach.",
         "Como reativar: clique no botão abaixo (já o liga à conta, sem palavra-passe) e envie uma demo nova de uma partida sua. Assim que for processada, a conta volta ao normal, com tudo no lugar.",
       ],
       cta: "Reativar a minha conta",
     },
     en: {
-      subject: "Your CS2 PRO account was deactivated for inactivity",
+      subject: "Your CS2 INSIGHTS account was deactivated for inactivity",
       preheader: "Your data is safe. Here's how to reactivate.",
       title: "Account deactivated for inactivity",
       paragraphs: [
         "What happened: your account was deactivated.",
         "Why: it had no access for 30 days, even after our reminders. We deactivate idle accounts to protect the data of people who aren't using the platform.",
-        "Your data is still stored: matches, CS2 PRO Score, Player DNA, training plan and Coach conversations.",
+        "Your data is still stored: matches, CS2 INSIGHTS Score, Player DNA, training plan and Coach conversations.",
         "How to reactivate: click the button below (it signs you in, no password needed) and upload a new demo of one of your matches. As soon as it's processed, your account is back to normal, with everything in place.",
       ],
       cta: "Reactivate my account",
     },
     es: {
-      subject: "Tu cuenta de CS2 PRO se desactivó por inactividad",
+      subject: "Tu cuenta de CS2 INSIGHTS se desactivó por inactividad",
       preheader: "Tus datos están guardados. Así puedes reactivarla.",
       title: "Cuenta desactivada por inactividad",
       paragraphs: [
         "Qué pasó: tu cuenta se desactivó.",
         "Por qué: estuvo 30 días sin ningún acceso, incluso después de nuestros recordatorios. Desactivamos las cuentas inactivas para proteger los datos de quien no está usando la plataforma.",
-        "Tus datos siguen guardados: partidas, CS2 PRO Score, Player DNA, plan de entrenamiento y conversaciones con el Coach.",
+        "Tus datos siguen guardados: partidas, CS2 INSIGHTS Score, Player DNA, plan de entrenamiento y conversaciones con el Coach.",
         "Cómo reactivarla: haz clic en el botón de abajo (te conecta sin contraseña) y sube una demo nueva de una partida tuya. En cuanto se procese, la cuenta vuelve a la normalidad, con todo en su lugar.",
       ],
       cta: "Reactivar mi cuenta",
     },
     fr: {
-      subject: "Ton compte CS2 PRO a été désactivé pour inactivité",
+      subject: "Ton compte CS2 INSIGHTS a été désactivé pour inactivité",
       preheader: "Tes données sont conservées. Voici comment le réactiver.",
       title: "Compte désactivé pour inactivité",
       paragraphs: [
         "Ce qui s'est passé : ton compte a été désactivé.",
         "Pourquoi : il est resté 30 jours sans aucun accès, malgré nos rappels. Nous désactivons les comptes inactifs pour protéger les données de ceux qui n'utilisent pas la plateforme.",
-        "Tes données sont conservées : matchs, CS2 PRO Score, Player DNA, plan d'entraînement et conversations avec le Coach.",
+        "Tes données sont conservées : matchs, CS2 INSIGHTS Score, Player DNA, plan d'entraînement et conversations avec le Coach.",
         "Comment le réactiver : clique sur le bouton ci-dessous (il te connecte sans mot de passe) et envoie une nouvelle démo d'un de tes matchs. Dès qu'elle est traitée, ton compte revient à la normale, avec tout en place.",
       ],
       cta: "Réactiver mon compte",
@@ -458,7 +458,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
   },
   deactivated_admin: {
     "pt-BR": {
-      subject: "Sua conta CS2 PRO foi desativada",
+      subject: "Sua conta CS2 INSIGHTS foi desativada",
       preheader: "Saiba o que aconteceu e como pedir a reativação.",
       title: "Conta desativada pela equipe GamePro",
       paragraphs: [
@@ -470,7 +470,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Falar com o suporte",
     },
     "pt-PT": {
-      subject: "A sua conta CS2 PRO foi desativada",
+      subject: "A sua conta CS2 INSIGHTS foi desativada",
       preheader: "Saiba o que aconteceu e como pedir a reativação.",
       title: "Conta desativada pela equipa GamePro",
       paragraphs: [
@@ -482,7 +482,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Falar com o suporte",
     },
     en: {
-      subject: "Your CS2 PRO account was deactivated",
+      subject: "Your CS2 INSIGHTS account was deactivated",
       preheader: "What happened and how to request reactivation.",
       title: "Account deactivated by the GamePro team",
       paragraphs: [
@@ -494,7 +494,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Contact support",
     },
     es: {
-      subject: "Tu cuenta de CS2 PRO fue desactivada",
+      subject: "Tu cuenta de CS2 INSIGHTS fue desactivada",
       preheader: "Qué pasó y cómo pedir la reactivación.",
       title: "Cuenta desactivada por el equipo GamePro",
       paragraphs: [
@@ -506,7 +506,7 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
       cta: "Hablar con soporte",
     },
     fr: {
-      subject: "Ton compte CS2 PRO a été désactivé",
+      subject: "Ton compte CS2 INSIGHTS a été désactivé",
       preheader: "Ce qui s'est passé et comment demander la réactivation.",
       title: "Compte désactivé par l'équipe GamePro",
       paragraphs: [
@@ -520,56 +520,56 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
   },
   reactivated_admin: {
     "pt-BR": {
-      subject: "Sua conta CS2 PRO foi reativada",
+      subject: "Sua conta CS2 INSIGHTS foi reativada",
       preheader: "Tudo de volta: entre com um clique.",
       title: "Conta reativada",
       paragraphs: [
         "O que aconteceu: a equipe GamePro reativou a sua conta.",
-        "Tudo voltou ao normal: suas partidas, CS2 PRO Score, Player DNA, plano de treino e Coach estão disponíveis de novo.",
+        "Tudo voltou ao normal: suas partidas, CS2 INSIGHTS Score, Player DNA, plano de treino e Coach estão disponíveis de novo.",
         "O botão abaixo já te conecta, sem senha.",
       ],
       cta: "Entrar na minha conta",
     },
     "pt-PT": {
-      subject: "A sua conta CS2 PRO foi reativada",
+      subject: "A sua conta CS2 INSIGHTS foi reativada",
       preheader: "Tudo de volta: entre com um clique.",
       title: "Conta reativada",
       paragraphs: [
         "O que aconteceu: a equipa GamePro reativou a sua conta.",
-        "Tudo voltou ao normal: as suas partidas, CS2 PRO Score, Player DNA, plano de treino e Coach estão novamente disponíveis.",
+        "Tudo voltou ao normal: as suas partidas, CS2 INSIGHTS Score, Player DNA, plano de treino e Coach estão novamente disponíveis.",
         "O botão abaixo liga-o diretamente, sem palavra-passe.",
       ],
       cta: "Entrar na minha conta",
     },
     en: {
-      subject: "Your CS2 PRO account was reactivated",
+      subject: "Your CS2 INSIGHTS account was reactivated",
       preheader: "Everything is back: sign in with one click.",
       title: "Account reactivated",
       paragraphs: [
         "What happened: the GamePro team reactivated your account.",
-        "Everything is back to normal: your matches, CS2 PRO Score, Player DNA, training plan and Coach are available again.",
+        "Everything is back to normal: your matches, CS2 INSIGHTS Score, Player DNA, training plan and Coach are available again.",
         "The button below signs you in, no password needed.",
       ],
       cta: "Sign in to my account",
     },
     es: {
-      subject: "Tu cuenta de CS2 PRO fue reactivada",
+      subject: "Tu cuenta de CS2 INSIGHTS fue reactivada",
       preheader: "Todo de vuelta: entra con un clic.",
       title: "Cuenta reactivada",
       paragraphs: [
         "Qué pasó: el equipo GamePro reactivó tu cuenta.",
-        "Todo volvió a la normalidad: tus partidas, CS2 PRO Score, Player DNA, plan de entrenamiento y Coach están disponibles de nuevo.",
+        "Todo volvió a la normalidad: tus partidas, CS2 INSIGHTS Score, Player DNA, plan de entrenamiento y Coach están disponibles de nuevo.",
         "El botón de abajo te conecta sin contraseña.",
       ],
       cta: "Entrar en mi cuenta",
     },
     fr: {
-      subject: "Ton compte CS2 PRO a été réactivé",
+      subject: "Ton compte CS2 INSIGHTS a été réactivé",
       preheader: "Tout est de retour : connecte-toi en un clic.",
       title: "Compte réactivé",
       paragraphs: [
         "Ce qui s'est passé : l'équipe GamePro a réactivé ton compte.",
-        "Tout est revenu à la normale : tes matchs, ton CS2 PRO Score, ton Player DNA, ton plan d'entraînement et ton Coach sont à nouveau disponibles.",
+        "Tout est revenu à la normale : tes matchs, ton CS2 INSIGHTS Score, ton Player DNA, ton plan d'entraînement et ton Coach sont à nouveau disponibles.",
         "Le bouton ci-dessous te connecte sans mot de passe.",
       ],
       cta: "Me connecter à mon compte",
@@ -577,52 +577,52 @@ export const NOTICE_COPY: Record<AccountNoticeEvent, Record<EmailLocale, Copy>> 
   },
   reactivated_demo: {
     "pt-BR": {
-      subject: "Bem-vindo de volta: sua conta CS2 PRO foi reativada",
+      subject: "Bem-vindo de volta: sua conta CS2 INSIGHTS foi reativada",
       preheader: "Sua demo nova reativou a conta.",
       title: "Conta reativada",
       paragraphs: [
         "O que aconteceu: a demo que você enviou foi processada e a sua conta foi reativada automaticamente.",
-        "Tudo está de volta: partidas, CS2 PRO Score, Player DNA, plano de treino e Coach — já atualizados com a partida nova.",
+        "Tudo está de volta: partidas, CS2 INSIGHTS Score, Player DNA, plano de treino e Coach — já atualizados com a partida nova.",
       ],
       cta: "Ver meu painel",
     },
     "pt-PT": {
-      subject: "Bem-vindo de volta: a sua conta CS2 PRO foi reativada",
+      subject: "Bem-vindo de volta: a sua conta CS2 INSIGHTS foi reativada",
       preheader: "A sua demo nova reativou a conta.",
       title: "Conta reativada",
       paragraphs: [
         "O que aconteceu: a demo que enviou foi processada e a sua conta foi reativada automaticamente.",
-        "Tudo está de volta: partidas, CS2 PRO Score, Player DNA, plano de treino e Coach — já atualizados com a partida nova.",
+        "Tudo está de volta: partidas, CS2 INSIGHTS Score, Player DNA, plano de treino e Coach — já atualizados com a partida nova.",
       ],
       cta: "Ver o meu painel",
     },
     en: {
-      subject: "Welcome back: your CS2 PRO account was reactivated",
+      subject: "Welcome back: your CS2 INSIGHTS account was reactivated",
       preheader: "Your new demo reactivated the account.",
       title: "Account reactivated",
       paragraphs: [
         "What happened: the demo you uploaded was processed and your account was reactivated automatically.",
-        "Everything is back: matches, CS2 PRO Score, Player DNA, training plan and Coach — already updated with the new match.",
+        "Everything is back: matches, CS2 INSIGHTS Score, Player DNA, training plan and Coach — already updated with the new match.",
       ],
       cta: "See my dashboard",
     },
     es: {
-      subject: "Bienvenido de nuevo: tu cuenta de CS2 PRO fue reactivada",
+      subject: "Bienvenido de nuevo: tu cuenta de CS2 INSIGHTS fue reactivada",
       preheader: "Tu demo nueva reactivó la cuenta.",
       title: "Cuenta reactivada",
       paragraphs: [
         "Qué pasó: la demo que subiste se procesó y tu cuenta se reactivó automáticamente.",
-        "Todo está de vuelta: partidas, CS2 PRO Score, Player DNA, plan de entrenamiento y Coach — ya actualizados con la partida nueva.",
+        "Todo está de vuelta: partidas, CS2 INSIGHTS Score, Player DNA, plan de entrenamiento y Coach — ya actualizados con la partida nueva.",
       ],
       cta: "Ver mi panel",
     },
     fr: {
-      subject: "Bon retour : ton compte CS2 PRO a été réactivé",
+      subject: "Bon retour : ton compte CS2 INSIGHTS a été réactivé",
       preheader: "Ta nouvelle démo a réactivé le compte.",
       title: "Compte réactivé",
       paragraphs: [
         "Ce qui s'est passé : la démo que tu as envoyée a été traitée et ton compte a été réactivé automatiquement.",
-        "Tout est de retour : matchs, CS2 PRO Score, Player DNA, plan d'entraînement et Coach — déjà mis à jour avec le nouveau match.",
+        "Tout est de retour : matchs, CS2 INSIGHTS Score, Player DNA, plan d'entraînement et Coach — déjà mis à jour avec le nouveau match.",
       ],
       cta: "Voir mon tableau de bord",
     },
@@ -667,11 +667,11 @@ const UNSUBSCRIBE: Record<EmailLocale, string> = {
   fr: "Tu ne veux plus recevoir ces rappels ? Arrête de les recevoir ici :",
 };
 const FOOTER: Record<EmailLocale, string> = {
-  "pt-BR": "Você recebe este e-mail porque tem uma conta no CS2 PRO.",
-  "pt-PT": "Recebe este e-mail porque tem uma conta no CS2 PRO.",
-  en: "You receive this e-mail because you have a CS2 PRO account.",
-  es: "Recibes este e-mail porque tienes una cuenta en CS2 PRO.",
-  fr: "Tu reçois cet e-mail parce que tu as un compte CS2 PRO.",
+  "pt-BR": "Você recebe este e-mail porque tem uma conta no CS2 INSIGHTS.",
+  "pt-PT": "Recebe este e-mail porque tem uma conta no CS2 INSIGHTS.",
+  en: "You receive this e-mail because you have a CS2 INSIGHTS account.",
+  es: "Recibes este e-mail porque tienes una cuenta en CS2 INSIGHTS.",
+  fr: "Tu reçois cet e-mail parce que tu as un compte CS2 INSIGHTS.",
 };
 
 const UNSUBSCRIBE_LABEL: Record<EmailLocale, string> = {

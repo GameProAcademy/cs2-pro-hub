@@ -167,7 +167,7 @@ export const inviteByEmail = createServerFn({ method: "POST" })
     const { sendTransactionalEmail } = await import("@/lib/email/email.dispatch.server");
     const mail = renderTeamInviteEmail({
       locale: data.locale,
-      teamName: (team?.name as string) ?? "CS2 PRO",
+      teamName: (team?.name as string) ?? "CS2 INSIGHTS",
       inviterName: (me?.nickname as string | null) ?? null,
       role: data.role,
       link: inviteUrl(token),
