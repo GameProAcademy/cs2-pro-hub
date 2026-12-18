@@ -46,7 +46,7 @@ export const onboardingPtBR = {
   "onb.faceit.b1": "Lista as suas partidas recentes da FACEIT",
   "onb.faceit.b2": "Ajuda a confirmar a sua identidade",
   "onb.faceit.skipNote": "Você pode conectar a FACEIT depois, em Contas conectadas.",
-  "onb.ext.title": "Instale o CS2 PRO Match Importer",
+  "onb.ext.title": "Instale o CS2 INSIGHTS Match Importer",
   "onb.ext.body":
     "A extensão para navegador de computador ajuda a encontrar e enviar as demos de forma automática.",
   "onb.ext.install": "Instalar extensão",

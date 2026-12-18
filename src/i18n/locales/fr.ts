@@ -1087,7 +1087,7 @@ export const fr: Dictionary = {
   "faceit.title": "Compte FACEIT",
   "faceit.subtitle": "Connexion officielle via OAuth",
   "faceit.notice":
-    "Connecter votre FACEIT est la première étape : cela confirme que le compte est le vôtre et permet à CS2 PRO de trouver vos matchs CS2 sur FACEIT. La connexion utilise la connexion officielle de FACEIT et nous ne demandons jamais votre mot de passe.",
+    "Connecter votre FACEIT est la première étape : cela confirme que le compte est le vôtre et permet à CS2 INSIGHTS de trouver vos matchs CS2 sur FACEIT. La connexion utilise la connexion officielle de FACEIT et nous ne demandons jamais votre mot de passe.",
   "faceit.state.disconnected": "Non connecté",
   "faceit.state.connected": "Connecté",
   "faceit.state.syncing": "Synchronisation",

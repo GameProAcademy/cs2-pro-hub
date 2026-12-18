@@ -1063,7 +1063,7 @@ export const en: Dictionary = {
   "faceit.title": "FACEIT account",
   "faceit.subtitle": "Official OAuth connection",
   "faceit.notice":
-    "Connecting your FACEIT is the first step: it confirms the account is yours and lets CS2 PRO find your CS2 matches on FACEIT. It uses FACEIT's official login and we never ask for your password.",
+    "Connecting your FACEIT is the first step: it confirms the account is yours and lets CS2 INSIGHTS find your CS2 matches on FACEIT. It uses FACEIT's official login and we never ask for your password.",
   "faceit.state.disconnected": "Not connected",
   "faceit.state.connected": "Connected",
   "faceit.state.syncing": "Syncing",

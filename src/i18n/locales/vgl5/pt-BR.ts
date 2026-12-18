@@ -344,7 +344,7 @@ export const vgl5PtBR = {
   "vgl51.faceit.auto.error": "Não foi possível salvar sua escolha. Tente de novo.",
   "vgl51.faceit.room.sourceTitle": "Origem da partida",
   "vgl51.faceit.room.sourceBody":
-    "Dados informados pela FACEIT pela API oficial. Não há demo desta partida no CS2 PRO.",
+    "Dados informados pela FACEIT pela API oficial. Não há demo desta partida no CS2 INSIGHTS.",
   "vgl51.faceit.room.synced": "Sincronizada em {date}",
   "vgl51.faceit.room.competition": "Competição",
   "vgl51.faceit.room.region": "Região",
@@ -840,7 +840,7 @@ export const vgl5PtBR = {
   "steamimp.title": "Importar partidas da Steam",
   "steamimp.eyebrow": "Steam · Matchmaking",
   "steamimp.description":
-    "Conecte o histórico de partidas da sua conta Steam para o CS2 PRO encontrar suas partidas de matchmaking e analisá-las com o mesmo pipeline do envio manual.",
+    "Conecte o histórico de partidas da sua conta Steam para o CS2 INSIGHTS encontrar suas partidas de matchmaking e analisá-las com o mesmo pipeline do envio manual.",
   "steamimp.entry": "Importação automática",
   "steamimp.loading": "Carregando…",
   "steamimp.disabled":
@@ -861,7 +861,7 @@ export const vgl5PtBR = {
   "steamimp.step1.title": "Conta Steam verificada",
   "steamimp.step1.done": "Steam vinculada e verificada pela Steam (ID terminado em {suffix}).",
   "steamimp.step1.todo":
-    "Primeiro vincule sua conta Steam no seu perfil. A Steam confirma quem você é; nenhuma senha passa pelo CS2 PRO.",
+    "Primeiro vincule sua conta Steam no seu perfil. A Steam confirma quem você é; nenhuma senha passa pelo CS2 INSIGHTS.",
   "steamimp.step1.cta": "Vincular Steam no perfil",
   "steamimp.step2.title": "Autorizar o histórico de partidas",
   "steamimp.step2.locked": "Disponível depois do passo 1.",
@@ -884,7 +884,7 @@ export const vgl5PtBR = {
   "steamimp.connect.authHelp":
     "Funciona como uma permissão de leitura do histórico. É guardado cifrado e nunca é exibido de novo.",
   "steamimp.connect.security":
-    "Seguro: o CS2 PRO só lê o seu histórico de partidas. Não pedimos senha, Steam Guard nem códigos de recuperação. O código é cifrado no servidor e você pode desconectar aqui ou revogá-lo na Steam quando quiser.",
+    "Seguro: o CS2 INSIGHTS só lê o seu histórico de partidas. Não pedimos senha, Steam Guard nem códigos de recuperação. O código é cifrado no servidor e você pode desconectar aqui ou revogá-lo na Steam quando quiser.",
   "steamimp.connect.checking": "Confirmando com a Steam…",
   "steamimp.connect.submit": "Conectar histórico",
   "steamimp.connect.reconnect": "Conectar de novo",
@@ -905,7 +905,7 @@ export const vgl5PtBR = {
   "steamimp.error.NOT_CONNECTED": "O histórico não está conectado.",
   "steamimp.error.TOO_SOON": "Sincronização feita há menos de 1 minuto. Aguarde um pouco.",
   "steamimp.error.STEAM_ACCOUNT_MISMATCH":
-    "A conta Steam logada neste navegador não é a mesma vinculada ao CS2 PRO.",
+    "A conta Steam logada neste navegador não é a mesma vinculada ao CS2 INSIGHTS.",
   "steamimp.error.JOB_NOT_OWNED": "Processamento não encontrado na sua conta.",
   "steamimp.reauth.invalid":
     "A Steam deixou de aceitar o seu código de autenticação (foi revogado ou trocado). Ele foi apagado; informe um novo para continuar.",
@@ -938,15 +938,15 @@ export const vgl5PtBR = {
   "steamimp.stop.DECRYPT_FAILED": "configuração do servidor",
   "steamimp.stop.NO_API_KEY": "configuração do servidor",
   "steamimp.step3.title": "Baixar as demos automaticamente",
-  "steamimp.step3.detecting": "Procurando a extensão CS2 PRO — Match Importer…",
+  "steamimp.step3.detecting": "Procurando a extensão CS2 INSIGHTS — Match Importer…",
   "steamimp.step3.detected":
-    "Extensão CS2 PRO — Match Importer ativa (v{version}). Ela usa a sua sessão Steam deste navegador para baixar os replays das suas partidas — nada da sessão sai do navegador.",
+    "Extensão CS2 INSIGHTS — Match Importer ativa (v{version}). Ela usa a sua sessão Steam deste navegador para baixar os replays das suas partidas — nada da sessão sai do navegador.",
   "steamimp.step3.run": "Buscar demos agora",
   "steamimp.step3.running": "Buscando, baixando e enviando…",
   "steamimp.step3.result":
     "{found} partida(s) com replay na Steam · {submitted} enviada(s) para análise · {failed} com erro",
   "steamimp.step3.missing":
-    "A extensão CS2 PRO — Match Importer não foi encontrada neste navegador. Sem ela, as partidas continuam sendo descobertas, mas a demo precisa ser enviada por você.",
+    "A extensão CS2 INSIGHTS — Match Importer não foi encontrada neste navegador. Sem ela, as partidas continuam sendo descobertas, mas a demo precisa ser enviada por você.",
   "steamimp.step3.assisted":
     "Modo assistido: abra suas partidas na Steam, clique em “Baixar replay GOTV”, extraia o .dem do arquivo .bz2 e envie em Analisar meu jogo.",
   "steamimp.step3.openGcpd": "Abrir minhas partidas na Steam",
@@ -958,7 +958,7 @@ export const vgl5PtBR = {
   "steamimp.acqError.STEAM_ID_UNKNOWN":
     "Não foi possível confirmar qual conta Steam está logada neste navegador.",
   "steamimp.acqError.STEAM_ACCOUNT_MISMATCH":
-    "A conta Steam logada neste navegador não é a vinculada ao CS2 PRO. Nada foi enviado.",
+    "A conta Steam logada neste navegador não é a vinculada ao CS2 INSIGHTS. Nada foi enviado.",
   "steamimp.acqError.NO_VERIFIED_STEAM": "Vincule e verifique sua conta Steam primeiro.",
   "steamimp.acqError.DISABLED": "Funcionalidade indisponível para a sua conta.",
   "steamimp.acqError.TIMEOUT": "A extensão não respondeu a tempo. Tente de novo.",
@@ -1016,7 +1016,7 @@ export const vgl5PtBR = {
   "conacc.eyebrow": "Contas Conectadas",
   "conacc.title": "Central de Integrações",
   "conacc.description":
-    "Conecte suas plataformas competitivas e mantenha suas partidas sincronizadas com o CS2 PRO.",
+    "Conecte suas plataformas competitivas e mantenha suas partidas sincronizadas com o CS2 INSIGHTS.",
   "conacc.state.connected": "conectada",
   "conacc.state.notConnected": "não conectada",
   "conacc.state.declared": "link informado",
@@ -1032,7 +1032,7 @@ export const vgl5PtBR = {
   "conacc.shortcut":
     "Steam, Gamers Club e FACEIT agora ficam numa página própria, com a importação de partidas.",
   "conacc.manage": "Gerenciar contas",
-  "importer.card.title": "CS2 PRO — Match Importer",
+  "importer.card.title": "CS2 INSIGHTS — Match Importer",
   "importer.card.subtitle":
     "Extensão única para importar as demos das suas partidas da Steam, da Gamers Club e da FACEIT.",
   "importer.card.privacy":
@@ -1053,13 +1053,13 @@ export const vgl5PtBR = {
   "gcimp.adminPreview":
     "Pré-visualização de administrador: desligada para os jogadores até a validação terminar.",
   "gcimp.how":
-    "Com a extensão instalada e logado na Gamers Club neste navegador, o CS2 PRO encontra suas partidas recentes e importa as demos disponíveis (a GC mantém cada demo por 7 dias). Só importamos se a Steam da sua conta GC for a mesma Steam verificada no CS2 PRO.",
+    "Com a extensão instalada e logado na Gamers Club neste navegador, o CS2 INSIGHTS encontra suas partidas recentes e importa as demos disponíveis (a GC mantém cada demo por 7 dias). Só importamos se a Steam da sua conta GC for a mesma Steam verificada no CS2 INSIGHTS.",
   "gcimp.run": "Importar demos da GC agora",
   "gcimp.running": "Buscando, baixando e enviando…",
   "gcimp.openGc": "Abrir minhas partidas na GC",
   "gcimp.needSteam": "Vincule e verifique sua Steam (acima) para importar da Gamers Club.",
   "gcimp.needExtension":
-    "Instale a extensão CS2 PRO — Match Importer para importar automaticamente.",
+    "Instale a extensão CS2 INSIGHTS — Match Importer para importar automaticamente.",
   "gcimp.result":
     "{found} partida(s) recente(s) na GC · {submitted} enviada(s) para análise · {failed} com erro",
   "gcimp.empty": "Nenhuma partida da Gamers Club importada ainda.",

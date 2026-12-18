@@ -1,37 +1,37 @@
 /** Steam Dual Connect, import environment and FACEIT match intelligence — fr. */
 export const msiFr = {
   "env.badge.desktopOnly": "Disponible sur ordinateur",
-  "env.copy": "Copier l'adresse de CS2 PRO",
+  "env.copy": "Copier l'adresse de CS2 INSIGHTS",
   "env.copied": "Adresse copiée",
   "env.copyFailed": "Copie impossible : l'adresse est gamepro.network",
   "env.open": "Ouvrir dans le navigateur",
   "env.recheck": "Je l'ai installée — revérifier",
   "env.rest":
-    "Le reste de CS2 PRO fonctionne ici normalement : matchs, analyses, Player DNA et Coach.",
-  "env.use_computer.eyebrow": "CS2 PRO Match Importer — disponible sur ordinateur",
+    "Le reste de CS2 INSIGHTS fonctionne ici normalement : matchs, analyses, Player DNA et Coach.",
+  "env.use_computer.eyebrow": "CS2 INSIGHTS Match Importer — disponible sur ordinateur",
   "env.use_computer.title": "Importez vos démos depuis un ordinateur",
   "env.use_computer.text":
-    "L'extension CS2 PRO Match Importer fonctionne dans les navigateurs d'ordinateur. Pour importer vos matchs Steam ou Gamers Club avec elle, ouvrez votre compte CS2 PRO dans Chrome ou Edge sur un ordinateur.",
+    "L'extension CS2 INSIGHTS Match Importer fonctionne dans les navigateurs d'ordinateur. Pour importer vos matchs Steam ou Gamers Club avec elle, ouvrez votre compte CS2 INSIGHTS dans Chrome ou Edge sur un ordinateur.",
   "env.use_computer.short":
-    "L'import via l'extension se fait sur ordinateur (Chrome ou Edge). Sur ce téléphone, vous continuez à utiliser le reste de CS2 PRO normalement.",
-  "env.use_computer_app.eyebrow": "Vous êtes sur CS2 PRO mobile",
+    "L'import via l'extension se fait sur ordinateur (Chrome ou Edge). Sur ce téléphone, vous continuez à utiliser le reste de CS2 INSIGHTS normalement.",
+  "env.use_computer_app.eyebrow": "Vous êtes sur CS2 INSIGHTS mobile",
   "env.use_computer_app.title": "Importez vos démos depuis un ordinateur",
   "env.use_computer_app.text":
-    "L'extension Match Importer a besoin d'un navigateur d'ordinateur. Vous pouvez continuer à utiliser CS2 PRO sur votre téléphone, mais pour importer des démos via l'extension il faut ouvrir CS2 PRO sur un ordinateur.",
+    "L'extension Match Importer a besoin d'un navigateur d'ordinateur. Vous pouvez continuer à utiliser CS2 INSIGHTS sur votre téléphone, mais pour importer des démos via l'extension il faut ouvrir CS2 INSIGHTS sur un ordinateur.",
   "env.use_computer_app.short":
-    "L'extension ne fonctionne pas dans l'app du téléphone : importez les démos depuis CS2 PRO sur un ordinateur (Chrome ou Edge).",
+    "L'extension ne fonctionne pas dans l'app du téléphone : importez les démos depuis CS2 INSIGHTS sur un ordinateur (Chrome ou Edge).",
   "env.open_in_browser.eyebrow": "App installée sur l'ordinateur",
-  "env.open_in_browser.title": "Pour importer des démos, ouvrez CS2 PRO dans le navigateur",
+  "env.open_in_browser.title": "Pour importer des démos, ouvrez CS2 INSIGHTS dans le navigateur",
   "env.open_in_browser.text":
-    "Match Importer doit communiquer avec le navigateur et son extension. Dans cette fenêtre d'app installée, cette communication n'a pas répondu. Ouvrez CS2 PRO dans Chrome ou Edge sur l'ordinateur pour importer vos matchs.",
+    "Match Importer doit communiquer avec le navigateur et son extension. Dans cette fenêtre d'app installée, cette communication n'a pas répondu. Ouvrez CS2 INSIGHTS dans Chrome ou Edge sur l'ordinateur pour importer vos matchs.",
   "env.open_in_browser.menuHint":
     "Si le bouton ouvre une autre fenêtre de l'app, utilisez le menu ⋮ de cette fenêtre → « Ouvrir dans Chrome » / « Ouvrir dans Edge », ou collez l'adresse copiée dans un onglet normal.",
   "env.open_in_browser.short":
-    "L'extension n'a pas répondu dans cette fenêtre d'app installée. Ouvrez CS2 PRO dans un onglet normal de Chrome ou Edge pour importer.",
+    "L'extension n'a pas répondu dans cette fenêtre d'app installée. Ouvrez CS2 INSIGHTS dans un onglet normal de Chrome ou Edge pour importer.",
   "env.unsupported_browser.eyebrow": "Navigateur non pris en charge par l'extension",
   "env.unsupported_browser.title": "Utilisez Chrome ou Edge pour importer",
   "env.unsupported_browser.text":
-    "CS2 PRO Match Importer est conçu pour Chrome et Edge sur ordinateur. Ouvrez CS2 PRO dans l'un d'eux pour installer l'extension et importer vos matchs.",
+    "CS2 INSIGHTS Match Importer est conçu pour Chrome et Edge sur ordinateur. Ouvrez CS2 INSIGHTS dans l'un d'eux pour installer l'extension et importer vos matchs.",
   "env.unsupported_browser.short":
     "L'extension est pour Chrome ou Edge sur ordinateur ; elle n'est pas disponible dans ce navigateur.",
   "steamdual.title": "Steam — connectez votre compte",
@@ -41,9 +41,9 @@ export const msiFr = {
   "steamdual.m1.eyebrow": "Méthode 1",
   "steamdual.m1.title": "Connecter avec les codes Steam",
   "steamdual.m1.text":
-    "Le serveur CS2 PRO cherche vos nouveaux matchs tout seul, même navigateur fermé. Demande le code d'authentification et le dernier code de match.",
+    "Le serveur CS2 INSIGHTS cherche vos nouveaux matchs tout seul, même navigateur fermé. Demande le code d'authentification et le dernier code de match.",
   "steamdual.m2.eyebrow": "Méthode 2",
-  "steamdual.m2.title": "Installer CS2 PRO Match Importer",
+  "steamdual.m2.title": "Installer CS2 INSIGHTS Match Importer",
   "steamdual.m2.text":
     "Sans codes : l'extension utilise votre session Steam dans ce navigateur d'ordinateur pour trouver les matchs, télécharger les démos et les envoyer. Elle agit quand vous lancez l'import ou ouvrez cette page.",
   "steamdual.m2.howto": "Comment installer",
@@ -120,7 +120,7 @@ export const msiFr = {
   "importer.store.step2":
     "Sur la page de la boutique, cliquez sur « Ajouter à Chrome » puis confirmez « Ajouter l'extension ».",
   "importer.store.step3":
-    "Revenez sur cette page et cliquez sur « Je l'ai installée — revérifier » : l'extension apparaît comme active. Elle fonctionne aussi dans l'app CS2 PRO installée sur l'ordinateur.",
+    "Revenez sur cette page et cliquez sur « Je l'ai installée — revérifier » : l'extension apparaît comme active. Elle fonctionne aussi dans l'app CS2 INSIGHTS installée sur l'ordinateur.",
   "importer.store.edge":
     "Dans Microsoft Edge : sur la page de la boutique, acceptez « Autoriser les extensions d'autres magasins », puis cliquez sur « Obtenir ».",
   "importer.store.privacy":

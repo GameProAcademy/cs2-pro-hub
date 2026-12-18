@@ -186,7 +186,17 @@ export function PlayerInitialization() {
             </div>
           </div>
           <div className="w-full flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
-            <div className="mx-auto w-full max-w-[1200px]">
+            {/* Owner, 18/12: every action in the setup is larger and easier to see (buttons and
+                button-styled links of the step panels; radio choices keep their size). */}
+            <div
+              className={cn(
+                "mx-auto w-full max-w-[1200px]",
+                "[&_a.inline-flex]:min-h-12 [&_a.inline-flex]:px-6 [&_a.inline-flex]:text-base [&_a.inline-flex]:font-semibold",
+                "[&_button.inline-flex:not([role=radio])]:min-h-12 [&_button.inline-flex:not([role=radio])]:px-6 [&_button.inline-flex:not([role=radio])]:text-base [&_button.inline-flex:not([role=radio])]:font-semibold",
+                "[&_button.inline-flex_svg]:size-5 [&_a.inline-flex_svg]:size-5",
+              )}
+              data-setup-large-actions
+            >
               {!data || !step ? (
                 <SetupLoading
                   failed={activation.isError}
@@ -913,9 +923,9 @@ function Alt({
         {title}
       </span>
       <span className="mt-1 block text-xs text-muted-foreground">{body}</span>
-      <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+      <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
         {t("onb.alt.go")}
-        <ArrowRight className="size-3" aria-hidden />
+        <ArrowRight className="size-4" aria-hidden />
       </span>
     </button>
   );

@@ -1085,7 +1085,7 @@ export const ptBR = {
   "faceit.title": "Conta FACEIT",
   "faceit.subtitle": "Conexão oficial via OAuth",
   "faceit.notice":
-    "Conectar a sua FACEIT é o primeiro passo: confirma que a conta é sua e permite ao CS2 PRO encontrar as suas partidas de CS2 na FACEIT. A conexão usa o login oficial da FACEIT e nunca pedimos a sua senha.",
+    "Conectar a sua FACEIT é o primeiro passo: confirma que a conta é sua e permite ao CS2 INSIGHTS encontrar as suas partidas de CS2 na FACEIT. A conexão usa o login oficial da FACEIT e nunca pedimos a sua senha.",
   "faceit.state.disconnected": "Não conectada",
   "faceit.state.connected": "Conectada",
   "faceit.state.syncing": "Sincronizando",

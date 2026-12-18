@@ -166,7 +166,7 @@ export const m3En = {
   "m3.marketing.admin.syncNow": "Sync now",
   "m3.faceitimp.title": "Send a FACEIT demo",
   "m3.faceitimp.how":
-    "On FACEIT, open your match and download the demo with FACEIT's own button. Within 15 minutes it shows up here so you can send it to CS2 PRO.",
+    "On FACEIT, open your match and download the demo with FACEIT's own button. Within 15 minutes it shows up here so you can send it to CS2 INSIGHTS.",
   "m3.faceitimp.privacy":
     "The extension does not read your FACEIT account, cookies or password: it only uses the download you made yourself.",
   "m3.faceitimp.open": "Open FACEIT",
@@ -176,9 +176,9 @@ export const m3En = {
   "m3.faceitimp.sent": "Sent. Follow it in My matches.",
   "m3.faceitimp.duplicate": "This demo had already been sent.",
   "m3.faceitimp.outdated":
-    "Update the CS2 PRO — Match Importer extension to version 1.1.0 or later to import from FACEIT.",
+    "Update the CS2 INSIGHTS — Match Importer extension to version 1.1.0 or later to import from FACEIT.",
   "m3.faceitimp.needExtension":
-    "Install the CS2 PRO — Match Importer extension (above) to import from FACEIT.",
+    "Install the CS2 INSIGHTS — Match Importer extension (above) to import from FACEIT.",
   "m3.faceitimp.error": "Could not send ({code}).",
   "m3.faceitimp.expired": "The download expired (15 minutes). Download the demo again on FACEIT.",
   "m3.faceitimp.notDemo": "The downloaded file is not a CS2 demo.",
@@ -232,7 +232,7 @@ export const m3En = {
   "m3.legal.termsRequired": "To create the account, you need to agree to the Terms of Use.",
   "m3.imp.title": "Import matches",
   "m3.imp.subtitle":
-    "Steam, Gamers Club and FACEIT through the CS2 PRO — Match Importer extension.",
+    "Steam, Gamers Club and FACEIT through the CS2 INSIGHTS — Match Importer extension.",
   "m3.imp.fromExtension": "You came from the extension. Check and confirm the upload below.",
   "m3.imp.steam.desc": "Your Steam matches, picked by you.",
   "m3.imp.gc.desc": "Demos from the last 7 days on Gamers Club.",
@@ -242,7 +242,7 @@ export const m3En = {
   "m3.imp.steam.connect": "Connect Steam",
   "m3.imp.install": "Install extension",
   "m3.imp.dialogHint":
-    "Nothing is sent without your click. Demos follow the normal CS2 PRO upload, verified and never duplicated.",
+    "Nothing is sent without your click. Demos follow the normal CS2 INSIGHTS upload, verified and never duplicated.",
   "m3.imp.desktopOnly": "Available on Chrome or Edge on a computer.",
   "m3.marketing.admin.invalidToken":
     "Sender rejected the token (SENDER_API_TOKEN invalid or revoked). Create a new token in Sender and update the secret in Lovable Cloud. Nothing is sent; consents wait in the queue.",
