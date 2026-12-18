@@ -1,8 +1,8 @@
 /** ONBOARDING 1.0 — onboarding (es). Generated: keep the 5 locales in step. */
 export const onboardingEs = {
-  "onb.eyebrow": "CS2 PRO · INICIALIZACIÓN DEL JUGADOR",
+  "onb.eyebrow": "CS2 INSIGHTS · INICIALIZACIÓN DEL JUGADOR",
   "onb.title": "Configura tu perfil de jugador",
-  "onb.subtitle": "Unos pasos rápidos y CS2 PRO empieza a analizar tu juego real.",
+  "onb.subtitle": "Unos pasos rápidos y CS2 INSIGHTS empieza a analizar tu juego real.",
   "onb.rail": "Pasos de la configuración",
   "onb.step.welcome": "Bienvenida",
   "onb.step.steam": "Steam",
@@ -13,9 +13,9 @@ export const onboardingEs = {
   "onb.step.todo": "pendiente",
   "onb.loading": "Leyendo tu perfil…",
   "onb.boot": "Perfil inicializando",
-  "onb.welcome.title": "Bienvenido a CS2 PRO",
+  "onb.welcome.title": "Bienvenido a CS2 INSIGHTS",
   "onb.welcome.body":
-    "CS2 PRO convierte tus demos en análisis real: cada partida, tu evolución y qué entrenar. Todo empieza con tus propias partidas.",
+    "CS2 INSIGHTS convierte tus demos en análisis real: cada partida, tu evolución y qué entrenar. Todo empieza con tus propias partidas.",
   "onb.welcome.f.match": "Análisis detallado de cada partida",
   "onb.welcome.f.evolution": "Evolución a lo largo del tiempo",
   "onb.welcome.f.dna": "Player DNA: tu estilo de juego",
@@ -33,7 +33,7 @@ export const onboardingEs = {
   "onb.link.notLinked": "No conectada",
   "onb.steam.title": "Conecta tu Steam",
   "onb.steam.body":
-    "Steam confirma quién eres dentro de las demos. El inicio de sesión se hace en el sitio oficial de Steam: CS2 PRO nunca ve tu contraseña.",
+    "Steam confirma quién eres dentro de las demos. El inicio de sesión se hace en el sitio oficial de Steam: CS2 INSIGHTS nunca ve tu contraseña.",
   "onb.steam.b1": "Te identifica con seguridad en las partidas",
   "onb.steam.b2": "Asocia automáticamente las demos a tu perfil",
   "onb.steam.b3": "Permite descubrir partidas con los códigos de Steam",
@@ -58,7 +58,7 @@ export const onboardingEs = {
     "Sin la extensión, aún puedes enviar archivos .dem manualmente en el siguiente paso.",
   "onb.matches.title": "Analiza tus 3 primeras partidas",
   "onb.matches.subtitle":
-    "Envía demos de partidas que jugaste. Cuando 3 estén procesadas y asociadas a ti, CS2 PRO se desbloquea.",
+    "Envía demos de partidas que jugaste. Cuando 3 estén procesadas y asociadas a ti, CS2 INSIGHTS se desbloquea.",
   "onb.matches.why":
     "Solo cuentan partidas únicas, procesadas y confirmadas como tuyas. Los envíos repetidos, en proceso o con error no cuentan.",
   "onb.slot": "PARTIDA {n}",

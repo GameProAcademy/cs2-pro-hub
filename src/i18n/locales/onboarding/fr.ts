@@ -1,8 +1,8 @@
 /** ONBOARDING 1.0 — onboarding (fr). Generated: keep the 5 locales in step. */
 export const onboardingFr = {
-  "onb.eyebrow": "CS2 PRO · INITIALISATION DU JOUEUR",
+  "onb.eyebrow": "CS2 INSIGHTS · INITIALISATION DU JOUEUR",
   "onb.title": "Configurez votre profil de joueur",
-  "onb.subtitle": "Quelques étapes rapides et CS2 PRO commence à analyser votre vrai jeu.",
+  "onb.subtitle": "Quelques étapes rapides et CS2 INSIGHTS commence à analyser votre vrai jeu.",
   "onb.rail": "Étapes de la configuration",
   "onb.step.welcome": "Bienvenue",
   "onb.step.steam": "Steam",
@@ -13,9 +13,9 @@ export const onboardingFr = {
   "onb.step.todo": "à faire",
   "onb.loading": "Lecture de votre profil…",
   "onb.boot": "Profil en initialisation",
-  "onb.welcome.title": "Bienvenue sur CS2 PRO",
+  "onb.welcome.title": "Bienvenue sur CS2 INSIGHTS",
   "onb.welcome.body":
-    "CS2 PRO transforme vos démos en véritable analyse : chaque match, votre progression et quoi travailler. Tout commence par vos propres matchs.",
+    "CS2 INSIGHTS transforme vos démos en véritable analyse : chaque match, votre progression et quoi travailler. Tout commence par vos propres matchs.",
   "onb.welcome.f.match": "Analyse détaillée de chaque match",
   "onb.welcome.f.evolution": "Progression dans le temps",
   "onb.welcome.f.dna": "Player DNA : votre style de jeu",
@@ -33,7 +33,7 @@ export const onboardingFr = {
   "onb.link.notLinked": "Non connecté",
   "onb.steam.title": "Connectez votre Steam",
   "onb.steam.body":
-    "Steam confirme qui vous êtes dans les démos. La connexion se fait sur le site officiel de Steam : CS2 PRO ne voit jamais votre mot de passe.",
+    "Steam confirme qui vous êtes dans les démos. La connexion se fait sur le site officiel de Steam : CS2 INSIGHTS ne voit jamais votre mot de passe.",
   "onb.steam.b1": "Vous identifie en toute sécurité dans les matchs",
   "onb.steam.b2": "Associe automatiquement les démos à votre profil",
   "onb.steam.b3": "Permet de découvrir des matchs avec les codes Steam",
@@ -59,7 +59,7 @@ export const onboardingFr = {
     "Sans l'extension, vous pouvez toujours envoyer des fichiers .dem manuellement à l'étape suivante.",
   "onb.matches.title": "Analysez vos 3 premiers matchs",
   "onb.matches.subtitle":
-    "Envoyez des démos de matchs que vous avez joués. Dès que 3 sont traitées et associées à vous, CS2 PRO se débloque.",
+    "Envoyez des démos de matchs que vous avez joués. Dès que 3 sont traitées et associées à vous, CS2 INSIGHTS se débloque.",
   "onb.matches.why":
     "Seuls les matchs uniques, traités et confirmés comme les vôtres comptent. Les envois répétés, en cours ou en erreur ne comptent pas.",
   "onb.slot": "MATCH {n}",

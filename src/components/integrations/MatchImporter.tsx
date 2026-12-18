@@ -73,7 +73,16 @@ export function useMatchImporter(): ImportEnvironmentState {
   return useImportEnvironment();
 }
 
-export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
+export function MatchImporterCard({
+  env,
+  large = false,
+  onInstallClick,
+}: {
+  env: ImportEnvironmentState;
+  /** Player Initialization: the card's own actions are the only ones on screen, so they are larger. */
+  large?: boolean;
+  onInstallClick?: () => void;
+}) {
   const t = useT();
   const companion = env.companion;
   const blocked = extensionBlocked(env);
@@ -137,11 +146,12 @@ export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
       {!blocked ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {!companion || outdated ? (
-            <Button asChild size="sm" variant={companion ? "outline" : "default"}>
+            <Button asChild size={large ? "lg" : "sm"} variant={companion ? "outline" : "default"}>
               <a
                 href={MATCH_IMPORTER_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={onInstallClick}
                 data-importer-store
               >
                 <ExternalLink className="size-4" aria-hidden />
@@ -150,7 +160,12 @@ export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
             </Button>
           ) : null}
           {companion === null ? (
-            <Button size="sm" variant="ghost" onClick={env.recheck} data-importer-recheck>
+            <Button
+              size={large ? "lg" : "sm"}
+              variant={large ? "outline" : "ghost"}
+              onClick={env.recheck}
+              data-importer-recheck
+            >
               <RefreshCw className="size-4" aria-hidden /> {t("env.recheck")}
             </Button>
           ) : null}

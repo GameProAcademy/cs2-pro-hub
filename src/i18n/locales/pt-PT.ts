@@ -29,6 +29,7 @@ import { vgl7PtPT } from "./vgl7/pt-PT";
 import { teamPtPT } from "./team/pt-PT";
 import { m3PtPT } from "./m3/pt-PT";
 import { w8PtPT } from "./w8/pt-PT";
+import { w9PtPT } from "./w9/pt-PT";
 import { scorePtPT } from "./score/pt-PT";
 import { profilePtPT } from "./profile/pt-PT";
 import { spatialPtPT } from "./spatial/pt-PT";
@@ -88,6 +89,7 @@ export const ptPT: Dictionary = {
   ...teamPtPT,
   ...m3PtPT,
   ...w8PtPT,
+  ...w9PtPT,
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",

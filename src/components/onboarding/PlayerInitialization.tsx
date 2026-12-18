@@ -18,11 +18,7 @@ import { LanguageSelector } from "@/components/common/LanguageSelector";
 import { MapTile } from "@/components/common/GameVisuals";
 import { ImporterEnvironmentNotice } from "@/components/integrations/ImporterEnvironment";
 import { FaceitPanel } from "@/components/integrations/FaceitPanel";
-import {
-  MATCH_IMPORTER_STORE_URL,
-  MatchImporterCard,
-  useMatchImporter,
-} from "@/components/integrations/MatchImporter";
+import { MatchImporterCard, useMatchImporter } from "@/components/integrations/MatchImporter";
 import { SteamPanel } from "@/components/integrations/SteamPanel";
 import { Brand } from "@/components/layout/Brand";
 import { MultiDemoUploader } from "@/components/onboarding/MultiDemoUploader";
@@ -35,9 +31,12 @@ import { fill, formatDate } from "@/lib/format";
 import {
   onboardingStage,
   onboardingStateOf,
+  NOT_COUNTED_STATES,
+  setupShortage,
   type OnboardingMatchState,
 } from "@/lib/onboarding/activation";
 import { emitOnboardingEvent } from "@/lib/onboarding/events";
+import { useRedirectCountdown } from "@/lib/onboarding/redirectCountdown";
 import {
   SETUP_STEPS,
   buildSlots,
@@ -172,65 +171,72 @@ export function PlayerInitialization() {
       >
         <div className="flex w-full flex-1 flex-col">
           <div className="border-b border-border/70 bg-background/40 px-4 py-5 backdrop-blur-sm sm:px-8 lg:px-12">
-            <p className="font-mono text-xs uppercase tracking-[0.28em] text-primary">
-              {t("onb.eyebrow")}
-            </p>
-            <h1
-              id="setup-title"
-              className="mt-1 font-display text-xl font-semibold uppercase tracking-[0.08em] text-foreground sm:text-2xl"
-            >
-              {t("onb.title")}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t("onb.subtitle")}</p>
-            {data && step ? <StepRail step={step} done={done} onGo={go} /> : null}
+            <div className="mx-auto w-full max-w-[1200px]" data-setup-width>
+              <p className="font-mono text-xs uppercase tracking-[0.28em] text-primary">
+                {t("onb.eyebrow")}
+              </p>
+              <h1
+                id="setup-title"
+                className="mt-1 font-display text-xl font-semibold uppercase tracking-[0.08em] text-foreground sm:text-2xl"
+              >
+                {t("onb.title")}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">{t("onb.subtitle")}</p>
+              {data && step ? <StepRail step={step} done={done} onGo={go} /> : null}
+            </div>
           </div>
           <div className="w-full flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
-            {!data || !step ? (
-              <SetupLoading failed={activation.isError} onRetry={() => void activation.refetch()} />
-            ) : data.activated && !celebrate ? (
-              <AlreadyActive data={data} />
-            ) : step === "welcome" ? (
-              <WelcomeStep
-                onStart={() => {
-                  remember({ ...memory, started: true });
-                  next("welcome");
-                }}
-              />
-            ) : step === "steam" ? (
-              <ConnectStep
-                kind="steam"
-                linked={data.steam.linked}
-                onBack={() => go("welcome")}
-                onNext={() => next("steam")}
-                onSkip={() => skip("steam")}
-              >
-                <SteamPanel />
-              </ConnectStep>
-            ) : step === "faceit" ? (
-              <ConnectStep
-                kind="faceit"
-                linked={data.faceit.linked}
-                onBack={() => go("steam")}
-                onNext={() => next("faceit")}
-                onSkip={() => skip("faceit")}
-              >
-                <FaceitPanel />
-              </ConnectStep>
-            ) : step === "extension" ? (
-              <ExtensionStep
-                env={env}
-                onBack={() => go("faceit")}
-                onNext={() => next("extension")}
-                onSkip={() => skip("extension")}
-              />
-            ) : (
-              <MatchesStep
-                data={data}
-                onBack={() => go("extension")}
-                onGo={(s) => go(s)}
-                steamLinked={data.steam.linked}
-              />
-            )}
+            <div className="mx-auto w-full max-w-[1200px]">
+              {!data || !step ? (
+                <SetupLoading
+                  failed={activation.isError}
+                  onRetry={() => void activation.refetch()}
+                />
+              ) : data.activated && !celebrate ? (
+                <AlreadyActive data={data} />
+              ) : step === "welcome" ? (
+                <WelcomeStep
+                  onStart={() => {
+                    remember({ ...memory, started: true });
+                    next("welcome");
+                  }}
+                />
+              ) : step === "steam" ? (
+                <ConnectStep
+                  kind="steam"
+                  linked={data.steam.linked}
+                  onBack={() => go("welcome")}
+                  onNext={() => next("steam")}
+                  onSkip={() => skip("steam")}
+                >
+                  <SteamPanel />
+                </ConnectStep>
+              ) : step === "faceit" ? (
+                <ConnectStep
+                  kind="faceit"
+                  linked={data.faceit.linked}
+                  onBack={() => go("steam")}
+                  onNext={() => next("faceit")}
+                  onSkip={() => skip("faceit")}
+                >
+                  <FaceitPanel />
+                </ConnectStep>
+              ) : step === "extension" ? (
+                <ExtensionStep
+                  env={env}
+                  onBack={() => go("faceit")}
+                  onNext={() => next("extension")}
+                  onSkip={() => skip("extension")}
+                />
+              ) : (
+                <MatchesStep
+                  data={data}
+                  onBack={() => go("extension")}
+                  onGo={(s) => go(s)}
+                  steamLinked={data.steam.linked}
+                />
+              )}
+            </div>
           </div>
         </div>
       </main>
@@ -452,6 +458,41 @@ function StepNav({
   );
 }
 
+/**
+ * The top of the Steam / FACEIT / Extension steps (owner, 18/12): two equal columns side by side —
+ * title, text and state on the left, the step's own actions on the right (larger, so no step looks
+ * mandatory). Stacks on small screens.
+ */
+function StepIntro({
+  title,
+  body,
+  state,
+  actions,
+  note,
+}: {
+  title: string;
+  body: string;
+  state?: ReactNode;
+  actions: ReactNode;
+  note?: ReactNode;
+}) {
+  return (
+    <div className="grid gap-5 md:grid-cols-2 md:items-start" data-setup-intro>
+      <div className="min-w-0">
+        <h2 className="font-display text-xl font-semibold uppercase tracking-wide text-foreground">
+          {title}
+        </h2>
+        <p className="mt-1 text-muted-foreground">{body}</p>
+        {state}
+      </div>
+      <div className="flex min-w-0 flex-col gap-2.5 md:items-end" data-setup-actions>
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:justify-end">{actions}</div>
+        {note}
+      </div>
+    </div>
+  );
+}
+
 function ConnectStep({
   kind,
   linked,
@@ -471,58 +512,89 @@ function ConnectStep({
   const [skipping, setSkipping] = useState(false);
   return (
     <section data-setup-connect={kind} data-setup-linked={linked || undefined}>
-      <h2 className="font-display text-xl font-semibold uppercase tracking-wide text-foreground">
-        {t(`onb.${kind}.title` as TranslationKey)}
-      </h2>
-      <p className="mt-1 max-w-2xl text-muted-foreground">
-        {t(`onb.${kind}.body` as TranslationKey)}
-      </p>
-      <p
-        className={cn(
-          "mt-4 inline-flex items-center gap-2 rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
-          linked ? "border-primary/50 text-primary" : "border-border text-muted-foreground",
-        )}
-        data-setup-link-state={linked ? "linked" : "not-linked"}
-      >
-        <span
-          aria-hidden
-          className={cn("size-2 rounded-full", linked ? "bg-primary" : "bg-muted-foreground")}
-        />
-        {t(linked ? "onb.link.linked" : "onb.link.notLinked")}
-      </p>
-      {/* The real connection panel (OpenID / OAuth), the same one as Contas conectadas. */}
-      <div className="mt-4">{children}</div>
-      {skipping ? (
-        <p
-          className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
-          role="note"
-        >
-          {t(`onb.${kind}.skipNote` as TranslationKey)}
-        </p>
-      ) : null}
-      <StepNav
-        onBack={onBack}
-        secondary={
-          linked ? null : skipping ? (
-            <Button variant="outline" onClick={onSkip} data-setup-skip-confirm>
-              {t("onb.skip.confirm")}
-            </Button>
-          ) : (
-            <Button variant="outline" onClick={() => setSkipping(true)} data-setup-skip>
-              {t("onb.skip")}
-            </Button>
-          )
+      <StepIntro
+        title={t(`onb.${kind}.title` as TranslationKey)}
+        body={t(`onb.${kind}.body` as TranslationKey)}
+        state={
+          <p
+            className={cn(
+              "mt-4 inline-flex items-center gap-2 rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wider",
+              linked ? "border-primary/50 text-primary" : "border-border text-muted-foreground",
+            )}
+            data-setup-link-state={linked ? "linked" : "not-linked"}
+          >
+            <span
+              aria-hidden
+              className={cn("size-2 rounded-full", linked ? "bg-primary" : "bg-muted-foreground")}
+            />
+            {t(linked ? "onb.link.linked" : "onb.link.notLinked")}
+          </p>
         }
-        primary={
-          linked ? (
-            <Button className="gap-2" onClick={onNext} data-setup-next>
-              {t("onb.next")}
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
+        actions={
+          <StepActions
+            onBack={onBack}
+            linked={linked}
+            skipping={skipping}
+            onAskSkip={() => setSkipping(true)}
+            onSkip={onSkip}
+            onNext={onNext}
+          />
+        }
+        note={
+          skipping ? (
+            <p
+              className="w-full rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
+              role="note"
+            >
+              {t(`onb.${kind}.skipNote` as TranslationKey)}
+            </p>
           ) : null
         }
       />
+      {/* The real connection panel (OpenID / OAuth), the same one as Contas conectadas. */}
+      <div className="mt-5">{children}</div>
     </section>
+  );
+}
+
+/** Back / skip (or next, once done) for an optional step, larger than before (owner, 18/12). */
+function StepActions({
+  onBack,
+  linked,
+  skipping,
+  onAskSkip,
+  onSkip,
+  onNext,
+}: {
+  onBack: () => void;
+  linked: boolean;
+  skipping: boolean;
+  onAskSkip: () => void;
+  onSkip: () => void;
+  onNext: () => void;
+}) {
+  const t = useT();
+  return (
+    <>
+      <Button size="lg" variant="outline" className="gap-2" onClick={onBack} data-setup-back>
+        <ArrowLeft className="size-4" aria-hidden />
+        {t("onb.back")}
+      </Button>
+      {linked ? (
+        <Button size="lg" className="gap-2" onClick={onNext} data-setup-next>
+          {t("onb.next")}
+          <ArrowRight className="size-4" aria-hidden />
+        </Button>
+      ) : skipping ? (
+        <Button size="lg" variant="outline" onClick={onSkip} data-setup-skip-confirm>
+          {t("onb.skip.confirm")}
+        </Button>
+      ) : (
+        <Button size="lg" variant="outline" onClick={onAskSkip} data-setup-skip>
+          {t("onb.skip")}
+        </Button>
+      )}
+    </>
   );
 }
 
@@ -543,13 +615,33 @@ function ExtensionStep({
   const [copied, setCopied] = useState(false);
   return (
     <section data-setup-extension={ready ? "detected" : "absent"}>
-      <h2 className="font-display text-xl font-semibold uppercase tracking-wide text-foreground">
-        {t("onb.ext.title")}
-      </h2>
-      <p className="mt-1 max-w-2xl text-muted-foreground">{t("onb.ext.body")}</p>
+      <StepIntro
+        title={t("onb.ext.title")}
+        body={t("onb.ext.body")}
+        actions={
+          <StepActions
+            onBack={onBack}
+            linked={ready}
+            skipping={skipping}
+            onAskSkip={() => setSkipping(true)}
+            onSkip={onSkip}
+            onNext={onNext}
+          />
+        }
+        note={
+          skipping ? (
+            <p
+              className="w-full rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
+              role="note"
+            >
+              {t("onb.ext.skipNote")}
+            </p>
+          ) : null
+        }
+      />
       {/* Device / browser reality first (mobile, PWA, unsupported browser): same notice as the
-          connected-accounts page. */}
-      <div className="mt-4 space-y-3">
+          connected-accounts page. Install / "already installed" live only inside the card. */}
+      <div className="mt-5 space-y-3">
         <ImporterEnvironmentNotice env={env} />
         {env.deviceType !== "desktop" ? (
           <div
@@ -572,60 +664,12 @@ function ExtensionStep({
             </Button>
           </div>
         ) : null}
-        <MatchImporterCard env={env} />
+        <MatchImporterCard
+          env={env}
+          large
+          onInstallClick={() => emitOnboardingEvent("extension_install_clicked")}
+        />
       </div>
-      {skipping ? (
-        <p
-          className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
-          role="note"
-        >
-          {t("onb.ext.skipNote")}
-        </p>
-      ) : null}
-      <StepNav
-        onBack={onBack}
-        secondary={
-          ready ? null : (
-            <>
-              <Button
-                asChild
-                variant="outline"
-                onClick={() => emitOnboardingEvent("extension_install_clicked")}
-              >
-                <a href={MATCH_IMPORTER_STORE_URL} target="_blank" rel="noreferrer noopener">
-                  {t("onb.ext.install")}
-                </a>
-              </Button>
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => env.recheck()}
-                data-setup-ext-recheck
-              >
-                <RefreshCw className="size-4" aria-hidden />
-                {t("onb.ext.recheck")}
-              </Button>
-              {skipping ? (
-                <Button variant="outline" onClick={onSkip} data-setup-skip-confirm>
-                  {t("onb.skip.confirm")}
-                </Button>
-              ) : (
-                <Button variant="outline" onClick={() => setSkipping(true)} data-setup-skip>
-                  {t("onb.skip")}
-                </Button>
-              )}
-            </>
-          )
-        }
-        primary={
-          ready ? (
-            <Button className="gap-2" onClick={onNext} data-setup-next>
-              {t("onb.next")}
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          ) : null
-        }
-      />
     </section>
   );
 }
@@ -678,6 +722,7 @@ function MatchesStep({
     }
     return c;
   }, [jobs.data]);
+  const shortage = setupShortage(data, counts);
 
   return (
     <section data-setup-matches={stage}>
@@ -734,7 +779,11 @@ function MatchesStep({
               </span>
             </div>
             <p className="mt-2 text-xs font-medium">
-              {t(`act.state.${s.state}` as TranslationKey)}
+              {/* Owner, 18/12: a demo that will not count says so plainly (never "under review"
+                  as if it might still change). */}
+              {NOT_COUNTED_STATES.has(s.state)
+                ? t("onb.slot.notCounted" as TranslationKey)
+                : t(`act.state.${s.state}` as TranslationKey)}
             </p>
             {s.date ? (
               <p className="text-xs text-muted-foreground">{formatDate(s.date, intlTag)}</p>
@@ -758,9 +807,7 @@ function MatchesStep({
         className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
         data-setup-job-counts
       >
-        {(
-          ["QUEUED", "PROCESSING", "IDENTITY_PENDING", "INVALID", "REJECTED", "FAILED"] as const
-        ).map((k) =>
+        {(["QUEUED", "PROCESSING", "IDENTITY_PENDING"] as const).map((k) =>
           counts[k] ? (
             <div key={k} className="flex gap-1">
               <dt>{t(`act.state.${k}` as TranslationKey)}:</dt>
@@ -768,20 +815,35 @@ function MatchesStep({
             </div>
           ) : null,
         )}
+        {shortage.failed ? (
+          <div className="flex gap-1">
+            <dt>{t("onb.count.notCounted" as TranslationKey)}:</dt>
+            <dd className="font-mono text-foreground">{shortage.failed}</dd>
+          </div>
+        ) : null}
       </dl>
-      {!data.activated &&
-      (counts.INVALID ?? 0) + (counts.REJECTED ?? 0) + (counts.FAILED ?? 0) > 0 &&
-      data.validMatches +
-        (counts.QUEUED ?? 0) +
-        (counts.PROCESSING ?? 0) +
-        (counts.IDENTITY_PENDING ?? 0) <
-        data.required ? (
+      {!data.activated && shortage.failed > 0 && shortage.need > 0 ? (
         <p
-          className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
+          className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm font-medium text-foreground"
           role="note"
-          data-setup-short
+          data-setup-short={shortage.need}
         >
-          {t("onb.proc.short")}
+          {fill(
+            t(
+              (shortage.failed === 1
+                ? "onb.short.failed.one"
+                : "onb.short.failed.other") as TranslationKey,
+            ),
+            { n: shortage.failed },
+          )}{" "}
+          {fill(
+            t(
+              (shortage.need === 1
+                ? "onb.short.need.one"
+                : "onb.short.need.other") as TranslationKey,
+            ),
+            { n: shortage.need, total: data.required },
+          )}
         </p>
       ) : null}
 
@@ -863,6 +925,8 @@ function Alt({
 
 function AlreadyActive({ data }: { data: ActivationState }) {
   const t = useT();
+  const navigate = useNavigate();
+  const left = useRedirectCountdown(true, () => void navigate({ to: "/dashboard" }));
   return (
     <section className="py-6 text-center" data-setup-already-active={data.reason}>
       <GameIcon name="shield" className="mx-auto size-10 text-primary" />
@@ -870,6 +934,13 @@ function AlreadyActive({ data }: { data: ActivationState }) {
         {t("act.active.title")}
       </h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{t("act.active.body")}</p>
+      <p
+        className="mt-3 text-sm font-medium text-primary"
+        aria-live="polite"
+        data-setup-redirect={left}
+      >
+        {fill(t("onb.done.countdown" as TranslationKey), { n: left })}
+      </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <Button asChild>
           <Link to="/dashboard">{t("act.goDashboard")}</Link>

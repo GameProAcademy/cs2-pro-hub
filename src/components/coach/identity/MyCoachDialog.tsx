@@ -123,6 +123,9 @@ export function MyCoachButton({
   );
 }
 
+/** How long the "saved" confirmation stays before the dialog closes by itself. */
+const SAVED_CLOSE_DELAY_MS = 900;
+
 export function MyCoachDialog({
   initial,
   onOpenChange,
@@ -152,6 +155,9 @@ export function MyCoachDialog({
       if (!r.ok) throw new Error(r.error ?? "FAILED");
       apply(r.state.identity);
       setStatus("saved");
+      // The owner asked for the dialog to close as soon as the save is confirmed; the short pause
+      // lets the "saved" confirmation be read first.
+      window.setTimeout(() => onOpenChange(false), SAVED_CLOSE_DELAY_MS);
     } catch {
       setStatus("error");
     }

@@ -29,6 +29,7 @@ import { vgl7Es } from "./vgl7/es";
 import { teamEs } from "./team/es";
 import { m3Es } from "./m3/es";
 import { w8Es } from "./w8/es";
+import { w9Es } from "./w9/es";
 import { scoreEs } from "./score/es";
 import { profileEs } from "./profile/es";
 import { spatialEs } from "./spatial/es";
@@ -88,6 +89,7 @@ export const es: Dictionary = {
   ...teamEs,
   ...m3Es,
   ...w8Es,
+  ...w9Es,
   ...scoreEs,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",

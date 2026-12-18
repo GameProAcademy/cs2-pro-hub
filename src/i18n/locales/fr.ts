@@ -29,6 +29,7 @@ import { vgl7Fr } from "./vgl7/fr";
 import { teamFr } from "./team/fr";
 import { m3Fr } from "./m3/fr";
 import { w8Fr } from "./w8/fr";
+import { w9Fr } from "./w9/fr";
 import { scoreFr } from "./score/fr";
 import { profileFr } from "./profile/fr";
 import { spatialFr } from "./spatial/fr";
@@ -88,6 +89,7 @@ export const fr: Dictionary = {
   ...teamFr,
   ...m3Fr,
   ...w8Fr,
+  ...w9Fr,
   ...scoreFr,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",

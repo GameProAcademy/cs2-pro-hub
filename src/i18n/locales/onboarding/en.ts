@@ -1,8 +1,8 @@
 /** ONBOARDING 1.0 — onboarding (en). Generated: keep the 5 locales in step. */
 export const onboardingEn = {
-  "onb.eyebrow": "CS2 PRO · PLAYER INITIALIZATION",
+  "onb.eyebrow": "CS2 INSIGHTS · PLAYER INITIALIZATION",
   "onb.title": "Set up your player profile",
-  "onb.subtitle": "A few quick steps and CS2 PRO starts analyzing your real game.",
+  "onb.subtitle": "A few quick steps and CS2 INSIGHTS starts analyzing your real game.",
   "onb.rail": "Setup steps",
   "onb.step.welcome": "Welcome",
   "onb.step.steam": "Steam",
@@ -13,9 +13,9 @@ export const onboardingEn = {
   "onb.step.todo": "pending",
   "onb.loading": "Reading your profile…",
   "onb.boot": "Profile initializing",
-  "onb.welcome.title": "Welcome to CS2 PRO",
+  "onb.welcome.title": "Welcome to CS2 INSIGHTS",
   "onb.welcome.body":
-    "CS2 PRO turns your demos into real analysis: every match, your progress and what to train. It all starts with your own matches.",
+    "CS2 INSIGHTS turns your demos into real analysis: every match, your progress and what to train. It all starts with your own matches.",
   "onb.welcome.f.match": "Detailed analysis of every match",
   "onb.welcome.f.evolution": "Progress over time",
   "onb.welcome.f.dna": "Player DNA: your playstyle",
@@ -33,7 +33,7 @@ export const onboardingEn = {
   "onb.link.notLinked": "Not connected",
   "onb.steam.title": "Connect your Steam",
   "onb.steam.body":
-    "Steam confirms who you are inside the demos. Sign-in happens on Steam's official site: CS2 PRO never sees your password.",
+    "Steam confirms who you are inside the demos. Sign-in happens on Steam's official site: CS2 INSIGHTS never sees your password.",
   "onb.steam.b1": "Identifies you safely in matches",
   "onb.steam.b2": "Attaches demos to your profile automatically",
   "onb.steam.b3": "Lets you discover matches with Steam codes",
@@ -57,7 +57,7 @@ export const onboardingEn = {
     "Without the extension you can still upload .dem files manually in the next step.",
   "onb.matches.title": "Analyze your first 3 matches",
   "onb.matches.subtitle":
-    "Upload demos of matches you played. Once 3 are processed and attached to you, CS2 PRO unlocks.",
+    "Upload demos of matches you played. Once 3 are processed and attached to you, CS2 INSIGHTS unlocks.",
   "onb.matches.why":
     "Only unique matches that are processed and confirmed as yours count. Repeated, processing or failed uploads do not.",
   "onb.slot": "MATCH {n}",

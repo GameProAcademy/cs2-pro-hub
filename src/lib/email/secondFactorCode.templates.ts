@@ -5,6 +5,7 @@
  */
 import { divider, heading, muted, notice, paragraph } from "./email.components";
 import { renderEmailLayout } from "./email.layout";
+import { EMAIL_THEME as T } from "./email.theme";
 import type { EmailLocale } from "./email.locale";
 
 export type SecondFactorPurpose = "sign_in" | "enable" | "disable";
@@ -109,7 +110,7 @@ export function renderSecondFactorCode(input: {
   if (!/^\d{6}$/.test(input.code)) throw new Error("INVALID_CODE_FORMAT");
   const c = C[input.locale];
   const spaced = `${input.code.slice(0, 3)} ${input.code.slice(3)}`;
-  const codeBlock = `<p style="margin:16px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:6px">${spaced}</p>`;
+  const codeBlock = `<p style="margin:16px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:6px;color:${T.primary}">${spaced}</p>`;
   const body = [
     heading(c.title),
     paragraph(c.purpose[input.purpose]),
