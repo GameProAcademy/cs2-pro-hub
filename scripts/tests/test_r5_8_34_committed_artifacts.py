@@ -85,9 +85,14 @@ def test_rollback_restores_the_r5_8_33_bodies_and_fails_closed():
 
 
 def test_every_active_repository_pin_names_the_released_runtime():
+    """R5.8.34 is historical since R5.8.35 (GamePro Ops parser): no active pin may still name its deployment or
+    commit, and every active pin names the R5.8.35 head."""
+    successor = json.loads((ROOT / "docs/reference/r5_8_35/spec.json").read_text(encoding="utf-8"))  # active head
+    assert successor["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
     for path in ("scripts/parser_runtime_attestation.py", "scripts/h3e91_live_preflight.py", "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")
-        assert NEW_DEPLOYMENT in text and OLD_DEPLOYMENT not in text, path
-        assert COMMIT in text, path
+        assert successor["deployment_id"] in text, path
+        assert NEW_DEPLOYMENT not in text and OLD_DEPLOYMENT not in text, path
+        assert COMMIT not in text, path
     adapter = (ROOT / "src/lib/pipeline/parser/adapter.ts").read_text(encoding="utf-8")
-    assert f'DEPLOYED_WORKER_REVISION = "git:{COMMIT}"' in adapter
+    assert f'DEPLOYED_WORKER_REVISION = "git:{successor["semantic_commit"]}"' in adapter

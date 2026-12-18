@@ -7,7 +7,7 @@ import {
 } from "@/lib/pipeline/parser/remoteParser.server";
 
 const CUSTOM = "https://parser.gamepro.network";
-const RAILWAY = "https://cs2-demo-parser-production.up.railway.app";
+const RAILWAY = "https://cs2-demo-parser-staging-production.up.railway.app";
 
 afterEach(() => {
   vi.unstubAllGlobals();

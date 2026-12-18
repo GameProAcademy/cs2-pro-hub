@@ -17,22 +17,27 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "GameProAcademy/cs2-pro-hub"
 BRANCH = "main"
-# Semantic revision: exact worker source tree embedded in the active Railway image.
-COMMIT = "d8d768802cebb1773fec82451e33229ba9ed2f0c"
-# Build revision: exact source commit embedded in the currently served Railway image (BUILD_INFO.json, /version build.commit).
-BUILD_COMMIT = "d8d768802cebb1773fec82451e33229ba9ed2f0c"
-# Active successful Railway deployment observed in production preflight (source commit eaaa2c8d...).
-DEPLOYMENT = "5808f41e-e9e2-447a-967e-6973aebcc3a1"
-DEPLOYMENT_SOURCE_COMMIT = BUILD_COMMIT
-PROJECT = "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4"
-SERVICE = "706fa246-a263-484f-a986-c74516be862b"
-ENVIRONMENT = "2385d707-795d-4e32-a00b-0afaba0a9b7e"
+# Semantic revision: first main commit whose worker tree (df89b1f5) is the served one (R5.8.35: the
+# GamePro Ops parser declares PARSER_REVISION git:cccdacc).
+COMMIT = "cccdacc76888f1bbae076f86da1a353ebcf04ff5"
+# Build revision: exact source commit embedded in the served Railway image (/version build.commit and
+# parser.build_revision; PARSER_BUILD_REVISION is set to it, so declared_revision_matches is true).
+BUILD_COMMIT = "158c9d64c2fd6813094c9805e71b416416ade76d"
+# Active successful Railway deployment of the GamePro Ops parser (parser.gamepro.network).
+DEPLOYMENT = "557fe0a4-50cc-4d34-874a-0cde994a0116"
+# Source commit Railway built that deployment from (/version build.commit). Its worker tree is
+# byte-identical to COMMIT's (git tree df89b1f5), so the critical hashes below hold for both.
+DEPLOYMENT_SOURCE_COMMIT = "158c9d64c2fd6813094c9805e71b416416ade76d"
+PROJECT = "7307eceb-00dc-4b8f-b000-f2779215320e"
+SERVICE = "daa98665-d600-4c1d-b455-7ab71ee3981c"
+ENVIRONMENT = "d6810adb-47df-42b9-938e-818cb7f82c3c"
+RAILWAY_DOMAIN = "https://cs2-demo-parser-staging-production.up.railway.app"
 EXPECTED_HASHES = {
     "services/cs2-demo-parser/parser.py": "56eabe888484f20ab76d3b2c840bf74954357ea9",
     "services/cs2-demo-parser/adapter.py": "b95b430f3783e7f637c8321eff0f86618a1525a6",
-    "services/cs2-demo-parser/worker.py": "23a5f8624955181ad9033221cfae00138c7228dc",
+    "services/cs2-demo-parser/worker.py": "a360d895a33f8c8d65e048f27685c98fcc20ec37",
     "services/cs2-demo-parser/raw_evidence.py": "cdf8df739470498075eb1175e71902862ef856d4",
-    "services/cs2-demo-parser/settings.py": "8bcadce307bb39895965fa7583fc272e2763b39d",
+    "services/cs2-demo-parser/settings.py": "12d861a46c71c37329f898daadc78bbcb4f724b2",
 }
 IDENTITY_FIELDS = ("name", "version", "revision", "semantic_revision", "build_revision")
 WORKFLOW_PATH = ".github/workflows/parser-runtime-attestation.yml"
@@ -276,8 +281,8 @@ def build_attestation() -> dict[str, Any]:
 
     custom_version = fetch_json("https://parser.gamepro.network/version")
     custom_health = fetch_json("https://parser.gamepro.network/health")
-    railway_version = fetch_json("https://cs2-demo-parser-production.up.railway.app/version")
-    railway_health = fetch_json("https://cs2-demo-parser-production.up.railway.app/health")
+    railway_version = fetch_json(f"{RAILWAY_DOMAIN}/version")
+    railway_health = fetch_json(f"{RAILWAY_DOMAIN}/health")
     custom_identity = runtime_identity(custom_version)
     railway_identity = runtime_identity(railway_version)
     expected_identity = {

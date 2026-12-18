@@ -52,8 +52,8 @@ export interface DemoParserAdapter {
  * promoted, but an absent env can NEVER silently unpin production back to
  * "any 0.42.x" worker.
  */
-export const DEPLOYED_WORKER_REVISION = "git:d8d768802cebb1773fec82451e33229ba9ed2f0c";
-export const DEPLOYED_WORKER_BUILD_REVISION = "git:d8d768802cebb1773fec82451e33229ba9ed2f0c";
+export const DEPLOYED_WORKER_REVISION = "git:cccdacc76888f1bbae076f86da1a353ebcf04ff5";
+export const DEPLOYED_WORKER_BUILD_REVISION = "git:158c9d64c2fd6813094c9805e71b416416ade76d";
 
 /**
  * Expected parser identity. Environment overrides remain supported for future

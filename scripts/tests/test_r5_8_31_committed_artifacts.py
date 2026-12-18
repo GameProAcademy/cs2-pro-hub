@@ -136,8 +136,10 @@ def test_every_active_repository_pin_names_the_released_runtime():
     assert r5832["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
     r5833 = json.loads((ROOT / "docs/reference/r5_8_33/spec.json").read_text(encoding="utf-8"))
     assert r5833["observed"]["before"]["deployment_id"] == r5832["deployment_id"]
-    successor = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))  # active head
-    assert successor["observed"]["before"]["deployment_id"] == r5833["deployment_id"]
+    r5834 = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))
+    assert r5834["observed"]["before"]["deployment_id"] == r5833["deployment_id"]
+    successor = json.loads((ROOT / "docs/reference/r5_8_35/spec.json").read_text(encoding="utf-8"))  # active head
+    assert successor["observed"]["before"]["deployment_id"] == r5834["deployment_id"]
     for path in ("scripts/parser_runtime_attestation.py", "scripts/h3e91_live_preflight.py",
                  "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")

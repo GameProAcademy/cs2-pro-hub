@@ -48,7 +48,7 @@ MAX_APPROVAL_AGE_SECONDS = 6 * 3600
 DEM_SHA256 = "0caa7c9744deec106095895d2dacd19cbfdae689f99e29b0dd4d446b4ec8ae3d"
 DEM_SIZE = 473748061
 TICK_DOMAINS = ("playback_ticks", "tick_properties")
-HOSTS = ("https://parser.gamepro.network", "https://cs2-demo-parser-production.up.railway.app")
+HOSTS = ("https://parser.gamepro.network", "https://cs2-demo-parser-staging-production.up.railway.app")
 
 
 def _ts(value: Any) -> float | None:

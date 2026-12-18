@@ -49,6 +49,12 @@ const r5813DeploymentMigration = readFileSync(
 // R5.8.32 after the R-07 round winner evidence (PR #379, parser.py and adapter.py blobs);
 // R5.8.33 after Server Parser 2.0 (PR #636, parser.py and raw_evidence.py blobs).
 // R5.8.34 after the R5.8.33 rollback drill (deployment only).
+// R5.8.35 after the CS2 PRO cutover to the GamePro Ops parser (project, service, environment, deployment,
+// semantic/build commits, worker.py and settings.py blobs).
+const r5835ReleaseMigration = readFileSync(
+  resolve("supabase/migrations/20261218040000_r5_8_35_repin_gamepro_ops_parser.sql"),
+  "utf8",
+);
 const r5834ReleaseMigration = readFileSync(
   resolve("supabase/migrations/20261214220000_r5_8_34_repin_runtime_release.sql"),
   "utf8",
@@ -173,19 +179,36 @@ function parity(args: {
 describe("H.3-E.8.1 database attestation identity parity", () => {
   it("binds application, workflow registry, and database migration to the approved identity", () => {
     expect(workflowRegistry.source_sha).toBe(APPROVED_ATTESTATION_WORKFLOW_SHA);
-    // R5.8.34 lists its pins as arrays: the head deployment is in the new-pin list; the head commit
-    // comes from R5.8.33 (R5.8.34 re-pins the deployment only).
+    // R5.8.35 lists its pins in SQL context: the head deployment, project, service, environment and
+    // commits are in its new-fragment list, and the R5.8.34 deployment in its old-fragment list.
+    const r5835NewPins = r5835ReleaseMigration.slice(
+      r5835ReleaseMigration.indexOf("_new constant"),
+      r5835ReleaseMigration.indexOf("_definition text"),
+    );
+    for (const pin of [
+      PARSER_ATTESTATION_EXPECTED.deploymentId,
+      PARSER_ATTESTATION_EXPECTED.projectId,
+      PARSER_ATTESTATION_EXPECTED.serviceId,
+      PARSER_ATTESTATION_EXPECTED.environmentId,
+      PARSER_ATTESTATION_EXPECTED.commit,
+      PARSER_ATTESTATION_EXPECTED.buildCommit,
+    ]) {
+      expect(r5835NewPins).toContain(pin);
+    }
+    expect(r5835ReleaseMigration).toContain("5808f41e-e9e2-447a-967e-6973aebcc3a1");
     const r5834NewPins = r5834ReleaseMigration.slice(
       r5834ReleaseMigration.indexOf("_new_pins constant"),
       r5834ReleaseMigration.indexOf("_counts constant"),
     );
-    expect(r5834NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.deploymentId}'`);
+    expect(r5834NewPins).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
+    expect(r5834NewPins).toContain("'5808f41e-e9e2-447a-967e-6973aebcc3a1'");
     expect(r5834ReleaseMigration).toContain("'6f08f497-8037-457d-adab-7e5c78248aa0'");
     const r5833NewPins = r5833ReleaseMigration.slice(
       r5833ReleaseMigration.indexOf("_new_pins constant"),
       r5833ReleaseMigration.indexOf("_counts constant"),
     );
-    expect(r5833NewPins).toContain(`'${PARSER_ATTESTATION_EXPECTED.commit}'`);
+    expect(r5833NewPins).toContain("'d8d768802cebb1773fec82451e33229ba9ed2f0c'");
+    expect(r5833NewPins).not.toContain(PARSER_ATTESTATION_EXPECTED.commit);
     expect(r5833NewPins).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
     expect(r5833ReleaseMigration).toContain("'c372485e-b6b4-4209-8c6b-c4d16678b52d'");
     expect(r5832ReleaseMigration).not.toContain(PARSER_ATTESTATION_EXPECTED.deploymentId);
@@ -212,7 +235,14 @@ describe("H.3-E.8.1 database attestation identity parity", () => {
     expect(r5825NewPins).toContain(
       `'_p.parser_version<>''${PARSER_ATTESTATION_EXPECTED.parserVersion}'''`,
     );
-    expect(PARSER_ATTESTATION_EXPECTED.buildCommit).toBe(PARSER_ATTESTATION_EXPECTED.commit);
+    // R5.8.35: the build commit (158c9d6) differs from the semantic commit (cccdacc) but carries the
+    // same worker tree, and the deployment was built from it.
+    expect(PARSER_ATTESTATION_EXPECTED.buildCommit).toBe(
+      "158c9d64c2fd6813094c9805e71b416416ade76d",
+    );
+    expect(PARSER_ATTESTATION_EXPECTED.deploymentSourceCommit).toBe(
+      PARSER_ATTESTATION_EXPECTED.buildCommit,
+    );
     expect(r5825ReleaseMigration).toContain("'0ff96670-e373-4beb-90c9-f1967eee3195'");
     // The R5.8.24 link stays committed with its own pins.
     expect(r5824ReleaseMigration).toContain(

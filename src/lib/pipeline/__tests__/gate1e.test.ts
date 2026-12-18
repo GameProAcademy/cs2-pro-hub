@@ -22,7 +22,7 @@ import {
   resolveParserEndpoints,
 } from "@/lib/pipeline/parser/parserEndpoint";
 
-const ORIGIN = "https://cs2-demo-parser-production.up.railway.app";
+const ORIGIN = "https://cs2-demo-parser-staging-production.up.railway.app";
 const FULL = `${ORIGIN}${PARSER_PARSE_PATH}`;
 const DEPLOYED_REVISION = DEPLOYED_WORKER_REVISION;
 

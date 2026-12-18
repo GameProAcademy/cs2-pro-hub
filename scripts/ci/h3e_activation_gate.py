@@ -63,12 +63,12 @@ SNAPSHOT_GATES = ("db_git_digest_parity", "identity_validation", "retention_guar
                   "metrics_uncontaminated", "features_uncontaminated", "canonical_uncontaminated",
                   "provenance_verified", "hmac_configured", "oidc_operational")
 RUNTIME_FINGERPRINT_ENDPOINT = "https://gamepro.network/api/public/parser-attestation-runtime"
-HOSTS = ("https://parser.gamepro.network", "https://cs2-demo-parser-production.up.railway.app")
+HOSTS = ("https://parser.gamepro.network", "https://cs2-demo-parser-staging-production.up.railway.app")
 RAILWAY_API = "https://backboard.railway.com/graphql/v2"
 RAILWAY = {
-    "projectId": "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4",
-    "serviceId": "706fa246-a263-484f-a986-c74516be862b",
-    "environmentId": "2385d707-795d-4e32-a00b-0afaba0a9b7e",
+    "projectId": "7307eceb-00dc-4b8f-b000-f2779215320e",
+    "serviceId": "daa98665-d600-4c1d-b455-7ab71ee3981c",
+    "environmentId": "d6810adb-47df-42b9-938e-818cb7f82c3c",
 }
 WORKFLOWS = {
     "quality_gates": ("quality-gates.yml", "Quality Gates", "push"),
@@ -750,22 +750,27 @@ def snapshot_pins(root: Path) -> dict[str, Any]:
         path = str(root / sub) if sub else str(root)
         if path not in sys.path:
             sys.path.insert(0, path)
-    import r5_8_11  # noqa: PLC0415
+    import r5_8_35  # noqa: PLC0415
     from scripts.parser_runtime_attestation import (  # noqa: PLC0415
-        BRANCH, BUILD_COMMIT, COMMIT, DEPLOYMENT, EXPECTED_HASHES, PROJECT, SERVICE)
-    spec = json.loads((root / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))
+        BRANCH, BUILD_COMMIT, COMMIT, DEPLOYMENT, ENVIRONMENT, EXPECTED_HASHES, PROJECT, SERVICE)
+    spec = json.loads((root / "docs/reference/r5_8_35/spec.json").read_text(encoding="utf-8"))
     registry = json.loads((root / "scripts/approved_attestation_workflow.json").read_text(encoding="utf-8"))
     if (spec["deployment_id"], spec["build_commit"], spec["semantic_commit"], spec["branch"]) != (
-            DEPLOYMENT, BUILD_COMMIT, COMMIT, BRANCH) or spec["workflow_source_sha"] != registry["source_sha"]:
+            DEPLOYMENT, BUILD_COMMIT, COMMIT, BRANCH) or spec["workflow_source_sha"] != registry["source_sha"] \
+            or (spec["railway_project_id"], spec["railway_service_id"], spec["railway_environment_id"]) != (
+                PROJECT, SERVICE, ENVIRONMENT) \
+            or spec["recorder_target_md5"] != r5_8_35.target_md5(r5_8_35.RECORDER):
         raise ValueError("SNAPSHOT_PINS_DISAGREE")
     # The R5.8.13 target differs from the managed recorder until R5.8.11, R5.8.11b,
     # R5.8.12 and R5.8.13 are applied in order. Pins are not runtime attestation
     # evidence; a live mismatch remains fail-closed.
     return {
-        "recorder_md5": r5_8_11.target_md5(spec),
+        # R5.8.35 moved the runtime to the GamePro Ops Railway project; its recorder target comes from the
+        # R5.8.35 generator (project/service/environment pins are outside the R5.8.11 substitution set).
+        "recorder_md5": spec["recorder_target_md5"],
         "runtime": {
             "deployment_id": DEPLOYMENT, "project_id": PROJECT, "service_id": SERVICE,
-            "environment_id": "2385d707-795d-4e32-a00b-0afaba0a9b7e", "branch": BRANCH,
+            "environment_id": ENVIRONMENT, "branch": BRANCH,
             "semantic_commit": COMMIT, "build_commit": BUILD_COMMIT,
             "deployment_created_at": spec["observed"]["railway_deployment"]["created_at"],
             "workflow_source_sha": registry["source_sha"],

@@ -54,7 +54,7 @@ function validHot(): HotDemoPayloadV1 {
     parser: {
       name: "demoparser2",
       version: "0.42.2",
-      revision: "git:d8d768802cebb1773fec82451e33229ba9ed2f0c",
+      revision: "git:cccdacc76888f1bbae076f86da1a353ebcf04ff5",
     },
     contract_version: 1,
     demo: { sha256: "a".repeat(64), upload_id: "upload" },
