@@ -21,16 +21,16 @@ const esc = (s: string) =>
 
 const COPY: Record<AdminAlertKind, { subject: string; lead: string }> = {
   team_request: {
-    subject: "CS2 PRO · Novo pedido de time aguardando aprovação",
+    subject: "CS2 INSIGHTS · Novo pedido de time aguardando aprovação",
     lead: "Um jogador pediu a criação de um time. O pedido aguarda a decisão de um admin master.",
   },
   team_request_updated: {
-    subject: "CS2 PRO · Pedido de time reenviado com alterações",
+    subject: "CS2 INSIGHTS · Pedido de time reenviado com alterações",
     lead: "Um pedido de time foi atualizado e voltou para a fila de aprovação.",
   },
   // Security Program Phase 9: at most one per event type per hour (dedupe key).
   security_incident: {
-    subject: "CS2 PRO · Alerta de segurança",
+    subject: "CS2 INSIGHTS · Alerta de segurança",
     lead: "Um evento de segurança crítico foi registrado. Detalhes no log de eventos de segurança.",
   },
 };
@@ -40,8 +40,8 @@ export function renderAdminAlert(kind: AdminAlertKind, detail: string, path: str
   const link = `${ADMIN_APP_ORIGIN}${path}`;
   return {
     subject: c.subject,
-    text: `${c.lead}\n\n${detail}\n\nAbrir: ${link}\n\n— CS2 PRO Command Center`,
-    html: `<p>${esc(c.lead)}</p><p><strong>${esc(detail)}</strong></p><p><a href="${esc(link)}">Abrir no Command Center</a></p><p style="color:#888">CS2 PRO Command Center</p>`,
+    text: `${c.lead}\n\n${detail}\n\nAbrir: ${link}\n\n— CS2 INSIGHTS Command Center`,
+    html: `<p>${esc(c.lead)}</p><p><strong>${esc(detail)}</strong></p><p><a href="${esc(link)}">Abrir no Command Center</a></p><p style="color:#888">CS2 INSIGHTS Command Center</p>`,
   };
 }
 

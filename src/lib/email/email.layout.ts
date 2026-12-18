@@ -1,7 +1,7 @@
 /**
  * FASE 2.5 — GamePro email layout.
  *
- * One shell for every message: dark background, centred card, wordmark header,
+ * One shell for every message: dark background, centred card, official logo header (image only),
  * legal/contextual footer, preheader text for the inbox preview.
  */
 import { EMAIL_THEME as T, escapeHtml } from "./email.theme";
@@ -26,6 +26,9 @@ export function renderEmailLayout({
   footerNote,
   lang = "pt-BR",
 }: EmailLayoutInput): string {
+  // The footer note appears once: templates that already close the card with it are not repeated.
+  const note = escapeHtml(footerNote);
+  const footer = note && !body.includes(note) ? note : "";
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
 <head>
@@ -42,9 +45,8 @@ export function renderEmailLayout({
     <td align="center" style="padding:32px 16px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:${T.maxWidth};">
         <tr>
-          <td style="padding:0 4px 18px;font-family:${T.fontFamily};font-size:18px;font-weight:800;letter-spacing:1px;color:${T.textPrimary};">
-            <span style="color:${T.primary};">GAME</span>PRO
-            <span style="display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:2px;color:${T.textMuted};">CS2 PRO INSIGHTS</span>
+          <td style="padding:0 4px 18px;">
+            <img src="${T.logoUrl}" width="${T.logoWidth}" height="${T.logoHeight}" alt="GamePro" style="display:block;border:0;outline:none;text-decoration:none;width:${T.logoWidth}px;height:${T.logoHeight}px;">
           </td>
         </tr>
         <tr>
@@ -54,7 +56,7 @@ ${body}
         </tr>
         <tr>
           <td style="padding:18px 6px 0;font-family:${T.fontFamily};font-size:11px;line-height:1.6;color:${T.textMuted};">
-            ${escapeHtml(footerNote)}
+            ${footer}
           </td>
         </tr>
       </table>
