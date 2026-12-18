@@ -2,7 +2,8 @@
  * Mission 2 — the "analyzing your 3 matches" experience of the Player Initialization.
  *
  * Shown once the player has handed in enough demos to reach the requirement (valid matches +
- * demos still being analyzed or waiting for the nickname choice ≥ required). Everything it shows
+ * demos still being sent, analyzed or waiting for the nickname choice ≥ required). Since 18/12 it
+ * already opens while the demos are uploading. Everything it shows
  * is the SERVER's state: the counter and the bar are `validMatches / required` from
  * `getActivationState` (never a timer), the per-demo states come from the player's own jobs.
  * It has no close or cancel button; closing the browser loses nothing (the state lives on the
@@ -23,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { useT, type TranslationKey } from "@/i18n";
 import { fill } from "@/lib/format";
 import { onboardingStateOf } from "@/lib/onboarding/activation";
+import { useRedirectCountdown } from "@/lib/onboarding/redirectCountdown";
+import { usePendingUploads } from "@/lib/onboarding/uploadProgress";
 import { emitOnboardingEvent } from "@/lib/onboarding/events";
 import { ACTIVATION_QUERY_KEY, type ActivationState } from "@/lib/onboarding.functions";
 import { listMyDemoJobs, type DemoJobView } from "@/lib/pipeline.functions";
@@ -44,6 +47,8 @@ export interface ProcessingSummary {
 export function processingSummary(
   data: Pick<ActivationState, "activated" | "validMatches" | "required" | "counted">,
   jobs: ReadonlyArray<DemoJobView>,
+  /** Demos picked in this screen that are still being sent (owner, 18/12: show during upload). */
+  uploading = 0,
 ): ProcessingSummary {
   const counted = new Set(data.counted.map((c) => c.matchId));
   const open = jobs.filter((j) => !j.supersededByJobId && !(j.matchId && counted.has(j.matchId)));
@@ -54,7 +59,7 @@ export function processingSummary(
   const active = states.filter((x) => x.s === "QUEUED" || x.s === "PROCESSING").map((x) => x.j);
   const identity = states.filter((x) => x.s === "IDENTITY_PENDING").map((x) => x.j);
   const processed = states.filter((x) => x.s === "PROCESSED_VALID").length;
-  const inFlight = active.length + identity.length;
+  const inFlight = active.length + identity.length + Math.max(0, uploading);
   const show = !data.activated && inFlight > 0 && data.validMatches + inFlight >= data.required;
   return { active, identity, processed, show };
 }
@@ -127,7 +132,11 @@ export function ProcessingOverlay({
         ? 4000
         : 15_000,
   });
-  const summary = useMemo(() => processingSummary(data, jobs.data ?? []), [data, jobs.data]);
+  const uploads = usePendingUploads();
+  const summary = useMemo(
+    () => processingSummary(data, jobs.data ?? [], uploads.length),
+    [data, jobs.data, uploads.length],
+  );
 
   // Missão 3 (F6): after the player picks himself in one demo, the other demos waiting for the
   // choice are checked for the SAME nickname (exact). "Sim, sou eu" declares it in those demos
@@ -188,8 +197,10 @@ export function ProcessingOverlay({
 
   const done = celebrate && data.activated;
   const goDashboard = () => void navigate({ to: "/dashboard" });
-  // Missão 3 (F6): the conclusion waits for the player's single action ("Ir para o Painel").
+  // Missão 3 (F6) + owner 18/12: the conclusion offers "Ir para o Painel" and goes there by itself
+  // after a 4-second countdown.
 
+  const left = useRedirectCountdown(done, goDashboard);
   const doneButton = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (done) doneButton.current?.focus();
@@ -253,22 +264,58 @@ export function ProcessingOverlay({
             />
           </span>
           {done ? (
-            <Button
-              ref={doneButton}
-              size="lg"
-              className="mt-6 gap-2 uppercase tracking-wider"
-              onClick={goDashboard}
-              data-processing-done
-            >
-              {t("m3.onb.goDashboard" as TranslationKey)}
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
+            <>
+              <Button
+                ref={doneButton}
+                size="lg"
+                className="mt-6 gap-2 uppercase tracking-wider"
+                onClick={goDashboard}
+                data-processing-done
+              >
+                {t("m3.onb.goDashboard" as TranslationKey)}
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+              <p
+                className="mt-3 text-sm text-muted-foreground"
+                aria-live="polite"
+                data-processing-redirect={left}
+              >
+                {fill(t("onb.done.countdown" as TranslationKey), { n: left })}
+              </p>
+            </>
           ) : (
             <>
               <p id="proc-warn" className="mt-4 text-sm font-medium text-foreground">
                 {t("onb.proc.warn")}
               </p>
               <ul className="mt-4 space-y-1.5 text-left text-xs" data-processing-jobs>
+                {uploads.slice(0, 6).map((u) => (
+                  <li
+                    key={u.key}
+                    className="rounded-md border border-border bg-background/50 px-2.5 py-1.5"
+                    data-processing-upload={u.phase}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate font-mono text-foreground">
+                        {u.name}
+                      </span>
+                      <span className="shrink-0 text-side-ct">
+                        {fill(t(`imp.phase.${u.phase}` as TranslationKey), { pct: u.percent })}
+                      </span>
+                    </span>
+                    {u.phase === "uploading" ? (
+                      <span
+                        aria-hidden
+                        className="mt-1 block h-1 overflow-hidden rounded-full bg-muted"
+                      >
+                        <span
+                          className="block h-full rounded-full bg-primary transition-[width]"
+                          style={{ width: `${u.percent}%` }}
+                        />
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
                 {[...summary.identity, ...summary.active].slice(0, 6).map((j) => {
                   const s = onboardingStateOf(j.status, classifyDemoJob(j).category);
                   return (

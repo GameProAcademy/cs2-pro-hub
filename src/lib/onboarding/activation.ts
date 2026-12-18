@@ -100,3 +100,24 @@ export function onboardingStage(
     ? "PROCESSING_MATCHES"
     : "WAITING_FOR_MATCHES";
 }
+
+/** States of a demo that will not count toward the requirement (another one must be sent). */
+export const NOT_COUNTED_STATES: ReadonlySet<OnboardingMatchState> = new Set([
+  "INVALID",
+  "REJECTED",
+  "FAILED",
+]);
+
+/**
+ * Pure: how many demos did not count and how many more the player must send so that valid +
+ * still-in-flight reaches the requirement (owner, 18/12: say "send 1 / 2 / 3 more" plainly).
+ */
+export function setupShortage(
+  data: { validMatches: number; required: number },
+  counts: Partial<Record<OnboardingMatchState, number>>,
+): { failed: number; need: number } {
+  const failed = (counts.INVALID ?? 0) + (counts.REJECTED ?? 0) + (counts.FAILED ?? 0);
+  const inFlight = (counts.QUEUED ?? 0) + (counts.PROCESSING ?? 0) + (counts.IDENTITY_PENDING ?? 0);
+  const need = Math.max(0, data.required - data.validMatches - inFlight);
+  return { failed, need };
+}

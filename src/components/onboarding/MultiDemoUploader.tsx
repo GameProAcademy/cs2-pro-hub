@@ -17,6 +17,7 @@ import { ACTIVATION_QUERY_KEY } from "@/lib/onboarding.functions";
 import { DemoUploadError, precheckDemo, submitDemo } from "@/lib/pipeline/client";
 import { cn } from "@/lib/utils";
 import { fileKey, nextToStart, type UploadItem } from "@/lib/onboarding/uploadQueue";
+import { publishPendingUploads, type PendingUpload } from "@/lib/onboarding/uploadProgress";
 
 export function MultiDemoUploader() {
   const t = useT();
@@ -75,20 +76,22 @@ export function MultiDemoUploader() {
           patch(item.key, { phase: state, percent: state === "uploading" ? percent : 0 }),
       })
         .then(async (result) => {
-          patch(item.key, {
-            phase: "done",
-            percent: 100,
-            duplicate: result.duplicate ? result.duplicateStatus : null,
-          });
           emitOnboardingEvent("demo_upload_completed", {
             outcome: result.duplicate
               ? `duplicate_${result.duplicateStatus ?? "unknown"}`
               : "queued",
           });
+          // The job list is refreshed BEFORE the item leaves the "on its way" set, so the
+          // processing overlay never loses count of it in between.
           await Promise.all([
             queryClient.invalidateQueries({ queryKey: ["pipeline", "jobs"] }),
             queryClient.invalidateQueries({ queryKey: ACTIVATION_QUERY_KEY }),
-          ]);
+          ]).catch(() => null);
+          patch(item.key, {
+            phase: "done",
+            percent: 100,
+            duplicate: result.duplicate ? result.duplicateStatus : null,
+          });
         })
         .catch((e: unknown) => {
           const code = e instanceof DemoUploadError ? e.code : "PROCESSING_ERROR";
@@ -97,6 +100,23 @@ export function MultiDemoUploader() {
         });
     }
   }, [items, patch, queryClient]);
+
+  // Demos still on their way, for the processing overlay (owner, 18/12: it opens during upload).
+  useEffect(() => {
+    publishPendingUploads(
+      items.flatMap((i): PendingUpload[] =>
+        i.phase === "waiting" ||
+        i.phase === "hashing" ||
+        i.phase === "registering" ||
+        i.phase === "uploading"
+          ? [{ key: i.key, name: i.name, percent: i.percent, phase: i.phase }]
+          : i.phase === "completed"
+            ? [{ key: i.key, name: i.name, percent: 100, phase: "uploading" }]
+            : [],
+      ),
+    );
+  }, [items]);
+  useEffect(() => () => publishPendingUploads([]), []);
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();

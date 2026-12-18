@@ -33,6 +33,7 @@ import { vgl7PtBR } from "./vgl7/pt-BR";
 import { teamPtBR } from "./team/pt-BR";
 import { m3PtBR } from "./m3/pt-BR";
 import { w8PtBR } from "./w8/pt-BR";
+import { w9PtBR } from "./w9/pt-BR";
 import { scorePtBR } from "./score/pt-BR";
 import { profilePtBR } from "./profile/pt-BR";
 import { spatialPtBR } from "./spatial/pt-BR";
@@ -92,6 +93,7 @@ export const ptBR = {
   ...teamPtBR,
   ...m3PtBR,
   ...w8PtBR,
+  ...w9PtBR,
   ...scorePtBR,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",

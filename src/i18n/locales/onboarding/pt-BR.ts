@@ -1,8 +1,8 @@
 /** ONBOARDING 1.0 — onboarding (pt-BR). Generated: keep the 5 locales in step. */
 export const onboardingPtBR = {
-  "onb.eyebrow": "CS2 PRO · INICIALIZAÇÃO DO JOGADOR",
+  "onb.eyebrow": "CS2 INSIGHTS · INICIALIZAÇÃO DO JOGADOR",
   "onb.title": "Configure seu perfil de jogador",
-  "onb.subtitle": "Alguns passos rápidos e o CS2 PRO começa a analisar o seu jogo de verdade.",
+  "onb.subtitle": "Alguns passos rápidos e o CS2 INSIGHTS começa a analisar o seu jogo de verdade.",
   "onb.rail": "Etapas da configuração",
   "onb.step.welcome": "Boas-vindas",
   "onb.step.steam": "Steam",
@@ -13,9 +13,9 @@ export const onboardingPtBR = {
   "onb.step.todo": "pendente",
   "onb.loading": "Lendo o seu perfil…",
   "onb.boot": "Perfil em inicialização",
-  "onb.welcome.title": "Bem-vindo ao CS2 PRO",
+  "onb.welcome.title": "Bem-vindo ao CS2 INSIGHTS",
   "onb.welcome.body":
-    "O CS2 PRO transforma as suas demos em análise de verdade: cada partida, a sua evolução e o que treinar. Tudo começa com as suas próprias partidas.",
+    "O CS2 INSIGHTS transforma as suas demos em análise de verdade: cada partida, a sua evolução e o que treinar. Tudo começa com as suas próprias partidas.",
   "onb.welcome.f.match": "Análise detalhada de cada partida",
   "onb.welcome.f.evolution": "Evolução ao longo do tempo",
   "onb.welcome.f.dna": "Player DNA: o seu estilo de jogo",
@@ -33,7 +33,7 @@ export const onboardingPtBR = {
   "onb.link.notLinked": "Não conectada",
   "onb.steam.title": "Conecte a sua Steam",
   "onb.steam.body":
-    "A Steam confirma quem você é dentro das demos. O login é feito no site oficial da Steam: o CS2 PRO nunca vê a sua senha.",
+    "A Steam confirma quem você é dentro das demos. O login é feito no site oficial da Steam: o CS2 INSIGHTS nunca vê a sua senha.",
   "onb.steam.b1": "Identifica você com segurança nas partidas",
   "onb.steam.b2": "Associa automaticamente as demos ao seu perfil",
   "onb.steam.b3": "Permite descobrir partidas com os códigos da Steam",
@@ -59,7 +59,7 @@ export const onboardingPtBR = {
     "Sem a extensão, você ainda pode enviar arquivos .dem manualmente na próxima etapa.",
   "onb.matches.title": "Analise as suas 3 primeiras partidas",
   "onb.matches.subtitle":
-    "Envie demos de partidas em que você jogou. Quando 3 forem processadas e associadas a você, o CS2 PRO é liberado.",
+    "Envie demos de partidas em que você jogou. Quando 3 forem processadas e associadas a você, o CS2 INSIGHTS é liberado.",
   "onb.matches.why":
     "Contam apenas partidas únicas, processadas e confirmadas como suas. Envios repetidos, em processamento ou com erro não contam.",
   "onb.slot": "PARTIDA {n}",
