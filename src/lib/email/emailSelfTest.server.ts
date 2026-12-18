@@ -12,13 +12,8 @@ import { renderSecondFactorCode } from "./secondFactorCode.templates";
 import { SECURITY_ALERT_EVENTS, renderSecurityAlert } from "./securityAlerts.templates";
 import { renderTeamEmail, renderTeamInviteEmail, type TeamEmailEvent } from "./team.templates";
 
-/** The owner's test inboxes (17/12/2026). Anything else is refused. */
-export const EMAIL_SELF_TEST_RECIPIENTS = [
-  "teste@gamepro.academy",
-  "lojacriativa@live.com",
-  "thiago1010@msn.com",
-  "email@gamepro.gg",
-] as const;
+/** Product test inboxes only (R-25: no personal addresses in the repository). */
+export const EMAIL_SELF_TEST_RECIPIENTS = ["teste@gamepro.academy", "email@gamepro.gg"] as const;
 
 export interface SelfTestCase {
   id: string;
