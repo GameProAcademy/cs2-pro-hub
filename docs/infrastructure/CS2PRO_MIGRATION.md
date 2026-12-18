@@ -369,3 +369,9 @@ Estado real depois do corte. O que não tem evidência está marcado como penden
 | FACEIT (cliente oficial "GamePro Network")  | **PASS**                                    | `FACEIT_CLIENT_ID`/`FACEIT_CLIENT_SECRET` do Worker trocados por copiar e colar no navegador do dono, sem gerar secret novo (versões `94e29f2b` e `bc698ee9`); a URL de autorização usa o client `f37e9f4d…`; a primeira tentativa voltou 401 na troca de token (o secret não tinha chegado à área de transferência) e foi refeita; às 18:32 UTC o login de ponta a ponta passou: `identity_resolved source=guid`, `faceit_login_success kind=existing`, `player_connections` FACEIT `oauth`/`connected` ligado ao usuário, `last_sign_in_at` 18:32:16 e Dashboard carregado. O cliente de staging (`c3b19854…`) deixou de ser usado |
 
 **Staging:** não existe mais. Na organização Supabase Free há 2 projetos ativos (`cs2pro` e Academy) e nenhum lugar para um banco de staging. O Worker de staging virou a produção e nenhum Worker de staging fica com acesso ao banco oficial.
+
+### Chaves de provedores (17/12/2026, 19:44 BRT)
+
+O dono confirmou que `OPENROUTER_API_KEY`, `STEAM_WEB_API_KEY` e `SENDER_API_TOKEN` são as chaves oficiais de produção (responde P5/S13). O Worker `cs2pro-web` já tinha essas mesmas chaves: as impressões digitais de 17/12 19:5x UTC (`9c2a2ec8…`, `c4ae5582…`, `c61f4940…`) são idênticas às da auditoria W6, e a sonda do relatório de credenciais deu 200 (aceita) nos três provedores. Não houve valor a copiar.
+
+As três foram **removidas dos segredos do projeto Lovable** (painel Cloud → Secrets). Pendências: a versão publicada antiga do Lovable (`gameprohub.lovable.app`) só deixa de carregar segredos quando for despublicada ou apagada; as chaves não foram rotacionadas nos provedores, porque são as mesmas em uso na produção. `FACEIT_DATA_API_KEY`, `FACEIT_CLIENT_ID/SECRET` (cliente de staging) e os demais segredos do Lovable continuam lá até decisão do dono.
