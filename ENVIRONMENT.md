@@ -38,7 +38,9 @@ Rules that apply to every variable below:
 | `DEMO_PIPELINE_BRIDGE_SECRET`         | yes for durable dispatch     | shared bearer secret used only between the app and Railway queue consumer                  |
 
 The official endpoint value is the canonical parse URL, never the bare origin:
-`https://cs2-demo-parser-production.up.railway.app/v1/parse`.
+`https://parser.gamepro.network/v1/parse` (GamePro Ops Railway service since the CS2 PRO cutover, R5.8.35;
+its Railway domain is `https://cs2-demo-parser-staging-production.up.railway.app`). The Lovable-era service
+`cs2-demo-parser-production.up.railway.app` is retired.
 
 ### Experimental browser parser POC
 
