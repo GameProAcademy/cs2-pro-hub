@@ -13,7 +13,7 @@ import { SECURITY_ALERT_EVENTS, renderSecurityAlert } from "./securityAlerts.tem
 import { renderTeamEmail, renderTeamInviteEmail, type TeamEmailEvent } from "./team.templates";
 
 /** Product test inboxes only (R-25: no personal addresses in the repository). */
-export const EMAIL_SELF_TEST_RECIPIENTS = ["teste@gamepro.academy", "email@gamepro.gg"] as const;
+export const EMAIL_SELF_TEST_RECIPIENTS = ["teste@gamepro.academy"] as const;
 
 export interface SelfTestCase {
   id: string;
