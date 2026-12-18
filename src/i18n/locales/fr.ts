@@ -28,6 +28,7 @@ import { msiFr } from "./msi/fr";
 import { vgl7Fr } from "./vgl7/fr";
 import { teamFr } from "./team/fr";
 import { m3Fr } from "./m3/fr";
+import { w8Fr } from "./w8/fr";
 import { scoreFr } from "./score/fr";
 import { profileFr } from "./profile/fr";
 import { spatialFr } from "./spatial/fr";
@@ -86,6 +87,7 @@ export const fr: Dictionary = {
   ...vgl7Fr,
   ...teamFr,
   ...m3Fr,
+  ...w8Fr,
   ...scoreFr,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",
@@ -1083,7 +1085,7 @@ export const fr: Dictionary = {
   "faceit.title": "Compte FACEIT",
   "faceit.subtitle": "Connexion officielle via OAuth",
   "faceit.notice":
-    "Connectez votre compte FACEIT pour importer vos matchs CS2. Nous ne demandons jamais votre mot de passe. Si vous le souhaitez, nous importerons automatiquement les données toutes prêtes de vos matchs.",
+    "Connecter votre FACEIT est la première étape : cela confirme que le compte est le vôtre et permet à CS2 PRO de trouver vos matchs CS2 sur FACEIT. La connexion utilise la connexion officielle de FACEIT et nous ne demandons jamais votre mot de passe.",
   "faceit.state.disconnected": "Non connecté",
   "faceit.state.connected": "Connecté",
   "faceit.state.syncing": "Synchronisation",

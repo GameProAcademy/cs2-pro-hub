@@ -8,7 +8,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ExternalLink, Link2Off, Loader2, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { FaceitIcon } from "@/components/brand/BrandIcons";
 import { AccountShell } from "@/components/integrations/AccountShell";
@@ -65,9 +65,36 @@ function num(value: number | null | undefined): string {
 export interface FaceitPanelProps {
   /** Result of the OAuth callback redirect, when the user just came back. */
   callback?: { status: "success" | "error"; reason?: string } | undefined;
+  /**
+   * Contas conectadas (owner request 2026-12-18): everything FACEIT lives in ONE card. The demo
+   * import is passed here and shown as step 3, "full analysis with the demo (recommended)".
+   */
+  demoImport?: ReactNode;
 }
 
-export function FaceitPanel({ callback }: FaceitPanelProps) {
+function FaceitStep({ n, title, badge }: { n: number; title: string; badge?: string }) {
+  return (
+    <h3
+      className="flex flex-wrap items-center gap-2 font-display text-base font-semibold text-foreground"
+      data-faceit-step={n}
+    >
+      <span
+        aria-hidden
+        className="flex size-6 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 font-mono text-xs text-primary"
+      >
+        {n}
+      </span>
+      {title}
+      {badge ? (
+        <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-primary-foreground">
+          {badge}
+        </span>
+      ) : null}
+    </h3>
+  );
+}
+
+export function FaceitPanel({ callback, demoImport }: FaceitPanelProps) {
   const t = useT();
   const queryClient = useQueryClient();
   const [localReason, setLocalReason] = useState<string | null>(null);
@@ -147,13 +174,9 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
         subtitle={t("faceit.subtitle")}
       >
         <div className="space-y-5">
+          <FaceitStep n={1} title={t("faceitcard.why.title")} />
           <p className="text-sm leading-relaxed text-muted-foreground">{t("faceit.notice")}</p>
           <CapabilityList kind="faceit" />
-          {/* VGL 5.2 (12): the "Partidas FACEIT" explanation lives here now (that card left the
-            profile; imported matches are listed in Minhas Partidas with the FACEIT tag). */}
-          <p className="text-sm leading-relaxed text-muted-foreground" data-faceit-matches-note>
-            {t("vgl5.faceit.description")}
-          </p>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-border/70 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
@@ -192,6 +215,31 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
           {data?.oauthReady && !data.dataApiReady ? (
             <p className="text-sm text-muted-foreground">{t("faceit.dataApiMissing")}</p>
           ) : null}
+
+          {!data?.connected ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                onClick={() => startMutation.mutate()}
+                disabled={busy || !data?.oauthReady || connection.isLoading}
+              >
+                {startMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <FaceitIcon className="size-4" />
+                )}
+                {t("faceit.connect")}
+              </Button>
+            </div>
+          ) : null}
+
+          <div className="border-t border-border/60 pt-5">
+            <FaceitStep n={2} title={t("faceitcard.auto.title")} />
+          </div>
+          {/* VGL 5.2 (12): the "Partidas FACEIT" explanation lives here now (that card left the
+            profile; imported matches are listed in Minhas Partidas with the FACEIT tag). */}
+          <p className="text-sm leading-relaxed text-muted-foreground" data-faceit-matches-note>
+            {t("vgl5.faceit.description")}
+          </p>
 
           {data?.connected ? (
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -232,19 +280,7 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
           ) : null}
 
           <div className="flex flex-wrap gap-2">
-            {!data?.connected ? (
-              <Button
-                onClick={() => startMutation.mutate()}
-                disabled={busy || !data?.oauthReady || connection.isLoading}
-              >
-                {startMutation.isPending ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <FaceitIcon className="size-4" />
-                )}
-                {t("faceit.connect")}
-              </Button>
-            ) : (
+            {!data?.connected ? null : (
               <>
                 <Button
                   onClick={() => syncMutation.mutate()}
@@ -268,6 +304,32 @@ export function FaceitPanel({ callback }: FaceitPanelProps) {
               </>
             )}
           </div>
+
+          {demoImport ? (
+            <section
+              className="space-y-3 border-t border-border/60 pt-5"
+              aria-labelledby="faceit-demo-step"
+              data-faceit-demo-import
+            >
+              <div id="faceit-demo-step">
+                <FaceitStep
+                  n={3}
+                  title={t("faceitcard.demo.title")}
+                  badge={t("faceitcard.demo.recommended")}
+                />
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {t("faceitcard.demo.body")}
+              </p>
+              <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+                <li>{t("faceitcard.demo.step1")}</li>
+                <li>{t("faceitcard.demo.step2")}</li>
+                <li>{t("faceitcard.demo.step3")}</li>
+                <li>{t("faceitcard.demo.step4")}</li>
+              </ol>
+              {demoImport}
+            </section>
+          ) : null}
 
           <p className="text-xs leading-relaxed text-muted-foreground">{t("faceit.limits")}</p>
         </div>

@@ -37,8 +37,7 @@ export const onboardingEn = {
   "onb.steam.b1": "Identifies you safely in matches",
   "onb.steam.b2": "Attaches demos to your profile automatically",
   "onb.steam.b3": "Lets you discover matches with Steam codes",
-  "onb.steam.b4":
-    "We don't access your personal data or other games: only your public Steam profile",
+  "onb.steam.b4": "We don't access your personal data, only your public profile.",
   "onb.steam.skipNote": "Without Steam, some demos may ask you to confirm which player you are.",
   "onb.faceit.title": "Connect your FACEIT",
   "onb.faceit.body":

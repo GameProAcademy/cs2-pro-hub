@@ -248,7 +248,7 @@ export const vgl5PtPT = {
   "vgl5.pub.settings.error": "Não foi possível guardar. Tente novamente.",
   "vgl5.faceit.title": "Jogos FACEIT",
   "vgl5.faceit.description":
-    "Estes jogos também aparecem em Os meus jogos, com a etiqueta FACEIT, e entram nos números gerais só onde a métrica é comparável (K/D, ADR, HS%, taxa de vitória). O CS2 PRO Score, o Player DNA e o Melhor mapa continuam a vir só de demos analisadas.",
+    "Com a conta ligada, trazemos automaticamente os dados prontos e estruturados das suas partidas da FACEIT, sem ter de enviar nada. Aparecem em As minhas partidas com a etiqueta FACEIT e entram nos seus números gerais onde a métrica é comparável (K/D, ADR, HS%, taxa de vitória).",
   "vgl5.faceit.loading": "A carregar jogos FACEIT…",
   "vgl5.faceit.error": "Não foi possível carregar os jogos FACEIT agora.",
   "vgl5.faceit.empty":
@@ -1031,7 +1031,7 @@ export const vgl5PtPT = {
   "conacc.manage": "Gerir contas",
   "importer.card.title": "CS2 PRO — Match Importer",
   "importer.card.subtitle":
-    "Extensão única para importar as demos das suas partidas da Steam e da Gamers Club.",
+    "Extensão única para importar as demos das suas partidas da Steam, da Gamers Club e da FACEIT.",
   "importer.card.privacy":
     "A extensão usa as suas próprias sessões neste navegador, não guarda nada e nunca lê palavras-passe ou cookies. As demos entram pelo mesmo envio do upload manual.",
   "importer.state.detecting": "À procura da extensão…",

@@ -37,8 +37,7 @@ export const onboardingPtBR = {
   "onb.steam.b1": "Identifica você com segurança nas partidas",
   "onb.steam.b2": "Associa automaticamente as demos ao seu perfil",
   "onb.steam.b3": "Permite descobrir partidas com os códigos da Steam",
-  "onb.steam.b4":
-    "Não acessamos seus dados pessoais nem outros jogos: só o seu perfil público da Steam",
+  "onb.steam.b4": "Não acessamos seus dados pessoais, somente perfil público.",
   "onb.steam.skipNote":
     "Sem a Steam, algumas demos podem pedir que você confirme qual jogador é você.",
   "onb.faceit.title": "Conecte a sua FACEIT",

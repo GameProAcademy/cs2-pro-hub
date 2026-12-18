@@ -118,3 +118,18 @@ work of Phase 6. Regenerated with `UPDATE_UPLOAD_PROTECTION=1` after: per-player
 (G1) mapped to two new player messages (`pipeline.error.UPLOAD_RATE_LIMITED`,
 `pipeline.error.UPLOAD_CONCURRENCY_LIMIT`, 5 languages), the server file checks mapped in
 `src/lib/pipeline/client.ts` (`enqueueChecked`). No other protected message or markup changed.
+
+## 2026-12-18 — proteção do upload regenerada (autorização do dono)
+
+Pedido do dono (18/12, 02:47): em "Quem é você nesta demo?", mostrar 5 nicks de um lado e 5 do outro, em duas
+colunas, com o nome dos times em cima quando a demo tiver; sem nome, só as duas colunas.
+
+- Hashes alterados: `src/components/pipeline/DemoPlayerIdentity.tsx` (usa a lista compartilhada
+  `IdentityTeamColumns`, diálogo `max-w-lg` → `max-w-xl`) e `src/lib/pipeline-identity.functions.ts` (campo
+  `group` por jogador: lado no primeiro round em que ele aparece, lido de `round_players` sob a RLS do dono).
+- Coluna esquerda: quem começou CT; direita: quem começou T. Cabeçalho só com o nome real do time vindo da demo
+  (nunca "CT"/"T", nunca nome inventado); hoje nenhuma das 30 partidas tem nome de time gravado, então aparecem só
+  as duas colunas. Sem dados de round, volta a lista única de antes.
+- Mesmas ações no servidor, mesmo contrato do rádio (índice no DOM, chave no estado). `keys` e `ssr` do fixture
+  sem diferença.
+- Comando: `UPDATE_UPLOAD_PROTECTION=1 npx vitest run src/lib/__tests__/uploadProtectedFlows.test.tsx`.

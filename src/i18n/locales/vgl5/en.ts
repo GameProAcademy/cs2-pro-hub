@@ -242,7 +242,7 @@ export const vgl5En = {
   "vgl5.pub.settings.error": "Could not save. Try again.",
   "vgl5.faceit.title": "FACEIT matches",
   "vgl5.faceit.description":
-    "These matches also appear in My Matches with a FACEIT tag, and enter the overall numbers only where the metric is comparable (K/D, ADR, HS%, win rate). CS2 PRO Score, Player DNA and Best Map still come from analysed demos only.",
+    "With your account connected, we automatically bring in the ready-made, structured data of your FACEIT matches, with nothing for you to send. They appear in My matches with the FACEIT tag and count in your overall numbers where the metric is comparable (K/D, ADR, HS%, win rate).",
   "vgl5.faceit.loading": "Loading FACEIT matches…",
   "vgl5.faceit.error": "FACEIT matches could not be loaded right now.",
   "vgl5.faceit.empty": "No CS2 match found on FACEIT for this account as of the last sync.",
@@ -1014,7 +1014,7 @@ export const vgl5En = {
   "conacc.manage": "Manage accounts",
   "importer.card.title": "CS2 PRO — Match Importer",
   "importer.card.subtitle":
-    "One extension to import the demos of your Steam and Gamers Club matches.",
+    "One extension to import the demos of your Steam, Gamers Club and FACEIT matches.",
   "importer.card.privacy":
     "The extension uses your own sessions in this browser, stores nothing and never reads passwords or cookies. Demos go through the same flow as a manual upload.",
   "importer.state.detecting": "Looking for extension…",

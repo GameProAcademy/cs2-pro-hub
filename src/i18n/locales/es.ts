@@ -28,6 +28,7 @@ import { msiEs } from "./msi/es";
 import { vgl7Es } from "./vgl7/es";
 import { teamEs } from "./team/es";
 import { m3Es } from "./m3/es";
+import { w8Es } from "./w8/es";
 import { scoreEs } from "./score/es";
 import { profileEs } from "./profile/es";
 import { spatialEs } from "./spatial/es";
@@ -86,6 +87,7 @@ export const es: Dictionary = {
   ...vgl7Es,
   ...teamEs,
   ...m3Es,
+  ...w8Es,
   ...scoreEs,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",
@@ -1080,7 +1082,7 @@ export const es: Dictionary = {
   "faceit.title": "Cuenta FACEIT",
   "faceit.subtitle": "Conexión oficial mediante OAuth",
   "faceit.notice":
-    "Conecta tu cuenta FACEIT para importar tus partidas de CS2. Nunca pedimos tu contraseña. Si quieres, importaremos automáticamente los datos ya listos de tus partidas.",
+    "Conectar tu FACEIT es el primer paso: confirma que la cuenta es tuya y permite que CS2 PRO encuentre tus partidas de CS2 en FACEIT. Usa el inicio de sesión oficial de FACEIT y nunca pedimos tu contraseña.",
   "faceit.state.disconnected": "No conectada",
   "faceit.state.connected": "Conectada",
   "faceit.state.syncing": "Sincronizando",

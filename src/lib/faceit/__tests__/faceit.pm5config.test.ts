@@ -100,7 +100,10 @@ describe("PM5 — FACEIT card placement", () => {
       /to: "\/connected-accounts"[\s\S]{0,120}connection: search\.connection/,
     );
     const hub = readFileSync("src/routes/_authenticated/connected-accounts.tsx", "utf8");
-    expect(hub).toMatch(/<FaceitPanel callback=\{faceitCallback\} \/>/);
+    // 2026-12-18: one FACEIT card — the demo import is step 3 of the same card.
+    expect(hub).toMatch(
+      /<FaceitPanel\s+callback=\{faceitCallback\}\s+demoImport=\{<FaceitImportPanel env=\{env\} hideHow \/>\}/,
+    );
   });
 });
 

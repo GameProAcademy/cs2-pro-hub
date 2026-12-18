@@ -32,6 +32,7 @@ import { msiPtBR } from "./msi/pt-BR";
 import { vgl7PtBR } from "./vgl7/pt-BR";
 import { teamPtBR } from "./team/pt-BR";
 import { m3PtBR } from "./m3/pt-BR";
+import { w8PtBR } from "./w8/pt-BR";
 import { scorePtBR } from "./score/pt-BR";
 import { profilePtBR } from "./profile/pt-BR";
 import { spatialPtBR } from "./spatial/pt-BR";
@@ -90,6 +91,7 @@ export const ptBR = {
   ...vgl7PtBR,
   ...teamPtBR,
   ...m3PtBR,
+  ...w8PtBR,
   ...scorePtBR,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",
@@ -1081,7 +1083,7 @@ export const ptBR = {
   "faceit.title": "Conta FACEIT",
   "faceit.subtitle": "Conexão oficial via OAuth",
   "faceit.notice":
-    "Conecte sua conta FACEIT para importar suas partidas de CS2. Nunca pedimos sua senha. Caso queira, importaremos os dados prontos das suas partidas automaticamente.",
+    "Conectar a sua FACEIT é o primeiro passo: confirma que a conta é sua e permite ao CS2 PRO encontrar as suas partidas de CS2 na FACEIT. A conexão usa o login oficial da FACEIT e nunca pedimos a sua senha.",
   "faceit.state.disconnected": "Não conectada",
   "faceit.state.connected": "Conectada",
   "faceit.state.syncing": "Sincronizando",

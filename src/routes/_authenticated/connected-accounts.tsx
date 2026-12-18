@@ -159,15 +159,13 @@ function ConnectedAccountsPage() {
         </Section>
 
         <Section id="faceit" title="FACEIT">
+          {/* Owner request 2026-12-18: one FACEIT card — connection, automatic matches and the
+            demo import (step 3) together, like the Gamers Club card. */}
           <div id="faceit" className="min-w-0">
-            <FaceitPanel callback={faceitCallback} />
-            <div className="surface-panel mt-4 rounded-xl border border-border p-5">
-              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-foreground">
-                <Download className="size-4 text-primary" aria-hidden />
-                {t("m3.faceitimp.title")}
-              </h3>
-              <FaceitImportPanel env={env} />
-            </div>
+            <FaceitPanel
+              callback={faceitCallback}
+              demoImport={<FaceitImportPanel env={env} hideHow />}
+            />
           </div>
         </Section>
       </div>

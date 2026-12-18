@@ -7,11 +7,11 @@
  * earlier demo, the dialog first asks "is this you?"; nothing is attached until
  * the user says yes, and "no" shows every player.
  */
-import { fill } from "@/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { IdentityTeamColumns } from "@/components/identity/IdentityTeamColumns";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -180,7 +180,7 @@ export function DemoPlayerIdentity({
               : t("pipeline.identify.title")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-lg overflow-y-auto">
+        <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t("pipeline.identify.title")}</DialogTitle>
             <DialogDescription>{t("pipeline.identify.help")}</DialogDescription>
@@ -255,37 +255,13 @@ export function DemoPlayerIdentity({
                   <legend className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                     {t("pipeline.identify.selectLabel")}
                   </legend>
-                  {participants.map((participant, index) => (
-                    <label
-                      key={participant.participantKey}
-                      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors focus-within:ring-2 focus-within:ring-ring ${
-                        selected === participant.participantKey
-                          ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/30"
-                          : "border-border bg-background/40 text-foreground hover:border-primary/30"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name={`demo-player-${jobId}`}
-                        // The key (a SteamID) stays in React state; the DOM only carries the index.
-                        value={String(index)}
-                        checked={selected === participant.participantKey}
-                        onChange={() => setSelected(participant.participantKey)}
-                        className="size-4 shrink-0 accent-primary"
-                      />
-                      <span className="min-w-0">
-                        <span className="block break-words font-medium">
-                          {participant.nickname ??
-                            fill(t("pipeline.identify.unnamed"), { n: index + 1 })}
-                        </span>
-                        {participant.team ? (
-                          <span className="mt-0.5 block text-xs text-muted-foreground">
-                            {participant.team}
-                          </span>
-                        ) : null}
-                      </span>
-                    </label>
-                  ))}
+                  {/* Owner request 2026-12-18: the players as the two teams of the demo. */}
+                  <IdentityTeamColumns
+                    participants={participants}
+                    selected={selected}
+                    onSelect={setSelected}
+                    name={`demo-player-${jobId}`}
+                  />
                   <Button
                     size="sm"
                     className="mt-2 min-h-11 w-full sm:w-auto"
