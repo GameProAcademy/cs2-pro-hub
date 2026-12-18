@@ -29,6 +29,8 @@ export const EMAIL_THEME = {
   logoUrl: "https://gamepro.network/email/gamepro-logo.png",
   logoWidth: 180,
   logoHeight: 39,
+  /** Brand domain shown in lime at the right of the header, vertically centred with the logo. */
+  brandDomain: "GAMEPRO.GG",
   fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif",
   monoFamily: "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
 } as const;
