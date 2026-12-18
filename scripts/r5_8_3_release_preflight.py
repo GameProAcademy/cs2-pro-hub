@@ -27,14 +27,14 @@ if str(ROOT) not in sys.path:
 
 from scripts.parser_runtime_attestation import (
     BRANCH, BUILD_COMMIT, COMMIT, DEPLOYMENT, DEPLOYMENT_SOURCE_COMMIT, ENVIRONMENT,
-    EXPECTED_HASHES, PROJECT, REPOSITORY, SERVICE, WORKFLOW_PATH,
+    EXPECTED_HASHES, PROJECT, RAILWAY_DOMAIN, REPOSITORY, SERVICE, WORKFLOW_PATH,
     mapping_authority_matches_artifact, runtime_identity,
 )
 
 RAILWAY_API = "https://backboard.railway.com/graphql/v2"
 DOMAINS = (
     "https://parser.gamepro.network/version",
-    "https://cs2-demo-parser-production.up.railway.app/version",
+    f"{RAILWAY_DOMAIN}/version",
 )
 EXPECTED_IDENTITY = {
     "name": "demoparser2", "version": "0.42.2",
