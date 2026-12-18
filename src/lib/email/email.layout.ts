@@ -46,7 +46,14 @@ export function renderEmailLayout({
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:${T.maxWidth};">
         <tr>
           <td style="padding:0 4px 18px;">
-            <img src="${T.logoUrl}" width="${T.logoWidth}" height="${T.logoHeight}" alt="GamePro" style="display:block;border:0;outline:none;text-decoration:none;width:${T.logoWidth}px;height:${T.logoHeight}px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+              <tr>
+                <td align="left" valign="middle" style="vertical-align:middle;">
+                  <img src="${T.logoUrl}" width="${T.logoWidth}" height="${T.logoHeight}" alt="GamePro" style="display:block;border:0;outline:none;text-decoration:none;width:${T.logoWidth}px;height:${T.logoHeight}px;">
+                </td>
+                <td align="right" valign="middle" style="vertical-align:middle;font-family:${T.fontFamily};font-size:18px;line-height:${T.logoHeight}px;font-weight:800;letter-spacing:0.5px;color:${T.primary};white-space:nowrap;">${T.brandDomain}</td>
+              </tr>
+            </table>
           </td>
         </tr>
         <tr>
