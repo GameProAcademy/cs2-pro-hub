@@ -173,8 +173,8 @@ describe("banner frequency", () => {
 describe("manifest and icons", () => {
   const m = JSON.parse(read("public/manifest.webmanifest"));
   it("names, standalone display, start_url inside scope, brand colors", () => {
-    expect(m.name).toBe("CS2 PRO Insights");
-    expect(m.short_name).toBe("CS2 PRO");
+    expect(m.name).toBe("CS2 INSIGHTS");
+    expect(m.short_name).toBe("CS2 INSIGHTS");
     expect(m.display).toBe("standalone");
     expect(m.scope).toBe("/");
     expect(m.start_url.startsWith("/")).toBe(true);

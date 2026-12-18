@@ -14,7 +14,12 @@
   var I18N = self.CS2PRO_I18N;
   var OFFER_TTL_MS = 15 * 60 * 1000;
   var KEEP_MS = 60 * 60 * 1000;
-  var LABEL = { steam: "Steam", gamersclub: "Gamers Club", faceit: "FACEIT", cs2pro: "CS2 PRO" };
+  var LABEL = {
+    steam: "Steam",
+    gamersclub: "Gamers Club",
+    faceit: "FACEIT",
+    cs2pro: "CS2 INSIGHTS",
+  };
   var DIRECT = self.CS2PRO_DIRECT;
   var t = I18N.translator("en");
   var currentPlatform = null;

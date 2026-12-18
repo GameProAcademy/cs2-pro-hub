@@ -363,9 +363,9 @@ describe("content script relay (1.3.0)", () => {
 });
 
 describe("package and permissions", () => {
-  it("version 1.3.0, no new permission or host, five locales", () => {
+  it("version 1.3.1 (1.3.0 + CS2 INSIGHTS name), no new permission or host, five locales", () => {
     const m = JSON.parse(src("manifest.json"));
-    expect(m.version).toBe("1.3.0");
+    expect(m.version).toBe("1.3.1");
     expect(m.permissions).toEqual(["activeTab", "downloads", "storage"]);
     expect(m.host_permissions).toEqual([
       "https://steamcommunity.com/*",

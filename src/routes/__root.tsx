@@ -85,13 +85,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CS2 PRO INSIGHTS" },
+      { title: "CS2 INSIGHTS" },
       {
         name: "description",
         content:
           "Plataforma de análise de performance e treinamento personalizado para Counter-Strike 2.",
       },
-      { property: "og:title", content: "CS2 PRO INSIGHTS" },
+      { property: "og:title", content: "CS2 INSIGHTS" },
       {
         property: "og:description",
         content: "Dados, diagnóstico e treinamento para jogadores de Counter-Strike 2.",
@@ -102,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0d1117" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "CS2 PRO" },
+      { name: "apple-mobile-web-app-title", content: "CS2 INSIGHTS" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
     ],
     links: [

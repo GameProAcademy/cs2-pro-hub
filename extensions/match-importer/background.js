@@ -12,7 +12,7 @@
  * Since 1.2.0 it also shows, on the toolbar, which platform/page the active tab is (from the tab URL
  * Chrome already gives it — never page content) and the FACEIT download state. It never uploads:
  * sending always happens on the CS2 PRO page.
- * Since 1.3.0 (direct import) the player selects demos in the popup and clicks "Import to CS2 PRO";
+ * Since 1.3.0 (direct import) the player selects demos in the popup and clicks "Import to CS2 INSIGHTS";
  * this worker hands that selection to an open, signed-in CS2 PRO tab (chrome.tabs.sendMessage →
  * content.js), which runs the import with its own session and reports progress back. No CS2 PRO
  * credential ever reaches the extension; with no signed-in tab, CS2 PRO opens on its login and
@@ -168,7 +168,7 @@ async function refreshGlobalBadge(offers) {
     safe(chrome.action.setTitle({ title: t("title.idle") }));
   }
 }
-var LABEL = { steam: "Steam", gamersclub: "Gamers Club", faceit: "FACEIT", cs2pro: "CS2 PRO" };
+var LABEL = { steam: "Steam", gamersclub: "Gamers Club", faceit: "FACEIT", cs2pro: "CS2 INSIGHTS" };
 var tabGen = {};
 async function refreshTab(tabId, url) {
   if (typeof tabId !== "number" || tabId < 0) return;

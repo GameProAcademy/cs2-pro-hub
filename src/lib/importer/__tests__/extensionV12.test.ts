@@ -250,14 +250,14 @@ describe("toolbar badge and title per tab", () => {
     expect(b.badge.tab[11]!["text"]).toEqual({ text: null });
     expect(b.badge.tab[11]!["title"]).toEqual({ title: "Steam: open the matches page" });
     await b.fire("tabUpdated", 12, { url: "https://gamepro.network/dashboard" }, {});
-    expect(b.badge.tab[12]!["title"]).toEqual({ title: "CS2 PRO: extension active" });
+    expect(b.badge.tab[12]!["title"]).toEqual({ title: "CS2 INSIGHTS: extension active" });
     // CS2 PRO tabs: the worker gets no URL; the content script (CS2 PRO only) announces the page
     await b.ask({ op: "here" }, { ...b.CS2PRO, tab: { id: 14 } });
     await new Promise((r) => setTimeout(r, 10));
-    expect(b.badge.tab[14]!["title"]).toEqual({ title: "CS2 PRO: extension active" });
+    expect(b.badge.tab[14]!["title"]).toEqual({ title: "CS2 INSIGHTS: extension active" });
     // the tab's own URL-less "complete" event arriving later must not undo it…
     await b.fire("tabUpdated", 14, { status: "complete" }, {});
-    expect(b.badge.tab[14]!["title"]).toEqual({ title: "CS2 PRO: extension active" });
+    expect(b.badge.tab[14]!["title"]).toEqual({ title: "CS2 INSIGHTS: extension active" });
     // …until the tab navigates away (to a site the worker can't see either)
     await b.fire("tabUpdated", 14, { status: "loading" }, {});
     await b.fire("tabUpdated", 14, { status: "complete" }, {});
