@@ -33,7 +33,7 @@ import {
 const PROBE_TIMEOUT_MS = 10_000;
 const PRODUCTION_PARSER_URL = "https://parser.gamepro.network/v1/parse";
 const CUSTOM_PARSER_ORIGIN = "https://parser.gamepro.network";
-const RAILWAY_PARSER_ORIGIN = "https://cs2-demo-parser-production.up.railway.app";
+const RAILWAY_PARSER_ORIGIN = "https://cs2-demo-parser-staging-production.up.railway.app";
 const MAX_DIAGNOSTIC_LENGTH = 300;
 
 const TRANSPORT_ERROR_CODES = [

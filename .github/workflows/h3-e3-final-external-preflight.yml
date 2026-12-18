@@ -67,7 +67,7 @@ jobs:
       - name: Probe Railway runtime endpoints without credentials
         run: |
           set -euo pipefail
-          for url in             "https://parser.gamepro.network/version"             "https://parser.gamepro.network/health"             "https://cs2-demo-parser-production.up.railway.app/version"             "https://cs2-demo-parser-production.up.railway.app/health"
+          for url in             "https://parser.gamepro.network/version"             "https://parser.gamepro.network/health"             "https://cs2-demo-parser-staging-production.up.railway.app/version"             "https://cs2-demo-parser-staging-production.up.railway.app/health"
           do
             code="$(curl --silent --show-error --output /tmp/endpoint-body --write-out '%{http_code}' --max-time 15 --retry 0 "$url")"
             rc=$?

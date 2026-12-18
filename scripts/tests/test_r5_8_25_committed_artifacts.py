@@ -147,7 +147,7 @@ def test_every_active_repository_pin_names_the_released_runtime():
     successor = json.loads((ROOT / "docs/reference/r5_8_26/spec.json").read_text(encoding="utf-8"))
     assert successor["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
     # R5.8.26 is itself historical since R5.8.27; every active pin names the head.
-    successor = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))  # active head
+    successor = json.loads((ROOT / "docs/reference/r5_8_35/spec.json").read_text(encoding="utf-8"))  # active head
     for path in ("scripts/parser_runtime_attestation.py", "scripts/h3e91_live_preflight.py",
                  "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")
@@ -161,8 +161,8 @@ def test_every_active_repository_pin_names_the_released_runtime():
         text = (ROOT / path).read_text(encoding="utf-8")
         for name in NEW_BLOBS:
             assert successor["critical_hashes"][name] in text and OLD_BLOBS[name] not in text, (path, name)
-            # raw_evidence.py changed in R5.8.26, parser.py and adapter.py in R5.8.27: only settings.py stays.
-            assert (NEW_BLOBS[name] in text) == (name == "settings.py"), (path, name)
+            # raw_evidence.py changed in R5.8.26, parser.py and adapter.py in R5.8.27, settings.py in R5.8.35.
+            assert NEW_BLOBS[name] not in text, (path, name)
     # The runtime version stays pinned in the app, the attestor and both preflights.
     assert 'parserVersion: "0.42.2"' in (ROOT / "src/lib/parserAttestation.ts").read_text(encoding="utf-8")
     assert 'PARSER_VERSION = "0.42.2"' in (ROOT / "src/config/pipeline.ts").read_text(encoding="utf-8")

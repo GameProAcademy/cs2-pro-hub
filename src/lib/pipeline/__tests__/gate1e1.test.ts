@@ -133,9 +133,9 @@ describe("GATE 1E.1 — official worker protocol codes", () => {
 
 describe("GATE 1E.1 — revision lock", () => {
   it("pins semantic and build identities independently", () => {
-    // Separate pins; in R5.8.18 the released commit is both the semantic and the build revision.
-    expect(DEPLOYED_WORKER_REVISION).toBe("git:d8d768802cebb1773fec82451e33229ba9ed2f0c");
-    expect(DEPLOYED_WORKER_BUILD_REVISION).toBe("git:d8d768802cebb1773fec82451e33229ba9ed2f0c");
+    // Separate pins; R5.8.35 (GamePro Ops parser) declares semantic cccdacc and build 158c9d6.
+    expect(DEPLOYED_WORKER_REVISION).toBe("git:cccdacc76888f1bbae076f86da1a353ebcf04ff5");
+    expect(DEPLOYED_WORKER_BUILD_REVISION).toBe("git:158c9d64c2fd6813094c9805e71b416416ade76d");
   });
 
   it("accepts the exact expected build", () => {

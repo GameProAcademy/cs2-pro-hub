@@ -21,14 +21,14 @@ ATTESTATION_WORKFLOW = ".github/workflows/parser-runtime-attestation.yml"
 APPROVED_COLLECTOR_WORKFLOW = ".github/workflows/h3-e9-1-live-evidence-preflight.yml"
 APPROVED_BLOB = "f2e1ede5d61770beeae53938d3c767b4884b6408"
 ENDPOINT = "https://gamepro.network/api/public/parser-attestation"
-PROJECT = "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4"
-SERVICE = "706fa246-a263-484f-a986-c74516be862b"
-ENVIRONMENT = "2385d707-795d-4e32-a00b-0afaba0a9b7e"
-DEPLOYMENT = "5808f41e-e9e2-447a-967e-6973aebcc3a1"
+PROJECT = "7307eceb-00dc-4b8f-b000-f2779215320e"
+SERVICE = "daa98665-d600-4c1d-b455-7ab71ee3981c"
+ENVIRONMENT = "d6810adb-47df-42b9-938e-818cb7f82c3c"
+DEPLOYMENT = "557fe0a4-50cc-4d34-874a-0cde994a0116"
 BRANCH = "main"
-SOURCE_COMMIT = "d8d768802cebb1773fec82451e33229ba9ed2f0c"
-PARSER_REVISION = "git:d8d768802cebb1773fec82451e33229ba9ed2f0c"
-RUNTIME_DOMAINS = ("https://parser.gamepro.network", "https://cs2-demo-parser-production.up.railway.app")
+SOURCE_COMMIT = "158c9d64c2fd6813094c9805e71b416416ade76d"
+PARSER_REVISION = "git:cccdacc76888f1bbae076f86da1a353ebcf04ff5"
+RUNTIME_DOMAINS = ("https://parser.gamepro.network", "https://cs2-demo-parser-staging-production.up.railway.app")
 
 
 def now() -> str:

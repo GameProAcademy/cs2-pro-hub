@@ -8,7 +8,7 @@
  *
  * `/v1/parse` is NEVER concatenated anywhere in the app: `DEMO_PARSER_URL` must
  * already be the FULL parse endpoint, e.g.
- *   https://cs2-demo-parser-production.up.railway.app/v1/parse
+ *   https://cs2-demo-parser-staging-production.up.railway.app/v1/parse
  * A missing, non-HTTPS or non-`/v1/parse` value is a configuration error, never
  * a silent fallback and never "the demo is invalid".
  *

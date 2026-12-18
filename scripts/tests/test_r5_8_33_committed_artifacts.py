@@ -130,21 +130,24 @@ def test_rollback_restores_the_r5_8_32_bodies_and_fails_closed():
 
 
 def test_every_active_repository_pin_names_the_released_runtime():
-    """R5.8.33's deployment is historical since R5.8.34 (deployment-only re-pin after the rollback drill);
-    its commit, critical blobs and parser version stay active."""
-    successor = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))  # active head
-    assert successor["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
-    assert (successor["semantic_commit"], successor["build_commit"]) == (NEW_COMMIT, NEW_COMMIT)
-    assert successor["critical_hashes"] == SPEC["critical_hashes"]
+    """R5.8.33's deployment is historical since R5.8.34 (deployment-only re-pin after the rollback drill); its
+    commit is historical since R5.8.35. Its parser.py and raw_evidence.py blobs and parser version stay active."""
+    r5834 = json.loads((ROOT / "docs/reference/r5_8_34/spec.json").read_text(encoding="utf-8"))
+    assert r5834["observed"]["before"]["deployment_id"] == NEW_DEPLOYMENT
+    assert (r5834["semantic_commit"], r5834["build_commit"]) == (NEW_COMMIT, NEW_COMMIT)
+    assert r5834["critical_hashes"] == SPEC["critical_hashes"]
+    # R5.8.35 (GamePro Ops parser) moved commit, deployment and the worker.py/settings.py blobs on.
+    successor = json.loads((ROOT / "docs/reference/r5_8_35/spec.json").read_text(encoding="utf-8"))  # active head
+    assert successor["observed"]["before"]["deployment_id"] == r5834["deployment_id"]
     for path in ("scripts/parser_runtime_attestation.py", "scripts/h3e91_live_preflight.py",
                  "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")
         assert successor["deployment_id"] in text, path
         assert NEW_DEPLOYMENT not in text and OLD_DEPLOYMENT not in text, path
-        assert NEW_COMMIT in text and OLD_COMMIT not in text, path
+        assert NEW_COMMIT not in text and OLD_COMMIT not in text, path
     adapter = (ROOT / "src/lib/pipeline/parser/adapter.ts").read_text(encoding="utf-8")
-    assert f'DEPLOYED_WORKER_REVISION = "git:{NEW_COMMIT}"' in adapter
-    assert f'DEPLOYED_WORKER_BUILD_REVISION = "git:{NEW_COMMIT}"' in adapter
+    assert f'DEPLOYED_WORKER_REVISION = "git:{successor["semantic_commit"]}"' in adapter
+    assert f'DEPLOYED_WORKER_BUILD_REVISION = "git:{successor["build_commit"]}"' in adapter
     for path in ("scripts/parser_runtime_attestation.py", "src/lib/parserAttestation.ts"):
         text = (ROOT / path).read_text(encoding="utf-8")
         assert NEW_PARSER in text and OLD_PARSER not in text, path

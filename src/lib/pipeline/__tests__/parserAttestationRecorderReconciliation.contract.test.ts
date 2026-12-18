@@ -34,7 +34,7 @@ describe("R5.8.7 attestation recorder reconciliation", () => {
     // These SQL definitions are historical evidence and intentionally retain
     // their contemporaneous hashes. Only the current application expectation moves
     // with the independently verified served build.
-    const currentWorkerHash = "23a5f8624955181ad9033221cfae00138c7228dc";
+    const currentWorkerHash = "a360d895a33f8c8d65e048f27685c98fcc20ec37";
     expect(appAttestation).toContain(
       `"services/cs2-demo-parser/worker.py": "${currentWorkerHash}"`,
     );
