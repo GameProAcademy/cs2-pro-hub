@@ -16,9 +16,9 @@ import {
   identityDialogBody,
   identityErrorKey,
 } from "@/components/pipeline/DemoPlayerIdentity";
+import { IdentityTeamColumns } from "@/components/identity/IdentityTeamColumns";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
-import { fill } from "@/lib/format";
 import {
   declareDemoPlayer,
   decideAutomaticDemoPlayer,
@@ -155,35 +155,13 @@ export function OnboardingIdentityChoice({
           <legend className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
             {t("pipeline.identify.selectLabel")}
           </legend>
-          <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-            {participants.map((participant, index) => (
-              <label
-                key={participant.participantKey}
-                className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors focus-within:ring-2 focus-within:ring-ring",
-                  selected === participant.participantKey
-                    ? "border-primary bg-primary/10 ring-1 ring-primary/30"
-                    : "border-border bg-background/40 hover:border-primary/30",
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`onb-player-${jobId}`}
-                  value={String(index)}
-                  checked={selected === participant.participantKey}
-                  onChange={() => setSelected(participant.participantKey)}
-                  className="size-4 shrink-0 accent-primary"
-                />
-                <span className="min-w-0">
-                  <span className="block break-words font-medium text-foreground">
-                    {participant.nickname ?? fill(t("pipeline.identify.unnamed"), { n: index + 1 })}
-                  </span>
-                  {participant.team ? (
-                    <span className="block text-xs text-muted-foreground">{participant.team}</span>
-                  ) : null}
-                </span>
-              </label>
-            ))}
+          <div className="max-h-72 overflow-y-auto pr-1">
+            <IdentityTeamColumns
+              participants={participants}
+              selected={selected}
+              onSelect={setSelected}
+              name={`onb-player-${jobId}`}
+            />
           </div>
           <Button
             className="min-h-11 w-full sm:w-auto"

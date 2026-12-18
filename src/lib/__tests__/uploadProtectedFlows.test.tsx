@@ -104,10 +104,20 @@ export const AUTHORIZED_CHANGES: Record<string, string> = {
  * - 2026-12-17, "corrija as falhas" (W3 real tests): reprocessing checks the original file before
  *   reserving a new attempt (DEMO_SOURCE_UNAVAILABLE) and the card then shows the existing
  *   "send the file again" state instead of a generic retry error. No copy added or changed.
+ * - 2026-12-18, owner request ("mostrar 5 nicks de um lado e 5 do outro, com o nome dos times"):
+ *   "Quem é você nesta demo?" lists the detected players as the two teams of the demo, side by
+ *   side (shared <IdentityTeamColumns>, also used by onboarding); a team name header only when the
+ *   demo carries it, otherwise just the two columns; the single list stays as the fallback.
+ *   DemoPlayerIdentity.tsx renders the shared list (dialog max-w-lg -> max-w-xl);
+ *   pipeline-identity.functions.ts adds `group` (side in the player's first round, from
+ *   round_players under the owner's RLS) to each participant. Same server actions, same radio
+ *   contract (index in the DOM, key in state), no protected message changed.
  */
 export const AUTHORIZED_FILE_CHANGES: Record<string, string> = {
   "src/components/pipeline/DemoIngestPanel.tsx": "2026-12-17",
   "src/lib/pipeline.functions.ts": "2026-12-17",
+  "src/components/pipeline/DemoPlayerIdentity.tsx": "2026-12-18",
+  "src/lib/pipeline-identity.functions.ts": "2026-12-18",
 };
 
 const sha = (algo: "sha1" | "sha256", input: string | Buffer) =>

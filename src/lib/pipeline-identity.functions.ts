@@ -23,11 +23,14 @@ import {
 } from "@/lib/pipeline/attachment";
 import { readVerifiedSteamId64 } from "@/lib/identity/verifiedSteam";
 import { identityActionFor } from "@/lib/pipeline/identityRecovery";
+import { teamGroupsFromRounds, type TeamGroup } from "@/lib/pipeline/identityTeams";
 
 export interface DemoParticipantView {
   participantKey: string;
   nickname: string | null;
   team: string | null;
+  /** Team column in "Quem é você nesta demo?": side played in the first round (0 = CT, 1 = T). */
+  group?: TeamGroup;
 }
 
 export interface DemoIdentityView {
@@ -86,6 +89,8 @@ export const getDemoIdentity = createServerFn({ method: "GET" })
     if (!job) return null;
 
     const participants = job.match_id ? await readParticipants(supabase, job.match_id) : [];
+    const groups = job.match_id ? await readTeamGroups(supabase, job.match_id) : new Map();
+    const groupOf = (key: string): TeamGroup => groups.get(key) ?? null;
     // #368b: the browser never receives a participant key (a SteamID): only an opaque reference,
     // stable within this match (key order), translated back on the server by declareDemoPlayer.
     const refOf = participantRefs(participants);
@@ -121,12 +126,14 @@ export const getDemoIdentity = createServerFn({ method: "GET" })
         participantKey: ref(participant.participantKey) ?? "",
         nickname: participant.nickname,
         team: participant.team,
+        group: groupOf(participant.participantKey),
       })),
       suggestion: suggestion
         ? {
             participantKey: ref(suggestion.participantKey) ?? "",
             nickname: suggestion.nickname,
             team: suggestion.team,
+            group: groupOf(suggestion.participantKey),
             basis: suggested!.basis,
           }
         : null,
@@ -402,6 +409,52 @@ export function opaqueEventKey(
   const tail = eventKey.slice(i + 1);
   if (tail === "unresolved") return eventKey;
   return `${eventKey.slice(0, i)}:${ref(tail) ?? "unknown"}`;
+}
+
+interface RoundSideReader {
+  from: (table: "round_players") => {
+    select: (columns: string) => {
+      eq: (
+        column: string,
+        value: string,
+      ) => {
+        order: (
+          column: string,
+          options: { ascending: boolean },
+        ) => {
+          limit: (
+            count: number,
+          ) => PromiseLike<{ data: Array<Record<string, string | number | null>> | null }>;
+        };
+      };
+    };
+  };
+}
+
+/**
+ * Team column of each demo player (side in the first round he appears in), read under the
+ * owner's RLS (same policy as match_participants). A failure only drops the columns: the dialog
+ * falls back to the single list.
+ */
+async function readTeamGroups(supabase: unknown, matchId: string): Promise<Map<string, 0 | 1>> {
+  try {
+    const { data } = await (supabase as RoundSideReader)
+      .from("round_players")
+      .select("participant_key, round_number, side")
+      .eq("match_id", matchId)
+      .order("round_number", { ascending: true })
+      // The first rounds are enough to place every player (10 rows per round).
+      .limit(60);
+    return teamGroupsFromRounds(
+      (data ?? []).map((row) => ({
+        participantKey: typeof row["participant_key"] === "string" ? row["participant_key"] : null,
+        roundNumber: typeof row["round_number"] === "number" ? row["round_number"] : null,
+        side: typeof row["side"] === "string" ? row["side"] : null,
+      })),
+    );
+  } catch {
+    return new Map();
+  }
 }
 
 /** Demo players of a canonical match, read under the owner's RLS. */

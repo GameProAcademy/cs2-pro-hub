@@ -156,7 +156,10 @@ export function MatchImporterCard({ env }: { env: ImportEnvironmentState }) {
           ) : null}
         </div>
       ) : null}
-      <p className="mt-3 text-xs text-muted-foreground">{t("importer.store.privacy")}</p>
+      <p className="mt-3 text-sm text-muted-foreground" data-importer-how>
+        {t("importer.store.how")}
+      </p>
+      <p className="mt-2 text-xs text-muted-foreground">{t("importer.store.privacy")}</p>
     </section>
   );
 }
@@ -416,8 +419,11 @@ function faceitErrorKey(code: string): TranslationKey {
 export function FaceitImportPanel({
   env,
   highlightOfferId,
+  hideHow = false,
 }: {
   env: ImportEnvironmentState;
+  /** The FACEIT account card explains the steps itself (Contas conectadas, 2026-12-18). */
+  hideHow?: boolean;
   /** Offer the player picked in the extension popup: listed first and marked, never auto-sent. */
   highlightOfferId?: string | undefined;
 }) {
@@ -473,7 +479,7 @@ export function FaceitImportPanel({
   );
   return (
     <div className="space-y-3" data-faceit-import={capable ? "enabled" : "unavailable"}>
-      <p className="text-sm text-muted-foreground">{t("m3.faceitimp.how")}</p>
+      {hideHow ? null : <p className="text-sm text-muted-foreground">{t("m3.faceitimp.how")}</p>}
       <div className="flex flex-wrap gap-2">
         {capable ? (
           <Button

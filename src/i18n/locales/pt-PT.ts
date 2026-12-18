@@ -28,6 +28,7 @@ import { msiPtPT } from "./msi/pt-PT";
 import { vgl7PtPT } from "./vgl7/pt-PT";
 import { teamPtPT } from "./team/pt-PT";
 import { m3PtPT } from "./m3/pt-PT";
+import { w8PtPT } from "./w8/pt-PT";
 import { scorePtPT } from "./score/pt-PT";
 import { profilePtPT } from "./profile/pt-PT";
 import { spatialPtPT } from "./spatial/pt-PT";
@@ -86,6 +87,7 @@ export const ptPT: Dictionary = {
   ...vgl7PtPT,
   ...teamPtPT,
   ...m3PtPT,
+  ...w8PtPT,
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",
@@ -1081,7 +1083,7 @@ export const ptPT: Dictionary = {
   "faceit.title": "Conta FACEIT",
   "faceit.subtitle": "Ligação oficial via OAuth",
   "faceit.notice":
-    "Ligue a sua conta FACEIT para importar as suas partidas de CS2. Nunca pedimos a sua palavra-passe. Se quiser, importaremos automaticamente os dados prontos das suas partidas.",
+    "Ligar a sua FACEIT é o primeiro passo: confirma que a conta é sua e permite ao CS2 PRO encontrar as suas partidas de CS2 na FACEIT. A ligação usa o início de sessão oficial da FACEIT e nunca pedimos a sua palavra-passe.",
   "faceit.state.disconnected": "Não ligada",
   "faceit.state.connected": "Ligada",
   "faceit.state.syncing": "A sincronizar",

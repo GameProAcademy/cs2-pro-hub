@@ -28,6 +28,7 @@ import { msiEn } from "./msi/en";
 import { vgl7En } from "./vgl7/en";
 import { teamEn } from "./team/en";
 import { m3En } from "./m3/en";
+import { w8En } from "./w8/en";
 import { scoreEn } from "./score/en";
 import { profileEn } from "./profile/en";
 import { spatialEn } from "./spatial/en";
@@ -86,6 +87,7 @@ export const en: Dictionary = {
   ...vgl7En,
   ...teamEn,
   ...m3En,
+  ...w8En,
   ...scoreEn,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 PRO INSIGHTS",
@@ -1059,7 +1061,7 @@ export const en: Dictionary = {
   "faceit.title": "FACEIT account",
   "faceit.subtitle": "Official OAuth connection",
   "faceit.notice":
-    "Connect your FACEIT account to import your CS2 matches. We never ask for your password. If you want, we will import the ready-made data of your matches automatically.",
+    "Connecting your FACEIT is the first step: it confirms the account is yours and lets CS2 PRO find your CS2 matches on FACEIT. It uses FACEIT's official login and we never ask for your password.",
   "faceit.state.disconnected": "Not connected",
   "faceit.state.connected": "Connected",
   "faceit.state.syncing": "Syncing",
