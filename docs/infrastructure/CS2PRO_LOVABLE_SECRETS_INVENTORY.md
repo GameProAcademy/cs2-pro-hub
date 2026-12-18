@@ -61,3 +61,13 @@ Condições do dono para apagar os 27 e despublicar `gameprohub.lovable.app`:
 | Upload e processamento                           | OK          | job `92fe3404…` (de_mirage, 30 rounds) processado pelo parser novo                                       |
 | Resultados analíticos e RAW                      | OK          | `match_metrics`/`match_features` e 99 objetos RAW no R2                                                  |
 | Nenhum serviço de produção dependendo do Lovable | OK          | DNS sem registros Lovable; Auth só `gamepro.network`; crons no `cs2pro`; parser e e-mail fora do Lovable |
+
+## Execução 18/12/2026 05:15 UTC
+
+- Steam provado no ambiente novo (dono, conta real de teste): tentativa com realm `https://gamepro.network`, callback
+  `received` → `success`, tentativa `consumed`, 0 falhas. Todas as 8 condições do dono ficaram OK.
+- Removidos do Lovable pela interface, um a um com confirmação: **26** dos 27. `LOVABLE_CRON_SECRET` tem "Delete"
+  desabilitado pela plataforma (gerenciado pelo Lovable, como `GITHUB_API_KEY` e `LOVABLE_API_KEY`); a produção não o usa
+  (as tarefas agendadas autenticam pelo banco `cs2pro`). Restam no Lovable só esses 3 segredos gerenciados.
+- `gameprohub.lovable.app` despublicado (responde "Project not found"); "Pause Cloud resources" **não** marcado, o banco
+  antigo do Lovable continua intacto como fonte de backup. `gamepro.network` segue servido pelo Worker `cs2pro-web`.
