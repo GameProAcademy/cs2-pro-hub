@@ -258,7 +258,7 @@ export const m3Es = {
     "Por seguridad, el botón del e-mail funciona una sola vez, vale por 7 días y deja de valer cuando entras de otra forma. Entra con tu e-mail y contraseña.",
   "m3.emailLink.blocked.title": "Esta cuenta está desactivada",
   "m3.emailLink.blocked.body":
-    "No es posible entrar mientras el equipo GamePro mantenga la cuenta desactivada. Escribe a support@gamepro.academy.",
+    "No es posible entrar mientras el equipo GamePro mantenga la cuenta desactivada. Escribe a support@gamepro.network.",
   "m3.emailLink.toLogin": "Ir al inicio de sesión",
   "m3.unsubscribe.title": "Dejar de recibir recordatorios",
   "m3.unsubscribe.body":

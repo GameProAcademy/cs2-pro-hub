@@ -1,7 +1,7 @@
 /**
  * Public support form (/account-support), linked from the "account deactivated by the GamePro
  * team" e-mail (2026-12-10): the person cannot sign in, so the in-app support page is out of
- * reach. Name + e-mail + message go to support@gamepro.academy.
+ * reach. Name + e-mail + message go to support@gamepro.network.
  *
  * Abuse controls: strict lengths, a hidden honeypot field, limits per network address (salted
  * hash, never the address itself), per e-mail and global (SQL `public_support_message_record`).
@@ -11,7 +11,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-export const SUPPORT_INBOX = "support@gamepro.academy";
+export const SUPPORT_INBOX = "support@gamepro.network";
 
 export const accountSupportInput = z
   .object({

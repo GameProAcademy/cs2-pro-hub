@@ -20,7 +20,7 @@ export const Route = createFileRoute("/extension-privacy")({
 });
 
 const UPDATED = "2026-12-18";
-const CONTACT = "support@gamepro.academy";
+const CONTACT = "support@gamepro.network";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

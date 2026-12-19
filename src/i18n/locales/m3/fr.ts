@@ -262,7 +262,7 @@ export const m3Fr = {
     "Pour ta sécurité, le bouton de l'e-mail ne fonctionne qu'une fois, reste valable 7 jours et cesse de fonctionner dès que tu te connectes autrement. Connecte-toi avec ton e-mail et ton mot de passe.",
   "m3.emailLink.blocked.title": "Ce compte est désactivé",
   "m3.emailLink.blocked.body":
-    "La connexion est impossible tant que l'équipe GamePro garde le compte désactivé. Écris à support@gamepro.academy.",
+    "La connexion est impossible tant que l'équipe GamePro garde le compte désactivé. Écris à support@gamepro.network.",
   "m3.emailLink.toLogin": "Aller à la connexion",
   "m3.unsubscribe.title": "Ne plus recevoir les rappels",
   "m3.unsubscribe.body":

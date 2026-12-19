@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 /** R-25: no personal e-mail address in the repository (tests use example.com / .invalid). */
 const ALLOWED_DOMAINS =
-  /@(example\.(com|org|net)|[a-z0-9.-]+\.(invalid|example|test)|gamepro\.academy|gamepro\.gg|anthropic\.com|users\.noreply\.github\.com|lovable\.dev)$/i;
+  /@(example\.(com|org|net)|[a-z0-9.-]+\.(invalid|example|test)|gamepro\.academy|gamepro\.gg|gamepro\.network|anthropic\.com|users\.noreply\.github\.com|lovable\.dev)$/i;
 const PLACEHOLDERS = /^(you|seu|o\.seu|tu|vous|name|nome|user|usuario)@email\.com$/i;
 
 describe("R-25: repository e-mail addresses", () => {

@@ -233,7 +233,7 @@ export const privacyEn: LegalDoc = {
       h: "27. How to exercise your privacy rights",
       p: [
         "Many choices can be made directly in the app: editing your profile, turning the public profile on or off, turning news e-mails on or off and deleting Coach conversations.",
-        "For other requests, use the form on the CS2 PRO Tutorial and Support page or write to support@gamepro.academy from your account's e-mail address. We may ask for additional information to confirm your identity before handling a request. We answer within the legal deadlines.",
+        "For other requests, use the form on the CS2 PRO Tutorial and Support page or write to support@gamepro.network from your account's e-mail address. We may ask for additional information to confirm your identity before handling a request. We answer within the legal deadlines.",
       ],
     },
     {

@@ -128,7 +128,7 @@ Usa só funções que já existiam: nenhuma consulta nova e nenhuma escrita.
 - **Chrome em `gamepro.network/admin`** (sessão Master Admin existente; nenhum dado alterado):
   - **Shell:** 6 grupos e 13 itens; selo "Produção"; breadcrumbs; sidebar recolhida e expandida; drawer no celular.
   - **Command Center:**
-    - situação "Todos os serviços verificados": worker `HTTP 200 · demoparser2@0.42.2`, fila 0/0, e-mail `support@gamepro.academy`;
+    - situação "Todos os serviços verificados": worker `HTTP 200 · demoparser2@0.42.2`, fila 0/0, e-mail `support@gamepro.network`;
     - usuários 4 / 3 / 0 / 0 / 1;
     - jobs: 31 processados, 18 falhas, 63,3% de 49 finalizados;
     - faixa de 50 jobs, falhas recentes com código, últimos acessos e eventos do audit;
