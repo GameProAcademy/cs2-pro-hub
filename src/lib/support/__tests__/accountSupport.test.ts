@@ -17,7 +17,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("support form", () => {
   it("accepts a normal message and goes to the support inbox", () => {
-    expect(SUPPORT_INBOX).toBe("support@gamepro.academy");
+    expect(SUPPORT_INBOX).toBe("support@gamepro.network");
     expect(
       accountSupportInput.parse({
         name: "Ana",
@@ -71,7 +71,7 @@ describe("support form", () => {
       'type="submit"',
     ])
       expect(page).toContain(id);
-    expect(page).not.toContain("support@gamepro.academy");
+    expect(page).not.toContain("support@gamepro.network");
   });
 });
 

@@ -17,7 +17,7 @@ import {
 } from "@/lib/email/accountNotices.templates";
 
 export const APP_URL = "https://gamepro.network";
-export const SUPPORT_EMAIL = "support@gamepro.academy";
+export const SUPPORT_EMAIL = "support@gamepro.network";
 
 export type EmailLinkPurpose = "autologin" | "unsubscribe";
 

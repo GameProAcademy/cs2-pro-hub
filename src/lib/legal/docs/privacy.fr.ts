@@ -233,7 +233,7 @@ export const privacyFr: LegalDoc = {
       h: "27. Comment exercer tes droits en matière de confidentialité",
       p: [
         "De nombreux choix peuvent être faits directement dans l'application : modifier ton profil, activer ou désactiver le profil public, activer ou désactiver les nouveautés par e-mail et supprimer les conversations avec le Coach.",
-        "Pour les autres demandes, utilise le formulaire de la page Tutoriel et support de CS2 PRO ou écris à support@gamepro.academy depuis l'adresse e-mail de ton compte. Nous pouvons te demander des informations complémentaires pour confirmer ton identité avant de traiter une demande. Nous répondons dans les délais légaux.",
+        "Pour les autres demandes, utilise le formulaire de la page Tutoriel et support de CS2 PRO ou écris à support@gamepro.network depuis l'adresse e-mail de ton compte. Nous pouvons te demander des informations complémentaires pour confirmer ton identité avant de traiter une demande. Nous répondons dans les délais légaux.",
       ],
     },
     {
