@@ -1,15 +1,15 @@
 import type { LegalDoc } from "../legalTypes";
 
-/** Privacy Policy — en (version 2026-12-10). Describes only what CS2 PRO does today. */
+/** Privacy Policy — en (version 2026-12-19). Describes only what CS2 INSIGHTS does today. */
 export const privacyEn: LegalDoc = {
   title: "Privacy Policy",
   intro:
-    "This Privacy Policy explains, in detail and transparently, how CS2 PRO handles the information of the people who use the platform: which data is processed, what it is used for, how it is processed, with whom it may be shared, how long it is kept and how you can exercise your rights. It was written to reflect how the service actually works and follows the European Union General Data Protection Regulation (GDPR) and, for users in Brazil, the Brazilian General Data Protection Law (LGPD, Law No. 13,709/2018).",
+    "This Privacy Policy explains, in detail and transparently, how CS2 INSIGHTS handles the information of the people who use the platform: which data is processed, what it is used for, how it is processed, with whom it may be shared, how long it is kept and how you can exercise your rights. It was written to reflect how the service actually works and follows the European Union General Data Protection Regulation (GDPR) and, for users in Brazil, the Brazilian General Data Protection Law (LGPD, Law No. 13,709/2018).",
   sections: [
     {
       h: "1. Introduction and purpose of this policy",
       p: [
-        "CS2 PRO is a performance analysis platform for Counter-Strike 2 players and teams. To deliver analyses, statistics, training recommendations and team tools, we need to process some personal data. This policy exists so that you know exactly what happens to that data.",
+        "CS2 INSIGHTS is a performance analysis platform for Counter-Strike 2 players and teams. To deliver analyses, statistics, training recommendations and team tools, we need to process some personal data. This policy exists so that you know exactly what happens to that data.",
         "We aim to process only what each purpose requires, to keep data secure and to give you control over your information. Whenever processing depends on your consent, you can withdraw it at any time without affecting your use of the rest of the service.",
         "If any part of this policy is unclear, we recommend contacting us through the channels listed in section 27 before continuing to use the service.",
       ],
@@ -17,8 +17,9 @@ export const privacyEn: LegalDoc = {
     {
       h: "2. Identification of the service and scope",
       p: [
-        "This policy applies to the CS2 PRO web application available at gamepro.network, to the e-mails sent by the service and to the CS2 PRO — Match Importer browser extension. It also applies to the public pages you choose to enable, such as the public player profile and the public team profile.",
-        "It does not apply to third-party websites and services, even when reached from CS2 PRO, such as Steam, FACEIT, Gamers Club or course websites. Those services have their own policies, which we recommend you read.",
+        "This policy applies to the CS2 INSIGHTS web application available at gamepro.network, to the e-mails sent by the service and to the CS2 INSIGHTS — Match Importer browser extension. It also applies to the public pages you choose to enable, such as the public player profile and the public team profile.",
+        "It does not apply to third-party websites and services, even when reached from CS2 INSIGHTS, such as Steam, FACEIT, Gamers Club or course websites. Those services have their own policies, which we recommend you read.",
+        "This policy also applies to GamePro Academy (gamepro.academy), GamePro's courses and training platform, and to HUB ID, the global identity of the GamePro ecosystem (id.gamepro.gg), as described in sections 31 and 32.",
       ],
     },
     {
@@ -56,7 +57,7 @@ export const privacyEn: LegalDoc = {
     {
       h: "6. Counter-Strike 2 match data",
       p: [
-        "The core of CS2 PRO is match analysis. When you upload or import a match, we process the data contained in the recording, such as map, score, rounds, combat events, positions, utility and equipment.",
+        "The core of CS2 INSIGHTS is match analysis. When you upload or import a match, we process the data contained in the recording, such as map, score, rounds, combat events, positions, utility and equipment.",
         "A match involves other players. The recording contains the nicknames and Steam identifiers (SteamID) of all participants. This data is used only to rebuild the match and to identify which player is you; we do not build profiles of third parties from matches uploaded by someone else.",
         "Identifying the player in a match relies on the verified SteamID of your account, never on the nickname alone.",
       ],
@@ -64,7 +65,7 @@ export const privacyEn: LegalDoc = {
     {
       h: "7. Demo files (.dem) uploaded by users",
       p: [
-        "Demo files are uploaded by you, directly on the upload page or through the Match Importer extension, which only transfers files of your own matches into CS2 PRO's normal upload flow.",
+        "Demo files are uploaded by you, directly on the upload page or through the Match Importer extension, which only transfers files of your own matches into CS2 INSIGHTS's normal upload flow.",
         "Before processing, the file is validated (format, size and Counter-Strike 2 demo header) and identified by a SHA-256 fingerprint, which avoids duplicates. Files are kept in private storage and processed by a dedicated demo-reading service.",
         "Upload only recordings you are entitled to use. Compressed files are decompressed only for reading and within size limits.",
       ],
@@ -72,7 +73,7 @@ export const privacyEn: LegalDoc = {
     {
       h: "8. Data derived from match analyses",
       p: [
-        "From the processed matches, CS2 PRO computes derived data: per-match and per-period statistics, trends, strengths and areas to improve, training recommendations and comparisons with your own previous matches.",
+        "From the processed matches, CS2 INSIGHTS computes derived data: per-match and per-period statistics, trends, strengths and areas to improve, training recommendations and comparisons with your own previous matches.",
         "This derived data is linked to your account and is only visible to other people when you enable the public profile or when it is part of team features you take part in.",
       ],
     },
@@ -104,9 +105,9 @@ export const privacyEn: LegalDoc = {
     {
       h: "12. How the Match Importer Chrome extension works",
       p: [
-        "The CS2 PRO — Match Importer extension is optional. It helps bring demos of your matches from Steam, Gamers Club and FACEIT into CS2 PRO, always following an action of yours.",
-        "• It does not read passwords, does not store cookies and does not send session tokens to CS2 PRO.",
-        "• It works only on the addresses each platform requires and on CS2 PRO itself.",
+        "The CS2 INSIGHTS — Match Importer extension is optional. It helps bring demos of your matches from Steam, Gamers Club and FACEIT into CS2 INSIGHTS, always following an action of yours.",
+        "• It does not read passwords, does not store cookies and does not send session tokens to CS2 INSIGHTS.",
+        "• It works only on the addresses each platform requires and on CS2 INSIGHTS itself.",
         "• FACEIT download offers are kept only in the browser's session memory, for up to 15 minutes.",
         "• Files follow the same upload flow as the upload page, with the same validations.",
         "The extension's specific policy is available at gamepro.network/extension-privacy.",
@@ -129,7 +130,7 @@ export const privacyEn: LegalDoc = {
     {
       h: "15. Infrastructure, storage and processing",
       p: [
-        "CS2 PRO runs on infrastructure providers that process data on our behalf:",
+        "CS2 INSIGHTS runs on infrastructure providers that process data on our behalf:",
         "• Lovable Cloud: application hosting, database, authentication and file storage;",
         "• Cloudflare: delivery network and application runtime;",
         "• Railway: dedicated demo-reading service;",
@@ -163,7 +164,7 @@ export const privacyEn: LegalDoc = {
       h: "19. E-mail communications",
       p: [
         "We send service e-mails that the account needs to work, such as sign-up confirmation, password reset, inactivity notices, account notices and team notifications. These e-mails are part of the service and do not depend on marketing consent.",
-        "News e-mails, training tips and CS2 PRO information are sent only to those who turned this option on (section 21).",
+        "News e-mails, training tips and CS2 INSIGHTS information are sent only to those who turned this option on (section 21).",
       ],
     },
     {
@@ -233,13 +234,13 @@ export const privacyEn: LegalDoc = {
       h: "27. How to exercise your privacy rights",
       p: [
         "Many choices can be made directly in the app: editing your profile, turning the public profile on or off, turning news e-mails on or off and deleting Coach conversations.",
-        "For other requests, use the form on the CS2 PRO Tutorial and Support page or write to support@gamepro.network from your account's e-mail address. We may ask for additional information to confirm your identity before handling a request. We answer within the legal deadlines.",
+        "For other requests, use the form on the CS2 INSIGHTS Tutorial and Support page or write to support@gamepro.network from your account's e-mail address. We may ask for additional information to confirm your identity before handling a request. We answer within the legal deadlines.",
       ],
     },
     {
       h: "28. Protection of minors",
       p: [
-        "CS2 PRO is intended for people aged at least 13. Between 13 and 18, use depends on the consent and supervision of parents or legal guardians.",
+        "CS2 INSIGHTS is intended for people aged at least 13. Between 13 and 18, use depends on the consent and supervision of parents or legal guardians.",
         "If we learn that an account belongs to a child below the minimum age, or that a minor uses the service without the required consent, we may suspend the account and delete the corresponding data.",
       ],
     },
@@ -252,8 +253,41 @@ export const privacyEn: LegalDoc = {
     {
       h: "30. Final provisions",
       p: [
-        "This policy should be read together with the Terms of Use. The versions of this policy in the five CS2 PRO languages have the same content.",
+        "This policy should be read together with the Terms of Use. The versions of this policy in the five CS2 INSIGHTS languages have the same content.",
         "If any provision of this policy is held invalid, the remaining provisions stay in force.",
+      ],
+    },
+    {
+      h: "31. GamePro Academy: data processed",
+      p: [
+        "GamePro Academy (gamepro.academy), the courses and training platform of the GamePro ecosystem, also follows this policy. It runs on its own infrastructure, with a database separate from CS2 INSIGHTS.",
+        "The Academy may process:",
+        "• account and registration data, such as name, e-mail address, preferred language and, when provided, country;",
+        "• access and security data, such as sessions, sign-in records, e-mail confirmations and verifications;",
+        "• study progress: courses and lessons started and completed, the point where you stopped and access dates;",
+        "• platform preferences and messages sent to support.",
+        "Purposes. We use this data to create and protect your account, unlock the courses you have access to, save and show your progress on any device, suggest your next lesson, send transactional e-mails (such as sign-up confirmation and password reset), provide support, prevent abuse and improve courses based on aggregated usage statistics.",
+        "Videos. Video lessons may be shown through third-party players, such as Dailymotion. When a video loads or plays, the provider may receive technical data from your device (such as IP address, browser and playback data) and use cookies or similar technologies, under its own privacy policy.",
+        "Kept apart from CS2 INSIGHTS. Academy progress and activity do not feed the CS2 PRO Score, the Player DNA, the metrics or the AI Coach context of CS2 INSIGHTS. Likewise, your CS2 INSIGHTS demos, statistics and analyses are not shared with the Academy; CS2 INSIGHTS may only recommend lessons and link to them.",
+        "Retention and deletion. Academy data is kept while your account exists. When the account is deleted, registration data and progress are erased or anonymized, except what must be kept for legal obligations, security or the defense of rights, for as long as necessary. Backups are replaced in regular cycles.",
+        "The rights described in sections 26 and 27 apply equally to Academy data and can be exercised through the same channels.",
+      ],
+    },
+    {
+      h: "32. HUB ID: the global GamePro identity",
+      p: [
+        "HUB ID is the single account of the GamePro ecosystem, managed at id.gamepro.gg and used to sign in to GamePro products — such as CS2 INSIGHTS, GamePro Academy and the Lobby — as each product adopts it. This section explains which data HUB ID processes and how it moves between products.",
+        "HUB ID may process:",
+        "• identification data: name, e-mail address, 6-character GamePro identifier, country and language;",
+        "• authentication and security data: password (stored only in hashed form, never in readable text), two-step verification factors, passkeys, sessions, devices and sign-in records with date, time and IP address;",
+        "• access data: products and features enabled for your account, roles and permissions;",
+        "• plan and subscription data, where applicable: subscribed product, status, period and billing history.",
+        "Purposes. We process this data to provide single sign-on, verify your identity, protect the account from unauthorized access and fraud, control access to each product, keep security and audit records, manage plans and subscriptions and meet legal obligations.",
+        "What each product receives. When you sign in to a product with HUB ID, the product receives only what it needs to identify you and apply permissions: the account identifier, name, e-mail address, language, country and that product's access permissions. Your password and verification factors are never sent to the products.",
+        "What does not move. Each product's own data stays in that product: CS2 INSIGHTS demos, statistics, analyses and AI Coach conversations are not sent to the Academy or to HUB ID, and Academy course progress is not sent to CS2 INSIGHTS. Accounts are never merged automatically just because they use the same e-mail address.",
+        "Payments. When there is a charge, card details are entered directly with the payment provider (Stripe), which processes them under its own privacy policy. GamePro receives only what it needs to manage the subscription, such as payment status, amounts, dates, card brand and last digits.",
+        "Retention. HUB ID data is kept while the account exists. Security and audit records may be kept longer, for as long as necessary to protect the account and the ecosystem, and billing data for the periods required by tax and accounting law. Deleting your HUB ID ends access to every product linked to it, and each product's data follows that product's deletion rules.",
+        "You can view and correct your data in the HUB ID dashboard and exercise the other rights described in sections 26 and 27 through the same channels.",
       ],
     },
   ],

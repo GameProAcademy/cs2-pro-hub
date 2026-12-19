@@ -96,7 +96,9 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:py-14">
         <main className="min-w-0" lang={loc}>
           <div className="max-w-[72ch] space-y-5">
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">CS2 PRO</p>
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">
+              CS2 INSIGHTS
+            </p>
             <h1 className="font-display text-3xl font-bold uppercase tracking-tight text-foreground sm:text-4xl">
               {content.title}
             </h1>

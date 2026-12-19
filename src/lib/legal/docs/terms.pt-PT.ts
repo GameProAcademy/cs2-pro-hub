@@ -1,16 +1,17 @@
 import type { LegalDoc } from "../legalTypes";
 
-/** Termos de Uso — pt-PT (versão 2026-12-10). Reflete o funcionamento atual do CS2 PRO. */
+/** Termos de Uso — pt-PT (versão 2026-12-19). Reflete o funcionamento atual do CS2 INSIGHTS. */
 export const termsPtPT: LegalDoc = {
   title: "Termos de Utilização",
   intro:
-    "Estes Termos de Utilização regem o acesso e a utilização do CS2 PRO, plataforma de análise de desempenho para jogadores e equipas de Counter-Strike 2 disponível em gamepro.network, incluindo os seus e-mails, páginas públicas e a extensão de navegador CS2 PRO — Match Importer. Leia-os com atenção: eles explicam o que o serviço oferece, quais são as suas responsabilidades e as nossas, e as regras que tornam a plataforma segura e justa para todos.",
+    "Estes Termos de Utilização regem o acesso e a utilização do CS2 INSIGHTS, plataforma de análise de desempenho para jogadores e equipas de Counter-Strike 2 disponível em gamepro.network, incluindo os seus e-mails, páginas públicas e a extensão de navegador CS2 INSIGHTS — Match Importer. Leia-os com atenção: eles explicam o que o serviço oferece, quais são as suas responsabilidades e as nossas, e as regras que tornam a plataforma segura e justa para todos.",
   sections: [
     {
       h: "1. Introdução",
       p: [
-        "O CS2 PRO ajuda jogadores e equipas a entender o próprio jogo. A partir de gravações de partidas (demos) enviadas ou importadas pelos utilizadores, a plataforma calcula estatísticas, indicadores de desempenho e recomendações de treino, e oferece um treinador por inteligência artificial e ferramentas de organização de equipas.",
-        "Estes Termos formam um acordo entre e o CS2 PRO. Eles se complementam com a Política de Privacidade, que explica como os dados pessoais são tratados.",
+        "O CS2 INSIGHTS ajuda jogadores e equipas a entender o próprio jogo. A partir de gravações de partidas (demos) enviadas ou importadas pelos utilizadores, a plataforma calcula estatísticas, indicadores de desempenho e recomendações de treino, e oferece um treinador por inteligência artificial e ferramentas de organização de equipas.",
+        "Estes Termos formam um acordo entre si e o CS2 INSIGHTS. Eles se complementam com a Política de Privacidade, que explica como os dados pessoais são tratados.",
+        "Estes Termos aplicam-se também à GamePro Academy (gamepro.academy), a plataforma de cursos e formações da GamePro, e ao HUB ID, a identidade global e única do ecossistema GamePro, nos termos das secções 41 a 43.",
       ],
     },
     {
@@ -23,18 +24,18 @@ export const termsPtPT: LegalDoc = {
     {
       h: "3. Definições",
       p: [
-        "• Plataforma ou serviço: o CS2 PRO, incluindo a aplicação web, os e-mails, as páginas públicas e a extensão Match Importer.",
+        "• Plataforma ou serviço: o CS2 INSIGHTS, incluindo a aplicação web, os e-mails, as páginas públicas e a extensão Match Importer.",
         "• Utilizador ou : a pessoa que cria uma conta ou utiliza o serviço.",
         "• Demo: ficheiro de gravação de uma partida de Counter-Strike 2 (formato .dem, eventualmente comprimido).",
         "• Análise: o conjunto de estatísticas, indicadores e recomendações gerado a partir de demos.",
-        "• Equipa: grupo de utilizadores organizado na funcionalidade de equipas do CS2 PRO.",
+        "• Equipa: grupo de utilizadores organizado na funcionalidade de equipas do CS2 INSIGHTS.",
         "• Contas externas: contas suas em serviços de terceiros, como Steam, FACEIT e Gamers Club.",
       ],
     },
     {
       h: "4. Elegibilidade para utilização",
       p: [
-        "Para usar o CS2 PRO é preciso ter pelo menos 13 anos. Quem tem entre 13 e 18 anos só pode usar o serviço com o consentimento e a supervisão dos pais ou responsáveis legais, que respondem pelo uso.",
+        "Para usar o CS2 INSIGHTS é preciso ter pelo menos 13 anos. Quem tem entre 13 e 18 anos só pode usar o serviço com o consentimento e a supervisão dos pais ou responsáveis legais, que respondem pelo uso.",
         "O utilizador declara que as informações fornecidas no registo são verdadeiras e que não está impedido de utilizar o serviço pela legislação aplicável.",
       ],
     },
@@ -49,7 +50,7 @@ export const termsPtPT: LegalDoc = {
       h: "6. Responsabilidade pelas credenciais",
       p: [
         "O utilizador é responsável por manter a confidencialidade da sua palavra-passe e pelas atividades realizadas na sua conta. Não partilhe as suas credenciais e não utilize a mesma palavra-passe de outros serviços.",
-        "O CS2 PRO nunca pede a sua palavra-passe da Steam, da FACEIT ou da Gamers Club, e a extensão Match Importer não lê nem armazena palavras-passe.",
+        "O CS2 INSIGHTS nunca pede a sua palavra-passe da Steam, da FACEIT ou da Gamers Club, e a extensão Match Importer não lê nem armazena palavras-passe.",
       ],
     },
     {
@@ -60,9 +61,9 @@ export const termsPtPT: LegalDoc = {
       ],
     },
     {
-      h: "8. Descrição dos serviços CS2 PRO",
+      h: "8. Descrição dos serviços CS2 INSIGHTS",
       p: [
-        "O CS2 PRO oferece, entre outras funcionalidades:",
+        "O CS2 INSIGHTS oferece, entre outras funcionalidades:",
         "• envio e importação de demos das suas partidas;",
         "• estatísticas por partida e por período, mapas de calor e análises de rondas e duelos;",
         "• indicadores de desempenho, como o CS2 PRO Score, o Player DNA e o Arsenal;",
@@ -128,7 +129,7 @@ export const termsPtPT: LegalDoc = {
     {
       h: "17. Integrações externas",
       p: [
-        "O CS2 PRO pode integrar-se a serviços de terceiros para identificar a sua conta de jogo e importar as suas partidas. O CS2 PRO não controla esses serviços, não é afiliado a eles e não responde pela disponibilidade, pelas regras ou pelas alterações que eles fizerem.",
+        "O CS2 INSIGHTS pode integrar-se a serviços de terceiros para identificar a sua conta de jogo e importar as suas partidas. O CS2 INSIGHTS não controla esses serviços, não é afiliado a eles e não responde pela disponibilidade, pelas regras ou pelas alterações que eles fizerem.",
         "Ao usar uma integração, também está sujeito aos termos do serviço de terceiro correspondente.",
       ],
     },
@@ -141,47 +142,47 @@ export const termsPtPT: LegalDoc = {
     {
       h: "19. FACEIT",
       p: [
-        "O login FACEIT e a importação de demos da FACEIT pela extensão só utilizam o que mesmo autoriza ou baixa no site da FACEIT. O CS2 PRO não usa APIs privadas da FACEIT, não automatiza logins e não contorna mecanismos de proteção do site.",
+        "O login FACEIT e a importação de demos da FACEIT pela extensão só utilizam o que mesmo autoriza ou baixa no site da FACEIT. O CS2 INSIGHTS não usa APIs privadas da FACEIT, não automatiza logins e não contorna mecanismos de proteção do site.",
       ],
     },
     {
       h: "20. Gamers Club",
       p: [
-        "A importação de partidas da Gamers Club acontece dentro da sua sessão no site, por meio da extensão, e só é concluída quando a identidade da conta corresponde à sua. O CS2 PRO não contorna proteções do site nem acede a dados de outros jogadores.",
+        "A importação de partidas da Gamers Club acontece dentro da sua sessão no site, por meio da extensão, e só é concluída quando a identidade da conta corresponde à sua. O CS2 INSIGHTS não contorna proteções do site nem acede a dados de outros jogadores.",
       ],
     },
     {
       h: "21. Extensão Match Importer",
       p: [
-        "A extensão CS2 PRO — Match Importer é opcional e gratuita. Ela funciona apenas nos endereços necessários, sempre a partir de uma ação sua, e envia os ficheiros pelo mesmo fluxo da página de envio. Ela não lê palavras-passe, não guarda cookies e não envia tokens de sessão.",
-        "O utilizador é responsável por instalar a extensão apenas a partir das fontes oficiais indicadas pelo CS2 PRO.",
+        "A extensão CS2 INSIGHTS — Match Importer é opcional e gratuita. Ela funciona apenas nos endereços necessários, sempre a partir de uma ação sua, e envia os ficheiros pelo mesmo fluxo da página de envio. Ela não lê palavras-passe, não guarda cookies e não envia tokens de sessão.",
+        "O utilizador é responsável por instalar a extensão apenas a partir das fontes oficiais indicadas pelo CS2 INSIGHTS.",
       ],
     },
     {
       h: "22. Propriedade intelectual",
       p: [
-        "O software, o design, os textos, as marcas e os demais elementos do CS2 PRO são protegidos por direitos de propriedade intelectual. Estes Termos não transferem a si nenhum direito sobre eles, exceto o direito pessoal e não exclusivo de usar o serviço conforme estes Termos.",
-        "Counter-Strike, Steam, FACEIT e Gamers Club são marcas dos respetivos titulares. O CS2 PRO não é afiliado, patrocinado ou aprovado por eles.",
+        "O software, o design, os textos, as marcas e os demais elementos do CS2 INSIGHTS são protegidos por direitos de propriedade intelectual. Estes Termos não transferem a si nenhum direito sobre eles, exceto o direito pessoal e não exclusivo de usar o serviço conforme estes Termos.",
+        "Counter-Strike, Steam, FACEIT e Gamers Club são marcas dos respetivos titulares. O CS2 INSIGHTS não é afiliado, patrocinado ou aprovado por eles.",
       ],
     },
     {
       h: "23. Conteúdos enviados pelos utilizadores",
       p: [
-        "O utilizador continua titular dos conteúdos que envia, como demos, mensagens, descrições de equipa, comentários e imagens. O utilizador é responsável por esses conteúdos e garante que tem o direito de utilizá-los e de enviá-los ao CS2 PRO.",
+        "O utilizador continua titular dos conteúdos que envia, como demos, mensagens, descrições de equipa, comentários e imagens. O utilizador é responsável por esses conteúdos e garante que tem o direito de utilizá-los e de enviá-los ao CS2 INSIGHTS.",
         "Não envie conteúdos ilegais, ofensivos, discriminatórios, que violem direitos de terceiros ou que contenham dados pessoais de outras pessoas sem base legal.",
       ],
     },
     {
       h: "24. Licença necessária para processar ficheiros enviados",
       p: [
-        "Para prestar o serviço, concede ao CS2 PRO uma licença não exclusiva, gratuita e limitada para armazenar, copiar, processar e exibir os conteúdos que enviar, apenas na medida necessária para gerar as análises, apresentá-las a si e, quando ativar, às pessoas que acedem a as suas páginas públicas ou o sua equipa.",
+        "Para prestar o serviço, concede ao CS2 INSIGHTS uma licença não exclusiva, gratuita e limitada para armazenar, copiar, processar e exibir os conteúdos que enviar, apenas na medida necessária para gerar as análises, apresentá-las a si e, quando ativar, às pessoas que acedem a as suas páginas públicas ou o sua equipa.",
         "Essa licença termina quando os conteúdos são apagados, ressalvadas as cópias que precisem ser mantidas por obrigação legal ou pelos motivos de integridade descritos na Política de Privacidade.",
       ],
     },
     {
       h: "25. Condutas proibidas",
       p: [
-        "Ao usar o CS2 PRO, não pode:",
+        "Ao usar o CS2 INSIGHTS, não pode:",
         "• usar o serviço para desenvolver, testar ou divulgar batotas (cheats) ou para prejudicar outros jogadores;",
         "• fingir ser outra pessoa ou associar contas de jogo que não são suas;",
         "• enviar ficheiros maliciosos ou que não sejam demos legítimas;",
@@ -210,7 +211,7 @@ export const termsPtPT: LegalDoc = {
     {
       h: "29. Assinaturas e pagamentos, quando aplicáveis",
       p: [
-        "Atualmente o CS2 PRO não cobra pelo uso das funcionalidades descritas nestes Termos e não processa pagamentos. Se forem criados planos pagos no futuro, as condições de preço, cobrança, cancelamento e reembolso serão apresentadas de forma clara antes de qualquer contratação e dependerão da sua aceitação expressa.",
+        "Atualmente o CS2 INSIGHTS não cobra pelo uso das funcionalidades descritas nestes Termos e não processa pagamentos. Se forem criados planos pagos no futuro, as condições de preço, cobrança, cancelamento e reembolso serão apresentadas de forma clara antes de qualquer contratação e dependerão da sua aceitação expressa.",
       ],
     },
     {
@@ -235,14 +236,14 @@ export const termsPtPT: LegalDoc = {
     {
       h: "33. Limitações de responsabilidade",
       p: [
-        "Na medida permitida pela lei aplicável, o CS2 PRO não responde por danos indiretos, lucros cessantes ou perda de oportunidades decorrentes do uso das análises, das recomendações ou do AI Coach, nem por indisponibilidades causadas por terceiros.",
+        "Na medida permitida pela lei aplicável, o CS2 INSIGHTS não responde por danos indiretos, lucros cessantes ou perda de oportunidades decorrentes do uso das análises, das recomendações ou do AI Coach, nem por indisponibilidades causadas por terceiros.",
         "Nada nestes Termos exclui ou limita responsabilidades que a lei não permite excluir ou limitar, nem os direitos que a legislação de defesa do consumidor garante a si.",
       ],
     },
     {
       h: "34. Serviços de terceiros",
       p: [
-        "O CS2 PRO pode conter links para serviços de terceiros, como sites de cursos, a Steam, a FACEIT e a Gamers Club. Esses serviços são independentes e regidos pelos próprios termos e políticas.",
+        "O CS2 INSIGHTS pode conter links para serviços de terceiros, como sites de cursos, a Steam, a FACEIT e a Gamers Club. Esses serviços são independentes e regidos pelos próprios termos e políticas.",
       ],
     },
     {
@@ -273,13 +274,48 @@ export const termsPtPT: LegalDoc = {
     {
       h: "39. Resolução de conflitos",
       p: [
-        "Antes de qualquer medida judicial, procure o suporte do CS2 PRO para tentarmos resolver a questão de forma amigável. Para litígios, fica eleito o foro da comarca de Lisboa, Portugal, sem prejuízo do direito do consumidor de recorrer ao foro do seu domicílio e aos meios de resolução alternativa de litígios previstos na lei.",
+        "Antes de qualquer medida judicial, procure o suporte do CS2 INSIGHTS para tentarmos resolver a questão de forma amigável. Para litígios, fica eleito o foro da comarca de Lisboa, Portugal, sem prejuízo do direito do consumidor de recorrer ao foro do seu domicílio e aos meios de resolução alternativa de litígios previstos na lei.",
       ],
     },
     {
       h: "40. Disposições finais",
       p: [
-        "Se alguma disposição destes Termos for considerada inválida, as demais continuam em vigor. A tolerância quanto ao descumprimento de alguma regra não significa renúncia ao direito de exigi-la. As versões destes Termos nos cinco idiomas do CS2 PRO têm o mesmo conteúdo.",
+        "Se alguma disposição destes Termos for considerada inválida, as demais continuam em vigor. A tolerância quanto ao descumprimento de alguma regra não significa renúncia ao direito de exigi-la. As versões destes Termos nos cinco idiomas do CS2 INSIGHTS têm o mesmo conteúdo.",
+      ],
+    },
+    {
+      h: "41. GamePro Academy",
+      p: [
+        "Estes Termos regem também a GamePro Academy, a plataforma de cursos e formações do ecossistema GamePro, disponível em gamepro.academy. Na Academy encontra cursos organizados em trilhas de aprendizagem, com aulas em vídeo, textos e materiais de apoio sobre Counter-Strike 2 e temas ligados ao jogo competitivo, nos idiomas da plataforma (português do Brasil, português europeu, inglês, espanhol e francês), conforme a disponibilidade de cada curso.",
+        "Acesso. Para aceder à Academy é necessária uma conta verificada. Os cursos publicados podem estar abertos a todas as contas verificadas ou reservados a determinados planos, subscrições, convites ou permissões concedidas pela equipa GamePro. As condições de acesso de cada curso são as que surgem na própria plataforma no momento do acesso e podem mudar ao longo do tempo.",
+        "Progresso. A Academy regista o seu progresso — aulas iniciadas e concluídas e o ponto em que parou — para que possa continuar onde estava em qualquer dispositivo. Esse progresso é um recurso de estudo: não altera as suas estatísticas, o CS2 PRO Score, o Player DNA nem qualquer análise de partidas do CS2 INSIGHTS.",
+        "Conteúdo dos cursos. Os cursos, aulas, vídeos, textos, imagens, exercícios e restantes materiais da Academy estão protegidos por direitos de propriedade intelectual da GamePro ou de quem os licenciou. O acesso concede-lhe uma licença pessoal, limitada, não exclusiva, intransmissível e revogável para ver e estudar o conteúdo dentro da plataforma, para fins pessoais e não comerciais.",
+        "Sem autorização prévia por escrito, é proibido: copiar, descarregar, gravar o ecrã, transmitir, revender, publicar ou redistribuir os conteúdos, no todo ou em parte; criar cursos ou produtos derivados a partir deles; contornar mecanismos de controlo de acesso; e partilhar a sua conta para que outras pessoas vejam as aulas. O incumprimento pode levar à suspensão do acesso aos cursos e da conta.",
+        "Vídeos de terceiros. As aulas em vídeo podem ser apresentadas por leitores de terceiros, como o Dailymotion. Ao ver uma aula, o leitor do fornecedor é carregado na página, e a utilização desse leitor está também sujeita aos termos e à política de privacidade do fornecedor.",
+        "Natureza educativa. Os cursos têm caráter educativo e refletem a experiência e a opinião dos seus autores. Não garantimos resultados específicos, como subida de patente, nível, classificação ou desempenho em competições, nem que os conteúdos se mantenham atualizados depois de alterações ao jogo feitas pela Valve.",
+        "Disponibilidade dos cursos. Cursos, trilhas e aulas podem ser criados, atualizados, reorganizados, traduzidos, despublicados ou descontinuados a qualquer momento, nomeadamente para refletir alterações ao jogo, decisões editoriais ou direitos de licenciamento. Quando um curso for retirado, o progresso nele registado pode deixar de ser apresentado.",
+        "Conduta. Quando a Academy disponibilizar espaços de interação, como comentários ou dúvidas, aplicam-se as condutas proibidas destes Termos: não publique conteúdo ofensivo, discriminatório, ilegal, spam ou que viole direitos de terceiros.",
+      ],
+    },
+    {
+      h: "42. HUB ID — a identidade global GamePro",
+      p: [
+        "O HUB ID é a identidade global e única do ecossistema GamePro: uma só conta, com um único identificador, para aceder aos produtos da GamePro — como o CS2 INSIGHTS (análise de desempenho e Equipas, em gamepro.network), a GamePro Academy (cursos e formações, em gamepro.academy) e o Lobby (ponto de encontro da comunidade) — e aos produtos que surgirem depois. O HUB ID é gerido em id.gamepro.gg.",
+        "Implementação gradual. Os produtos passam a utilizar o HUB ID de forma gradual. Enquanto um produto não estiver integrado, o acesso a ele continua a fazer-se pelo início de sessão próprio do produto, e estes Termos valem igualmente para as duas formas de acesso. Contas existentes não são unidas apenas por terem o mesmo e-mail: a associação de uma conta existente ao HUB ID só acontece através de um processo seguro, com a sua confirmação.",
+        "Identificador. Cada HUB ID recebe um identificador GamePro de 6 caracteres, gerado aleatoriamente, que identifica a sua conta em todo o ecossistema. O identificador não é secreto e não substitui a palavra-passe: nunca serve para iniciar sessão, e ninguém da GamePro lhe pedirá a palavra-passe por causa dele.",
+        "Uma pessoa, uma conta. Cada pessoa deve manter um único HUB ID, pessoal e intransmissível, e responde pelas atividades realizadas com ele em todos os produtos onde for utilizado. Os dados de registo, como nome, e-mail, país e idioma, devem ser verdadeiros e mantidos atualizados.",
+        "Início de sessão único e segurança. Com o HUB ID inicia sessão uma vez e acede aos produtos que lhe estão disponíveis sem criar outra palavra-passe. Por isso, proteger o HUB ID protege todas as suas contas GamePro: use uma palavra-passe forte e exclusiva e ative a verificação em dois passos (por aplicação autenticadora, chave de acesso ou código por e-mail, conforme disponível). Se suspeitar de acesso indevido, altere a palavra-passe, termine as outras sessões e contacte o suporte.",
+        "Acesso por produto. Ter um HUB ID não garante acesso a todos os produtos ou funcionalidades. O acesso a cada produto pode depender de registo, verificação, plano, subscrição, convite, idade mínima ou decisão administrativa da GamePro, e pode ser concedido, limitado ou retirado por produto, sem necessariamente afetar os restantes.",
+        "Planos e pagamentos. Quando existirem planos pagos ou subscrições associados ao HUB ID, as condições de preço, período, renovação, cancelamento e reembolso serão apresentadas antes da contratação. Os pagamentos são processados por um prestador de pagamentos especializado (Stripe); a GamePro não guarda os dados completos do seu cartão.",
+        "Suspensão e encerramento. Violações destes Termos em qualquer produto podem levar a medidas no próprio produto ou no HUB ID como um todo, conforme a gravidade, incluindo a suspensão do início de sessão em todo o ecossistema. A eliminação do HUB ID encerra o acesso a todos os produtos a ele associados, respeitando os prazos de conservação da Política de Privacidade.",
+        "Separação dos dados de cada produto. O HUB ID partilha com os produtos apenas o necessário para o identificar e controlar o acesso. Os dados de cada produto — como demos, estatísticas e análises do CS2 INSIGHTS ou o progresso de cursos da Academy — ficam no próprio produto e não são utilizados por outro produto, salvo quando descrito na Política de Privacidade ou com a sua autorização.",
+      ],
+    },
+    {
+      h: "43. Aplicação destes Termos ao ecossistema GamePro",
+      p: [
+        "Estes Termos valem para o CS2 INSIGHTS, a GamePro Academy e o HUB ID. Quando um produto tiver regras específicas, estas serão apresentadas no próprio produto e prevalecem naquilo em que forem específicas; no restante, aplicam-se estes Termos.",
+        "As referências a “CS2 INSIGHTS”, “plataforma” ou “serviço” nas secções anteriores aplicam-se, com as devidas adaptações, também à GamePro Academy e ao HUB ID. O CS2 PRO Score mantém esse nome por ser o nome da métrica.",
       ],
     },
   ],
