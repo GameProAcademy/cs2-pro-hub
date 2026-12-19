@@ -13,6 +13,7 @@
 import { writeFileSync } from "node:fs";
 
 import { type Page, expect, test } from "@playwright/test";
+import { sessionSignIn } from "./gameproSession";
 
 const email = process.env["E2E_A_EMAIL"];
 const password = process.env["E2E_A_PASSWORD"];
@@ -42,13 +43,7 @@ const ROOM_TABS = ["summary", "rounds", "duels", "deaths", "utility", "map", "re
 const summary: Record<string, unknown> = { startedAt: new Date().toISOString() };
 
 async function login(page: Page) {
-  await page.goto("/login");
-  const form = page.locator('form[data-hydrated="true"]');
-  await form.waitFor({ state: "visible", timeout: 60_000 });
-  await form.locator('input[type="email"]').fill(email ?? "");
-  await form.locator('input[type="password"]').fill(password ?? "");
-  await form.locator('button[type="submit"]').click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 60_000 });
+  await sessionSignIn(page, { email, password });
 }
 
 async function audit(page: Page) {

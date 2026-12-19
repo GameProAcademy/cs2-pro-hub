@@ -112,7 +112,7 @@ describe("Privacy Policy and Terms of Use (2026-12-10)", () => {
     expect(read("src/components/layout/AuthLayout.tsx")).toContain("{legalLinks ? <LegalLinks");
     expect(read("src/routes/login.tsx")).toMatch(/<AuthLayout\s+legalLinks/);
     expect((read("src/routes/register.tsx").match(/<AuthLayout\s+legalLinks/g) ?? []).length).toBe(
-      2,
+      1,
     );
     for (const f of ["reset-password.tsx", "reactivate.tsx", "auth/faceit.tsx"])
       expect(read(`src/routes/${f}`)).not.toMatch(/legalLinks/);

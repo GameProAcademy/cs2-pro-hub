@@ -78,7 +78,7 @@ describe("optional MFA — client", () => {
 
   it("every sign-in path asks for the second step before the sign-in check", () => {
     for (const f of [
-      "src/routes/login.tsx",
+      "src/routes/auth/gamepro.tsx",
       "src/routes/auth/link.tsx",
       "src/routes/auth/faceit.tsx",
     ]) {
@@ -104,7 +104,7 @@ describe("optional MFA — client", () => {
     );
   });
 
-  it("legacy authenticator factors can only be removed with a current app code; password change keeps the session", () => {
+  it("legacy authenticator factors can only be removed with a current app code; the password lives at the GamePro ID", () => {
     const card = read("src/components/security/MfaCard.tsx");
     const proof = card.indexOf("await verifyTotp(f.id, value)");
     const unenroll = card.indexOf("supabase.auth.mfa.unenroll({ factorId: f.id })");
@@ -113,7 +113,8 @@ describe("optional MFA — client", () => {
     // No authenticator enrolment is offered any more.
     expect(card).not.toContain("mfa.enroll(");
     const pw = read("src/components/profile/PasswordCard.tsx");
-    expect(pw).toContain("verifyCurrentPassword(");
+    expect(pw).toContain('"/account/security"');
+    expect(pw).not.toContain("supabase.auth.updateUser(");
     expect(pw).not.toContain("supabase.auth.signInWithPassword(");
   });
 

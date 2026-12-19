@@ -36,7 +36,10 @@ describe("Missão 3 · F2 — bans", () => {
     const fns = read("src/lib/account/accountLifecycle.functions.ts");
     expect(fns).toContain('return { verdict: "blocked" };');
     expect(fns).not.toMatch(/email_hash|ip_hash|kind:/);
-    expect(read("src/routes/login.tsx")).toContain('setError(t("login.inactive"))');
+    // GamePro ID sign-in: a refused or inactive account goes back to /login with a generic message.
+    expect(read("src/routes/auth/gamepro.tsx")).toContain(
+      'if (next.kind === "inactive") return back("failed");',
+    );
     expect(fns).toContain("ban_duration: BAN_FOREVER");
   });
 });

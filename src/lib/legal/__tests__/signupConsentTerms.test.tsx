@@ -60,46 +60,11 @@ const CONSENT_KEY = (() => {
 const switchOn = (h: string) => /role="switch"[^>]*aria-checked="(true|false)"/.exec(h)?.[1];
 
 describe("/register — two independent boxes", () => {
-  it("both start checked", () => {
-    expect(REG).toContain("const [marketingOptIn, setMarketingOptIn] = useState(true);");
-    expect(REG).toContain("const [termsAccepted, setTermsAccepted] = useState(true);");
+  it("accounts are created at the GamePro ID: no local boxes, nothing pre-recorded here", () => {
+    // Owner decision 2026-12-19: the GamePro ID is the only way to create an account.
+    expect(REG).toContain("register: true");
+    expect(REG).not.toMatch(/marketing_opt_in|terms_accepted|signUp\(/);
   });
-
-  it("exact texts, separate and accessible", () => {
-    expect(tr("pt-BR", "m3.marketing.signupShort")).toBe("Receber as novidades por e-mail.");
-    expect(tr("pt-BR", "m3.legal.termsAgree")).toBe("Concordo com os Termos de Uso");
-    expect(REG).toContain("data-marketing-consent");
-    expect(REG).toContain("data-terms-consent");
-    expect(REG).toContain('aria-describedby="signup-marketing-text"');
-    expect(REG).toContain('aria-describedby="signup-terms-text"');
-    expect(REG).toContain('aria-required="true"');
-    // a visual separator between the two choices
-    expect(REG.indexOf("data-marketing-consent")).toBeLessThan(REG.indexOf("aria-hidden />"));
-    expect(REG.indexOf("aria-hidden />")).toBeLessThan(REG.indexOf("data-terms-consent"));
-  });
-
-  it("marketing can be unchecked and is never a condition; Terms are required", () => {
-    expect(REG).toContain("onChange={(e) => setMarketingOptIn(e.target.checked)}");
-    expect(REG).toContain(
-      'if (!termsAccepted) return setError(t("m3.legal.termsRequired" as TranslationKey));',
-    );
-    expect(REG).not.toMatch(/if \(!marketingOptIn\)/);
-    const pre = read("src/lib/account/accountLifecycle.functions.ts");
-    expect(pre).toContain("if (data.termsAccepted === false) return { ok: false };");
-  });
-
-  it("each decision travels on its own key with its own version", () => {
-    expect(REG).toMatch(
-      /\.\.\.\(marketingOptIn\s*\?\s*\{ marketing_opt_in: "true", marketing_consent_version: MARKETING_CONSENT_VERSION \}/,
-    );
-    expect(REG).toContain('terms_accepted: "true"');
-    expect(REG).toContain("terms_version: TERMS_VERSION");
-    expect(REG).toContain('terms_default_checked: "true"');
-    expect(TERMS_VERSION).toMatch(/^terms-\d{4}-\d{2}-\d{2}$/);
-    expect(MARKETING_CONSENT_VERSION).toBe("marketing-v2-2026-12-10");
-    expect(MARKETING_CONSENT_VERSION).toMatch(/^marketing-v[0-9]+-[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
-  });
-
   it("Terms acceptance is its own audited table (version + timestamp), never mixed with marketing", () => {
     expect(MIG).toContain("CREATE TABLE IF NOT EXISTS public.terms_acceptances");
     expect(MIG).toContain("accepted_at timestamptz NOT NULL DEFAULT now()");

@@ -32,7 +32,7 @@ function FaceitHandoverPage() {
     ran.current = true;
     const handover = parseFaceitHandover(window.location.hash);
     window.history.replaceState(null, "", window.location.pathname);
-    const fail = () => navigate({ to: "/login", search: { faceit: "failed" }, replace: true });
+    const fail = () => navigate({ to: "/login", search: { gameproId: "failed" }, replace: true });
     if (!handover) {
       fail();
       return;

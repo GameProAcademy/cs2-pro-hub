@@ -135,10 +135,13 @@ export const en: Dictionary = {
   "login.password": "Password",
   "login.submit": "Sign in",
   "login.forgot": "Forgot my password",
+  "login.gameproId.only": "One account and one password for every GamePro platform.",
+  "login.gameproId.failed": "Could not sign in with GamePro ID. Please try again.",
+  "login.gameproId.passwordHere":
+    "Your password is your GamePro ID password, the same on every GamePro platform. Change it at GamePro ID.",
+  "login.gameproId.manage": "Password and security at GamePro ID",
   "login.gameproId.continue": "Sign in with GamePro ID",
   "login.gameproId.signingIn": "Signing in with GamePro ID",
-  "login.gameproId.failed":
-    "Could not sign in with GamePro ID. Try again or use your e-mail and password.",
   "login.faceit.or": "or",
   "login.faceit.continue": "Continue with FACEIT",
   "login.faceit.note":

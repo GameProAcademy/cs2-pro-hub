@@ -63,7 +63,7 @@ describe("verifyTurnstileToken", () => {
     const src = read("src/lib/security/turnstile.server.ts");
     expect(src).not.toMatch(/console\./);
     expect(src).toContain('"https://challenges.cloudflare.com/turnstile/v0/siteverify"');
-    for (const f of ["src/components/security/Turnstile.tsx", "src/routes/login.tsx"])
+    for (const f of ["src/components/security/Turnstile.tsx", "src/routes/account-support.tsx"])
       expect(read(f)).not.toMatch(/TURNSTILE_SECRET_KEY/);
   });
 });
@@ -108,22 +108,17 @@ describe("allowed hostnames per environment", () => {
 });
 
 describe("wiring", () => {
-  it("sign-in, sign-up, reset and the password re-authentication pass the token to the auth server", () => {
+  it("the public support form passes the token; sign-in, sign-up and passwords live at the GamePro ID", () => {
     // PX 2.0: the token comes from obtain() (waits for the invisible check), never stale state.
-    const login = read("src/routes/login.tsx");
-    expect(login).toMatch(/const cap = await loginCaptcha\.obtain\(\);/);
-    expect(login).toMatch(/options: \{ captchaToken: cap\.token \}/);
-    expect(login).toMatch(/const cap = await resetCaptcha\.obtain\(\);/);
-    expect(read("src/routes/register.tsx")).toMatch(/captchaToken: cap\.token/);
-    expect(read("src/components/profile/PasswordCard.tsx")).toMatch(/captchaToken: cap\.token/);
     expect(read("src/routes/account-support.tsx")).toMatch(/captchaToken: cap\.token/);
+    expect(read("src/routes/account-support.tsx")).not.toContain('"captcha.required"');
+    // 2026-12-19: no local password form left to protect here (id.gamepro.gg has its own defences).
     for (const f of [
       "src/routes/login.tsx",
       "src/routes/register.tsx",
       "src/components/profile/PasswordCard.tsx",
-      "src/routes/account-support.tsx",
     ])
-      expect(read(f), f).not.toContain('"captcha.required"');
+      expect(read(f), f).not.toMatch(/signInWithPassword|signUp\(|updateUser\(\{\s*password/);
   });
   it("the public support form verifies server-side and only an outage is tolerated", () => {
     const src = read("src/lib/support/accountSupport.functions.ts");
@@ -143,17 +138,8 @@ describe("auth-server CAPTCHA refusals are reported as such", () => {
     expect(signUpErrorKey(msg)).toBe("captcha.failed");
     expect(authErrorKey("Invalid login credentials")).toBe("login.invalidCredentials");
   });
-  it("a refused password reset never claims the e-mail was sent", () => {
-    const src = read("src/routes/login.tsx");
-    const refuse = src.indexOf("if (resetError && isCaptchaError(resetError.message))");
-    expect(refuse).toBeGreaterThan(0);
-    expect(refuse).toBeLessThan(src.indexOf('setNotice(t("login.forgotSent"))'));
-  });
-  it("the password change tells a CAPTCHA refusal apart from a wrong password", () => {
-    expect(read("src/lib/security/verifyCurrentPassword.ts")).toContain('? "captcha" : "wrong"');
-    expect(read("src/components/profile/PasswordCard.tsx")).toContain(
-      'passwordOk === "captcha" ? "captcha.failed"',
-    );
+  it("password reset happens at the GamePro ID (old links land there)", () => {
+    expect(read("src/routes/reset-password.tsx")).toContain('"/account/password/forgot"');
   });
 });
 

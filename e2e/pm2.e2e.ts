@@ -21,6 +21,7 @@
 import { writeFileSync } from "node:fs";
 
 import { type Browser, type Page, expect, test } from "@playwright/test";
+import { sessionSignIn, signOutToGameProId } from "./gameproSession";
 
 type Creds = { email: string; password: string };
 type Recorded = { url: string; headers: Record<string, string>; body: string };
@@ -158,22 +159,18 @@ function assertNoCredentialInUrl(page: Page, where: string) {
  * (`form[data-hydrated="true"]`, set by SafeForm after React mounts — no fixed sleep).
  * `reload: false` keeps the single-page app (and its cache) alive.
  */
-async function login(page: Page, c: Creds, reload = true) {
-  if (reload) await page.goto("/login");
-  const form = page.locator('form[data-hydrated="true"]');
-  await form.waitFor({ state: "visible", timeout: 60_000 });
-  await expect(form.locator('button[type="submit"]')).toBeEnabled();
-  await form.locator('input[type="email"]').fill(c.email);
-  await form.locator('input[type="password"]').fill(c.password);
-  await form.locator('button[type="submit"]').click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 60_000 });
+async function login(page: Page, c: Creds, _reload = true) {
+  await sessionSignIn(page, c);
   assertNoCredentialInUrl(page, "login");
 }
 
 /** The app's own sign-out button (cancels and clears the query cache, then navigates to /login). */
 async function logout(page: Page) {
-  await page.locator("button:has(svg.lucide-log-out)").first().click();
-  await page.waitForURL(/\/login/);
+  await signOutToGameProId(page, () =>
+    page.locator("button:has(svg.lucide-log-out)").first().click(),
+  );
+  // Back on the site with no session (sign-out ended it here before leaving).
+  await page.goto("/privacy");
 }
 
 /** In-app navigation to the replay page (no reload, so the client cache is what is being tested). */

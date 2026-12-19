@@ -106,7 +106,7 @@ describe("wiring", () => {
     expect(read("src/routes/_authenticated/profile.tsx")).toMatch(
       /<AvatarCard embedded \/>[\s\S]{0,120}<StartPanelCard \/>/,
     );
-    expect(read("src/routes/login.tsx")).toContain("markSignIn();");
+    expect(read("src/routes/auth/gamepro.tsx")).toContain("markSignIn();");
     const hook = read("src/components/team/useStartPanelRedirect.ts");
     expect(hook.indexOf("consumeSignIn()")).toBeLessThan(hook.indexOf("getMyTeamState()"));
     expect(hook).toContain('teamNavMode(toNavInput(state)) === "member"');

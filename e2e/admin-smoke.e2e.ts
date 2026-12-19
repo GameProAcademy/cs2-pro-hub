@@ -15,6 +15,7 @@
 import { writeFileSync } from "node:fs";
 
 import { type Page, expect, test } from "@playwright/test";
+import { sessionSignIn } from "./gameproSession";
 
 const player = { email: process.env["E2E_A_EMAIL"], password: process.env["E2E_A_PASSWORD"] };
 const admin = {
@@ -44,15 +45,8 @@ async function login(
   page: Page,
   who: { email?: string | undefined; password?: string | undefined },
 ) {
-  await page.goto("/login");
-  const form = page.locator('form[data-hydrated="true"]');
-  await form.waitFor({ state: "visible", timeout: 60_000 });
-  await form.locator('input[type="email"]').fill(who.email ?? "");
-  await form.locator('input[type="password"]').fill(who.password ?? "");
-  await form.locator('button[type="submit"]').click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 60_000 });
   // VGLX: where the sign-in landed (role-based: Master Admin → /admin, player → /dashboard).
-  return new URL(page.url()).pathname;
+  return sessionSignIn(page, who);
 }
 
 async function audit(page: Page) {
