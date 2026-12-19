@@ -233,7 +233,7 @@ export const privacyPtBR: LegalDoc = {
       h: "27. Como exercer os direitos de privacidade",
       p: [
         "Muitas escolhas podem ser feitas diretamente no aplicativo: editar o perfil, ativar ou desativar o perfil público, ativar ou desativar as novidades por e-mail e apagar conversas do Coach.",
-        "Para os demais pedidos, use o formulário da página Tutorial e Suporte do CS2 PRO ou escreva para support@gamepro.academy a partir do e-mail da sua conta. Podemos pedir informações adicionais para confirmar a sua identidade antes de atender um pedido. Respondemos dentro dos prazos legais.",
+        "Para os demais pedidos, use o formulário da página Tutorial e Suporte do CS2 PRO ou escreva para support@gamepro.network a partir do e-mail da sua conta. Podemos pedir informações adicionais para confirmar a sua identidade antes de atender um pedido. Respondemos dentro dos prazos legais.",
       ],
     },
     {

@@ -255,7 +255,7 @@ export const m3En = {
     "For your security, the e-mail button works only once, is valid for 7 days and stops working once you sign in another way. Sign in with your e-mail and password.",
   "m3.emailLink.blocked.title": "This account is deactivated",
   "m3.emailLink.blocked.body":
-    "Signing in isn't possible while the account is deactivated by the GamePro team. Contact support@gamepro.academy.",
+    "Signing in isn't possible while the account is deactivated by the GamePro team. Contact support@gamepro.network.",
   "m3.emailLink.toLogin": "Go to sign in",
   "m3.unsubscribe.title": "Stop receiving reminders",
   "m3.unsubscribe.body":

@@ -31,7 +31,7 @@ PR #563 (`b68f3ff7`). Migration `20261210100000_terms_acceptance` aplicada e reg
   72ch, sumário (lateral no desktop, recolhível no celular) e "voltar ao topo".
   - Saíram do cabeçalho, e não foram para outro lugar: a data de atualização, "Responsável GamePro
     Academy Portugal NIF e endereço…" e "Contato de privacidade site@gamepro.academy".
-  - Direitos: formulário "Tutorial e Suporte" ou support@gamepro.academy.
+  - Direitos: formulário "Tutorial e Suporte" ou support@gamepro.network.
 
 ## Validação em produção (2026-12-10)
 

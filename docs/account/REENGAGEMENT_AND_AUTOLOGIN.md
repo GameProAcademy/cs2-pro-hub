@@ -53,7 +53,7 @@ Atualização de 2026-12-10 (migration `20261210150000`): são **duas chaves ind
 | Evento                     | Botão                                                                                    |
 | -------------------------- | ---------------------------------------------------------------------------------------- |
 | Desativada por inatividade | Autologin, que leva ao fluxo /reactivate (enviar uma demo)                               |
-| Desativada pelo admin      | "Falar com o suporte" (página pública `/account-support`, com `support@gamepro.academy`) |
+| Desativada pelo admin      | "Falar com o suporte" (página pública `/account-support`, com `support@gamepro.network`) |
 | Reativada pelo admin       | Autologin                                                                                |
 | Reativada por demo nova    | Autologin                                                                                |
 
@@ -92,7 +92,7 @@ Todo e-mail automático ou transacional da plataforma sai com o nome **GamePro**
 
 - Público, porque a pessoa com a conta desativada não consegue entrar. Os campos são nome,
   e-mail e mensagem (10 a 4000 caracteres).
-- A mensagem é guardada (`public_support_messages`) e enviada para `support@gamepro.academy`,
+- A mensagem é guardada (`public_support_messages`) e enviada para `support@gamepro.network`,
   com o e-mail informado no corpo.
 - Nada é enviado para o endereço digitado, então o formulário não serve para mandar e-mail a
   terceiros.
