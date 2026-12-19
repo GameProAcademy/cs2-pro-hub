@@ -13,7 +13,7 @@
 import type { DemoGuidance } from "@/lib/pipeline/errorGuidance";
 
 /** Fixed support inbox. The browser never chooses the recipient. */
-export const SUPPORT_REPORT_RECIPIENT = "bug@gamepro.academy";
+export const SUPPORT_REPORT_RECIPIENT = "bug@gamepro.network";
 export const MAX_REPORT_DETAILS = 1000;
 export const MAX_REPORTS_PER_HOUR = 5;
 export const PROTOCOL_PATTERN = /^GP-[0-9A-Z]{6}$/;

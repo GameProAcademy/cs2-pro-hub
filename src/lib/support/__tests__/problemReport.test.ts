@@ -102,7 +102,7 @@ const payload: ProblemReportPayload = {
 
 describe("support email", () => {
   it("goes to the fixed support inbox", () => {
-    expect(SUPPORT_REPORT_RECIPIENT).toBe("bug@gamepro.academy");
+    expect(SUPPORT_REPORT_RECIPIENT).toBe("bug@gamepro.network");
   });
 
   it("carries the required references and escapes HTML", () => {
