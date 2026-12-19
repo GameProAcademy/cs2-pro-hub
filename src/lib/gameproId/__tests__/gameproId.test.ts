@@ -171,8 +171,9 @@ describe("global sign-out in progress", () => {
     expect(end).toBeGreaterThan(mark);
     expect(leave).toBeGreaterThan(end);
     expect(src).toContain("return new Promise<void>(() => undefined);");
-    expect(readFileSync("src/routes/login.tsx", "utf8")).toContain(
-      "signingOut(window.sessionStorage)",
-    );
+    const login = readFileSync("src/routes/login.tsx", "utf8");
+    expect(login).toContain("signingOut(window.sessionStorage)");
+    // Back from the sign-out: the button, never an endless "signing in" screen.
+    expect(login).toContain('setState("idle")');
   });
 });
