@@ -97,8 +97,8 @@ describe("Missão 3 · F4 — consent and outbox", () => {
     expect(MIG).toContain("(_meta->>'marketing_opt_in') = 'true'");
     expect(MIG).toContain("dedupe_key text NOT NULL UNIQUE");
     expect(MIG).toContain("'erase'");
+    // Accounts are created at the GamePro ID (2026-12-19): nothing here pre-ticks marketing.
     const reg = readFileSync("src/routes/register.tsx", "utf8");
-    expect(reg).toContain("useState(false);");
-    expect(reg).toContain("checked={marketingOptIn}");
+    expect(reg).not.toContain("marketing_opt_in");
   });
 });

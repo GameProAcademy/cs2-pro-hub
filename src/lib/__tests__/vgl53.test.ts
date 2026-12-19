@@ -20,14 +20,12 @@ describe("password strength (9)", () => {
 });
 
 describe("register page (9)", () => {
-  it("placeholders, live mismatch, strength meter, FACEIT sign-up on top", () => {
+  it("creating an account = creating a GamePro ID (owner decision 2026-12-19): no local form", () => {
     const r = read("src/routes/register.tsx");
-    expect(r).toContain('placeholder={t("vgl53.register.namePlaceholder")}');
-    expect(r).toContain('placeholder={t("vgl53.register.nickPlaceholder")}');
-    expect(r).toContain("data-password-mismatch");
-    expect(r).toContain("data-password-level");
-    expect(r.indexOf("data-faceit-signup")).toBeLessThan(r.indexOf("<SafeForm"));
-    expect(r).toContain('href="/faceit/login"');
+    expect(r).toContain("startGameProIdSignIn({ returnTo, register: true })");
+    expect(r).not.toContain("signUp(");
+    expect(r).not.toContain("<SafeForm");
+    expect(r).not.toContain("/faceit/login");
   });
 });
 

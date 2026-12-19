@@ -1,16 +1,18 @@
 /**
- * PM5 — "Continue with FACEIT": starts a FACEIT sign-in (server-side only). Public on purpose;
- * see `handleFaceitLoginStart` for the browser binding, PKCE state and abuse ceiling.
+ * "Continue with FACEIT" as a separate way into CS2 INSIGHTS is retired (owner decision,
+ * 2026-12-19): the GamePro ID is the only way to sign in or create an account, and FACEIT is linked
+ * at the GamePro ID for every platform. Old links land on the sign-in.
  */
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/faceit/login")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const { handleFaceitLoginStart } = await import("@/lib/faceit/faceit.login.server");
-        return handleFaceitLoginStart(request);
-      },
+      GET: async () =>
+        new Response(null, {
+          status: 303,
+          headers: { location: "/login", "cache-control": "no-store" },
+        }),
     },
   },
 });

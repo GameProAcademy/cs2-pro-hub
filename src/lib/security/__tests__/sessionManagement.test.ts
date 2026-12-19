@@ -78,8 +78,7 @@ describe("takeover alerts", () => {
     );
     expect(fn).toContain('kind: "security_notice"');
   });
-  it("fire after password change, MFA changes and ending sessions", () => {
-    expect(read("src/components/profile/PasswordCard.tsx")).toContain('event: "password_changed"');
+  it("fire after MFA changes and ending sessions (the password changes at the GamePro ID)", () => {
     // Advanced Defense §1.2: the server sends it after a verified enable / disable code.
     const sf = read("src/lib/security/secondFactor.functions.ts");
     expect(sf).toContain('event: purpose === "enable" ? "mfa_enabled" : "mfa_disabled"');

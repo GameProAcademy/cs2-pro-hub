@@ -8,6 +8,8 @@ import { GAMEPRO_ID_PROVIDER, markSilentAttempt } from "./config";
 export async function startGameProIdSignIn(opts: {
   returnTo?: string | undefined;
   silent?: boolean;
+  /** Opens the GamePro ID straight on "create account". */
+  register?: boolean;
 }): Promise<boolean> {
   const callback = new URL("/auth/gamepro", window.location.origin);
   const returnTo = safeReturnTo(opts.returnTo);
@@ -21,7 +23,11 @@ export async function startGameProIdSignIn(opts: {
     options: {
       redirectTo: callback.toString(),
       scopes: "openid profile email",
-      ...(opts.silent ? { queryParams: { prompt: "none" } } : {}),
+      ...(opts.silent
+        ? { queryParams: { prompt: "none" } }
+        : opts.register
+          ? { queryParams: { gp_mode: "register" } }
+          : {}),
     },
   });
   return !error;
