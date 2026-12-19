@@ -71,3 +71,24 @@ export function markSilentAttempt(storage: Pick<Storage, "setItem"> | null): voi
     // Storage blocked: the silent attempt is simply not repeated in this page.
   }
 }
+
+const SIGNING_OUT_KEY = "gp_signing_out";
+const SIGNING_OUT_WINDOW_MS = 60_000;
+
+/** Marks a global sign-out in progress: /login must not start a new GamePro ID sign-in meanwhile. */
+export function markSigningOut(storage: Pick<Storage, "setItem"> | null, now = Date.now()): void {
+  try {
+    storage?.setItem(SIGNING_OUT_KEY, String(now));
+  } catch {
+    // Storage blocked: the sign-out still leaves the page right away.
+  }
+}
+
+export function signingOut(storage: Pick<Storage, "getItem"> | null, now = Date.now()): boolean {
+  try {
+    const at = Number(storage?.getItem(SIGNING_OUT_KEY) ?? "");
+    return Number.isFinite(at) && at > 0 && now - at < SIGNING_OUT_WINDOW_MS;
+  } catch {
+    return false;
+  }
+}

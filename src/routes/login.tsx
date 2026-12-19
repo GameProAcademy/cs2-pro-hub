@@ -9,6 +9,7 @@ import { useT } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAccountStatus } from "@/lib/auth";
 import { getAdminSessionProbe } from "@/lib/admin.functions";
+import { signingOut } from "@/lib/gameproId/config";
 import { startGameProIdSignIn } from "@/lib/gameproId/signIn";
 import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
 import { mfaStep } from "@/lib/security/mfa";
@@ -87,7 +88,8 @@ function LoginPage() {
             }
           }
         }
-        if (gameproId) return;
+        // A global sign-out is leaving this page: never start a sign-in in the meantime.
+        if (gameproId || signingOut(window.sessionStorage)) return;
         if (!(await startGameProIdSignIn({ returnTo })) && !cancelled) setState("failed");
       } catch {
         if (!cancelled) setState("failed");

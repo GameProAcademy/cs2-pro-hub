@@ -7,7 +7,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { TranslationKey } from "@/i18n";
 import { recordLogin } from "@/lib/session.functions";
-import { gameproLogoutUrl } from "@/lib/gameproId/config";
+import { gameproLogoutUrl, markSigningOut } from "@/lib/gameproId/config";
 
 /** Maps a Supabase auth error to a translated, non-revealing message key. */
 /** The auth server refused the request because the anti-bot (Turnstile) check failed. */
@@ -77,9 +77,18 @@ export async function touchLastLogin() {
  * id.gamepro.gg, which signs the person out of every GamePro product (back-channel logout) and
  * comes back to gamepro.network. Callers may still navigate to /login; the full navigation wins.
  */
-export async function signOutEverywhere() {
+export async function signOutEverywhere(): Promise<void> {
+  if (typeof window === "undefined") {
+    await supabase.auth.signOut();
+    return;
+  }
+  // Ending the local session makes protected pages fall back to /login; without this mark /login
+  // would start a GamePro ID sign-in before the global sign-out below (signed out and back in).
+  markSigningOut(window.sessionStorage);
   await supabase.auth.signOut();
-  if (typeof window !== "undefined") window.location.assign(gameproLogoutUrl());
+  window.location.assign(gameproLogoutUrl());
+  // The page is leaving: callers never navigate anywhere else in the meantime.
+  return new Promise<void>(() => undefined);
 }
 
 export function isValidEmail(value: string) {

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
+  markSigningOut,
+  signingOut,
   gameproLogoutUrl,
   markSilentAttempt,
   readCallbackOutcome,
@@ -142,6 +144,35 @@ describe("logout_token signature", () => {
     );
     await expect(verifyLogoutToken(token, { nowSeconds: now, fetchImpl })).rejects.toThrow(
       "AUDIENCE",
+    );
+  });
+});
+
+describe("global sign-out in progress", () => {
+  it("blocks a new sign-in for one minute only", () => {
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    };
+    expect(signingOut(storage, 1_000)).toBe(false);
+    markSigningOut(storage, 1_000);
+    expect(signingOut(storage, 30_000)).toBe(true);
+    expect(signingOut(storage, 62_000)).toBe(false);
+    expect(signingOut(null)).toBe(false);
+  });
+  it("the sign-out marks before ending the session and leaves before anyone navigates", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/lib/auth.ts", "utf8");
+    const mark = src.indexOf("markSigningOut(window.sessionStorage)");
+    const end = src.indexOf("await supabase.auth.signOut();", mark);
+    const leave = src.indexOf("window.location.assign(gameproLogoutUrl())", end);
+    expect(mark).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(mark);
+    expect(leave).toBeGreaterThan(end);
+    expect(src).toContain("return new Promise<void>(() => undefined);");
+    expect(readFileSync("src/routes/login.tsx", "utf8")).toContain(
+      "signingOut(window.sessionStorage)",
     );
   });
 });
