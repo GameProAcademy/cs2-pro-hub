@@ -86,7 +86,8 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
           {/* Brand is itself a link: never wrap it in another <a> (React #418). */}
-          <Brand to="/" />
+          {/* Owner, 19/12: icon only on the legal pages (no product name next to it). */}
+          <Brand to="/" compact />
           <div className="flex items-center gap-2">
             <span className="sr-only">{ui.language}</span>
             <LanguageSelector compact />
@@ -96,9 +97,7 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:py-14">
         <main className="min-w-0" lang={loc}>
           <div className="max-w-[72ch] space-y-5">
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">
-              CS2 INSIGHTS
-            </p>
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">GAMEPRO</p>
             <h1 className="font-display text-3xl font-bold uppercase tracking-tight text-foreground sm:text-4xl">
               {content.title}
             </h1>
