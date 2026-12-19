@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { processingSummary } from "@/components/onboarding/ProcessingOverlay";
@@ -24,5 +26,11 @@ describe("W9 — Player Initialization", () => {
     expect(processingSummary(data, [], 2).show).toBe(false);
     expect(processingSummary(data, [], 3).show).toBe(true);
     expect(processingSummary({ ...data, activated: true }, [], 3).show).toBe(false);
+  });
+
+  it("each optional step starts with its own skip state (no carry-over from the previous step)", () => {
+    const src = readFileSync("src/components/onboarding/PlayerInitialization.tsx", "utf8");
+    expect(src).toMatch(/<ConnectStep[\s\S]{0,200}key="steam"[\s\S]{0,40}kind="steam"/);
+    expect(src).toMatch(/<ConnectStep[\s\S]{0,200}key="faceit"[\s\S]{0,40}kind="faceit"/);
   });
 });

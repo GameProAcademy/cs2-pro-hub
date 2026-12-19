@@ -213,6 +213,9 @@ export function PlayerInitialization() {
                 />
               ) : step === "steam" ? (
                 <ConnectStep
+                  // A fresh instance per step: the "skip?" confirmation of one step must never
+                  // carry over to the next one (owner, 19/12).
+                  key="steam"
                   kind="steam"
                   linked={data.steam.linked}
                   onBack={() => go("welcome")}
@@ -223,6 +226,9 @@ export function PlayerInitialization() {
                 </ConnectStep>
               ) : step === "faceit" ? (
                 <ConnectStep
+                  // A fresh instance per step: the "skip?" confirmation of one step must never
+                  // carry over to the next one (owner, 19/12).
+                  key="faceit"
                   kind="faceit"
                   linked={data.faceit.linked}
                   onBack={() => go("steam")}
