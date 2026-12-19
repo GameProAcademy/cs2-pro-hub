@@ -1,5 +1,5 @@
 /**
- * Privacy Policy and Terms of Use, in the five languages of the app (version 2026-12-10).
+ * Privacy Policy and Terms of Use, in the five languages of the app (version 2026-12-19).
  *
  * The texts describe what the platform actually does (auth/identity functions, demo pipeline,
  * AI Coach provider, team retention, account lifecycle, e-mail transport, Sender.net, Match
@@ -28,7 +28,7 @@ export type LegalLocale = (typeof LEGAL_LOCALES)[number];
 export type LegalDocId = "privacy" | "terms";
 
 /** Version of both documents. */
-export const LEGAL_VERSION = "2026-12-10";
+export const LEGAL_VERSION = "2026-12-19";
 /** Version recorded in terms_acceptances when the sign-up "Concordo com os Termos de Uso" is on. */
 export const TERMS_VERSION = `terms-${LEGAL_VERSION}`;
 

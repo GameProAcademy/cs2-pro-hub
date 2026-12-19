@@ -14,7 +14,7 @@ describe("Privacy Policy and Terms of Use (2026-12-10)", () => {
   it("full documents in five languages: 30 privacy sections, 40 terms sections, same structure", () => {
     for (const d of ["privacy", "terms"] as const) {
       const ref = LEGAL_DOCS["pt-BR"][d].sections.map((s) => s.p.length);
-      expect(ref.length).toBe(d === "privacy" ? 30 : 40);
+      expect(ref.length).toBe(d === "privacy" ? 32 : 43);
       for (const loc of LEGAL_LOCALES) {
         const doc = LEGAL_DOCS[loc][d];
         expect(
