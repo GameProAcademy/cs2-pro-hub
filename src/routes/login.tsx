@@ -54,7 +54,9 @@ function LoginPage() {
   const t = useT();
   const navigate = useNavigate();
   const { returnTo, gameproId } = Route.useSearch();
-  const [state, setState] = useState<"working" | "failed">(gameproId ? "failed" : "working");
+  const [state, setState] = useState<"working" | "failed" | "idle">(
+    gameproId ? "failed" : "working",
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -88,8 +90,12 @@ function LoginPage() {
             }
           }
         }
-        // A global sign-out is leaving this page: never start a sign-in in the meantime.
-        if (gameproId || signingOut(window.sessionStorage)) return;
+        if (gameproId) return;
+        // Just signed out (or leaving to sign out): never start a sign-in; show the button.
+        if (signingOut(window.sessionStorage)) {
+          if (!cancelled) setState("idle");
+          return;
+        }
         if (!(await startGameProIdSignIn({ returnTo })) && !cancelled) setState("failed");
       } catch {
         if (!cancelled) setState("failed");
@@ -114,9 +120,11 @@ function LoginPage() {
 
   return (
     <AuthLayout legalLinks title={t("login.title")} subtitle={t("login.gameproId.only")}>
-      <p role="alert" className="mb-4 text-sm text-destructive" data-gamepro-id-login-result>
-        {t("login.gameproId.failed")}
-      </p>
+      {state === "failed" ? (
+        <p role="alert" className="mb-4 text-sm text-destructive" data-gamepro-id-login-result>
+          {t("login.gameproId.failed")}
+        </p>
+      ) : null}
       <Button
         type="button"
         className="w-full"
