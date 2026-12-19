@@ -17,12 +17,12 @@ export const nav1Fr = {
   "nav1.sidebar.collapse": "Réduire le menu",
   "nav1.sidebar.expand": "Développer le menu",
   "nav1.search.placeholder": "Rechercher des pages, outils et fonctionnalités...",
-  "nav1.search.label": "Rechercher dans CS2 PRO",
+  "nav1.search.label": "Rechercher dans CS2 INSIGHTS",
   "nav1.search.open": "Ouvrir la recherche",
   "nav1.search.empty": "Aucun résultat pour « {q} ».",
   "nav1.search.hint": "↑↓ pour naviguer · Entrée pour ouvrir · Échap pour fermer",
   "nav1.search.results": "{n} résultats",
-  "nav1.logo.home": "CS2 PRO — aller à l'accueil",
+  "nav1.logo.home": "CS2 INSIGHTS — aller à l'accueil",
   "nav1.syn.dashboard": "accueil, tableau de bord, résumé",
   "nav1.syn.matches": "matchs, parties, démos, historique",
   "nav1.syn.moments": "moments forts, actions, clips",
@@ -61,5 +61,5 @@ export const nav1Fr = {
   "nav1.pwa.inapp.2":
     "Touche le menu (⋯ ou ⋮) et choisis « Ouvrir dans le navigateur » (Chrome ou Safari).",
   "nav1.pwa.inapp.3":
-    "Dans le navigateur, utilise « Installer l'application » dans le menu de CS2 PRO.",
+    "Dans le navigateur, utilise « Installer l'application » dans le menu de CS2 INSIGHTS.",
 } as const;

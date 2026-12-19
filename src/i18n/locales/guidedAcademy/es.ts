@@ -2,10 +2,10 @@
 export const guidedAcademyEs = {
   "acad.nav": "Tutorial y Soporte",
   "acad.open": "Abrir Tutorial y Soporte",
-  "acad.eyebrow": "CS2 PRO · TUTORIAL Y SOPORTE",
+  "acad.eyebrow": "CS2 INSIGHTS · TUTORIAL Y SOPORTE",
   "acad.title": "Tutorial y Soporte",
   "acad.desc":
-    "Tutoriales interactivos de cada área de CS2 PRO y ayuda cuando algo no funcione. Repite cualquier tutorial cuando quieras.",
+    "Tutoriales interactivos de cada área de CS2 INSIGHTS y ayuda cuando algo no funcione. Repite cualquier tutorial cuando quieras.",
   "acad.locked":
     "Los tutoriales estarán disponibles cuando la cuenta se active ({n}/{total} partidas válidas).",
   "acad.cat.start": "Primeros pasos",
@@ -45,5 +45,5 @@ export const guidedAcademyEs = {
   "acad.g.nodata.def": "Un guion significa que aún no hay datos suficientes — no es cero.",
   "acad.g.identity.term": "Identificación en la demo",
   "acad.g.identity.def":
-    "CS2 PRO confirma qué jugador de la demo eres tú (por Steam). Cuando no puede, te pide ayuda.",
+    "CS2 INSIGHTS confirma qué jugador de la demo eres tú (por Steam). Cuando no puede, te pide ayuda.",
 };

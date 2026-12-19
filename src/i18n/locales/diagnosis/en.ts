@@ -78,7 +78,7 @@ export const diagnosisEn: Record<keyof typeof diagnosisPtBR, string> = {
     "The bomb was already planted in this round when you died. Context, not a mistake.",
   "diagnosis.rule.exposure.title": "Exposed to several angles",
   "diagnosis.rule.exposure.body":
-    "Not evaluated: it would need opponent positions as a continuous observation and the map geometry. CS2 PRO only keeps position samples for the Replay (with gaps) and takes no measure from them.",
+    "Not evaluated: it would need opponent positions as a continuous observation and the map geometry. CS2 INSIGHTS only keeps position samples for the Replay (with gaps) and takes no measure from them.",
   "diagnosis.rule.isolation.title": "Isolation",
   "diagnosis.rule.isolation.body":
     "Not evaluated: it would need teammate positions at the exact moment of death. Replay samples do not fall on that moment and are not used as a measure.",

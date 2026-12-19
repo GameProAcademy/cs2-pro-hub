@@ -149,7 +149,7 @@ export const m3PtPT = {
   "m3.admin.deleted.pending": "Eliminações em curso",
   "m3.marketing.title": "Novidades por e-mail",
   "m3.marketing.consent":
-    "Quero receber por e-mail novidades, dicas de treino e informações do CS2 PRO.",
+    "Quero receber por e-mail novidades, dicas de treino e informações do CS2 INSIGHTS.",
   "m3.marketing.since": "Ativado em",
   "m3.marketing.revokedSince": "Desativado em",
   "m3.marketing.error": "Não foi possível guardar agora. Tente de novo.",
@@ -196,9 +196,9 @@ export const m3PtPT = {
   "m3.faceitimp.live.prepare": "A preparar",
   "m3.faceitimp.live.upload": "A enviar",
   "m3.tp.viewPublic": "Ver perfil público",
-  "m3.tp.cta": "Criar a minha Equipa no CS2 PRO",
+  "m3.tp.cta": "Criar a minha Equipa no CS2 INSIGHTS",
   "m3.tp.eyebrow": "Perfil público da equipa",
-  "m3.tp.shareText": "Conheça a equipa {name} no CS2 PRO",
+  "m3.tp.shareText": "Conheça a equipa {name} no CS2 INSIGHTS",
   "m3.tp.removeBanner": "Remover banner",
   "m3.tp.bannerAuto": "Sem banner: a equipa mostra uma arte de mapa do CS2.",
   "m3.dash.nextEvents": "Próximos eventos",
@@ -264,7 +264,7 @@ export const m3PtPT = {
   "m3.unsubscribe.confirm": "Deixar de receber",
   "m3.unsubscribe.done.title": "Feito",
   "m3.unsubscribe.done.body":
-    "Já não vai receber os lembretes. Quando quiser voltar, basta entrar no CS2 PRO.",
+    "Já não vai receber os lembretes. Quando quiser voltar, basta entrar no CS2 INSIGHTS.",
   "m3.unsubscribe.invalid.title": "Link inválido",
   "m3.unsubscribe.invalid.body":
     "Não conseguimos usar este link. Abra o botão diretamente a partir do e-mail mais recente.",

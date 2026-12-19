@@ -39,14 +39,14 @@ export const roomEs: Record<keyof typeof roomPtBR, string> = {
   "real.dna.notFolded.NOT_DERIVABLE": "no medido: la demo no proporciona este dato",
   "real.dna.sample.kills": "{n} kill(s)",
   "real.dna.legend":
-    "Índice CS2 PRO con referencias fijas. No es un percentil ni una comparación con otros jugadores. Ejes distintos usan referencias distintas.",
+    "Índice CS2 INSIGHTS con referencias fijas. No es un percentil ni una comparación con otros jugadores. Ejes distintos usan referencias distintas.",
   "real.dna.select": "Dimensiones del Player DNA",
   "real.dna.selected": "{dimension}: {value}, {n} señales",
   "real.dna.pick": "Toca un eje o una dimensión para ver sus señales.",
   "real.dna.clutchAttempts": "{n} de {min} intentos de clutch",
   "training.v2.title": "Prioridades de entrenamiento",
   "training.v2.subtitle":
-    "Una sola lista. Entra la señal con muestra suficiente y todo su intervalo por debajo de la referencia fija de CS2 PRO; como máximo 3.",
+    "Una sola lista. Entra la señal con muestra suficiente y todo su intervalo por debajo de la referencia fija de CS2 INSIGHTS; como máximo 3.",
   "training.v2.none":
     "Aún sin recomendación: ninguna señal tiene muestra suficiente con todo el intervalo por debajo de la referencia.",
   "training.v2.observing": "En observación ({n})",
@@ -66,7 +66,7 @@ export const roomEs: Record<keyof typeof roomPtBR, string> = {
   "training.v2.missing.sample": "{n} {unit}",
   "training.v2.missing.matches": "{n} partida(s)",
   "training.v2.method":
-    "Método cs2.training-priority.v2 · referencia fija de CS2 PRO, no es una comparación con otros jugadores.",
+    "Método cs2.training-priority.v2 · referencia fija de CS2 INSIGHTS, no es una comparación con otros jugadores.",
   "training.v2.open": "Ver evidencia",
   "training.v2.waiting":
     "También por debajo de la referencia; espera un lugar (máximo 3 prioridades)",
@@ -77,7 +77,7 @@ export const roomEs: Record<keyof typeof roomPtBR, string> = {
   "training.v2.unit.clutches": "clutches",
   "training.v2.unit.kills_deaths": "kills y muertes",
   "state.OBSERVED": "Observado en la demo",
-  "state.DERIVED": "Calculado por CS2 PRO",
+  "state.DERIVED": "Calculado por CS2 INSIGHTS",
   "state.INFERRED": "Atribución (inferido)",
   "state.PARTIAL": "Parte de las partidas",
   "state.PARTIAL.coverage": "Parte de las partidas: {measured} de {eligible}",
@@ -85,7 +85,7 @@ export const roomEs: Record<keyof typeof roomPtBR, string> = {
   "state.INSUFFICIENT_SAMPLE.of": "Muestra insuficiente: {n} de {min} {unit}",
   "state.INSUFFICIENT_SAMPLE.n": "Muestra insuficiente: {n} {unit}",
   "state.NOT_OBSERVED": "No registrado en esta demo",
-  "state.NOT_MEASURED": "CS2 PRO no mide esto",
+  "state.NOT_MEASURED": "CS2 INSIGHTS no mide esto",
   "state.UNAVAILABLE": "No disponible para esta partida",
   "state.UNAVAILABLE.reason": "No disponible para esta partida: {reason}",
   "xray.recommendation.noneTraining":

@@ -34,13 +34,13 @@ import { CoachWordCard } from "@/components/coachWord/CoachWordCard";
 export const Route = createFileRoute("/_authenticated/performance")({
   head: () => ({
     meta: [
-      { title: "Performance — CS2 PRO INSIGHTS" },
+      { title: "Performance — CS2 INSIGHTS" },
       {
         name: "description",
         content:
           "K/D, ADR, KAST, HS%, opening duels, clutches e desempenho por mapa em uma única visão.",
       },
-      { property: "og:title", content: "Performance — CS2 PRO INSIGHTS" },
+      { property: "og:title", content: "Performance — CS2 INSIGHTS" },
       {
         property: "og:description",
         content: "Métricas detalhadas de performance competitiva em CS2.",
@@ -322,7 +322,7 @@ function PerformancePage() {
 
 /**
  * Fase 4.0.1 — how the flash-assist total was counted, per method, so game-recorded and
- * CS2 PRO-derived counts are never mixed silently (match_flash_assist_provenance).
+ * CS2 INSIGHTS-derived counts are never mixed silently (match_flash_assist_provenance).
  */
 function flashMethodSummary(
   matches: Array<{ flashAssistMethod?: string; flashAssists: number | null }>,

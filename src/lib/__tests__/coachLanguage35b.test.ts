@@ -101,17 +101,17 @@ describe("localization of the flash-assist phrase", () => {
     for (const l of LOCALES) {
       const prompt = coachSystemPrompt(l);
       expect(prompt, l).toContain(FLASH_PHRASE[l]);
-      if (l !== "en") expect(prompt, l).not.toContain("CS2 PRO counted");
+      if (l !== "en") expect(prompt, l).not.toContain("CS2 INSIGHTS counted");
     }
     expect(new Set(Object.values(FLASH_PHRASE)).size).toBe(4); // pt-BR = pt-PT
   });
 
   it("an English phrase leaking into a non-English reply is rewritten", () => {
     const cases: Array<[Locale, string, string]> = [
-      ["pt-BR", "- Flash assists: CS2 PRO counted 0.", "o CS2 PRO contou 0"],
-      ["pt-PT", "- Flash assists: CS2 PRO counted 0.", "o CS2 PRO contou 0"],
-      ["es", "- Flash assists: CS2 PRO counted 0.", "CS2 PRO contó 0"],
-      ["fr", "- Flash assists : CS2 PRO counted 0.", "CS2 PRO a compté 0"],
+      ["pt-BR", "- Flash assists: CS2 INSIGHTS counted 0.", "o CS2 INSIGHTS contou 0"],
+      ["pt-PT", "- Flash assists: CS2 INSIGHTS counted 0.", "o CS2 INSIGHTS contou 0"],
+      ["es", "- Flash assists: CS2 INSIGHTS counted 0.", "CS2 INSIGHTS contó 0"],
+      ["fr", "- Flash assists : CS2 INSIGHTS counted 0.", "CS2 INSIGHTS a compté 0"],
     ];
     for (const [l, line, want] of cases) {
       const r = guardCoachReply(line, facts(l), l);
@@ -119,7 +119,9 @@ describe("localization of the flash-assist phrase", () => {
       expect(r.text, l).not.toContain("counted");
     }
     // In English the correct phrase is kept as is.
-    expect(guardCoachReply("- CS2 PRO counted 0.", facts("en"), "en").removed.flashWording).toBe(0);
+    expect(
+      guardCoachReply("- CS2 INSIGHTS counted 0.", facts("en"), "en").removed.flashWording,
+    ).toBe(0);
   });
 });
 
@@ -196,7 +198,7 @@ describe("guard precision", () => {
 describe("flash-assist wording separates the four cases", () => {
   it("count derived, method recorded or NOT_RECORDED, zero is not 'no flashes', enemies flashed not measured", () => {
     const note = facts("en").observations.find((o) => o.metric === "flashAssists")!.note!;
-    expect(note).toMatch(/COUNT is a CS2 PRO derivation, not a game report/);
+    expect(note).toMatch(/COUNT is a CS2 INSIGHTS derivation, not a game report/);
     // Fase 4.0.1 (intentional): the per-match method is recorded; unrecorded ≠ missing event.
     expect(note).toMatch(
       /matches processed earlier read NOT_RECORDED, which says nothing about whether flash assists happened/,

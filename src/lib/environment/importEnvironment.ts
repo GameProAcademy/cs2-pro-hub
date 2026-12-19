@@ -1,5 +1,5 @@
 /**
- * Import environment — the ONE place that decides how the "CS2 PRO — Match Importer" browser
+ * Import environment — the ONE place that decides how the "CS2 INSIGHTS — Match Importer" browser
  * extension can be offered in the current context (desktop browser, phone, installed app).
  *
  * Pure: no DOM access, tested with plain inputs. The browser-side hook lives in

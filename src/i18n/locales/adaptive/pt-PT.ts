@@ -97,7 +97,7 @@ export const adaptivePtPT: Record<keyof typeof adaptivePtBR, string> = {
   "training.adaptive.commands": "Comandos da consola (servidor de treino offline)",
   "training.adaptive.done": "Concluído quando:",
   "training.adaptive.tracks": "Métrica revista na revisão: {m}",
-  "training.adaptive.openPage": "Abrir no CS2 PRO",
+  "training.adaptive.openPage": "Abrir no CS2 INSIGHTS",
   "training.adaptive.openMoments": "Abrir os meus momentos guardados",
   "training.adaptive.reference": "Referência externa",
   "training.adaptive.referenceNote": "Conteúdo de terceiros; a disponibilidade pode mudar.",
@@ -176,7 +176,7 @@ export const adaptivePtPT: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.prefire_angles.criteria": "20 entradas completas registrando o tempo de cada uma.",
   "exercise.death_review.name": "Revisão de mortes",
   "exercise.death_review.goal": "Entender onde e por que você morre com mais frequência.",
-  "exercise.death_review.step1": "Abra Mortes no CS2 PRO e escolha uma partida recente.",
+  "exercise.death_review.step1": "Abra Mortes no CS2 INSIGHTS e escolha uma partida recente.",
   "exercise.death_review.step2":
     "Revise 5 mortes: veja o contexto, abra o replay no instante e responda se foi falta de informação, de posicionamento ou de mira.",
   "exercise.death_review.step3":
@@ -186,7 +186,7 @@ export const adaptivePtPT: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.first_death_replay.name": "Replay das mortes de abertura",
   "exercise.first_death_replay.goal": "Rever as rodadas em que você foi o primeiro a morrer.",
   "exercise.first_death_replay.step1":
-    'Abra Rounds no CS2 PRO e procure os rounds marcados como "morreu na abertura".',
+    'Abra Rounds no CS2 INSIGHTS e procure os rounds marcados como "morreu na abertura".',
   "exercise.first_death_replay.step2":
     "Abra o replay 2D alguns segundos antes e observe por onde o adversário veio e onde estavam seus aliados.",
   "exercise.first_death_replay.step3":
@@ -218,7 +218,7 @@ export const adaptivePtPT: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.utility_review.name": "Revisão de utilitários",
   "exercise.utility_review.goal":
     "Ver se suas granadas cegaram, causaram dano ou foram desperdiçadas.",
-  "exercise.utility_review.step1": "Abra Utilitários no CS2 PRO numa partida recente.",
+  "exercise.utility_review.step1": "Abra Utilitários no CS2 INSIGHTS numa partida recente.",
   "exercise.utility_review.step2":
     "Observe flashes que cegaram aliados ou ninguém e granadas sem dano; abra o replay de 3 delas.",
   "exercise.utility_review.step3": "Guarde como momento 2 lançamentos a corrigir, com nota.",

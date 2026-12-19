@@ -4,7 +4,7 @@
  * Every exercise is tied to the skill areas it trains, has steps, a duration, a weekly
  * frequency, a completion criterion and the metric that will be re-read at review. Words live
  * in i18n (`exercise.<id>.*`). Equipment is either the game's own offline practice (console
- * commands of CS2's practice mode, `sv_cheats 1` on a private server) or CS2 PRO pages; the only
+ * commands of CS2's practice mode, `sv_cheats 1` on a private server) or CS2 INSIGHTS pages; the only
  * third-party item is the Aim Botz Steam Workshop map, linked with a note that availability can
  * change. Nothing here promises a result.
  */
@@ -34,11 +34,11 @@ export interface Exercise {
   steps: number;
   /** Console commands shown verbatim (game commands, not translated). */
   commands: string[];
-  /** CS2 PRO page where the exercise is done or its evidence is reviewed. */
+  /** CS2 INSIGHTS page where the exercise is done or its evidence is reviewed. */
   page: "/deaths" | "/rounds" | "/utility" | "/duels" | "/replay" | "/moments" | null;
   /** External reference, shown with "availability may change". */
   reference: string | null;
-  /** Metric re-read at review (evolution metric key or a CS2 PRO review count). */
+  /** Metric re-read at review (evolution metric key or a CS2 INSIGHTS review count). */
   tracks: string;
   /** false = retired: kept for plan history, never recommended again. */
   available: boolean;

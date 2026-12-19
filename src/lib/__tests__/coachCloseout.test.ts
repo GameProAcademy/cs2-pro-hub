@@ -150,8 +150,8 @@ describe("1. flash assists provenance", () => {
     expect(fa.value).toBe(0); // a counted 0 stays 0; it is not turned into null either
     const prompt = coachSystemPrompt("pt-BR");
     // Fase 3.5 B (intentional): the phrase is given in the reply's own language.
-    expect(prompt).toContain("o CS2 PRO contou N flash assists");
-    expect(coachSystemPrompt("en")).toContain("CS2 PRO counted N flash assists");
+    expect(prompt).toContain("o CS2 INSIGHTS contou N flash assists");
+    expect(coachSystemPrompt("en")).toContain("CS2 INSIGHTS counted N flash assists");
     expect(prompt).not.toMatch(/say 'the game recorded/);
   });
 
@@ -168,10 +168,10 @@ describe("1. flash assists provenance", () => {
 
   it("the guard rewrites 'the game recorded' in every locale", () => {
     const pt = guardCoachReply("**Dados**\n- Flash assists: o jogo registrou 0.", facts(), "pt-BR");
-    expect(pt.text).toContain("o CS2 PRO contou 0");
+    expect(pt.text).toContain("o CS2 INSIGHTS contou 0");
     expect(pt.removed.flashWording).toBe(1);
     const en = guardCoachReply("**Data**\n- The game recorded 0 flash assists.", facts("en"), "en");
-    expect(en.text).toContain("CS2 PRO counted 0");
+    expect(en.text).toContain("CS2 INSIGHTS counted 0");
   });
 });
 

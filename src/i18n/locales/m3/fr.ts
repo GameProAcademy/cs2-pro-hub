@@ -155,7 +155,7 @@ export const m3Fr = {
   "m3.admin.deleted.pending": "Suppressions en cours",
   "m3.marketing.title": "Nouveautés par e-mail",
   "m3.marketing.consent":
-    "Je veux recevoir par e-mail les nouveautés, conseils d'entraînement et informations de CS2 PRO.",
+    "Je veux recevoir par e-mail les nouveautés, conseils d'entraînement et informations de CS2 INSIGHTS.",
   "m3.marketing.since": "Activé le",
   "m3.marketing.revokedSince": "Désactivé le",
   "m3.marketing.error": "Impossible d'enregistrer. Réessaie.",
@@ -202,9 +202,9 @@ export const m3Fr = {
   "m3.faceitimp.live.prepare": "Préparation",
   "m3.faceitimp.live.upload": "Envoi",
   "m3.tp.viewPublic": "Voir le profil public",
-  "m3.tp.cta": "Créer mon Équipe sur CS2 PRO",
+  "m3.tp.cta": "Créer mon Équipe sur CS2 INSIGHTS",
   "m3.tp.eyebrow": "Profil public de l'équipe",
-  "m3.tp.shareText": "Découvre l'équipe {name} sur CS2 PRO",
+  "m3.tp.shareText": "Découvre l'équipe {name} sur CS2 INSIGHTS",
   "m3.tp.removeBanner": "Retirer la bannière",
   "m3.tp.bannerAuto": "Sans bannière : l'équipe affiche une illustration de carte CS2.",
   "m3.dash.nextEvents": "Prochains événements",
@@ -270,7 +270,7 @@ export const m3Fr = {
   "m3.unsubscribe.confirm": "Ne plus recevoir",
   "m3.unsubscribe.done.title": "C'est fait",
   "m3.unsubscribe.done.body":
-    "Tu ne recevras plus les rappels. Quand tu voudras revenir, il suffit de te connecter à CS2 PRO.",
+    "Tu ne recevras plus les rappels. Quand tu voudras revenir, il suffit de te connecter à CS2 INSIGHTS.",
   "m3.unsubscribe.invalid.title": "Lien invalide",
   "m3.unsubscribe.invalid.body":
     "Nous n'avons pas pu utiliser ce lien. Ouvre le bouton directement depuis l'e-mail le plus récent.",

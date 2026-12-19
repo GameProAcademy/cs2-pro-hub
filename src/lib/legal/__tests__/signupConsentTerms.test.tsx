@@ -135,7 +135,7 @@ describe("/register — two independent boxes", () => {
 describe("/profile — Novidades por e-mail", () => {
   it("exact new text", () => {
     expect(tr("pt-BR", "m3.marketing.consent")).toBe(
-      "Quero receber por e-mail novidades, dicas de treino e informações do CS2 PRO.",
+      "Quero receber por e-mail novidades, dicas de treino e informações do CS2 INSIGHTS.",
     );
   });
 

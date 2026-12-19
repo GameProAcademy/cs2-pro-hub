@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/moments")({
     }
     return out;
   },
-  head: () => ({ meta: [{ title: "Momentos — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Momentos — CS2 INSIGHTS" }] }),
   component: MomentsPage,
 });
 

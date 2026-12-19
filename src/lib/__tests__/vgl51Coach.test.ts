@@ -8,7 +8,7 @@ const chat = read("src/components/coach/RealCoachChat.tsx");
 const controls = read("src/components/coach/CoachControls.tsx");
 
 describe("Coach page", () => {
-  it("one title, 'Treinador CS2 PRO', with an explanatory tooltip beside it", () => {
+  it("one title, 'Treinador CS2 INSIGHTS', with an explanatory tooltip beside it", () => {
     const real = page.slice(
       page.indexOf("function RealCoachPage"),
       page.indexOf("const contextItems"),

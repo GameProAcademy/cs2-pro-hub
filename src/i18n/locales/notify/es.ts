@@ -34,9 +34,9 @@ export const notifyEs: Record<keyof typeof notifyPtBR, string> = {
   "notify.cat.operational": "Avisos operativos",
   "notify.cat.announcements": "Novedades y contenidos",
   "notify.cat.marketing": "Ofertas (opcional)",
-  "notify.type.campaign.title": "Novedad de CS2 PRO",
+  "notify.type.campaign.title": "Novedad de CS2 INSIGHTS",
   "notify.type.campaign.body": "Ábrela para ver los detalles.",
-  "notify.prefs.marketing": "Quiero recibir ofertas y contenidos comerciales de CS2 PRO",
+  "notify.prefs.marketing": "Quiero recibir ofertas y contenidos comerciales de CS2 INSIGHTS",
   "notify.prefs.marketingHint":
     "Opcional y desactivado por defecto. Puedes desactivarlo cuando quieras.",
   "notify.type.analysis_ready.title": "Análisis listo",
@@ -137,8 +137,8 @@ export const notifyEs: Record<keyof typeof notifyPtBR, string> = {
   "flash.method.title": "Cómo se contaron los flash assists",
   "flash.method.GAME_FLAG": "registrados por el propio juego",
   "flash.method.TIMED_ATTRIBUTION":
-    "derivados por CS2 PRO (flash en la misma víctima poco antes de la baja)",
-  "flash.method.MIXED": "en parte registrados por el juego, en parte derivados por CS2 PRO",
+    "derivados por CS2 INSIGHTS (flash en la misma víctima poco antes de la baja)",
+  "flash.method.MIXED": "en parte registrados por el juego, en parte derivados por CS2 INSIGHTS",
   "flash.method.NOT_MEASURED": "no medidos (sin evidencia suficiente en la demo)",
   "flash.method.NOT_RECORDED": "método no registrado (partida procesada antes de ese registro)",
   "flash.method.line": "{count} partida(s): {method}",

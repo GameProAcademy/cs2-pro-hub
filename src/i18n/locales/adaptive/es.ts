@@ -98,7 +98,7 @@ export const adaptiveEs: Record<keyof typeof adaptivePtBR, string> = {
   "training.adaptive.commands": "Comandos de consola (servidor de práctica offline)",
   "training.adaptive.done": "Hecho cuando:",
   "training.adaptive.tracks": "Métrica revisada en la revisión: {m}",
-  "training.adaptive.openPage": "Abrir en CS2 PRO",
+  "training.adaptive.openPage": "Abrir en CS2 INSIGHTS",
   "training.adaptive.openMoments": "Abrir mis momentos guardados",
   "training.adaptive.reference": "Referencia externa",
   "training.adaptive.referenceNote": "Contenido de terceros; la disponibilidad puede cambiar.",
@@ -177,7 +177,7 @@ export const adaptiveEs: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.prefire_angles.criteria": "20 entradas completas con el tiempo de cada una anotado.",
   "exercise.death_review.name": "Revisión de muertes",
   "exercise.death_review.goal": "Entender dónde y por qué mueres más a menudo.",
-  "exercise.death_review.step1": "Abre Muertes en CS2 PRO y elige una partida reciente.",
+  "exercise.death_review.step1": "Abre Muertes en CS2 INSIGHTS y elige una partida reciente.",
   "exercise.death_review.step2":
     "Revisa 5 muertes: mira el contexto, abre el replay en el instante y decide si fue información, posicionamiento o puntería.",
   "exercise.death_review.step3":
@@ -187,7 +187,7 @@ export const adaptiveEs: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.first_death_replay.name": "Replay de muertes de apertura",
   "exercise.first_death_replay.goal": "Revisar las rondas en que moriste primero.",
   "exercise.first_death_replay.step1":
-    'Abre Rondas en CS2 PRO y busca las rondas marcadas como "murió primero".',
+    'Abre Rondas en CS2 INSIGHTS y busca las rondas marcadas como "murió primero".',
   "exercise.first_death_replay.step2":
     "Abre el replay 2D unos segundos antes y observa por dónde vino el rival y dónde estaban tus compañeros.",
   "exercise.first_death_replay.step3":
@@ -218,7 +218,7 @@ export const adaptiveEs: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.utility_lineups.criteria": "4 lanzamientos acertados 10 veces seguidas cada uno.",
   "exercise.utility_review.name": "Revisión de utilidad",
   "exercise.utility_review.goal": "Ver si tus granadas cegaron, hicieron daño o se desperdiciaron.",
-  "exercise.utility_review.step1": "Abre Utilidad en CS2 PRO en una partida reciente.",
+  "exercise.utility_review.step1": "Abre Utilidad en CS2 INSIGHTS en una partida reciente.",
   "exercise.utility_review.step2":
     "Mira flashes que cegaron a compañeros o a nadie y granadas sin daño; abre el replay de 3 de ellas.",
   "exercise.utility_review.step3": "Guarda 2 lanzamientos a corregir como momentos, con nota.",

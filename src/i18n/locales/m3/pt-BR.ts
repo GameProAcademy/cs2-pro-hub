@@ -149,7 +149,7 @@ export const m3PtBR = {
   "m3.admin.deleted.pending": "Exclusões em andamento",
   "m3.marketing.title": "Novidades por e-mail",
   "m3.marketing.consent":
-    "Quero receber por e-mail novidades, dicas de treino e informações do CS2 PRO.",
+    "Quero receber por e-mail novidades, dicas de treino e informações do CS2 INSIGHTS.",
   "m3.marketing.since": "Ativado em",
   "m3.marketing.revokedSince": "Desativado em",
   "m3.marketing.error": "Não foi possível salvar agora. Tente de novo.",
@@ -195,9 +195,9 @@ export const m3PtBR = {
   "m3.faceitimp.live.prepare": "Preparando",
   "m3.faceitimp.live.upload": "Enviando",
   "m3.tp.viewPublic": "Ver perfil público",
-  "m3.tp.cta": "Criar o meu Time no CS2 PRO",
+  "m3.tp.cta": "Criar o meu Time no CS2 INSIGHTS",
   "m3.tp.eyebrow": "Perfil público do time",
-  "m3.tp.shareText": "Conheça o time {name} no CS2 PRO",
+  "m3.tp.shareText": "Conheça o time {name} no CS2 INSIGHTS",
   "m3.tp.removeBanner": "Remover banner",
   "m3.tp.bannerAuto": "Sem banner: o time mostra uma arte de mapa do CS2.",
   "m3.dash.nextEvents": "Próximos eventos",
@@ -263,7 +263,7 @@ export const m3PtBR = {
   "m3.unsubscribe.confirm": "Parar de receber",
   "m3.unsubscribe.done.title": "Pronto",
   "m3.unsubscribe.done.body":
-    "Você não vai mais receber os lembretes. Quando quiser voltar, é só entrar no CS2 PRO.",
+    "Você não vai mais receber os lembretes. Quando quiser voltar, é só entrar no CS2 INSIGHTS.",
   "m3.unsubscribe.invalid.title": "Link inválido",
   "m3.unsubscribe.invalid.body":
     "Não conseguimos usar este link. Abra o botão direto do e-mail mais recente.",

@@ -29,7 +29,7 @@ export const coach2PtBR = {
     "O treinador usa esse nome de vez em quando, sem exagero. Seu e-mail nunca é usado.",
   "coach2.prefs.nameInvalid":
     "Use só um nome (até 32 caracteres, sem e-mail, links ou números longos).",
-  "coach2.persona.identity": "Treinador CS2 PRO",
+  "coach2.persona.identity": "Treinador CS2 INSIGHTS",
   "coach2.persona.greeting": "Vamos treinar?",
   "coach2.persona.greetingNamed": "Vamos treinar, {name}?",
   "coach2.persona.intro":

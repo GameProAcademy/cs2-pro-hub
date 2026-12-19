@@ -1,5 +1,5 @@
 /**
- * VGL Admin 1.0 — CS2 PRO Command Center shell.
+ * VGL Admin 1.0 — CS2 INSIGHTS Command Center shell.
  *
  * Replaces the horizontal, side-scrolling tab bar with a grouped sidebar (collapsible on
  * desktop, a focus-trapped drawer on mobile), breadcrumbs, an environment badge and a command
@@ -7,7 +7,7 @@
  * in every server function (`resolveAdmin` / `requireMaster`); nothing here grants access.
  *
  * The brand keeps its official symbol and words on one line; the administrative role is a
- * separate chip, so "ADMINISTRAÇÃO / MASTER ADMIN" never competes with "CS2 PRO / INSIGHTS".
+ * separate chip, so "ADMINISTRAÇÃO / MASTER ADMIN" never competes with "CS2 INSIGHTS / INSIGHTS".
  */
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";

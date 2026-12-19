@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/evolution")({
     if (s.success && s.data && s.data !== "ALL") out.side = s.data;
     return out;
   },
-  head: () => ({ meta: [{ title: "Evolução — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Evolução — CS2 INSIGHTS" }] }),
   component: EvolutionPage,
 });
 

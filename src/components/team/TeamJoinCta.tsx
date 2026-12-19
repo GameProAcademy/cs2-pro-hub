@@ -3,7 +3,7 @@
  * 2026-12-12). Next to the recruiting badge:
  *  - recruiting → "Quero fazer parte deste time"
  *  - not recruiting → "Entrar em contato com o time"
- * Both open a CS2-styled dialog explaining that applying to / contacting a team needs a CS2 PRO
+ * Both open a CS2-styled dialog explaining that applying to / contacting a team needs a CS2 INSIGHTS
  * account and player profile first, with "Criar minha conta" (/register) and "Já tenho conta"
  * (/login). Texts follow the page's selected language. Signed-in users never see it (they use the
  * app's own Buscar Times flow). Nothing is sent and no team data is touched: it only explains and

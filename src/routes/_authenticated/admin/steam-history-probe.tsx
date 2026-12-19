@@ -15,7 +15,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/admin/steam-history-probe")({
   head: () => ({
-    meta: [{ title: "Steam Match History — Administração CS2 PRO INSIGHTS" }],
+    meta: [{ title: "Steam Match History — Administração CS2 INSIGHTS" }],
   }),
   component: SteamHistoryProbePage,
 });

@@ -1,7 +1,7 @@
 /**
  * Visual Game Language (2026-11-26): CS2 elements that stand for real data.
  *
- * Every element here is drawn for CS2 PRO (no Valve or third-party artwork) and is only rendered
+ * Every element here is drawn for CS2 INSIGHTS (no Valve or third-party artwork) and is only rendered
  * next to the value it represents: the weapon of a real kill, the grenade type of a real throw,
  * the map of a real match. The text is always present; the pictogram never carries meaning alone.
  * Nothing here reads, computes or changes data.
@@ -205,7 +205,7 @@ export function MapTile({
       data-map-tile={map ?? ""}
     >
       {mapAssets(map) ? (
-        // VGL 2.0: the official map emblem when the pack has it; the CS2 PRO tile otherwise.
+        // VGL 2.0: the official map emblem when the pack has it; the CS2 INSIGHTS tile otherwise.
         <MapEmblem map={map} className={EMBLEM_SIZE[size]} />
       ) : (
         <span

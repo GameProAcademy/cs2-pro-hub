@@ -1079,7 +1079,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? t(currentItem.labelKey)
     : currentArea
       ? t(currentArea.labelKey)
-      : "CS2 PRO";
+      : "CS2 INSIGHTS";
 
   return (
     <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>

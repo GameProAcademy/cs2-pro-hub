@@ -717,7 +717,7 @@ export function SteamAutoImport() {
             )}
           </section>
 
-          {/* Method 2 — CS2 PRO Match Importer (the player's browser, no codes) */}
+          {/* Method 2 — CS2 INSIGHTS Match Importer (the player's browser, no codes) */}
           <section
             className="min-w-0 space-y-4 rounded-xl border border-border bg-background/40 p-4"
             data-steam-method="extension"

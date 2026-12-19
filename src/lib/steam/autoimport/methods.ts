@@ -5,7 +5,7 @@
  *  1. "codes"     — Game Authentication Code + last Match Sharing Code, stored encrypted
  *                   (AES-256-GCM, server secret); the SERVER discovers new matches on a schedule
  *                   through Valve's match-history API. It cannot download demos by itself.
- *  2. "extension" — CS2 PRO Match Importer in the player's desktop browser reads his own Steam
+ *  2. "extension" — CS2 INSIGHTS Match Importer in the player's desktop browser reads his own Steam
  *                   match pages (GCPD) with his existing Steam session, downloads the replays and
  *                   sends them through the existing upload pipeline. No codes involved.
  *

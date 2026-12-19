@@ -76,16 +76,16 @@ export const Route = createFileRoute("/_authenticated/profile")({
   },
   head: () => ({
     meta: [
-      { title: "Meu Perfil — CS2 PRO INSIGHTS" },
+      { title: "Meu Perfil — CS2 INSIGHTS" },
       {
         name: "description",
         content:
           "Gerencie seus dados de jogador, plataforma principal, funções no time, objetivos e verificação de identidade.",
       },
-      { property: "og:title", content: "Meu Perfil — CS2 PRO INSIGHTS" },
+      { property: "og:title", content: "Meu Perfil — CS2 INSIGHTS" },
       {
         property: "og:description",
-        content: "Perfil competitivo real e verificação de identidade no CS2 PRO INSIGHTS.",
+        content: "Perfil competitivo real e verificação de identidade no CS2 INSIGHTS.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

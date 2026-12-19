@@ -8,9 +8,9 @@
  *
  * Callback (LOGIN attempt): the cookie must match the stored hash (login-CSRF defence), the code
  * is exchanged server-to-server and the FACEIT account id comes from userinfo. Then:
- *   1. a CS2 PRO account already CONNECTED to this FACEIT account → that account is signed in;
+ *   1. a CS2 INSIGHTS account already CONNECTED to this FACEIT account → that account is signed in;
  *   2. otherwise a NEW account is created ONLY when FACEIT states a verified e-mail
- *      (`email_verified: true`) that no CS2 PRO account uses; the FACEIT account is linked to
+ *      (`email_verified: true`) that no CS2 INSIGHTS account uses; the FACEIT account is linked to
  *      it and a first sync is queued;
  *   3. an existing account is NEVER linked by e-mail or nickname: if the e-mail is in use the
  *      player is asked to sign in normally and connect FACEIT from the Analysis page.
@@ -115,7 +115,7 @@ export async function handleFaceitLoginStart(request: Request): Promise<Response
   }
 }
 
-/** Is `email` used by any CS2 PRO account? Exact, case-insensitive, via the auth admin API. */
+/** Is `email` used by any CS2 INSIGHTS account? Exact, case-insensitive, via the auth admin API. */
 async function emailInUse(email: string): Promise<boolean> {
   const db = await admin();
   const { data, error } = await db

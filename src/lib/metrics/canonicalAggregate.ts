@@ -26,7 +26,7 @@
  *
  * Rating: the per-match rating is linear in KPR, DPR and ADR (0.45·KPR/0.70 +
  * 0.25·(1 − DPR/0.75) + 0.30·ADR/80), so its rounds-weighted mean IS the rating of the pooled
- * KPR, DPR and ADR — exactly, unless a match was floored at 0. It is a CS2 PRO relative index,
+ * KPR, DPR and ADR — exactly, unless a match was floored at 0. It is a CS2 INSIGHTS relative index,
  * not HLTV Rating. CT/T ratings have no persisted per-side round count, so they are NOT pooled
  * (see `canonicalMetrics.ts`).
  *
@@ -75,7 +75,7 @@ export interface PooledMatchInput {
  *    definitions → every source;
  *  - kast: the standard KAST definition → every source, but only when the source reported it
  *    (FACEIT usually does not: then the match simply has no KAST — never 0);
- *  - rating: CS2 PRO's own formula on demo counts. A "rating" from another source is another
+ *  - rating: CS2 INSIGHTS's own formula on demo counts. A "rating" from another source is another
  *    formula, so it never enters → demo only.
  */
 export const METRIC_SOURCE_POLICY: Record<PooledMetricKey, "all" | "demo-only"> = {

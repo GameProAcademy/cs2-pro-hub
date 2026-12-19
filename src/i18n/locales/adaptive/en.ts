@@ -97,7 +97,7 @@ export const adaptiveEn: Record<keyof typeof adaptivePtBR, string> = {
   "training.adaptive.commands": "Console commands (offline practice server)",
   "training.adaptive.done": "Done when:",
   "training.adaptive.tracks": "Metric re-read at review: {m}",
-  "training.adaptive.openPage": "Open in CS2 PRO",
+  "training.adaptive.openPage": "Open in CS2 INSIGHTS",
   "training.adaptive.openMoments": "Open my saved moments",
   "training.adaptive.reference": "External reference",
   "training.adaptive.referenceNote": "Third-party content; availability may change.",
@@ -176,7 +176,7 @@ export const adaptiveEn: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.prefire_angles.criteria": "20 full entries with the time of each noted.",
   "exercise.death_review.name": "Death review",
   "exercise.death_review.goal": "Understand where and why you die most often.",
-  "exercise.death_review.step1": "Open Deaths in CS2 PRO and pick a recent match.",
+  "exercise.death_review.step1": "Open Deaths in CS2 INSIGHTS and pick a recent match.",
   "exercise.death_review.step2":
     "Review 5 deaths: check the context, open the replay at the instant and decide whether it was information, positioning or aim.",
   "exercise.death_review.step3":
@@ -185,7 +185,7 @@ export const adaptiveEn: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.first_death_replay.name": "Opening-death replay",
   "exercise.first_death_replay.goal": "Review the rounds where you died first.",
   "exercise.first_death_replay.step1":
-    'Open Rounds in CS2 PRO and find the rounds tagged "died first".',
+    'Open Rounds in CS2 INSIGHTS and find the rounds tagged "died first".',
   "exercise.first_death_replay.step2":
     "Open the 2D replay a few seconds earlier and watch where the opponent came from and where your teammates were.",
   "exercise.first_death_replay.step3":
@@ -214,7 +214,7 @@ export const adaptiveEn: Record<keyof typeof adaptivePtBR, string> = {
   "exercise.utility_lineups.criteria": "4 throws landed 10 times in a row each.",
   "exercise.utility_review.name": "Utility review",
   "exercise.utility_review.goal": "See whether your grenades blinded, damaged or were wasted.",
-  "exercise.utility_review.step1": "Open Utility in CS2 PRO on a recent match.",
+  "exercise.utility_review.step1": "Open Utility in CS2 INSIGHTS on a recent match.",
   "exercise.utility_review.step2":
     "Look at flashes that blinded teammates or nobody and grenades without damage; open the replay of 3 of them.",
   "exercise.utility_review.step3": "Save 2 throws to fix as moments, with a note.",

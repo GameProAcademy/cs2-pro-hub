@@ -79,7 +79,7 @@ describe("per-metric source policy", () => {
     expect(a.rating).toBeCloseTo(1.0, 6);
   });
 
-  it("Best Map ignores imported matches (it is built on CS2 PRO's rating)", () => {
+  it("Best Map ignores imported matches (it is built on CS2 INSIGHTS's rating)", () => {
     const faceitOnly = Array.from({ length: 6 }, () => m("faceit"));
     expect(rankMaps(faceitOnly).state).not.toBe("READY");
     expect(rankMaps(faceitOnly).eligibleMatches).toBe(0);

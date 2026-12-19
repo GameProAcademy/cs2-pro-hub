@@ -5,7 +5,7 @@
  *
  *  A) MATCH IDENTITY    — "which match is this?" (Match Identity Resolver)
  *  B) PLAYER IDENTITY   — "who played in this match?" (canonical participants)
- *  C) USER ATTACHMENT   — "which of those players is the CS2 PRO user?"
+ *  C) USER ATTACHMENT   — "which of those players is the CS2 INSIGHTS user?"
  *  D) IDENTITY METHOD   — "how do we know that?"
  *
  * Everything here is PURE and deterministic: no database, no network, no

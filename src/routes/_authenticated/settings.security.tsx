@@ -12,7 +12,7 @@ import { SessionsCard } from "@/components/security/SessionsCard";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/settings/security")({
-  head: () => ({ meta: [{ title: "Segurança da conta — CS2 PRO" }] }),
+  head: () => ({ meta: [{ title: "Segurança da conta — CS2 INSIGHTS" }] }),
   component: SecuritySettingsPage,
 });
 

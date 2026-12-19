@@ -153,7 +153,9 @@ export function ShareBar({
           <button
             type="button"
             className={cn(btn, "hover:border-primary/60 hover:text-primary")}
-            onClick={() => void navigator.share({ title: "CS2 PRO", text, url }).catch(() => {})}
+            onClick={() =>
+              void navigator.share({ title: "CS2 INSIGHTS", text, url }).catch(() => {})
+            }
             data-share="native"
           >
             <Share2 className="size-4" aria-hidden />

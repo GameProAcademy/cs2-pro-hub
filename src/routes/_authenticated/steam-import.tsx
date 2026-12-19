@@ -8,7 +8,7 @@ import { useT } from "@/i18n";
 export const Route = createFileRoute("/_authenticated/steam-import")({
   head: () => ({
     meta: [
-      { title: "Importar partidas da Steam — CS2 PRO INSIGHTS" },
+      { title: "Importar partidas da Steam — CS2 INSIGHTS" },
       {
         name: "description",
         content: "Conecte o histórico de partidas da Steam e importe suas demos de matchmaking.",

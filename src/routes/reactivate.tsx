@@ -28,7 +28,7 @@ const tk = (k: string) => k as TranslationKey;
 
 export const Route = createFileRoute("/reactivate")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Reativar conta — CS2 PRO" }] }),
+  head: () => ({ meta: [{ title: "Reativar conta — CS2 INSIGHTS" }] }),
   component: ReactivatePage,
 });
 

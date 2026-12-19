@@ -10,12 +10,12 @@ import { acceptInviteToken, getInvitePreview } from "@/lib/team/teamInvites.func
 
 /**
  * CS2 PRO TIMES — public landing of an invite link (e-mail / WhatsApp / copied link).
- * Anyone with the link sees the team name, tag and role. Joining needs a CS2 PRO account:
+ * Anyone with the link sees the team name, tag and role. Joining needs a CS2 INSIGHTS account:
  * signed-out visitors are sent to login/register and come back here (`returnTo`).
  */
 export const Route = createFileRoute("/team/invite/$token")({
   head: () => ({
-    meta: [{ title: "Convite de time — CS2 PRO INSIGHTS" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Convite de time — CS2 INSIGHTS" }, { name: "robots", content: "noindex" }],
   }),
   component: InviteLanding,
 });
@@ -46,7 +46,7 @@ function InviteLanding() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 p-6">
       <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-        CS2 PRO · {t("team.eyebrow")}
+        CS2 INSIGHTS · {t("team.eyebrow")}
       </p>
       {preview.isLoading || signedIn === null ? (
         <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />

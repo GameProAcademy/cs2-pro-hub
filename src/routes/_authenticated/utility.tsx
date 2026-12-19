@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/utility")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: "Utilitários — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Utilitários — CS2 INSIGHTS" }] }),
   component: UtilityPage,
 });
 

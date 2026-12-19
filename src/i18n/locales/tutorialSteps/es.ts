@@ -1,7 +1,7 @@
 /** Guided Academy tutorial texts (es) — Mission 2: first steps + one tutorial per area. */
 export const tutorialStepsEs = {
   "tut.first-steps.title": "Primeros pasos",
-  "tut.first-steps.desc": "Un recorrido por las áreas principales de CS2 PRO.",
+  "tut.first-steps.desc": "Un recorrido por las áreas principales de CS2 INSIGHTS.",
   "tut.first-steps.welcome.title": "Cuenta activada",
   "tut.first-steps.welcome.body":
     "Tus 3 partidas ya fueron analizadas. En pocos pasos verás dónde está cada área y qué encuentras en ella.",

@@ -1,6 +1,6 @@
 /**
- * Immutable boundary between CS2 PRO and the training platform (hub.gamepro.academy,
- * WordPress + Tutor LMS). CS2 PRO only recommends catalog lessons and links to them; it never
+ * Immutable boundary between CS2 INSIGHTS and the training platform (hub.gamepro.academy,
+ * WordPress + Tutor LMS). CS2 INSIGHTS only recommends catalog lessons and links to them; it never
  * reads, stores or infers lesson progress, completion, history or Tutor LMS activity, never
  * shares accounts or authentication, and never calls WordPress or Tutor LMS.
  * See docs/design/UX_FOUNDATIONS.md §9 and docs/TRAINING_CATALOG.md.
@@ -189,7 +189,7 @@ describe("the catalog holds lessons, never learning state", () => {
   });
 });
 
-describe("recommendations come from CS2 PRO data and logic only", () => {
+describe("recommendations come from CS2 INSIGHTS data and logic only", () => {
   const candidate: CatalogCandidate = {
     id: "l1",
     kind: "lesson",
@@ -205,7 +205,7 @@ describe("recommendations come from CS2 PRO data and logic only", () => {
     position: 1,
   };
 
-  it("a recommendation carries only catalog reference fields and the CS2 PRO need", () => {
+  it("a recommendation carries only catalog reference fields and the CS2 INSIGHTS need", () => {
     const [rec] = pickRecommendations(
       [candidate],
       [{ topic: "utility", weight: 1, source: "dna", detail: "utility" }],
@@ -225,7 +225,7 @@ describe("recommendations come from CS2 PRO data and logic only", () => {
     expect(read("src/lib/training/trainingPlan.ts")).toContain("export const COMPLEMENTARY_ORDER");
   });
 
-  it("the Coach receives title, URL, track and CS2 PRO's own reason, nothing from the LMS", () => {
+  it("the Coach receives title, URL, track and CS2 INSIGHTS's own reason, nothing from the LMS", () => {
     const coach = read("src/lib/coach.functions.ts");
     const mapped =
       /facts\.catalogSuggestions = pickRecommendations\([\s\S]*?\.map\(\(r\) => \(\{([\s\S]*?)\}\)\);/.exec(
@@ -241,7 +241,7 @@ describe("recommendations come from CS2 PRO data and logic only", () => {
     expect(typeKeys).toEqual(["kind", "reason", "title", "track", "url"]);
   });
 
-  it("the training plan and the Coach read only CS2 PRO tables", () => {
+  it("the training plan and the Coach read only CS2 INSIGHTS tables", () => {
     for (const f of ["src/lib/training.functions.ts", "src/lib/coach.functions.ts"]) {
       const tables = [...read(f).matchAll(/\.from\("([a-z_]+)"\)/g)].map((m) => m[1]!);
       expect(tables.filter((t) => FORBIDDEN_TABLE.test(t))).toEqual([]);
@@ -252,7 +252,7 @@ describe("recommendations come from CS2 PRO data and logic only", () => {
 describe("what the player is told", () => {
   const LOCALES: Locale[] = ["pt-BR", "pt-PT", "en", "es", "fr"];
 
-  it("training copy never implies CS2 PRO sees lesson progress", () => {
+  it("training copy never implies CS2 INSIGHTS sees lesson progress", () => {
     for (const locale of LOCALES) {
       const dict = dictionaries[locale] as Record<string, string>;
       const realTraining = Object.entries(dict).filter(([k]) => k.startsWith("training.real."));

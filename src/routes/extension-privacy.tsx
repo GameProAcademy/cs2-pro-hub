@@ -135,7 +135,7 @@ function ExtensionPrivacyPage() {
             account (gamepro.network). It only acts when you start an import — in the extension
             popup (version 1.3.0 or later) or on a CS2 INSIGHTS page — and the upload is always made
             by your open, signed-in CS2 INSIGHTS session, after your click. The extension never
-            receives your CS2 PRO password, cookies or tokens.
+            receives your CS2 INSIGHTS password, cookies or tokens.
           </p>
         </Section>
         <Section title="Data it accesses">

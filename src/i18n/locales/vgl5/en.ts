@@ -213,8 +213,8 @@ export const vgl5En = {
   "vgl5.pub.metric.winRate": "Win rate",
   "vgl5.pub.metric.rounds": "Rounds",
   "vgl5.pub.footer":
-    "Numbers computed by CS2 PRO from this player's analysed matches. Missing data shows as —, never as zero.",
-  "vgl5.pub.cta": "Create my CS2 PRO profile",
+    "Numbers computed by CS2 INSIGHTS from this player's analysed matches. Missing data shows as —, never as zero.",
+  "vgl5.pub.cta": "Create my CS2 INSIGHTS profile",
   "vgl5.pub.compare.title": "Compare with another player",
   "vgl5.pub.compare.placeholder": "Public ID (e.g. A8K2P9)",
   "vgl5.pub.compare.submit": "Compare",
@@ -268,7 +268,7 @@ export const vgl5En = {
   "cw.xrayGaps.text":
     "Your X-Ray is balanced in what it measures, but {n} area(s) still have no observation in your demos.",
   "cw.xrayGaps.tip":
-    "Check at the end of the page what CS2 PRO does not measure yet, and upload complete demos to close the gaps.",
+    "Check at the end of the page what CS2 INSIGHTS does not measure yet, and upload complete demos to close the gaps.",
   "vgl51.score.top": "Largest contributions",
   "real.dna.statusShort.NO_SAMPLE": "No sample",
   "real.dna.statusShort.NOT_MEASURED": "Not measured",
@@ -282,7 +282,7 @@ export const vgl5En = {
   "vgl51.coach.tip":
     "The CS2 PRO Coach answers from your analysed matches, your Player DNA and your training plan: ask about mistakes, round decisions, maps and what to train next. It is an AI and can be wrong; check the numbers on the platform's pages.",
   "vgl51.coach.you": "You",
-  "vgl51.pub.eyebrow": "Public profile · CS2 PRO",
+  "vgl51.pub.eyebrow": "Public profile · CS2 INSIGHTS",
   "vgl51.pub.specialty": "Specialty: {dimension}",
   "vgl51.pub.team": "Team: {team}",
   "vgl51.pub.dnaTop": "Highest indexes",
@@ -290,34 +290,36 @@ export const vgl5En = {
   "vgl51.pub.scoreBasis": "{n} matches · coverage {c}%",
   "vgl51.pub.since": "Last analysed match: {date}",
   "vgl51.pwa.button": "Install app",
-  "vgl51.pwa.invite.titleDesktop": "Install CS2 PRO on your computer",
-  "vgl51.pwa.invite.titleMobile": "Install CS2 PRO on your phone",
+  "vgl51.pwa.invite.titleDesktop": "Install CS2 INSIGHTS on your computer",
+  "vgl51.pwa.invite.titleMobile": "Install CS2 INSIGHTS on your phone",
   "vgl51.pwa.invite.body":
     "Open the platform straight from your desktop or home screen, in its own window, without hunting for the browser tab.",
   "vgl51.pwa.invite.install": "Install",
   "vgl51.pwa.invite.how": "See how to install",
   "vgl51.pwa.invite.later": "Not now",
   "vgl51.pwa.invite.close": "Close invitation",
-  "vgl51.pwa.dialog.title": "Install CS2 PRO",
+  "vgl51.pwa.dialog.title": "Install CS2 INSIGHTS",
   "vgl51.pwa.dialog.intro":
-    "Follow your browser's steps. CS2 PRO opens in its own window and keeps using the same account.",
+    "Follow your browser's steps. CS2 INSIGHTS opens in its own window and keeps using the same account.",
   "vgl51.pwa.ios.1": "Tap the Share button (the square with the up arrow) in the browser bar.",
   "vgl51.pwa.ios.2": "Scroll the list and tap “Add to Home Screen”.",
-  "vgl51.pwa.ios.3": "Confirm with “Add”. The CS2 PRO icon appears on your home screen.",
+  "vgl51.pwa.ios.3": "Confirm with “Add”. The CS2 INSIGHTS icon appears on your home screen.",
   "vgl51.pwa.ios.note":
     "On iPhone and iPad, installation goes through the Share menu; there is no automatic button.",
   "vgl51.pwa.macSafari.1": "In Safari, open the File menu (or the Share button).",
   "vgl51.pwa.macSafari.2": "Choose “Add to Dock”.",
-  "vgl51.pwa.macSafari.3": "Confirm with “Add”. CS2 PRO stays in the Dock as an app.",
+  "vgl51.pwa.macSafari.3": "Confirm with “Add”. CS2 INSIGHTS stays in the Dock as an app.",
   "vgl51.pwa.chromium.1":
     "In the address bar, click the install icon (a monitor with an arrow) — or open the browser menu (⋮).",
-  "vgl51.pwa.chromium.2": "Choose “Install CS2 PRO” (in Edge: Apps → Install this site as an app).",
-  "vgl51.pwa.chromium.3": "Confirm. CS2 PRO opens in its own window and gets a system shortcut.",
+  "vgl51.pwa.chromium.2":
+    "Choose “Install CS2 INSIGHTS” (in Edge: Apps → Install this site as an app).",
+  "vgl51.pwa.chromium.3":
+    "Confirm. CS2 INSIGHTS opens in its own window and gets a system shortcut.",
   "vgl51.pwa.android.1": "Open the browser menu (⋮ at the top).",
   "vgl51.pwa.android.2": "Tap “Install app” or “Add to Home screen”.",
-  "vgl51.pwa.android.3": "Confirm. The CS2 PRO icon appears among your apps.",
+  "vgl51.pwa.android.3": "Confirm. The CS2 INSIGHTS icon appears among your apps.",
   "vgl51.pwa.unsupported":
-    "This browser does not install web apps on desktop. Open CS2 PRO in Google Chrome or Microsoft Edge to install it, or keep using it here as usual.",
+    "This browser does not install web apps on desktop. Open CS2 INSIGHTS in Google Chrome or Microsoft Edge to install it, or keep using it here as usual.",
   "vgl51.pwa.done": "Done",
   "vgl51.faceit.tag": "FACEIT · Imported automatically",
   "vgl51.faceit.tagShort": "FACEIT",
@@ -410,7 +412,7 @@ export const vgl5En = {
   "vgl52.duel.title": "Duel: {a} vs {b}",
   "vgl52.duel.wins": "Ahead in {n} metric(s)",
   "vgl52.share.title": "Share profile",
-  "vgl52.share.text": "Check out {name}'s CS2 PRO profile and compare it with yours:",
+  "vgl52.share.text": "Check out {name}'s CS2 INSIGHTS profile and compare it with yours:",
   "vgl52.share.copy": "Copy link",
   "vgl52.share.copied": "Link copied",
   "vgl52.share.more": "More options",
@@ -424,7 +426,7 @@ export const vgl5En = {
   "vgl53.register.strength.strong": "Strong password",
   "vgl53.register.faceit": "Sign up with FACEIT",
   "vgl53.register.faceitNote":
-    "Your account starts with FACEIT already connected. You need a FACEIT-verified e-mail that has no CS2 PRO account yet.",
+    "Your account starts with FACEIT already connected. You need a FACEIT-verified e-mail that has no CS2 INSIGHTS account yet.",
   "vgl53.identities.title": "External accounts linked to your account.",
   "vgl53.share.on": "Share on {net}",
   "vgl53.pub.form.title": "Recent form",
@@ -728,7 +730,7 @@ export const vgl5En = {
   "vgl6f.faceoff.tName": "Terrorists",
   "vgl6f.faceoff.base": "Based on {n} analysed match(es)",
   "brandx.trademarks":
-    "Steam, FACEIT and Gamers Club are trademarks of their respective owners, shown only to identify the integrations. CS2 PRO is not affiliated with, sponsored or endorsed by them.",
+    "Steam, FACEIT and Gamers Club are trademarks of their respective owners, shown only to identify the integrations. CS2 INSIGHTS is not affiliated with, sponsored or endorsed by them.",
   "coachid.title": "My Coach",
   "coachid.subtitle":
     "Pick your coach and how they talk. The data and the diagnosis never change; only the way it is explained does.",

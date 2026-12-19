@@ -1,5 +1,5 @@
 /**
- * CS2 PRO glossary — the ONE place where metric names and definitions live.
+ * CS2 INSIGHTS glossary — the ONE place where metric names and definitions live.
  *
  * Every screen that shows a metric uses these canonical ids (label, short label and
  * definition come from i18n `glossary.<id>.*`). Definitions describe what THIS product

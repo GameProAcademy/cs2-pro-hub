@@ -7,7 +7,7 @@ import { PlayerOnlyGate } from "@/components/team/PlayerOnlyGate";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/team/activate")({
-  head: () => ({ meta: [{ title: "Times — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Times — CS2 INSIGHTS" }] }),
   component: TeamActivatePage,
 });
 

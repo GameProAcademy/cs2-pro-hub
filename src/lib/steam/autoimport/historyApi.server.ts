@@ -35,7 +35,7 @@ export type HistoryErrorReason =
   /** The known code is not accepted (not this user's, too old — Valve: at most one month — or invalid). */
   | "invalid_cursor"
   | "rate_limited"
-  /** The CS2 PRO developer key is missing/rejected: an operator problem, never the user's. */
+  /** The CS2 INSIGHTS developer key is missing/rejected: an operator problem, never the user's. */
   | "config_error"
   /** Timeout, network failure, 5xx or an unreadable body. */
   | "provider_error";

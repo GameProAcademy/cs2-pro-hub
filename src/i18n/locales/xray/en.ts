@@ -3,10 +3,10 @@ import type { xrayPtBR } from "./pt-BR";
 export const xrayEn: Record<keyof typeof xrayPtBR, string> = {
   "real.result.unresolved": "Not determined by the demo",
   "real.result.unresolvedNote":
-    "Result and score: the demo did not identify each player's team, so CS2 PRO does not determine a win or a loss (admission limitation L04). No result is estimated.",
+    "Result and score: the demo did not identify each player's team, so CS2 INSIGHTS does not determine a win or a loss (admission limitation L04). No result is estimated.",
   "real.date.processed": "processed on",
   "real.date.processedNote":
-    "Date: CS2 demos do not record when the match was played. When a match has no date of its own, we show the date CS2 PRO processed it.",
+    "Date: CS2 demos do not record when the match was played. When a match has no date of its own, we show the date CS2 INSIGHTS processed it.",
   "real.winRate.sample": "{wins} of {decided} match(es) with a result",
   "real.winRate.unresolved": "None of the {n} match(es) has a result determined by the demo",
 
@@ -85,7 +85,7 @@ export const xrayEn: Record<keyof typeof xrayPtBR, string> = {
   "xray.recommendation.item": "Prioritize {dimension} in training.",
   "xray.recommendation.none": "No recommendation without an inference.",
   "xray.recommendation.open": "Open training plan",
-  "xray.unsupported.title": "What CS2 PRO does not measure yet",
+  "xray.unsupported.title": "What CS2 INSIGHTS does not measure yet",
   "xray.unsupported.enemiesFlashed":
     "Enemies flashed: flash blindness events were not recorded in these matches.",
   "xray.unsupported.positions":

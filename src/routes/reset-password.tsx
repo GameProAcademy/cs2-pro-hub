@@ -15,12 +15,12 @@ export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Redefinir senha — CS2 PRO INSIGHTS" },
+      { title: "Redefinir senha — CS2 INSIGHTS" },
       {
         name: "description",
-        content: "Defina uma nova senha para sua conta do CS2 PRO INSIGHTS.",
+        content: "Defina uma nova senha para sua conta do CS2 INSIGHTS.",
       },
-      { property: "og:title", content: "Redefinir senha — CS2 PRO INSIGHTS" },
+      { property: "og:title", content: "Redefinir senha — CS2 INSIGHTS" },
       {
         property: "og:description",
         content: "Recuperação de acesso à plataforma de análise de performance para CS2.",

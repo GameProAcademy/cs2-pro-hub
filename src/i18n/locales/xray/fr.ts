@@ -3,10 +3,10 @@ import type { xrayPtBR } from "./pt-BR";
 export const xrayFr: Record<keyof typeof xrayPtBR, string> = {
   "real.result.unresolved": "Non déterminé par la démo",
   "real.result.unresolvedNote":
-    "Résultat et score : la démo n’a pas identifié l’équipe de chaque joueur, donc CS2 PRO ne détermine ni victoire ni défaite (limitation L04 de l’admission). Aucun résultat n’est estimé.",
+    "Résultat et score : la démo n’a pas identifié l’équipe de chaque joueur, donc CS2 INSIGHTS ne détermine ni victoire ni défaite (limitation L04 de l’admission). Aucun résultat n’est estimé.",
   "real.date.processed": "traité le",
   "real.date.processedNote":
-    "Date : les démos de CS2 n’enregistrent pas quand le match a été joué. Si le match n’a pas de date propre, nous affichons la date à laquelle CS2 PRO l’a traité.",
+    "Date : les démos de CS2 n’enregistrent pas quand le match a été joué. Si le match n’a pas de date propre, nous affichons la date à laquelle CS2 INSIGHTS l’a traité.",
   "real.winRate.sample": "{wins} sur {decided} match(s) avec un résultat",
   "real.winRate.unresolved": "Aucun des {n} match(s) n’a de résultat déterminé par la démo",
 
@@ -85,7 +85,7 @@ export const xrayFr: Record<keyof typeof xrayPtBR, string> = {
   "xray.recommendation.item": "Donner la priorité à {dimension} à l’entraînement.",
   "xray.recommendation.none": "Pas de recommandation sans inférence.",
   "xray.recommendation.open": "Ouvrir le plan d’entraînement",
-  "xray.unsupported.title": "Ce que CS2 PRO ne mesure pas encore",
+  "xray.unsupported.title": "Ce que CS2 INSIGHTS ne mesure pas encore",
   "xray.unsupported.enemiesFlashed":
     "Ennemis aveuglés : aucun événement d’aveuglement par flash n’a été enregistré dans ces matchs.",
   "xray.unsupported.positions":

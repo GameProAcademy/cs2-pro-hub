@@ -1,7 +1,7 @@
 /**
  * CS2 PRO TIMES — frame of the public team pages (visitors without an account included).
  * Same top bar as the public player profile (/p/$publicId): brand, language selector and the
- * call to action — here "Criar o meu Time no CS2 PRO".
+ * call to action — here "Criar o meu Time no CS2 INSIGHTS".
  */
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -13,7 +13,7 @@ import { useT, type TranslationKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Where "Criar o meu Time no CS2 PRO" leads. A visitor without a session starts at sign-up (a team
+ * Where "Criar o meu Time no CS2 INSIGHTS" leads. A visitor without a session starts at sign-up (a team
  * needs a player account first). A signed-in user goes to the existing team activation flow, whose
  * own gate (PlayerOnlyGate + server checks) sends members of a team back to /team — so the button
  * can never create a second team or bypass the membership rules.
