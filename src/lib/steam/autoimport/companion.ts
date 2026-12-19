@@ -1,9 +1,9 @@
 /**
- * Page-side client of the "CS2 PRO — Match Importer" browser extension
+ * Page-side client of the "CS2 INSIGHTS — Match Importer" browser extension
  * (`extensions/match-importer`; formerly "Steam Companion"). Same-window postMessage only, same origin only.
  *
  * The extension fetches allow-listed Steam/Valve URLs with the player's own Steam session in this
- * browser. Nothing secret crosses this channel: no cookie, no token, no CS2 PRO credential.
+ * browser. Nothing secret crosses this channel: no cookie, no token, no CS2 INSIGHTS credential.
  */
 
 export const COMPANION_NS = "cs2pro-steam-companion";

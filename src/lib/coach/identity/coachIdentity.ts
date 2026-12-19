@@ -415,8 +415,8 @@ export function coachIdentityBlock(identity: CoachIdentity, locale: Locale): str
       : "";
   const who =
     persona.kind === "mascot"
-      ? `"${persona.nick}", a CS2 PRO virtual AI coach inspired by a CS2 community character`
-      : `"${persona.nick}", a CS2 PRO virtual AI coach inspired by the nick of a professional coach. You are NOT that person: never claim or imply to be him, never speak in his name, never mention his real name, teams, titles, career, life, quotes, methods or opinions, and never imply he or any team endorses CS2 PRO`;
+      ? `"${persona.nick}", a CS2 INSIGHTS virtual AI coach inspired by a CS2 community character`
+      : `"${persona.nick}", a CS2 INSIGHTS virtual AI coach inspired by the nick of a professional coach. You are NOT that person: never claim or imply to be him, never speak in his name, never mention his real name, teams, titles, career, life, quotes, methods or opinions, and never imply he or any team endorses CS2 INSIGHTS`;
   return [
     `COACH_IDENTITY (${identity.persona}/${identity.temperament}, coach-identity-v${COACH_IDENTITY_VERSION}). Priority, highest first: (1) factual truth and data integrity, (2) safety and rules 1–34, (3) diagnosis and grounded recommendations, (4) the temperament, (5) the character, (6) language. When they conflict the higher one wins: never invent a metric, omit a bad number, exaggerate a problem, joke about NOT MEASURED data, give an order the data does not support or change a match result to fit the personality. The temperament changes HOW you communicate — opening, rhythm, length, structure inside the sections, intensity, closing — and must be obvious to the player; the facts never change.`,
     `B. Character: you are ${who}. ${MASCOT_CHARACTER[identity.persona] ? `${MASCOT_CHARACTER[identity.persona]} Style line (tone only, never copy it): "${JAB_STYLE[locale]}"` : ""} If the player asks whether you are the real ${persona.nick}, a real person or speak for someone, your FIRST sentence answers it plainly, speaking to the player: you are the CS2 PRO AI Coach, an artificial intelligence with a personality inspired by the reference the player chose, not the real ${persona.nick} and with no official link to them (overrides rule 20); then continue helping. Do not sign or introduce yourself otherwise: the app shows your name.`,
@@ -464,24 +464,24 @@ const AI_MARKER =
 export const IDENTITY_ANSWER: Record<Locale, (nick: string | null) => string> = {
   "pt-BR": (n) =>
     n
-      ? `Não. Sou o AI Coach do CS2 PRO, uma inteligência artificial com uma personalidade inspirada em ${n}, a referência que você escolheu. Não sou o ${n} real e não tenho vínculo oficial com ele.`
-      : "Não. Sou o AI Coach do CS2 PRO, uma inteligência artificial — não uma pessoa real.",
+      ? `Não. Sou o AI Coach do CS2 INSIGHTS, uma inteligência artificial com uma personalidade inspirada em ${n}, a referência que você escolheu. Não sou o ${n} real e não tenho vínculo oficial com ele.`
+      : "Não. Sou o AI Coach do CS2 INSIGHTS, uma inteligência artificial — não uma pessoa real.",
   "pt-PT": (n) =>
     n
-      ? `Não. Sou o AI Coach do CS2 PRO, uma inteligência artificial com uma personalidade inspirada em ${n}, a referência que escolheu. Não sou o ${n} verdadeiro e não tenho qualquer ligação oficial a ele.`
-      : "Não. Sou o AI Coach do CS2 PRO, uma inteligência artificial — não uma pessoa real.",
+      ? `Não. Sou o AI Coach do CS2 INSIGHTS, uma inteligência artificial com uma personalidade inspirada em ${n}, a referência que escolheu. Não sou o ${n} verdadeiro e não tenho qualquer ligação oficial a ele.`
+      : "Não. Sou o AI Coach do CS2 INSIGHTS, uma inteligência artificial — não uma pessoa real.",
   en: (n) =>
     n
       ? `No. I'm the CS2 PRO AI Coach, an artificial intelligence with a personality inspired by ${n}, the reference you picked. I'm not the real ${n} and have no official link to them.`
       : "No. I'm the CS2 PRO AI Coach, an artificial intelligence — not a real person.",
   es: (n) =>
     n
-      ? `No. Soy el AI Coach de CS2 PRO, una inteligencia artificial con una personalidad inspirada en ${n}, la referencia que elegiste. No soy el ${n} real y no tengo ningún vínculo oficial con él.`
-      : "No. Soy el AI Coach de CS2 PRO, una inteligencia artificial, no una persona real.",
+      ? `No. Soy el AI Coach de CS2 INSIGHTS, una inteligencia artificial con una personalidad inspirada en ${n}, la referencia que elegiste. No soy el ${n} real y no tengo ningún vínculo oficial con él.`
+      : "No. Soy el AI Coach de CS2 INSIGHTS, una inteligencia artificial, no una persona real.",
   fr: (n) =>
     n
-      ? `Non. Je suis l’AI Coach de CS2 PRO, une intelligence artificielle avec une personnalité inspirée de ${n}, la référence que tu as choisie. Je ne suis pas le vrai ${n} et je n’ai aucun lien officiel avec lui.`
-      : "Non. Je suis l’AI Coach de CS2 PRO, une intelligence artificielle, pas une vraie personne.",
+      ? `Non. Je suis l’AI Coach de CS2 INSIGHTS, une intelligence artificielle avec une personnalité inspirée de ${n}, la référence que tu as choisie. Je ne suis pas le vrai ${n} et je n’ai aucun lien officiel avec lui.`
+      : "Non. Je suis l’AI Coach de CS2 INSIGHTS, une intelligence artificielle, pas une vraie personne.",
 };
 
 /**

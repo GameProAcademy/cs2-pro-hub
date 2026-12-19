@@ -1,5 +1,5 @@
 /**
- * Canonical CS2 PRO pipeline schema.
+ * Canonical CS2 INSIGHTS pipeline schema.
  *
  * The database and the rest of the application depend ONLY on these shapes,
  * never on the internal structure of the parser library. The parser adapter

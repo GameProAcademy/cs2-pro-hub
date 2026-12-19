@@ -110,7 +110,7 @@ export const faceitMatchSchema = z.object({
   finished_at: nullableNumber,
   faceit_url: nullableString,
   /**
-   * Reference ONLY. The CS2 PRO never downloads a FACEIT demo and never calls
+   * Reference ONLY. The CS2 INSIGHTS never downloads a FACEIT demo and never calls
    * the Download API; we keep availability as external metadata, not the URL.
    */
   demo_url: z

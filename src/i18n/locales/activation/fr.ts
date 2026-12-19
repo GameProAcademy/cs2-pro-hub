@@ -22,7 +22,7 @@ export const activationFr = {
   "act.state.FAILED": "Échec",
   "act.ready.title": "PLAYER DATA READY",
   "act.ready.body":
-    "Vos matchs ont été analysés. CS2 PRO est débloqué — faisons un tour rapide de l'app.",
+    "Vos matchs ont été analysés. CS2 INSIGHTS est débloqué — faisons un tour rapide de l'app.",
   "act.goDashboard": "Aller au Dashboard",
   "act.active.title": "Configuration terminée",
   "act.active.body":

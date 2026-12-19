@@ -1,5 +1,5 @@
 /**
- * CS2 PRO TIMES — team statistics (T8): overview, players (official metrics + individual CS2 PRO
+ * CS2 PRO TIMES — team statistics (T8): overview, players (official metrics + individual CS2 INSIGHTS
  * Score unchanged), MVP per match (`cs2.team-match-mvp.v1`), evolution, lineups and pairs
  * (observed association, with sample). No team score.
  */

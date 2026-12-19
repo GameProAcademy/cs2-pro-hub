@@ -1,7 +1,7 @@
 /**
  * Staging gate (infra migration W1, 2026-12-16).
  *
- * The staging copy of CS2 PRO runs on a public Cloudflare hostname against a database that holds a
+ * The staging copy of CS2 INSIGHTS runs on a public Cloudflare hostname against a database that holds a
  * copy of real accounts, so EVERY request — pages, assets, server functions, /api/*, uploads and
  * admin routes — must be refused unless it proves knowledge of the staging access token.
  *

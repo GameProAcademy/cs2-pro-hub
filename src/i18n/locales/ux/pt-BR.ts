@@ -3,7 +3,7 @@ export const uxPtBR = {
   "common.notAvailable": "Não disponível",
   "common.notAvailableHint": "Sem dados suficientes",
   "glossary.title": "Glossário das métricas",
-  "glossary.description": "O que cada número significa e como o CS2 PRO calcula.",
+  "glossary.description": "O que cada número significa e como o CS2 INSIGHTS calcula.",
   "glossary.open": "O que é {term}?",
 
   "glossary.kd.label": "K/D",
@@ -29,7 +29,7 @@ export const uxPtBR = {
   "glossary.rating.label": "Rating da partida",
   "glossary.rating.short": "Rating",
   "glossary.rating.definition":
-    "Indicador relativo de uma única partida, calculado pelo CS2 PRO a partir de abates por round, mortes por round e ADR. Valores maiores indicam um desempenho melhor naquela partida. Não é o HLTV Rating nem o CS2 PRO Score.",
+    "Indicador relativo de uma única partida, calculado pelo CS2 INSIGHTS a partir de abates por round, mortes por round e ADR. Valores maiores indicam um desempenho melhor naquela partida. Não é o HLTV Rating nem o CS2 PRO Score.",
   "glossary.winRate.label": "Taxa de vitória",
   "glossary.winRate.short": "Vitórias",
   "glossary.winRate.definition":

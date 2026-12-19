@@ -1,5 +1,5 @@
 /**
- * ONBOARDING 1.0 — CS2 PRO · PLAYER INITIALIZATION (/setup).
+ * ONBOARDING 1.0 — CS2 INSIGHTS · PLAYER INITIALIZATION (/setup).
  *
  * WELCOME → CONNECT (Steam, FACEIT) → IMPORT (extension) → ANALYZE (3 valid matches) → ACTIVATE.
  *

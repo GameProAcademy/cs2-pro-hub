@@ -4,7 +4,7 @@ export const uxEs: Record<keyof typeof uxPtBR, string> = {
   "common.notAvailable": "No disponible",
   "common.notAvailableHint": "Datos insuficientes",
   "glossary.title": "Glosario de métricas",
-  "glossary.description": "Qué significa cada número y cómo lo calcula CS2 PRO.",
+  "glossary.description": "Qué significa cada número y cómo lo calcula CS2 INSIGHTS.",
   "glossary.open": "¿Qué es {term}?",
 
   "glossary.kd.label": "K/D",
@@ -30,7 +30,7 @@ export const uxEs: Record<keyof typeof uxPtBR, string> = {
   "glossary.rating.label": "Rating de la partida",
   "glossary.rating.short": "Rating",
   "glossary.rating.definition":
-    "Indicador relativo de una sola partida, calculado por CS2 PRO a partir de bajas por ronda, muertes por ronda y ADR. Un valor mayor indica un mejor desempeño en esa partida. No es el HLTV Rating ni el CS2 PRO Score.",
+    "Indicador relativo de una sola partida, calculado por CS2 INSIGHTS a partir de bajas por ronda, muertes por ronda y ADR. Un valor mayor indica un mejor desempeño en esa partida. No es el HLTV Rating ni el CS2 PRO Score.",
   "glossary.winRate.label": "Porcentaje de victorias",
   "glossary.winRate.short": "Victorias",
   "glossary.winRate.definition":

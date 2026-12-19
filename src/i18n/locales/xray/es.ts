@@ -3,10 +3,10 @@ import type { xrayPtBR } from "./pt-BR";
 export const xrayEs: Record<keyof typeof xrayPtBR, string> = {
   "real.result.unresolved": "No determinado por la demo",
   "real.result.unresolvedNote":
-    "Resultado y marcador: la demo no identificó el equipo de cada jugador, así que CS2 PRO no determina victoria ni derrota (limitación L04 de la admisión). No se estima ningún resultado.",
+    "Resultado y marcador: la demo no identificó el equipo de cada jugador, así que CS2 INSIGHTS no determina victoria ni derrota (limitación L04 de la admisión). No se estima ningún resultado.",
   "real.date.processed": "procesada el",
   "real.date.processedNote":
-    "Fecha: las demos de CS2 no registran cuándo se jugó la partida. Si la partida no trae fecha propia, mostramos la fecha en que CS2 PRO la procesó.",
+    "Fecha: las demos de CS2 no registran cuándo se jugó la partida. Si la partida no trae fecha propia, mostramos la fecha en que CS2 INSIGHTS la procesó.",
   "real.winRate.sample": "{wins} de {decided} partida(s) con resultado",
   "real.winRate.unresolved":
     "Ninguna de las {n} partida(s) tiene un resultado determinado por la demo",
@@ -88,7 +88,7 @@ export const xrayEs: Record<keyof typeof xrayPtBR, string> = {
   "xray.recommendation.item": "Priorizar {dimension} en el entrenamiento.",
   "xray.recommendation.none": "Sin recomendación mientras no haya inferencia.",
   "xray.recommendation.open": "Abrir plan de entrenamiento",
-  "xray.unsupported.title": "Lo que CS2 PRO todavía no mide",
+  "xray.unsupported.title": "Lo que CS2 INSIGHTS todavía no mide",
   "xray.unsupported.enemiesFlashed":
     "Enemigos cegados: no se registraron eventos de ceguera por flash en estas partidas.",
   "xray.unsupported.positions":

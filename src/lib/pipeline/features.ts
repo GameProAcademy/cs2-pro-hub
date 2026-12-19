@@ -2,7 +2,7 @@
  * Feature extraction: CanonicalMatch + CanonicalMetrics -> CanonicalFeatures.
  *
  * IMPORTANT: these are SIGNALS grouped by the ten Player DNA dimensions, not a
- * diagnosis and not a score. A later phase consumes them to produce the CS2 PRO
+ * diagnosis and not a score. A later phase consumes them to produce the CS2 INSIGHTS
  * Score and the diagnosis.
  *
  * FASE 2.7 SEMANTIC RULES (enforced by tests against `features.catalog.ts`):

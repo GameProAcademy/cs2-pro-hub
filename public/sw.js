@@ -1,5 +1,5 @@
 /*
- * CS2 PRO — service worker (VGL 5.1, Frente 1).
+ * CS2 INSIGHTS — service worker (VGL 5.1, Frente 1).
  *
  * Deliberately small and conservative:
  *  - Only GET requests of THIS origin are ever touched; everything else (Supabase, server

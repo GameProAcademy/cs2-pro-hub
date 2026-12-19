@@ -2,7 +2,7 @@
  * STEAM AUTO-IMPORT — browser-side acquisition (Phase 5).
  *
  *   scan the player's own Steam match pages (companion extension, player's own Steam session)
- *   → report availability to CS2 PRO (server checks the SteamID against the OpenID-verified one)
+ *   → report availability to CS2 INSIGHTS (server checks the SteamID against the OpenID-verified one)
  *   → for each match the server allows: download replay → bzip2 decompress (CRC-verified)
  *     → validate the CS2 demo header → submit through the EXISTING upload flow (`submitDemo`:
  *     hash → createDemoUpload → private bucket → enqueueDemoJob)

@@ -2,10 +2,10 @@
 export const guidedAcademyFr = {
   "acad.nav": "Tutoriel et Support",
   "acad.open": "Ouvrir Tutoriel et Support",
-  "acad.eyebrow": "CS2 PRO · TUTORIEL ET SUPPORT",
+  "acad.eyebrow": "CS2 INSIGHTS · TUTORIEL ET SUPPORT",
   "acad.title": "Tutoriel et Support",
   "acad.desc":
-    "Des tutoriels interactifs pour chaque zone de CS2 PRO, et de l’aide quand quelque chose ne fonctionne pas. Rejouez-les quand vous voulez.",
+    "Des tutoriels interactifs pour chaque zone de CS2 INSIGHTS, et de l’aide quand quelque chose ne fonctionne pas. Rejouez-les quand vous voulez.",
   "acad.locked":
     "Les tutoriels seront disponibles une fois le compte activé ({n}/{total} matchs valides).",
   "acad.cat.start": "Premiers pas",
@@ -47,5 +47,5 @@ export const guidedAcademyFr = {
     "Un tiret signifie qu'il n'y a pas encore assez de données — ce n'est pas zéro.",
   "acad.g.identity.term": "Identification dans la démo",
   "acad.g.identity.def":
-    "CS2 PRO confirme quel joueur de la démo est vous (via Steam). Quand c'est impossible, il vous demande de l'aide.",
+    "CS2 INSIGHTS confirme quel joueur de la démo est vous (via Steam). Quand c'est impossible, il vous demande de l'aide.",
 };

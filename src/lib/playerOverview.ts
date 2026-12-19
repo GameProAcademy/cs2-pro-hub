@@ -121,7 +121,7 @@ export interface OverviewMatchRow {
 /**
  * Where the match date comes from. `played`: the match's own date (`played_at` or
  * `match_date`). `processed`: neither exists (CS2 demos carry no wall-clock date), so the
- * date is when CS2 PRO stored the match, and the UI must say so.
+ * date is when CS2 INSIGHTS stored the match, and the UI must say so.
  */
 export type MatchDateSource = "played" | "processed";
 

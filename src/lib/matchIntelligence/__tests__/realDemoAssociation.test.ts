@@ -1,7 +1,7 @@
 /**
  * Association checks on facts extracted from a REAL FACEIT demo (de_dust2, parsed locally with
  * demoparser2 0.42.2 — see fixtures-faceit-dust2.json). The FACEIT side is a CONTROLLED fixture:
- * no real FACEIT match of this demo exists in CS2 PRO, so no real correspondence is claimed.
+ * no real FACEIT match of this demo exists in CS2 INSIGHTS, so no real correspondence is claimed.
  * Roster SteamIDs are pseudonymised; the roster shape (10 accounts, map, final score) is real.
  */
 import { describe, expect, it } from "vitest";

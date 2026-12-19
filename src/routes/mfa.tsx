@@ -39,7 +39,7 @@ export const Route = createFileRoute("/mfa")({
     const returnTo = safeReturnTo(search["returnTo"]);
     return returnTo ? { returnTo } : {};
   },
-  head: () => ({ meta: [{ title: "Verificação em duas etapas — CS2 PRO" }] }),
+  head: () => ({ meta: [{ title: "Verificação em duas etapas — CS2 INSIGHTS" }] }),
   component: MfaChallengePage,
 });
 

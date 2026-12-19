@@ -455,7 +455,7 @@ describe("are you the real coach?", () => {
     expect(isIdentityQuestion("Qual é meu ADR?", "sAw")).toBe(false);
     expect(isIdentityQuestion("Is my KAST good?", "zonic")).toBe(false);
     const done = ensureIdentityAnswer(
-      "Não, sou uma IA do CS2 PRO inspirada no sAw.\n**Dados**",
+      "Não, sou uma IA do CS2 INSIGHTS inspirada no sAw.\n**Dados**",
       "Você é o sAw de verdade?",
       "pt-BR",
       "sAw",

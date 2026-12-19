@@ -50,13 +50,13 @@ import { ArsenalDashboardStrip } from "@/components/arsenal/ArsenalDashboard";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — CS2 PRO INSIGHTS" },
+      { title: "Dashboard — CS2 INSIGHTS" },
       {
         name: "description",
         content:
           "Visão geral do seu CS2 PRO Score, Player DNA, pontos de melhoria, pontos fortes e últimas partidas.",
       },
-      { property: "og:title", content: "Dashboard — CS2 PRO INSIGHTS" },
+      { property: "og:title", content: "Dashboard — CS2 INSIGHTS" },
       {
         property: "og:description",
         content: "Score, DNA e diagnóstico de performance em Counter-Strike 2.",

@@ -49,7 +49,7 @@ const r5813DeploymentMigration = readFileSync(
 // R5.8.32 after the R-07 round winner evidence (PR #379, parser.py and adapter.py blobs);
 // R5.8.33 after Server Parser 2.0 (PR #636, parser.py and raw_evidence.py blobs).
 // R5.8.34 after the R5.8.33 rollback drill (deployment only).
-// R5.8.35 after the CS2 PRO cutover to the GamePro Ops parser (project, service, environment, deployment,
+// R5.8.35 after the CS2 INSIGHTS cutover to the GamePro Ops parser (project, service, environment, deployment,
 // semantic/build commits, worker.py and settings.py blobs).
 const r5835ReleaseMigration = readFileSync(
   resolve("supabase/migrations/20261218040000_r5_8_35_repin_gamepro_ops_parser.sql"),

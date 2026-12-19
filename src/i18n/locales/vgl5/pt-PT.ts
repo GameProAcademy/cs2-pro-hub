@@ -219,8 +219,8 @@ export const vgl5PtPT = {
   "vgl5.pub.metric.winRate": "Taxa de vitória",
   "vgl5.pub.metric.rounds": "Rondas",
   "vgl5.pub.footer":
-    "Números calculados pelo CS2 PRO a partir dos jogos analisados deste jogador. A ausência de dados aparece como —, nunca como zero.",
-  "vgl5.pub.cta": "Criar o meu perfil CS2 PRO",
+    "Números calculados pelo CS2 INSIGHTS a partir dos jogos analisados deste jogador. A ausência de dados aparece como —, nunca como zero.",
+  "vgl5.pub.cta": "Criar o meu perfil CS2 INSIGHTS",
   "vgl5.pub.compare.title": "Comparar com outro jogador",
   "vgl5.pub.compare.placeholder": "ID público (ex.: A8K2P9)",
   "vgl5.pub.compare.submit": "Comparar",
@@ -275,7 +275,7 @@ export const vgl5PtPT = {
   "cw.xrayGaps.text":
     "O seu Raio-X está equilibrado no que mede, mas {n} área(s) ainda não têm observação nas suas demos.",
   "cw.xrayGaps.tip":
-    "Veja no fim da página o que o CS2 PRO ainda não mede e envie demos completas para fechar as lacunas.",
+    "Veja no fim da página o que o CS2 INSIGHTS ainda não mede e envie demos completas para fechar as lacunas.",
   "vgl51.score.top": "Maiores contribuições",
   "real.dna.statusShort.NO_SAMPLE": "Sem amostra",
   "real.dna.statusShort.NOT_MEASURED": "Não medido",
@@ -284,12 +284,12 @@ export const vgl5PtPT = {
     "Cursos completos de Conhecimentos Estratégicos e Competências Extra para complementar o seu treino dentro do jogo.",
   "vgl51.training.complementaryFew":
     "Ainda não há cursos suficientes destes percursos no seu idioma; mostramos só os que existem nele.",
-  "vgl51.coach.title": "Treinador CS2 PRO",
+  "vgl51.coach.title": "Treinador CS2 INSIGHTS",
   "vgl51.coach.tipLabel": "O que o Treinador faz",
   "vgl51.coach.tip":
-    "O Treinador CS2 PRO responde com base nos seus jogos analisados, no seu Player DNA e no seu plano de treino: pergunte sobre erros, decisões de ronda, mapas e o que treinar a seguir. É uma IA e pode errar; confirme os números nas páginas da plataforma.",
+    "O Treinador CS2 INSIGHTS responde com base nos seus jogos analisados, no seu Player DNA e no seu plano de treino: pergunte sobre erros, decisões de ronda, mapas e o que treinar a seguir. É uma IA e pode errar; confirme os números nas páginas da plataforma.",
   "vgl51.coach.you": "Você",
-  "vgl51.pub.eyebrow": "Perfil público · CS2 PRO",
+  "vgl51.pub.eyebrow": "Perfil público · CS2 INSIGHTS",
   "vgl51.pub.specialty": "Especialidade: {dimension}",
   "vgl51.pub.team": "Equipa: {team}",
   "vgl51.pub.dnaTop": "Maiores índices",
@@ -297,37 +297,37 @@ export const vgl5PtPT = {
   "vgl51.pub.scoreBasis": "{n} jogos · cobertura {c}%",
   "vgl51.pub.since": "Último jogo analisado: {date}",
   "vgl51.pwa.button": "Instalar aplicação",
-  "vgl51.pwa.invite.titleDesktop": "Instale o CS2 PRO no seu computador",
-  "vgl51.pwa.invite.titleMobile": "Instale o CS2 PRO no seu telemóvel",
+  "vgl51.pwa.invite.titleDesktop": "Instale o CS2 INSIGHTS no seu computador",
+  "vgl51.pwa.invite.titleMobile": "Instale o CS2 INSIGHTS no seu telemóvel",
   "vgl51.pwa.invite.body":
     "Abra a plataforma diretamente do ambiente de trabalho ou do ecrã principal, numa janela própria, sem procurar o separador no navegador.",
   "vgl51.pwa.invite.install": "Instalar",
   "vgl51.pwa.invite.how": "Ver como instalar",
   "vgl51.pwa.invite.later": "Agora não",
   "vgl51.pwa.invite.close": "Fechar convite",
-  "vgl51.pwa.dialog.title": "Instalar o CS2 PRO",
+  "vgl51.pwa.dialog.title": "Instalar o CS2 INSIGHTS",
   "vgl51.pwa.dialog.intro":
-    "Siga os passos do seu navegador. O CS2 PRO abre numa janela própria e continua a usar a mesma conta.",
+    "Siga os passos do seu navegador. O CS2 INSIGHTS abre numa janela própria e continua a usar a mesma conta.",
   "vgl51.pwa.ios.1":
     "Toque no botão Partilhar (o quadrado com a seta para cima) na barra do navegador.",
   "vgl51.pwa.ios.2": "Deslize a lista e toque em “Adicionar ao ecrã principal”.",
-  "vgl51.pwa.ios.3": "Confirme em “Adicionar”. O ícone do CS2 PRO aparece no seu ecrã principal.",
+  "vgl51.pwa.ios.3": "Confirme em “Adicionar”. O ícone do CS2 INSIGHTS aparece no seu ecrã principal.",
   "vgl51.pwa.ios.note":
     "No iPhone e no iPad, a instalação é feita pelo menu Partilhar; não existe um botão automático.",
   "vgl51.pwa.macSafari.1": "No Safari, abra o menu Ficheiro (ou o botão Partilhar).",
   "vgl51.pwa.macSafari.2": "Escolha “Adicionar à Dock”.",
-  "vgl51.pwa.macSafari.3": "Confirme em “Adicionar”. O CS2 PRO fica na Dock como uma aplicação.",
+  "vgl51.pwa.macSafari.3": "Confirme em “Adicionar”. O CS2 INSIGHTS fica na Dock como uma aplicação.",
   "vgl51.pwa.chromium.1":
     "Na barra de endereço, clique no ícone de instalar (um monitor com uma seta) — ou abra o menu do navegador (⋮).",
   "vgl51.pwa.chromium.2":
-    "Escolha “Instalar CS2 PRO” (no Edge: Aplicações → Instalar este site como aplicação).",
+    "Escolha “Instalar CS2 INSIGHTS” (no Edge: Aplicações → Instalar este site como aplicação).",
   "vgl51.pwa.chromium.3":
-    "Confirme. O CS2 PRO abre numa janela própria e ganha um atalho no sistema.",
+    "Confirme. O CS2 INSIGHTS abre numa janela própria e ganha um atalho no sistema.",
   "vgl51.pwa.android.1": "Abra o menu do navegador (⋮ no canto superior).",
   "vgl51.pwa.android.2": "Toque em “Instalar aplicação” ou “Adicionar ao ecrã principal”.",
-  "vgl51.pwa.android.3": "Confirme. O ícone do CS2 PRO aparece entre as suas aplicações.",
+  "vgl51.pwa.android.3": "Confirme. O ícone do CS2 INSIGHTS aparece entre as suas aplicações.",
   "vgl51.pwa.unsupported":
-    "Este navegador não instala aplicações web no computador. Abra o CS2 PRO no Google Chrome ou no Microsoft Edge para instalar, ou continue a usar normalmente aqui.",
+    "Este navegador não instala aplicações web no computador. Abra o CS2 INSIGHTS no Google Chrome ou no Microsoft Edge para instalar, ou continue a usar normalmente aqui.",
   "vgl51.pwa.done": "Pronto",
   "vgl51.faceit.tag": "FACEIT · Importado automaticamente",
   "vgl51.faceit.tagShort": "FACEIT",
@@ -420,7 +420,7 @@ export const vgl5PtPT = {
   "vgl52.duel.title": "Duelo: {a} contra {b}",
   "vgl52.duel.wins": "{n} métrica(s) à frente",
   "vgl52.share.title": "Partilhar perfil",
-  "vgl52.share.text": "Veja o perfil CS2 PRO de {name} e compare com o seu:",
+  "vgl52.share.text": "Veja o perfil CS2 INSIGHTS de {name} e compare com o seu:",
   "vgl52.share.copy": "Copiar link",
   "vgl52.share.copied": "Link copiado",
   "vgl52.share.more": "Mais opções",
@@ -434,7 +434,7 @@ export const vgl5PtPT = {
   "vgl53.register.strength.strong": "Palavra-passe forte",
   "vgl53.register.faceit": "Registar com FACEIT",
   "vgl53.register.faceitNote":
-    "A sua conta já nasce com a FACEIT ligada. É preciso um e-mail verificado na FACEIT que ainda não tenha conta no CS2 PRO.",
+    "A sua conta já nasce com a FACEIT ligada. É preciso um e-mail verificado na FACEIT que ainda não tenha conta no CS2 INSIGHTS.",
   "vgl53.identities.title": "Contas externas ligadas à sua conta.",
   "vgl53.share.on": "Partilhar no {net}",
   "vgl53.pub.form.title": "Forma recente",
@@ -740,7 +740,7 @@ export const vgl5PtPT = {
   "vgl6f.faceoff.tName": "Terroristas",
   "vgl6f.faceoff.base": "Base: {n} jogo(s) analisado(s)",
   "brandx.trademarks":
-    "Steam, FACEIT e Gamers Club são marcas dos respetivos titulares, apresentadas apenas para identificar as integrações. O CS2 PRO não é afiliado, patrocinado nem apoiado por elas.",
+    "Steam, FACEIT e Gamers Club são marcas dos respetivos titulares, apresentadas apenas para identificar as integrações. O CS2 INSIGHTS não é afiliado, patrocinado nem apoiado por elas.",
   "coachid.title": "O Meu Treinador",
   "coachid.subtitle":
     "Escolha o treinador e a forma de falar. Os dados e o diagnóstico são sempre os mesmos; muda apenas a forma de explicar.",
@@ -751,15 +751,15 @@ export const vgl5PtPT = {
   "coachid.replyOf": "Resposta do {nick}",
   "coachid.nickOf": "Nick de referência: {name}",
   "coachid.disclaimer":
-    "Personagens de IA do CS2 PRO inspirados nos nicks de treinadores profissionais e numa personagem da comunidade CS2. Não são essas pessoas, não falam por elas e não têm afiliação, patrocínio nem apoio delas ou das suas equipas. Os retratos são ilustrações artísticas, não fotografias.",
+    "Personagens de IA do CS2 INSIGHTS inspirados nos nicks de treinadores profissionais e numa personagem da comunidade CS2. Não são essas pessoas, não falam por elas e não têm afiliação, patrocínio nem apoio delas ou das suas equipas. Os retratos são ilustrações artísticas, não fotografias.",
   "coachid.save": "Guardar treinador",
   "coachid.saving": "A guardar…",
   "coachid.saved": "Treinador guardado. As próximas respostas já usam esta identidade.",
   "coachid.error": "Não foi possível guardar. Tente novamente.",
-  "coachid.reset": "Usar o Treinador CS2 PRO predefinido",
+  "coachid.reset": "Usar o Treinador CS2 INSIGHTS predefinido",
   "coachid.close": "Fechar",
   "coachid.selected": "Selecionado",
-  "coachid.default": "Treinador CS2 PRO (predefinido)",
+  "coachid.default": "Treinador CS2 INSIGHTS (predefinido)",
   "coachid.current": "{nick} · {temperament}",
   "coachid.previewNote":
     "Exemplo fixo, sem IA: mostra apenas o estilo. As respostas reais usam os seus dados.",

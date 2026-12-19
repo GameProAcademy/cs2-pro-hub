@@ -1,5 +1,5 @@
 /**
- * CS2 PRO Security Hardening 1.0 — server functions only run for an ACTIVE account with a LIVE session.
+ * CS2 INSIGHTS Security Hardening 1.0 — server functions only run for an ACTIVE account with a LIVE session.
  *
  * `requireSupabaseAuth` (generated, not edited) verifies the access token's signature locally
  * (`getClaims`): it does not know whether the session was signed out / revoked or the account was

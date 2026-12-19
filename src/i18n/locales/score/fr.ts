@@ -16,7 +16,7 @@ export const scoreFr = {
   "score.confidence.HIGH": "Élevée ({high} rounds ou plus)",
   "score.coverage": "Couverture : {coverage} % du poids mesuré",
   "score.notPercentile":
-    "C’est un indice absolu CS2 PRO. Ce n’est ni un percentile ni une comparaison avec d’autres joueurs, et 50 ne signifie pas « dans la moyenne ».",
+    "C’est un indice absolu CS2 INSIGHTS. Ce n’est ni un percentile ni une comparaison avec d’autres joueurs, et 50 ne signifie pas « dans la moyenne ».",
   "score.details": "Voir comment il est calculé",
   "score.components.title": "Comment votre Score est formé",
   "score.col.component": "Composante",

@@ -19,7 +19,7 @@ import { markSignIn } from "@/lib/startPanel";
  */
 export const Route = createFileRoute("/auth/link")({
   ssr: false,
-  head: () => ({ meta: [{ title: "CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "CS2 INSIGHTS" }] }),
   component: EmailLinkPage,
 });
 

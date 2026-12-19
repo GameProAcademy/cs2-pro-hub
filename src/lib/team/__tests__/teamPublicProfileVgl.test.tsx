@@ -241,12 +241,12 @@ describe("public team header (player-profile pattern)", () => {
     expect(dash).toContain(`data-team-banner-map="${map}"`);
   });
 
-  it("top bar: brand, language selector and 'Criar o meu Time no CS2 PRO'", () => {
+  it("top bar: brand, language selector and 'Criar o meu Time no CS2 INSIGHTS'", () => {
     const html = render();
     expect(html).toContain("data-public-topbar");
-    expect(html).toContain("Criar o meu Time no CS2 PRO");
+    expect(html).toContain("Criar o meu Time no CS2 INSIGHTS");
     expect(html).toContain('data-team-create-cta="register"');
-    expect(render(publicTeam(), "en")).toContain("Create my Team on CS2 PRO");
+    expect(render(publicTeam(), "en")).toContain("Create my Team on CS2 INSIGHTS");
     // the player page keeps its own button
     expect(read("src/components/publicProfile/PublicProfileView.tsx")).toContain(
       '<Link to="/register">{t("vgl5.pub.cta")}</Link>',
@@ -274,7 +274,7 @@ describe("public team header (player-profile pattern)", () => {
 // ─────────────────────────────── share ───────────────────────────────
 describe("share the public team profile", () => {
   const url = "https://gamepro.network/t/zabumba-test-squad";
-  const text = "Conheça o time Zabumba Test Squad no CS2 PRO";
+  const text = "Conheça o time Zabumba Test Squad no CS2 INSIGHTS";
 
   it("same five networks as the player profile, with the team address", () => {
     expect(shareUrl("whatsapp", url, text)).toBe(
@@ -551,7 +551,7 @@ describe("i18n — 5 locales", () => {
   ];
   it("every key exists and is translated", () => {
     for (const l of LOCALES) for (const k of KEYS) expect(tr(l, k), `${l} ${k}`).toBeTruthy();
-    expect(tr("pt-BR", "m3.tp.cta")).toBe("Criar o meu Time no CS2 PRO");
+    expect(tr("pt-BR", "m3.tp.cta")).toBe("Criar o meu Time no CS2 INSIGHTS");
     expect(tr("pt-BR", "m3.dash.nextEvents")).toBe("Próximos eventos");
     expect(tr("en", "m3.tp.viewPublic")).toBe("View public profile");
     expect(new Set(LOCALES.map((l) => tr(l, "m3.tp.cta"))).size).toBeGreaterThanOrEqual(4);

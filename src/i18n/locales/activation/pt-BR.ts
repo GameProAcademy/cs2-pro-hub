@@ -22,7 +22,7 @@ export const activationPtBR = {
   "act.state.FAILED": "Falhou",
   "act.ready.title": "PLAYER DATA READY",
   "act.ready.body":
-    "As suas partidas foram analisadas. O CS2 PRO está liberado — vamos dar uma volta rápida pelo app.",
+    "As suas partidas foram analisadas. O CS2 INSIGHTS está liberado — vamos dar uma volta rápida pelo app.",
   "act.goDashboard": "Ir para o Dashboard",
   "act.active.title": "Configuração concluída",
   "act.active.body":

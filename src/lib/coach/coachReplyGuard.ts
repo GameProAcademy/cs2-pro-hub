@@ -11,7 +11,7 @@
  *     Comparisons with the player's OWN values ("your average", CT vs T) are kept.
  *  3. Sources: a dotted identifier (table.column or a JSON path) must be an observation source
  *     or a PLAYER_FACTS path; otherwise it is replaced by "—".
- *  4. Flash assists are a CS2 PRO count, never "the game recorded" (see coachContext).
+ *  4. Flash assists are a CS2 INSIGHTS count, never "the game recorded" (see coachContext).
  *
  * The Recommendation section keeps its own numbers (drill durations, repetitions), but its
  * comparisons and sources are still checked. Pure and synchronous: unit-tested directly.
@@ -128,11 +128,11 @@ const BENCHMARK = [
 ];
 
 const FLASH_WORDING: Record<Locale, [RegExp, string]> = {
-  "pt-BR": [/\bo jogo registrou\b|\bCS2 PRO counted\b/gi, "o CS2 PRO contou"],
-  "pt-PT": [/\bo jogo regist(?:ou|rou)\b|\bCS2 PRO counted\b/gi, "o CS2 PRO contou"],
-  en: [/\bthe game recorded\b/gi, "CS2 PRO counted"],
-  es: [/\bel juego registr[óo]\b|\bCS2 PRO counted\b/gi, "CS2 PRO contó"],
-  fr: [/\ble jeu a enregistr[ée]\b|\bCS2 PRO counted\b/gi, "CS2 PRO a compté"],
+  "pt-BR": [/\bo jogo registrou\b|\bCS2 INSIGHTS counted\b/gi, "o CS2 INSIGHTS contou"],
+  "pt-PT": [/\bo jogo regist(?:ou|rou)\b|\bCS2 INSIGHTS counted\b/gi, "o CS2 INSIGHTS contou"],
+  en: [/\bthe game recorded\b/gi, "CS2 INSIGHTS counted"],
+  es: [/\bel juego registr[óo]\b|\bCS2 INSIGHTS counted\b/gi, "CS2 INSIGHTS contó"],
+  fr: [/\ble jeu a enregistr[ée]\b|\bCS2 INSIGHTS counted\b/gi, "CS2 INSIGHTS a compté"],
 };
 
 /** Every number in PLAYER_FACTS (recursively), plus fixed scale constants. */

@@ -24,13 +24,13 @@ export const Route = createFileRoute("/_authenticated/coach")({
   },
   head: () => ({
     meta: [
-      { title: "AI Coach — CS2 PRO INSIGHTS" },
+      { title: "AI Coach — CS2 INSIGHTS" },
       {
         name: "description",
         content:
           "Converse com o AI Coach sobre seus pontos de melhoria, decisões de round e plano de treino.",
       },
-      { property: "og:title", content: "AI Coach — CS2 PRO INSIGHTS" },
+      { property: "og:title", content: "AI Coach — CS2 INSIGHTS" },
       {
         property: "og:description",
         content: "Interface de conversa com o coach de performance de CS2.",
@@ -46,7 +46,7 @@ function RealCoachPage() {
   return (
     <AppShell>
       <div className="space-y-4 lg:space-y-6">
-        {/* VGL 5.1 (Frente 10): one title ("Treinador CS2 PRO") with its explanation in a
+        {/* VGL 5.1 (Frente 10): one title ("Treinador CS2 INSIGHTS") with its explanation in a
             tooltip; the chat below carries no second title, so it gets the reading space. */}
         <PageHeader
           eyebrow={t("coach.eyebrow")}

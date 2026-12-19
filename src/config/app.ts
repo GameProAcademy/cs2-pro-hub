@@ -13,8 +13,8 @@
  */
 export const DEMO_DATA = false;
 
-export const APP_NAME = "CS2 PRO";
-export const APP_FULL_NAME = "CS2 PRO INSIGHTS";
+export const APP_NAME = "CS2 INSIGHTS";
+export const APP_FULL_NAME = "CS2 INSIGHTS";
 export const APP_TAGLINE = "Análise de performance e treinamento para Counter-Strike 2";
 
 /**

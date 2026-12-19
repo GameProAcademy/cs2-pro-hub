@@ -1,11 +1,11 @@
 /**
  * MATCH IMPORTER 1.3.0 — direct import (app side).
  *
- * The extension popup asks an OPEN, AUTHENTICATED CS2 PRO tab to import what the player selected.
+ * The extension popup asks an OPEN, AUTHENTICATED CS2 INSIGHTS tab to import what the player selected.
  * The request travels extension background → `chrome.tabs.sendMessage` → content script → this
  * page (same-window postMessage, same origin). It carries only a request id, the platform and the
  * selected keys (Valve match id, Gamers Club match id or FACEIT offer id): no credential, cookie,
- * token or URL. This page is the authority: it runs under the player's CS2 PRO session, re-scans,
+ * token or URL. This page is the authority: it runs under the player's CS2 INSIGHTS session, re-scans,
  * lets the server decide what belongs to the player (identity checks unchanged) and uses the
  * existing upload pipeline (`submitDemo` → SHA-256 → createDemoUpload → storage → enqueueDemoJob).
  * Progress events go back the same way. A request id is a correlation id, never authentication.
@@ -59,7 +59,7 @@ export interface DirectEvent {
   stage: DirectStage;
   percent: number | null;
   jobId?: string;
-  /** Path inside CS2 PRO to open the result (match room or the identification step). */
+  /** Path inside CS2 INSIGHTS to open the result (match room or the identification step). */
   path?: string;
   code?: string;
 }

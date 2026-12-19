@@ -39,14 +39,14 @@ export const roomEn: Record<keyof typeof roomPtBR, string> = {
   "real.dna.notFolded.NOT_DERIVABLE": "not measured: the demo does not provide this data",
   "real.dna.sample.kills": "{n} kill(s)",
   "real.dna.legend":
-    "CS2 PRO index with fixed references. It is not a percentile nor a comparison with other players. Different axes use different references.",
+    "CS2 INSIGHTS index with fixed references. It is not a percentile nor a comparison with other players. Different axes use different references.",
   "real.dna.select": "Player DNA dimensions",
   "real.dna.selected": "{dimension}: {value}, {n} signals",
   "real.dna.pick": "Tap an axis or a dimension to see its signals.",
   "real.dna.clutchAttempts": "{n} of {min} clutch attempts",
   "training.v2.title": "Training priorities",
   "training.v2.subtitle":
-    "One list. A signal enters with enough sample and its whole interval below the CS2 PRO fixed reference; at most 3.",
+    "One list. A signal enters with enough sample and its whole interval below the CS2 INSIGHTS fixed reference; at most 3.",
   "training.v2.none":
     "No recommendation yet: no signal has enough sample with its whole interval below the reference.",
   "training.v2.observing": "In observation ({n})",
@@ -65,7 +65,7 @@ export const roomEn: Record<keyof typeof roomPtBR, string> = {
   "training.v2.missing.sample": "{n} {unit}",
   "training.v2.missing.matches": "{n} match(es)",
   "training.v2.method":
-    "Method cs2.training-priority.v2 · CS2 PRO fixed reference, not a comparison with other players.",
+    "Method cs2.training-priority.v2 · CS2 INSIGHTS fixed reference, not a comparison with other players.",
   "training.v2.open": "See evidence",
   "training.v2.waiting": "Also below the reference; waiting for a slot (at most 3 priorities)",
   "training.v2.unit.rounds": "rounds",
@@ -75,7 +75,7 @@ export const roomEn: Record<keyof typeof roomPtBR, string> = {
   "training.v2.unit.clutches": "clutches",
   "training.v2.unit.kills_deaths": "kills and deaths",
   "state.OBSERVED": "Observed in the demo",
-  "state.DERIVED": "Calculated by CS2 PRO",
+  "state.DERIVED": "Calculated by CS2 INSIGHTS",
   "state.INFERRED": "Attribution (inferred)",
   "state.PARTIAL": "Part of the matches",
   "state.PARTIAL.coverage": "Part of the matches: {measured} of {eligible}",
@@ -83,7 +83,7 @@ export const roomEn: Record<keyof typeof roomPtBR, string> = {
   "state.INSUFFICIENT_SAMPLE.of": "Not enough sample: {n} of {min} {unit}",
   "state.INSUFFICIENT_SAMPLE.n": "Not enough sample: {n} {unit}",
   "state.NOT_OBSERVED": "Not recorded in this demo",
-  "state.NOT_MEASURED": "CS2 PRO does not measure this",
+  "state.NOT_MEASURED": "CS2 INSIGHTS does not measure this",
   "state.UNAVAILABLE": "Unavailable for this match",
   "state.UNAVAILABLE.reason": "Unavailable for this match: {reason}",
   "xray.recommendation.noneTraining":

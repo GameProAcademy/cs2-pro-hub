@@ -1,7 +1,7 @@
 /**
  * pt-BR is the source of truth for the translation contract.
  * Every other locale file must satisfy `Dictionary` (= typeof ptBR).
- * Brand names (GamePro, CS2 PRO, INSIGHTS) are never translated.
+ * Brand names (GamePro, CS2 INSIGHTS, INSIGHTS) are never translated.
  */
 import { catalogPtBR } from "./catalog/pt-BR";
 import { demoFlowPtBR } from "./demoFlow/pt-BR";
@@ -96,7 +96,7 @@ export const ptBR = {
   ...w9PtBR,
   ...scorePtBR,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO INSIGHTS",
+  "brand.ariaLabel": "CS2 INSIGHTS",
   "brand.tagline": "Análise de performance e treinamento para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
@@ -147,7 +147,7 @@ export const ptBR = {
   "login.faceit.or": "ou",
   "login.faceit.continue": "Continuar com FACEIT",
   "login.faceit.note":
-    "Entra na conta CS2 PRO já conectada a esse FACEIT, ou cria uma conta nova com o e-mail verificado do FACEIT. Uma conta existente nunca é vinculada pelo e-mail.",
+    "Entra na conta CS2 INSIGHTS já conectada a esse FACEIT, ou cria uma conta nova com o e-mail verificado do FACEIT. Uma conta existente nunca é vinculada pelo e-mail.",
   "login.faceit.signingIn": "Entrando com FACEIT",
   "login.faceit.signingInSubtitle": "Validando a sessão…",
   "login.faceit.not_configured": "O login com FACEIT ainda não está disponível.",
@@ -159,7 +159,7 @@ export const ptBR = {
     "O FACEIT não informou um e-mail verificado, então não criamos conta. Crie uma conta com e-mail e senha e conecte o FACEIT na página Análise.",
   "login.faceit.account_exists":
     "Já existe uma conta com esse e-mail. Entre com e-mail e senha e conecte o FACEIT na página Análise.",
-  "login.faceit.duplicate_account": "Essa conta FACEIT já está ligada a outra conta CS2 PRO.",
+  "login.faceit.duplicate_account": "Essa conta FACEIT já está ligada a outra conta CS2 INSIGHTS.",
   "login.faceit.rate_limited": "Muitas tentativas agora. Aguarde um minuto e tente de novo.",
   "login.faceit.temporary": "O FACEIT não respondeu. Tente de novo em instantes.",
   "login.faceit.failed": "Não foi possível entrar com FACEIT. Tente de novo ou use e-mail e senha.",
@@ -217,7 +217,7 @@ export const ptBR = {
   "vgl4.training.session.SKIPPED": "Puladas",
   "vgl4.training.areas": "Áreas de treino",
   "vgl4.training.areasSub":
-    "As áreas do catálogo de exercícios do CS2 PRO, com quantos exercícios cada uma tem.",
+    "As áreas do catálogo de exercícios do CS2 INSIGHTS, com quantos exercícios cada uma tem.",
   "vgl4.training.exercises": "{n} exercício(s) no catálogo",
   "vgl4.training.tagPriority": "Prioridade",
   "vgl4.training.tagPlan": "No plano",
@@ -231,7 +231,7 @@ export const ptBR = {
   "vgl4.map.adr": "ADR {v}",
   "vgl4.map.radarAlt": "Radar oficial de {map}",
   "vgl4.specialty.tip":
-    "{dimension}: índice {value} de 100 do CS2 PRO, das suas próprias partidas. Não é comparação com outros jogadores.",
+    "{dimension}: índice {value} de 100 do CS2 INSIGHTS, das suas próprias partidas. Não é comparação com outros jogadores.",
   "vgl4.identity.eyebrow": "Identidade técnica",
   "vgl4.identity.lead": "Sua dimensão de índice mais alto neste snapshot.",
   "vgl4.identity.measured": "Dimensões com índice",
@@ -321,7 +321,7 @@ export const ptBR = {
   "vgl.room.sideUnknown": "{n} round(s) sem lado ou resultado registrado não entram na contagem.",
   "vgl.dna.signature.title": "Assinatura técnica",
   "vgl.dna.signature.subtitle":
-    "Seus índices por dimensão comparados entre si, do maior para o menor. São índices do próprio CS2 PRO: não há comparação com outros jogadores.",
+    "Seus índices por dimensão comparados entre si, do maior para o menor. São índices do próprio CS2 INSIGHTS: não há comparação com outros jogadores.",
   "vgl.dna.signature.top": "Maiores índices",
   "vgl.dna.signature.low": "Menores índices medidos",
   "vgl.dna.signature.compare": "Todas as dimensões",
@@ -347,7 +347,7 @@ export const ptBR = {
   "analyze.loop.use.title": "Diagnóstico e treino",
   "analyze.loop.use.body": "Com a partida analisada, veja o resultado em:",
   "analyze.description":
-    "Envie a demo .dem de uma partida sua: o CS2 PRO extrai seus rounds e monta o diagnóstico e o plano de treino.",
+    "Envie a demo .dem de uma partida sua: o CS2 INSIGHTS extrai seus rounds e monta o diagnóstico e o plano de treino.",
   "analyze.demo.title": "Tenho uma demo",
   "analyze.demo.description": "Envie uma demo .dem para uma análise mais profunda.",
   "analyze.demo.cta": "Enviar demo",
@@ -427,7 +427,7 @@ export const ptBR = {
   "training.progress": "Progresso do plano",
   "training.steps": "Etapas",
   "training.cycleSummary": "Resumo do ciclo",
-  "training.lessons": "Aulas recomendadas do CS2 PRO",
+  "training.lessons": "Aulas recomendadas do CS2 INSIGHTS",
   "training.watchLesson": "Assistir aula",
   "training.lessonModule": "Módulo",
   "training.lessonDuration": "Duração",
@@ -503,7 +503,7 @@ export const ptBR = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Voltar ao produto",
   "admin.overview.title": "Visão geral",
-  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO INSIGHTS.",
+  "admin.overview.subtitle": "Números reais da plataforma CS2 INSIGHTS.",
   "admin.users.title": "Usuários",
   "admin.users.subtitle": "Gestão de contas, roles e status.",
   "admin.audit.title": "Audit Log",
@@ -1318,7 +1318,7 @@ export const ptBR = {
   "real.dna.insufficient":
     "Amostra insuficiente: {matches} de {minimum} partidas mínimas. Os valores abaixo são reais, mas ainda não representam um perfil estável.",
   "real.dna.radarSub":
-    "Média dos sinais que entram em cada dimensão (0–100; sinais em que menor é melhor entram como complemento). Cada grandeza conta uma vez, e taxas com menos de {min} eventos ficam de fora. É um índice do CS2 PRO, não uma comparação com outros jogadores.",
+    "Média dos sinais que entram em cada dimensão (0–100; sinais em que menor é melhor entram como complemento). Cada grandeza conta uma vez, e taxas com menos de {min} eventos ficam de fora. É um índice do CS2 INSIGHTS, não uma comparação com outros jogadores.",
   "real.dna.notObserved": "Não observado",
   "real.dna.inMatches": "em {n} partida(s)",
   "real.dna.empty":

@@ -18,10 +18,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/admin/notifications")({
   head: () => ({
     meta: [
-      { title: "Notificações — Administração CS2 PRO INSIGHTS" },
+      { title: "Notificações — Administração CS2 INSIGHTS" },
       {
         name: "description",
-        content: "Central de notificações e campanhas in-app do CS2 PRO INSIGHTS.",
+        content: "Central de notificações e campanhas in-app do CS2 INSIGHTS.",
       },
     ],
   }),

@@ -22,7 +22,7 @@ export const activationPtPT = {
   "act.state.FAILED": "Falhou",
   "act.ready.title": "PLAYER DATA READY",
   "act.ready.body":
-    "As suas partidas foram analisadas. O CS2 PRO está desbloqueado — vamos dar uma volta rápida pela app.",
+    "As suas partidas foram analisadas. O CS2 INSIGHTS está desbloqueado — vamos dar uma volta rápida pela app.",
   "act.goDashboard": "Ir para o Dashboard",
   "act.active.title": "Configuração concluída",
   "act.active.body": "A sua conta já está ativa. Pode ligar contas e enviar demos quando quiser.",

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/maps")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: "Mapas — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Mapas — CS2 INSIGHTS" }] }),
   component: MapsPage,
 });
 

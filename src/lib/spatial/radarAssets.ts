@@ -3,7 +3,7 @@
  *
  * The heatmap engine (`heatmap.ts`, `maps.ts`) works only in radar coordinates (0..RADAR_SIZE)
  * and never knows which picture is behind it. This registry says which picture, if any, to draw
- * for a map level. To replace the official images with CS2 PRO's own vectorized radars, add
+ * for a map level. To replace the official images with CS2 INSIGHTS's own vectorized radars, add
  * entries of kind `CS2PRO_VECTOR` with the same 1024 × 1024 radar frame (or an SVG viewBox of
  * 0 0 1024 1024) and drop the `VALVE_OFFICIAL_PROVISIONAL` ones — nothing else changes.
  *

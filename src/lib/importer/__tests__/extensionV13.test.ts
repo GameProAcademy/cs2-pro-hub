@@ -147,7 +147,7 @@ describe("direct import routing (real background.js)", () => {
     expect(b.imports()).toEqual([]);
   });
 
-  it("with a signed-in CS2 PRO tab: the selection goes to that tab only, once", async () => {
+  it("with a signed-in CS2 INSIGHTS tab: the selection goes to that tab only, once", async () => {
     const b = boot();
     await b.ask({ op: "appReady" }, b.page(7));
     const r = await b.ask(
@@ -180,7 +180,7 @@ describe("direct import routing (real background.js)", () => {
     expect(b.imports()).toHaveLength(1);
   });
 
-  it("no signed-in tab: opens CS2 PRO, waits for the sign-in, then sends it as 'resumed' (page confirms)", async () => {
+  it("no signed-in tab: opens CS2 INSIGHTS, waits for the sign-in, then sends it as 'resumed' (page confirms)", async () => {
     const b = boot();
     await b.ask({ op: "here" }, b.page(3, "https://gamepro.network/login")); // a login page is not ready
     await b.ask({ op: "directStart", platform: "steam", keys: ["3000000000000000001"] }, b.POPUP);
@@ -235,7 +235,7 @@ describe("direct import routing (real background.js)", () => {
     expect(op["stage"]).toBe("completed");
   });
 
-  it("a tab that does not answer (signed out since) is dropped; CS2 PRO opens for the sign-in", async () => {
+  it("a tab that does not answer (signed out since) is dropped; CS2 INSIGHTS opens for the sign-in", async () => {
     const b = boot();
     await b.ask({ op: "appReady" }, b.page(8));
     await b.ask({ op: "directStart", platform: "faceit", keys: ["offer-dddd4444"] }, b.POPUP);
@@ -327,7 +327,7 @@ describe("direct import routing (real background.js)", () => {
     ]);
   });
 
-  it("pages outside CS2 PRO origins and other extensions are ignored", async () => {
+  it("pages outside CS2 INSIGHTS origins and other extensions are ignored", async () => {
     const b = boot();
     await b.ask({ op: "appReady" }, { id: "ext", url: "https://evil.example/", tab: { id: 1 } });
     await b.ask(
@@ -337,7 +337,7 @@ describe("direct import routing (real background.js)", () => {
     expect(await b.ask({ op: "directList", platform: "steam" }, b.POPUP)).toMatchObject({
       code: "NEEDS_APP",
     });
-    // a CS2 PRO page cannot start an import itself (only the popup can)
+    // a CS2 INSIGHTS page cannot start an import itself (only the popup can)
     await b.ask({ op: "directStart", platform: "faceit", keys: ["offer-aaaa1111"] }, b.page(1));
     expect(b.imports()).toEqual([]);
   });

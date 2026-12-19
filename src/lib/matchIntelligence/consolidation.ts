@@ -42,7 +42,7 @@ export interface FieldSpec {
  * Catalog AUDITED against the code (not the API docs): FACEIT side = `mapFaceitMatchStatsToMetrics`
  * (kills, deaths, assists, ADR, HS%, KAST, multi-kills, rounds); demo side = `match_metrics`
  * columns written by the demo projection plus the round/event tables. FACEIT "rating" is not the
- * CS2 PRO rating (different formula) and is therefore NOT consolidated.
+ * CS2 INSIGHTS rating (different formula) and is therefore NOT consolidated.
  */
 export const FIELD_CATALOG: readonly FieldSpec[] = [
   { key: "kills", precedence: "demo", faceit: true, demo: true, min: 0, max: 200, integer: true },

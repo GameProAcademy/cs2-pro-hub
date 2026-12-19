@@ -6,7 +6,7 @@ import { NotificationCenter } from "@/components/notifications/NotificationCompo
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
-  head: () => ({ meta: [{ title: "Notificações — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Notificações — CS2 INSIGHTS" }] }),
   component: NotificationsPage,
 });
 

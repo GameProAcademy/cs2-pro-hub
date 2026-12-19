@@ -17,7 +17,7 @@ export const scorePtBR = {
   "score.confidence.HIGH": "Alta ({high} rounds ou mais)",
   "score.coverage": "Cobertura: {coverage}% do peso medido",
   "score.notPercentile":
-    "É um índice absoluto do CS2 PRO. Não é percentil nem comparação com outros jogadores, e 50 não significa “na média”.",
+    "É um índice absoluto do CS2 INSIGHTS. Não é percentil nem comparação com outros jogadores, e 50 não significa “na média”.",
   "score.details": "Ver como é calculado",
   "score.components.title": "Como o seu Score é formado",
   "score.col.component": "Componente",

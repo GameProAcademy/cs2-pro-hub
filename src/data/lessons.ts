@@ -1,10 +1,10 @@
 /**
  * ⚠️ MOCK / DEMONSTRATION DATA ONLY — gated by DEMO_DATA in src/config/app.ts.
  *
- * Lesson URLs are placeholders. No CS2 PRO course catalog is integrated yet.
+ * Lesson URLs are placeholders. No CS2 INSIGHTS course catalog is integrated yet.
  * The shape is the contract for the future flow:
  *
- *   detected problem -> skill (DnaDimension) -> CS2 PRO lesson -> "Watch lesson"
+ *   detected problem -> skill (DnaDimension) -> CS2 INSIGHTS lesson -> "Watch lesson"
  *
  * Components never hardcode lesson URLs; they read them from here through the
  * services layer.

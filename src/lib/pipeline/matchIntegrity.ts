@@ -14,7 +14,7 @@
  *          an official surrender. No corpus demo has one yet (IMPLEMENTED_NOT_VALIDATED).
  *  - MEDIUM `cs_win_panel_match` at/after the final round_end. Corroborates; never required.
  *  - NONE  end of file. Never sufficient on its own.
- * The minimum number of valid rounds (9) is the CS2 PRO eligibility rule, inspired by SCOPE.GG's
+ * The minimum number of valid rounds (9) is the CS2 INSIGHTS eligibility rule, inspired by SCOPE.GG's
  * public policy for surrendered matches. It is not a Valve rule.
  */
 

@@ -6,7 +6,7 @@ import { useT } from "@/i18n";
 
 /** CS2 PRO TIMES — public comparison of published teams (`?teams=a,b[,c,d]`). */
 export const Route = createFileRoute("/teams/compare")({
-  head: () => ({ meta: [{ title: "Comparar times — CS2 PRO" }] }),
+  head: () => ({ meta: [{ title: "Comparar times — CS2 INSIGHTS" }] }),
   validateSearch: (search: Record<string, unknown>): { teams?: string } =>
     typeof search["teams"] === "string" ? { teams: search["teams"].slice(0, 200) } : {},
   component: CompareRoute,

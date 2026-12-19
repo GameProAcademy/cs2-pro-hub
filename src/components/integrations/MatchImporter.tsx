@@ -1,6 +1,6 @@
 /**
  * MATCH IMPORTER — app-side UI shared by the Connected Accounts page:
- *  - `useMatchImporter()`: detects the CS2 PRO — Match Importer browser extension;
+ *  - `useMatchImporter()`: detects the CS2 INSIGHTS — Match Importer browser extension;
  *  - `MatchImporterCard`: extension state + download/install instructions;
  *  - `GamersClubImportPanel`: imports the player's own Gamers Club demos;
  *  - `FaceitImportPanel`: sends FACEIT demos the player downloaded themselves (extension ≥ 1.1.0).

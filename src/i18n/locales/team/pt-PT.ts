@@ -38,7 +38,7 @@ export const teamPtPT = {
   "team.act.resubmit": "Guardar e reenviar",
   "team.act.create": "Criar equipa",
   "team.act.openTeam": "Abrir a minha equipa",
-  "team.act.needProfile": "Para usar Equipas, conclua primeiro o seu perfil de jogador no CS2 PRO.",
+  "team.act.needProfile": "Para usar Equipas, conclua primeiro o seu perfil de jogador no CS2 INSIGHTS.",
   "team.act.goProfile": "Ir para o perfil",
   "team.act.slugPreview": "Endereço público:",
   "team.act.slugImmutable": "o endereço não muda se o nome mudar depois",
@@ -176,7 +176,7 @@ export const teamPtPT = {
   "team.inv.copied": "Copiado",
   "team.inv.linkOnce":
     "Esta ligação só aparece agora, vale 7 dias e pode ser usada por uma pessoa.",
-  "team.inv.waMessage": "Entra na minha equipa no CS2 PRO:",
+  "team.inv.waMessage": "Entra na minha equipa no CS2 INSIGHTS:",
   "team.inv.sentId": "Convite enviado.",
   "team.inv.sentEmail":
     "Convite processado. Se o endereço estiver correto, a pessoa receberá o e-mail.",
@@ -205,7 +205,7 @@ export const teamPtPT = {
   "team.inv.landing.state.USED": "Este convite já foi usado ou cancelado.",
   "team.inv.landing.state.TEAM_INACTIVE": "Esta equipa não está a aceitar membros de momento.",
   "team.inv.landing.OK": "Convite válido",
-  "team.inv.landing.needAccount": "Precisa de uma conta CS2 PRO para entrar na equipa.",
+  "team.inv.landing.needAccount": "Precisa de uma conta CS2 INSIGHTS para entrar na equipa.",
   "team.inv.landing.login": "Entrar",
   "team.inv.landing.register": "Criar conta",
   "team.inv.landing.reopen":
@@ -285,7 +285,7 @@ export const teamPtPT = {
   "acad.cat.team": "Equipas",
   "tut.area-team-activate.title": "Ativar Equipas",
   "tut.area-team-activate.desc": "Como pedir a função Equipas e criar a sua equipa.",
-  "tut.area-team-activate.intro.title": "Equipas no CS2 PRO",
+  "tut.area-team-activate.intro.title": "Equipas no CS2 INSIGHTS",
   "tut.area-team-activate.intro.body":
     "Aqui pede a função Equipas. Uma equipa tem até 5 titulares, 2 suplentes e um treinador.",
   "tut.area-team-activate.request.title": "Pedido",
@@ -1007,10 +1007,10 @@ export const teamPtPT = {
   "team.cta.join": "Quero fazer parte desta equipa",
   "team.cta.contact": "Entrar em contacto com a equipa",
   "team.cta.joinBody":
-    "Para te candidatares à {team}, cria primeiro a tua conta no CS2 PRO e monta o teu perfil de jogador. É com ele que a equipa avalia a tua função, disponibilidade e desempenho.",
+    "Para te candidatares à {team}, cria primeiro a tua conta no CS2 INSIGHTS e monta o teu perfil de jogador. É com ele que a equipa avalia a tua função, disponibilidade e desempenho.",
   "team.cta.contactBody":
-    "A {team} não está a recrutar agora. Para entrar em contacto com a equipa, cria primeiro a tua conta no CS2 PRO e monta o teu perfil de jogador.",
-  "team.cta.step.account": "Cria a tua conta gratuita no CS2 PRO",
+    "A {team} não está a recrutar agora. Para entrar em contacto com a equipa, cria primeiro a tua conta no CS2 INSIGHTS e monta o teu perfil de jogador.",
+  "team.cta.step.account": "Cria a tua conta gratuita no CS2 INSIGHTS",
   "team.cta.step.profile": "Monta o teu perfil de jogador (funções, mapas, horários)",
   "team.cta.step.apply": "Encontra a equipa em Procurar equipas e candidata-te",
   "team.cta.step.contact": "Encontra a equipa em Procurar equipas e acompanha quando abrir vagas",

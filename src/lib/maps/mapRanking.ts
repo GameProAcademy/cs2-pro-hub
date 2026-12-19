@@ -189,7 +189,7 @@ function confidenceOf(n: number): MapRankConfidence {
 export function isEligibleForMapRank(m: MapRankInput, pool: readonly Cs2MapCode[]): boolean {
   const code = normalizeMapCode(m.map);
   return (
-    // VGL 5.1: the ranking reads CS2 PRO's rating, which only parsed demos carry.
+    // VGL 5.1: the ranking reads CS2 INSIGHTS's rating, which only parsed demos carry.
     !isImportedSource(m.source) &&
     code !== null &&
     pool.includes(code) &&

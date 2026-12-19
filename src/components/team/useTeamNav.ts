@@ -53,7 +53,7 @@ export function useTeamNav(enabled = true): TeamNav {
     enabled,
     staleTime: 30_000,
   });
-  // Before the CS2 PRO activation only the Times player pages open (the rest goes to /setup).
+  // Before the CS2 INSIGHTS activation only the Times player pages open (the rest goes to /setup).
   const activation = useQuery({
     queryKey: ACTIVATION_QUERY_KEY,
     queryFn: () => getActivationState(),

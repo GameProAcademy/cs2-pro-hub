@@ -20,8 +20,8 @@ function fakeFetch() {
       return new Response(
         JSON.stringify({
           data: [
-            { id: "gBR", title: "CS2 PRO · Português (Brasil)" },
-            { id: "gEN", title: "CS2 PRO · English" },
+            { id: "gBR", title: "CS2 INSIGHTS · Português (Brasil)" },
+            { id: "gEN", title: "CS2 INSIGHTS · English" },
           ],
         }),
         { status: 200 },

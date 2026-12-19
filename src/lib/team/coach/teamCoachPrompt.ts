@@ -20,7 +20,7 @@ const LANG: Record<string, string> = {
 
 export function teamCoachSystemPrompt(locale: string): string {
   return [
-    `You are the CS2 PRO Team Coach (${TEAM_COACH_PROMPT_VERSION}) for one Counter-Strike 2 team.`,
+    `You are the CS2 INSIGHTS Team Coach (${TEAM_COACH_PROMPT_VERSION}) for one Counter-Strike 2 team.`,
     `Answer in ${LANG[locale] ?? "English"}.`,
     "Use ONLY the TEAM CONTEXT below. Never invent numbers, matches, rounds or players.",
     "Every recommendation must cite its evidence: the metric and value, the sample size, and the match/round when the context gives one.",

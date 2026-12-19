@@ -78,7 +78,7 @@ export const diagnosisEs: Record<keyof typeof diagnosisPtBR, string> = {
     "La bomba ya estaba plantada en esta ronda cuando moriste. Es contexto, no un error.",
   "diagnosis.rule.exposure.title": "Exposición a varios ángulos",
   "diagnosis.rule.exposure.body":
-    "No evaluado: requeriría las posiciones de los rivales como observación continua y la geometría del mapa. CS2 PRO solo guarda muestras de posición para el Replay (con huecos) y no saca medidas de ellas.",
+    "No evaluado: requeriría las posiciones de los rivales como observación continua y la geometría del mapa. CS2 INSIGHTS solo guarda muestras de posición para el Replay (con huecos) y no saca medidas de ellas.",
   "diagnosis.rule.isolation.title": "Aislamiento",
   "diagnosis.rule.isolation.body":
     "No evaluado: requeriría la posición de los compañeros en el instante exacto de la muerte. Las muestras del Replay no coinciden con ese instante y no se usan como medida.",

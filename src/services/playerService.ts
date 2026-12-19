@@ -75,7 +75,7 @@ export const getTrends = () => ({
 
 /**
  * Lesson catalog access. Today it returns MOCK lessons with placeholder URLs;
- * later this becomes the CS2 PRO course integration point.
+ * later this becomes the CS2 INSIGHTS course integration point.
  */
 export const getLessons = () => demoLessons;
 

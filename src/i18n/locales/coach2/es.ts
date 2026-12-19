@@ -30,7 +30,7 @@ export const coach2Es: Record<keyof typeof coach2PtBR, string> = {
     "El entrenador usa este nombre de vez en cuando, sin exagerar. Nunca usamos tu correo.",
   "coach2.prefs.nameInvalid":
     "Usa solo un nombre (hasta 32 caracteres, sin correo, enlaces ni números largos).",
-  "coach2.persona.identity": "Entrenador CS2 PRO",
+  "coach2.persona.identity": "Entrenador CS2 INSIGHTS",
   "coach2.persona.greeting": "¿Entrenamos?",
   "coach2.persona.greetingNamed": "¿Entrenamos, {name}?",
   "coach2.persona.intro":

@@ -79,7 +79,7 @@ export const diagnosisFr: Record<keyof typeof diagnosisPtBR, string> = {
     "La bombe était déjà posée dans ce round quand vous êtes mort. C'est du contexte, pas une erreur.",
   "diagnosis.rule.exposure.title": "Exposition à plusieurs angles",
   "diagnosis.rule.exposure.body":
-    "Non évalué : il faudrait les positions adverses en observation continue et la géométrie de la carte. CS2 PRO ne garde que des échantillons de position pour le Replay (avec des trous) et n’en tire aucune mesure.",
+    "Non évalué : il faudrait les positions adverses en observation continue et la géométrie de la carte. CS2 INSIGHTS ne garde que des échantillons de position pour le Replay (avec des trous) et n’en tire aucune mesure.",
   "diagnosis.rule.isolation.title": "Isolement",
   "diagnosis.rule.isolation.body":
     "Non évalué : il faudrait la position des coéquipiers à l’instant exact de la mort. Les échantillons du Replay ne tombent pas sur cet instant et ne servent pas de mesure.",

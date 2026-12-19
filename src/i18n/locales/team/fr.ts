@@ -40,7 +40,7 @@ export const teamFr = {
   "team.act.resubmit": "Enregistrer et renvoyer",
   "team.act.create": "Créer l'équipe",
   "team.act.openTeam": "Ouvrir mon équipe",
-  "team.act.needProfile": "Pour utiliser Équipes, complétez d'abord votre profil joueur CS2 PRO.",
+  "team.act.needProfile": "Pour utiliser Équipes, complétez d'abord votre profil joueur CS2 INSIGHTS.",
   "team.act.goProfile": "Aller au profil",
   "team.act.slugPreview": "Adresse publique :",
   "team.act.slugImmutable": "l'adresse ne change pas si le nom change ensuite",
@@ -180,7 +180,7 @@ export const teamFr = {
   "team.inv.copied": "Copié",
   "team.inv.linkOnce":
     "Ce lien n'est affiché que maintenant, dure 7 jours et ne sert qu'à une personne.",
-  "team.inv.waMessage": "Rejoins mon équipe sur CS2 PRO :",
+  "team.inv.waMessage": "Rejoins mon équipe sur CS2 INSIGHTS :",
   "team.inv.sentId": "Invitation envoyée.",
   "team.inv.sentEmail":
     "Invitation traitée. Si l'adresse est correcte, la personne recevra l'e-mail.",
@@ -210,7 +210,7 @@ export const teamFr = {
   "team.inv.landing.state.USED": "Cette invitation a déjà été utilisée ou annulée.",
   "team.inv.landing.state.TEAM_INACTIVE": "Cette équipe n'accepte pas de membres pour le moment.",
   "team.inv.landing.OK": "Invitation valide",
-  "team.inv.landing.needAccount": "Vous avez besoin d'un compte CS2 PRO pour rejoindre l'équipe.",
+  "team.inv.landing.needAccount": "Vous avez besoin d'un compte CS2 INSIGHTS pour rejoindre l'équipe.",
   "team.inv.landing.login": "Se connecter",
   "team.inv.landing.register": "Créer un compte",
   "team.inv.landing.reopen": "Après avoir créé votre compte, rouvrez ce même lien pour accepter.",
@@ -291,7 +291,7 @@ export const teamFr = {
   "acad.cat.team": "Équipes",
   "tut.area-team-activate.title": "Activer Équipes",
   "tut.area-team-activate.desc": "Comment demander Équipes et créer votre équipe.",
-  "tut.area-team-activate.intro.title": "Équipes sur CS2 PRO",
+  "tut.area-team-activate.intro.title": "Équipes sur CS2 INSIGHTS",
   "tut.area-team-activate.intro.body":
     "Ici vous demandez Équipes. Une équipe compte jusqu'à 5 titulaires, 2 remplaçants et un coach.",
   "tut.area-team-activate.request.title": "Demande",
@@ -1025,10 +1025,10 @@ export const teamFr = {
   "team.cta.join": "Je veux rejoindre cette équipe",
   "team.cta.contact": "Contacter l’équipe",
   "team.cta.joinBody":
-    "Pour postuler chez {team}, crée d’abord ton compte CS2 PRO et ton profil de joueur. C’est avec lui que l’équipe évalue ton rôle, ta disponibilité et tes performances.",
+    "Pour postuler chez {team}, crée d’abord ton compte CS2 INSIGHTS et ton profil de joueur. C’est avec lui que l’équipe évalue ton rôle, ta disponibilité et tes performances.",
   "team.cta.contactBody":
-    "{team} ne recrute pas pour le moment. Pour contacter l’équipe, crée d’abord ton compte CS2 PRO et ton profil de joueur.",
-  "team.cta.step.account": "Crée ton compte CS2 PRO gratuit",
+    "{team} ne recrute pas pour le moment. Pour contacter l’équipe, crée d’abord ton compte CS2 INSIGHTS et ton profil de joueur.",
+  "team.cta.step.account": "Crée ton compte CS2 INSIGHTS gratuit",
   "team.cta.step.profile": "Crée ton profil de joueur (rôles, cartes, horaires)",
   "team.cta.step.apply": "Trouve l’équipe dans Trouver une équipe et postule",
   "team.cta.step.contact": "Trouve l’équipe dans Trouver une équipe et suis ses ouvertures",

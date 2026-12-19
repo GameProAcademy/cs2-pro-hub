@@ -3,7 +3,7 @@
  *
  * The pending attempt lives in `oauth_connection_states`, which no client role
  * can read or write. Only the SHA-256 hash of the state is stored, the attempt is
- * single-use, expires in 10 minutes, and is always bound to the CS2 PRO user who
+ * single-use, expires in 10 minutes, and is always bound to the CS2 INSIGHTS user who
  * started it — that binding is what prevents CSRF / login confusion.
  *
  * The authorization code is never stored. Access/refresh tokens are used inside
@@ -88,7 +88,7 @@ export async function faceitLoginClientHash(ip: string | null): Promise<string |
 }
 
 /**
- * PM5 — creates a pending LOGIN attempt (no CS2 PRO user yet). It is bound to the browser by
+ * PM5 — creates a pending LOGIN attempt (no CS2 INSIGHTS user yet). It is bound to the browser by
  * `browserBindingHash` (hash of an HttpOnly cookie set by the start route), so a callback URL
  * produced in another browser can never sign this browser in (login CSRF).
  */

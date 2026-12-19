@@ -131,7 +131,7 @@ export interface PlayerProfile {
 export type SkillArea = DnaDimension;
 
 /**
- * CS2 PRO course lesson. Shape is prepared for the future automatic link
+ * CS2 INSIGHTS course lesson. Shape is prepared for the future automatic link
  * (detected problem -> skill -> lesson -> "Watch lesson").
  */
 export interface CourseLesson {

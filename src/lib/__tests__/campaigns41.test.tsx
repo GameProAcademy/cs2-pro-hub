@@ -247,7 +247,7 @@ describe("players: categories, consent, campaign text", () => {
     expect(
       notificationText({ type: "campaign", params: {}, content: null } as never, t as never),
     ).toEqual({
-      title: "News from CS2 PRO",
+      title: "News from CS2 INSIGHTS",
       body: "Open to see the details.",
     });
   });

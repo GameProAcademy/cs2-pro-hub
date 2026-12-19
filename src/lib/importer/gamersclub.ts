@@ -12,7 +12,7 @@
  *   the demo host serves a plain CS2 .dem (PBDEMS2), NOT readable by pages (no CORS): only the
  *   extension's service worker can fetch it. Demos appear within 48 h and stay 7 days.
  *
- * Every request goes through the CS2 PRO Match Importer extension with the player's own session; this
+ * Every request goes through the CS2 INSIGHTS Match Importer extension with the player's own session; this
  * module only builds the allow-listed URLs, parses answers and orchestrates. Fields such as e-mail in
  * `/api/v1/user/me` are never read beyond id/steamid and never leave the page.
  */

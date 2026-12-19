@@ -92,7 +92,7 @@ export const en: Dictionary = {
   ...w9En,
   ...scoreEn,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO INSIGHTS",
+  "brand.ariaLabel": "CS2 INSIGHTS",
   "brand.tagline": "Performance analytics and training for Counter-Strike 2",
 
   "nav.mainLabel": "Main navigation",
@@ -142,7 +142,7 @@ export const en: Dictionary = {
   "login.faceit.or": "or",
   "login.faceit.continue": "Continue with FACEIT",
   "login.faceit.note":
-    "Signs in to the CS2 PRO account already connected to that FACEIT account, or creates a new account with FACEIT's verified e-mail. An existing account is never linked by e-mail.",
+    "Signs in to the CS2 INSIGHTS account already connected to that FACEIT account, or creates a new account with FACEIT's verified e-mail. An existing account is never linked by e-mail.",
   "login.faceit.signingIn": "Signing in with FACEIT",
   "login.faceit.signingInSubtitle": "Validating the session…",
   "login.faceit.not_configured": "Sign-in with FACEIT is not available yet.",
@@ -155,7 +155,7 @@ export const en: Dictionary = {
   "login.faceit.account_exists":
     "An account with that e-mail already exists. Sign in with e-mail and password and connect FACEIT on the Analysis page.",
   "login.faceit.duplicate_account":
-    "That FACEIT account is already linked to another CS2 PRO account.",
+    "That FACEIT account is already linked to another CS2 INSIGHTS account.",
   "login.faceit.rate_limited": "Too many attempts right now. Wait a minute and try again.",
   "login.faceit.temporary": "FACEIT did not respond. Try again shortly.",
   "login.faceit.failed": "Could not sign in with FACEIT. Try again or use e-mail and password.",
@@ -213,7 +213,7 @@ export const en: Dictionary = {
   "vgl4.training.session.SKIPPED": "Skipped",
   "vgl4.training.areas": "Training areas",
   "vgl4.training.areasSub":
-    "The areas of the CS2 PRO exercise catalog, with how many exercises each has.",
+    "The areas of the CS2 INSIGHTS exercise catalog, with how many exercises each has.",
   "vgl4.training.exercises": "{n} exercise(s) in the catalog",
   "vgl4.training.tagPriority": "Priority",
   "vgl4.training.tagPlan": "In the plan",
@@ -227,7 +227,7 @@ export const en: Dictionary = {
   "vgl4.map.adr": "ADR {v}",
   "vgl4.map.radarAlt": "Official {map} radar",
   "vgl4.specialty.tip":
-    "{dimension}: CS2 PRO index {value} of 100, from your own matches. Not a comparison with other players.",
+    "{dimension}: CS2 INSIGHTS index {value} of 100, from your own matches. Not a comparison with other players.",
   "vgl4.identity.eyebrow": "Technical identity",
   "vgl4.identity.lead": "Your highest-index dimension in this snapshot.",
   "vgl4.identity.measured": "Dimensions with an index",
@@ -316,7 +316,7 @@ export const en: Dictionary = {
   "vgl.room.sideUnknown": "{n} round(s) without a recorded side or result are not counted.",
   "vgl.dna.signature.title": "Technical signature",
   "vgl.dna.signature.subtitle":
-    "Your indexes per dimension compared with each other, highest to lowest. They are CS2 PRO's own indexes: there is no comparison with other players.",
+    "Your indexes per dimension compared with each other, highest to lowest. They are CS2 INSIGHTS's own indexes: there is no comparison with other players.",
   "vgl.dna.signature.top": "Highest indexes",
   "vgl.dna.signature.low": "Lowest measured indexes",
   "vgl.dna.signature.compare": "All dimensions",
@@ -341,7 +341,7 @@ export const en: Dictionary = {
   "analyze.loop.use.title": "Diagnosis and training",
   "analyze.loop.use.body": "Once the match is analysed, see the result in:",
   "analyze.description":
-    "Send the .dem demo of one of your matches: CS2 PRO extracts your rounds and builds your diagnosis and training plan.",
+    "Send the .dem demo of one of your matches: CS2 INSIGHTS extracts your rounds and builds your diagnosis and training plan.",
   "analyze.demo.title": "I have a demo",
   "analyze.demo.description": "Send a .dem demo for a deeper analysis.",
   "analyze.demo.cta": "Send demo",
@@ -420,7 +420,7 @@ export const en: Dictionary = {
   "training.progress": "Plan progress",
   "training.steps": "Steps",
   "training.cycleSummary": "Cycle summary",
-  "training.lessons": "Recommended CS2 PRO lessons",
+  "training.lessons": "Recommended CS2 INSIGHTS lessons",
   "training.watchLesson": "Watch lesson",
   "training.lessonModule": "Module",
   "training.lessonDuration": "Duration",
@@ -495,7 +495,7 @@ export const en: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Back to app",
   "admin.overview.title": "Overview",
-  "admin.overview.subtitle": "Real numbers from the CS2 PRO INSIGHTS platform.",
+  "admin.overview.subtitle": "Real numbers from the CS2 INSIGHTS platform.",
   "admin.users.title": "Users",
   "admin.users.subtitle": "Account, role and status management.",
   "admin.audit.title": "Audit log",
@@ -1293,7 +1293,7 @@ export const en: Dictionary = {
   "real.dna.insufficient":
     "Insufficient sample: {matches} of a minimum {minimum} matches. The values below are real but do not yet describe a stable profile.",
   "real.dna.radarSub":
-    "Mean of the signals that enter each dimension (0–100; lower-is-better signals enter as their complement). Each quantity counts once, and rates over fewer than {min} events are left out. It is a CS2 PRO index, not a comparison with other players.",
+    "Mean of the signals that enter each dimension (0–100; lower-is-better signals enter as their complement). Each quantity counts once, and rates over fewer than {min} events are left out. It is a CS2 INSIGHTS index, not a comparison with other players.",
   "real.dna.notObserved": "Not observed",
   "real.dna.inMatches": "in {n} match(es)",
   "real.dna.empty":

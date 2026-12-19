@@ -613,7 +613,7 @@ export function RealCoachChat({
   const chat = (
     <div className={cn("flex min-h-0 flex-col", layout === "page" ? "min-w-0 flex-1" : className)}>
       {/* VGL 5.1 (Frente 10): on the Coach page the chat has no title bar (the page title is
-          "Treinador CS2 PRO"), no "delete conversation" at the top (each conversation keeps its
+          "Treinador CS2 INSIGHTS"), no "delete conversation" at the top (each conversation keeps its
           own two-step delete in the list) and, on desktop, no bar at all — "Personalizar" is in
           the sidebar under "Nova conversa". Phones keep a slim row: conversations, personalize,
           new. The floating chat (drawer) is unchanged. */}
@@ -627,7 +627,7 @@ export function RealCoachChat({
         {layout === "drawer" ? (
           <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-20 bg-primary" />
         ) : null}
-        {/* VGL 5.3 (8): the floating chat's title ("Treinador CS2 PRO" + tip) lives in the
+        {/* VGL 5.3 (8): the floating chat's title ("Treinador CS2 INSIGHTS" + tip) lives in the
             drawer header (CoachFab); no second title here, on desktop or mobile. */}
         <div
           className={cn(

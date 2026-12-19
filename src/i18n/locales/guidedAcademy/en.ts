@@ -2,10 +2,10 @@
 export const guidedAcademyEn = {
   "acad.nav": "Tutorial & Support",
   "acad.open": "Open Tutorial & Support",
-  "acad.eyebrow": "CS2 PRO · TUTORIAL & SUPPORT",
+  "acad.eyebrow": "CS2 INSIGHTS · TUTORIAL & SUPPORT",
   "acad.title": "Tutorial & Support",
   "acad.desc":
-    "Interactive tutorials for every CS2 PRO area, and help when something does not work. Replay any tutorial whenever you like.",
+    "Interactive tutorials for every CS2 INSIGHTS area, and help when something does not work. Replay any tutorial whenever you like.",
   "acad.locked":
     "Tutorials become available once the account is activated ({n}/{total} valid matches).",
   "acad.cat.start": "First steps",
@@ -45,5 +45,5 @@ export const guidedAcademyEn = {
   "acad.g.nodata.def": "A dash means there is not enough data yet — it is not zero.",
   "acad.g.identity.term": "Identity in the demo",
   "acad.g.identity.def":
-    "CS2 PRO confirms which player in the demo is you (through Steam). When it cannot, it asks for your help.",
+    "CS2 INSIGHTS confirms which player in the demo is you (through Steam). When it cannot, it asks for your help.",
 };

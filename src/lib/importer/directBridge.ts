@@ -3,7 +3,7 @@
  * the packaged-extension E2E harness runs exactly this code. The app wires it in
  * `components/integrations/DirectImportBridge.tsx` (real server functions, confirmation dialog).
  *
- * Module-level on purpose: every CS2 PRO page mounts its own AppShell, and an import must keep
+ * Module-level on purpose: every CS2 INSIGHTS page mounts its own AppShell, and an import must keep
  * running while the player navigates. Nothing here is aborted by a re-render; only an explicit
  * cancel from the extension aborts a request.
  */
@@ -134,7 +134,7 @@ function onMessage(event: MessageEvent) {
 }
 
 /**
- * Installs the listener once and tells the extension this tab is a signed-in CS2 PRO session.
+ * Installs the listener once and tells the extension this tab is a signed-in CS2 INSIGHTS session.
  * Only ever called by the authenticated shell (or the E2E harness).
  */
 export function startDirectBridge(next: DirectBridgeHooks): void {

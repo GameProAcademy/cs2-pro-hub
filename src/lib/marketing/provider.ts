@@ -14,11 +14,11 @@ export const MARKETING_CONSENT_VERSION = "marketing-v2-2026-12-10";
 
 /** Group (list) per language, by title, in the provider account. */
 export const MARKETING_GROUP_TITLES: Record<MarketingLocale, string> = {
-  "pt-BR": "CS2 PRO · Português (Brasil)",
-  "pt-PT": "CS2 PRO · Português (Portugal)",
-  en: "CS2 PRO · English",
-  es: "CS2 PRO · Español",
-  fr: "CS2 PRO · Français",
+  "pt-BR": "CS2 INSIGHTS · Português (Brasil)",
+  "pt-PT": "CS2 INSIGHTS · Português (Portugal)",
+  en: "CS2 INSIGHTS · English",
+  es: "CS2 INSIGHTS · Español",
+  fr: "CS2 INSIGHTS · Français",
 };
 
 export type ProviderState = "ok" | "not_configured";

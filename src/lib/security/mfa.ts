@@ -1,5 +1,5 @@
 /**
- * CS2 PRO Security Program — OPTIONAL two-step verification, client side.
+ * CS2 INSIGHTS Security Program — OPTIONAL two-step verification, client side.
  *
  * Advanced Defense §1.2: the method is a 6-digit code sent to the account's e-mail (server
  * functions in `secondFactor.functions.ts`). The legacy authenticator-app (TOTP) helpers below

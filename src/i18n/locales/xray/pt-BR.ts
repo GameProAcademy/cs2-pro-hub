@@ -2,10 +2,10 @@
 export const xrayPtBR = {
   "real.result.unresolved": "Não determinado pela demo",
   "real.result.unresolvedNote":
-    "Resultado e placar: a demo não identificou o time de cada jogador, então o CS2 PRO não determina vitória nem derrota (limitação L04 da admissão). Nenhum resultado é estimado.",
+    "Resultado e placar: a demo não identificou o time de cada jogador, então o CS2 INSIGHTS não determina vitória nem derrota (limitação L04 da admissão). Nenhum resultado é estimado.",
   "real.date.processed": "processada em",
   "real.date.processedNote":
-    "Data: demos de CS2 não informam quando a partida foi jogada. Quando a partida não traz data própria, mostramos a data em que o CS2 PRO a processou.",
+    "Data: demos de CS2 não informam quando a partida foi jogada. Quando a partida não traz data própria, mostramos a data em que o CS2 INSIGHTS a processou.",
   "real.winRate.sample": "{wins} de {decided} partida(s) com resultado",
   "real.winRate.unresolved": "Nenhuma das {n} partida(s) tem resultado determinado pela demo",
 
@@ -85,7 +85,7 @@ export const xrayPtBR = {
   "xray.recommendation.item": "Priorizar {dimension} no treino.",
   "xray.recommendation.none": "Sem recomendação enquanto não houver inferência.",
   "xray.recommendation.open": "Abrir plano de treino",
-  "xray.unsupported.title": "O que o CS2 PRO ainda não mede",
+  "xray.unsupported.title": "O que o CS2 INSIGHTS ainda não mede",
   "xray.unsupported.enemiesFlashed":
     "Inimigos cegados: eventos de cegueira por flash não foram registrados nestas partidas.",
   "xray.unsupported.positions":

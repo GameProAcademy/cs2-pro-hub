@@ -17,12 +17,12 @@ export const nav1PtBR = {
   "nav1.sidebar.collapse": "Recolher menu",
   "nav1.sidebar.expand": "Expandir menu",
   "nav1.search.placeholder": "Buscar páginas, ferramentas e recursos...",
-  "nav1.search.label": "Buscar no CS2 PRO",
+  "nav1.search.label": "Buscar no CS2 INSIGHTS",
   "nav1.search.open": "Abrir busca",
   "nav1.search.empty": "Nada encontrado para “{q}”.",
   "nav1.search.hint": "↑↓ para navegar · Enter para abrir · Esc para fechar",
   "nav1.search.results": "{n} resultados",
-  "nav1.logo.home": "CS2 PRO — ir para o Início",
+  "nav1.logo.home": "CS2 INSIGHTS — ir para o Início",
   "nav1.syn.dashboard": "inicio, home, painel, resumo, visão geral",
   "nav1.syn.matches": "partidas, jogos, demos, histórico, match room",
   "nav1.syn.moments": "momentos, destaques, clipes, jogadas",
@@ -59,5 +59,5 @@ export const nav1PtBR = {
   "nav1.pwa.inapp.1":
     "Este é o navegador interno de outro aplicativo, que não instala aplicativos web.",
   "nav1.pwa.inapp.2": "Toque no menu (⋯ ou ⋮) e escolha “Abrir no navegador” (Chrome ou Safari).",
-  "nav1.pwa.inapp.3": "No navegador, use “Instalar aplicativo” no menu do CS2 PRO.",
+  "nav1.pwa.inapp.3": "No navegador, use “Instalar aplicativo” no menu do CS2 INSIGHTS.",
 } as const;

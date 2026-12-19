@@ -92,7 +92,7 @@ export const ptPT: Dictionary = {
   ...w9PtPT,
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO INSIGHTS",
+  "brand.ariaLabel": "CS2 INSIGHTS",
   "brand.tagline": "Análise de desempenho e treino para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
@@ -143,7 +143,7 @@ export const ptPT: Dictionary = {
   "login.faceit.or": "ou",
   "login.faceit.continue": "Continuar com FACEIT",
   "login.faceit.note":
-    "Entra na conta CS2 PRO já ligada a esse FACEIT, ou cria uma conta nova com o e-mail verificado do FACEIT. Uma conta existente nunca é associada pelo e-mail.",
+    "Entra na conta CS2 INSIGHTS já ligada a esse FACEIT, ou cria uma conta nova com o e-mail verificado do FACEIT. Uma conta existente nunca é associada pelo e-mail.",
   "login.faceit.signingIn": "A entrar com FACEIT",
   "login.faceit.signingInSubtitle": "A validar a sessão…",
   "login.faceit.not_configured": "O início de sessão com FACEIT ainda não está disponível.",
@@ -155,7 +155,7 @@ export const ptPT: Dictionary = {
     "O FACEIT não indicou um e-mail verificado, por isso não criámos conta. Crie uma conta com e-mail e palavra-passe e ligue o FACEIT na página Análise.",
   "login.faceit.account_exists":
     "Já existe uma conta com esse e-mail. Entre com e-mail e palavra-passe e ligue o FACEIT na página Análise.",
-  "login.faceit.duplicate_account": "Essa conta FACEIT já está ligada a outra conta CS2 PRO.",
+  "login.faceit.duplicate_account": "Essa conta FACEIT já está ligada a outra conta CS2 INSIGHTS.",
   "login.faceit.rate_limited": "Demasiadas tentativas agora. Aguarde um minuto e tente novamente.",
   "login.faceit.temporary": "O FACEIT não respondeu. Tente novamente dentro de instantes.",
   "login.faceit.failed":
@@ -214,7 +214,7 @@ export const ptPT: Dictionary = {
   "vgl4.training.session.SKIPPED": "Saltadas",
   "vgl4.training.areas": "Áreas de treino",
   "vgl4.training.areasSub":
-    "As áreas do catálogo de exercícios do CS2 PRO, com quantos exercícios cada uma tem.",
+    "As áreas do catálogo de exercícios do CS2 INSIGHTS, com quantos exercícios cada uma tem.",
   "vgl4.training.exercises": "{n} exercício(s) no catálogo",
   "vgl4.training.tagPriority": "Prioridade",
   "vgl4.training.tagPlan": "No plano",
@@ -228,7 +228,7 @@ export const ptPT: Dictionary = {
   "vgl4.map.adr": "ADR {v}",
   "vgl4.map.radarAlt": "Radar oficial de {map}",
   "vgl4.specialty.tip":
-    "{dimension}: índice {value} de 100 do CS2 PRO, das suas próprias partidas. Não é comparação com outros jogadores.",
+    "{dimension}: índice {value} de 100 do CS2 INSIGHTS, das suas próprias partidas. Não é comparação com outros jogadores.",
   "vgl4.identity.eyebrow": "Identidade técnica",
   "vgl4.identity.lead": "A sua dimensão de índice mais alto neste snapshot.",
   "vgl4.identity.measured": "Dimensões com índice",
@@ -318,7 +318,7 @@ export const ptPT: Dictionary = {
   "vgl.room.sideUnknown": "{n} ronda(s) sem lado ou resultado registado não entram na contagem.",
   "vgl.dna.signature.title": "Assinatura técnica",
   "vgl.dna.signature.subtitle":
-    "Os seus índices por dimensão comparados entre si, do maior para o menor. São índices do próprio CS2 PRO: não há comparação com outros jogadores.",
+    "Os seus índices por dimensão comparados entre si, do maior para o menor. São índices do próprio CS2 INSIGHTS: não há comparação com outros jogadores.",
   "vgl.dna.signature.top": "Maiores índices",
   "vgl.dna.signature.low": "Menores índices medidos",
   "vgl.dna.signature.compare": "Todas as dimensões",
@@ -344,7 +344,7 @@ export const ptPT: Dictionary = {
   "analyze.loop.use.title": "Diagnóstico e treino",
   "analyze.loop.use.body": "Com a partida analisada, veja o resultado em:",
   "analyze.description":
-    "Envie a demo .dem de uma partida sua: o CS2 PRO extrai as suas rondas e monta o diagnóstico e o plano de treino.",
+    "Envie a demo .dem de uma partida sua: o CS2 INSIGHTS extrai as suas rondas e monta o diagnóstico e o plano de treino.",
   "analyze.demo.title": "Tenho uma demo",
   "analyze.demo.description": "Envie uma demo .dem para uma análise mais profunda.",
   "analyze.demo.cta": "Enviar demo",
@@ -425,7 +425,7 @@ export const ptPT: Dictionary = {
   "training.progress": "Progresso do plano",
   "training.steps": "Etapas",
   "training.cycleSummary": "Resumo do ciclo",
-  "training.lessons": "Aulas recomendadas do CS2 PRO",
+  "training.lessons": "Aulas recomendadas do CS2 INSIGHTS",
   "training.watchLesson": "Ver aula",
   "training.lessonModule": "Módulo",
   "training.lessonDuration": "Duração",
@@ -501,7 +501,7 @@ export const ptPT: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Voltar ao produto",
   "admin.overview.title": "Visão geral",
-  "admin.overview.subtitle": "Números reais da plataforma CS2 PRO INSIGHTS.",
+  "admin.overview.subtitle": "Números reais da plataforma CS2 INSIGHTS.",
   "admin.users.title": "Utilizadores",
   "admin.users.subtitle": "Gestão de contas, roles e estados.",
   "admin.audit.title": "Registo de auditoria",
@@ -1318,7 +1318,7 @@ export const ptPT: Dictionary = {
   "real.dna.insufficient":
     "Amostra insuficiente: {matches} de {minimum} partidas mínimas. Os valores abaixo são reais, mas ainda não representam um perfil estável.",
   "real.dna.radarSub":
-    "Média dos sinais que entram em cada dimensão (0–100; sinais em que menor é melhor entram como complemento). Cada grandeza conta uma vez, e taxas com menos de {min} eventos ficam de fora. É um índice do CS2 PRO, não uma comparação com outros jogadores.",
+    "Média dos sinais que entram em cada dimensão (0–100; sinais em que menor é melhor entram como complemento). Cada grandeza conta uma vez, e taxas com menos de {min} eventos ficam de fora. É um índice do CS2 INSIGHTS, não uma comparação com outros jogadores.",
   "real.dna.notObserved": "Não observado",
   "real.dna.inMatches": "em {n} partida(s)",
   "real.dna.empty":

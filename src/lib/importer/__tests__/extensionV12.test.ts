@@ -1,7 +1,7 @@
 /**
  * Match Importer 1.2.0 — the REAL service worker (extensions/match-importer/background.js) run in a VM
  * against a fake `chrome`: FACEIT download states (in progress → ready → expired; failed; cancelled),
- * what CS2 PRO pages may see, toolbar badge/title per tab, the CS2 PRO language relay, CDN errors.
+ * what CS2 INSIGHTS pages may see, toolbar badge/title per tab, the CS2 INSIGHTS language relay, CDN errors.
  * Plus the pure page classifier and the 5-language texts shared with the popup.
  */
 import { readFileSync } from "node:fs";
@@ -152,7 +152,7 @@ function boot() {
 const CDN = "https://demos-eu-central-1.faceit-cdn.net/cs2/1-abc-1-1.dem.zst";
 
 describe("FACEIT download states (real background.js)", () => {
-  it("in progress → ready (offered to CS2 PRO) → expired after 15 min (no longer offered)", async () => {
+  it("in progress → ready (offered to CS2 INSIGHTS) → expired after 15 min (no longer offered)", async () => {
     const b = boot();
     b.items.set(7, { id: 7, url: CDN, filename: "C:\\dl\\1-abc.dem.zst", state: "in_progress" });
     await b.fire("dlCreated", { ...b.items.get(7) });
@@ -251,7 +251,7 @@ describe("toolbar badge and title per tab", () => {
     expect(b.badge.tab[11]!["title"]).toEqual({ title: "Steam: open the matches page" });
     await b.fire("tabUpdated", 12, { url: "https://gamepro.network/dashboard" }, {});
     expect(b.badge.tab[12]!["title"]).toEqual({ title: "CS2 INSIGHTS: extension active" });
-    // CS2 PRO tabs: the worker gets no URL; the content script (CS2 PRO only) announces the page
+    // CS2 INSIGHTS tabs: the worker gets no URL; the content script (CS2 INSIGHTS only) announces the page
     await b.ask({ op: "here" }, { ...b.CS2PRO, tab: { id: 14 } });
     await new Promise((r) => setTimeout(r, 10));
     expect(b.badge.tab[14]!["title"]).toEqual({ title: "CS2 INSIGHTS: extension active" });
@@ -267,7 +267,7 @@ describe("toolbar badge and title per tab", () => {
     expect(b.badge.tab[13]!["text"]).toEqual({ text: null }); // falls back to the global badge
   });
 
-  it("titles follow the CS2 PRO language relayed by the content script (allowed origins only)", async () => {
+  it("titles follow the CS2 INSIGHTS language relayed by the content script (allowed origins only)", async () => {
     const b = boot();
     expect(await b.ask({ op: "uiLocale", locale: "fr" }, b.CS2PRO)).toEqual({ ok: true });
     await new Promise((r) => setTimeout(r, 10));
@@ -327,7 +327,7 @@ describe("page classifier and texts (shared with the popup)", () => {
     );
   });
 
-  it("sending always goes to the CS2 PRO upload page, never anywhere else", () => {
+  it("sending always goes to the CS2 INSIGHTS upload page, never anywhere else", () => {
     expect(P.importUrl("faceit", "abc")).toBe(
       "https://gamepro.network/upload?import=faceit&offer=abc",
     );
@@ -360,7 +360,7 @@ describe("page classifier and texts (shared with the popup)", () => {
     expect(I.resolve("de")).toBeNull();
   });
 
-  it("the popup never uploads, never fetches and only opens CS2 PRO or official platform pages", () => {
+  it("the popup never uploads, never fetches and only opens CS2 INSIGHTS or official platform pages", () => {
     const popup = src("popup/popup.js");
     // 1.3.0: the popup talks only to the extension's own worker (no fetch, no port, no tab message).
     expect(popup).not.toMatch(/fetch\(|XMLHttpRequest|connect\(|tabs\.sendMessage/);

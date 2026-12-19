@@ -2,7 +2,7 @@
  * FASE 2.2.1 — connection persistence (SERVER ONLY).
  *
  * Reuses `player_connections` and `player_identities`. Every write is idempotent
- * and a FACEIT account can only ever belong to a single CS2 PRO user: the
+ * and a FACEIT account can only ever belong to a single CS2 INSIGHTS user: the
  * application checks first and the database's partial unique indexes are the last
  * line of defence against a concurrent race.
  */

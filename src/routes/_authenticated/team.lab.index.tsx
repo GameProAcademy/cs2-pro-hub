@@ -9,7 +9,7 @@ import { useT } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 export const Route = createFileRoute("/_authenticated/team/lab/")({
-  head: () => ({ meta: [{ title: "Tactical Lab — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Tactical Lab — CS2 INSIGHTS" }] }),
   component: TeamLabPage,
 });
 

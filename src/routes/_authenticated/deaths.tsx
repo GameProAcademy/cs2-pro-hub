@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/deaths")({
         replace: true,
       });
   },
-  head: () => ({ meta: [{ title: "Mortes — CS2 PRO INSIGHTS" }] }),
+  head: () => ({ meta: [{ title: "Mortes — CS2 INSIGHTS" }] }),
   component: DeathsPage,
 });
 

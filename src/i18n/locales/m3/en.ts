@@ -149,7 +149,7 @@ export const m3En = {
   "m3.admin.deleted.pending": "Deletions in progress",
   "m3.marketing.title": "News by e-mail",
   "m3.marketing.consent":
-    "I want to receive CS2 PRO news, training tips and information by e-mail.",
+    "I want to receive CS2 INSIGHTS news, training tips and information by e-mail.",
   "m3.marketing.since": "On since",
   "m3.marketing.revokedSince": "Off since",
   "m3.marketing.error": "Could not save now. Try again.",
@@ -195,9 +195,9 @@ export const m3En = {
   "m3.faceitimp.live.prepare": "Preparing",
   "m3.faceitimp.live.upload": "Uploading",
   "m3.tp.viewPublic": "View public profile",
-  "m3.tp.cta": "Create my Team on CS2 PRO",
+  "m3.tp.cta": "Create my Team on CS2 INSIGHTS",
   "m3.tp.eyebrow": "Public team profile",
-  "m3.tp.shareText": "Check out team {name} on CS2 PRO",
+  "m3.tp.shareText": "Check out team {name} on CS2 INSIGHTS",
   "m3.tp.removeBanner": "Remove banner",
   "m3.tp.bannerAuto": "No banner: the team shows a CS2 map artwork.",
   "m3.dash.nextEvents": "Upcoming events",
@@ -263,7 +263,7 @@ export const m3En = {
   "m3.unsubscribe.confirm": "Stop receiving",
   "m3.unsubscribe.done.title": "Done",
   "m3.unsubscribe.done.body":
-    "You won't receive the reminders anymore. Whenever you want to come back, just sign in to CS2 PRO.",
+    "You won't receive the reminders anymore. Whenever you want to come back, just sign in to CS2 INSIGHTS.",
   "m3.unsubscribe.invalid.title": "Invalid link",
   "m3.unsubscribe.invalid.body":
     "We couldn't use this link. Open the button straight from the most recent e-mail.",

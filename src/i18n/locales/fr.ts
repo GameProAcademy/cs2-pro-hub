@@ -92,7 +92,7 @@ export const fr: Dictionary = {
   ...w9Fr,
   ...scoreFr,
   "brand.descriptor": "AI Coach",
-  "brand.ariaLabel": "CS2 PRO INSIGHTS",
+  "brand.ariaLabel": "CS2 INSIGHTS",
   "brand.tagline": "Analyse de performance et entraînement pour Counter-Strike 2",
 
   "nav.mainLabel": "Navigation principale",
@@ -143,7 +143,7 @@ export const fr: Dictionary = {
   "login.faceit.or": "ou",
   "login.faceit.continue": "Continuer avec FACEIT",
   "login.faceit.note":
-    "Connecte le compte CS2 PRO déjà lié à ce compte FACEIT, ou crée un compte avec l'e-mail vérifié de FACEIT. Un compte existant n'est jamais lié par e-mail.",
+    "Connecte le compte CS2 INSIGHTS déjà lié à ce compte FACEIT, ou crée un compte avec l'e-mail vérifié de FACEIT. Un compte existant n'est jamais lié par e-mail.",
   "login.faceit.signingIn": "Connexion avec FACEIT",
   "login.faceit.signingInSubtitle": "Validation de la session…",
   "login.faceit.not_configured": "La connexion avec FACEIT n'est pas encore disponible.",
@@ -155,7 +155,7 @@ export const fr: Dictionary = {
     "FACEIT n'a pas fourni d'e-mail vérifié, aucun compte n'a donc été créé. Créez un compte avec e-mail et mot de passe puis connectez FACEIT sur la page Analyse.",
   "login.faceit.account_exists":
     "Un compte avec cet e-mail existe déjà. Connectez-vous avec e-mail et mot de passe puis liez FACEIT sur la page Analyse.",
-  "login.faceit.duplicate_account": "Ce compte FACEIT est déjà lié à un autre compte CS2 PRO.",
+  "login.faceit.duplicate_account": "Ce compte FACEIT est déjà lié à un autre compte CS2 INSIGHTS.",
   "login.faceit.rate_limited": "Trop de tentatives. Attendez une minute et réessayez.",
   "login.faceit.temporary": "FACEIT n'a pas répondu. Réessayez dans un instant.",
   "login.faceit.failed":
@@ -215,7 +215,7 @@ export const fr: Dictionary = {
   "vgl4.training.session.SKIPPED": "Sautées",
   "vgl4.training.areas": "Domaines d'entraînement",
   "vgl4.training.areasSub":
-    "Les domaines du catalogue d'exercices CS2 PRO, avec le nombre d'exercices de chacun.",
+    "Les domaines du catalogue d'exercices CS2 INSIGHTS, avec le nombre d'exercices de chacun.",
   "vgl4.training.exercises": "{n} exercice(s) au catalogue",
   "vgl4.training.tagPriority": "Priorité",
   "vgl4.training.tagPlan": "Dans le plan",
@@ -229,7 +229,7 @@ export const fr: Dictionary = {
   "vgl4.map.adr": "ADR {v}",
   "vgl4.map.radarAlt": "Radar officiel de {map}",
   "vgl4.specialty.tip":
-    "{dimension} : indice {value} sur 100 de CS2 PRO, à partir de vos propres matchs. Ce n'est pas une comparaison avec d'autres joueurs.",
+    "{dimension} : indice {value} sur 100 de CS2 INSIGHTS, à partir de vos propres matchs. Ce n'est pas une comparaison avec d'autres joueurs.",
   "vgl4.identity.eyebrow": "Identité technique",
   "vgl4.identity.lead": "Votre dimension à l'indice le plus élevé dans ce snapshot.",
   "vgl4.identity.measured": "Dimensions avec indice",
@@ -321,7 +321,7 @@ export const fr: Dictionary = {
   "vgl.room.sideUnknown": "{n} round(s) sans côté ou résultat enregistré ne sont pas comptés.",
   "vgl.dna.signature.title": "Signature technique",
   "vgl.dna.signature.subtitle":
-    "Vos indices par dimension comparés entre eux, du plus haut au plus bas. Ce sont les indices propres à CS2 PRO : aucune comparaison avec d'autres joueurs.",
+    "Vos indices par dimension comparés entre eux, du plus haut au plus bas. Ce sont les indices propres à CS2 INSIGHTS : aucune comparaison avec d'autres joueurs.",
   "vgl.dna.signature.top": "Indices les plus hauts",
   "vgl.dna.signature.low": "Indices mesurés les plus bas",
   "vgl.dna.signature.compare": "Toutes les dimensions",
@@ -347,7 +347,7 @@ export const fr: Dictionary = {
   "analyze.loop.use.title": "Diagnostic et entraînement",
   "analyze.loop.use.body": "Une fois le match analysé, voyez le résultat dans :",
   "analyze.description":
-    "Envoyez la démo .dem d'un de vos matchs : CS2 PRO extrait vos rounds et construit votre diagnostic et votre plan d'entraînement.",
+    "Envoyez la démo .dem d'un de vos matchs : CS2 INSIGHTS extrait vos rounds et construit votre diagnostic et votre plan d'entraînement.",
   "analyze.demo.title": "J'ai une démo",
   "analyze.demo.description": "Envoyez une démo .dem pour une analyse plus approfondie.",
   "analyze.demo.cta": "Envoyer la démo",
@@ -428,7 +428,7 @@ export const fr: Dictionary = {
   "training.progress": "Progression du plan",
   "training.steps": "Étapes",
   "training.cycleSummary": "Résumé du cycle",
-  "training.lessons": "Cours CS2 PRO recommandés",
+  "training.lessons": "Cours CS2 INSIGHTS recommandés",
   "training.watchLesson": "Voir le cours",
   "training.lessonModule": "Module",
   "training.lessonDuration": "Durée",
@@ -504,7 +504,7 @@ export const fr: Dictionary = {
   "admin.nav.memoryLab": "Browser Memory Lab",
   "admin.nav.backToApp": "Retour à l'app",
   "admin.overview.title": "Vue d'ensemble",
-  "admin.overview.subtitle": "Chiffres réels de la plateforme CS2 PRO INSIGHTS.",
+  "admin.overview.subtitle": "Chiffres réels de la plateforme CS2 INSIGHTS.",
   "admin.users.title": "Utilisateurs",
   "admin.users.subtitle": "Gestion des comptes, rôles et statuts.",
   "admin.audit.title": "Journal d'audit",
@@ -1321,7 +1321,7 @@ export const fr: Dictionary = {
   "real.dna.insufficient":
     "Échantillon insuffisant : {matches} sur {minimum} matchs minimum. Les valeurs sont réelles mais ne décrivent pas encore un profil stable.",
   "real.dna.radarSub":
-    "Moyenne des signaux qui entrent dans chaque dimension (0–100 ; les signaux où moins est mieux entrent en complément). Chaque grandeur compte une fois, et les taux sur moins de {min} événements sont exclus. C’est un indice CS2 PRO, pas une comparaison avec d’autres joueurs.",
+    "Moyenne des signaux qui entrent dans chaque dimension (0–100 ; les signaux où moins est mieux entrent en complément). Chaque grandeur compte une fois, et les taux sur moins de {min} événements sont exclus. C’est un indice CS2 INSIGHTS, pas une comparaison avec d’autres joueurs.",
   "real.dna.notObserved": "Non observé",
   "real.dna.inMatches": "dans {n} match(s)",
   "real.dna.empty":

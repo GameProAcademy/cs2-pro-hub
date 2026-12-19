@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 
 /**
  * Visual phase V-2: one icon family for game concepts (24 px grid, 2 px stroke, currentColor).
- * Drawn for CS2 PRO: no game, map or brand artwork is reproduced. Decorative by default.
+ * Drawn for CS2 INSIGHTS: no game, map or brand artwork is reproduced. Decorative by default.
  */
 export type GameIconName =
   | "crosshair"

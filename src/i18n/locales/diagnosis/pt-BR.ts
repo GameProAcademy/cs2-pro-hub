@@ -78,7 +78,7 @@ export const diagnosisPtBR = {
     "A bomba já estava plantada neste round quando você morreu. É contexto, não erro.",
   "diagnosis.rule.exposure.title": "Exposição a vários ângulos",
   "diagnosis.rule.exposure.body":
-    "Não avaliado: exigiria as posições dos adversários como observação contínua e a geometria do mapa. O CS2 PRO guarda só amostras de posição para o Replay (com lacunas) e não tira medidas delas.",
+    "Não avaliado: exigiria as posições dos adversários como observação contínua e a geometria do mapa. O CS2 INSIGHTS guarda só amostras de posição para o Replay (com lacunas) e não tira medidas delas.",
   "diagnosis.rule.isolation.title": "Isolamento",
   "diagnosis.rule.isolation.body":
     "Não avaliado: exigiria a posição dos companheiros no instante exato da morte. As amostras do Replay não coincidem com esse instante e não são usadas como medida.",
