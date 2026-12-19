@@ -7,6 +7,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { TranslationKey } from "@/i18n";
 import { recordLogin } from "@/lib/session.functions";
+import { gameproLogoutUrl } from "@/lib/gameproId/config";
 
 /** Maps a Supabase auth error to a translated, non-revealing message key. */
 /** The auth server refused the request because the anti-bot (Turnstile) check failed. */
@@ -71,9 +72,14 @@ export async function touchLastLogin() {
   }
 }
 
-/** Ends the Supabase session. Callers redirect to /login afterwards. */
+/**
+ * Ends the Supabase session here and then the global GamePro ID session: the browser goes to
+ * id.gamepro.gg, which signs the person out of every GamePro product (back-channel logout) and
+ * comes back to gamepro.network. Callers may still navigate to /login; the full navigation wins.
+ */
 export async function signOutEverywhere() {
   await supabase.auth.signOut();
+  if (typeof window !== "undefined") window.location.assign(gameproLogoutUrl());
 }
 
 export function isValidEmail(value: string) {

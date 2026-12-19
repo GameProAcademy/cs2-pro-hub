@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
+import gameproSymbol from "@/assets/gamepro-symbol.png";
 import { FaceitIcon } from "@/components/brand/BrandIcons";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,8 @@ import { markSignIn } from "@/lib/startPanel";
 import { postLoginTarget, safeReturnTo } from "@/lib/postLogin";
 import { mfaStep } from "@/lib/security/mfa";
 import { finishSignIn } from "@/lib/security/postSignIn";
+import { silentAttemptAllowed } from "@/lib/gameproId/config";
+import { startGameProIdSignIn } from "@/lib/gameproId/signIn";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -40,10 +43,11 @@ export const Route = createFileRoute("/login")({
   // auth page or another origin).
   validateSearch: (
     search: Record<string, unknown>,
-  ): { faceit?: FaceitLoginReason; returnTo?: string } => {
+  ): { faceit?: FaceitLoginReason; returnTo?: string; gameproId?: "failed" } => {
     const raw = search["faceit"];
     const returnTo = safeReturnTo(search["returnTo"]);
     return {
+      ...(search["gameproId"] === "failed" ? { gameproId: "failed" as const } : {}),
       ...(typeof raw === "string" && (FACEIT_LOGIN_REASONS as readonly string[]).includes(raw)
         ? { faceit: raw as FaceitLoginReason }
         : {}),
@@ -56,7 +60,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const t = useT();
   const navigate = useNavigate();
-  const { faceit, returnTo } = Route.useSearch();
+  const { faceit, returnTo, gameproId } = Route.useSearch();
   const [mode, setMode] = useState<"signIn" | "forgot">("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -74,9 +78,24 @@ function LoginPage() {
   const [resuming, setResuming] = useState(true);
   useEffect(() => {
     let cancelled = false;
+    let redirecting = false;
     void (async () => {
       try {
         const { data: local } = await supabase.auth.getSession();
+        // GamePro ID single sign-on: with no local session, ask id.gamepro.gg once per tab session
+        // without showing anything (prompt=none). Signed in there → signed in here; otherwise the
+        // callback comes straight back to this form.
+        if (
+          !local.session &&
+          !faceit &&
+          !gameproId &&
+          silentAttemptAllowed(window.sessionStorage)
+        ) {
+          if (await startGameProIdSignIn({ returnTo, silent: true })) {
+            redirecting = true;
+            return;
+          }
+        }
         if (!local.session || faceit) return;
         const { data, error: userError } = await supabase.auth.getUser();
         if (userError || !data.user) {
@@ -105,7 +124,7 @@ function LoginPage() {
       } catch {
         // No usable session: the form is shown.
       } finally {
-        if (!cancelled) setResuming(false);
+        if (!cancelled && !redirecting) setResuming(false);
       }
     })();
     return () => {
@@ -232,6 +251,11 @@ function LoginPage() {
       title={isForgot ? t("login.forgotTitle") : t("login.title")}
       subtitle={isForgot ? t("login.forgotSubtitle") : t("login.subtitle")}
     >
+      {gameproId ? (
+        <p role="alert" className="mb-4 text-sm text-destructive" data-gamepro-id-login-result>
+          {t("login.gameproId.failed")}
+        </p>
+      ) : null}
       {faceit ? (
         <p
           role="alert"
@@ -332,6 +356,15 @@ function LoginPage() {
             {t("login.faceit.or")}
             <span className="h-px flex-1 bg-border" />
           </div>
+          <Button
+            type="button"
+            className="w-full"
+            data-gamepro-id-login
+            onClick={() => void startGameProIdSignIn({ returnTo })}
+          >
+            <img src={gameproSymbol} alt="" className="size-4" />
+            {t("login.gameproId.continue")}
+          </Button>
           {/* A full navigation: the server route sets the browser-binding cookie and redirects. */}
           <Button asChild variant="outline" className="w-full">
             <a href="/faceit/login" data-faceit-login-start>

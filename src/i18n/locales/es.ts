@@ -135,6 +135,10 @@ export const es: Dictionary = {
   "login.password": "Contraseña",
   "login.submit": "Entrar",
   "login.forgot": "Olvidé mi contraseña",
+  "login.gameproId.continue": "Entrar con GamePro ID",
+  "login.gameproId.signingIn": "Entrando con GamePro ID",
+  "login.gameproId.failed":
+    "No se pudo entrar con GamePro ID. Inténtalo de nuevo o usa tu correo y contraseña.",
   "login.faceit.or": "o",
   "login.faceit.continue": "Continuar con FACEIT",
   "login.faceit.note":

@@ -49,6 +49,7 @@ import { Route as AuthenticatedTrainingRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedUtilityRouteImport } from './routes/_authenticated/utility'
 import { Route as AuthFaceitRouteImport } from './routes/auth/faceit'
+import { Route as AuthGameproRouteImport } from './routes/auth/gamepro'
 import { Route as AuthLinkRouteImport } from './routes/auth/link'
 import { Route as FaceitCallbackRouteImport } from './routes/faceit.callback'
 import { Route as FaceitLoginRouteImport } from './routes/faceit.login'
@@ -84,6 +85,7 @@ import { Route as AuthenticatedTeamStatsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedTeamsIndexRouteImport } from './routes/_authenticated/teams.index'
 import { Route as ApiPublicA91ReferenceFixtureRouteImport } from './routes/api/public/a91-reference-fixture'
 import { Route as ApiPublicAccountLifecycleCronRouteImport } from './routes/api/public/account-lifecycle-cron'
+import { Route as ApiPublicGameproBackchannelLogoutRouteImport } from './routes/api/public/gamepro-backchannel-logout'
 import { Route as ApiPublicH3eRawAuditReasonsRouteImport } from './routes/api/public/h3e-raw-audit-reasons'
 import { Route as ApiPublicH3eRetentionOperatorRouteImport } from './routes/api/public/h3e-retention-operator'
 import { Route as ApiPublicH3e91ExecutionEventRouteImport } from './routes/api/public/h3e91-execution-event'
@@ -310,6 +312,11 @@ const AuthFaceitRoute = AuthFaceitRouteImport.update({
   path: '/auth/faceit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthGameproRoute = AuthGameproRouteImport.update({
+  id: '/auth/gamepro',
+  path: '/auth/gamepro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthLinkRoute = AuthLinkRouteImport.update({
   id: '/auth/link',
   path: '/auth/link',
@@ -504,6 +511,12 @@ const ApiPublicAccountLifecycleCronRoute =
     path: '/api/public/account-lifecycle-cron',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicGameproBackchannelLogoutRoute =
+  ApiPublicGameproBackchannelLogoutRouteImport.update({
+    id: '/api/public/gamepro-backchannel-logout',
+    path: '/api/public/gamepro-backchannel-logout',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicH3eRawAuditReasonsRoute =
   ApiPublicH3eRawAuditReasonsRouteImport.update({
     id: '/api/public/h3e-raw-audit-reasons',
@@ -669,6 +682,7 @@ export interface FileRoutesByFullPath {
   '/upload': typeof AuthenticatedUploadRoute
   '/utility': typeof AuthenticatedUtilityRoute
   '/auth/faceit': typeof AuthFaceitRoute
+  '/auth/gamepro': typeof AuthGameproRoute
   '/auth/link': typeof AuthLinkRoute
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
@@ -701,6 +715,7 @@ export interface FileRoutesByFullPath {
   '/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
+  '/api/public/gamepro-backchannel-logout': typeof ApiPublicGameproBackchannelLogoutRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
@@ -765,6 +780,7 @@ export interface FileRoutesByTo {
   '/upload': typeof AuthenticatedUploadRoute
   '/utility': typeof AuthenticatedUtilityRoute
   '/auth/faceit': typeof AuthFaceitRoute
+  '/auth/gamepro': typeof AuthGameproRoute
   '/auth/link': typeof AuthLinkRoute
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
@@ -797,6 +813,7 @@ export interface FileRoutesByTo {
   '/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
+  '/api/public/gamepro-backchannel-logout': typeof ApiPublicGameproBackchannelLogoutRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
@@ -864,6 +881,7 @@ export interface FileRoutesById {
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/_authenticated/utility': typeof AuthenticatedUtilityRoute
   '/auth/faceit': typeof AuthFaceitRoute
+  '/auth/gamepro': typeof AuthGameproRoute
   '/auth/link': typeof AuthLinkRoute
   '/faceit/callback': typeof FaceitCallbackRoute
   '/faceit/login': typeof FaceitLoginRoute
@@ -896,6 +914,7 @@ export interface FileRoutesById {
   '/_authenticated/team/stats': typeof AuthenticatedTeamStatsRoute
   '/api/public/a91-reference-fixture': typeof ApiPublicA91ReferenceFixtureRoute
   '/api/public/account-lifecycle-cron': typeof ApiPublicAccountLifecycleCronRoute
+  '/api/public/gamepro-backchannel-logout': typeof ApiPublicGameproBackchannelLogoutRoute
   '/api/public/h3e-raw-audit-reasons': typeof ApiPublicH3eRawAuditReasonsRoute
   '/api/public/h3e-retention-operator': typeof ApiPublicH3eRetentionOperatorRoute
   '/api/public/h3e91-execution-event': typeof ApiPublicH3e91ExecutionEventRoute
@@ -963,6 +982,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/utility'
     | '/auth/faceit'
+    | '/auth/gamepro'
     | '/auth/link'
     | '/faceit/callback'
     | '/faceit/login'
@@ -995,6 +1015,7 @@ export interface FileRouteTypes {
     | '/team/stats'
     | '/api/public/a91-reference-fixture'
     | '/api/public/account-lifecycle-cron'
+    | '/api/public/gamepro-backchannel-logout'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
@@ -1059,6 +1080,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/utility'
     | '/auth/faceit'
+    | '/auth/gamepro'
     | '/auth/link'
     | '/faceit/callback'
     | '/faceit/login'
@@ -1091,6 +1113,7 @@ export interface FileRouteTypes {
     | '/team/stats'
     | '/api/public/a91-reference-fixture'
     | '/api/public/account-lifecycle-cron'
+    | '/api/public/gamepro-backchannel-logout'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
@@ -1157,6 +1180,7 @@ export interface FileRouteTypes {
     | '/_authenticated/upload'
     | '/_authenticated/utility'
     | '/auth/faceit'
+    | '/auth/gamepro'
     | '/auth/link'
     | '/faceit/callback'
     | '/faceit/login'
@@ -1189,6 +1213,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team/stats'
     | '/api/public/a91-reference-fixture'
     | '/api/public/account-lifecycle-cron'
+    | '/api/public/gamepro-backchannel-logout'
     | '/api/public/h3e-raw-audit-reasons'
     | '/api/public/h3e-retention-operator'
     | '/api/public/h3e91-execution-event'
@@ -1229,6 +1254,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   AuthFaceitRoute: typeof AuthFaceitRoute
+  AuthGameproRoute: typeof AuthGameproRoute
   AuthLinkRoute: typeof AuthLinkRoute
   FaceitCallbackRoute: typeof FaceitCallbackRoute
   FaceitLoginRoute: typeof FaceitLoginRoute
@@ -1237,6 +1263,7 @@ export interface RootRouteChildren {
   TeamsCompareRoute: typeof TeamsCompareRoute
   ApiPublicA91ReferenceFixtureRoute: typeof ApiPublicA91ReferenceFixtureRoute
   ApiPublicAccountLifecycleCronRoute: typeof ApiPublicAccountLifecycleCronRoute
+  ApiPublicGameproBackchannelLogoutRoute: typeof ApiPublicGameproBackchannelLogoutRoute
   ApiPublicH3eRawAuditReasonsRoute: typeof ApiPublicH3eRawAuditReasonsRoute
   ApiPublicH3eRetentionOperatorRoute: typeof ApiPublicH3eRetentionOperatorRoute
   ApiPublicH3e91ExecutionEventRoute: typeof ApiPublicH3e91ExecutionEventRoute
@@ -1539,6 +1566,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthFaceitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/gamepro': {
+      id: '/auth/gamepro'
+      path: '/auth/gamepro'
+      fullPath: '/auth/gamepro'
+      preLoaderRoute: typeof AuthGameproRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/link': {
       id: '/auth/link'
       path: '/auth/link'
@@ -1782,6 +1816,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/account-lifecycle-cron'
       fullPath: '/api/public/account-lifecycle-cron'
       preLoaderRoute: typeof ApiPublicAccountLifecycleCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/gamepro-backchannel-logout': {
+      id: '/api/public/gamepro-backchannel-logout'
+      path: '/api/public/gamepro-backchannel-logout'
+      fullPath: '/api/public/gamepro-backchannel-logout'
+      preLoaderRoute: typeof ApiPublicGameproBackchannelLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/h3e-raw-audit-reasons': {
@@ -2084,6 +2125,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   AuthFaceitRoute: AuthFaceitRoute,
+  AuthGameproRoute: AuthGameproRoute,
   AuthLinkRoute: AuthLinkRoute,
   FaceitCallbackRoute: FaceitCallbackRoute,
   FaceitLoginRoute: FaceitLoginRoute,
@@ -2092,6 +2134,8 @@ const rootRouteChildren: RootRouteChildren = {
   TeamsCompareRoute: TeamsCompareRoute,
   ApiPublicA91ReferenceFixtureRoute: ApiPublicA91ReferenceFixtureRoute,
   ApiPublicAccountLifecycleCronRoute: ApiPublicAccountLifecycleCronRoute,
+  ApiPublicGameproBackchannelLogoutRoute:
+    ApiPublicGameproBackchannelLogoutRoute,
   ApiPublicH3eRawAuditReasonsRoute: ApiPublicH3eRawAuditReasonsRoute,
   ApiPublicH3eRetentionOperatorRoute: ApiPublicH3eRetentionOperatorRoute,
   ApiPublicH3e91ExecutionEventRoute: ApiPublicH3e91ExecutionEventRoute,

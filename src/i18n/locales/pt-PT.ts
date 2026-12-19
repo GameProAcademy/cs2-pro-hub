@@ -136,6 +136,10 @@ export const ptPT: Dictionary = {
   "login.password": "Palavra-passe",
   "login.submit": "Entrar",
   "login.forgot": "Esqueci-me da palavra-passe",
+  "login.gameproId.continue": "Entrar com GamePro ID",
+  "login.gameproId.signingIn": "A entrar com GamePro ID",
+  "login.gameproId.failed":
+    "Não foi possível entrar com o GamePro ID. Tente de novo ou use o e-mail e a palavra-passe.",
   "login.faceit.or": "ou",
   "login.faceit.continue": "Continuar com FACEIT",
   "login.faceit.note":
