@@ -119,7 +119,9 @@ describe("localization of the flash-assist phrase", () => {
       expect(r.text, l).not.toContain("counted");
     }
     // In English the correct phrase is kept as is.
-    expect(guardCoachReply("- CS2 INSIGHTS counted 0.", facts("en"), "en").removed.flashWording).toBe(0);
+    expect(
+      guardCoachReply("- CS2 INSIGHTS counted 0.", facts("en"), "en").removed.flashWording,
+    ).toBe(0);
   });
 });
 

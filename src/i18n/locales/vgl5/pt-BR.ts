@@ -312,12 +312,14 @@ export const vgl5PtBR = {
   "vgl51.pwa.ios.1":
     "Toque no botão Compartilhar (o quadrado com a seta para cima) na barra do navegador.",
   "vgl51.pwa.ios.2": "Role a lista e toque em “Adicionar à Tela de Início”.",
-  "vgl51.pwa.ios.3": "Confirme em “Adicionar”. O ícone do CS2 INSIGHTS aparece na sua tela inicial.",
+  "vgl51.pwa.ios.3":
+    "Confirme em “Adicionar”. O ícone do CS2 INSIGHTS aparece na sua tela inicial.",
   "vgl51.pwa.ios.note":
     "No iPhone e no iPad, a instalação é feita pelo menu Compartilhar; não existe um botão automático.",
   "vgl51.pwa.macSafari.1": "No Safari, abra o menu Arquivo (ou o botão Compartilhar).",
   "vgl51.pwa.macSafari.2": "Escolha “Adicionar ao Dock”.",
-  "vgl51.pwa.macSafari.3": "Confirme em “Adicionar”. O CS2 INSIGHTS fica no Dock como um aplicativo.",
+  "vgl51.pwa.macSafari.3":
+    "Confirme em “Adicionar”. O CS2 INSIGHTS fica no Dock como um aplicativo.",
   "vgl51.pwa.chromium.1":
     "Na barra de endereço, clique no ícone de instalar (um monitor com uma seta) — ou abra o menu do navegador (⋮).",
   "vgl51.pwa.chromium.2":

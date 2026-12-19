@@ -38,7 +38,8 @@ export const teamPtBR = {
   "team.act.resubmit": "Salvar e reenviar",
   "team.act.create": "Criar time",
   "team.act.openTeam": "Abrir meu time",
-  "team.act.needProfile": "Para usar Times, primeiro conclua o seu perfil de jogador no CS2 INSIGHTS.",
+  "team.act.needProfile":
+    "Para usar Times, primeiro conclua o seu perfil de jogador no CS2 INSIGHTS.",
   "team.act.goProfile": "Ir para o perfil",
   "team.act.slugPreview": "Endereço público:",
   "team.act.slugImmutable": "o endereço não muda se o nome mudar depois",

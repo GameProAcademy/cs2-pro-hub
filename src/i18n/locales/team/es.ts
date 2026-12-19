@@ -40,7 +40,8 @@ export const teamEs = {
   "team.act.resubmit": "Guardar y reenviar",
   "team.act.create": "Crear equipo",
   "team.act.openTeam": "Abrir mi equipo",
-  "team.act.needProfile": "Para usar Equipos, primero completa tu perfil de jugador en CS2 INSIGHTS.",
+  "team.act.needProfile":
+    "Para usar Equipos, primero completa tu perfil de jugador en CS2 INSIGHTS.",
   "team.act.goProfile": "Ir al perfil",
   "team.act.slugPreview": "Dirección pública:",
   "team.act.slugImmutable": "la dirección no cambia si el nombre cambia después",

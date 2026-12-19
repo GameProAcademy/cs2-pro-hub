@@ -311,8 +311,10 @@ export const vgl5En = {
   "vgl51.pwa.macSafari.3": "Confirm with “Add”. CS2 INSIGHTS stays in the Dock as an app.",
   "vgl51.pwa.chromium.1":
     "In the address bar, click the install icon (a monitor with an arrow) — or open the browser menu (⋮).",
-  "vgl51.pwa.chromium.2": "Choose “Install CS2 INSIGHTS” (in Edge: Apps → Install this site as an app).",
-  "vgl51.pwa.chromium.3": "Confirm. CS2 INSIGHTS opens in its own window and gets a system shortcut.",
+  "vgl51.pwa.chromium.2":
+    "Choose “Install CS2 INSIGHTS” (in Edge: Apps → Install this site as an app).",
+  "vgl51.pwa.chromium.3":
+    "Confirm. CS2 INSIGHTS opens in its own window and gets a system shortcut.",
   "vgl51.pwa.android.1": "Open the browser menu (⋮ at the top).",
   "vgl51.pwa.android.2": "Tap “Install app” or “Add to Home screen”.",
   "vgl51.pwa.android.3": "Confirm. The CS2 INSIGHTS icon appears among your apps.",

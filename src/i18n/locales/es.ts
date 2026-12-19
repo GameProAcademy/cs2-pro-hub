@@ -154,7 +154,8 @@ export const es: Dictionary = {
     "FACEIT no informó un e-mail verificado, así que no creamos cuenta. Crea una cuenta con e-mail y contraseña y conecta FACEIT en la página Análisis.",
   "login.faceit.account_exists":
     "Ya existe una cuenta con ese e-mail. Entra con e-mail y contraseña y conecta FACEIT en la página Análisis.",
-  "login.faceit.duplicate_account": "Esa cuenta FACEIT ya está vinculada a otra cuenta CS2 INSIGHTS.",
+  "login.faceit.duplicate_account":
+    "Esa cuenta FACEIT ya está vinculada a otra cuenta CS2 INSIGHTS.",
   "login.faceit.rate_limited": "Demasiados intentos ahora. Espera un minuto e inténtalo de nuevo.",
   "login.faceit.temporary": "FACEIT no respondió. Inténtalo de nuevo en un momento.",
   "login.faceit.failed":

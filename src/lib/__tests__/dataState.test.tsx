@@ -37,7 +37,9 @@ describe("UX-1.4 data states (R-10)", () => {
         minimum: 10,
       }),
     ).toBe("Amostra insuficiente: 4 de 10 tentativas");
-    expect(dataStateText(t as never, { status: "NOT_MEASURED" })).toBe("O CS2 INSIGHTS não mede isto");
+    expect(dataStateText(t as never, { status: "NOT_MEASURED" })).toBe(
+      "O CS2 INSIGHTS não mede isto",
+    );
     expect(dataStateText(t as never, { status: "NOT_OBSERVED" })).not.toMatch(/\b0\b/);
   });
 });

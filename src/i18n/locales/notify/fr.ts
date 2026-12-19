@@ -36,7 +36,8 @@ export const notifyFr: Record<keyof typeof notifyPtBR, string> = {
   "notify.cat.marketing": "Offres (facultatif)",
   "notify.type.campaign.title": "Nouveauté CS2 INSIGHTS",
   "notify.type.campaign.body": "Ouvrez pour voir les détails.",
-  "notify.prefs.marketing": "Je souhaite recevoir les offres et contenus commerciaux de CS2 INSIGHTS",
+  "notify.prefs.marketing":
+    "Je souhaite recevoir les offres et contenus commerciaux de CS2 INSIGHTS",
   "notify.prefs.marketingHint":
     "Facultatif et désactivé par défaut. Vous pouvez le désactiver à tout moment.",
   "notify.type.analysis_ready.title": "Analyse prête",

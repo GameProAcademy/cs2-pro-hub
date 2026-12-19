@@ -40,7 +40,8 @@ export const teamFr = {
   "team.act.resubmit": "Enregistrer et renvoyer",
   "team.act.create": "Créer l'équipe",
   "team.act.openTeam": "Ouvrir mon équipe",
-  "team.act.needProfile": "Pour utiliser Équipes, complétez d'abord votre profil joueur CS2 INSIGHTS.",
+  "team.act.needProfile":
+    "Pour utiliser Équipes, complétez d'abord votre profil joueur CS2 INSIGHTS.",
   "team.act.goProfile": "Aller au profil",
   "team.act.slugPreview": "Adresse publique :",
   "team.act.slugImmutable": "l'adresse ne change pas si le nom change ensuite",
@@ -210,7 +211,8 @@ export const teamFr = {
   "team.inv.landing.state.USED": "Cette invitation a déjà été utilisée ou annulée.",
   "team.inv.landing.state.TEAM_INACTIVE": "Cette équipe n'accepte pas de membres pour le moment.",
   "team.inv.landing.OK": "Invitation valide",
-  "team.inv.landing.needAccount": "Vous avez besoin d'un compte CS2 INSIGHTS pour rejoindre l'équipe.",
+  "team.inv.landing.needAccount":
+    "Vous avez besoin d'un compte CS2 INSIGHTS pour rejoindre l'équipe.",
   "team.inv.landing.login": "Se connecter",
   "team.inv.landing.register": "Créer un compte",
   "team.inv.landing.reopen": "Après avoir créé votre compte, rouvrez ce même lien pour accepter.",
