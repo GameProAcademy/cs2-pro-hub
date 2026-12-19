@@ -140,6 +140,10 @@ export const ptBR = {
   "login.password": "Senha",
   "login.submit": "Entrar",
   "login.forgot": "Esqueci minha senha",
+  "login.gameproId.continue": "Entrar com GamePro ID",
+  "login.gameproId.signingIn": "Entrando com GamePro ID",
+  "login.gameproId.failed":
+    "Não foi possível entrar com o GamePro ID. Tente de novo ou use e-mail e senha.",
   "login.faceit.or": "ou",
   "login.faceit.continue": "Continuar com FACEIT",
   "login.faceit.note":
