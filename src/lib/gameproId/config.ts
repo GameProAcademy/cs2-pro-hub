@@ -51,7 +51,12 @@ export function readCallbackOutcome(search: string, hash: string): CallbackOutco
 const SILENT_KEY = "gp_sso_silent_tried";
 
 /** One silent attempt per browser tab session (never a redirect loop). */
-export function silentAttemptAllowed(storage: Pick<Storage, "getItem"> | null): boolean {
+/** Only on the real site: staging, local builds and E2E runs never jump to the production GamePro ID. */
+export function silentAttemptAllowed(
+  storage: Pick<Storage, "getItem"> | null,
+  origin: string = typeof window === "undefined" ? "" : window.location.origin,
+): boolean {
+  if (origin !== "https://gamepro.network") return false;
   try {
     return !!storage && storage.getItem(SILENT_KEY) !== "1";
   } catch {

@@ -13,6 +13,8 @@ import {
   verifyLogoutToken,
 } from "../backchannel.server";
 
+const SITE = "https://gamepro.network";
+
 describe("GamePro ID config", () => {
   it("global logout goes to id.gamepro.gg with this client and the registered return address", () => {
     const url = new URL(gameproLogoutUrl());
@@ -37,16 +39,17 @@ describe("GamePro ID config", () => {
       getItem: (k: string) => mem.get(k) ?? null,
       setItem: (k: string, v: string) => void mem.set(k, v),
     };
-    expect(silentAttemptAllowed(storage)).toBe(true);
+    expect(silentAttemptAllowed(storage, "https://cs2pro-web.site-f51.workers.dev")).toBe(false);
+    expect(silentAttemptAllowed(storage, SITE)).toBe(true);
     markSilentAttempt(storage);
-    expect(silentAttemptAllowed(storage)).toBe(false);
-    expect(silentAttemptAllowed(null)).toBe(false);
+    expect(silentAttemptAllowed(storage, SITE)).toBe(false);
+    expect(silentAttemptAllowed(null, SITE)).toBe(false);
     const throwing = {
       getItem: () => {
         throw new Error("blocked");
       },
     };
-    expect(silentAttemptAllowed(throwing)).toBe(false);
+    expect(silentAttemptAllowed(throwing, SITE)).toBe(false);
   });
 });
 
