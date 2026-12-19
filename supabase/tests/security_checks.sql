@@ -81,8 +81,8 @@ WITH catalogue AS (
          (SELECT count(*) = 1 FROM public.user_roles WHERE role = 'admin_master')
 
   UNION ALL
-  SELECT '09. admin_master is ia@gamepro.academy',
-         (SELECT bool_and(lower(pr.email) = 'ia@gamepro.academy')
+  SELECT '09. admin_master is id@gamepro.gg',
+         (SELECT bool_and(lower(pr.email) = 'id@gamepro.gg')
           FROM public.user_roles ur JOIN public.profiles pr ON pr.id = ur.user_id
           WHERE ur.role = 'admin_master')
 
