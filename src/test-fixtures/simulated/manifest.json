@@ -9,110 +9,32 @@
   "mixed_sha256": "b565a8e6118ffd60e24e8462b101406db78aef3779a1c171aac8769bc7ce56e0",
   "mixed_size": 532480,
   "negative": {
-    "7z": [
-      "case33.bin",
-      "UNSUPPORTED_ARCHIVE"
-    ],
-    "bz2_bomb": [
-      "case23.bin",
-      "EXPANSION_RATIO_EXCEEDED"
-    ],
-    "bz2_corrupt": [
-      "case14.bin",
-      "CRC_MISMATCH|DECOMPRESSION_FAILED"
-    ],
-    "bz2_not_demo": [
-      "case30.bin",
-      "NOT_A_CS2_DEMO"
-    ],
-    "bz2_truncated": [
-      "case13.bin",
-      "TRUNCATED_DEMO"
-    ],
-    "dem_too_small": [
-      "case29.bin",
-      "DEMO_TOO_SMALL|TRUNCATED_DEMO"
-    ],
-    "dem_truncated": [
-      "case28.bin",
-      "TRUNCATED_DEMO"
-    ],
-    "empty": [
-      "case37.bin",
-      "EMPTY_FILE"
-    ],
-    "gz_bomb": [
-      "case25.bin",
-      "EXPANSION_RATIO_EXCEEDED"
-    ],
-    "gz_corrupt": [
-      "case17.bin",
-      "DECOMPRESSION_FAILED"
-    ],
-    "gz_truncated": [
-      "case16.bin",
-      "DECOMPRESSION_FAILED"
-    ],
-    "html_login": [
-      "case34.bin",
-      "HTML_RESPONSE"
-    ],
-    "json_error": [
-      "case35.bin",
-      "HTML_RESPONSE"
-    ],
-    "random": [
-      "case38.bin",
-      "NOT_A_CS2_DEMO"
-    ],
-    "rar": [
-      "case32.bin",
-      "UNSUPPORTED_ARCHIVE"
-    ],
-    "xml_s3_error": [
-      "case36.bin",
-      "HTML_RESPONSE"
-    ],
-    "zip": [
-      "case31.bin",
-      "UNSUPPORTED_ARCHIVE"
-    ],
-    "zst_bomb": [
-      "case24.bin",
-      "EXPANSION_RATIO_EXCEEDED"
-    ],
-    "zst_checksum_payload_corrupt": [
-      "case19.bin",
-      "CHECKSUM_MISMATCH|DECOMPRESSION_FAILED"
-    ],
-    "zst_checksum_truncated": [
-      "case20.bin",
-      "TRUNCATED_DEMO"
-    ],
-    "zst_checksum_wrong": [
-      "case18.bin",
-      "CHECKSUM_MISMATCH"
-    ],
-    "zst_compressed_bomb_fcs": [
-      "case27.bin",
-      "EXPANSION_RATIO_EXCEEDED"
-    ],
-    "zst_compressed_bomb_no_fcs": [
-      "case26.bin",
-      "EXPANSION_RATIO_EXCEEDED"
-    ],
-    "zst_reserved_block": [
-      "case21.bin",
-      "DECOMPRESSION_FAILED"
-    ],
-    "zst_trailing_garbage": [
-      "case22.bin",
-      "DECOMPRESSION_FAILED"
-    ],
-    "zst_truncated": [
-      "case15.bin",
-      "DECOMPRESSION_FAILED|TRUNCATED_DEMO"
-    ]
+    "7z": ["case33.bin", "UNSUPPORTED_ARCHIVE"],
+    "bz2_bomb": ["case23.bin", "EXPANSION_RATIO_EXCEEDED"],
+    "bz2_corrupt": ["case14.bin", "CRC_MISMATCH|DECOMPRESSION_FAILED"],
+    "bz2_not_demo": ["case30.bin", "NOT_A_CS2_DEMO"],
+    "bz2_truncated": ["case13.bin", "TRUNCATED_DEMO"],
+    "dem_too_small": ["case29.bin", "DEMO_TOO_SMALL|TRUNCATED_DEMO"],
+    "dem_truncated": ["case28.bin", "TRUNCATED_DEMO"],
+    "empty": ["case37.bin", "EMPTY_FILE"],
+    "gz_bomb": ["case25.bin", "EXPANSION_RATIO_EXCEEDED"],
+    "gz_corrupt": ["case17.bin", "DECOMPRESSION_FAILED"],
+    "gz_truncated": ["case16.bin", "DECOMPRESSION_FAILED"],
+    "html_login": ["case34.bin", "HTML_RESPONSE"],
+    "json_error": ["case35.bin", "HTML_RESPONSE"],
+    "random": ["case38.bin", "NOT_A_CS2_DEMO"],
+    "rar": ["case32.bin", "UNSUPPORTED_ARCHIVE"],
+    "xml_s3_error": ["case36.bin", "HTML_RESPONSE"],
+    "zip": ["case31.bin", "UNSUPPORTED_ARCHIVE"],
+    "zst_bomb": ["case24.bin", "EXPANSION_RATIO_EXCEEDED"],
+    "zst_checksum_payload_corrupt": ["case19.bin", "CHECKSUM_MISMATCH|DECOMPRESSION_FAILED"],
+    "zst_checksum_truncated": ["case20.bin", "TRUNCATED_DEMO"],
+    "zst_checksum_wrong": ["case18.bin", "CHECKSUM_MISMATCH"],
+    "zst_compressed_bomb_fcs": ["case27.bin", "EXPANSION_RATIO_EXCEEDED"],
+    "zst_compressed_bomb_no_fcs": ["case26.bin", "EXPANSION_RATIO_EXCEEDED"],
+    "zst_reserved_block": ["case21.bin", "DECOMPRESSION_FAILED"],
+    "zst_trailing_garbage": ["case22.bin", "DECOMPRESSION_FAILED"],
+    "zst_truncated": ["case15.bin", "DECOMPRESSION_FAILED|TRUNCATED_DEMO"]
   },
   "positive": {
     "faceit_zst": "case03.bin",

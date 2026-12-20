@@ -17,8 +17,12 @@ import { normalizeMapCode } from "@/lib/cs2/maps";
 import type { PublicConnectedAccounts } from "./connectedAccounts";
 
 export const PUBLIC_PROFILE_VERSION = "public-profile-v1";
-/** Mission 2: 6 characters over 2–9 and A–Z without I/O (the database CHECK is the same). */
-export const PUBLIC_ID_RE = /^[2-9A-HJ-NP-Z]{6}$/;
+/**
+ * The public profile id is the player's GamePro ID (owner decision, 2026-12-20): 6 characters,
+ * letters and digits, case-sensitive ("hyMYI9" and "HYMYI9" are different ids). Older Insights ids
+ * (upper case, no I/O) are a subset of this format and keep resolving through aliases.
+ */
+export const PUBLIC_ID_RE = /^[A-Za-z0-9]{6}$/;
 /** The previous XXXXX-XXXXX format, still accepted so old links redirect to the new id. */
 export const LEGACY_PUBLIC_ID_RE = /^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/;
 export const PUBLIC_RECENT_MATCHES = 5;
@@ -26,15 +30,17 @@ export const PUBLIC_RECENT_MATCHES = 5;
 export const COMPARE_MIN_MATCHES = 3;
 
 /**
- * " a8k2p9 " → "A8K2P9" (current format); "abcde-fghjk" / "ABCDEFGHJK" → "ABCDE-FGHJK" (legacy
- * format, resolved on the server to the new id); anything else → null.
+ * " hyMYI9 " → "hyMYI9" (case kept: GamePro IDs are case-sensitive; the server also tries the upper
+ * case for older ids); "abcde-fghjk" / "ABCDEFGHJK" → "ABCDE-FGHJK" (legacy format, resolved on
+ * the server to the new id); anything else → null.
  */
 export function normalizePublicId(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const compact = raw.trim().toUpperCase().replace(/[\s-]/g, "");
+  const compact = raw.trim().replace(/[\s-]/g, "");
   if (compact.length === 6) return PUBLIC_ID_RE.test(compact) ? compact : null;
   if (compact.length !== 10) return null;
-  const legacy = `${compact.slice(0, 5)}-${compact.slice(5)}`;
+  const upper = compact.toUpperCase();
+  const legacy = `${upper.slice(0, 5)}-${upper.slice(5)}`;
   return LEGACY_PUBLIC_ID_RE.test(legacy) ? legacy : null;
 }
 

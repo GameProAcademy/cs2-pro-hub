@@ -155,10 +155,10 @@ export function TeamInvitePanel({
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <input
-              className={cn(field, "max-w-[12rem] uppercase tracking-widest")}
+              className={cn(field, "max-w-[12rem] font-mono tracking-widest")}
               value={publicId}
               maxLength={6}
-              placeholder="ABC123"
+              placeholder="hyMYI9"
               aria-label={t("team.inv.publicId")}
               onChange={(e) => {
                 setPublicId(e.target.value.replace(/[^A-Za-z0-9]/g, ""));
