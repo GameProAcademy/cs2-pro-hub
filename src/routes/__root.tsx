@@ -19,6 +19,8 @@ import { requestLocale } from "@/i18n/localeCookie";
 import { InitialAppLoader } from "@/components/common/AppLoaders";
 import { supabase } from "@/integrations/supabase/client";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { shouldRetryExpiredState } from "@/lib/gameproId/config";
+import { startGameProIdSignIn } from "@/lib/gameproId/signIn";
 
 function NotFoundComponent() {
   return (
@@ -154,6 +156,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  // GamePro ID: a sign-in that took longer than Supabase's ~5 min state comes back with
+  // bad_oauth_state; the GamePro ID session already exists, so one new attempt finishes at once.
+  useEffect(() => {
+    if (!shouldRetryExpiredState(window.location.search, window.sessionStorage)) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    void startGameProIdSignIn({});
+  }, []);
 
   // Single global auth subscriber: keeps router/cache in sync with the real session.
   useEffect(() => {
