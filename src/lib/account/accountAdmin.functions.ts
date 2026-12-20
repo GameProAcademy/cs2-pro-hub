@@ -47,7 +47,7 @@ export const adminGetAccountLifecycle = createServerFn({ method: "GET" })
     return ((await rpcOrThrow(context.supabase, "admin_account_lifecycle", {
       _user_id: data.userId,
     })) ?? null) as {
-      reason: "admin" | "inactivity" | "ban" | null;
+      reason: "admin" | "inactivity" | "ban" | "user" | null;
       deactivatedAt: string | null;
       warnedAt: string | null;
       reactivatedAt: string | null;
