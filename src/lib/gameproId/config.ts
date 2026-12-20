@@ -92,3 +92,24 @@ export function signingOut(storage: Pick<Storage, "getItem"> | null, now = Date.
     return false;
   }
 }
+
+const STATE_RETRY_KEY = "gp_state_retry";
+
+/**
+ * Supabase gives about 5 minutes between "Entrar" and the way back. Whoever takes longer at the
+ * GamePro ID (FACEIT, creating the account) comes back with `bad_oauth_state` — but is already
+ * signed in at the GamePro ID, so one new attempt finishes at once. Once per tab, never a loop.
+ */
+export function shouldRetryExpiredState(
+  search: string,
+  storage: Pick<Storage, "getItem" | "setItem"> | null,
+): boolean {
+  if (new URLSearchParams(search).get("error_code") !== "bad_oauth_state") return false;
+  try {
+    if (!storage || storage.getItem(STATE_RETRY_KEY) === "1") return false;
+    storage.setItem(STATE_RETRY_KEY, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}

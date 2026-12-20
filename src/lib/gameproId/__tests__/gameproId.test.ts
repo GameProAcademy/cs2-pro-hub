@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   markSigningOut,
+  shouldRetryExpiredState,
   signingOut,
   gameproLogoutUrl,
   markSilentAttempt,
@@ -175,5 +176,22 @@ describe("global sign-out in progress", () => {
     expect(login).toContain("signingOut(window.sessionStorage)");
     // Back from the sign-out: the button, never an endless "signing in" screen.
     expect(login).toContain('setState("idle")');
+  });
+});
+
+describe("expired OAuth state", () => {
+  it("retries once per tab, only for bad_oauth_state", () => {
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    };
+    expect(shouldRetryExpiredState("?error=access_denied", storage)).toBe(false);
+    expect(
+      shouldRetryExpiredState("?error=invalid_request&error_code=bad_oauth_state", storage),
+    ).toBe(true);
+    expect(
+      shouldRetryExpiredState("?error=invalid_request&error_code=bad_oauth_state", storage),
+    ).toBe(false);
   });
 });
