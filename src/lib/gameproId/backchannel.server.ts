@@ -62,18 +62,22 @@ async function jwks(force: boolean, fetchImpl: typeof fetch): Promise<Jwk[]> {
   return keys;
 }
 
-export async function verifyLogoutToken(
+/**
+ * Checks the RS256 signature of a JWT against the GamePro ID JWKS (refreshing it once for an unknown
+ * `kid`) and that its header `typ` is one of `typs` (undefined = no typ header allowed). Returns the
+ * claims; the caller checks them.
+ */
+export async function verifyGameproJwt(
   token: string,
-  opts: { nowSeconds?: number; fetchImpl?: typeof fetch } = {},
-): Promise<LogoutClaims> {
+  typs: ReadonlyArray<string | undefined>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Record<string, unknown>> {
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("MALFORMED");
   const [h, p, sig] = parts as [string, string, string];
   const header = b64urlJson(h);
   if (header["alg"] !== "RS256" || typeof header["kid"] !== "string") throw new Error("ALG");
-  if (header["typ"] !== undefined && header["typ"] !== "logout+jwt" && header["typ"] !== "JWT")
-    throw new Error("TYP");
-  const fetchImpl = opts.fetchImpl ?? fetch;
+  if (!typs.includes(header["typ"] as string | undefined)) throw new Error("TYP");
   let jwk = (await jwks(false, fetchImpl)).find((k) => k.kid === header["kid"]);
   if (!jwk) jwk = (await jwks(true, fetchImpl)).find((k) => k.kid === header["kid"]);
   if (!jwk) throw new Error("KEY");
@@ -93,7 +97,14 @@ export async function verifyLogoutToken(
     new TextEncoder().encode(`${h}.${p}`),
   );
   if (!ok) throw new Error("SIGNATURE");
-  const claims = b64urlJson(p);
+  return b64urlJson(p);
+}
+
+export async function verifyLogoutToken(
+  token: string,
+  opts: { nowSeconds?: number; fetchImpl?: typeof fetch } = {},
+): Promise<LogoutClaims> {
+  const claims = await verifyGameproJwt(token, [undefined, "logout+jwt", "JWT"], opts.fetchImpl);
   const problems = logoutClaimProblems(claims, opts.nowSeconds ?? Math.floor(Date.now() / 1000));
   if (problems.length) throw new Error(`CLAIMS:${problems.join(",")}`);
   return {
