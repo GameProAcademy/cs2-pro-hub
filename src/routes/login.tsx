@@ -131,7 +131,8 @@ function LoginPage() {
         data-gamepro-id-login
         onClick={() => void startGameProIdSignIn({ returnTo })}
       >
-        <img src={gameproSymbol} alt="" className="size-4" />
+        {/* Ícone GamePro todo preto, para contrastar com o botão verde (igual à Academy). */}
+        <img src={gameproSymbol} alt="" data-gamepro-icon className="size-5 brightness-0" />
         {t("login.gameproId.continue")}
       </Button>
     </AuthLayout>
