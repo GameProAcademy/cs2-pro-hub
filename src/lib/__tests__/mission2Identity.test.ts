@@ -13,18 +13,24 @@ import {
 const read = (p: string) => readFileSync(resolve(p), "utf8");
 
 describe("Mission 2 — public id (6 characters)", () => {
-  it("accepts 6 upper-case letters/digits from the safe alphabet", () => {
-    expect(normalizePublicId(" a8k2p9 ")).toBe("A8K2P9");
-    expect(PUBLIC_ID_RE.test("A8K2P9")).toBe(true);
-    // 0/O and 1/I are excluded (readability), so are other lengths
-    for (const bad of ["A0K2P9", "AOK2P9", "A1K2P9", "AIK2P9", "A8K2P", "A8K2P99", "A8-K2P9!"])
+  it("the public id is the GamePro ID: 6 letters/digits, case kept", () => {
+    expect(normalizePublicId(" hyMYI9 ")).toBe("hyMYI9");
+    expect(normalizePublicId("A8K2P9")).toBe("A8K2P9");
+    expect(PUBLIC_ID_RE.test("hyMYI9")).toBe(true);
+    for (const bad of ["A8K2P", "A8K2P99", "A8-K2P9!", "hyM YI9x", "çaK2P9"])
       expect(normalizePublicId(bad), bad).toBeNull();
   });
   it("still recognises old XXXXX-XXXXX links so they can redirect", () => {
     expect(normalizePublicId("v3jpfb8zpf")).toBe("V3JPF-B8ZPF");
     expect(isLegacyPublicId("V3JPF-B8ZPF")).toBe(true);
     expect(isLegacyPublicId("A8K2P9")).toBe(false);
-    expect(read("src/lib/publicProfile.functions.ts")).toContain('"legacy_public_id"');
+    // The server resolves current ids, older ids (aliases, also upper case) and the legacy format.
+    expect(read("src/lib/publicProfile.functions.ts")).toContain(
+      'db.rpc("resolve_player_public_id"',
+    );
+    const sql = read("supabase/migrations/20261220060000_gamepro_id_as_public_id.sql");
+    expect(sql).toContain("WHERE a.alias = upper(q.v)");
+    expect(sql).toContain("WHERE p.legacy_public_id = upper(q.v)");
   });
   it("the migration keeps old ids, serialises generation and checks the new format", () => {
     const sql = read("supabase/migrations/20261207170000_m2_public_id_six_chars.sql");

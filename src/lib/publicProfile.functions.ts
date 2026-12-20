@@ -18,7 +18,6 @@ import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
 
 import {
   buildPublicProfile,
-  isLegacyPublicId,
   normalizePublicId,
   publicWeaponIdentity,
   type PublicProfile,
@@ -42,16 +41,21 @@ export const getPublicProfile = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabaseAdmin as any;
-    const { data: player, error } = await db
-      .from("player_profiles")
-      .select(
-        "id, user_id, nickname, country, main_platform, role, team, public_id, public_profile",
-      )
-      // Mission 2: an old XXXXX-XXXXX link resolves through legacy_public_id; the profile then
-      // carries the NEW id and the page moves the address to it.
-      .eq(isLegacyPublicId(data.publicId) ? "legacy_public_id" : "public_id", data.publicId)
-      .eq("public_profile", true)
-      .maybeSingle();
+    // The id is the GamePro ID (exact, case-sensitive). Older ids (aliases, upper case) and the
+    // XXXXX-XXXXX format resolve to the same profile; the profile then carries the CURRENT id and
+    // the page moves the address to it.
+    const { data: ownerId } = await db.rpc("resolve_player_public_id", { _input: data.publicId });
+    const { data: player, error } =
+      typeof ownerId === "string"
+        ? await db
+            .from("player_profiles")
+            .select(
+              "id, user_id, nickname, country, main_platform, role, team, public_id, public_profile",
+            )
+            .eq("user_id", ownerId)
+            .eq("public_profile", true)
+            .maybeSingle()
+        : { data: null, error: null };
     if (error || !player) return { state: "NOT_FOUND" };
 
     const [{ loadPlayerOverview, loadPlayerDna }, { buildProScore }, { asRealPlayerDna }] =

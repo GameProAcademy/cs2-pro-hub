@@ -82,12 +82,19 @@ describe("public id", () => {
       expect(normalizePublicId(bad)).toBeNull();
   });
 
-  it("the client regex and the database CHECK are the same alphabet", () => {
-    // Mission 2: 6 characters, no hyphen (the latest migration owns the CHECK).
-    const sql = read("supabase/migrations/20261207170000_m2_public_id_six_chars.sql");
-    expect(sql).toContain("CHECK (public_id ~ '^[2-9A-HJ-NP-Z]{6}$')");
+  it("the client regex and the database CHECK are the same format (the GamePro ID)", () => {
+    // 2026-12-20: the public id is the GamePro ID (the latest migration owns the CHECK).
+    const sql = read("supabase/migrations/20261220060000_gamepro_id_as_public_id.sql");
+    expect(sql).toContain("CHECK (public_id ~ '^[A-Za-z0-9]{6}$')");
     expect(sql).toContain("'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'");
-    expect(PUBLIC_ID_RE.source).toBe("^[2-9A-HJ-NP-Z]{6}$");
+    expect(PUBLIC_ID_RE.source).toBe("^[A-Za-z0-9]{6}$");
+    // The resolver maps an id to an internal user id: service role only, never the browser.
+    expect(sql).toContain(
+      "REVOKE ALL ON FUNCTION public.resolve_player_public_id(text) FROM authenticated;",
+    );
+    expect(sql).toContain(
+      "GRANT EXECUTE ON FUNCTION public.resolve_player_public_id(text) TO service_role;",
+    );
   });
 });
 
@@ -166,7 +173,7 @@ describe("server boundary (source guards)", () => {
 
   it("public read selects only whitelisted columns and requires public_profile = true", () => {
     const select =
-      /\.select\(\s*"([^"]+)",?\s*\)[\s\S]{0,400}?\.eq\(isLegacyPublicId/.exec(publicFn)?.[1] ?? "";
+      /\.select\(\s*"([^"]+)",?\s*\)\s*\.eq\("user_id", ownerId\)/.exec(publicFn)?.[1] ?? "";
     expect(select.split(/,\s*/).sort()).toEqual(
       [
         "id",
