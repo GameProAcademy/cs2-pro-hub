@@ -57,6 +57,16 @@ describe("GamePro ID account event claims", () => {
       ),
     ).toEqual([]);
   });
+  it("commercial.mode (Pagamento Global) only from the Core subject; person events never with it", () => {
+    const mode = {
+      type: "commercial.mode",
+      data: { payment_mode: "paid", version: "1797860000000000" },
+    };
+    expect(eventClaimProblems({ ...good, sub: "gamepro-core", event: mode }, now)).toEqual([]);
+    expect(eventClaimProblems({ ...good, event: mode }, now)).toContain("SUBJECT_KIND");
+    expect(eventClaimProblems({ ...good, sub: "gamepro-core" }, now)).toContain("SUBJECT_KIND");
+  });
+
   it("refuses wrong issuer, audience, stale or future tokens, no sub and unknown events", () => {
     expect(eventClaimProblems({ ...good, iss: "https://evil" }, now)).toContain("ISSUER");
     expect(eventClaimProblems({ ...good, aud: "academy" }, now)).toContain("AUDIENCE");
