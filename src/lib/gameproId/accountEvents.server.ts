@@ -19,7 +19,12 @@ export const EVENT_TYPES = [
   "account.delete",
   // Snapshot of the person's current access rights here (GamePro Core plans), newest `version` wins.
   "entitlements.update",
+  // Global commercial mode (GamePro Core "Pagamento Global"): no person; sub is the Core itself.
+  "commercial.mode",
 ] as const;
+
+/** `sub` of platform-wide events sent by the GamePro Core (no person involved). */
+export const CORE_SUBJECT = "gamepro-core";
 export type AccountEventType = (typeof EVENT_TYPES)[number];
 export type AccountEvent = { sub: string; type: AccountEventType; data: Record<string, unknown> };
 
@@ -44,6 +49,13 @@ export function eventClaimProblems(claims: Record<string, unknown>, now: number)
     problems.push("EVENT");
   else if (ev.data !== undefined && (typeof ev.data !== "object" || Array.isArray(ev.data)))
     problems.push("DATA");
+  // A platform-wide event must come with the Core subject, and a person event never with it.
+  if (
+    ev &&
+    typeof ev === "object" &&
+    (ev.type === "commercial.mode") !== (claims["sub"] === CORE_SUBJECT)
+  )
+    problems.push("SUBJECT_KIND");
   return problems;
 }
 
@@ -82,15 +94,20 @@ export async function handleAccountEvent(
     (async (e: AccountEvent) => {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data, error } =
-        e.type === "entitlements.update"
+        e.type === "commercial.mode"
           ? await supabaseAdmin.rpc(
-              "gamepro_entitlements_event" as never,
-              { _subject: e.sub, _data: e.data } as never,
+              "gamepro_commercial_mode_event" as never,
+              { _data: e.data } as never,
             )
-          : await supabaseAdmin.rpc(
-              "gamepro_account_event" as never,
-              { _type: e.type, _subject: e.sub, _data: e.data } as never,
-            );
+          : e.type === "entitlements.update"
+            ? await supabaseAdmin.rpc(
+                "gamepro_entitlements_event" as never,
+                { _subject: e.sub, _data: e.data } as never,
+              )
+            : await supabaseAdmin.rpc(
+                "gamepro_account_event" as never,
+                { _type: e.type, _subject: e.sub, _data: e.data } as never,
+              );
       if (error) return null;
       return data as unknown as { result: string };
     });
