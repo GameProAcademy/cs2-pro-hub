@@ -93,7 +93,7 @@ export const es: Dictionary = {
   ...scoreEs,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 INSIGHTS",
-  "brand.tagline": "Análisis de rendimiento y entrenamiento para Counter-Strike 2",
+  "brand.tagline": "Análisis de rendimiento, datos y métricas para Counter-Strike 2",
 
   "nav.mainLabel": "Navegación principal",
   "nav.quickLabel": "Navegación rápida",

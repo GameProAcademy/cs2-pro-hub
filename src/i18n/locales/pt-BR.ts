@@ -97,7 +97,7 @@ export const ptBR = {
   ...scorePtBR,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 INSIGHTS",
-  "brand.tagline": "Análise de performance e treinamento para Counter-Strike 2",
+  "brand.tagline": "Análise de performance, dados e métricas para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
   "nav.quickLabel": "Navegação rápida",
