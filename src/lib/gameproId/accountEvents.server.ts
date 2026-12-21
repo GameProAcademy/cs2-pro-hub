@@ -13,6 +13,7 @@ import { verifyGameproJwt } from "./backchannel.server";
 
 export const EVENT_TYPES = [
   "account.provision",
+  "account.update",
   "account.deactivate",
   "account.reactivate",
   "account.delete",
