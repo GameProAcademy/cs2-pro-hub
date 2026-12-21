@@ -88,16 +88,11 @@ describe("Times in five groups (§4.2)", () => {
     ]);
   });
 
-  it("a player without a team keeps the contextual flat list (find teams, invites, create)", () => {
+  it("a player without a team keeps the contextual flat list (find teams, create)", () => {
     const items = teamSections({ team: null, request: null }).map(item);
     const { groups, loose } = groupTeamItems(items);
     expect(groups).toEqual([]);
-    expect(loose.map((i: NavItem) => i.to)).toEqual([
-      "/team",
-      "/teams",
-      "/team/invites",
-      "/team/activate",
-    ]);
+    expect(loose.map((i: NavItem) => i.to)).toEqual(["/team", "/teams", "/team/activate"]);
   });
 
   it("the active group comes from the route, child routes included", () => {

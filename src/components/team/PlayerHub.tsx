@@ -7,7 +7,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MailOpen, Search, ShieldPlus, type LucideIcon } from "lucide-react";
 
-import { LftQuickControls } from "@/components/team/LftQuickControls";
+import { LftCard } from "@/components/team/LftCard";
 import { useTeamNav } from "@/components/team/useTeamNav";
 import { useT, type TranslationKey } from "@/i18n";
 import { MAP_ASSETS } from "@/lib/cs2/assets";
@@ -38,8 +38,10 @@ function Card({
   title,
   body,
   testId,
+  search,
 }: {
-  to: "/teams" | "/team/invites" | "/team/activate";
+  to: "/teams" | "/team/activate";
+  search?: { tab: "applications" };
   title: TranslationKey;
   body: TranslationKey;
   testId: string;
@@ -51,6 +53,7 @@ function Card({
     <li>
       <Link
         to={to}
+        {...(search ? { search } : {})}
         data-player-card={testId}
         className="group relative isolate flex h-full min-h-72 flex-col overflow-hidden rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
@@ -129,7 +132,6 @@ export function PlayerHub() {
           </Link>
         </div>
       ) : null}
-      <LftQuickControls />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-player-cards>
         <Card
           to="/teams"
@@ -138,7 +140,8 @@ export function PlayerHub() {
           testId="finder"
         />
         <Card
-          to="/team/invites"
+          to="/teams"
+          search={{ tab: "applications" }}
           title="team.player.invites.title"
           body="team.player.invites.body"
           testId="invites"
@@ -152,6 +155,7 @@ export function PlayerHub() {
           />
         ) : null}
       </ul>
+      <LftCard />
     </div>
   );
 }

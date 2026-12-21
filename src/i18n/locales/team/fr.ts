@@ -382,7 +382,7 @@ export const teamFr = {
   "team.nav.finder": "Trouver une équipe",
   "team.lft.panelTitle": "Recherche d'équipe (LFT)",
   "team.lft.panelBody":
-    "Laissez les équipes vous trouver. Seuls les joueurs au profil public apparaissent.",
+    "Activez l'option Profil public et remplissez les informations ci-dessous pour trouver des équipes.",
   "team.lft.editFull": "Modifier le profil LFT complet",
   "team.lft.editProfile": "Modifier le profil LFT",
   "team.lft.needPublic": "Pour apparaître dans la recherche, activez votre profil public.",
@@ -403,7 +403,9 @@ export const teamFr = {
   "team.finder.description":
     "Trouvez des équipes qui recrutent, postulez et suivez vos candidatures.",
   "team.finder.tabTeams": "Trouver des équipes",
-  "team.finder.tabApplications": "Mes candidatures",
+  "team.finder.tabApplications": "Candidatures et invitations",
+  "team.finder.colApplications": "Candidatures",
+  "team.finder.colInvites": "Invitations",
   "team.finder.createTeam": "Créer une équipe",
   "team.finder.shown": "équipes affichées",
   "team.finder.empty": "Aucune équipe publique ne correspond à ces filtres.",
@@ -913,10 +915,10 @@ export const teamFr = {
   "team.player.description":
     "Trouvez une équipe, montrez que vous êtes disponible et suivez candidatures, essais et invitations.",
   "team.player.finder.title": "Trouver une équipe",
-  "team.player.finder.body":
-    "Équipes avec places libres, filtres et candidature. Votre profil LFT, vos candidatures et vos essais y sont aussi.",
-  "team.player.invites.title": "Invitations reçues",
-  "team.player.invites.body": "Répondez aux invitations. Accepter demande votre consentement.",
+  "team.player.finder.body": "Équipes avec places libres, filtres et candidature.",
+  "team.player.invites.title": "Candidatures et invitations",
+  "team.player.invites.body":
+    "Suivez vos candidatures et essais et répondez aux invitations d'équipes.",
   "team.player.create.title": "Créer une équipe",
   "team.player.create.body":
     "Envoyez les informations de l'équipe. Un administrateur examine la demande avant d'ouvrir la gestion.",

@@ -373,7 +373,7 @@ export const teamPtBR = {
   "team.nav.finder": "Buscar Times",
   "team.lft.panelTitle": "Procurando time (LFT)",
   "team.lft.panelBody":
-    "Deixe os times encontrarem você. Só aparece quem tem o perfil público ligado.",
+    "Ative a opção Perfil Público e preencha os dados abaixo para encontrar times.",
   "team.lft.editFull": "Editar perfil LFT completo",
   "team.lft.editProfile": "Editar perfil LFT",
   "team.lft.needPublic": "Para aparecer na busca, ative seu perfil público.",
@@ -394,7 +394,9 @@ export const teamPtBR = {
   "team.finder.description":
     "Encontre times com vagas, candidate-se e acompanhe suas candidaturas.",
   "team.finder.tabTeams": "Encontrar equipes",
-  "team.finder.tabApplications": "Minhas candidaturas",
+  "team.finder.tabApplications": "Candidaturas e Convites",
+  "team.finder.colApplications": "Candidaturas",
+  "team.finder.colInvites": "Convites",
   "team.finder.createTeam": "Criar equipe",
   "team.finder.shown": "equipes exibidas",
   "team.finder.empty": "Nenhum time público encontrado com esses filtros.",
@@ -899,11 +901,10 @@ export const teamPtBR = {
   "team.player.description":
     "Encontre uma equipe, mostre que está disponível e acompanhe candidaturas, tryouts e convites.",
   "team.player.finder.title": "Encontrar um time",
-  "team.player.finder.body":
-    "Times com vagas, filtros e candidatura. Lá também ficam seu perfil LFT, suas candidaturas e seus tryouts.",
-  "team.player.invites.title": "Convites recebidos",
+  "team.player.finder.body": "Times com vagas, filtros e candidatura.",
+  "team.player.invites.title": "Candidaturas e Convites",
   "team.player.invites.body":
-    "Responda aos convites de equipes. Aceitar exige o seu consentimento.",
+    "Acompanhe suas candidaturas e tryouts e responda aos convites de equipes.",
   "team.player.create.title": "Criar uma equipe",
   "team.player.create.body":
     "Envie os dados da equipe. Um administrador analisa o pedido antes de liberar a gestão do time.",

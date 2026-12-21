@@ -275,15 +275,21 @@ describe("/profile — Meu time card", () => {
     expect(h.match(/<a /g)!.length).toBe(2);
   });
 
-  it("the LFT card left /profile and is a tab of /teams, next to the other two", () => {
+  it("the LFT card left /profile and lives on the player hub (/team), not in a /teams tab", () => {
     expect(read("src/routes/_authenticated/profile.tsx")).not.toMatch(/Lft|data-profile-lft/);
     const finder = read("src/components/team/TeamFinder.tsx");
+    expect(finder).not.toMatch(/tabBtn\("lft"|LftPanel|LftEditor|<aside/);
     expect(finder).toMatch(
-      /tabBtn\("teams"[\s\S]*tabBtn\("applications"[\s\S]*tabBtn\("lft", "team\.lft\.panelTitle"\)/,
+      /tabBtn\("teams"[\s\S]*tabBtn\("applications", "team\.finder\.tabApplications"\)/,
     );
-    expect(finder).toMatch(/: \(\s*<LftPanel \/>/);
-    expect(finder).toMatch(/data-lft-panel[\s\S]*<LftEditor \/>/);
-    expect(finder).not.toContain("<aside");
+    const hub = read("src/components/team/PlayerHub.tsx");
+    expect(hub).toMatch(/data-player-cards[\s\S]*<\/ul>\s*<LftCard \/>/);
+    expect(hub).not.toContain("LftQuickControls");
+    const card = read("src/components/team/LftCard.tsx");
+    expect(card).toMatch(/id="lft"[\s\S]*data-lft-panel[\s\S]*<LftEditor \/>/);
+    expect(read("src/components/team/LftEditor.tsx")).toMatch(
+      /lg:grid-cols-2" data-lft-columns[\s\S]*data-lft-col="left"[\s\S]*data-lft-col="right"/,
+    );
   });
 
   it("with a team: name, tag, public flag, open team and settings", () => {
@@ -332,18 +338,30 @@ describe("/profile — Meu time card", () => {
 });
 
 describe("LFT quick controls and public profile → Procurando time (21/12/2026)", () => {
-  it("public switch + 'Editar perfil LFT' on /team (player hub) and on the /teams search row", () => {
+  it("/teams: public switch + 'Editar perfil LFT' on the search row, linking to /team#lft", () => {
     const quick = read("src/components/team/LftQuickControls.tsx");
     expect(quick).toContain("data-lft-quick-public");
-    expect(quick).toMatch(/to="\/teams" search=\{\{ tab: "lft" \}\}/);
+    expect(quick).toContain('<Link to="/team" hash="lft"');
     expect(quick).toContain("h-11");
-    expect(read("src/components/team/PlayerHub.tsx")).toContain("<LftQuickControls />");
-    expect(read("src/components/team/TeamFinder.tsx")).toContain(
-      'extra={<LftQuickControls onEdit={() => setTab("lft")} />}',
-    );
+    expect(read("src/components/team/TeamFinder.tsx")).toContain("extra={<LftQuickControls />}");
     expect(read("src/components/team/FinderFilterPanel.tsx")).toMatch(
       /data-finder-search[\s\S]*\{extra\}/,
     );
+  });
+
+  it("'Candidaturas e Convites': applications and invites side by side; /team/invites redirects", () => {
+    const finder = read("src/components/team/TeamFinder.tsx");
+    expect(finder).toMatch(
+      /data-finder-applications-invites[\s\S]*data-finder-col="applications"[\s\S]*<MyApplicationsList \/>[\s\S]*data-finder-col="invites"[\s\S]*<MyTeamInvites \/>/,
+    );
+    const hub = read("src/components/team/PlayerHub.tsx");
+    expect(hub).toMatch(
+      /to="\/teams"\s+search=\{\{ tab: "applications" \}\}\s+title="team\.player\.invites\.title"/,
+    );
+    expect(read("src/routes/_authenticated/team.invites.tsx")).toMatch(
+      /redirect\(\{ to: "\/teams", search: \{ tab: "applications" \}/,
+    );
+    expect(read("src/config/navigation.ts")).not.toContain("/team/invites");
     expect(read("src/routes/_authenticated/teams.index.tsx")).toContain("initialTab={tab}");
   });
 

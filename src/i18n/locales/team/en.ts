@@ -367,7 +367,8 @@ export const teamEn = {
   "team.nav.recruit": "Recruitment",
   "team.nav.finder": "Find Teams",
   "team.lft.panelTitle": "Looking for a team (LFT)",
-  "team.lft.panelBody": "Let teams find you. Only players with a public profile are listed.",
+  "team.lft.panelBody":
+    "Turn on the Public profile option and fill in the details below to find teams.",
   "team.lft.editFull": "Edit full LFT profile",
   "team.lft.editProfile": "Edit LFT profile",
   "team.lft.needPublic": "To show in the search, turn on your public profile.",
@@ -387,7 +388,9 @@ export const teamEn = {
   "team.finder.title": "Find Teams",
   "team.finder.description": "Find teams with openings, apply and follow your applications.",
   "team.finder.tabTeams": "Find teams",
-  "team.finder.tabApplications": "My applications",
+  "team.finder.tabApplications": "Applications and Invites",
+  "team.finder.colApplications": "Applications",
+  "team.finder.colInvites": "Invites",
   "team.finder.createTeam": "Create team",
   "team.finder.shown": "teams shown",
   "team.finder.empty": "No public team matches these filters.",
@@ -884,10 +887,9 @@ export const teamEn = {
   "team.player.description":
     "Find a team, show you are available and follow your applications, tryouts and invites.",
   "team.player.finder.title": "Find a team",
-  "team.player.finder.body":
-    "Teams with open spots, filters and applications. Your LFT profile, applications and tryouts are there too.",
-  "team.player.invites.title": "Invites received",
-  "team.player.invites.body": "Answer team invites. Accepting needs your consent.",
+  "team.player.finder.body": "Teams with open spots, filters and applications.",
+  "team.player.invites.title": "Applications and Invites",
+  "team.player.invites.body": "Follow your applications and tryouts and answer team invites.",
   "team.player.create.title": "Create a team",
   "team.player.create.body":
     "Send your team details. An administrator reviews the request before team management is unlocked.",

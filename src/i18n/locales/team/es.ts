@@ -377,7 +377,7 @@ export const teamEs = {
   "team.nav.finder": "Buscar Equipos",
   "team.lft.panelTitle": "Buscando equipo (LFT)",
   "team.lft.panelBody":
-    "Deja que los equipos te encuentren. Solo aparece quien tiene el perfil público activo.",
+    "Activa la opción Perfil público y completa los datos de abajo para encontrar equipos.",
   "team.lft.editFull": "Editar perfil LFT completo",
   "team.lft.editProfile": "Editar perfil LFT",
   "team.lft.needPublic": "Para aparecer en la búsqueda, activa tu perfil público.",
@@ -397,7 +397,9 @@ export const teamEs = {
   "team.finder.title": "Buscar Equipos",
   "team.finder.description": "Encuentra equipos con vacantes, postúlate y sigue tus candidaturas.",
   "team.finder.tabTeams": "Encontrar equipos",
-  "team.finder.tabApplications": "Mis candidaturas",
+  "team.finder.tabApplications": "Candidaturas e invitaciones",
+  "team.finder.colApplications": "Candidaturas",
+  "team.finder.colInvites": "Invitaciones",
   "team.finder.createTeam": "Crear equipo",
   "team.finder.shown": "equipos mostrados",
   "team.finder.empty": "Ningún equipo público coincide con estos filtros.",
@@ -901,10 +903,10 @@ export const teamEs = {
   "team.player.description":
     "Encuentra un equipo, muestra que estás disponible y sigue tus candidaturas, pruebas e invitaciones.",
   "team.player.finder.title": "Encontrar un equipo",
-  "team.player.finder.body":
-    "Equipos con plazas, filtros y candidatura. Ahí también están tu perfil LFT, tus candidaturas y tus pruebas.",
-  "team.player.invites.title": "Invitaciones recibidas",
-  "team.player.invites.body": "Responde a las invitaciones. Aceptar requiere tu consentimiento.",
+  "team.player.finder.body": "Equipos con plazas, filtros y candidatura.",
+  "team.player.invites.title": "Candidaturas e invitaciones",
+  "team.player.invites.body":
+    "Sigue tus candidaturas y pruebas y responde a las invitaciones de equipos.",
   "team.player.create.title": "Crear un equipo",
   "team.player.create.body":
     "Envía los datos del equipo. Un administrador revisa la solicitud antes de habilitar la gestión.",

@@ -4,7 +4,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Crown, GraduationCap, UserRound } from "lucide-react";
+import { Crown, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { CountryFlag } from "@/components/common/CountryFlag";
@@ -13,8 +13,8 @@ import { HudCard, HudPhoto, Section, StatTile } from "@/components/team/HudCard"
 import { LanguageName } from "@/components/team/LanguageName";
 import { TeamBannerArt } from "@/components/team/TeamBannerArt";
 import { FinderFilterBar } from "@/components/team/FinderFilterPanel";
-import { LftEditor } from "@/components/team/LftEditor";
 import { LftQuickControls } from "@/components/team/LftQuickControls";
+import { MyTeamInvites } from "@/components/team/MyTeamInvites";
 import {
   Dialog,
   DialogContent,
@@ -464,11 +464,6 @@ function MyApplicationsList() {
           {a.note ? (
             <span className="basis-full text-sm text-muted-foreground">{a.note}</span>
           ) : null}
-          {a.status === "accepted" ? (
-            <Link to="/team/invites" className="text-sm font-semibold text-primary">
-              {t("team.inv.myTitle")}
-            </Link>
-          ) : null}
           {["sent", "viewed", "in_review", "tryout_invited"].includes(a.status) ? (
             <button
               type="button"
@@ -484,7 +479,7 @@ function MyApplicationsList() {
   );
 }
 
-export type FinderTab = "teams" | "applications" | "lft";
+export type FinderTab = "teams" | "applications";
 
 export function TeamFinder({
   inTeam,
@@ -495,7 +490,7 @@ export function TeamFinder({
 }) {
   const t = useT();
   const [tab, setTab] = useState<FinderTab>(initialTab ?? "teams");
-  // /teams?tab=lft (the "Editar perfil LFT" button on /team) opens the LFT tab
+  // /teams?tab=applications (card "Candidaturas e Convites" on /team, notifications) opens that tab
   useEffect(() => {
     if (initialTab) setTab(initialTab);
   }, [initialTab]);
@@ -532,7 +527,6 @@ export function TeamFinder({
         <div role="tablist" className="flex flex-wrap">
           {tabBtn("teams", "team.finder.tabTeams")}
           {tabBtn("applications", "team.finder.tabApplications")}
-          {tabBtn("lft", "team.lft.panelTitle")}
         </div>
         <Link
           to="/team/activate"
@@ -553,7 +547,7 @@ export function TeamFinder({
               setOpen={setFiltersOpen}
               search={search}
               setSearch={setSearch}
-              extra={<LftQuickControls onEdit={() => setTab("lft")} />}
+              extra={<LftQuickControls />}
             />
             <p className="text-sm font-semibold text-muted-foreground" data-finder-count>
               {shown.length} {t("team.finder.shown")}
@@ -580,31 +574,12 @@ export function TeamFinder({
               <p className="text-sm text-muted-foreground">{t("team.finder.inTeamHint")}</p>
             ) : null}
           </>
-        ) : tab === "applications" ? (
-          <MyApplications />
         ) : (
-          <LftPanel />
+          <MyApplications />
         )}
       </div>
       {applyTo ? <ApplyDialog team={applyTo} onClose={() => setApplyTo(null)} /> : null}
     </div>
-  );
-}
-
-/** "Procurando time (LFT)" — the full LFT editor, as a tab of /teams (moved off /profile). */
-function LftPanel() {
-  const t = useT();
-  return (
-    <section className="rounded-xl border border-border bg-card p-5" data-lft-panel>
-      <h2 className="flex items-center gap-2 font-display text-lg font-semibold uppercase tracking-wide text-foreground">
-        <GraduationCap className="size-5 text-primary" aria-hidden />
-        {t("team.lft.panelTitle")}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("team.lft.panelBody")}</p>
-      <div className="mt-4">
-        <LftEditor />
-      </div>
-    </section>
   );
 }
 
@@ -640,10 +615,24 @@ function MyTryouts() {
 }
 
 function MyApplications() {
+  const t = useT();
+  // "Candidaturas e Convites" (21/12/2026): applications and tryouts on the left, the invites
+  // received on the right (they used to be the /team/invites page).
   return (
-    <div className="space-y-4">
-      <MyTryouts />
-      <MyApplicationsList />
+    <div className="grid gap-6 lg:grid-cols-2" data-finder-applications-invites>
+      <section className="min-w-0 space-y-4" data-finder-col="applications">
+        <h2 className="font-display text-lg font-bold uppercase tracking-wide text-foreground">
+          {t("team.finder.colApplications" as TranslationKey)}
+        </h2>
+        <MyTryouts />
+        <MyApplicationsList />
+      </section>
+      <section className="min-w-0 space-y-4" data-finder-col="invites">
+        <h2 className="font-display text-lg font-bold uppercase tracking-wide text-foreground">
+          {t("team.finder.colInvites" as TranslationKey)}
+        </h2>
+        <MyTeamInvites />
+      </section>
     </div>
   );
 }
