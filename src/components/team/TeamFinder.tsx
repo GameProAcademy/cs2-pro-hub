@@ -486,7 +486,13 @@ function MyApplicationsList() {
 
 export type FinderTab = "teams" | "applications" | "lft";
 
-export function TeamFinder({ inTeam, initialTab }: { inTeam: boolean; initialTab?: FinderTab }) {
+export function TeamFinder({
+  inTeam,
+  initialTab,
+}: {
+  inTeam: boolean;
+  initialTab?: FinderTab | undefined;
+}) {
   const t = useT();
   const [tab, setTab] = useState<FinderTab>(initialTab ?? "teams");
   // /teams?tab=lft (the "Editar perfil LFT" button on /team) opens the LFT tab

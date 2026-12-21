@@ -27,6 +27,7 @@ import {
   matchesFilters,
   type FinderFilters,
   type FinderTeam,
+  type LftProfile,
 } from "@/lib/team/teamFinder.functions";
 
 vi.mock("@tanstack/react-router", async (orig) => {
@@ -350,7 +351,7 @@ describe("LFT quick controls and public profile → Procurando time (21/12/2026)
     const { lookingAfterPublic, EMPTY_LFT } = await import("@/components/team/lftAutoLooking");
     expect(lookingAfterPublic(null)).toEqual({ ...EMPTY_LFT, status: "looking" });
     for (const status of ["unavailable", "open_to_offers", "tryout"] as const) {
-      const cur = { ...EMPTY_LFT, status, title: "IGL", maps: ["mirage"] };
+      const cur = { ...EMPTY_LFT, status, title: "IGL", maps: ["mirage"] as LftProfile["maps"] };
       expect(lookingAfterPublic(cur)).toEqual({ ...cur, status: "looking" });
     }
     expect(read("src/components/profile/PublicProfileToggle.tsx")).toMatch(
