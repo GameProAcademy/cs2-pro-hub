@@ -3,10 +3,10 @@
 -- carries the results ("RESULTS: name=true, ..."). Every result must be true.
 begin;
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at) values
- ('66666666-6666-6666-6666-666666666661','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-none@test.local', now()),
- ('66666666-6666-6666-6666-666666666662','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-paid@test.local', now()),
- ('66666666-6666-6666-6666-666666666663','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-grace@test.local', now()),
- ('66666666-6666-6666-6666-666666666664','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-cancel@test.local', now());
+ ('66666666-6666-6666-6666-666666666661','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-none@demo-guard.test', now()),
+ ('66666666-6666-6666-6666-666666666662','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-paid@demo-guard.test', now()),
+ ('66666666-6666-6666-6666-666666666663','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-grace@demo-guard.test', now()),
+ ('66666666-6666-6666-6666-666666666664','00000000-0000-0000-0000-000000000000','authenticated','authenticated','dg-cancel@demo-guard.test', now());
 insert into public.identity_links (user_id, issuer, subject) values
  ('66666666-6666-6666-6666-666666666662','https://id.gamepro.gg','sub-dg-paid'),
  ('66666666-6666-6666-6666-666666666663','https://id.gamepro.gg','sub-dg-grace'),
