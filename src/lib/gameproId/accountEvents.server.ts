@@ -17,6 +17,8 @@ export const EVENT_TYPES = [
   "account.deactivate",
   "account.reactivate",
   "account.delete",
+  // Snapshot of the person's current access rights here (GamePro Core plans), newest `version` wins.
+  "entitlements.update",
 ] as const;
 export type AccountEventType = (typeof EVENT_TYPES)[number];
 export type AccountEvent = { sub: string; type: AccountEventType; data: Record<string, unknown> };
@@ -79,10 +81,16 @@ export async function handleAccountEvent(
     deps.apply ??
     (async (e: AccountEvent) => {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data, error } = await supabaseAdmin.rpc(
-        "gamepro_account_event" as never,
-        { _type: e.type, _subject: e.sub, _data: e.data } as never,
-      );
+      const { data, error } =
+        e.type === "entitlements.update"
+          ? await supabaseAdmin.rpc(
+              "gamepro_entitlements_event" as never,
+              { _subject: e.sub, _data: e.data } as never,
+            )
+          : await supabaseAdmin.rpc(
+              "gamepro_account_event" as never,
+              { _type: e.type, _subject: e.sub, _data: e.data } as never,
+            );
       if (error) return null;
       return data as unknown as { result: string };
     });

@@ -43,6 +43,20 @@ describe("GamePro ID account event claims", () => {
   it("accepts a valid event", () => {
     expect(eventClaimProblems(good, now)).toEqual([]);
   });
+  it("accepts entitlements.update (snapshot of access rights from GamePro Core plans)", () => {
+    expect(
+      eventClaimProblems(
+        {
+          ...good,
+          event: {
+            type: "entitlements.update",
+            data: { version: "1766300000000000", entitlements: [{ app: "cs2pro" }] },
+          },
+        },
+        now,
+      ),
+    ).toEqual([]);
+  });
   it("refuses wrong issuer, audience, stale or future tokens, no sub and unknown events", () => {
     expect(eventClaimProblems({ ...good, iss: "https://evil" }, now)).toContain("ISSUER");
     expect(eventClaimProblems({ ...good, aud: "academy" }, now)).toContain("AUDIENCE");
