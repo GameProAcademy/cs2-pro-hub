@@ -340,6 +340,7 @@ export function FinderFilterBar({
   setOpen,
   search,
   setSearch,
+  extra,
 }: {
   applied: FinderFilters;
   onApply: (f: FinderFilters) => void;
@@ -349,6 +350,8 @@ export function FinderFilterBar({
   setOpen: (v: boolean) => void;
   search: string;
   setSearch: (v: string) => void;
+  /** Controls shown after the filter buttons, on the search row (same h-11 height). */
+  extra?: ReactNode;
 }) {
   const t = useT();
   const label = useFilterLabel();
@@ -372,7 +375,7 @@ export function FinderFilterBar({
             data-finder-search
           />
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -409,6 +412,7 @@ export function FinderFilterBar({
               {t(tk("m3.tf.clearAll"))}
             </button>
           ) : null}
+          {extra}
         </div>
       </div>
       {count ? (

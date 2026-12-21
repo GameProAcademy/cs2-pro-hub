@@ -7,6 +7,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MailOpen, Search, ShieldPlus, type LucideIcon } from "lucide-react";
 
+import { LftQuickControls } from "@/components/team/LftQuickControls";
 import { useTeamNav } from "@/components/team/useTeamNav";
 import { useT, type TranslationKey } from "@/i18n";
 import { MAP_ASSETS } from "@/lib/cs2/assets";
@@ -128,6 +129,7 @@ export function PlayerHub() {
           </Link>
         </div>
       ) : null}
+      <LftQuickControls />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-player-cards>
         <Card
           to="/teams"

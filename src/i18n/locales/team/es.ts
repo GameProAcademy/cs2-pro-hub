@@ -379,6 +379,7 @@ export const teamEs = {
   "team.lft.panelBody":
     "Deja que los equipos te encuentren. Solo aparece quien tiene el perfil público activo.",
   "team.lft.editFull": "Editar perfil LFT completo",
+  "team.lft.editProfile": "Editar perfil LFT",
   "team.lft.needPublic": "Para aparecer en la búsqueda, activa tu perfil público.",
   "team.lft.status.looking": "Buscando equipo",
   "team.lft.status.open_to_offers": "Abierto a ofertas",

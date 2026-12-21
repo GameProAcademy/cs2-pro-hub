@@ -329,3 +329,32 @@ describe("/profile — Meu time card", () => {
         expect(tr(l, k), `${l} ${k}`).toBeTruthy();
   });
 });
+
+describe("LFT quick controls and public profile → Procurando time (21/12/2026)", () => {
+  it("public switch + 'Editar perfil LFT' on /team (player hub) and on the /teams search row", () => {
+    const quick = read("src/components/team/LftQuickControls.tsx");
+    expect(quick).toContain("data-lft-quick-public");
+    expect(quick).toMatch(/to="\/teams" search=\{\{ tab: "lft" \}\}/);
+    expect(quick).toContain("h-11");
+    expect(read("src/components/team/PlayerHub.tsx")).toContain("<LftQuickControls />");
+    expect(read("src/components/team/TeamFinder.tsx")).toContain(
+      'extra={<LftQuickControls onEdit={() => setTab("lft")} />}',
+    );
+    expect(read("src/components/team/FinderFilterPanel.tsx")).toMatch(
+      /data-finder-search[\s\S]*\{extra\}/,
+    );
+    expect(read("src/routes/_authenticated/teams.index.tsx")).toContain("initialTab={tab}");
+  });
+
+  it("turning the public profile on selects 'looking', whatever was selected", async () => {
+    const { lookingAfterPublic, EMPTY_LFT } = await import("@/components/team/lftAutoLooking");
+    expect(lookingAfterPublic(null)).toEqual({ ...EMPTY_LFT, status: "looking" });
+    for (const status of ["unavailable", "open_to_offers", "tryout"] as const) {
+      const cur = { ...EMPTY_LFT, status, title: "IGL", maps: ["mirage"] };
+      expect(lookingAfterPublic(cur)).toEqual({ ...cur, status: "looking" });
+    }
+    expect(read("src/components/profile/PublicProfileToggle.tsx")).toMatch(
+      /if \(next\.isPublic\) void setLftLookingAfterPublicOn\(qc\)/,
+    );
+  });
+});

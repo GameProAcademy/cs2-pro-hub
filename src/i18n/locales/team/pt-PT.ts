@@ -375,6 +375,7 @@ export const teamPtPT = {
   "team.lft.panelTitle": "À procura de equipa (LFT)",
   "team.lft.panelBody": "Deixe as equipas encontrá-lo. Só aparece quem tem o perfil público ativo.",
   "team.lft.editFull": "Editar perfil LFT completo",
+  "team.lft.editProfile": "Editar perfil LFT",
   "team.lft.needPublic": "Para aparecer na pesquisa, ative o seu perfil público.",
   "team.lft.status.looking": "À procura de equipa",
   "team.lft.status.open_to_offers": "Aberto a propostas",

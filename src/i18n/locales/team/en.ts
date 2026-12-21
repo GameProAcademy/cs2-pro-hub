@@ -369,6 +369,7 @@ export const teamEn = {
   "team.lft.panelTitle": "Looking for a team (LFT)",
   "team.lft.panelBody": "Let teams find you. Only players with a public profile are listed.",
   "team.lft.editFull": "Edit full LFT profile",
+  "team.lft.editProfile": "Edit LFT profile",
   "team.lft.needPublic": "To show in the search, turn on your public profile.",
   "team.lft.status.looking": "Looking for team",
   "team.lft.status.open_to_offers": "Open to offers",
