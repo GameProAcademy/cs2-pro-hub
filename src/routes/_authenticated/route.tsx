@@ -3,6 +3,7 @@ import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 
 import { NavigateOnce } from "@/components/common/NavigateOnce";
 import { PassGate } from "@/components/pass/PassGate";
+import { PaymentNotice } from "@/components/pass/GameProBilling";
 import { AcademyProvider } from "@/components/academy/AcademyProvider";
 import { InitialAppLoader } from "@/components/common/AppLoaders";
 import { ActivationError, SetupDock } from "@/components/onboarding/SetupDock";
@@ -63,9 +64,13 @@ function AuthenticatedLayout() {
     return <NavigateOnce to="/login" search={returnTo ? { returnTo } : {}} replace />;
   }
   return (
-    <PassGate pathname={location.pathname}>
-      <ActivationGate pathname={location.pathname} />
-    </PassGate>
+    <>
+      <PassGate pathname={location.pathname}>
+        <ActivationGate pathname={location.pathname} />
+      </PassGate>
+      {/* Missão 3.0: global payment popup (reason from the GamePro Core snapshot). */}
+      <PaymentNotice pathname={location.pathname} />
+    </>
   );
 }
 

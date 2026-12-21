@@ -22,6 +22,7 @@ import { CodeMultiSelect } from "@/components/profile/CodeMultiSelect";
 import { CountrySelect } from "@/components/profile/CountrySelect";
 import { IdentitiesCard } from "@/components/profile/IdentitiesCard";
 import { PasswordCard } from "@/components/profile/PasswordCard";
+import { SeuPasseCard } from "@/components/pass/GameProBilling";
 import { MfaCard } from "@/components/security/MfaCard";
 import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
 import { GameIcon } from "@/components/common/GameIcon";
@@ -423,6 +424,7 @@ function ProfilePage() {
             </div>
 
             <div className="space-y-5">
+              <SeuPasseCard />
               <ChartCard title={t("profile.preferences")} showDemoTag={false}>
                 <AvatarCard embedded />
                 {/* PX 2.0: below the photo, only for team members (server state). */}
