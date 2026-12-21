@@ -93,6 +93,10 @@ export const ptPT: Dictionary = {
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 INSIGHTS",
+  "pass.requiredTitle": "Acesso pelo Passe GamePro",
+  "pass.requiredBody":
+    "O CS2 INSIGHTS faz parte do Passe GamePro. Subscreva para desbloquear análises, processamento de demos e o AI Coach. A sua conta, perfil e suporte continuam disponíveis.",
+  "pass.subscribe": "Subscrever o Passe",
   "brand.tagline": "Análise de desempenho, dados e métricas para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",

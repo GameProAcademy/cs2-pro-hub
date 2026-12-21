@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
 
 import { NavigateOnce } from "@/components/common/NavigateOnce";
+import { PassGate } from "@/components/pass/PassGate";
 import { AcademyProvider } from "@/components/academy/AcademyProvider";
 import { InitialAppLoader } from "@/components/common/AppLoaders";
 import { ActivationError, SetupDock } from "@/components/onboarding/SetupDock";
@@ -61,7 +62,11 @@ function AuthenticatedLayout() {
     const returnTo = safeReturnTo(location.href);
     return <NavigateOnce to="/login" search={returnTo ? { returnTo } : {}} replace />;
   }
-  return <ActivationGate pathname={location.pathname} />;
+  return (
+    <PassGate pathname={location.pathname}>
+      <ActivationGate pathname={location.pathname} />
+    </PassGate>
+  );
 }
 
 /**
