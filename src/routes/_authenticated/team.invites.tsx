@@ -1,30 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { PageHeader } from "@/components/common/PageHeader";
-import { TeamAccessGate } from "@/components/team/TeamAccessGate";
-import { AppShell } from "@/components/layout/AppShell";
-import { MyTeamInvites } from "@/components/team/MyTeamInvites";
-import { useT } from "@/i18n";
-
+/**
+ * 21/12/2026: the invites received moved to /teams, tab "Candidaturas e Convites" (next to the
+ * player's applications). This path stays only as a redirect, so old links and notifications
+ * still land in the right place.
+ */
 export const Route = createFileRoute("/_authenticated/team/invites")({
-  head: () => ({ meta: [{ title: "Convites de times — CS2 INSIGHTS" }] }),
-  component: TeamInvitesPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/teams", search: { tab: "applications" }, replace: true });
+  },
 });
-
-function TeamInvitesPage() {
-  const t = useT();
-  return (
-    <AppShell>
-      <div className="space-y-6">
-        <PageHeader
-          eyebrow={t("team.eyebrow")}
-          title={t("team.inv.myTitle")}
-          description={t("team.inv.myBody")}
-        />
-        <TeamAccessGate>
-          <MyTeamInvites />
-        </TeamAccessGate>
-      </div>
-    </AppShell>
-  );
-}

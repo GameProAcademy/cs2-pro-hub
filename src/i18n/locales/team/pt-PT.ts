@@ -373,7 +373,8 @@ export const teamPtPT = {
   "team.nav.recruit": "Recrutamento",
   "team.nav.finder": "Procurar Equipas",
   "team.lft.panelTitle": "À procura de equipa (LFT)",
-  "team.lft.panelBody": "Deixe as equipas encontrá-lo. Só aparece quem tem o perfil público ativo.",
+  "team.lft.panelBody":
+    "Ative a opção Perfil Público e preencha os dados abaixo para encontrar equipas.",
   "team.lft.editFull": "Editar perfil LFT completo",
   "team.lft.editProfile": "Editar perfil LFT",
   "team.lft.needPublic": "Para aparecer na pesquisa, ative o seu perfil público.",
@@ -394,7 +395,9 @@ export const teamPtPT = {
   "team.finder.description":
     "Encontre equipas com vagas, candidate-se e acompanhe as suas candidaturas.",
   "team.finder.tabTeams": "Encontrar equipas",
-  "team.finder.tabApplications": "As minhas candidaturas",
+  "team.finder.tabApplications": "Candidaturas e Convites",
+  "team.finder.colApplications": "Candidaturas",
+  "team.finder.colInvites": "Convites",
   "team.finder.createTeam": "Criar equipa",
   "team.finder.shown": "equipas apresentadas",
   "team.finder.empty": "Nenhuma equipa pública encontrada com estes filtros.",
@@ -895,10 +898,10 @@ export const teamPtPT = {
   "team.player.description":
     "Encontre uma equipa, mostre que está disponível e acompanhe candidaturas, tryouts e convites.",
   "team.player.finder.title": "Encontrar uma equipa",
-  "team.player.finder.body":
-    "Equipas com vagas, filtros e candidatura. Lá também ficam o seu perfil LFT, as suas candidaturas e os seus tryouts.",
-  "team.player.invites.title": "Convites recebidos",
-  "team.player.invites.body": "Responda aos convites. Aceitar exige o seu consentimento.",
+  "team.player.finder.body": "Equipas com vagas, filtros e candidatura.",
+  "team.player.invites.title": "Candidaturas e Convites",
+  "team.player.invites.body":
+    "Acompanhe as suas candidaturas e tryouts e responda aos convites das equipas.",
   "team.player.create.title": "Criar uma equipa",
   "team.player.create.body":
     "Envie os dados da equipa. Um administrador analisa o pedido antes de libertar a gestão.",

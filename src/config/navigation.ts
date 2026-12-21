@@ -53,7 +53,6 @@ export const navItems: NavItem[] = [
   { labelKey: "nav.profile", to: "/profile", icon: User },
   // CS2 PRO TIMES (T3): the team area (G5: sixth area; an icon of the mobile bottom bar).
   { labelKey: "team.nav.myTeam", to: "/team", icon: Shield },
-  { labelKey: "team.nav.invites", to: "/team/invites", icon: Shield },
   { labelKey: "team.nav.settings", to: "/team/settings", icon: Shield },
   { labelKey: "team.nav.matches", to: "/team/matches", icon: Shield },
   { labelKey: "team.nav.stats", to: "/team/stats", icon: Shield },
@@ -150,7 +149,6 @@ export const navAreas: NavArea[] = [
       item("/team/calendar"),
       item("/team/recruit"),
       item("/team/scout"),
-      item("/team/invites"),
       item("/team/activate"),
       item("/team/settings"),
     ],

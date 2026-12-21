@@ -36,7 +36,7 @@ export type TeamNavMode = "player" | "member";
 /** What the player sees about his team request next to the player menu. */
 export type TeamRequestBanner = "none" | "pending" | "changes" | "approved" | "rejected";
 
-export const PLAYER_SECTIONS = ["/team", "/teams", "/team/invites", "/team/activate"] as const;
+export const PLAYER_SECTIONS = ["/team", "/teams", "/team/activate"] as const;
 
 /**
  * Member pages, in menu order. Missão 3 (F13): no "/teams" (Team Finder) and no

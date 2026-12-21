@@ -57,7 +57,7 @@ describe("teamNav — common player (automatic, no team, no request)", () => {
       expect(canOpenTeamPath(player, p)).toBe(false);
   });
   it("can open the player pages", () => {
-    for (const p of ["/team", "/teams", "/team/invites", "/team/activate"])
+    for (const p of ["/team", "/teams", "/team/activate"])
       expect(canOpenTeamPath(player, p)).toBe(true);
   });
   it("does not gate pages outside Times", () => {

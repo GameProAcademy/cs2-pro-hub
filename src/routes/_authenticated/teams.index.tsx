@@ -11,11 +11,10 @@ import { getMyTeamState } from "@/lib/team/teamCore.functions";
 /** CS2 PRO TIMES — "Buscar Times" (Team Finder). */
 export const Route = createFileRoute("/_authenticated/teams/")({
   head: () => ({ meta: [{ title: "Buscar Times — CS2 INSIGHTS" }] }),
-  // ?tab=lft opens the "Procurando time (LFT)" tab (button "Editar perfil LFT" on /team)
+  // ?tab=applications opens "Candidaturas e Convites" (card on /team; /team/invites redirects here,
+  // so invite notifications, whose links cannot carry a query string, still land in this tab)
   validateSearch: (search: Record<string, unknown>): { tab?: FinderTab } =>
-    search["tab"] === "lft" || search["tab"] === "applications"
-      ? { tab: search["tab"] as FinderTab }
-      : {},
+    search["tab"] === "applications" ? { tab: "applications" } : {},
   component: TeamsFinderPage,
 });
 

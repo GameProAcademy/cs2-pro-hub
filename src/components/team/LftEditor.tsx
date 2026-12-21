@@ -33,15 +33,7 @@ const EMPTY = EMPTY_LFT;
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
 
-function Form({
-  initial,
-  publicProfile,
-  compact,
-}: {
-  initial: LftProfile;
-  publicProfile: boolean;
-  compact?: boolean;
-}) {
+function Form({ initial, publicProfile }: { initial: LftProfile; publicProfile: boolean }) {
   const t = useT();
   const qc = useQueryClient();
   const [d, setD] = useState<LftProfile>(initial);
@@ -63,37 +55,38 @@ function Form({
   const listed = d.status === "looking" || d.status === "open_to_offers";
   return (
     <div className="space-y-4" data-lft-editor>
-      <div className="grid grid-cols-2 gap-2">
-        {LFT_STATUSES.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={d.status === s}
-            disabled={!publicProfile && (s === "looking" || s === "open_to_offers")}
-            onClick={() => {
-              const next = { ...d, status: s };
-              setD(next);
-              if (compact) save.mutate(next);
-            }}
-            className={cn(
-              "min-h-10 rounded-md border px-2 text-xs font-semibold uppercase tracking-wide disabled:opacity-40",
-              d.status === s
-                ? "border-primary bg-primary/15 text-foreground"
-                : "border-border text-muted-foreground",
-            )}
-            data-lft-status={s}
-          >
-            {t(`team.lft.status.${s}` as TranslationKey)}
-          </button>
-        ))}
-      </div>
-      {/* Missão 3 (F9): the real public-profile switch (same state as /profile), not a link. */}
-      <PublicProfileToggle />
-      {!publicProfile ? (
-        <p className="text-sm text-muted-foreground">{t("team.lft.needPublic")}</p>
-      ) : null}
-      {compact ? null : (
-        <>
+      {/* 21/12/2026: two columns on wide screens — status, public switch and texts on the left;
+ roles, schedule, maps, region, languages and starter/substitute on the right. */}
+      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2" data-lft-columns>
+        <div className="min-w-0 space-y-4" data-lft-col="left">
+          <div className="grid grid-cols-2 gap-2">
+            {LFT_STATUSES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={d.status === s}
+                disabled={!publicProfile && (s === "looking" || s === "open_to_offers")}
+                onClick={() => {
+                  const next = { ...d, status: s };
+                  setD(next);
+                }}
+                className={cn(
+                  "min-h-10 rounded-md border px-2 text-xs font-semibold uppercase tracking-wide disabled:opacity-40",
+                  d.status === s
+                    ? "border-primary bg-primary/15 text-foreground"
+                    : "border-border text-muted-foreground",
+                )}
+                data-lft-status={s}
+              >
+                {t(`team.lft.status.${s}` as TranslationKey)}
+              </button>
+            ))}
+          </div>
+          {/* Missão 3 (F9): the real public-profile switch (same state as /profile), not a link. */}
+          <PublicProfileToggle />
+          {!publicProfile ? (
+            <p className="text-sm text-muted-foreground">{t("team.lft.needPublic")}</p>
+          ) : null}
           <label className="block space-y-1 text-sm">
             <span className="font-medium text-foreground">{t("team.lft.title")}</span>
             <input
@@ -112,6 +105,17 @@ function Form({
               onChange={(e) => setD({ ...d, bio: e.target.value })}
             />
           </label>
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium text-foreground">{t("team.lft.experience")}</span>
+            <textarea
+              className={cn(field, "h-20 py-2")}
+              value={d.experience}
+              maxLength={500}
+              onChange={(e) => setD({ ...d, experience: e.target.value })}
+            />
+          </label>
+        </div>
+        <div className="min-w-0 space-y-4" data-lft-col="right">
           <div className="space-y-1 text-sm">
             <span className="font-medium text-foreground">{t("team.lft.primaryRole")}</span>
             <RoleChips
@@ -239,15 +243,6 @@ function Form({
               </button>
             ))}
           </div>
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium text-foreground">{t("team.lft.experience")}</span>
-            <textarea
-              className={cn(field, "h-20 py-2")}
-              value={d.experience}
-              maxLength={500}
-              onChange={(e) => setD({ ...d, experience: e.target.value })}
-            />
-          </label>
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex min-h-9 items-center gap-2">
               <input
@@ -266,17 +261,17 @@ function Form({
               {t("team.lft.wantsSubstitute")}
             </label>
           </div>
-          <button
-            type="button"
-            className="min-h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-            disabled={save.isPending || (listed && !publicProfile)}
-            onClick={() => save.mutate(d)}
-            data-lft-save
-          >
-            {t("team.set.save")}
-          </button>
-        </>
-      )}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="min-h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+        disabled={save.isPending || (listed && !publicProfile)}
+        onClick={() => save.mutate(d)}
+        data-lft-save
+      >
+        {t("team.set.save")}
+      </button>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {t(`team.err.${error}` as TranslationKey)}
@@ -290,14 +285,13 @@ function Form({
   );
 }
 
-export function LftEditor({ compact }: { compact?: boolean }) {
+export function LftEditor() {
   const q = useQuery({ queryKey: MY_LFT_KEY, queryFn: () => getMyLft() });
   if (q.isLoading || !q.data) return <div className="h-24 animate-pulse rounded-lg bg-muted/30" />;
   return (
     <Form
       initial={q.data.lft ?? EMPTY}
       publicProfile={q.data.publicProfile}
-      compact={compact === true}
       key={JSON.stringify(q.data.lft)}
     />
   );

@@ -158,15 +158,17 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["roster", ["[data-team-roster]", '[data-player-card="finder"]', "[data-player-hub]"]],
     ["invite", ["[data-team-invite-panel]", '[data-player-card="create"]', "[data-player-hub]"]],
   ]),
-  area("area-team-invites", "team", "/team/invites", [
-    ["intro", ["main h1"]],
-    ["consent", ["[data-team-consent-box]", "main h1"]],
-  ]),
   area("area-teams-finder", "team", "/teams", [
     ["intro", ["main h1"]],
     ["filters", ["[data-finder-filters]", "main h1"]],
     ["apply", ["[data-finder-team]", "[data-finder-count]"]],
-    ["lft", ["[data-lft-panel]", '[data-finder-tab="lft"]']],
+    ["lft", ["[data-lft-quick-edit]", "[data-finder-filters]"]],
+  ]),
+  // invites now live in /teams, tab "Candidaturas e Convites" (after the finder so the finder is
+  // the area tutorial of /teams)
+  area("area-team-invites", "team", "/teams", [
+    ["intro", ['[data-finder-tab="applications"]', "main h1"]],
+    ["consent", ["[data-team-consent-box]", '[data-finder-tab="applications"]', "main h1"]],
   ]),
   area("area-team-recruit", "team", "/team/recruit", [
     ["listing", ["[data-listing-editor]", "main h1"]],
