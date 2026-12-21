@@ -166,7 +166,7 @@ export const TUTORIALS: TutorialDefinition[] = [
     ["intro", ["main h1"]],
     ["filters", ["[data-finder-filters]", "main h1"]],
     ["apply", ["[data-finder-team]", "[data-finder-count]"]],
-    ["lft", ["[data-lft-panel]"]],
+    ["lft", ["[data-lft-panel]", '[data-finder-tab="lft"]']],
   ]),
   area("area-team-recruit", "team", "/team/recruit", [
     ["listing", ["[data-listing-editor]", "main h1"]],

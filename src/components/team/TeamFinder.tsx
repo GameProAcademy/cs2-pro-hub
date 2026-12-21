@@ -485,7 +485,7 @@ function MyApplicationsList() {
 
 export function TeamFinder({ inTeam }: { inTeam: boolean }) {
   const t = useT();
-  const [tab, setTab] = useState<"teams" | "applications">("teams");
+  const [tab, setTab] = useState<"teams" | "applications" | "lft">("teams");
   const [f, setF] = useState<FinderFilters>(DEFAULT_FILTERS);
   // the dialog's draft: survives closing/reopening, reaches `f` only on "Aplicar filtros"
   const [draft, setDraft] = useState<FinderFilters>(DEFAULT_FILTERS);
@@ -519,6 +519,7 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
         <div role="tablist" className="flex flex-wrap">
           {tabBtn("teams", "team.finder.tabTeams")}
           {tabBtn("applications", "team.finder.tabApplications")}
+          {tabBtn("lft", "team.lft.panelTitle")}
         </div>
         <Link
           to="/team/activate"
@@ -527,66 +528,69 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
           + {t("team.finder.createTeam")}
         </Link>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0 space-y-4">
-          {tab === "teams" ? (
-            <>
-              <FinderFilterBar
-                applied={f}
-                onApply={setF}
-                draft={draft}
-                setDraft={setDraft}
-                open={filtersOpen}
-                setOpen={setFiltersOpen}
-                search={search}
-                setSearch={setSearch}
-              />
-              <p className="text-sm font-semibold text-muted-foreground" data-finder-count>
-                {shown.length} {t("team.finder.shown")}
+      <div className="min-w-0 space-y-4">
+        {tab === "teams" ? (
+          <>
+            <FinderFilterBar
+              applied={f}
+              onApply={setF}
+              draft={draft}
+              setDraft={setDraft}
+              open={filtersOpen}
+              setOpen={setFiltersOpen}
+              search={search}
+              setSearch={setSearch}
+            />
+            <p className="text-sm font-semibold text-muted-foreground" data-finder-count>
+              {shown.length} {t("team.finder.shown")}
+            </p>
+            {teams.isLoading ? (
+              <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
+            ) : shown.length === 0 ? (
+              <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+                {t("team.finder.empty")}
               </p>
-              {teams.isLoading ? (
-                <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
-              ) : shown.length === 0 ? (
-                <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-                  {t("team.finder.empty")}
-                </p>
-              ) : (
-                <ul className="grid gap-3 2xl:grid-cols-2" data-finder-list>
-                  {shown.map((team) => (
-                    <TeamCard
-                      key={team.slug}
-                      team={team}
-                      canApply={!inTeam}
-                      onApply={() => setApplyTo(team)}
-                    />
-                  ))}
-                </ul>
-              )}
-              {inTeam ? (
-                <p className="text-sm text-muted-foreground">{t("team.finder.inTeamHint")}</p>
-              ) : null}
-            </>
-          ) : (
-            <MyApplications />
-          )}
-        </div>
-        <aside
-          className="space-y-3 rounded-xl border border-border bg-card p-4 lg:self-start"
-          data-lft-panel
-        >
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-foreground">
-            <GraduationCap className="size-5 text-primary" aria-hidden />
-            {t("team.lft.panelTitle")}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t("team.lft.panelBody")}</p>
-          <LftEditor compact />
-          <Link to="/profile" className="text-sm font-semibold text-primary">
-            {t("team.lft.editFull")}
-          </Link>
-        </aside>
+            ) : (
+              <ul className="grid gap-3 2xl:grid-cols-2" data-finder-list>
+                {shown.map((team) => (
+                  <TeamCard
+                    key={team.slug}
+                    team={team}
+                    canApply={!inTeam}
+                    onApply={() => setApplyTo(team)}
+                  />
+                ))}
+              </ul>
+            )}
+            {inTeam ? (
+              <p className="text-sm text-muted-foreground">{t("team.finder.inTeamHint")}</p>
+            ) : null}
+          </>
+        ) : tab === "applications" ? (
+          <MyApplications />
+        ) : (
+          <LftPanel />
+        )}
       </div>
       {applyTo ? <ApplyDialog team={applyTo} onClose={() => setApplyTo(null)} /> : null}
     </div>
+  );
+}
+
+/** "Procurando time (LFT)" — the full LFT editor, as a tab of /teams (moved off /profile). */
+function LftPanel() {
+  const t = useT();
+  return (
+    <section className="rounded-xl border border-border bg-card p-5" data-lft-panel>
+      <h2 className="flex items-center gap-2 font-display text-lg font-semibold uppercase tracking-wide text-foreground">
+        <GraduationCap className="size-5 text-primary" aria-hidden />
+        {t("team.lft.panelTitle")}
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("team.lft.panelBody")}</p>
+      <div className="mt-4">
+        <LftEditor />
+      </div>
+    </section>
   );
 }
 
