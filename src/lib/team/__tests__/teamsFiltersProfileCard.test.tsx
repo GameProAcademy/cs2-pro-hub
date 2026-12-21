@@ -50,8 +50,7 @@ vi.mock("@/lib/team/teamManage.functions", () => ({ setMyTeamPreferences: vi.fn(
 vi.mock("@/components/team/LftEditor", () => ({ LftEditor: () => <div data-lft-editor /> }));
 
 const { FinderFilterBar, FilterForm } = await import("@/components/team/FinderFilterPanel");
-const { ProfileTeamCard, ProfileLftCard, MY_TEAM_KEY } =
-  await import("@/components/team/ProfileTeamCard");
+const { ProfileTeamCard, MY_TEAM_KEY } = await import("@/components/team/ProfileTeamCard");
 
 const LOCALES: Locale[] = ["pt-BR", "pt-PT", "en", "es", "fr"];
 const tr = (l: Locale, k: string) => (dictionaries[l] as Record<string, string>)[k];
@@ -275,12 +274,15 @@ describe("/profile — Meu time card", () => {
     expect(h.match(/<a /g)!.length).toBe(2);
   });
 
-  it("the LFT editor stays on the profile, in its own card, only without a team", () => {
-    expect(html(<ProfileLftCard />, { team: null })).toMatch(
-      /data-profile-lft[\s\S]*data-lft-editor/,
+  it("the LFT card left /profile and is a tab of /teams, next to the other two", () => {
+    expect(read("src/routes/_authenticated/profile.tsx")).not.toMatch(/Lft|data-profile-lft/);
+    const finder = read("src/components/team/TeamFinder.tsx");
+    expect(finder).toMatch(
+      /tabBtn\("teams"[\s\S]*tabBtn\("applications"[\s\S]*tabBtn\("lft", "team\.lft\.panelTitle"\)/,
     );
-    expect(html(<ProfileLftCard />, { team: { name: "X" } })).toBe("");
-    expect(read("src/routes/_authenticated/profile.tsx")).toContain("<ProfileLftCard />");
+    expect(finder).toMatch(/: \(\s*<LftPanel \/>/);
+    expect(finder).toMatch(/data-lft-panel[\s\S]*<LftEditor \/>/);
+    expect(finder).not.toContain("<aside");
   });
 
   it("with a team: name, tag, public flag, open team and settings", () => {

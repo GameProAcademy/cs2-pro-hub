@@ -2,13 +2,12 @@
  * CS2 PRO TIMES — "Meu time" on /profile. The official association comes from team_members via
  * getMyTeam() (never from the free-text field); the player chooses whether it shows on his public
  * profile. Without a team the card is compact (find a team / create one); the LFT editor lives in
- * its own card (ProfileLftCard) so it never stretches this one.
+ * the "Procurando time (LFT)" tab of /teams.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { GraduationCap, Search, Shield, ShieldPlus } from "lucide-react";
+import { Search, Shield, ShieldPlus } from "lucide-react";
 
-import { LftEditor } from "@/components/team/LftEditor";
 import { useT, type TranslationKey } from "@/i18n";
 import { getMyTeam } from "@/lib/team/teamCore.functions";
 import { setMyTeamPreferences } from "@/lib/team/teamManage.functions";
@@ -131,20 +130,3 @@ export function ProfileTeamCard() {
 }
 
 /** "Procurando time (LFT)" — its own card on /profile, only for players without a team. */
-export function ProfileLftCard() {
-  const t = useT();
-  const team = useQuery({ queryKey: MY_TEAM_KEY, queryFn: () => getMyTeam() });
-  if (team.isLoading || team.isError || team.data) return null;
-  return (
-    <section className="rounded-xl border border-border bg-card p-5" data-profile-lft>
-      <h2 className="flex items-center gap-2 font-display text-lg font-semibold uppercase tracking-wide text-foreground">
-        <GraduationCap className="size-5 text-primary" aria-hidden />
-        {t("team.lft.panelTitle")}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("team.lft.panelBody")}</p>
-      <div className="mt-4">
-        <LftEditor />
-      </div>
-    </section>
-  );
-}
