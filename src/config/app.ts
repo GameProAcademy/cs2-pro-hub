@@ -15,7 +15,7 @@ export const DEMO_DATA = false;
 
 export const APP_NAME = "CS2 INSIGHTS";
 export const APP_FULL_NAME = "CS2 INSIGHTS";
-export const APP_TAGLINE = "Análise de performance e treinamento para Counter-Strike 2";
+export const APP_TAGLINE = "Análise de performance, dados e métricas para Counter-Strike 2";
 
 /**
  * H.1-M controlled Preview-only escape hatch.

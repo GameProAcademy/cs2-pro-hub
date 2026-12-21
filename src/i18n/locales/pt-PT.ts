@@ -93,7 +93,7 @@ export const ptPT: Dictionary = {
   ...scorePtPT,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 INSIGHTS",
-  "brand.tagline": "Análise de desempenho e treino para Counter-Strike 2",
+  "brand.tagline": "Análise de desempenho, dados e métricas para Counter-Strike 2",
 
   "nav.mainLabel": "Navegação principal",
   "nav.quickLabel": "Navegação rápida",
