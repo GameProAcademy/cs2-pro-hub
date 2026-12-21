@@ -19,6 +19,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActiveAccount } from "@/lib/security/requireActiveAccount";
+import { assertInsightsAccess } from "@/lib/security/requireInsightsAccess";
 import type { Database } from "@/integrations/supabase/types";
 import {
   buildCoachFacts,
@@ -362,6 +363,8 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
     const input = validateCoachInput(data);
     if (!input.ok) return { ok: false, error: input.error };
     const db = context.supabase;
+    // GamePro paywall: in mode 'gamepro' the AI Coach needs the Pass (no-op in mode 'open').
+    await assertInsightsAccess(db);
 
     let stage = "player";
     /** coach-identity-v1 the fresh reply was generated with (null = default Coach). */

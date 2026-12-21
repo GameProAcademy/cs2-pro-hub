@@ -93,6 +93,10 @@ export const fr: Dictionary = {
   ...scoreFr,
   "brand.descriptor": "AI Coach",
   "brand.ariaLabel": "CS2 INSIGHTS",
+  "pass.requiredTitle": "Accès avec le Pass GamePro",
+  "pass.requiredBody":
+    "CS2 INSIGHTS fait partie du Pass GamePro. Abonnez-vous pour débloquer les analyses, le traitement des démos et l’AI Coach. Votre compte, votre profil et le support restent disponibles.",
+  "pass.subscribe": "S’abonner au Pass",
   "brand.tagline": "Analyse de performance, données et métriques pour Counter-Strike 2",
 
   "nav.mainLabel": "Navigation principale",
