@@ -375,6 +375,7 @@ export const teamPtBR = {
   "team.lft.panelBody":
     "Deixe os times encontrarem você. Só aparece quem tem o perfil público ligado.",
   "team.lft.editFull": "Editar perfil LFT completo",
+  "team.lft.editProfile": "Editar perfil LFT",
   "team.lft.needPublic": "Para aparecer na busca, ative seu perfil público.",
   "team.lft.status.looking": "Procurando time",
   "team.lft.status.open_to_offers": "Aberto a propostas",

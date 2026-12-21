@@ -5,7 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Crown, GraduationCap, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CountryFlag } from "@/components/common/CountryFlag";
 import { DayChips, PeriodChips, RoleChips, toggle } from "@/components/team/FinderChips";
@@ -14,6 +14,7 @@ import { LanguageName } from "@/components/team/LanguageName";
 import { TeamBannerArt } from "@/components/team/TeamBannerArt";
 import { FinderFilterBar } from "@/components/team/FinderFilterPanel";
 import { LftEditor } from "@/components/team/LftEditor";
+import { LftQuickControls } from "@/components/team/LftQuickControls";
 import {
   Dialog,
   DialogContent,
@@ -483,9 +484,21 @@ function MyApplicationsList() {
   );
 }
 
-export function TeamFinder({ inTeam }: { inTeam: boolean }) {
+export type FinderTab = "teams" | "applications" | "lft";
+
+export function TeamFinder({
+  inTeam,
+  initialTab,
+}: {
+  inTeam: boolean;
+  initialTab?: FinderTab | undefined;
+}) {
   const t = useT();
-  const [tab, setTab] = useState<"teams" | "applications" | "lft">("teams");
+  const [tab, setTab] = useState<FinderTab>(initialTab ?? "teams");
+  // /teams?tab=lft (the "Editar perfil LFT" button on /team) opens the LFT tab
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const [f, setF] = useState<FinderFilters>(DEFAULT_FILTERS);
   // the dialog's draft: survives closing/reopening, reaches `f` only on "Aplicar filtros"
   const [draft, setDraft] = useState<FinderFilters>(DEFAULT_FILTERS);
@@ -540,6 +553,7 @@ export function TeamFinder({ inTeam }: { inTeam: boolean }) {
               setOpen={setFiltersOpen}
               search={search}
               setSearch={setSearch}
+              extra={<LftQuickControls onEdit={() => setTab("lft")} />}
             />
             <p className="text-sm font-semibold text-muted-foreground" data-finder-count>
               {shown.length} {t("team.finder.shown")}

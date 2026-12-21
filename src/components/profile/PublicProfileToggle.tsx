@@ -5,6 +5,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { setLftLookingAfterPublicOn } from "@/components/team/lftAutoLooking";
 import { Switch } from "@/components/ui/switch";
 import { useT } from "@/i18n";
 import {
@@ -27,9 +28,13 @@ export function usePublicProfileSetting() {
     onSuccess: (next: PublicProfileSettings) => {
       qc.setQueryData(PUBLIC_PROFILE_SETTINGS_KEY, next);
       if (next.publicId) void qc.invalidateQueries({ queryKey: ["public-profile", next.publicId] });
-      // the LFT listing depends on the public profile
-      void qc.invalidateQueries({ queryKey: ["team", "my-lft"] });
-      void qc.invalidateQueries({ queryKey: ["team", "finder"] });
+      // the LFT listing depends on the public profile; turning it on also selects
+      // "Procurando time", whatever status was selected before (owner decision, 21/12/2026)
+      if (next.isPublic) void setLftLookingAfterPublicOn(qc);
+      else {
+        void qc.invalidateQueries({ queryKey: ["team", "my-lft"] });
+        void qc.invalidateQueries({ queryKey: ["team", "finder"] });
+      }
     },
   });
   const isPublic = m.isPending ? m.variables === true : q.data?.isPublic === true;

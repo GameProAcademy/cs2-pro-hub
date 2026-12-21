@@ -384,6 +384,7 @@ export const teamFr = {
   "team.lft.panelBody":
     "Laissez les équipes vous trouver. Seuls les joueurs au profil public apparaissent.",
   "team.lft.editFull": "Modifier le profil LFT complet",
+  "team.lft.editProfile": "Modifier le profil LFT",
   "team.lft.needPublic": "Pour apparaître dans la recherche, activez votre profil public.",
   "team.lft.status.looking": "Cherche une équipe",
   "team.lft.status.open_to_offers": "Ouvert aux offres",

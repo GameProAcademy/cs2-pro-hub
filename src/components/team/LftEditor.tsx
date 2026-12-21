@@ -1,6 +1,6 @@
 /**
- * CS2 PRO TIMES — the player's LFT ("procurando time") profile. Used in the Finder side panel and
- * on /profile. Being listed requires the individual public profile (checked again in the RPC).
+ * CS2 PRO TIMES — the player's LFT ("procurando time") profile, in the "Procurando time (LFT)"
+ * tab of /teams. Being listed requires the individual public profile (checked again in the RPC).
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -23,27 +23,12 @@ import {
   type FinderRole,
   type LftProfile,
 } from "@/lib/team/teamFinder.functions";
+import { EMPTY_LFT, MY_LFT_KEY } from "@/components/team/lftAutoLooking";
 import { cn } from "@/lib/utils";
 
-export const MY_LFT_KEY = ["team", "my-lft"] as const;
+export { MY_LFT_KEY };
 
-const EMPTY: LftProfile = {
-  status: "unavailable",
-  title: "",
-  bio: "",
-  primaryRole: null,
-  secondaryRoles: [],
-  maps: [],
-  languages: [],
-  region: null,
-  country: null,
-  days: [],
-  periods: [],
-  goal: null,
-  experience: "",
-  wantsStarter: true,
-  wantsSubstitute: false,
-};
+const EMPTY = EMPTY_LFT;
 
 const field =
   "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50";
