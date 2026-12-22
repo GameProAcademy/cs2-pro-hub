@@ -2,8 +2,8 @@
  * CS2 PRO TIMES — Assistente Técnico (ex-Team Coach, T13; Missão 3 1.4). Members of an active team ask questions about THEIR team.
  * Isolated module: own prompt (`team-coach-v1`), own context (team aggregates, findings, open
  * actions, playbook titles — never a member's private raw history), own hourly limit per team.
- * Reuses the OpenRouter call of the AI Coach provider WITHOUT fallback (AI_FALLBACK_PROVIDER forced
- * to "none" for this call) and without touching the individual coach prompt or context.
+ * Uses the same provider chain as the player AI Coach (coachProvider.server.ts), without touching
+ * the individual coach prompt or context.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
