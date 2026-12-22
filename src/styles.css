@@ -715,3 +715,28 @@
     animation: none;
   }
 }
+
+/*
+ * Profile Experience 2.0: the save bar follows the page while there is something to save. The
+ * setup dock, the Coach button and the install invite are fixed at the same place, above it, and
+ * covered "Salvar"/"Descartar" (seen in production with a new account, 2026-12-22). They give way
+ * until the player saves or discards.
+ */
+body:has([data-save-bar-floating]) :is([data-setup-dock], [data-coach-fab], [data-pwa-invite]) {
+  display: none;
+}
+/* The setup dock is fixed over the end of the page: leave room to scroll past it. */
+body:has([data-setup-dock]) .vglx-page {
+  padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 374px) {
+  /* The dock wraps to two rows here. */
+  body:has([data-setup-dock]) .vglx-page {
+    padding-bottom: calc(14rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) {
+  body:has([data-setup-dock]) .vglx-page {
+    padding-bottom: 8rem;
+  }
+}
