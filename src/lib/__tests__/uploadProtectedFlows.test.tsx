@@ -112,10 +112,13 @@ export const AUTHORIZED_CHANGES: Record<string, string> = {
  *   pipeline-identity.functions.ts adds `group` (side in the player's first round, from
  *   round_players under the owner's RLS) to each participant. Same server actions, same radio
  *   contract (index in the DOM, key in state), no protected message changed.
+ * - 2026-12-21, owner authorization: pipeline.functions.ts filters `user_id` in listMyDemoJobs and
+ *   getDemoJobStatus, so an admin account no longer sees the demos of every account in /upload.
+ *   Two query filters and a comment; no modal, nickname step, processing step or message changed.
  */
 export const AUTHORIZED_FILE_CHANGES: Record<string, string> = {
   "src/components/pipeline/DemoIngestPanel.tsx": "2026-12-17",
-  "src/lib/pipeline.functions.ts": "2026-12-17",
+  "src/lib/pipeline.functions.ts": "2026-12-21",
   "src/components/pipeline/DemoPlayerIdentity.tsx": "2026-12-18",
   "src/lib/pipeline-identity.functions.ts": "2026-12-18",
 };

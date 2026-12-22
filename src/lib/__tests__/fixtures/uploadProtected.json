@@ -19,7 +19,7 @@
     "src/lib/pipeline/processingProgress.ts": "2e475e639259ff8c8715a99fe1044c4069108953",
     "src/lib/pipeline/identityRecovery.ts": "173c91bbe0cc8bb781d6bdf3682cd76b4ef9f5c1",
     "src/lib/pipeline/errors.ts": "64bf1fbbd6edc936bd9ec7aa5e5cf27468b81f58",
-    "src/lib/pipeline.functions.ts": "25a8a7811429d2ee23cd129c29fbb467b990fd6a",
+    "src/lib/pipeline.functions.ts": "504cf4c2824c7e64c61ed97dc661bcb0ad627f59",
     "src/lib/pipeline-identity.functions.ts": "93768ae9f8968785ee6c4ca61226f08a40f533b7",
     "src/i18n/locales/demoFlow/pt-BR.ts": "9c76d437b4b00ad1dff31a1d1496d1a65f73ed09",
     "src/i18n/locales/guidance/pt-BR.ts": "ff41e43725b4995f3a21b5c7589bd0ac2f01a350",

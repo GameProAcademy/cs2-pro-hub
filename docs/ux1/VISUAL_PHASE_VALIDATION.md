@@ -133,3 +133,11 @@ colunas, com o nome dos times em cima quando a demo tiver; sem nome, só as duas
 - Mesmas ações no servidor, mesmo contrato do rádio (índice no DOM, chave no estado). `keys` e `ssr` do fixture
   sem diferença.
 - Comando: `UPDATE_UPLOAD_PROTECTION=1 npx vitest run src/lib/__tests__/uploadProtectedFlows.test.tsx`.
+
+## 2026-12-21 — proteção do upload atualizada (autorização do dono)
+
+Contas administradoras viam em `/upload` as demos de todas as contas: a RLS `demo_jobs_select_own` libera tudo para
+staff e a consulta não filtrava o dono.
+
+- Hash alterado: só `src/lib/pipeline.functions.ts` (`.eq("user_id", context.userId)` em `listMyDemoJobs` e
+  `getDemoJobStatus`). Modal, identificação do nick, etapas e textos iguais: `keys` e `ssr` do fixture sem diferença.

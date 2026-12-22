@@ -438,6 +438,7 @@ export const getDemoJobStatus = createServerFn({ method: "POST" })
       .from("demo_jobs")
       .select(JOB_COLUMNS)
       .eq("id", data.jobId)
+      .eq("user_id", context.userId)
       .maybeSingle();
     if (rowError) throw new Error("DEMO_JOB_QUERY_FAILED");
     if (!row) return null;
@@ -466,13 +467,17 @@ export const getDemoJobStatus = createServerFn({ method: "POST" })
     );
   });
 
-/** Player's own processing history. RLS scopes it to the signed-in user. */
+/**
+ * Player's own processing history. The owner filter is explicit: RLS lets staff read every
+ * account's jobs, so without it an admin saw other accounts' demos as their own (2026-12-21).
+ */
 export const listMyDemoJobs = createServerFn({ method: "GET" })
   .middleware([requireUploadAccess])
   .handler(async ({ context }): Promise<DemoJobView[]> => {
     const { data, error: jobsError } = await context.supabase
       .from("demo_jobs")
       .select(JOB_COLUMNS)
+      .eq("user_id", context.userId)
       .order("queued_at", { ascending: false })
       .limit(25);
     if (jobsError) throw new Error("DEMO_HISTORY_QUERY_FAILED");
