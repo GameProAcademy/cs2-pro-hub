@@ -4,7 +4,7 @@
 > da fase ativa. Protocolo: `docs/checkpoints/README.md`. Este arquivo não é verdade
 > absoluta: confira o estado real do GitHub (seção 24) e corrija-o se divergir.
 
-Atualizado em: 2026-12-18 04:20 (America/Sao_Paulo) — migração para a stack nova concluída (W7) e W8 aprovada pelo dono
+Atualizado em: 2026-12-22 02:00 (America/Sao_Paulo) — Claude é a IA principal do Coach; antes: migração concluída (W7) e W8 aprovada
 
 Estados usados: CONFIRMADO · IMPLEMENTADO, NÃO VALIDADO · VALIDADO EM TESTE · VALIDADO EM
 PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro de uma data passada, não o estado atual).
@@ -26,6 +26,8 @@ PRODUÇÃO · PENDENTE · BLOQUEADO · NÃO APLICÁVEL · HISTÓRICO (registro d
 | **Próxima ação exata**             | Nenhuma ação de migração pendente; seguir com pedidos novos do dono                                                                                                                                                                             |
 | Ações que NÃO devem ser repetidas  | Corte W7, re-pin R5.8.35 (migration `20261218040000`), rotação dos segredos `PARSER_ATTESTATION_*`, remoção dos 26 segredos e despublicação do Lovable, remoção dos domínios no Lovable, merges #697–#705. Não reverter o Lovable como fallback |
 | Ações manuais necessárias          | Nenhuma                                                                                                                                                                                                                                         |
+
+**IA do Coach (22/12/2026):** Claude como principal, em produção e validado com perguntas reais e ensaio de fallback (#739). Histórico de `/upload` só com as demos da própria conta (#740). Fontes sem termos técnicos, Worker ao lado do banco (`placement` us-east-1) e tempo por etapa no log: PR `feat/coach-plain-sources-latency`. O dono precisa acompanhar o crédito na Claude Console: sem crédito, o OpenRouter assume sozinho.
 
 Migração CS2 PRO, estado em 17/12/2026 (01:00 UTC): W1 aprovada; W2 validada; W3 em teste real com o dono (**não aprovada**): uploads de 107/204 MB chegaram ao R2; processamento destravado por #674 (header da trava nas chamadas H3E91), commit esperado do parser e revisão fixada em staging (`git:cccdacc…`; atualizar Railway + Worker quando o parser mudar); 385,6 MB travava na parte 28 sem erro → #675 (prazos e retry); cards com data de conclusão → #676. W6: #672 comprovado; #677 + agendador `cs2-demo-pipeline-staging` no `cs2pro` (HTTP 200 por minuto); segredo do agendador rotacionado no `cs2pro`. **Gates W7 novos**: recriar as 11 tarefas do `cron.job` do Lovable no `cs2pro`, remover `private.staging_gate_scheduler`, segredos `PARSER_ATTESTATION_*` no Worker de produção. **Próxima ação**: dono repete o upload >350 MB (e pode usar "Tentar novamente" nos cards de 107/204 MB). Detalhes: `docs/infrastructure/CS2PRO_MIGRATION.md` (seções W3 e W6).
 
@@ -58,7 +60,7 @@ sustenta. Prompt: Prompt Mestre 4 atualizado em 2026-11-17 (o adendo prevalece).
 - nenhum prompt ao agente Lovable;
 - nenhum reprocessamento em massa;
 - nada de Tutor LMS;
-- Coach continua em OpenRouter `openai/gpt-oss-20b`, sem fallback.
+- Coach (22/12/2026): **Anthropic `claude-haiku-5-5` é a IA principal**, OpenRouter `openai/gpt-oss-20b` é o único fallback, OpenAI desligada; provado em produção (`docs/ai/AI_MULTIPROVIDER_ARCHITECTURE.md`, "Activation record"). HISTÓRICO: OpenRouter sem fallback.
 
 Missões concluídas: fundação; protocolo de continuidade (#260, #261); metodologia (2026-11-11); mapeamento 4.2 (#263);
 PM1 (#264–#277); PM6 (#278–#290); PM2 (#291–#308); PM3 (#309–#318); PM4 (#319–#325); PM5 (#326–#342).

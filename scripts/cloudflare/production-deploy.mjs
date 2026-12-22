@@ -40,6 +40,12 @@ export const AI_VARS = {
   AI_FALLBACK_PROVIDERS: "openrouter",
   AI_OPENAI_ENABLED: "false",
 };
+/**
+ * Runs the Worker next to the database (Supabase cs2pro, us-east-1). By default it runs next to
+ * the player: from Brazil each query crossed the continent, and an AI Coach question spent
+ * 9-11 s reading data (measured 2026-12-22). Static assets are still served near the player.
+ */
+export const PLACEMENT = { region: "aws:us-east-1" };
 export const FORBIDDEN_VARS = ["STAGING_GATE", "STAGING_ACCESS_TOKEN_SHA256"];
 /** Production entry that publishes the R2 bindings for the app (see production-entry.mjs). */
 export const PRODUCTION_ENTRY = "production-entry.mjs";
@@ -82,6 +88,7 @@ export function patchProductionConfig(cfg) {
     logs: { enabled: true, invocation_logs: false, head_sampling_rate: 1 },
     traces: { enabled: false },
   };
+  out.placement = { ...PLACEMENT };
   delete out.logpush;
   delete out.tail_consumers;
   out.r2_buckets = PRODUCTION_R2_BUCKETS.map((b) => ({ ...b }));
