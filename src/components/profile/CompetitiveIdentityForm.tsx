@@ -321,16 +321,19 @@ function SaveBar({ state }: { state: ProfileDraftState }) {
   const t = useT();
   const { dirty, saving, failed, saved, countrySuggested } = state;
   const status = saving ? "saving" : failed ? "error" : dirty ? "dirty" : "clean";
+  // Follows the page only while there is something to save; styles.css then hides the other
+  // fixed elements that would cover the buttons.
+  const floating = status !== "clean" || countrySuggested;
   return (
     <div
       className={cn(
         "flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4",
-        // Follows the page only while there is something to save.
-        status === "clean" && !countrySuggested
-          ? "border-border bg-card/40"
-          : "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 border-border-strong bg-elevated shadow-[var(--shadow-card)] lg:bottom-4",
+        floating
+          ? "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 border-border-strong bg-elevated shadow-[var(--shadow-card)] lg:bottom-4"
+          : "border-border bg-card/40",
       )}
       data-save-bar={status}
+      {...(floating ? { "data-save-bar-floating": "" } : {})}
     >
       <p
         role={failed && !saving ? "alert" : "status"}
@@ -362,7 +365,7 @@ function SaveBar({ state }: { state: ProfileDraftState }) {
                     : t("pf2.form.clean")}
         </span>
       </p>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex flex-wrap gap-2 sm:shrink-0">
         {dirty ? (
           <Button
             type="button"
