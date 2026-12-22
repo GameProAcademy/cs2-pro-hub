@@ -2,8 +2,8 @@
  * CS2 PRO TIMES — Assistente Técnico (ex-Team Coach, T13; Missão 3 1.4). Members of an active team ask questions about THEIR team.
  * Isolated module: own prompt (`team-coach-v1`), own context (team aggregates, findings, open
  * actions, playbook titles — never a member's private raw history), own hourly limit per team.
- * Reuses the OpenRouter call of the AI Coach provider WITHOUT fallback (AI_FALLBACK_PROVIDER forced
- * to "none" for this call) and without touching the individual coach prompt or context.
+ * Uses the same provider chain as the player AI Coach (coachProvider.server.ts), without touching
+ * the individual coach prompt or context.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -156,7 +156,8 @@ export const askTeamAssistant = createServerFn({ method: "POST" })
       const history = ((past.data ?? []) as Array<{ role: "user" | "assistant"; content: string }>)
         .reverse()
         .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-      const { completeCoach } = await import("@/lib/coach/coachProvider.server");
+      const { completeCoach, sharedCoachCircuit } =
+        await import("@/lib/coach/coachProvider.server");
       const out = await completeCoach(
         [
           { role: "system", content: `${teamCoachSystemPrompt(data.locale)}\n\n${ctx}` },
@@ -164,12 +165,12 @@ export const askTeamAssistant = createServerFn({ method: "POST" })
           { role: "user", content: data.question },
         ],
         {
-          maxTokens: 900,
-          // OpenRouter only for the team assistant: never fall back to another provider.
-          env: {
-            ...(process.env as Record<string, string | undefined>),
-            AI_FALLBACK_PROVIDER: "none",
-          },
+          // Hidden reasoning shares this budget (Claude Haiku 5.5 thinks by default): 900 could
+          // end before any text. The stored answer is still capped below.
+          maxTokens: 2500,
+          correlationId: data.requestId,
+          // Same chain as the player Coach (owner decision 2026-12-21): Anthropic → OpenRouter.
+          circuit: sharedCoachCircuit,
         },
       );
       const answer = (out.content ?? "").trim().slice(0, 6000);

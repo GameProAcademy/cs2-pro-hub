@@ -22,10 +22,12 @@ from pathlib import Path
 ALLOWED_KEYS = {
     "provider", "model", "ok", "code", "status", "latencyMs", "transport",
     "promptTokens", "completionTokens", "reasoningTokens", "costUsd",
+    "cacheReadTokens", "cacheWriteTokens", "correlationId", "retry",
     "stage", "attempts",
 }
 
 SECRET_PATTERNS = {
+    "anthropic_key": re.compile(r"sk-ant-[A-Za-z0-9_-]{8,}"),
     "openrouter_key": re.compile(r"sk-or-[A-Za-z0-9_-]{8,}"),
     "openai_key": re.compile(r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}"),
     "bearer_header": re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{12,}", re.I),

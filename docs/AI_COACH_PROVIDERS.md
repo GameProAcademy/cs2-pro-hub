@@ -1,7 +1,7 @@
 # AI Coach — providers, configuration and operations
 
-> **2026-12-10:** the provider chain is now OpenRouter → Anthropic (Claude Haiku 5.5) → OpenAI, configured
-> only by env. Current reference: `docs/ai/AI_MULTIPROVIDER_ARCHITECTURE.md`. This file keeps the history.
+> **HISTORY.** Since 2026-12-21 production is Anthropic (Claude Haiku 5.5) → OpenRouter, OpenAI off.
+> Current reference: `docs/ai/AI_MULTIPROVIDER_ARCHITECTURE.md`. This file keeps the history.
 
 The AI Coach (`/coach` and the floating drawer) answers from the signed-in player's own
 official data. This document covers who generates the text and how to operate it.

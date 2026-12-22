@@ -32,6 +32,13 @@ describe("W7 — production deploy", () => {
     expect(out.workers_dev).toBe(false);
     expect(out.preview_urls).toBe(false);
     expect(out.keep_vars).toBe(true);
+    // AI Coach order: Claude first, OpenRouter as the only fallback, OpenAI off; never a key here.
+    expect(out.vars).toEqual({
+      A: "1",
+      AI_PRIMARY_PROVIDER: "anthropic",
+      AI_FALLBACK_PROVIDERS: "openrouter",
+      AI_OPENAI_ENABLED: "false",
+    });
     expect(out.routes).toEqual([
       { pattern: "gamepro.network", custom_domain: true },
       { pattern: "www.gamepro.network", custom_domain: true },

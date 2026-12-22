@@ -123,7 +123,7 @@ export const privacyPtPT: LegalDoc = {
     {
       h: "14. Processamento por provedores de inteligência artificial",
       p: [
-        "As respostas são geradas por um modelo de linguagem acessado por meio da OpenRouter, que encaminha o pedido a provedores de inferência. Enviamos a pergunta e o resumo de métricas necessário para a resposta; não enviamos o seu e-mail, a sua palavra-passe nem identificadores da sua conta.",
+        "As respostas são geradas por um modelo de linguagem da Anthropic (Claude). Se a Anthropic estiver indisponível, o pedido é atendido por um modelo acessado por meio da OpenRouter, que o encaminha a provedores de inferência. Enviamos a pergunta e o resumo de métricas necessário para a resposta; não enviamos o seu e-mail, a sua palavra-passe nem identificadores da sua conta.",
         "As respostas podem conter erros e devem ser lidas como sugestões de treino. Não tomamos decisões automatizadas que produzam efeitos jurídicos sobre si com base nessas respostas.",
       ],
     },
@@ -134,7 +134,8 @@ export const privacyPtPT: LegalDoc = {
         "• Lovable Cloud: hospedagem da aplicação, banco de dados, autenticação e armazenamento de ficheiros;",
         "• Cloudflare: rede de entrega e execução da aplicação;",
         "• Railway: serviço dedicado de leitura das demos;",
-        "• OpenRouter: acesso aos modelos de linguagem do AI Coach;",
+        "• Anthropic: modelo de linguagem principal do AI Coach (Claude);",
+        "• OpenRouter: acesso ao modelo de linguagem alternativo do AI Coach;",
         "• Hostinger: envio de e-mails transacionais (confirmações e avisos);",
         "• Sender.net: envio de e-mails de novidades, apenas para quem consentiu.",
       ],

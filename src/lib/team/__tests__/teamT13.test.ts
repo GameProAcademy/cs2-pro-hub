@@ -29,9 +29,9 @@ describe("Times T13 — Team Coach", () => {
     expect(ctx).toContain("Retake B com 2 flashes");
     expect(ctx).not.toMatch(/steam|email|user_id/i);
   });
-  it("isolated from the individual coach and never falls back to another provider", () => {
+  it("isolated from the individual coach; same provider chain (owner decision 2026-12-21)", () => {
     expect(FNS).not.toMatch(/coachPersona|coachContext|buildCoachContext|coachSections/);
-    expect(FNS).toContain('AI_FALLBACK_PROVIDER: "none"');
+    expect(FNS).not.toMatch(/AI_FALLBACK_PROVIDER|AI_PRIMARY_PROVIDER/);
     expect(FNS).toContain("team_assistant_begin");
     expect(FNS).toContain("team_assistant_finish");
   });

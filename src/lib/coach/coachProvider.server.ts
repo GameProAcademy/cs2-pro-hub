@@ -3,11 +3,12 @@
  * Coach itself (prompts, context, guards) is provider-agnostic. Full guide and activation
  * procedure: docs/ai/AI_MULTIPROVIDER_ARCHITECTURE.md.
  *
- * Chain (default): OpenRouter → Anthropic (Claude Haiku 5.5) → OpenAI.
+ * PRODUCTION chain (owner decision 2026-12-21, set by scripts/cloudflare/production-deploy.mjs):
+ *   Anthropic (Claude Haiku 5.5) → OpenRouter → controlled error. OpenAI is not in it.
+ * Chain without any env: OpenRouter → Anthropic → OpenAI (each fallback only with its key).
  *   AI_PRIMARY_PROVIDER     "openrouter" (default) | "anthropic" | "openai"
  *   AI_FALLBACK_PROVIDERS   ordered list, default "anthropic,openai"; "none" = no fallback
  *   AI_FALLBACK_PROVIDER    legacy single fallback; "none" always disables every fallback
- *                           (the team assistant passes "none": OpenRouter only)
  *   AI_ANTHROPIC_ENABLED    default on; the provider joins the chain only with ANTHROPIC_API_KEY
  *   AI_OPENAI_ENABLED       default OFF (owner decision 2026-10-29: no OpenAI balance); "true"
  *                           plus OPENAI_API_KEY enables it (or the legacy AI_FALLBACK_PROVIDER=openai)
@@ -32,6 +33,8 @@
  * Logs carry provider, model, status, code, latency and token/cost metadata only —
  * never message content, prompts or keys.
  */
+import { anthropicCostUsd } from "@/lib/coach/coachPricing";
+
 export type CoachProviderName = "openrouter" | "anthropic" | "openai";
 export const COACH_PROVIDERS: readonly CoachProviderName[] = ["openrouter", "anthropic", "openai"];
 
@@ -74,8 +77,11 @@ export interface CoachUsage {
   promptTokens: number | null;
   completionTokens: number | null;
   reasoningTokens: number | null;
-  /** Provider-reported cost in USD (OpenRouter `usage.cost`); null when not reported (prices are
-   *  never hard-coded here). */
+  /** Input tokens read from / written to the prompt cache (Anthropic; part of promptTokens). */
+  cacheReadTokens?: number | null;
+  cacheWriteTokens?: number | null;
+  /** USD: reported by the provider (OpenRouter `usage.cost`) or, for Anthropic, estimated from the
+   *  tokens and coachPricing.ts; null when neither is available. */
   costUsd: number | null;
 }
 
@@ -358,6 +364,11 @@ export function statusCode(status: number, errorText = ""): CoachProviderError {
     /no endpoints found|not a valid model|model[^.]{0,40}(not found|not available|unavailable|does not exist)/i.test(
       errorText,
     );
+  // Anthropic answers 400 (not 402) when the credit balance is empty or a spend limit of the
+  // organization / workspace is reached. The request is fine: the next provider must be tried.
+  const noBudget =
+    /credit balance is too low|API usage limits|spend(ing)? limit|billing_error/i.test(errorText);
+  if ((status === 400 || status === 429) && noBudget) return "COACH_PROVIDER_NO_CREDITS";
   if (status === 401) return "COACH_PROVIDER_AUTH_FAILED";
   if (status === 403) return "COACH_PROVIDER_FORBIDDEN";
   if (status === 402) return "COACH_PROVIDER_NO_CREDITS";
@@ -591,7 +602,12 @@ async function parseAnthropic(
     content?: Array<{ type?: unknown; text?: unknown }>;
     stop_reason?: unknown;
     model?: unknown;
-    usage?: { input_tokens?: unknown; output_tokens?: unknown };
+    usage?: {
+      input_tokens?: unknown;
+      output_tokens?: unknown;
+      cache_read_input_tokens?: unknown;
+      cache_creation_input_tokens?: unknown;
+    };
   };
   try {
     body = (await response.json()) as typeof body;
@@ -614,15 +630,31 @@ async function parseAnthropic(
     .join("")
     .trim();
   if (!content) throw new CoachProviderFailure("COACH_PROVIDER_EMPTY", response.status);
+  const model = typeof body.model === "string" && body.model ? body.model : cfg.model;
+  const input = finite(body.usage?.input_tokens);
+  const output = finite(body.usage?.output_tokens);
+  const cacheRead = finite(body.usage?.cache_read_input_tokens);
+  const cacheWrite = finite(body.usage?.cache_creation_input_tokens);
   return {
     content,
-    model: typeof body.model === "string" && body.model ? body.model : cfg.model,
+    model,
     upstream: null,
     usage: {
-      promptTokens: finite(body.usage?.input_tokens),
-      completionTokens: finite(body.usage?.output_tokens),
+      // `input_tokens` excludes cached tokens; the whole prompt is what the other providers report.
+      promptTokens: input === null ? null : input + (cacheRead ?? 0) + (cacheWrite ?? 0),
+      completionTokens: output,
       reasoningTokens: null,
-      costUsd: null,
+      cacheReadTokens: cacheRead,
+      cacheWriteTokens: cacheWrite,
+      costUsd:
+        input === null || output === null
+          ? null
+          : anthropicCostUsd(model, {
+              input,
+              output,
+              cacheRead: cacheRead ?? 0,
+              cacheWrite: cacheWrite ?? 0,
+            }),
     },
   };
 }
@@ -642,9 +674,29 @@ function logAttempt(a: CoachAttempt, usage: CoachUsage | null, correlationId?: s
     promptTokens: usage?.promptTokens ?? null,
     completionTokens: usage?.completionTokens ?? null,
     reasoningTokens: usage?.reasoningTokens ?? null,
+    cacheReadTokens: usage?.cacheReadTokens ?? null,
+    cacheWriteTokens: usage?.cacheWriteTokens ?? null,
     costUsd: usage?.costUsd ?? null,
   });
+  // Someone must act (key, permission or budget): an error line of its own, even when the
+  // fallback answers and the player notices nothing.
+  if (a.code && OPERATOR_ACTION.has(a.code))
+    console.error("[ai-coach] provider alert", {
+      correlationId: correlationId ?? null,
+      provider: a.provider,
+      code: a.code,
+      status: a.status,
+    });
 }
+
+/** Failures that do not heal by themselves. */
+const OPERATOR_ACTION = new Set<CoachProviderError>([
+  "COACH_PROVIDER_NOT_CONFIGURED",
+  "COACH_PROVIDER_AUTH_FAILED",
+  "COACH_PROVIDER_FORBIDDEN",
+  "COACH_PROVIDER_NO_CREDITS",
+  "COACH_PROVIDER_MODEL_UNAVAILABLE",
+]);
 
 export async function completeCoach(
   messages: CoachMessage[],

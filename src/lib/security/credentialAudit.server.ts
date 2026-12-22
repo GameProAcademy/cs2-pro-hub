@@ -15,6 +15,7 @@ export const FINGERPRINT_PREFIX = "gamepro-fp-v1:";
 
 /** Credential → env names accepted by the app (first set wins, as in the app's own config). */
 export const AUDITED_CREDENTIALS: Record<string, readonly string[]> = {
+  ANTHROPIC_API_KEY: ["ANTHROPIC_API_KEY"],
   OPENROUTER_API_KEY: ["OPENROUTER_API_KEY"],
   FACEIT_DATA_API_KEY: ["FACEIT_API_KEY", "FACEIT_DATA_API_KEY"],
   FACEIT_CLIENT_ID: ["FACEIT_CLIENT_ID"],
@@ -107,12 +108,19 @@ async function probe(url: string, init: RequestInit = {}): Promise<ProbeResult> 
 /** One read-only GET per provider; reports the HTTP status only. */
 export async function probeCredentials(env: Env): Promise<Record<string, ProbeResult>> {
   const skip: ProbeResult = { status: null, outcome: "skipped" };
+  const an = pick(env, AUDITED_CREDENTIALS["ANTHROPIC_API_KEY"] ?? []);
   const or = pick(env, AUDITED_CREDENTIALS["OPENROUTER_API_KEY"] ?? []);
   const fd = pick(env, AUDITED_CREDENTIALS["FACEIT_DATA_API_KEY"] ?? []);
   const st = pick(env, AUDITED_CREDENTIALS["STEAM_WEB_API_KEY"] ?? []);
   const se = pick(env, AUDITED_CREDENTIALS["SENDER_API_TOKEN"] ?? []);
   const bearer = (v: string) => ({ headers: { authorization: `Bearer ${v}` } });
-  const [openrouter, faceitData, steam, sender] = await Promise.all([
+  const [anthropic, openrouter, faceitData, steam, sender] = await Promise.all([
+    // Lists models: checks the key without generating (or billing) anything.
+    an
+      ? probe("https://api.anthropic.com/v1/models?limit=1", {
+          headers: { "x-api-key": an.value, "anthropic-version": "2023-06-01" },
+        })
+      : skip,
     or ? probe("https://openrouter.ai/api/v1/key", bearer(or.value)) : skip,
     fd ? probe("https://open.faceit.com/data/v4/games/cs2", bearer(fd.value)) : skip,
     st
@@ -134,6 +142,7 @@ export async function probeCredentials(env: Env): Promise<Record<string, ProbeRe
     cid && csec ? await probeFaceitClient(cid.value, csec.value, env) : skip;
   return {
     FACEIT_OAUTH_CLIENT: faceitOauth,
+    ANTHROPIC_API_KEY: anthropic,
     OPENROUTER_API_KEY: openrouter,
     FACEIT_DATA_API_KEY: faceitData,
     STEAM_WEB_API_KEY: steam,

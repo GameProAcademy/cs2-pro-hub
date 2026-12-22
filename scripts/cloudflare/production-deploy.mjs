@@ -31,6 +31,15 @@ export const PRODUCTION_R2_BUCKETS = [
   { binding: "MEDIA", bucket_name: "cs2pro-media" },
   { binding: "EVIDENCE", bucket_name: "cs2pro-raw-evidence" },
 ];
+/**
+ * AI Coach provider order (owner decision 2026-12-21): Anthropic → OpenRouter → controlled error.
+ * Versioned here so a deploy always restores it; the keys stay Worker secrets. OpenAI is off.
+ */
+export const AI_VARS = {
+  AI_PRIMARY_PROVIDER: "anthropic",
+  AI_FALLBACK_PROVIDERS: "openrouter",
+  AI_OPENAI_ENABLED: "false",
+};
 export const FORBIDDEN_VARS = ["STAGING_GATE", "STAGING_ACCESS_TOKEN_SHA256"];
 /** Production entry that publishes the R2 bindings for the app (see production-entry.mjs). */
 export const PRODUCTION_ENTRY = "production-entry.mjs";
@@ -64,7 +73,7 @@ export function patchProductionConfig(cfg) {
   delete out.route;
   delete out.env;
   out.routes = PRODUCTION_HOSTS.map((pattern) => ({ pattern, custom_domain: true }));
-  out.vars = { ...(cfg.vars ?? {}) };
+  out.vars = { ...(cfg.vars ?? {}), ...AI_VARS };
   // Workers Logs, minimum config approved by the owner (16/12/2026).
   out.observability = {
     enabled: true,
