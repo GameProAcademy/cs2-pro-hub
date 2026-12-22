@@ -44,9 +44,11 @@ import { benchmarksEs } from "./benchmarks/es";
 import { reviewEs } from "./review/es";
 import { replayEs } from "./replay/es";
 import { vgl5Es } from "./vgl5/es";
+import { pf2Es } from "./pf2/es";
 
 export const es: Dictionary = {
   ...vgl5Es,
+  ...pf2Es,
   ...profileEs,
   ...spatialEs,
   ...diagnosisEs,

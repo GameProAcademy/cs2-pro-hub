@@ -44,9 +44,11 @@ import { benchmarksFr } from "./benchmarks/fr";
 import { reviewFr } from "./review/fr";
 import { replayFr } from "./replay/fr";
 import { vgl5Fr } from "./vgl5/fr";
+import { pf2Fr } from "./pf2/fr";
 
 export const fr: Dictionary = {
   ...vgl5Fr,
+  ...pf2Fr,
   ...profileFr,
   ...spatialFr,
   ...diagnosisFr,

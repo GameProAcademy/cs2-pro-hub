@@ -21,7 +21,8 @@ vi.mock("@/lib/marketing/marketing.functions", () => ({
   getMyMarketingConsent: () => getMine(),
   setMyMarketingConsent: (a: { data: { granted: boolean } }) => setMine(a.data.granted),
 }));
-const { MarketingConsentCard } = await import("@/components/profile/MarketingConsentCard");
+const { MarketingConsentCard, MARKETING_CONSENT_KEY } =
+  await import("@/components/profile/MarketingConsentCard");
 
 const read = (p: string) => readFileSync(p, "utf8");
 const LOCALES: Locale[] = ["pt-BR", "pt-PT", "en", "es", "fr"];
@@ -44,7 +45,7 @@ function html(node: ReactNode, consent: Consent) {
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  qc.setQueryData([...CONSENT_KEY], consent);
+  qc.setQueryData([...MARKETING_CONSENT_KEY], consent);
   return renderToString(
     <QueryClientProvider client={qc}>
       <I18nProvider initialLocale="pt-BR">{node}</I18nProvider>
@@ -52,11 +53,6 @@ function html(node: ReactNode, consent: Consent) {
   ).replaceAll("<!-- -->", "");
 }
 const CARD = read("src/components/profile/MarketingConsentCard.tsx");
-const CONSENT_KEY = (() => {
-  const m = /const KEY = (\[[^\]]*\])/.exec(CARD);
-  if (!m) throw new Error("consent query key not found");
-  return JSON.parse(m[1]!.replace(/'/g, '"').replace(/ as const/, "")) as string[];
-})();
 const switchOn = (h: string) => /role="switch"[^>]*aria-checked="(true|false)"/.exec(h)?.[1];
 
 describe("/register — two independent boxes", () => {

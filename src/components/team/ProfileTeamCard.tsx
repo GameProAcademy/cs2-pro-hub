@@ -107,7 +107,7 @@ export function ProfileTeamCard() {
       {title}
       <p className="mt-3 font-semibold text-foreground">{t(tk("m3.tp.noTeamTitle"))}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t(tk("m3.tp.noTeamBody"))}</p>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 flex flex-wrap gap-2 [&>a]:min-h-11 [&>a]:flex-[1_1_11rem]">
         <Link
           to="/teams"
           className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110"

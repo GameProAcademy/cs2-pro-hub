@@ -13,17 +13,17 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n, useT, type TranslationKey } from "@/i18n";
 import { getMyMarketingConsent, setMyMarketingConsent } from "@/lib/marketing/marketing.functions";
 
-const KEY = ["marketing", "consent"] as const;
+export const MARKETING_CONSENT_KEY = ["marketing", "consent"] as const;
 const tk = (k: string) => k as TranslationKey;
 
 export function MarketingConsentCard() {
   const t = useT();
   const { intlTag } = useI18n();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: KEY, queryFn: () => getMyMarketingConsent() });
+  const q = useQuery({ queryKey: MARKETING_CONSENT_KEY, queryFn: () => getMyMarketingConsent() });
   const m = useMutation({
     mutationFn: (granted: boolean) => setMyMarketingConsent({ data: { granted } }),
-    onSuccess: (next) => qc.setQueryData(KEY, next),
+    onSuccess: (next) => qc.setQueryData(MARKETING_CONSENT_KEY, next),
   });
   // no grant and no revocation on record → the player never decided
   const undecided = Boolean(q.data && !q.data.granted && !q.data.grantedAt && !q.data.revokedAt);
@@ -70,6 +70,9 @@ export function MarketingConsentCard() {
           aria-label={t(tk("m3.marketing.title"))}
         />
       </label>
+      <p className="mt-3 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+        {t("pf2.privacy.emailNote")}
+      </p>
       {m.isError ? (
         <p role="alert" className="mt-2 text-sm text-destructive">
           {t(tk("m3.marketing.error"))}

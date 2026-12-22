@@ -48,9 +48,11 @@ import { benchmarksPtBR } from "./benchmarks/pt-BR";
 import { reviewPtBR } from "./review/pt-BR";
 import { replayPtBR } from "./replay/pt-BR";
 import { vgl5PtBR } from "./vgl5/pt-BR";
+import { pf2PtBR } from "./pf2/pt-BR";
 
 export const ptBR = {
   ...vgl5PtBR,
+  ...pf2PtBR,
   ...profilePtBR,
   ...spatialPtBR,
   ...diagnosisPtBR,

@@ -18,7 +18,7 @@ export function PasswordCard({ className }: { className?: string } = {}) {
     <ChartCard title={t("security.title")} showDemoTag={false} className={cn("h-full", className)}>
       <div className="space-y-3" data-gamepro-id-password>
         <p className="text-sm text-muted-foreground">{t("login.gameproId.passwordHere")}</p>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal">
           <a href={securityUrl} target="_blank" rel="noopener noreferrer">
             {t("login.gameproId.manage")}
             <ExternalLink className="size-4" aria-hidden />

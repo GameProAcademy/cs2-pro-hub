@@ -71,7 +71,13 @@ export const Route = createFileRoute("/_authenticated/connected-accounts")({
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="space-y-3" data-connected-section={id}>
+    <section
+      // Target of the "Conectar / Gerenciar" buttons of /profile?tab=accounts.
+      id={`${id}-section`}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-24 space-y-3"
+      data-connected-section={id}
+    >
       <h2
         id={`${id}-title`}
         className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-primary"
