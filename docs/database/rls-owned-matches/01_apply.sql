@@ -1,0 +1,59 @@
+-- PROPOSAL — NOT APPLIED. Not in supabase/migrations on purpose. Needs the owner's approval.
+-- Reads of round_events, round_players, match_participants and match_rounds: the set of matches the caller owns
+-- is computed once per scan node instead of calling owns_canonical_match() for every row.
+-- Unchanged: owns_canonical_match, is_staff, caller_account_access, MFA, the restrictive
+-- account_access_required policies, table grants, arsenal_usage_rows, arsenal_kill_rows,
+-- match_result_inputs, and every other policy that calls owns_canonical_match.
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+
+-- Same three ownership branches as public.owns_canonical_match, returned as a set.
+-- No argument: a caller can only ever ask about itself.
+CREATE FUNCTION private.caller_canonical_match_ids()
+RETURNS SETOF uuid
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO ''
+ROWS 50
+AS $function$
+  SELECT m.id
+    FROM public.player_profiles p
+    JOIN public.matches m ON m.player_id = p.id
+   WHERE p.user_id = (SELECT auth.uid())
+  UNION
+  SELECT mp.match_id
+    FROM public.player_profiles p
+    JOIN public.match_participants mp ON mp.internal_player_id = p.id
+   WHERE p.user_id = (SELECT auth.uid())
+  UNION
+  SELECT j.match_id
+    FROM public.demo_jobs j
+   WHERE j.user_id = (SELECT auth.uid()) AND j.match_id IS NOT NULL
+$function$;
+
+-- EXECUTE is needed because a policy runs as the querying role. `authenticated` has no USAGE on
+-- schema private, so the function cannot be called by name, only through the policies.
+REVOKE ALL ON FUNCTION private.caller_canonical_match_ids() FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION private.caller_canonical_match_ids() TO authenticated;
+
+-- ALTER POLICY: name, command, role and permissive flag stay as they are; only USING changes.
+ALTER POLICY round_events_select_own ON public.round_events
+  USING (
+    (SELECT public.is_staff((SELECT auth.uid())))
+    OR match_id IN (SELECT private.caller_canonical_match_ids())
+  );
+
+ALTER POLICY match_rounds_select_own ON public.match_rounds
+  USING (
+    (SELECT public.is_staff((SELECT auth.uid())))
+    OR match_id IN (SELECT private.caller_canonical_match_ids())
+  );
+
+ALTER POLICY "Players read their round players" ON public.round_players
+  USING (match_id IN (SELECT private.caller_canonical_match_ids()));
+
+ALTER POLICY "Players read their match participants" ON public.match_participants
+  USING (match_id IN (SELECT private.caller_canonical_match_ids()));
+
+COMMIT;
