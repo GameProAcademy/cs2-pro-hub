@@ -2,13 +2,19 @@
 
 Status (2026-12-22): **proposal, not applied**. Production was only read. Waiting for the owner's review.
 
-| File              | Content                                                                         |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `01_apply.sql`    | Full SQL proposed                                                               |
-| `02_rollback.sql` | Return to the current production policies                                       |
-| `RESULTS.md`      | Generated: authorization matrix, evaluation counts, buffers, latency            |
-| `EXTRA.md`        | Generated: small reads, rollback, sensitivity test, plans inside the function   |
-| `lab/`            | Schema, synthetic seed and scripts to repeat everything on a disposable cluster |
+| File                     | Content                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `RUNBOOK.md`             | Application checklist, rollback plan, decisions and residual risks              |
+| `01_apply.sql`           | The change alone, for review                                                    |
+| `02_rollback.sql`        | Return to the current production policies                                       |
+| `03_verify.sql`          | Read-only check, before, after and after a rollback                             |
+| `04_apply_guarded.sql`   | Generated: the change plus the checks in one transaction. The file to run       |
+| `RESULTS.md`, `EXTRA.md` | Generated: authorization matrix, evaluation counts, plans, latency, small reads |
+| `CONCURRENCY.md`         | Generated: equality and latency under simultaneous users                        |
+| `SECURITY.md`            | Generated: attacks on the helper function                                       |
+| `LIMIT1.md`              | Generated: two weapons on one tick                                              |
+| `VERIFY.md`              | Generated: the verifier against sabotage, guarded application, rollback         |
+| `lab/`                   | Schema, synthetic seed and scripts to repeat everything on a disposable cluster |
 
 The SQL is outside `supabase/migrations` on purpose, so no migration run can pick it up.
 
@@ -49,15 +55,15 @@ to production averages; synthetic data only. 87 checks, 0 failures.
 - **Evaluations.** `arsenal_usage_rows`, 14 matches: `owns_canonical_match` 11,704 -> 0, `is_staff`
   5,656 -> 3, new helper 6. The new count is one per table reference in the plan. It does not grow with
   rows or matches: 3, 14 and 60 matches all give 6.
-- **Buffers.** Same call: 104,922 -> 28,688. The production mean is 118,298 per call.
+- **Buffers.** Same call: 104,924 -> 28,690. The production mean is 118,298 per call.
 
 | p50, 20 runs              | Current    | Proposed | Ratio |
 | ------------------------- | ---------- | -------- | ----- |
-| usage, 3 matches          | 177.2 ms   | 13.2 ms  | 13x   |
-| usage, 14 matches         | 780.8 ms   | 26.5 ms  | 30x   |
-| usage, 60 matches         | 3,237.8 ms | 86.4 ms  | 37x   |
-| kills, 14 matches         | 44.8 ms    | 8.3 ms   | 5x    |
-| match results, 14 matches | 95.0 ms    | 9.1 ms   | 10x   |
+| usage, 3 matches          | 177.7 ms   | 12.7 ms  | 14x   |
+| usage, 14 matches         | 778.5 ms   | 25.7 ms  | 30x   |
+| usage, 60 matches         | 3,294.2 ms | 89.0 ms  | 37x   |
+| kills, 14 matches         | 43.1 ms    | 7.8 ms   | 5x    |
+| match results, 14 matches | 96.9 ms    | 8.9 ms   | 11x   |
 
 ### `SELECT` alone does not fix it
 
@@ -71,13 +77,12 @@ The proposal works because the subquery has no reference to the row; the plan sh
 - Lab times are not production times. The lab CPU is faster; expect the ratio, not the milliseconds.
 - The plan was not captured in production under a user's session, so per-row evaluation there is
   inferred from identical definitions and similar buffers, not observed.
-- Reading a single event by id costs slightly more: about 1.07 -> 1.13 ms.
+- Reading a single event by id costs slightly more: up to about 0.05 ms.
 - The ownership rule now exists in two places. A future change to `owns_canonical_match` must also
-  change the helper. `lab/run_lab.py` detects a difference, but it is not a CI gate yet.
-- `arsenal_usage_rows` picks the shot weapon with `LIMIT 1` and no `ORDER BY`. With two different
-  weapons on the same tick, a plan change could return the other one. Production has 0 such cases today.
+  change the helper. `03_verify.sql` and `lab/run_lab.py` detect a difference, but neither is a CI gate yet.
+- `LIMIT 1` without `ORDER BY` in `arsenal_usage_rows`: decision in `RUNBOOK.md`.
 - `match_rounds` in the lab has only the columns that `match_result_inputs` reads.
-- Not tested: concurrent load, and the app itself running against the new policies.
+- Not tested: the app itself running against the new policies.
 
 ## `match_result_inputs`
 
@@ -86,14 +91,10 @@ time than `arsenal_usage_rows` (242 s). It reads three of the tables above and g
 
 ## Repeating the lab
 
-`PGHOST=<socket dir> PGPORT=<port> PGUSER=<superuser> lab/build_lab.sh`, then
-`lab/run_lab.py <socket dir> <port> <out dir>` and `lab/03_extra.sh`. The scripts expect a disposable
-cluster whose superuser is `supabase_admin`; they drop databases named `eq_*` and `lab_*`.
+`PGHOST=<socket dir> PGPORT=<port> PGUSER=<superuser> lab/build_lab.sh`, then `lab/run_lab.py`,
+`lab/05_concurrency.py` and the numbered `.sh` files; each one states its usage. The cluster must be
+disposable, with superuser `supabase_admin`: databases named `eq_*`, `lab_*` and `amb_*` are dropped.
 
 ## If approved
 
-1. Read the four policies again and compare with `02_rollback.sql`.
-2. Turn `01_apply.sql` into a migration. It must run as `postgres`, so that the helper's owner reads the
-   tables as `owns_canonical_match` does today. `lock_timeout` is 3 s: under contention it aborts.
-3. Read `pg_stat_statements` before and after, and repeat a Coach question on the test account.
-4. Roll back with `02_rollback.sql` if any check differs.
+Follow `RUNBOOK.md`.

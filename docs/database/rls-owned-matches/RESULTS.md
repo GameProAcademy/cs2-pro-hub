@@ -49,70 +49,70 @@ PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~
 
 | Caller / matches in the call | Function            | Policy            | owns_canonical_match | is_staff | caller_canonical_match_ids | caller_account_access | shared buffers | rows |
 | ---------------------------- | ------------------- | ----------------- | -------------------- | -------- | -------------------------- | --------------------- | -------------- | ---- |
-| owner_3 / 3                  | arsenal_usage_rows  | production        | 2508                 | 1212     | 0                          | 6                     | 23998          | 413  |
-| owner_3 / 3                  | arsenal_usage_rows  | wrapped in SELECT | 2508                 | 3        | 0                          | 6                     | 20371          | 413  |
+| owner_3 / 3                  | arsenal_usage_rows  | production        | 2508                 | 1212     | 0                          | 6                     | 24000          | 413  |
+| owner_3 / 3                  | arsenal_usage_rows  | wrapped in SELECT | 2508                 | 3        | 0                          | 6                     | 20373          | 413  |
 | owner_3 / 3                  | arsenal_usage_rows  | proposal          | 0                    | 3        | 6                          | 6                     | 7826           | 413  |
-| owner_3 / 3                  | arsenal_kill_rows   | production        | 180                  | 45       | 0                          | 4                     | 3862           | 45   |
-| owner_3 / 3                  | arsenal_kill_rows   | wrapped in SELECT | 180                  | 1        | 0                          | 4                     | 3730           | 45   |
-| owner_3 / 3                  | arsenal_kill_rows   | proposal          | 0                    | 1        | 4                          | 4                     | 2886           | 45   |
-| owner_3 / 3                  | match_result_inputs | production        | 666                  | 63       | 0                          | 3                     | 5852           | 3    |
-| owner_3 / 3                  | match_result_inputs | wrapped in SELECT | 666                  | 1        | 0                          | 3                     | 5666           | 3    |
-| owner_3 / 3                  | match_result_inputs | proposal          | 0                    | 1        | 3                          | 3                     | 2378           | 3    |
-| owner_14 / 14                | arsenal_usage_rows  | production        | 11704                | 5656     | 0                          | 6                     | 104922         | 1908 |
-| owner_14 / 14                | arsenal_usage_rows  | wrapped in SELECT | 11704                | 3        | 0                          | 6                     | 87963          | 1908 |
-| owner_14 / 14                | arsenal_usage_rows  | proposal          | 0                    | 3        | 6                          | 6                     | 28688          | 1908 |
-| owner_14 / 14                | arsenal_kill_rows   | production        | 840                  | 210      | 0                          | 4                     | 10854          | 210  |
-| owner_14 / 14                | arsenal_kill_rows   | wrapped in SELECT | 840                  | 1        | 0                          | 4                     | 10227          | 210  |
-| owner_14 / 14                | arsenal_kill_rows   | proposal          | 0                    | 1        | 4                          | 4                     | 6071           | 210  |
-| owner_14 / 14                | match_result_inputs | production        | 3205                 | 294      | 0                          | 3                     | 20939          | 14   |
-| owner_14 / 14                | match_result_inputs | wrapped in SELECT | 3205                 | 1        | 0                          | 3                     | 20060          | 14   |
-| owner_14 / 14                | match_result_inputs | proposal          | 0                    | 1        | 3                          | 3                     | 4068           | 14   |
-| owner_60 / 60                | arsenal_usage_rows  | production        | 50160                | 24240    | 0                          | 6                     | 442552         | 8160 |
-| owner_60 / 60                | arsenal_usage_rows  | wrapped in SELECT | 50160                | 3        | 0                          | 6                     | 369841         | 8160 |
-| owner_60 / 60                | arsenal_usage_rows  | proposal          | 0                    | 3        | 6                          | 6                     | 115965         | 8160 |
-| owner_60 / 60                | arsenal_kill_rows   | production        | 3600                 | 900      | 0                          | 4                     | 40066          | 900  |
-| owner_60 / 60                | arsenal_kill_rows   | wrapped in SELECT | 3600                 | 1        | 0                          | 4                     | 37369          | 900  |
-| owner_60 / 60                | arsenal_kill_rows   | proposal          | 0                    | 1        | 4                          | 4                     | 19445          | 900  |
-| owner_60 / 60                | match_result_inputs | production        | 13920                | 1260     | 0                          | 3                     | 84549          | 60   |
-| owner_60 / 60                | match_result_inputs | wrapped in SELECT | 13920                | 1        | 0                          | 3                     | 80772          | 60   |
-| owner_60 / 60                | match_result_inputs | proposal          | 0                    | 1        | 3                          | 3                     | 11229          | 60   |
-| no_access / 60               | arsenal_usage_rows  | production        | 22560                | 22560    | 0                          | 2                     | 510971         | 0    |
-| no_access / 60               | arsenal_usage_rows  | wrapped in SELECT | 22560                | 2        | 0                          | 2                     | 443297         | 0    |
-| no_access / 60               | arsenal_usage_rows  | proposal          | 0                    | 2        | 2                          | 2                     | 25217          | 0    |
-| no_access / 60               | arsenal_kill_rows   | production        | 900                  | 900      | 0                          | 1                     | 30324          | 0    |
-| no_access / 60               | arsenal_kill_rows   | wrapped in SELECT | 900                  | 1        | 0                          | 1                     | 27627          | 0    |
-| no_access / 60               | arsenal_kill_rows   | proposal          | 0                    | 1        | 1                          | 1                     | 10963          | 0    |
-| no_access / 60               | match_result_inputs | production        | 1320                 | 1260     | 0                          | 2                     | 31702          | 60   |
-| no_access / 60               | match_result_inputs | wrapped in SELECT | 1320                 | 1        | 0                          | 2                     | 27925          | 60   |
-| no_access / 60               | match_result_inputs | proposal          | 0                    | 1        | 2                          | 2                     | 3493           | 60   |
-| admin / 60                   | arsenal_usage_rows  | production        | 25920                | 24240    | 0                          | 6                     | 676473         | 9420 |
-| admin / 60                   | arsenal_usage_rows  | wrapped in SELECT | 25920                | 3        | 0                          | 6                     | 603762         | 9420 |
-| admin / 60                   | arsenal_usage_rows  | proposal          | 0                    | 3        | 3                          | 6                     | 176531         | 9420 |
-| admin / 60                   | arsenal_kill_rows   | production        | 2700                 | 900      | 0                          | 4                     | 72435          | 900  |
-| admin / 60                   | arsenal_kill_rows   | wrapped in SELECT | 2700                 | 1        | 0                          | 4                     | 69738          | 900  |
-| admin / 60                   | arsenal_kill_rows   | proposal          | 0                    | 1        | 3                          | 4                     | 19731          | 900  |
-| admin / 60                   | match_result_inputs | production        | 12660                | 1260     | 0                          | 3                     | 249564         | 60   |
-| admin / 60                   | match_result_inputs | wrapped in SELECT | 12660                | 1        | 0                          | 3                     | 245787         | 60   |
-| admin / 60                   | match_result_inputs | proposal          | 0                    | 1        | 2                          | 3                     | 11177          | 60   |
+| owner_3 / 3                  | arsenal_kill_rows   | production        | 180                  | 45       | 0                          | 4                     | 3864           | 45   |
+| owner_3 / 3                  | arsenal_kill_rows   | wrapped in SELECT | 180                  | 1        | 0                          | 4                     | 3732           | 45   |
+| owner_3 / 3                  | arsenal_kill_rows   | proposal          | 0                    | 1        | 4                          | 4                     | 2888           | 45   |
+| owner_3 / 3                  | match_result_inputs | production        | 666                  | 63       | 0                          | 3                     | 5854           | 3    |
+| owner_3 / 3                  | match_result_inputs | wrapped in SELECT | 666                  | 1        | 0                          | 3                     | 5668           | 3    |
+| owner_3 / 3                  | match_result_inputs | proposal          | 0                    | 1        | 3                          | 3                     | 2380           | 3    |
+| owner_14 / 14                | arsenal_usage_rows  | production        | 11704                | 5656     | 0                          | 6                     | 104924         | 1908 |
+| owner_14 / 14                | arsenal_usage_rows  | wrapped in SELECT | 11704                | 3        | 0                          | 6                     | 87965          | 1908 |
+| owner_14 / 14                | arsenal_usage_rows  | proposal          | 0                    | 3        | 6                          | 6                     | 28690          | 1908 |
+| owner_14 / 14                | arsenal_kill_rows   | production        | 840                  | 210      | 0                          | 4                     | 10856          | 210  |
+| owner_14 / 14                | arsenal_kill_rows   | wrapped in SELECT | 840                  | 1        | 0                          | 4                     | 10229          | 210  |
+| owner_14 / 14                | arsenal_kill_rows   | proposal          | 0                    | 1        | 4                          | 4                     | 6073           | 210  |
+| owner_14 / 14                | match_result_inputs | production        | 3205                 | 294      | 0                          | 3                     | 20941          | 14   |
+| owner_14 / 14                | match_result_inputs | wrapped in SELECT | 3205                 | 1        | 0                          | 3                     | 20062          | 14   |
+| owner_14 / 14                | match_result_inputs | proposal          | 0                    | 1        | 3                          | 3                     | 4070           | 14   |
+| owner_60 / 60                | arsenal_usage_rows  | production        | 50160                | 24240    | 0                          | 6                     | 442554         | 8160 |
+| owner_60 / 60                | arsenal_usage_rows  | wrapped in SELECT | 50160                | 3        | 0                          | 6                     | 369843         | 8160 |
+| owner_60 / 60                | arsenal_usage_rows  | proposal          | 0                    | 3        | 6                          | 6                     | 115967         | 8160 |
+| owner_60 / 60                | arsenal_kill_rows   | production        | 3600                 | 900      | 0                          | 4                     | 40068          | 900  |
+| owner_60 / 60                | arsenal_kill_rows   | wrapped in SELECT | 3600                 | 1        | 0                          | 4                     | 37371          | 900  |
+| owner_60 / 60                | arsenal_kill_rows   | proposal          | 0                    | 1        | 4                          | 4                     | 19447          | 900  |
+| owner_60 / 60                | match_result_inputs | production        | 13920                | 1260     | 0                          | 3                     | 84551          | 60   |
+| owner_60 / 60                | match_result_inputs | wrapped in SELECT | 13920                | 1        | 0                          | 3                     | 80774          | 60   |
+| owner_60 / 60                | match_result_inputs | proposal          | 0                    | 1        | 3                          | 3                     | 11231          | 60   |
+| no_access / 60               | arsenal_usage_rows  | production        | 22560                | 22560    | 0                          | 2                     | 510973         | 0    |
+| no_access / 60               | arsenal_usage_rows  | wrapped in SELECT | 22560                | 2        | 0                          | 2                     | 443299         | 0    |
+| no_access / 60               | arsenal_usage_rows  | proposal          | 0                    | 2        | 2                          | 2                     | 25219          | 0    |
+| no_access / 60               | arsenal_kill_rows   | production        | 900                  | 900      | 0                          | 1                     | 30326          | 0    |
+| no_access / 60               | arsenal_kill_rows   | wrapped in SELECT | 900                  | 1        | 0                          | 1                     | 27629          | 0    |
+| no_access / 60               | arsenal_kill_rows   | proposal          | 0                    | 1        | 1                          | 1                     | 10965          | 0    |
+| no_access / 60               | match_result_inputs | production        | 1320                 | 1260     | 0                          | 2                     | 31704          | 60   |
+| no_access / 60               | match_result_inputs | wrapped in SELECT | 1320                 | 1        | 0                          | 2                     | 27927          | 60   |
+| no_access / 60               | match_result_inputs | proposal          | 0                    | 1        | 2                          | 2                     | 3495           | 60   |
+| admin / 60                   | arsenal_usage_rows  | production        | 25920                | 24240    | 0                          | 6                     | 676475         | 9420 |
+| admin / 60                   | arsenal_usage_rows  | wrapped in SELECT | 25920                | 3        | 0                          | 6                     | 603764         | 9420 |
+| admin / 60                   | arsenal_usage_rows  | proposal          | 0                    | 3        | 3                          | 6                     | 176533         | 9420 |
+| admin / 60                   | arsenal_kill_rows   | production        | 2700                 | 900      | 0                          | 4                     | 72437          | 900  |
+| admin / 60                   | arsenal_kill_rows   | wrapped in SELECT | 2700                 | 1        | 0                          | 4                     | 69740          | 900  |
+| admin / 60                   | arsenal_kill_rows   | proposal          | 0                    | 1        | 3                          | 4                     | 19733          | 900  |
+| admin / 60                   | match_result_inputs | production        | 12660                | 1260     | 0                          | 3                     | 249566         | 60   |
+| admin / 60                   | match_result_inputs | wrapped in SELECT | 12660                | 1        | 0                          | 3                     | 245789         | 60   |
+| admin / 60                   | match_result_inputs | proposal          | 0                    | 1        | 2                          | 3                     | 11179          | 60   |
 
 ## Latency (ms), warm cache, one session, order alternated between databases
 
 | Caller / matches | Function            | n   | production p50 / p95 | proposal p50 / p95 | p50 ratio |
 | ---------------- | ------------------- | --- | -------------------- | ------------------ | --------- |
-| owner_3 / 3      | arsenal_usage_rows  | 20  | 177.2 / 186.7        | 13.2 / 17.8        | 13.4x     |
-| owner_3 / 3      | arsenal_kill_rows   | 20  | 14.3 / 20.1          | 6.4 / 7.5          | 2.2x      |
-| owner_3 / 3      | match_result_inputs | 20  | 22.4 / 23.9          | 4.8 / 6.4          | 4.6x      |
-| owner_14 / 14    | arsenal_usage_rows  | 20  | 780.8 / 798.1        | 26.5 / 30.6        | 29.5x     |
-| owner_14 / 14    | arsenal_kill_rows   | 20  | 44.8 / 48.6          | 8.3 / 9.2          | 5.4x      |
-| owner_14 / 14    | match_result_inputs | 20  | 95.0 / 106.5         | 9.1 / 10.5         | 10.4x     |
-| owner_60 / 60    | arsenal_usage_rows  | 20  | 3237.8 / 3284.1      | 86.4 / 89.0        | 37.5x     |
-| owner_60 / 60    | arsenal_kill_rows   | 20  | 173.5 / 178.5        | 18.7 / 25.4        | 9.3x      |
-| owner_60 / 60    | match_result_inputs | 20  | 400.8 / 418.0        | 28.0 / 33.4        | 14.3x     |
-| no_access / 60   | arsenal_usage_rows  | 20  | 2807.5 / 3016.4      | 15.3 / 19.8        | 183.3x    |
-| no_access / 60   | arsenal_kill_rows   | 20  | 119.8 / 125.7        | 6.6 / 7.3          | 18.1x     |
-| no_access / 60   | match_result_inputs | 20  | 158.5 / 175.8        | 3.7 / 4.1          | 42.5x     |
-| admin / 60       | arsenal_usage_rows  | 20  | 3192.0 / 3244.8      | 118.8 / 121.6      | 26.9x     |
-| admin / 60       | arsenal_kill_rows   | 20  | 192.9 / 209.2        | 19.9 / 21.2        | 9.7x      |
-| admin / 60       | match_result_inputs | 20  | 508.2 / 528.3        | 16.9 / 18.0        | 30.1x     |
+| owner_3 / 3      | arsenal_usage_rows  | 20  | 177.7 / 193.0        | 12.7 / 14.4        | 14.0x     |
+| owner_3 / 3      | arsenal_kill_rows   | 20  | 14.1 / 17.1          | 5.6 / 7.1          | 2.5x      |
+| owner_3 / 3      | match_result_inputs | 20  | 22.7 / 23.8          | 4.8 / 6.5          | 4.8x      |
+| owner_14 / 14    | arsenal_usage_rows  | 20  | 778.5 / 828.9        | 25.7 / 27.2        | 30.3x     |
+| owner_14 / 14    | arsenal_kill_rows   | 20  | 43.1 / 46.9          | 7.8 / 9.6          | 5.5x      |
+| owner_14 / 14    | match_result_inputs | 20  | 96.9 / 104.3         | 8.9 / 10.5         | 10.9x     |
+| owner_60 / 60    | arsenal_usage_rows  | 20  | 3294.2 / 3348.3      | 89.0 / 99.8        | 37.0x     |
+| owner_60 / 60    | arsenal_kill_rows   | 20  | 172.6 / 184.5        | 19.0 / 22.0        | 9.1x      |
+| owner_60 / 60    | match_result_inputs | 20  | 410.4 / 425.8        | 29.3 / 32.3        | 14.0x     |
+| no_access / 60   | arsenal_usage_rows  | 20  | 2815.2 / 2952.6      | 15.1 / 17.3        | 186.6x    |
+| no_access / 60   | arsenal_kill_rows   | 20  | 118.0 / 125.9        | 6.3 / 7.0          | 18.6x     |
+| no_access / 60   | match_result_inputs | 20  | 165.4 / 196.7        | 3.9 / 6.3          | 42.2x     |
+| admin / 60       | arsenal_usage_rows  | 20  | 3310.6 / 3525.4      | 123.2 / 164.2      | 26.9x     |
+| admin / 60       | arsenal_kill_rows   | 20  | 204.7 / 225.2        | 20.1 / 25.1        | 10.2x     |
+| admin / 60       | match_result_inputs | 20  | 542.6 / 586.0        | 17.2 / 20.0        | 31.5x     |
 
 Checks: 87, failures: 0

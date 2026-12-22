@@ -4,21 +4,21 @@
 
 | Query                                 | Caller   | production | proposal |
 | ------------------------------------- | -------- | ---------- | -------- |
-| participants of one match (10 rows)   | owner_3  | 1.103      | 0.936    |
-| participants of one match (10 rows)   | owner_60 | 1.101      | 1.044    |
-| participants of one match (10 rows)   | admin    | 1.212      | 0.962    |
-| round_players of one match (210 rows) | owner_3  | 4.616      | 0.991    |
-| round_players of one match (210 rows) | owner_60 | 4.636      | 1.054    |
-| round_players of one match (210 rows) | admin    | 6.788      | 0.951    |
-| one event by id                       | owner_3  | 1.071      | 1.110    |
-| one event by id                       | owner_60 | 1.078      | 1.185    |
-| one event by id                       | admin    | 0.743      | 0.751    |
-| kills of one match (148 rows)         | owner_3  | 17.338     | 1.168    |
-| kills of one match (148 rows)         | owner_60 | 16.911     | 1.226    |
-| kills of one match (148 rows)         | admin    | 13.462     | 0.838    |
-| all events of one match (4465 rows)   | owner_3  | 495.936    | 7.361    |
-| all events of one match (4465 rows)   | owner_60 | 496.196    | 8.373    |
-| all events of one match (4465 rows)   | admin    | 405.965    | 5.237    |
+| participants of one match (10 rows)   | owner_3  | 1.126      | 1.019    |
+| participants of one match (10 rows)   | owner_60 | 1.111      | 1.024    |
+| participants of one match (10 rows)   | admin    | 1.205      | 0.941    |
+| round_players of one match (210 rows) | owner_3  | 4.760      | 1.058    |
+| round_players of one match (210 rows) | owner_60 | 4.700      | 1.068    |
+| round_players of one match (210 rows) | admin    | 7.014      | 0.945    |
+| one event by id                       | owner_3  | 1.072      | 1.117    |
+| one event by id                       | owner_60 | 1.178      | 1.188    |
+| one event by id                       | admin    | 0.742      | 0.751    |
+| kills of one match (148 rows)         | owner_3  | 16.860     | 1.197    |
+| kills of one match (148 rows)         | owner_60 | 17.144     | 1.254    |
+| kills of one match (148 rows)         | admin    | 13.569     | 0.843    |
+| all events of one match (4465 rows)   | owner_3  | 491.303    | 5.836    |
+| all events of one match (4465 rows)   | owner_60 | 501.939    | 6.643    |
+| all events of one match (4465 rows)   | admin    | 405.052    | 6.112    |
 
 ## Rollback
 
@@ -50,14 +50,14 @@
 
 ```
 Append  (cost=23.96..24.10 rows=3 width=199) (actual rows=1908 loops=1)
-  Buffers: shared hit=103859 read=103
+  Buffers: shared hit=103961
   CTE p
     ->  Limit  (cost=0.01..1.52 rows=1 width=48) (actual rows=14 loops=1)
           ->  Function Scan on jsonb_array_elements e_1  (cost=0.01..1.52 rows=1 width=48) (actual rows=14 loops=1)
                 Filter: ((value ? 'm'::text) AND (value ? 'k'::text))
   CTE dmg
     ->  Nested Loop Left Join  (cost=1.78..12.64 rows=1 width=106) (actual rows=784 loops=1)
-          Buffers: shared hit=25870 read=37
+          Buffers: shared hit=25907
           InitPlan 4
             ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
                   Buffers: shared hit=8
@@ -68,15 +68,15 @@ Append  (cost=23.96..24.10 rows=3 width=199) (actual rows=1908 loops=1)
             ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
                   Buffers: shared hit=8
           ->  Nested Loop Left Join  (cost=0.71..5.98 rows=1 width=123) (actual rows=784 loops=1)
-                Buffers: shared hit=13577 read=7
+                Buffers: shared hit=13584
                 ->  Nested Loop  (cost=0.42..3.20 rows=1 width=121) (actual rows=784 loops=1)
-                      Buffers: shared hit=7144 read=7
+                      Buffers: shared hit=7151
                       ->  CTE Scan on p p_1  (cost=0.00..0.02 rows=1 width=48) (actual rows=14 loops=1)
                       ->  Index Scan using round_events_match_type_actor_tick_idx on round_events d  (cost=0.42..3.17 rows=1 width=95) (actual rows=56 loops=14)
                             Index Cond: ((match_id = p_1.m) AND (event_type = 'damage'::text) AND (actor_steam_id = p_1.k))
                             Filter: ((victim_steam_id IS NOT NULL) AND ((InitPlan 4).col1 = 'full'::text) AND (victim_steam_id <> p_1.k) AND (is_staff((auth.uid() inlined) OR owns_canonical_match(match_id)))
                             Rows Removed by Filter: 2
-                            Buffers: shared hit=7144 read=7
+                            Buffers: shared hit=7151
                 ->  Index Scan using round_players_participant_idx on round_players ra_1  (cost=0.29..2.76 rows=1 width=28) (actual rows=1 loops=784)
                       Index Cond: ((match_id = d.match_id) AND (participant_key = p_1.k))
                       Filter: (((InitPlan 5).col1 = 'full'::text) AND (round_number = d.round_number) AND owns_canonical_match(match_id))
@@ -86,7 +86,7 @@ Append  (cost=23.96..24.10 rows=3 width=199) (actual rows=1908 loops=1)
                 Index Cond: ((match_id = d.match_id) AND (participant_key = d.victim_steam_id))
                 Filter: (((InitPlan 6).col1 = 'full'::text) AND (round_number = d.round_number) AND owns_canonical_match(match_id))
                 Rows Removed by Filter: 9
-                Buffers: shared hit=6388 read=30
+                Buffers: shared hit=6418
           SubPlan 3
             ->  Limit  (cost=0.69..3.43 rows=1 width=12) (actual rows=0 loops=784)
                   Buffers: shared hit=5905
@@ -99,7 +99,7 @@ Append  (cost=23.96..24.10 rows=3 width=199) (actual rows=1908 loops=1)
                         Buffers: shared hit=5905
   ->  GroupAggregate  (cost=9.80..9.83 rows=1 width=166) (actual rows=1470 loops=1)
         Group Key: e.match_id, e.round_number, ra.side, e.weapon
-        Buffers: shared hit=77989 read=66
+        Buffers: shared hit=78054
         InitPlan 8
           ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
                 Buffers: shared hit=316
@@ -109,29 +109,29 @@ Append  (cost=23.96..24.10 rows=3 width=199) (actual rows=1908 loops=1)
         ->  Sort  (cost=9.28..9.28 rows=1 width=34) (actual rows=4480 loops=1)
               Sort Key: e.match_id, e.round_number, ra.side, e.weapon
               Sort Method: quicksort  Memory: 445kB
-              Buffers: shared hit=77989 read=66
+              Buffers: shared hit=78054
               ->  Nested Loop Left Join  (cost=0.71..9.27 rows=1 width=34) (actual rows=4480 loops=1)
-                    Buffers: shared hit=77983 read=66
+                    Buffers: shared hit=78051
                     ->  Nested Loop  (cost=0.42..6.50 rows=1 width=64) (actual rows=4480 loops=1)
-                          Buffers: shared hit=41315 read=48
+                          Buffers: shared hit=41365
                           ->  CTE Scan on p  (cost=0.00..0.02 rows=1 width=48) (actual rows=14 loops=1)
                           ->  Index Scan using round_events_match_type_actor_tick_idx on round_events e  (cost=0.42..6.47 rows=1 width=38) (actual rows=320 loops=14)
                                 Index Cond: ((match_id = p.m) AND (event_type = 'weapon_fire'::text) AND (actor_steam_id = p.k))
                                 Filter: (((InitPlan 8).col1 = 'full'::text) AND (is_staff((auth.uid() inlined) OR owns_canonical_match(match_id)))
-                                Buffers: shared hit=41315 read=48
+                                Buffers: shared hit=41365
                     ->  Index Scan using round_players_participant_idx on round_players ra  (cost=0.29..2.76 rows=1 width=28) (actual rows=1 loops=4480)
                           Index Cond: ((match_id = e.match_id) AND (participant_key = p.k))
                           Filter: (((InitPlan 9).col1 = 'full'::text) AND (round_number = e.round_number) AND owns_canonical_match(match_id))
                           Rows Removed by Filter: 10
-                          Buffers: shared hit=36668 read=18
+                          Buffers: shared hit=36686
   ->  HashAggregate  (cost=0.04..0.06 rows=1 width=216) (actual rows=424 loops=1)
         Group Key: dmg.match_id, dmg.round_number, dmg.side, dmg.weapon, dmg.shot_weapon, dmg.hitgroup
         Batches: 1  Memory Usage: 309kB
-        Buffers: shared hit=25870 read=37
+        Buffers: shared hit=25907
         ->  CTE Scan on dmg  (cost=0.00..0.02 rows=1 width=180) (actual rows=452 loops=1)
               Filter: (NOT team)
               Rows Removed by Filter: 332
-              Buffers: shared hit=25870 read=37
+              Buffers: shared hit=25907
   ->  HashAggregate  (cost=0.03..0.04 rows=1 width=216) (actual rows=14 loops=1)
         Group Key: dmg_1.match_id
         Batches: 1  Memory Usage: 24kB
@@ -140,9 +140,9 @@ Append  (cost=23.96..24.10 rows=3 width=199) (actual rows=1908 loops=1)
               Rows Removed by Filter: 452
 Query Text: select count(*) from arsenal_usage_rows('[{"m" : "db597d64-bb01-da53-4921-1cc51b0f1a09", "k" : "S61_1"}, {"m" : "233db4f9-1731-952c-960b-fecc210ee05c", "k" : "S62_1"}, {"m" : "8d4e8985-323d-893d-3e5e-9e6a7a176ea2", "k" : "S63_1"}, {"m" : "1c27dfc1-bfb8-6018-124e-7b62baf6ad4a", "k" : "S64_1"}, {"m" : "704e9dc2-85f1-1bea-4104-52953cebdd2e", "k" : "S65_1"}, {"m" : "24b038ee-6c3f-1b1e-fe27-531e497dd9a4", "k" : "S66_1"}, {"m" : "42fca3e5-f87d-1339-142a-c9bbe9f47582", "k" : "S67_1"}, {"m" : "7fecc478-c788-60fe-8c2b-b87bc9c1440b", "k" : "S68_1"}, {"m" : "c9b02097-99b1-837d-21ac-076a491adf52", "k" : "S69_1"}, {"m" : "d4090db8-1ac8-7922-2356-a4e64d79d773", "k" : "S70_1"}, {"m" : "d92c55b2-7667-3297-0fa8-889d54842deb", "k" : "S71_1"}, {"m" : "a279614b-a9b7-08f7-d0c5-8df5d8d48b5c", "k" : "S72_1"}, {"m" : "2e6a2d95-19b3-d2e1-2dfa-615befb51cdf", "k" : "S73_1"}, {"m" : "70a773c3-e166-642e-ffc9-3fcc1af0f17b", "k" : "S74_1"}]'::jsonb);
 Aggregate  (cost=12.75..12.76 rows=1 width=8) (actual rows=1 loops=1)
-  Buffers: shared hit=104349 read=109
+  Buffers: shared hit=104457
   ->  Function Scan on arsenal_usage_rows  (cost=0.25..10.25 rows=1000 width=0) (actual rows=1908 loops=1)
-        Buffers: shared hit=104349 read=109
+        Buffers: shared hit=104457
  count
 -------
   1908
@@ -153,15 +153,15 @@ Aggregate  (cost=12.75..12.76 rows=1 width=8) (actual rows=1 loops=1)
 ### lab_new
 
 ```
-Append  (cost=23.65..23.79 rows=3 width=199) (actual rows=1908 loops=1)
-  Buffers: shared hit=27722
+Append  (cost=23.64..23.79 rows=3 width=199) (actual rows=1908 loops=1)
+  Buffers: shared hit=27434 read=293
   CTE p
     ->  Limit  (cost=0.01..1.52 rows=1 width=48) (actual rows=14 loops=1)
           ->  Function Scan on jsonb_array_elements e_1  (cost=0.01..1.52 rows=1 width=48) (actual rows=14 loops=1)
                 Filter: ((value ? 'm'::text) AND (value ? 'k'::text))
   CTE dmg
-    ->  Nested Loop Left Join  (cost=3.99..14.19 rows=1 width=106) (actual rows=784 loops=1)
-          Buffers: shared hit=8709
+    ->  Nested Loop Left Join  (cost=3.99..14.18 rows=1 width=106) (actual rows=784 loops=1)
+          Buffers: shared hit=8614 read=95
           InitPlan 7
             ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
                   Buffers: shared hit=8
@@ -177,15 +177,15 @@ Append  (cost=23.65..23.79 rows=3 width=199) (actual rows=1908 loops=1)
             ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
                   Buffers: shared hit=8
           ->  Nested Loop Left Join  (cost=1.99..6.49 rows=1 width=123) (actual rows=784 loops=1)
-                Buffers: shared hit=3417
+                Buffers: shared hit=3356 read=61
                 ->  Nested Loop  (cost=1.06..3.33 rows=1 width=121) (actual rows=784 loops=1)
-                      Buffers: shared hit=893
+                      Buffers: shared hit=843 read=50
                       ->  CTE Scan on p p_1  (cost=0.00..0.02 rows=1 width=48) (actual rows=14 loops=1)
                       ->  Index Scan using round_events_match_type_actor_tick_idx on round_events d  (cost=1.06..3.30 rows=1 width=95) (actual rows=56 loops=14)
                             Index Cond: ((match_id = p_1.m) AND (event_type = 'damage'::text) AND (actor_steam_id = p_1.k))
                             Filter: ((victim_steam_id IS NOT NULL) AND ((InitPlan 7).col1 = 'full'::text) AND (victim_steam_id <> p_1.k) AND ((InitPlan 9).col1 OR (ANY (match_id = (hashed SubPlan 10).col1))))
                             Rows Removed by Filter: 2
-                            Buffers: shared hit=893
+                            Buffers: shared hit=843 read=50
                             SubPlan 10
                               ->  ProjectSet  (cost=0.00..0.52 rows=50 width=16) (actual rows=14 loops=1)
                                     Buffers: shared hit=28
@@ -194,16 +194,16 @@ Append  (cost=23.65..23.79 rows=3 width=199) (actual rows=1908 loops=1)
                       Index Cond: ((match_id = d.match_id) AND (participant_key = p_1.k))
                       Filter: (((InitPlan 11).col1 = 'full'::text) AND (round_number = d.round_number) AND (ANY (match_id = (hashed SubPlan 12).col1)))
                       Rows Removed by Filter: 9
-                      Buffers: shared hit=2524
+                      Buffers: shared hit=2513 read=11
                       SubPlan 12
                         ->  ProjectSet  (cost=0.00..0.52 rows=50 width=16) (actual rows=14 loops=1)
                               Buffers: shared hit=28
                               ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual rows=1 loops=1)
-          ->  Index Scan using round_players_participant_idx on round_players rv  (cost=0.93..2.76 rows=1 width=28) (actual rows=1 loops=784)
+          ->  Index Scan using round_players_participant_idx on round_players rv  (cost=0.93..2.75 rows=1 width=28) (actual rows=1 loops=784)
                 Index Cond: ((match_id = d.match_id) AND (participant_key = d.victim_steam_id))
                 Filter: (((InitPlan 13).col1 = 'full'::text) AND (round_number = d.round_number) AND (ANY (match_id = (hashed SubPlan 14).col1)))
                 Rows Removed by Filter: 9
-                Buffers: shared hit=2509
+                Buffers: shared hit=2475 read=34
                 SubPlan 14
                   ->  ProjectSet  (cost=0.00..0.52 rows=50 width=16) (actual rows=14 loops=1)
                         Buffers: shared hit=28
@@ -229,40 +229,40 @@ Append  (cost=23.65..23.79 rows=3 width=199) (actual rows=1908 loops=1)
                                 ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual rows=1 loops=1)
   ->  GroupAggregate  (cost=7.95..7.98 rows=1 width=166) (actual rows=1470 loops=1)
         Group Key: e.match_id, e.round_number, ra.side, e.weapon
-        Buffers: shared hit=19013
+        Buffers: shared hit=18820 read=198
         InitPlan 16
           ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
-                Buffers: shared hit=316
+                Buffers: shared hit=315 read=1
         InitPlan 18
           ->  Result  (cost=0.03..0.29 rows=1 width=1) (actual rows=1 loops=1)
-                Buffers: shared hit=314
+                Buffers: shared hit=313 read=1
                 InitPlan 17
                   ->  Result  (cost=0.00..0.03 rows=1 width=16) (actual rows=1 loops=1)
         InitPlan 20
           ->  Result  (cost=0.00..0.26 rows=1 width=32) (actual rows=1 loops=1)
                 Buffers: shared hit=8
-        ->  Sort  (cost=7.13..7.14 rows=1 width=34) (actual rows=4480 loops=1)
+        ->  Sort  (cost=7.14..7.14 rows=1 width=34) (actual rows=4480 loops=1)
               Sort Key: e.match_id, e.round_number, ra.side, e.weapon
               Sort Method: quicksort  Memory: 445kB
-              Buffers: shared hit=19013
-              ->  Nested Loop Left Join  (cost=1.99..7.12 rows=1 width=34) (actual rows=4480 loops=1)
+              Buffers: shared hit=18820 read=198
+              ->  Nested Loop Left Join  (cost=1.99..7.13 rows=1 width=34) (actual rows=4480 loops=1)
                     Join Filter: (ra.participant_key = p.k)
-                    Buffers: shared hit=19010
+                    Buffers: shared hit=18814 read=198
                     ->  Nested Loop  (cost=1.06..5.58 rows=1 width=64) (actual rows=4480 loops=1)
-                          Buffers: shared hit=5534
+                          Buffers: shared hit=5365 read=171
                           ->  CTE Scan on p  (cost=0.00..0.02 rows=1 width=48) (actual rows=14 loops=1)
                           ->  Index Scan using round_events_match_type_actor_tick_idx on round_events e  (cost=1.06..5.55 rows=1 width=38) (actual rows=320 loops=14)
                                 Index Cond: ((match_id = p.m) AND (event_type = 'weapon_fire'::text) AND (actor_steam_id = p.k))
                                 Filter: (((InitPlan 16).col1 = 'full'::text) AND ((InitPlan 18).col1 OR (ANY (match_id = (hashed SubPlan 19).col1))))
-                                Buffers: shared hit=5534
+                                Buffers: shared hit=5365 read=171
                                 SubPlan 19
                                   ->  ProjectSet  (cost=0.00..0.52 rows=50 width=16) (actual rows=14 loops=1)
-                                        Buffers: shared hit=339
+                                        Buffers: shared hit=341
                                         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual rows=1 loops=1)
-                    ->  Index Scan using round_players_match_idx on round_players ra  (cost=0.93..1.53 rows=1 width=28) (actual rows=1 loops=4480)
+                    ->  Index Scan using round_players_match_idx on round_players ra  (cost=0.93..1.54 rows=1 width=28) (actual rows=1 loops=4480)
                           Index Cond: ((match_id = e.match_id) AND (round_number = e.round_number))
                           Filter: (((InitPlan 20).col1 = 'full'::text) AND (ANY (match_id = (hashed SubPlan 21).col1)))
-                          Buffers: shared hit=13476
+                          Buffers: shared hit=13449 read=27
                           SubPlan 21
                             ->  ProjectSet  (cost=0.00..0.52 rows=50 width=16) (actual rows=14 loops=1)
                                   Buffers: shared hit=28
@@ -270,11 +270,11 @@ Append  (cost=23.65..23.79 rows=3 width=199) (actual rows=1908 loops=1)
   ->  HashAggregate  (cost=0.04..0.06 rows=1 width=216) (actual rows=424 loops=1)
         Group Key: dmg.match_id, dmg.round_number, dmg.side, dmg.weapon, dmg.shot_weapon, dmg.hitgroup
         Batches: 1  Memory Usage: 309kB
-        Buffers: shared hit=8709
+        Buffers: shared hit=8614 read=95
         ->  CTE Scan on dmg  (cost=0.00..0.02 rows=1 width=180) (actual rows=452 loops=1)
               Filter: (NOT team)
               Rows Removed by Filter: 332
-              Buffers: shared hit=8709
+              Buffers: shared hit=8614 read=95
   ->  HashAggregate  (cost=0.03..0.04 rows=1 width=216) (actual rows=14 loops=1)
         Group Key: dmg_1.match_id
         Batches: 1  Memory Usage: 24kB
@@ -283,9 +283,9 @@ Append  (cost=23.65..23.79 rows=3 width=199) (actual rows=1908 loops=1)
               Rows Removed by Filter: 452
 Query Text: select count(*) from arsenal_usage_rows('[{"m" : "db597d64-bb01-da53-4921-1cc51b0f1a09", "k" : "S61_1"}, {"m" : "233db4f9-1731-952c-960b-fecc210ee05c", "k" : "S62_1"}, {"m" : "8d4e8985-323d-893d-3e5e-9e6a7a176ea2", "k" : "S63_1"}, {"m" : "1c27dfc1-bfb8-6018-124e-7b62baf6ad4a", "k" : "S64_1"}, {"m" : "704e9dc2-85f1-1bea-4104-52953cebdd2e", "k" : "S65_1"}, {"m" : "24b038ee-6c3f-1b1e-fe27-531e497dd9a4", "k" : "S66_1"}, {"m" : "42fca3e5-f87d-1339-142a-c9bbe9f47582", "k" : "S67_1"}, {"m" : "7fecc478-c788-60fe-8c2b-b87bc9c1440b", "k" : "S68_1"}, {"m" : "c9b02097-99b1-837d-21ac-076a491adf52", "k" : "S69_1"}, {"m" : "d4090db8-1ac8-7922-2356-a4e64d79d773", "k" : "S70_1"}, {"m" : "d92c55b2-7667-3297-0fa8-889d54842deb", "k" : "S71_1"}, {"m" : "a279614b-a9b7-08f7-d0c5-8df5d8d48b5c", "k" : "S72_1"}, {"m" : "2e6a2d95-19b3-d2e1-2dfa-615befb51cdf", "k" : "S73_1"}, {"m" : "70a773c3-e166-642e-ffc9-3fcc1af0f17b", "k" : "S74_1"}]'::jsonb);
 Aggregate  (cost=12.75..12.76 rows=1 width=8) (actual rows=1 loops=1)
-  Buffers: shared hit=28215
+  Buffers: shared hit=27927 read=293
   ->  Function Scan on arsenal_usage_rows  (cost=0.25..10.25 rows=1000 width=0) (actual rows=1908 loops=1)
-        Buffers: shared hit=28215
+        Buffers: shared hit=27927 read=293
  count
 -------
   1908

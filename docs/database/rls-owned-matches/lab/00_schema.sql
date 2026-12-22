@@ -4,6 +4,8 @@
 CREATE ROLE postgres LOGIN BYPASSRLS CREATEROLE;  -- production: not superuser, bypassrls
 CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;
 CREATE ROLE authenticator LOGIN NOINHERIT; GRANT anon, authenticated, service_role TO authenticator;
+CREATE ROLE gp_migrator NOLOGIN;  -- production: no bypassrls, used by past migrations
+GRANT anon, authenticated, service_role, authenticator, gp_migrator TO postgres;  -- memberships as in production
 CREATE SCHEMA auth; CREATE SCHEMA private AUTHORIZATION postgres;
 GRANT USAGE ON SCHEMA auth, public TO anon, authenticated, service_role, postgres;
 GRANT CREATE ON SCHEMA public TO postgres;
@@ -14,10 +16,20 @@ CREATE INDEX ON auth.sessions(user_id);
 CREATE TABLE auth.mfa_factors(id uuid PRIMARY KEY, user_id uuid NOT NULL, status auth.factor_status NOT NULL);
 CREATE INDEX ON auth.mfa_factors(user_id);
 GRANT SELECT ON ALL TABLES IN SCHEMA auth TO postgres;
-CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
-  select coalesce(nullif(current_setting('request.jwt.claim', true), ''), nullif(current_setting('request.jwt.claims', true), ''))::jsonb $$;
-CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
-  select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'))::uuid $$;
+CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $function$
+  select 
+    coalesce(
+        nullif(current_setting('request.jwt.claim', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')
+    )::jsonb
+$function$;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $function$
+  select 
+  coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+  )::uuid
+$function$;
 SET ROLE postgres;
 CREATE TYPE public.app_role AS ENUM ('admin_master','admin','player');
 CREATE TYPE public.user_status AS ENUM ('active','inactive');
@@ -65,19 +77,24 @@ CREATE INDEX round_events_round_idx ON public.round_events(round_id);
 CREATE INDEX round_events_source_idx ON public.round_events(match_source_id) WHERE match_source_id IS NOT NULL;
 CREATE INDEX round_events_type_idx ON public.round_events(match_id, event_type);
 
-CREATE FUNCTION public.caller_session_id() RETURNS uuid LANGUAGE sql STABLE SET search_path TO '' AS $$
-  SELECT CASE WHEN (auth.jwt() ->> 'session_id') ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
-    THEN (auth.jwt() ->> 'session_id')::uuid END $$;
-CREATE FUNCTION public.role_lookup_allowed(_user_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
+CREATE FUNCTION public.caller_session_id() RETURNS uuid LANGUAGE sql STABLE SET search_path TO '' AS $function$
+  SELECT CASE
+    WHEN (auth.jwt() ->> 'session_id') ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+    THEN (auth.jwt() ->> 'session_id')::uuid
+  END
+$function$;
+CREATE FUNCTION public.role_lookup_allowed(_user_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
   SELECT _user_id = auth.uid()
       OR coalesce(auth.jwt() ->> 'role', '') NOT IN ('authenticated', 'anon')
       OR EXISTS (SELECT 1 FROM public.user_roles r
-                  WHERE r.user_id = auth.uid() AND r.role IN ('admin'::public.app_role, 'admin_master'::public.app_role)) $$;
-CREATE FUNCTION public.is_staff(_user_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
+                  WHERE r.user_id = auth.uid() AND r.role IN ('admin'::public.app_role, 'admin_master'::public.app_role))
+$function$;
+CREATE FUNCTION public.is_staff(_user_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
   SELECT public.role_lookup_allowed(_user_id) AND EXISTS (
     SELECT 1 FROM public.user_roles
-     WHERE user_id = _user_id AND role IN ('admin'::public.app_role, 'admin_master'::public.app_role)); $$;
-CREATE FUNCTION public.owns_canonical_match(_match_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
+     WHERE user_id = _user_id AND role IN ('admin'::public.app_role, 'admin_master'::public.app_role));
+$function$;
+CREATE FUNCTION public.owns_canonical_match(_match_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
   SELECT EXISTS (
     SELECT 1 FROM public.matches m
       JOIN public.player_profiles p ON p.id = m.player_id
@@ -87,10 +104,13 @@ CREATE FUNCTION public.owns_canonical_match(_match_id uuid) RETURNS boolean LANG
       JOIN public.player_profiles p ON p.id = mp.internal_player_id
      WHERE mp.match_id = _match_id AND p.user_id = auth.uid()
   ) OR EXISTS (
+    -- D19: every user whose own demo job resolved to this Canonical match (the same
+    -- demo content) reads the shared match facts; personal rows stay player-scoped.
     SELECT 1 FROM public.demo_jobs j
      WHERE j.match_id = _match_id AND j.user_id = auth.uid()
-  ); $$;
-CREATE FUNCTION public.caller_account_access() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
+  );
+$function$;
+CREATE FUNCTION public.caller_account_access() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
   WITH me AS (
     SELECT auth.uid() AS uid, public.caller_session_id() AS sid
   ), state AS (
@@ -117,7 +137,8 @@ CREATE FUNCTION public.caller_account_access() RETURNS text LANGUAGE sql STABLE 
     WHEN status = 'inactive' AND reason = 'inactivity' THEN 'reactivation'
     ELSE 'none'
   END
-  FROM state $$;
+  FROM state
+$function$;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.caller_session_id() TO PUBLIC;
@@ -125,6 +146,8 @@ GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT SELECT ON public.matches, public.round_events, public.round_players, public.match_participants, public.match_rounds TO authenticated;
 ALTER TABLE public.match_rounds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.matches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.player_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.demo_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.round_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.round_players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.match_participants ENABLE ROW LEVEL SECURITY;

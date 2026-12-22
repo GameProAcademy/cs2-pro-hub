@@ -32,6 +32,10 @@ AS $function$
    WHERE j.user_id = (SELECT auth.uid()) AND j.match_id IS NOT NULL
 $function$;
 
+-- Explicit: the owner must be postgres (owner of the tables read, bypassrls). Any other role that
+-- cannot do this fails here and the whole transaction is undone.
+ALTER FUNCTION private.caller_canonical_match_ids() OWNER TO postgres;
+
 -- EXECUTE is needed because a policy runs as the querying role. `authenticated` has no USAGE on
 -- schema private, so the function cannot be called by name, only through the policies.
 REVOKE ALL ON FUNCTION private.caller_canonical_match_ids() FROM PUBLIC, anon, service_role;

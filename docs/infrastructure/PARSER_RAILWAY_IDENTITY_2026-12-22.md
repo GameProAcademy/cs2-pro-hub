@@ -42,8 +42,12 @@ from the migration; the service is the production parser. Nothing was changed on
    the promotion of the staging service. Renaming it would avoid a deletion by mistake.
 4. **Old project.** It has no active deployment but still holds variables and can be redeployed.
 
-## Not checked
+## Pending, read-only
 
-- The DNS record of `parser.gamepro.network` at Cloudflare: the read was blocked by the session's permissions.
-- Railway request logs. Traffic is inferred from the Worker's URL, `/version` and the finished jobs.
-- Variable values: only names were read. The value of `ENVIRONMENT` is unknown.
+| Item                                                 | Status      | Reason                                                                                |
+| ---------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
+| DNS record of `parser.gamepro.network` at Cloudflare | **PENDING** | The read was blocked by the session's permissions and was not tried by another route  |
+| Railway request logs                                 | **PENDING** | Not read. Traffic is inferred from the Worker's URL, `/version` and the finished jobs |
+| Variable values                                      | **PENDING** | Only names were read, on purpose. The value of `ENVIRONMENT` is unknown               |
+
+No change was made to Railway, Cloudflare, DNS, variables or deployments.
