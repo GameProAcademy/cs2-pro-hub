@@ -44,9 +44,11 @@ import { benchmarksPtPT } from "./benchmarks/pt-PT";
 import { reviewPtPT } from "./review/pt-PT";
 import { replayPtPT } from "./replay/pt-PT";
 import { vgl5PtPT } from "./vgl5/pt-PT";
+import { pf2PtPT } from "./pf2/pt-PT";
 
 export const ptPT: Dictionary = {
   ...vgl5PtPT,
+  ...pf2PtPT,
   ...profilePtPT,
   ...spatialPtPT,
   ...diagnosisPtPT,

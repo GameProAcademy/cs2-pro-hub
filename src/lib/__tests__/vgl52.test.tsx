@@ -179,9 +179,10 @@ describe("wiring", () => {
     expect(read("src/components/profile/IdentitiesCard.tsx")).not.toContain(
       "profile.identities.readOnly",
     );
-    // VGL 5.3 (5, 6): identities inside the Identity card; maps + nicknames side by side.
+    // Profile Experience 2.0 (owner's mission, 2026-12-21): identities have their own area; team and
+    // nicknames side by side on the overview (was maps + nicknames, VGL 5.3).
     expect(p).toContain("<IdentitiesCard embedded />");
-    expect(p).toContain("data-profile-maps-nicks");
+    expect(p).toContain("data-profile-team-nicks");
   });
 
   it("Upload: one board with four source tiles; no GC link field there", () => {

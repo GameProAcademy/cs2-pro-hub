@@ -40,19 +40,18 @@ export function NicknameHistoryCard({
             {shown.map((item) => (
               <li
                 key={`${item.nickname}:${item.firstSeenAt}`}
-                className="flex gap-3 py-3 first:pt-0 last:pb-0"
+                className="flex gap-3 py-2.5 first:pt-0 last:pb-0"
               >
                 <History className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-sm font-semibold text-foreground">
                     {item.nickname}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     {t("profile.nicknameHistory.period")
                       .replace("{first}", format(item.firstSeenAt))
                       .replace("{last}", format(item.lastSeenAt))}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                    {" · "}
                     {t("profile.nicknameHistory.observations").replace(
                       "{count}",
                       String(item.timesSeen),

@@ -69,6 +69,8 @@ export interface PlayerProfilePayload {
   experience: string | null;
   team: string | null;
   roleCodes: string[];
+  /** Main role (player_profiles.role): always one of `roleCodes`, else null. Public when on. */
+  primaryRoleCode: string | null;
   goals: Array<{ code: string; isPrimary: boolean }>;
   identities: PlayerIdentityRow[];
   connections: PlayerConnectionRow[];
@@ -93,11 +95,21 @@ const saveSchema = z.object({
   experience: z.enum(EXPERIENCE_CODES).nullable().optional(),
   team: nullableText(60),
   roleCodes: z.array(z.enum(TEAM_ROLE_CODES)).max(TEAM_ROLE_CODES.length).default([]),
+  /** Omitted: keep the stored main role while it is still one of the roles. */
+  primaryRoleCode: z.enum(TEAM_ROLE_CODES).nullable().optional(),
   goalCodes: z.array(z.enum(GOAL_CODES)).max(GOAL_CODES.length).default([]),
   primaryGoalCode: z.enum(GOAL_CODES).nullable().optional(),
 });
 
 export type SavePlayerProfileInput = z.input<typeof saveSchema>;
+
+/** The stored main role counts only while the player still declares that role. */
+export function resolvePrimaryRole(
+  roleCodes: readonly string[],
+  stored: string | null | undefined,
+): string | null {
+  return stored && roleCodes.includes(stored) ? stored : null;
+}
 
 /** Any query result whose `error` is set aborts the read: no silent empties. */
 function unwrap<T>(label: string, result: { data: T; error: { message: string } | null }): T {
@@ -111,7 +123,7 @@ async function loadOwnPlayer(
   supabase: any,
   userId: string,
 ): Promise<Record<string, unknown> & { id: string }> {
-  const columns = "id, nickname, country, main_platform, current_level, experience, team";
+  const columns = "id, nickname, country, main_platform, current_level, experience, team, role";
   const existing = await supabase
     .from("player_profiles")
     .select(columns)
@@ -200,6 +212,10 @@ async function readProfilePayload(
     experience: (player["experience"] as string | null) ?? null,
     team: (player["team"] as string | null) ?? null,
     roleCodes: (roleRows ?? []).map((row) => row.role_code),
+    primaryRoleCode: resolvePrimaryRole(
+      (roleRows ?? []).map((row) => row.role_code),
+      player["role"] as string | null,
+    ),
     goals: (goalRows ?? []).map((row) => ({ code: row.goal_code, isPrimary: row.is_primary })),
     identities: identityRows ?? [],
     connections: connectionRows ?? [],
@@ -249,6 +265,24 @@ export const savePlayerProfile = createServerFn({ method: "POST" })
           : (data.goalCodes[0] ?? null),
     } as never);
     if (saved.error) throw new Error(saved.error.message);
+
+    // Main role: the existing `player_profiles.role` column (the public profile already shows it).
+    // Own row only: the filter repeats what RLS (player_profiles_rw) enforces. The transaction
+    // above is idempotent, so a failure here surfaces as an error and a retry completes the save.
+    const current = await loadOwnPlayer(supabase, userId);
+    const wanted =
+      data.primaryRoleCode === undefined
+        ? (current["role"] as string | null)
+        : data.primaryRoleCode;
+    const role = resolvePrimaryRole(data.roleCodes, wanted);
+    if (role !== (current["role"] ?? null)) {
+      const updated = await supabase
+        .from("player_profiles")
+        .update({ role })
+        .eq("id", current.id)
+        .eq("user_id", userId);
+      if (updated.error) throw new Error(updated.error.message);
+    }
 
     return readProfilePayload(supabase, userId);
   });

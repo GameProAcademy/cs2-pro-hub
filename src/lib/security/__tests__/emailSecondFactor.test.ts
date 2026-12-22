@@ -128,7 +128,7 @@ describe("profile UI (§1.1)", () => {
     expect(card).toContain("const enabled = state.data?.enabled === true;");
     expect(card).toContain('onCheckedChange={(next) => void start(next ? "enable" : "disable")}');
   });
-  it("security cards sit side by side under the external accounts, once, not in the side column", () => {
+  it("security cards sit side by side in their own area, once (Profile Experience 2.0)", () => {
     const profile = read("src/routes/_authenticated/profile.tsx");
     expect(profile.match(/<MfaCard \/>/g)?.length).toBe(1);
     expect(profile.match(/<PasswordCard \/>/g)?.length).toBe(1);
@@ -138,11 +138,12 @@ describe("profile UI (§1.1)", () => {
     expect(profile).toContain(
       'className="grid items-stretch gap-5 md:grid-cols-2" data-profile-security',
     );
-    const side = profile.slice(
-      profile.indexOf("<PublicProfileCard />"),
-      profile.indexOf("data-profile-maps-nicks"),
+    const area = profile.slice(
+      profile.indexOf('<TabsContent value="security"'),
+      profile.indexOf("data-profile-account"),
     );
-    expect(side).not.toContain("<MfaCard");
+    expect(area).toContain("<MfaCard />");
+    expect(area).toContain("<PasswordCard />");
   });
   it("new explanatory text in five languages, no authenticator apps mentioned", () => {
     const expected = {

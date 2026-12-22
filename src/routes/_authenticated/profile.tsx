@@ -1,62 +1,48 @@
-import { MarketingConsentCard } from "@/components/profile/MarketingConsentCard";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo } from "react";
 
-import { ChartCard } from "@/components/common/ChartCard";
 import { ProfileSkeleton } from "@/components/common/AppLoaders";
+import { ChartCard } from "@/components/common/ChartCard";
 import { PageHeader } from "@/components/common/PageHeader";
+import { useOverviewMapRanking } from "@/components/cs2/BestMap";
+import { SpecialtyStrip } from "@/components/cs2/IdentityKit";
+import { AppShell } from "@/components/layout/AppShell";
+import { SeuPasseCard } from "@/components/pass/GameProBilling";
+import { GameProIdCard, SupportCard } from "@/components/profile/AccountLinks";
+import { AvatarCard } from "@/components/profile/AvatarCard";
+import { CompetitiveIdentityForm, LeaveGuard } from "@/components/profile/CompetitiveIdentityForm";
+import { AccountStatesLegend, IdentitiesCard } from "@/components/profile/IdentitiesCard";
+import { MarketingConsentCard } from "@/components/profile/MarketingConsentCard";
+import { NicknameHistoryCard } from "@/components/profile/NicknameHistoryCard";
+import { PasswordCard } from "@/components/profile/PasswordCard";
+import { PlayerSummary, PrimaryGoalCard } from "@/components/profile/PlayerSummary";
+import { ProfileHero } from "@/components/profile/ProfileHero";
+import { ProfileNavigation } from "@/components/profile/ProfileNavigation";
+import { PrivacySummaryCard, PublicVisibilityCard } from "@/components/profile/ProfilePrivacy";
+import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
+import { StartPanelCard } from "@/components/profile/StartPanelCard";
+import { VerificationCard } from "@/components/profile/VerificationCard";
 import { MapPoolCard, mapPool } from "@/components/real/MapPool";
 import { usePlayerOverview } from "@/components/real/RealData";
-import { AppShell } from "@/components/layout/AppShell";
-import { AvatarCard } from "@/components/profile/AvatarCard";
-import { StartPanelCard } from "@/components/profile/StartPanelCard";
-import { useOverviewMapRanking } from "@/components/cs2/BestMap";
-import { ProfileHero } from "@/components/profile/ProfileHero";
-import { ProfileTeamCard } from "@/components/team/ProfileTeamCard";
-import { getMyTeam } from "@/lib/team/teamCore.functions";
-import { useQuery } from "@tanstack/react-query";
-import { SpecialtyStrip } from "@/components/cs2/IdentityKit";
-import { useAccount } from "@/hooks/useAccount";
-import type { PlayerProfilePayload } from "@/lib/profile.functions";
-import { CodeMultiSelect } from "@/components/profile/CodeMultiSelect";
-import { CountrySelect } from "@/components/profile/CountrySelect";
-import { IdentitiesCard } from "@/components/profile/IdentitiesCard";
-import { PasswordCard } from "@/components/profile/PasswordCard";
-import { SeuPasseCard } from "@/components/pass/GameProBilling";
 import { MfaCard } from "@/components/security/MfaCard";
-import { PublicProfileCard, PublicProfileShortcut } from "@/components/profile/PublicProfileCard";
-import { GameIcon } from "@/components/common/GameIcon";
-import { VerificationCard } from "@/components/profile/VerificationCard";
-import { NicknameHistoryCard } from "@/components/profile/NicknameHistoryCard";
+import { ProfileTeamCard } from "@/components/team/ProfileTeamCard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { usePlayerProfile, useSavePlayerProfile } from "@/hooks/usePlayerProfile";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { useAccount } from "@/hooks/useAccount";
+import { usePlayerProfile } from "@/hooks/usePlayerProfile";
+import { useProfileDraft } from "@/hooks/useProfileDraft";
 import { useI18n, useT } from "@/i18n";
-import {
-  EXPERIENCE_CODES,
-  GOAL_CODES,
-  LEVEL_CODES,
-  PLATFORM_CODES,
-  TEAM_ROLE_CODES,
-  detectCountryCode,
-  experienceLabelKey,
-  goalLabelKey,
-  levelLabelKey,
-  platformLabelKey,
-  roleLabelKey,
-} from "@/lib/profile/taxonomy";
 import { hasOwnershipProof } from "@/lib/identity/ownership";
+import type { PlayerProfilePayload } from "@/lib/profile.functions";
+import { DEFAULT_PROFILE_TAB, parseProfileTab, type ProfileTab } from "@/lib/profile/profileTabs";
+import { levelLabelKey, platformLabelKey, roleLabelKey } from "@/lib/profile/taxonomy";
 import { evaluateVerification, type IdentitySummary } from "@/lib/profile/verification";
+import { getMyTeam } from "@/lib/team/teamCore.functions";
 
 interface ProfileSearch {
+  /** Profile Experience 2.0: the open area; absent = overview. */
+  tab?: ProfileTab;
   connection?: "steam_success" | "steam_error" | "faceit_success" | "faceit_error";
   reason?: string;
 }
@@ -65,7 +51,9 @@ export const Route = createFileRoute("/_authenticated/profile")({
   validateSearch: (search: Record<string, unknown>): ProfileSearch => {
     const connection = search["connection"];
     const reason = search["reason"];
+    const tab = parseProfileTab(search["tab"]);
     return {
+      ...(tab ? { tab } : {}),
       ...(connection === "steam_success" ||
       connection === "steam_error" ||
       connection === "faceit_success" ||
@@ -114,82 +102,29 @@ function ProfilePage() {
     });
   }, [navigate, search.connection, search.reason]);
   const { locale } = useI18n();
-  const { data: profile, isLoading, isError } = usePlayerProfile();
-  const save = useSavePlayerProfile();
-
-  const [displayName, setDisplayName] = useState("");
-  const [nickname, setNickname] = useState("");
-  const [team, setTeam] = useState("");
+  const { data: profile, isLoading, isError, refetch } = usePlayerProfile();
+  // One draft above the areas: changing area never loses what was typed.
+  const form = useProfileDraft(profile, locale);
   // CS2 PRO TIMES: the official association (team_members) replaces the free-text field.
   const myTeam = useQuery({ queryKey: ["team", "mine"], queryFn: () => getMyTeam() });
   const officialTeam = myTeam.data ? myTeam.data.name : null;
-  const [country, setCountry] = useState<string | null>(null);
-  const [mainPlatform, setMainPlatform] = useState<string | null>(null);
-  const [currentLevel, setCurrentLevel] = useState<string | null>(null);
-  const [experience, setExperience] = useState<string | null>(null);
-  const [roleCodes, setRoleCodes] = useState<string[]>([]);
-  const [goalCodes, setGoalCodes] = useState<string[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  // Verification describes the SAVED profile, never what is still being typed.
+  const verification = useMemo(() => profileVerification(profile), [profile]);
 
-  // Persisted values always win; detection only fills an empty country.
-  useEffect(() => {
-    if (!profile || hydrated) return;
-    setDisplayName(profile.displayName ?? "");
-    setNickname(profile.nickname ?? "");
-    setTeam(profile.team ?? "");
-    setCountry(profile.country ?? detectCountryCode({ fallbackLocale: locale }));
-    setMainPlatform(profile.mainPlatform);
-    setCurrentLevel(profile.currentLevel);
-    setExperience(profile.experience);
-    setRoleCodes(profile.roleCodes);
-    setGoalCodes(
-      [...profile.goals]
-        .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
-        .map((g) => g.code),
-    );
-    setHydrated(true);
-  }, [profile, hydrated, locale]);
-
-  const identitySummaries = useMemo<IdentitySummary[]>(() => {
-    const sourceOf: Record<string, string> = {
-      FACEIT: "faceit",
-      GAMERS_CLUB: "gamers_club",
-      STEAM: "steam",
-    };
-    return (profile?.identities ?? []).map((identity) => ({
-      source: sourceOf[identity.platform] ?? identity.platform.toLowerCase(),
-      connected: Boolean(identity.external_id || identity.username),
-      status: (identity.identity_status ?? "unlinked") as IdentitySummary["status"],
-      confidence: Number(identity.confidence_score ?? 0),
-      // Single source of truth: OAuth (FACEIT) and OpenID (Steam) both prove
-      // ownership; correlation never does.
-      ownershipProven: hasOwnershipProof(identity),
-      blockedExternalAccess: identity.platform === "GAMERS_CLUB",
-    }));
-  }, [profile]);
-
-  const verification = useMemo(
-    () =>
-      evaluateVerification(
-        {
-          nickname,
-          country,
-          mainPlatform,
-          experience,
-          roleCodes,
-          goalCodes,
-          primaryGoalCode: goalCodes[0] ?? null,
-        },
-        identitySummaries,
-      ),
-    [nickname, country, mainPlatform, experience, roleCodes, goalCodes, identitySummaries],
-  );
-
-  const busy = save.isPending;
+  // Parsed again: the router keeps unknown search values next to the validated ones.
+  const tab: ProfileTab = parseProfileTab(search.tab) ?? DEFAULT_PROFILE_TAB;
+  const openTab = (next: string) => {
+    const target = parseProfileTab(next);
+    void navigate({
+      to: "/profile",
+      search: target ? { tab: target } : {},
+      resetScroll: false,
+    });
+  };
 
   return (
     <AppShell>
-      <div className="space-y-8">
+      <div className="space-y-6">
         <PageHeader
           eyebrow={t("profile.eyebrow")}
           title={t("profile.title")}
@@ -197,257 +132,149 @@ function ProfilePage() {
         />
 
         {isError && !profile ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t("profile.loadError")}
-          </p>
-        ) : isLoading && !profile ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-4 rounded-lg border border-destructive/40 bg-destructive/10 p-5"
+            data-profile-error
+          >
+            <p className="text-sm text-foreground">{t("profile.loadError")}</p>
+            <Button type="button" variant="outline" onClick={() => void refetch()}>
+              {t("pf2.accounts.retry")}
+            </Button>
+          </div>
+        ) : isLoading || !profile ? (
           <ProfileSkeleton />
         ) : (
-          <div className="grid gap-5 lg:grid-cols-3">
-            <div className="lg:col-span-3">
-              <ProfileIdentityHero profile={profile ?? null} />
-              <SpecialtyStrip className="mt-5" />
-            </div>
-            {/* Advanced Defense UX §1.1: main column = identity (with external accounts) and,
-                right below it, the two security cards side by side (stacked on small screens). */}
-            <div className="min-w-0 space-y-5 lg:col-span-2" data-profile-main>
-              <ChartCard
-                icon="dna"
-                title={t("profile.section.identity")}
-                subtitle={t("profile.section.identityDesc")}
-                showDemoTag={false}
-              >
-                <form
-                  className="grid gap-4 sm:grid-cols-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    save.mutate({
-                      displayName,
-                      nickname,
-                      team,
-                      country: (country ?? null) as never,
-                      mainPlatform: (mainPlatform ?? null) as never,
-                      currentLevel: (currentLevel ?? null) as never,
-                      primaryGoalCode: (goalCodes[0] ?? null) as never,
-                      experience: (experience ?? null) as never,
-                      roleCodes: roleCodes as never,
-                      goalCodes: goalCodes as never,
-                    });
-                  }}
-                >
-                  <div className="space-y-2">
-                    <Label htmlFor="displayName">{t("profile.field.displayName")}</Label>
-                    <Input
-                      id="displayName"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      disabled={busy}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="nickname">{t("profile.field.nickname")}</Label>
-                    <Input
-                      id="nickname"
-                      value={nickname}
-                      onChange={(e) => setNickname(e.target.value)}
-                      disabled={busy}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">{t("profile.field.email")}</Label>
-                    <Input id="email" value={profile?.email ?? ""} readOnly disabled />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="country">{t("profile.field.country")}</Label>
-                    <CountrySelect value={country} onChange={setCountry} disabled={busy} />
-                  </div>
-
-                  <div className="space-y-2 sm:col-span-2">
-                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                      {t("profile.section.competitive")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("profile.section.competitiveDesc")}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="mainPlatform">{t("profile.field.mainPlatform")}</Label>
-                    <Select
-                      value={mainPlatform ?? ""}
-                      onValueChange={(value) => {
-                        // Radix mirrors the value in a hidden native select inside the
-                        // form and emits "" on mount; an empty code is never valid.
-                        if (value) setMainPlatform(value);
-                      }}
-                      disabled={busy}
-                    >
-                      <SelectTrigger id="mainPlatform">
-                        <SelectValue placeholder={t("profile.selectPlaceholder")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {PLATFORM_CODES.map((code) => (
-                          <SelectItem key={code} value={code}>
-                            {t(platformLabelKey(code))}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="currentLevel">{t("profile.field.currentLevel")}</Label>
-                    <Select
-                      value={currentLevel ?? ""}
-                      onValueChange={(value) => {
-                        if (value) setCurrentLevel(value);
-                      }}
-                      disabled={busy}
-                    >
-                      <SelectTrigger id="currentLevel">
-                        <SelectValue placeholder={t("profile.selectPlaceholder")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {LEVEL_CODES.map((code) => (
-                          <SelectItem key={code} value={code}>
-                            {t(levelLabelKey(code))}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-muted-foreground">
-                      {t("profile.field.currentLevelHint")}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="experience">{t("profile.field.experienceCode")}</Label>
-                    <Select
-                      value={experience ?? ""}
-                      onValueChange={(value) => {
-                        if (value) setExperience(value);
-                      }}
-                      disabled={busy}
-                    >
-                      <SelectTrigger id="experience">
-                        <SelectValue placeholder={t("profile.selectPlaceholder")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {EXPERIENCE_CODES.map((code) => (
-                          <SelectItem key={code} value={code}>
-                            {t(experienceLabelKey(code))}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  {officialTeam ? (
-                    <div className="space-y-2 sm:col-span-2" data-profile-official-team>
-                      <Label>{t("profile.field.team")}</Label>
-                      <p className="text-sm text-foreground">
-                        {officialTeam}{" "}
-                        <span className="text-muted-foreground">
-                          · {t("team.profile.officialHint")}
-                        </span>
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="team">{t("profile.field.team")}</Label>
-                      <Input
-                        id="team"
-                        value={team}
-                        onChange={(e) => setTeam(e.target.value)}
-                        disabled={busy}
-                      />
-                    </div>
-                  )}
-
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label>{t("profile.field.teamRoles")}</Label>
-                    <CodeMultiSelect
-                      codes={TEAM_ROLE_CODES}
-                      selected={roleCodes}
-                      onChange={setRoleCodes}
-                      labelKey={roleLabelKey}
-                      disabled={busy}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      {t("profile.field.teamRolesHint")}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label>{t("profile.field.goals")}</Label>
-                    <CodeMultiSelect
-                      codes={GOAL_CODES}
-                      selected={goalCodes}
-                      onChange={setGoalCodes}
-                      labelKey={goalLabelKey}
-                      disabled={busy}
-                      primaryFirst
-                      primaryLabel={t("profile.primaryGoal")}
-                    />
-                    <p className="text-xs text-muted-foreground">{t("profile.field.goalsHint")}</p>
-                    {/* VGL 5.2 (11): each chosen objective becomes an editable objective in /goals. */}
-                    <Link
-                      to="/goals"
-                      className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline"
-                      data-profile-goals-link
-                    >
-                      <GameIcon name="target" className="size-3.5" />
-                      {t("vgl52.goals.profileLink")}
-                    </Link>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <Button type="submit" disabled={busy}>
-                      {t("profile.save")}
-                    </Button>
-                    {save.isSuccess ? (
-                      <p className="mt-3 text-xs text-success">{t("profile.saved")}</p>
-                    ) : null}
-                    {save.isError ? (
-                      <p role="alert" className="mt-3 text-xs text-destructive">
-                        {t("profile.saveError")}
-                      </p>
-                    ) : null}
-                  </div>
-                </form>
-                {/* VGL 5.3 (5): the external accounts fill the space under "Salvar alterações". */}
-                <div className="mt-8 border-t border-border pt-6">
-                  <IdentitiesCard embedded />
-                </div>
-              </ChartCard>
-              <div className="grid items-stretch gap-5 md:grid-cols-2" data-profile-security>
-                <MfaCard />
-                <PasswordCard />
-              </div>
-            </div>
-
-            <div className="space-y-5">
-              <SeuPasseCard />
-              <ChartCard title={t("profile.preferences")} showDemoTag={false}>
-                <AvatarCard embedded />
-                {/* PX 2.0: below the photo, only for team members (server state). */}
-                <StartPanelCard />
-              </ChartCard>
-              <PublicProfileCard />
-              <MarketingConsentCard />
-              <ProfileTeamCard />
-              <VerificationCard result={verification} />
-            </div>
-
-            {/* VGL 5.3 (6): maps and nicknames side by side, same height. */}
-            <div
-              className="grid items-stretch gap-5 lg:col-span-3 lg:grid-cols-2"
-              data-profile-maps-nicks
+          <>
+            <ProfileIdentityHero profile={profile} verified={verification.verifiedBadge} />
+            <Tabs
+              value={tab}
+              onValueChange={openTab}
+              activationMode="manual"
+              className="space-y-5"
+              data-profile-area={tab}
             >
-              <ProfileMapPool />
-              <NicknameHistoryCard history={profile?.nicknameHistory ?? []} className="h-full" />
-            </div>
-          </div>
+              <ProfileNavigation unsaved={form.dirty} />
+
+              <TabsContent value="overview" className={AREA}>
+                <div className="grid items-start gap-5 lg:grid-cols-3">
+                  <div className="min-w-0 space-y-5 lg:col-span-2" data-profile-main>
+                    <PlayerSummary
+                      profile={profile}
+                      team={officialTeam ?? (myTeam.isLoading ? null : profile.team)}
+                      verification={verification}
+                    />
+                    <PrimaryGoalCard goalCodes={goalOrder(profile)} />
+                    <SpecialtyStrip />
+                    <ProfileMapPool />
+                    <div className="grid items-start gap-5 xl:grid-cols-2" data-profile-team-nicks>
+                      <ProfileTeamCard />
+                      <NicknameHistoryCard history={profile.nicknameHistory} />
+                    </div>
+                  </div>
+                  <div className="min-w-0 space-y-5" data-profile-side>
+                    <VerificationCard result={verification} />
+                    <IdentitiesCard compact />
+                    <SeuPasseCard compact />
+                    <PrivacySummaryCard />
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="competitive" className={AREA}>
+                <div className="grid items-start gap-5 lg:grid-cols-3">
+                  <div className="min-w-0 lg:col-span-2">
+                    <CompetitiveIdentityForm
+                      state={form}
+                      email={profile.email}
+                      officialTeam={officialTeam}
+                    />
+                  </div>
+                  <div className="min-w-0 max-lg:order-first">
+                    <ChartCard title={t("profile.preferences")} showDemoTag={false}>
+                      <AvatarCard embedded />
+                      {/* PX 2.0: below the photo, only for team members (server state). */}
+                      <StartPanelCard />
+                    </ChartCard>
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="accounts" className={AREA}>
+                <div className="grid items-start gap-5 lg:grid-cols-3">
+                  <div className="min-w-0 lg:col-span-2">
+                    <IdentitiesCard embedded />
+                  </div>
+                  <AccountStatesLegend />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="privacy" className={AREA}>
+                <div className="grid items-start gap-5 lg:grid-cols-2">
+                  <div className="min-w-0 space-y-5">
+                    <PublicProfileCard />
+                    <MarketingConsentCard />
+                  </div>
+                  <PublicVisibilityCard />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="security" className={AREA}>
+                <div className="space-y-5">
+                  <div className="grid items-stretch gap-5 md:grid-cols-2" data-profile-security>
+                    <MfaCard />
+                    <PasswordCard />
+                  </div>
+                  <div className="grid items-stretch gap-5 md:grid-cols-2" data-profile-account>
+                    <GameProIdCard email={profile.email} />
+                    <SupportCard />
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </>
         )}
       </div>
+      <LeaveGuard dirty={form.dirty && !form.saving} />
     </AppShell>
+  );
+}
+
+const AREA = "mt-0 vgl-rise";
+
+const goalOrder = (profile: PlayerProfilePayload) =>
+  [...profile.goals].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)).map((g) => g.code);
+
+const IDENTITY_SOURCE: Record<string, string> = {
+  FACEIT: "faceit",
+  GAMERS_CLUB: "gamers_club",
+  STEAM: "steam",
+};
+
+/** The verification engine over the stored profile and identities (no visual shortcut). */
+function profileVerification(profile: PlayerProfilePayload | undefined) {
+  const identities = (profile?.identities ?? []).map((identity): IdentitySummary => ({
+    source: IDENTITY_SOURCE[identity.platform] ?? identity.platform.toLowerCase(),
+    connected: Boolean(identity.external_id || identity.username),
+    status: (identity.identity_status ?? "unlinked") as IdentitySummary["status"],
+    confidence: Number(identity.confidence_score ?? 0),
+    // Single source of truth: OAuth (FACEIT) and OpenID (Steam) both prove
+    // ownership; correlation never does.
+    ownershipProven: hasOwnershipProof(identity),
+    blockedExternalAccess: identity.platform === "GAMERS_CLUB",
+  }));
+  const goalCodes = profile ? goalOrder(profile) : [];
+  return evaluateVerification(
+    {
+      nickname: profile?.nickname ?? null,
+      country: profile?.country ?? null,
+      mainPlatform: profile?.mainPlatform ?? null,
+      experience: profile?.experience ?? null,
+      roleCodes: profile?.roleCodes ?? [],
+      goalCodes,
+      primaryGoalCode: goalCodes[0] ?? null,
+    },
+    identities,
   );
 }
 
@@ -459,14 +286,20 @@ function ProfileMapPool() {
   const q = usePlayerOverview();
   // No identified map → no grid cell at all (an empty cell would still add a gap).
   if (!q.data || mapPool(q.data.matches).entries.length === 0) return null;
-  return <MapPoolCard rows={q.data.matches} compact className="h-full" />;
+  return <MapPoolCard rows={q.data.matches} compact />;
 }
 
 /**
  * VGL 2.0 continuation: the competitive identity hero. Reads the saved profile (never the unsaved
  * form) and the overview's match rows when they load; nothing else.
  */
-function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null }) {
+function ProfileIdentityHero({
+  profile,
+  verified,
+}: {
+  profile: PlayerProfilePayload;
+  verified: boolean;
+}) {
   const t = useT();
   const q = usePlayerOverview();
   const { data: account } = useAccount();
@@ -474,7 +307,7 @@ function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null
   const myTeam = useQuery({ queryKey: ["team", "mine"], queryFn: () => getMyTeam() });
   const officialTeam = myTeam.data ? myTeam.data.name : null;
   const officialTeamLoaded = !myTeam.isLoading;
-  if (!profile) return null;
+  const main = profile.primaryRoleCode;
   return (
     <ProfileHero
       backgroundMap={ranking?.best?.map ?? null}
@@ -482,9 +315,13 @@ function ProfileIdentityHero({ profile }: { profile: PlayerProfilePayload | null
       displayName={profile.displayName}
       nickname={profile.nickname}
       team={officialTeam ?? (officialTeamLoaded ? profile.team : null)}
-      level={profile.currentLevel ? t(levelLabelKey(profile.currentLevel as never)) : null}
-      platform={profile.mainPlatform ? t(platformLabelKey(profile.mainPlatform as never)) : null}
-      roles={profile.roleCodes.map((c) => t(roleLabelKey(c as never)))}
+      level={profile.currentLevel ? t(levelLabelKey(profile.currentLevel)) : null}
+      platform={profile.mainPlatform ? t(platformLabelKey(profile.mainPlatform)) : null}
+      primaryRole={main ? t(roleLabelKey(main)) : null}
+      roles={profile.roleCodes.filter((c) => c !== main).map((c) => t(roleLabelKey(c)))}
+      verified={verified}
+      country={profile.country}
+      seed={profile.playerId}
       matches={q.data ? q.data.matches : null}
       extraActions={<PublicProfileShortcut />}
     />

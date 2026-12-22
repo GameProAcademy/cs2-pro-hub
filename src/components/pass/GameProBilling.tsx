@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CreditCard, Crown } from "lucide-react";
+import { ChevronDown, CreditCard, Crown } from "lucide-react";
 
 import { useI18n, useT } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -201,8 +201,11 @@ function day(iso: string | null, locale: string): string {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString(locale, { dateStyle: "medium" });
 }
 
-/** "Seu Passe" card (profile). Data from the GamePro Core snapshot only. */
-export function SeuPasseCard() {
+/**
+ * "Seu Passe" card (profile). Data from the GamePro Core snapshot only. `compact` keeps the plan,
+ * its status, the next date and the action in view; amounts, rights and invoices open on demand.
+ */
+export function SeuPasseCard({ compact = false }: { compact?: boolean } = {}) {
   const t = useT();
   const { locale } = useI18n();
   const access = useGameProAccess();
@@ -219,6 +222,55 @@ export function SeuPasseCard() {
       <dd className="text-right font-medium">{value}</dd>
     </div>
   );
+  const statusRow = row(t("seuPasse.status"), t(`seuPasse.status.${statusKey}`), "status");
+  const amountRows = s ? (
+    <>
+      {row(t("seuPasse.amount"), money(s.amount, s.currency, locale), "amount")}
+      {row(
+        t("seuPasse.cycle"),
+        s.interval === "year"
+          ? t("seuPasse.cycle.year")
+          : s.interval === "month"
+            ? t("seuPasse.cycle.month")
+            : "—",
+        "cycle",
+      )}
+    </>
+  ) : null;
+  const dateRow = !s
+    ? null
+    : s.cancelAtPeriodEnd
+      ? row(t("seuPasse.endsOn"), day(s.currentPeriodEnd, locale), "ends")
+      : row(t("seuPasse.nextRenewal"), day(s.currentPeriodEnd, locale), "renewal");
+  const paymentRow = row(
+    t("seuPasse.payment"),
+    a?.billing ? t(`billingNotice.${a.billing}.title`) : s ? t("seuPasse.paymentOk") : "—",
+    "payment",
+  );
+  const rightsRow = row(
+    t("seuPasse.rights"),
+    a && a.apps.length ? a.apps.map((x) => APP_NAME[x] ?? x).join(", ") : "—",
+    "rights",
+  );
+  const invoices =
+    s && s.invoices.length ? (
+      <div className="mt-4">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">
+          {t("seuPasse.history")}
+        </p>
+        <ul className="mt-2 space-y-1 text-sm" data-pass-invoices>
+          {s.invoices.map((i) => (
+            <li key={`${i.date}-${i.amount}`} className="flex flex-wrap justify-between gap-x-3">
+              <span>{day(i.date, locale)}</span>
+              <span>{money(i.amount, i.currency, locale)}</span>
+              <span className="text-muted-foreground">
+                {t(`seuPasse.invoice.${i.status === "paid" ? "paid" : "open"}`)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
   return (
     <section
       data-seu-passe
@@ -237,58 +289,32 @@ export function SeuPasseCard() {
             {s ? s.plan : t("seuPasse.noPlan")}
           </p>
           <dl className="mt-3 divide-y divide-border/60">
-            {row(t("seuPasse.status"), t(`seuPasse.status.${statusKey}`), "status")}
-            {s ? row(t("seuPasse.amount"), money(s.amount, s.currency, locale), "amount") : null}
-            {s
-              ? row(
-                  t("seuPasse.cycle"),
-                  s.interval === "year"
-                    ? t("seuPasse.cycle.year")
-                    : s.interval === "month"
-                      ? t("seuPasse.cycle.month")
-                      : "—",
-                  "cycle",
-                )
-              : null}
-            {s && !s.cancelAtPeriodEnd
-              ? row(t("seuPasse.nextRenewal"), day(s.currentPeriodEnd, locale), "renewal")
-              : null}
-            {s && s.cancelAtPeriodEnd
-              ? row(t("seuPasse.endsOn"), day(s.currentPeriodEnd, locale), "ends")
-              : null}
-            {row(
-              t("seuPasse.payment"),
-              a?.billing
-                ? t(`billingNotice.${a.billing}.title`)
-                : s
-                  ? t("seuPasse.paymentOk")
-                  : "—",
-              "payment",
-            )}
-            {row(
-              t("seuPasse.rights"),
-              a && a.apps.length ? a.apps.map((x) => APP_NAME[x] ?? x).join(", ") : "—",
-              "rights",
-            )}
+            {statusRow}
+            {compact ? null : amountRows}
+            {dateRow}
+            {/* A payment problem is never hidden behind the details. */}
+            {compact && !a?.billing ? null : paymentRow}
+            {compact && s ? null : rightsRow}
           </dl>
-          {s && s.invoices.length ? (
-            <div className="mt-4">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                {t("seuPasse.history")}
-              </p>
-              <ul className="mt-2 space-y-1 text-sm" data-pass-invoices>
-                {s.invoices.map((i) => (
-                  <li key={`${i.date}-${i.amount}`} className="flex justify-between gap-3">
-                    <span>{day(i.date, locale)}</span>
-                    <span>{money(i.amount, i.currency, locale)}</span>
-                    <span className="text-muted-foreground">
-                      {t(`seuPasse.invoice.${i.status === "paid" ? "paid" : "open"}`)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          {compact && s ? (
+            <details className="group mt-2" data-pass-details>
+              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <ChevronDown
+                  className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+                {t("pf2.pass.details")}
+              </summary>
+              <dl className="divide-y divide-border/60">
+                {amountRows}
+                {a?.billing ? null : paymentRow}
+                {rightsRow}
+              </dl>
+              {invoices}
+            </details>
+          ) : (
+            invoices
+          )}
           <a
             href={manageSubscriptionUrl(locale)}
             data-pass-manage
