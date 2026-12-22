@@ -5,8 +5,7 @@ Data: 22/12/2026. Página: https://gamepro.network/profile
 ## 1. Resumo executivo
 
 `/profile` deixou de ser uma página única e longa e passou a ter 5 áreas: Visão geral, Perfil competitivo, Contas
-conectadas, Privacidade, Conta e segurança. Está publicado. Falta um teste, que depende do dono: salvar o perfil em
-produção com a conta de teste (seção 20).
+conectadas, Privacidade, Conta e segurança. Está publicado e validado em produção, no computador e em largura de celular.
 
 ## 2. Situação inicial
 
@@ -45,6 +44,8 @@ Todas as listadas na auditoria. Um teste automático confere em qual área cada 
 
 - Clique duplo em "Salvar" enviava duas vezes.
 - Botões do cartão de time cortados em coluna estreita.
+- Barra de salvar coberta em produção pela barra "Configuração em andamento" (conta nova) e, no celular, pelo botão do
+  Coach e pelo convite de instalação: encontrada na validação e corrigida no #745.
 - Teste de consentimento de e-mail lia a chave pelo texto do código; agora usa a constante.
 
 ## 9. Backend
@@ -77,8 +78,8 @@ falhar, o jogador vê o erro e pode salvar de novo sem efeito colateral.
 
 ## 12. Resultado por viewport
 
-320, 360, 375, 390, 430, 768, 1024, 1366, 1440 e 1920 px: OK no ambiente local, com o mesmo código. Em produção foi
-conferida só a largura de desktop (1536 px).
+320, 360, 375, 390, 430, 768, 1024, 1366, 1440 e 1920 px: OK no ambiente local, com o mesmo código. Em produção foram
+conferidas 1536 px e 394 px (janela pequena do Chrome, não um aparelho físico).
 
 ## 13. Segurança
 
@@ -88,36 +89,43 @@ conferida só a largura de desktop (1536 px).
 
 ## 14. PRs e merges
 
-#741, merge `2d0a48a2c975698f184d7f8e2c2cda10017883eb`. Este relatório e o checkpoint vão em um PR só de documentação.
+- #741, merge `2d0a48a2c975698f184d7f8e2c2cda10017883eb` (implementação).
+- #742, merge `dd117eb5034a105ca5e2f59224480f88a9b828e7` (relatório).
+- #745, merge `e14dcb9dfd56b5b777dbe141ccea2a4a331ad2f5` (barra de salvar).
+- Fechamento deste relatório: PR só de documentação.
 
 ## 15. Commits
 
-`c9caac2b0` (implementação, testes, auditoria, pesquisa e evidências).
+`c9caac2b0` (implementação, testes, auditoria, pesquisa e evidências), `68f3a0c02` (relatório), `403a4703e` (barra de
+salvar).
 
 ## 16. CI
 
-PR #741: todos os checks verdes, incluindo o obrigatório `Main required gates`. No merge em `main`: `Main required
+PRs #741, #742 e #745: todos os checks verdes, incluindo o obrigatório `Main required gates`. No merge em `main`: `Main required
 gates` verde. `H.3-E activation gate` vermelho, como já estava nos commits anteriores (`ffb7afd46`, `a3a00ae94`,
 `4265058f1`). Ele avalia a ativação do parser (Railway e evidências pré-DEM), não esta página, e não é obrigatório.
 
 ## 17. Deploy
 
-Workers Builds `cs2pro-web` com sucesso em 22/12/2026 04:07 UTC, a partir do merge `2d0a48a2`.
+Workers Builds `cs2pro-web` com sucesso em 22/12/2026 04:07 UTC, a partir do merge `2d0a48a2`;
+correção `e14dcb9d` publicada às 05:52 UTC.
 
 ## 18. Smoke tests em produção
 
-Feitos na sessão já aberta do dono, sem salvar nada:
+Leitura na sessão já aberta do dono, sem salvar nada; gravação somente na conta de teste:
 
-| Verificação                                                            | Resultado   |
-| ---------------------------------------------------------------------- | ----------- |
-| 5 áreas abrem, endereço acompanha, sem rolagem lateral                 | OK          |
-| 5 idiomas pelo seletor, sem texto faltando; idioma original restaurado | OK          |
-| Alterar uma função mostra o aviso; "Descartar" volta ao salvo          | OK          |
-| "Gerenciar" da FACEIT abre a seção certa                               | OK          |
-| Página pública abre e não mostra e-mail                                | OK          |
-| Console sem erros                                                      | OK          |
-| Salvar o perfil                                                        | NÃO TESTADO |
-| Celular                                                                | NÃO TESTADO |
+| Verificação                                                                                               | Resultado |
+| --------------------------------------------------------------------------------------------------------- | --------- |
+| 5 áreas abrem, endereço acompanha, sem rolagem lateral                                                    | OK        |
+| 5 idiomas pelo seletor, sem texto faltando; idioma original restaurado                                    | OK        |
+| Alterar uma função mostra o aviso; "Descartar" volta ao salvo                                             | OK        |
+| "Gerenciar" da FACEIT abre a seção certa                                                                  | OK        |
+| Página pública abre e não mostra e-mail                                                                   | OK        |
+| Console sem erros                                                                                         | OK        |
+| Salvar (conta de teste): nickname, plataforma, funções, função e objetivo principais, conferidos no banco | OK        |
+| Dois cliques seguidos em Salvar; estado final correto e valores mantidos após recarregar                  | OK        |
+| Rascunho mantido ao passar pelas 5 áreas                                                                  | OK        |
+| 394 px: 5 áreas sem corte nem rolagem lateral; Salvar e Descartar alcançáveis; salvar funciona            | OK        |
 
 ## 19. Evidências visuais
 
@@ -126,8 +134,8 @@ fontes do projeto carregadas; a diferença de fonte entre elas não faz parte do
 
 ## 20. Pendências reais
 
-1. **Salvar em produção**: exige login com a conta de teste. O pedido de login expirou sem resposta. O mesmo caminho
-   foi provado no navegador local e, no banco de produção, em transação desfeita.
-2. **Celular em produção**: conferir junto com o item 1.
+1. **Aparelho físico**: a conferência no celular foi em janela de 394 px; não houve teste em iPhone ou Android reais.
+2. **Conta de teste**: a plataforma principal ficou como FACEIT (o formulário não permite voltar a vazio). Os outros
+   campos foram limpos.
 3. **Endereço digitado à mão** com `#faceit-section` não rola até a seção; pelo botão do perfil funciona.
 4. Progresso por objetivo não existe no banco; nenhum número foi inventado.

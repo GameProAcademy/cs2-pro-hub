@@ -4,7 +4,7 @@
 > da fase ativa. Protocolo: `docs/checkpoints/README.md`. Este arquivo não é verdade
 > absoluta: confira o estado real do GitHub (seção 24) e corrija-o se divergir.
 
-Última missão entregue (22/12/2026): **Profile Experience 2.0** — `docs/profile/PROFILE_EXPERIENCE_2_FINAL_REPORT.md` (#741, `main` `2d0a48a2`, Worker `cs2pro-web` publicado 04:07 UTC; sem migration; Railway inalterado). IMPLEMENTADO e publicado; **PENDENTE**: salvar o perfil e conferir o celular em produção com a conta de teste. A tabela abaixo é da migração de 18/12 e fica como HISTÓRICO.
+Última missão entregue (22/12/2026): **Profile Experience 2.0** — `docs/profile/PROFILE_EXPERIENCE_2_FINAL_REPORT.md` (#741, `main` `2d0a48a2`, Worker `cs2pro-web` publicado 04:07 UTC; sem migration; Railway inalterado). Correção da barra de salvar no #745 (`e14dcb9d`). VALIDADO EM PRODUÇÃO com a conta de teste (salvar, 1536 px e 394 px). A tabela abaixo é da migração de 18/12 e fica como HISTÓRICO.
 
 Atualizado em: 2026-12-22 02:00 (America/Sao_Paulo) — Claude é a IA principal do Coach; antes: migração concluída (W7) e W8 aprovada
 
