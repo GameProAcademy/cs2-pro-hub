@@ -123,7 +123,7 @@ export const privacyEs: LegalDoc = {
     {
       h: "14. Procesamiento por proveedores de inteligencia artificial",
       p: [
-        "Las respuestas las genera un modelo de lenguaje al que se accede a través de OpenRouter, que dirige la solicitud a proveedores de inferencia. Enviamos la pregunta y el resumen de métricas necesario para la respuesta; no enviamos tu correo, tu contraseña ni identificadores de tu cuenta.",
+        "Las respuestas las genera un modelo de lenguaje de Anthropic (Claude). Si Anthropic no está disponible, responde un modelo al que se accede a través de OpenRouter, que dirige la solicitud a proveedores de inferencia. Enviamos la pregunta y el resumen de métricas necesario para la respuesta; no enviamos tu correo, tu contraseña ni identificadores de tu cuenta.",
         "Las respuestas pueden contener errores y deben leerse como sugerencias de entrenamiento. No tomamos decisiones automatizadas con efectos jurídicos sobre ti basadas en estas respuestas.",
       ],
     },
@@ -134,7 +134,8 @@ export const privacyEs: LegalDoc = {
         "• Lovable Cloud: alojamiento de la aplicación, base de datos, autenticación y almacenamiento de archivos;",
         "• Cloudflare: red de entrega y ejecución de la aplicación;",
         "• Railway: servicio dedicado de lectura de demos;",
-        "• OpenRouter: acceso a los modelos de lenguaje del AI Coach;",
+        "• Anthropic: modelo de lenguaje principal del AI Coach (Claude);",
+        "• OpenRouter: acceso al modelo de lenguaje alternativo del AI Coach;",
         "• Hostinger: envío de correos transaccionales (confirmaciones y avisos);",
         "• Sender.net: envío de correos de novedades, solo a quien dio su consentimiento.",
       ],

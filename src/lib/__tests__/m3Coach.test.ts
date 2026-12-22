@@ -94,7 +94,7 @@ describe("Missão 3 · 1.4 — Assistente Técnico", () => {
     expect(ask).not.toMatch(/history: z\./);
     expect(ask).toContain("team_assistant_begin");
     expect(ask).toContain('error: "TEAM_ASSISTANT_BUSY"');
-    expect(ask).toContain('AI_FALLBACK_PROVIDER: "none"');
+    expect(ask).toContain("circuit: sharedCoachCircuit");
     expect(FNS).toMatch(/\.eq\("user_id", context\.userId\)/);
   });
   it("migration: service-only table, advisory lock, replay, stale release, purge on leave", () => {

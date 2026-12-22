@@ -1,5 +1,5 @@
 /**
- * AI multi-provider chain: OpenRouter → Anthropic (Claude Haiku 5.5) → OpenAI.
+ * AI multi-provider chain: default order, and the production order (Claude first).
  * All network calls are mocked; no real provider is contacted and no credit is used.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -13,8 +13,10 @@ import {
   completeCoach,
   fallbackAllowed,
   resolveCoachChain,
+  statusCode,
   type CoachMessage,
 } from "@/lib/coach/coachProvider.server";
+import { anthropicCostUsd } from "@/lib/coach/coachPricing";
 
 const msgs: CoachMessage[] = [
   { role: "system", content: 'SYSTEM RULES + PLAYER_FACTS {"kd":1.1}' },
@@ -145,7 +147,7 @@ describe("Anthropic adapter (Messages API)", () => {
       model: "claude-haiku-5-5",
       content: "Resposta do Claude",
       fallbackReason: null,
-      usage: { promptTokens: 120, completionTokens: 40, reasoningTokens: null, costUsd: null },
+      usage: { promptTokens: 120, completionTokens: 40, reasoningTokens: null, costUsd: 0.000032 },
     });
     expect(url(f, 0)).toBe("https://api.anthropic.com/v1/messages");
     const headers = init(f, 0).headers as Record<string, string>;
@@ -358,5 +360,100 @@ describe("circuit breaker", () => {
     for (let i = 0; i < 4; i++)
       await run(f, { OPENROUTER_API_KEY: "k" }, { circuit }).catch(() => null);
     expect(f).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("production order: Anthropic → OpenRouter → controlled error (owner decision 2026-12-21)", () => {
+  // Same values as AI_VARS in production-deploy.mjs (pinned by production-deploy.test.ts).
+  const PROD = {
+    ...ALL,
+    AI_PRIMARY_PROVIDER: "anthropic",
+    AI_FALLBACK_PROVIDERS: "openrouter",
+    AI_OPENAI_ENABLED: "false",
+  };
+  const seq = (...responses: Response[]) => {
+    const f = vi.fn();
+    for (const res of responses) f.mockResolvedValueOnce(res);
+    return f;
+  };
+  const err = (type: string, message: string) => ({ type: "error", error: { type, message } });
+
+  it("the deployed variables give exactly that chain; OpenAI is out even with a key", () => {
+    expect(resolveCoachChain(PROD)).toEqual([
+      { provider: "anthropic", model: "claude-haiku-5-5" },
+      { provider: "openrouter", model: "openai/gpt-oss-20b" },
+    ]);
+  });
+
+  it("Claude answers: one call, OpenRouter untouched", async () => {
+    const f = seq(anOk("claude"));
+    expect((await run(f, PROD)).provider).toBe("anthropic");
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["500", 500, 1, "COACH_PROVIDER_UNAVAILABLE"],
+    ["529 overloaded", 529, 1, "COACH_PROVIDER_UNAVAILABLE"],
+    ["503 (one retry)", 503, 2, "COACH_PROVIDER_UNAVAILABLE"],
+    ["429 (one retry)", 429, 2, "COACH_PROVIDER_RATE_LIMITED"],
+    ["401 invalid key", 401, 1, "COACH_PROVIDER_AUTH_FAILED"],
+  ])("%s → OpenRouter answers", async (_n, status, calls, reason) => {
+    const f = seq(...Array.from({ length: calls }, () => json(status, {})), orOk("fallback"));
+    const out = await run(f, PROD);
+    expect(out).toMatchObject({ provider: "openrouter", fallbackReason: reason });
+    expect(f).toHaveBeenCalledTimes(calls + 1);
+  });
+
+  it("no key yet → OpenRouter answers and an operator alert is logged", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const f = seq(orOk("fallback"));
+    const out = await run(f, { ...PROD, ANTHROPIC_API_KEY: undefined });
+    expect(out).toMatchObject({
+      provider: "openrouter",
+      fallbackReason: "COACH_PROVIDER_NOT_CONFIGURED",
+    });
+    expect(error).toHaveBeenCalledWith(
+      "[ai-coach] provider alert",
+      expect.objectContaining({ provider: "anthropic", code: "COACH_PROVIDER_NOT_CONFIGURED" }),
+    );
+  });
+
+  it.each([
+    "Your credit balance is too low to access the Anthropic API.",
+    "You have reached your specified API usage limits. You will regain access on 2027-01-01.",
+  ])("HTTP 400 for budget (%s) is NO_CREDITS and falls back", async (message) => {
+    const f = seq(json(400, err("invalid_request_error", message)), orOk("fallback"));
+    expect(await run(f, PROD)).toMatchObject({
+      provider: "openrouter",
+      fallbackReason: "COACH_PROVIDER_NO_CREDITS",
+    });
+  });
+
+  it("a refusal and a really invalid 400 stop at Claude", async () => {
+    const refused = seq(anOk("", { stop_reason: "refusal" }));
+    expect((await run(refused, PROD).catch((x) => x)).code).toBe("COACH_PROVIDER_REFUSED");
+    expect(refused).toHaveBeenCalledTimes(1);
+    const bad = seq(json(400, err("invalid_request_error", "messages: at least one message")));
+    expect((await run(bad, PROD).catch((x) => x)).code).toBe("COACH_PROVIDER_BAD_REQUEST");
+    expect(bad).toHaveBeenCalledTimes(1);
+    expect(statusCode(400, "max_tokens: must be greater than 0")).toBe(
+      "COACH_PROVIDER_BAD_REQUEST",
+    );
+  });
+
+  it("both down → Claude's code, two providers tried, no loop", async () => {
+    const f = vi.fn(async () => json(500, {}));
+    const e = await run(f, PROD).catch((x) => x);
+    expect(e.code).toBe("COACH_PROVIDER_UNAVAILABLE");
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Anthropic cost estimate", () => {
+  it("uses the tier of the whole prompt, cache included; unknown model → null", () => {
+    const t = { input: 100_000, output: 1000, cacheRead: 0, cacheWrite: 0 };
+    expect(anthropicCostUsd("claude-haiku-5-5", t)).toBe(0.0105);
+    expect(anthropicCostUsd("claude-haiku-5-5", { ...t, cacheRead: 1000 })).toBe(0.05255);
+    expect(anthropicCostUsd("claude-other", t)).toBeNull();
   });
 });

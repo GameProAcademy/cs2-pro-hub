@@ -156,7 +156,8 @@ export const askTeamAssistant = createServerFn({ method: "POST" })
       const history = ((past.data ?? []) as Array<{ role: "user" | "assistant"; content: string }>)
         .reverse()
         .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-      const { completeCoach } = await import("@/lib/coach/coachProvider.server");
+      const { completeCoach, sharedCoachCircuit } =
+        await import("@/lib/coach/coachProvider.server");
       const out = await completeCoach(
         [
           { role: "system", content: `${teamCoachSystemPrompt(data.locale)}\n\n${ctx}` },
@@ -164,12 +165,12 @@ export const askTeamAssistant = createServerFn({ method: "POST" })
           { role: "user", content: data.question },
         ],
         {
-          maxTokens: 900,
-          // OpenRouter only for the team assistant: never fall back to another provider.
-          env: {
-            ...(process.env as Record<string, string | undefined>),
-            AI_FALLBACK_PROVIDER: "none",
-          },
+          // Hidden reasoning shares this budget (Claude Haiku 5.5 thinks by default): 900 could
+          // end before any text. The stored answer is still capped below.
+          maxTokens: 2500,
+          correlationId: data.requestId,
+          // Same chain as the player Coach (owner decision 2026-12-21): Anthropic → OpenRouter.
+          circuit: sharedCoachCircuit,
         },
       );
       const answer = (out.content ?? "").trim().slice(0, 6000);

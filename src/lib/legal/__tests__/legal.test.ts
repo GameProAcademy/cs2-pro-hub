@@ -51,6 +51,7 @@ describe("Privacy Policy and Terms of Use (2026-12-10)", () => {
         "CNPD",
         "ANPD",
         "OpenRouter",
+        "Anthropic",
         "Railway",
         "Lovable Cloud",
         "Cloudflare",
