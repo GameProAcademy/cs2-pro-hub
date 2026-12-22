@@ -744,6 +744,7 @@ export const vgl5PtPT = {
   "brandx.trademarks":
     "Steam, FACEIT e Gamers Club são marcas dos respetivos titulares, apresentadas apenas para identificar as integrações. O CS2 INSIGHTS não é afiliado, patrocinado nem apoiado por elas.",
   "coachid.title": "O Meu Treinador",
+  "coachid.customize": "Personalizar o Meu Treinador",
   "coachid.subtitle":
     "Escolha o treinador e a forma de falar. Os dados e o diagnóstico são sempre os mesmos; muda apenas a forma de explicar.",
   "coachid.step.coach": "1. Treinador",

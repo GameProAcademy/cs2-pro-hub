@@ -23,6 +23,7 @@ import {
 } from "@/components/coach/ChatKit";
 import { formatChatTimestamp, splitIsoDates } from "@/lib/coach/coachDates";
 import { CoachPersonaAvatar } from "@/components/coach/identity/CoachPersonaAvatar";
+import { CoachWelcome } from "@/components/coach/identity/CoachWelcome";
 import { MyCoachButton, ReplyOf, temperamentName } from "@/components/coach/identity/MyCoachDialog";
 import { COACH_IDENTITY_ENABLED, personaById } from "@/lib/coach/identity/coachIdentity";
 import { withClientTimeout } from "@/lib/coach/clientTimeout";
@@ -716,14 +717,13 @@ export function RealCoachChat({
           ) : null}
           {!loadingOther && !otherFailed && messages.length === 0 && pending === null ? (
             <div className="space-y-6">
-              <EmptyState
+              <CoachWelcome
                 title={
                   data.playerName
                     ? t("coach2.persona.greetingNamed").replace("{name}", data.playerName)
                     : t("coach2.persona.greeting")
                 }
                 description={`${t("coach2.persona.intro")} ${t("real.aicoach.emptyDescription")}`}
-                icon={<GameIcon name="target" className="size-5" />}
               />
               <CoachEmptyBriefing />
               {showOnboarding ? (

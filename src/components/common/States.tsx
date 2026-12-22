@@ -10,12 +10,15 @@ export function EmptyState({
   description,
   action,
   icon,
+  media,
   className,
 }: {
   title: string;
   description?: string | undefined;
   action?: ReactNode;
   icon?: ReactNode;
+  /** Replaces the whole icon tile (e.g. a clickable one). */
+  media?: ReactNode;
   className?: string | undefined;
 }) {
   return (
@@ -25,9 +28,13 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="mb-4 flex size-11 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-        {icon ?? <Inbox className="size-5" aria-hidden />}
-      </div>
+      {media ? (
+        <div className="mb-4">{media}</div>
+      ) : (
+        <div className="mb-4 flex size-11 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+          {icon ?? <Inbox className="size-5" aria-hidden />}
+        </div>
+      )}
       <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground">{title}</h3>
       {description ? (
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{description}</p>
