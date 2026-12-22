@@ -50,6 +50,7 @@ import {
   type CoachAddress,
 } from "@/lib/coach/coachPersona";
 import { guardCoachLeaks } from "@/lib/coach/coachLeakGuard";
+import { plainCoachText } from "@/lib/coach/coachPlainText";
 import { guardCoachReply, guardTag } from "@/lib/coach/coachReplyGuard";
 import { coachSendFlow } from "@/lib/coach/coachSendFlow";
 import { buildXRay } from "@/lib/diagnostics/xray";
@@ -68,6 +69,7 @@ import {
 } from "@/lib/coach/identity/coachIdentity";
 import { loadRoundContext, loadSideRounds } from "@/lib/xray.functions";
 import { loadDeathPatterns } from "@/lib/diagnosis.functions";
+import { stageTimer } from "@/lib/serverTiming";
 import { buildCombatReport } from "@/lib/combat/duels";
 import { loadCombatInput } from "@/lib/combat.functions";
 import { buildLatestMatchPlay, type LatestMatchPlay } from "@/lib/coach/latestMatchPlay";
@@ -419,6 +421,8 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         log: (event, detail) => console.info(`[ai-coach] ${event}`, detail),
         generate: async (markProviderCalled) => {
           stage = "context";
+          // Where the time before the provider goes (stage names and ms only).
+          const timer = stageTimer();
           const [overview, { dnaV3, rows: dnaRows }, declared, preferredName, identity] =
             await Promise.all([
               // cs2.match-result.v1: the Coach reads the same results the screens show (official or
@@ -442,6 +446,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             conversationId,
             preferredName,
           );
+          timer.mark("player");
           // UX-1.8 / R-11: a match id from the client is used ONLY when it is one of the caller's
           // own matches (overview is read with the caller's session and RLS); anything else is
           // ignored, so the Coach never reads or names another player's match.
@@ -462,6 +467,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
               overview.matches.map((m) => m.map),
             ),
           ).catch(() => null);
+          timer.mark("tactical");
           const screenFact: CoachScreenFact | null = input.screen
             ? {
                 area: input.screen.area,
@@ -506,6 +512,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             // summary only, cached per user; a read failure only drops the block.
             loadCoachArsenal(db as never, context.userId).catch(() => null),
           ]);
+          timer.mark("blocks");
           // UX-1.6: the Coach reads the DNA the screens show (dna-weighted-v3).
           const dna = asRealPlayerDna(dnaV3, false);
           const facts = buildCoachFacts(overview, dna, input.locale, {
@@ -577,6 +584,8 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
           if (dropped)
             console.info("[ai-coach] history trimmed", { correlationId, dropped, fixedChars });
 
+          timer.mark("catalog_history");
+          console.info("[ai-coach] context timing", { correlationId, stages: timer.header() });
           stage = "provider";
           const { completeCoach, CoachProviderFailure, outcomeUncertain, sharedCoachCircuit } =
             await import("@/lib/coach/coachProvider.server");
@@ -647,7 +656,9 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
             playerName: address.name,
           });
           // Trainer voice: chatbot filler out; the name only where the server allowed it.
-          const persona = stripChatbotPhrases(guarded.text.trim(), input.locale);
+          // The sources were checked above; the player reads names, not data paths.
+          const plain = plainCoachText(guarded.text.trim(), facts, input.locale);
+          const persona = stripChatbotPhrases(plain, input.locale);
           const named = enforceNameUse(persona.text, address);
           // Coach Personality 2.0: "are you the real <nick> / a real person?" is always answered
           // plainly first (fixed localized sentence when the model's opening did not say it).

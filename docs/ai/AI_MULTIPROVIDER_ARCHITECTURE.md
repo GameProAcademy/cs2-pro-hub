@@ -125,5 +125,29 @@ unchanged and passing.
 
 ## Activation record
 
-- 2026-12-21: code and order prepared; spend limit set. Real Anthropic call in production:
-  **pending** the secret `ANTHROPIC_API_KEY` (created and pasted by the owner).
+- 2026-12-21: #739 (`a3a00ae9`) put Claude first; secret `ANTHROPIC_API_KEY` added by the owner to the
+  Worker `cs2pro-web` (encrypted, production only); Console spend limit US$ 20/month.
+- 2026-12-22, production, owner's test account, evidence in `coach_messages.context_type` and Workers Logs:
+
+| Test                                                        | Provider   | Model ms | Tokens in / out | Estimated cost |
+| ----------------------------------------------------------- | ---------- | -------- | --------------- | -------------- |
+| Last match, pt-BR                                           | anthropic  | 10,826   | 25,564 / 2,473  | US$ 0.0037929  |
+| Follow-up in the same conversation                          | anthropic  | 3,481    | 23,941 / 622    | US$ 0.0027051  |
+| App in English                                              | anthropic  | 6,726    | 23,843 / 1,295  | US$ 0.0030318  |
+| Fallback drill (invalid Claude model for ~1 min → HTTP 404) | openrouter | 2,193    | 14,882 / 108    | US$ 0.0025688  |
+| After the drill was undone                                  | anthropic  | 3,021    | 23,933 / 553    | US$ 0.0026698  |
+
+- Timeout, 429, 5xx, 401, budget 400, invalid 400 and refusal are covered by tests with simulated
+  responses (`multiprovider.test.ts`), not by production calls.
+- The team assistant uses the same chain; it has not answered a real question since the change.
+
+## Reading time before the model (2026-12-22)
+
+Each question spent 9-11 s reading the player's data before any provider was called. The database is
+in us-east-1 and the Worker ran next to the player (Brazil). `placement` in `production-deploy.mjs`
+now runs the Worker next to the database; `[ai-coach] context timing` logs each stage.
+
+## Sources in the reply
+
+The model still cites PLAYER_FACTS paths and the guard still checks them. `coachPlainText.ts` then
+removes the paths and writes map names, so the player and the stored message never carry them.

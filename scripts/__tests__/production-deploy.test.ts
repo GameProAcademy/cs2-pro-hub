@@ -39,6 +39,7 @@ describe("W7 — production deploy", () => {
       AI_FALLBACK_PROVIDERS: "openrouter",
       AI_OPENAI_ENABLED: "false",
     });
+    expect(out.placement).toEqual({ region: "aws:us-east-1" }); // next to the database
     expect(out.routes).toEqual([
       { pattern: "gamepro.network", custom_domain: true },
       { pattern: "www.gamepro.network", custom_domain: true },

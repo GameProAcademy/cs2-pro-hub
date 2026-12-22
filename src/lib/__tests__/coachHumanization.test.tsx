@@ -321,12 +321,14 @@ describe("server wiring", () => {
     expect(src).toMatch(/return \{ name, source, useName \};/);
     expect(src).not.toMatch(/PLAYER_ADDRESS[^\n]*email/);
   });
-  it("the reply passes guard → filler removal → name control; provenance logs only the source", () => {
+  it("the reply passes guard → plain text → filler removal → name control; provenance logs only the source", () => {
     const g = src.indexOf("guardCoachReply(sanitized.text.trim()");
-    const p = src.indexOf("stripChatbotPhrases(guarded.text.trim()");
+    const t = src.indexOf("plainCoachText(guarded.text.trim(), facts, input.locale)");
+    const p = src.indexOf("stripChatbotPhrases(plain, input.locale)");
     const n = src.indexOf("enforceNameUse(persona.text, address)");
     expect(g).toBeGreaterThan(0);
-    expect(p).toBeGreaterThan(g);
+    expect(t).toBeGreaterThan(g); // sources are checked first, then hidden from the player
+    expect(p).toBeGreaterThan(t);
     expect(n).toBeGreaterThan(p);
     expect(src).toContain("playerName: address.name");
     expect(src).toContain('|name=${address.source ?? "none"}');
