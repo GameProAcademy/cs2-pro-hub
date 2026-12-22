@@ -15,7 +15,8 @@ controls its own transaction.
 - [ ] No demo in processing and low traffic. The four tables are locked during the application.
 - [ ] A staff member is signed in, and a second-factor account if possible. Otherwise those lines read
       `NOT COVERED`.
-- [ ] `03_verify.sql` with `current` in its first statement: no `FAIL`. Save the report.
+- [ ] `03_verify.sql` with `current` in its first statement: no `FAIL`. Save the report. It reads through
+      the slow policies: 8 s in the lab at production size, perhaps 40 s in production. No report means not checked.
 - [ ] Save the `pg_stat_statements` lines of the three functions.
 - [ ] `02_rollback.sql` open in a second tab.
 

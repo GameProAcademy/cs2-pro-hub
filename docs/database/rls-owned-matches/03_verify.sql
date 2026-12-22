@@ -5,7 +5,7 @@
 -- Change the next line to 'current' to check the state without the proposal.
 SELECT set_config('gp_verify.expect', 'proposal', false);
 BEGIN READ ONLY;
-SET LOCAL statement_timeout = '120s';
+SET LOCAL statement_timeout = '300s';
 --@verify-begin
 DO $verify$
 DECLARE
