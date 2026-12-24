@@ -52,8 +52,10 @@ Supabase dashboard, and views that a migration drops and creates again.
 - **Supabase documents that it does not change these grants for a single project**
   ([page](https://supabase.com/docs/guides/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16)) and that
   removing the ones of `PUBLIC` breaks `pg_net`. A request to support is prepared, but expect a refusal.
-- The smallest set that keeps the scheduled calls working without `PUBLIC` is tested here: `USAGE` on the schema, `INSERT` and
-  `SELECT (id)` on the queue, `USAGE` on its sequence, `EXECUTE` on `http_post`, `wake` and the two encoding functions.
+- The rights that would replace `PUBLIC` are tested here with the real worker. To queue a call: `USAGE` on the schema, `INSERT`
+  and `SELECT (id)` on the queue, `USAGE` on its sequence, `EXECUTE` on `http_post`, `wake` and the two encoding functions.
+  To send it: the worker runs as `postgres` in production, so `postgres` also needs `SELECT` and `DELETE` on the queue and
+  `SELECT`, `INSERT` and `DELETE` on `_http_response`. With only the first group, calls are accepted and never sent.
 - What the project controls, and Supabase recommends: do not expose `net` in the API, give `LOGIN` to few roles, and treat every
   header sent through `pg_net` as readable by any role that can connect. Dropping and creating the extension again does not help.
 
