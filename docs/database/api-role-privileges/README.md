@@ -97,8 +97,8 @@ Never test with a real `TRUNCATE` in production, not even inside a transaction: 
 
 ## `MAINTAIN` on 16 other tables: studied, not changed
 
-- **Origin.** The same default rights. The migrations of these tables removed the rights by name (`INSERT, UPDATE, DELETE,
-TRUNCATE, TRIGGER, REFERENCES`), and that list has no `MAINTAIN`, which exists only since PostgreSQL 17.
+- **Origin.** The same default rights. The migrations of these tables removed the other rights one by one, by name, and none of
+  those lists has `MAINTAIN`, which exists only since PostgreSQL 17.
 - **What it allows.** `VACUUM`, `ANALYZE`, `CLUSTER`, `REINDEX`, `REFRESH MATERIALIZED VIEW` and `LOCK TABLE`. It does not
   read, change or delete a row, and does not go around RLS. The worst case is availability: a lock that stops the others.
 - **Can it be used today?** No path found. The API has no such command, the role cannot log in to the database, and no
