@@ -1,8 +1,9 @@
-// What the API answers to real users of a DISPOSABLE Supabase, on the five tables of the migration.
+// What the API answers to real users of a DISPOSABLE Supabase, on the five tables of the migration
+// and, reading only, on the 16 that keep MAINTAIN.
 // Writes one line per request (who, what, status, answer); live.sh compares the run before the migration
 // with the run after it. Synthetic users only.  usage: node behaviour.mjs <out file>
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const { API_URL, ANON, SERVICE, ADMIN_DB } = process.env;
 if (!/^http:\/\/127\.0\.0\.1:/.test(API_URL ?? "") || !/@127\.0\.0\.1:/.test(ADMIN_DB ?? ""))
@@ -219,6 +220,14 @@ r = await step("anon", "read trajectories", "/rest/v1/match_trajectories?select=
 expect("a visitor is refused", r.status === 401);
 r = await step("service", "read trajectories", "/rest/v1/match_trajectories?select=match_id");
 expect("the server reads all", r.json?.length >= 2);
+
+// the 16 tables that keep MAINTAIN: readable by the user with or without it (status and number of rows)
+for (const t of JSON.parse(readFileSync(new URL("contract.json", import.meta.url), "utf8"))
+  .maintain_known) {
+  const a = await call(`/rest/v1/${t}?select=*&limit=5`, { token: one.token });
+  lines.push(`one | read ${t} | ${a.status} | ${a.json?.length}`);
+  expect(`${t} readable`, a.status === 200);
+}
 
 writeFileSync(process.argv[2], lines.join("\n") + "\n");
 console.log(
