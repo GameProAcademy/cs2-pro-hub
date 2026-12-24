@@ -15,8 +15,15 @@ const local = new URL(process.env["SUPABASE_URL"] ?? "http://127.0.0.1:54321").h
 const real = globalThis.fetch;
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 
-/** Every synthetic match mentioned in a text: by id or by a nickname / player key of that match. */
-export function matchesIn(text) {
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+
+/**
+ * Every synthetic match mentioned in a text: by id or by a nickname / player key of that match.
+ * Other ids are taken out first: they are random, and one in some hundred thousand contains the digits of a
+ * player key by chance, which showed up as a match that does not exist (run 51670069516, match 771 of 25).
+ */
+export function matchesIn(raw) {
+  const text = raw.replace(UUID, (id) => (id.startsWith("10000000-0000-4000-8000-") ? id : "id"));
   const found = new Set();
   for (const m of text.matchAll(/10000000-0000-4000-8000-0000000(\d{5})/g)) found.add(Number(m[1]));
   for (const m of text.matchAll(/mk(\d{3})p\d{2}/g)) found.add(Number(m[1]));
