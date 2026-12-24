@@ -1,0 +1,52 @@
+1221a1222,1247
+> -- Name: caller_canonical_match_ids(); Type: FUNCTION; Schema: private; Owner: postgres
+> --
+> 
+> CREATE FUNCTION private.caller_canonical_match_ids() RETURNS SETOF uuid
+>     LANGUAGE sql STABLE SECURITY DEFINER ROWS 50
+>     SET search_path TO ''
+>     AS $$
+>   SELECT m.id
+>     FROM public.player_profiles p
+>     JOIN public.matches m ON m.player_id = p.id
+>    WHERE p.user_id = (SELECT auth.uid())
+>   UNION
+>   SELECT mp.match_id
+>     FROM public.player_profiles p
+>     JOIN public.match_participants mp ON mp.internal_player_id = p.id
+>    WHERE p.user_id = (SELECT auth.uid())
+>   UNION
+>   SELECT j.match_id
+>     FROM public.demo_jobs j
+>    WHERE j.user_id = (SELECT auth.uid()) AND j.match_id IS NOT NULL
+> $$;
+> 
+> 
+> ALTER FUNCTION private.caller_canonical_match_ids() OWNER TO postgres;
+> 
+> --
+31013c31039
+< CREATE POLICY "Players read their match participants" ON public.match_participants FOR SELECT TO authenticated USING (public.owns_canonical_match(match_id));
+---
+> CREATE POLICY "Players read their match participants" ON public.match_participants FOR SELECT TO authenticated USING ((match_id IN ( SELECT private.caller_canonical_match_ids() AS caller_canonical_match_ids)));
+31031c31057
+< CREATE POLICY "Players read their round players" ON public.round_players FOR SELECT TO authenticated USING (public.owns_canonical_match(match_id));
+---
+> CREATE POLICY "Players read their round players" ON public.round_players FOR SELECT TO authenticated USING ((match_id IN ( SELECT private.caller_canonical_match_ids() AS caller_canonical_match_ids)));
+32440c32466
+< CREATE POLICY match_rounds_select_own ON public.match_rounds FOR SELECT TO authenticated USING ((public.is_staff(auth.uid()) OR public.owns_canonical_match(match_id)));
+---
+> CREATE POLICY match_rounds_select_own ON public.match_rounds FOR SELECT TO authenticated USING ((( SELECT public.is_staff(( SELECT auth.uid() AS uid)) AS is_staff) OR (match_id IN ( SELECT private.caller_canonical_match_ids() AS caller_canonical_match_ids))));
+32919c32945
+< CREATE POLICY round_events_select_own ON public.round_events FOR SELECT TO authenticated USING ((public.is_staff(auth.uid()) OR public.owns_canonical_match(match_id)));
+---
+> CREATE POLICY round_events_select_own ON public.round_events FOR SELECT TO authenticated USING ((( SELECT public.is_staff(( SELECT auth.uid() AS uid)) AS is_staff) OR (match_id IN ( SELECT private.caller_canonical_match_ids() AS caller_canonical_match_ids))));
+34317a34344,34351
+> 
+> 
+> --
+> -- Name: FUNCTION caller_canonical_match_ids(); Type: ACL; Schema: private; Owner: postgres
+> --
+> 
+> REVOKE ALL ON FUNCTION private.caller_canonical_match_ids() FROM PUBLIC;
+> GRANT ALL ON FUNCTION private.caller_canonical_match_ids() TO authenticated;

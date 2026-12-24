@@ -53,8 +53,8 @@ owns_canonical_match changed meanwhile~create or replace function public.owns_ca
 schema private opened to authenticated~grant usage on schema private to authenticated
 helper already exists~create function private.caller_canonical_match_ids() returns setof uuid language sql as $$ select null::uuid $$
 S
-fresh eq_sold; snap eq_v > $T/before; ( $P -d eq_v -c "begin; select 1 from public.round_players limit 1; select pg_sleep(8); commit" >/dev/null ) & sleep 1
-o=$(PGUSER=postgres $P -d eq_v -f ../04_apply_guarded.sql 2>&1 >/dev/null | grep -o 'ERROR.*' | head -1 || true); snap eq_v > $T/after; s=PASS; { [ -n "$o" ] && cmp -s $T/before $T/after; } || s=FAIL; row "Table busy for more than 3 s: gives up, nothing changes" $s "\`$o\`"; wait
+fresh eq_sold; snap eq_v > $T/before; ( $P -d eq_v -c "begin; select 1 from public.round_players limit 1; select pg_sleep(20); commit" >/dev/null ) & sleep 1
+o=$(PGUSER=postgres $P -d eq_v -f ../04_apply_guarded.sql 2>&1 >/dev/null | grep -o 'ERROR.*' | head -1 || true); snap eq_v > $T/after; s=PASS; { [ -n "$o" ] && cmp -s $T/before $T/after; } || s=FAIL; row "Table busy for more than 15 s: gives up, nothing changes" $s "\`$o\`"; wait
 for role in service_role gp_migrator; do fresh eq_sold; $P -d eq_v -c "grant create, usage on schema private to $role"; o=$(sed "s/^BEGIN;/BEGIN; SET LOCAL ROLE $role;/" ../01_apply.sql | $P -d eq_v 2>&1 >/dev/null | grep -o 'ERROR.*' | head -1 || true); [ -n "$o" ] && s=PASS || s=FAIL; row "Applied by $role, even with CREATE on private: refused" $s "\`$o\`"; done
 $P -d postgres -c "drop database eq_v" -c "drop database eq_sold" -c "drop database eq_snew"
 echo; echo "Unexpected results: $fails"; rm -rf $T; [ $fails = 0 ]

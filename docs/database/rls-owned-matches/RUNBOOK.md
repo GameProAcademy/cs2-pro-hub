@@ -1,6 +1,7 @@
 # Application runbook: RLS ownership once per statement
 
-Status (2026-12-22): **nothing here was run in production.** Every production step needs the owner's
+Status (2026-12-24): **nothing here was run in production.** The whole cycle was rehearsed twice on a disposable
+Supabase with the real application (section 6). Every production step needs the owner's
 explicit approval. Lab evidence is in the generated files of this folder.
 
 ## 1. Checklist
@@ -11,10 +12,11 @@ controls its own transaction.
 **Before**
 
 - [ ] The owner approved this commit, by its hash.
-- [ ] `lab/make_guarded.py --check` passes, so file 04 matches files 01 and 03.
-- [ ] No demo in processing and low traffic. The four tables are locked during the application.
-- [ ] A staff member is signed in, and a second-factor account if possible. Otherwise those lines read
-      `NOT COVERED`.
+- [ ] `lab/make_guarded.py --check` and `scripts/ci/ownership_gate.py` pass on that commit.
+- [ ] **Somebody is signed in to the test account.** Production had 0 live sessions on 2026-12-24; without one
+      the file refuses to apply (`NO SESSION TO CHECK WITH`). A signed-in administrator and an account
+      with a second factor cover two more lines of the report.
+- [ ] Quiet moment: no demo in processing, no database backup running, few people in the app.
 - [ ] `03_verify.sql` with `current` in its first statement: no `FAIL`. Save the report. It reads through
       the slow policies: 8 s in the lab at production size, perhaps 40 s in production. No report means not checked.
 - [ ] Save the `pg_stat_statements` lines of the three functions.
@@ -22,18 +24,19 @@ controls its own transaction.
 
 **Apply**
 
-- [ ] Run `04_apply_guarded.sql` once. It creates the helper, changes four policies, runs the checks and
-      only then commits. Any `FAIL` raises `proposal undone, checks failed: ...` and nothing remains.
-      The same happens if a lock takes over 3 s or a statement over 6 s.
+- [ ] Run `04_apply_guarded.sql` once, whole. It takes the locks, creates the helper, changes four policies, runs the
+      checks and only then commits.
+- [ ] If it ends with an error, nothing was changed. Run `ROLLBACK;` in the same tab to clear the session,
+      read the message and see section 2.
 
 **After, at once**
 
 - [ ] `03_verify.sql` as it is: no `FAIL`. Any `FAIL` or error: roll back (section 2).
-- [ ] In the app: `/arsenal`, one match page and one Coach question on the test account; one match list as staff.
+- [ ] In the app: sign in, `/matches`, one match page, `/arsenal` and one Coach question on the test account.
 - [ ] After 15 minutes: no new `ARSENAL_*_FAILED` or permission errors in Workers Logs.
 - [ ] Compare `pg_stat_statements`. Expected: a clear drop in the mean of the three functions.
-- [ ] Record the change as a migration in the repository, in a separate PR approved by the owner. Until then
-      the repository does not describe the production policies.
+- [ ] Record the change as a migration in the repository, in a separate PR approved by the owner, and list that
+      file in `scripts/ci/ownership/contract.json`. Until then the repository does not describe production.
 
 `03_verify.sql` reads real accounts. For each user it sets JWT claims locally, inside a read-only
 transaction, and compares what RLS shows with the rule. It returns counts, never ids.
@@ -48,12 +51,13 @@ transaction, and compares what RLS shows with the rule. It returns counts, never
 | The means do not improve, but nothing fails                       | No urgency; decide with the owner                         |
 
 1. Run `02_rollback.sql` as `postgres`. It restores the four expressions and drops the helper in one transaction.
-2. `lock timeout` means that nothing changed: run it again.
+2. `tables busy for 15 s` means that nothing changed: run it again. If it repeats, a long query is in the way
+   (`pg_stat_activity`); the owner decides whether to end it.
 3. Run `03_verify.sql` with `current`: no `FAIL`.
 4. Record the time and the report.
 
-It touches no data, so there is nothing to restore. In the lab, the catalog after the rollback is identical
-to the original (65 rows compared), and the change can be applied again.
+It touches no data, so there is nothing to restore. In the rehearsal it took 30 to 40 ms, and `pg_dump` of the
+whole database schema (39,671 lines) was identical to the original after each rollback.
 
 ## 3. Security review of `private.caller_canonical_match_ids()`
 
@@ -86,14 +90,63 @@ Conclusion: created by `postgres`, it gives exactly the access that `owns_canoni
 - An `ORDER BY` would choose a weapon by rule, which is a change of meaning. If two-weapon ticks ever appear,
   the suggestion is to prefer the weapon compatible with the hit, as a separate change with its own approval.
 
-## 5. Residual risks
+## 5. Locks and what users notice
 
-1. **Time with the tables locked.** About 1 s in the lab at production size. Production looks about five times slower,
-   so about 5 s is possible, close to the 6 s limit. Past it the application undoes itself. Reads of the four
-   tables wait meanwhile.
-2. **Coverage in production.** On 2026-12-22 there are 3 live sessions of 2 users, none staff and none waiting for a second
-   factor. Those states are proven in the lab and by unchanged functions, not by a real production session.
-3. **Two copies of the ownership rule.** A change to `owns_canonical_match` must also change the helper. No CI gate enforces it.
-4. **Real gain unknown.** The lab shows the ratio, not production times. Its load test shared 2 cores between server and clients.
-5. **App not run against the new policies.** The three functions and direct reads were tested, not the screens.
-6. **Future ambiguous ticks.** The check runs at application time, not for each new demo.
+| Limit                       | Value  | What it covers                                                                       |
+| --------------------------- | ------ | ------------------------------------------------------------------------------------ |
+| Trying to get every lock    | 15 s   | Nothing stays locked between attempts. Then: `tables busy for 15 s`, nothing changed |
+| `lock_timeout` while trying | 100 ms | Per lock, far below `deadlock_timeout` (1 s)                                         |
+| `statement_timeout`, checks | 6 s    | The block that verifies before `COMMIT`                                              |
+| `transaction_timeout`       | 7 s    | Everything from the moment the tables are locked. The API gives up at 8 s            |
+
+**More than four tables stop.** On Supabase, any `ALTER POLICY` run by `postgres` also locks 23 tables of `auth`,
+`storage` and `realtime`, `auth.sessions` and `auth.users` included (`supautils.policy_grants`; production has
+the same setting). So for as long as the change holds its locks, **sign-in and every API request wait**, not
+only the readers of the four tables. They are not refused: they continue when it ends.
+
+In the rehearsal, with 8 clients using the API and Auth: apply 0.4 to 0.7 s, roll back 30 to 50 ms, longest request
+under 1 s, 0 errors in 40 changes in a row. In production expect a pause of one to a few seconds; the ceiling is 7 s.
+
+### Two defects of the previous version, found by this rehearsal
+
+The version reviewed on 2026-12-22 is superseded. Under traffic it could:
+
+1. **Deadlock**: 11 of 40 changes, and 95 requests of users ended in error. First it waited for one table while
+   holding another; then, with that fixed, for the hidden Auth tables.
+2. **Hold tables for longer than its limits suggested**: `lock_timeout` counts per lock, so four waits plus the checks
+   could reach about 18 s, more than the API waits.
+
+## 6. Results of the rehearsal
+
+Disposable Supabase on GitHub Actions, the 297 migrations, real Auth, API, server functions and browser, synthetic
+users. Run [51630253310](https://github.com/GameProAcademy/cs2-pro-hub/actions/runs/51630253310); reports in `rehearsal/`.
+
+| Step                               | 1st cycle          | 2nd cycle          |
+| ---------------------------------- | ------------------ | ------------------ |
+| `03_verify.sql`, `current`, before | 33 PASS, 0 FAIL    | 33 PASS, 0 FAIL    |
+| Application, 15 kinds of access    | pass               | pass               |
+| `04_apply_guarded.sql`             | committed          | committed          |
+| `03_verify.sql`, `proposal`        | 39 PASS, 0 FAIL    | 39 PASS, 0 FAIL    |
+| Application with the new policies  | pass, same answers | pass, same answers |
+| `02_rollback.sql`                  | committed          | committed          |
+| `03_verify.sql`, `current`, after  | 33 PASS, 0 FAIL    | 33 PASS, 0 FAIL    |
+| Whole catalog against the original | identical          | identical          |
+
+- One line of each report is `NOT COVERED`: the app signs out the account inactive by inactivity, so it had no session
+  left. The API test and `VERIFY.md` cover that state.
+- **22 provoked failures** (each table and `auth.sessions` busy, both timeouts, cancel, terminated session,
+  client killed, database server killed), on the apply and on the rollback: the catalog was identical afterwards
+  every time (`rehearsal/FAILURES.md`).
+
+## 7. Residual risks
+
+1. **Pause in production.** The time is estimated, not measured. Past 7 s the change undoes itself.
+2. **A long query blocks the change**, a backup for example. It then refuses after 15 s; users notice nothing.
+3. **Version.** The rehearsal ran on PostgreSQL 17.6 (what the Supabase CLI ships) and the SQL lab on 17.12, the production version.
+4. **Real gain unknown.** Lab and CI show the ratio, not production times.
+5. **Future ambiguous ticks.** The `LIMIT 1` check runs at application time, not for each new demo.
+6. **Existing defect, not caused nor fixed here.** The API keeps the first 1,000 rows of an answer. One production
+   player (13 matches) gets 1,204 rows from `arsenal_usage_rows`: 199 of 438 damage rows and the 5 of team damage fall
+   outside, so that Arsenal is incomplete today. Both policies keep the same rows in the lab (`ROWCAP.md`).
+
+What is proven where: `EVIDENCE.md`.

@@ -1,9 +1,10 @@
 # RLS: ownership of matches checked once instead of once per row
 
-Status (2026-12-22): **proposal, not applied**. Production was only read. Waiting for the owner's review.
+Status (2026-12-24): **proposal, not applied**. Production was only read. Waiting for the owner's review.
 
 | File                     | Content                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------- |
+| `EVIDENCE.md`            | What is proven in the lab and what is still unproven in production              |
 | `RUNBOOK.md`             | Application checklist, rollback plan, decisions and residual risks              |
 | `01_apply.sql`           | The change alone, for review                                                    |
 | `02_rollback.sql`        | Return to the current production policies                                       |
@@ -14,6 +15,8 @@ Status (2026-12-22): **proposal, not applied**. Production was only read. Waitin
 | `SECURITY.md`            | Generated: attacks on the helper function                                       |
 | `LIMIT1.md`              | Generated: two weapons on one tick                                              |
 | `VERIFY.md`              | Generated: the verifier against sabotage, guarded application, rollback         |
+| `ROWCAP.md`              | Generated: rows kept by the 1,000-row limit of the API                          |
+| `rehearsal/`             | Reports of the rehearsal with the real application on a disposable Supabase     |
 | `lab/`                   | Schema, synthetic seed and scripts to repeat everything on a disposable cluster |
 
 The SQL is outside `supabase/migrations` on purpose, so no migration run can pick it up.
@@ -78,11 +81,11 @@ The proposal works because the subquery has no reference to the row; the plan sh
 - The plan was not captured in production under a user's session, so per-row evaluation there is
   inferred from identical definitions and similar buffers, not observed.
 - Reading a single event by id costs slightly more: up to about 0.05 ms.
-- The ownership rule now exists in two places. A future change to `owns_canonical_match` must also
-  change the helper. `03_verify.sql` and `lab/run_lab.py` detect a difference, but neither is a CI gate yet.
+- The ownership rule now exists in two places. `scripts/ci/ownership_gate.py` keeps them one rule: its static part runs
+  in "Main required gates", its database part in the `RLS ownership` workflow.
 - `LIMIT 1` without `ORDER BY` in `arsenal_usage_rows`: decision in `RUNBOOK.md`.
 - `match_rounds` in the lab has only the columns that `match_result_inputs` reads.
-- Not tested: the app itself running against the new policies.
+- The app was tested with the new policies on a disposable Supabase, not on Cloudflare Workers (`EVIDENCE.md`).
 
 ## `match_result_inputs`
 
