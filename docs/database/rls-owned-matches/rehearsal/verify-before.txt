@@ -1,0 +1,35 @@
+current
+PASS | helper absent | absent
+PASS | postgres has bypassrls | true
+PASS | no USAGE or CREATE on schema private for anon, authenticated, service_role | 
+PASS | round_events: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | round_players: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | match_participants: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | match_rounds: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | matches: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | player_profiles: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | demo_jobs: RLS on, not forced, owner postgres, no new grant | rls=t forced=f owner=postgres write=f anon=f
+PASS | round_events: two policies, restrictive one intact | policies=2 restrictive ok=1
+PASS | round_events: SELECT policy is the expected one | (is_staff(auth.uid()) OR owns_canonical_match(match_id))
+PASS | round_players: two policies, restrictive one intact | policies=2 restrictive ok=1
+PASS | round_players: SELECT policy is the expected one | owns_canonical_match(match_id)
+PASS | match_participants: two policies, restrictive one intact | policies=2 restrictive ok=1
+PASS | match_participants: SELECT policy is the expected one | owns_canonical_match(match_id)
+PASS | match_rounds: two policies, restrictive one intact | policies=2 restrictive ok=1
+PASS | match_rounds: SELECT policy is the expected one | (is_staff(auth.uid()) OR owns_canonical_match(match_id))
+PASS | owns_canonical_match unchanged | 0ac21d3d4dd14a7751e3d885f93eea26
+PASS | is_staff unchanged | c46f72b4820bed529fa0809054f9a838
+PASS | role_lookup_allowed unchanged | 77bfc34980018e02bacbd82fdfed8ce7
+PASS | caller_account_access unchanged | 76d48051697d0f1fd987ffc9975da065
+PASS | caller_session_id unchanged | 565bff888601eac7d7b1b23edab4a0ce
+PASS | arsenal_usage_rows unchanged | f516de7165ee7a5a64dbc87626942982
+PASS | arsenal_kill_rows unchanged | bb45bdc91401b24ea31eb8d1246b4b4e
+PASS | match_result_inputs unchanged | 7d14212427c4a5490a7fc3bf7496ef3b
+PASS | no actor fires two different weapons on one tick | 0 ticks
+PASS | rows visible per match equal the rule, 4 tables | 204 comparisons, 32 with rows, 0 different
+PASS | 3 functions equal the authorized result, foreign pairs included | 36 comparisons, 0 different
+PASS | covered by a real case: a live session with full access | 10
+PASS | covered by a real case: second factor pending | 2
+NOT COVERED | covered by a real case: account inactive by inactivity | NOT COVERED: no such session now
+PASS | covered by a real case: staff session | yes
+PASS | access states seen | {"session -> full": 10, "session -> mfa_required": 2, "unknown session -> none": 13, "no session claim -> none": 13, "session of another user -> none": 13}
