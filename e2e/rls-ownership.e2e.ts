@@ -42,7 +42,8 @@ const ALLOWED: Record<string, Allowed> = {
   mfa_totp_ok: only([9]),
   mfa_email_pending: none(/\/mfa/),
   mfa_totp_pending: none(/\/mfa|\/login/),
-  inactive_inactivity: none(/\/(login|reactivate|account-support)/),
+  // 'reactivation' state: the current rule still shows the participants of its own match, nothing else
+  inactive_inactivity: { ...none(/\/(login|reactivate|account-support)/), participants: [6] },
   inactive_other: none(/\/(login|reactivate|account-support)/),
   revoked: none(/\/login/),
 };

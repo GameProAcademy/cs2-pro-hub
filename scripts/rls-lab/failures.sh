@@ -2,6 +2,7 @@
 # Interrupts the application and the rollback in every way we can produce and checks, after each one,
 # that the database is exactly what it was. Called by rehearse.sh (needs DB, DB_CONTAINER, RLS_LAB_ADMIN_DB).
 set -euo pipefail
+now() { awk '{printf "%d", $1*1000}' /proc/uptime; }
 P=docs/database/rls-owned-matches; T=$(mktemp -d); bad=0; n=0
 sql() { psql "$DB" -X -q -v ON_ERROR_STOP=1 "$@"; }
 admin() { psql "$RLS_LAB_ADMIN_DB" -X -q -At -v ON_ERROR_STOP=1 "$@"; }
@@ -11,8 +12,9 @@ LOCKS="select count(*) from pg_locks l where l.mode='AccessExclusiveLock' and l.
 APP="application_name=rls-change"
 # case NAME FILE EXPECTED_ERROR ACTION: runs FILE, does ACTION in parallel, then compares
 check() { local name=$1 file=$2 want=$3 action=$4 t0 ms got s=PASS st; n=$((n+1)); snap "$T/before"; st=$(state); : > "$T/locks"
-  t0=$(date +%s%3N); PGAPPNAME=rls-change sql -f "$file" > "$T/out" 2>&1 & local pid=$!
-  eval "$action" || true; wait $pid && s=FAIL; ms=$(( $(date +%s%3N) - t0 ))
+  t0=$(now); PGAPPNAME=rls-change sql -f "$file" > "$T/out" 2>&1 & local pid=$!
+  eval "$action" || true; wait $pid && s=FAIL; ms=$(( $(now) - t0 ))
+  admin -c "select pg_terminate_backend(pid) from pg_stat_activity where query like '%pg_sleep(40)%' and pid<>pg_backend_pid()" >/dev/null 2>&1 || true
   wait 2>/dev/null || true
   for _ in $(seq 60); do admin -c 'select 1' >/dev/null 2>&1 && break; sleep 1; done
   got=$(grep -oE '(ERROR|FATAL|WARNING|server closed|connection to server|could not).*' "$T/out" | head -1 | cut -c1-120 || true); [ -z "$want" ] || grep -qE "$want" "$T/out" || s=FAIL
@@ -25,7 +27,7 @@ inside() { # waits until the change holds its four locks, i.e. every DDL stateme
 pid() { admin -c "select pid from pg_stat_activity where application_name='rls-change' limit 1"; }
 
 suite() { local label=$1 file=$2 slow=$3 # slow: same file with time to be interrupted after the DDL and before COMMIT
-  for t in round_events match_rounds round_players match_participants; do hold $t 6; check "$label: \`$t\` busy" "$file" "lock timeout|statement timeout" ":"; admin -c "select pg_terminate_backend(pid) from pg_stat_activity where query like '%pg_sleep(6)%' and pid<>pg_backend_pid()" >/dev/null; done
+  for t in round_events match_rounds round_players match_participants; do hold $t 40; check "$label: \`$t\` busy for 15 s" "$file" "tables busy for 15 s" ":"; done
   check "$label: checks too slow (statement_timeout)" "$T/$slow-statement.sql" "statement timeout" "inside"
   check "$label: transaction too long (transaction_timeout 7 s)" "$T/$slow-transaction.sql" "transaction timeout" "inside"
   check "$label: cancelled by an operator (pg_cancel_backend)" "$T/$slow-slow.sql" "canceling statement due to user request" 'inside; admin -c "select pg_cancel_backend($(pid))" >/dev/null'

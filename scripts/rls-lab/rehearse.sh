@@ -11,6 +11,7 @@ DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres   # postgres: not sup
 export RLS_LAB_ADMIN_DB=postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres RLS_LAB_PERSONAS="$T/personas.json"
 export E2E_SUPABASE_URL=$SUPABASE_URL E2E_SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY E2E_BASE_URL=http://127.0.0.1:8080
 LOG="$OUT/REHEARSAL.md"; : > "$LOG"; bad=0
+now() { awk '{printf "%d", $1*1000}' /proc/uptime; }
 say() { echo "$*" | tee -a "$LOG"; }
 row() { say "| $(date -u +%T) | $1 | $2 | $3 |"; [ "$2" = PASS ] || bad=$((bad+1)); }
 sql() { psql "$DB" -X -q -v ON_ERROR_STOP=1 "$@"; }
@@ -25,7 +26,7 @@ cp $P/03_verify.sql "$T/proposal.sql"
 verify() { local s=PASS t0=$SECONDS; sql -At -F' | ' -f "$T/$1.sql" > "$OUT/verify-$2.txt" 2>&1 || s=FAIL
   { [ "$(grep -c '^PASS' "$OUT/verify-$2.txt")" -ge 30 ] && ! grep -q '^FAIL' "$OUT/verify-$2.txt"; } || s=FAIL
   row "\`03_verify.sql\`, expect=$1 ($2)" $s "$(grep -c '^PASS' "$OUT/verify-$2.txt" || true) PASS, $(grep -c '^FAIL' "$OUT/verify-$2.txt" || true) FAIL, $(grep -c '^NOT COVERED' "$OUT/verify-$2.txt" || true) not covered, $((SECONDS-t0)) s"; }
-run() { local s=PASS t0; t0=$(date +%s%3N); sql -f "$P/$1" > "$OUT/$2.txt" 2>&1 || s=FAIL; row "\`$1\` ($2)" $s "$(( $(date +%s%3N) - t0 )) ms; $(grep -o 'ERROR.*' "$OUT/$2.txt" | head -1 | cut -c1-160 || true)"; }
+run() { local s=PASS t0; t0=$(now); sql -f "$P/$1" > "$OUT/$2.txt" 2>&1 || s=FAIL; row "\`$1\` ($2)" $s "$(( $(now) - t0 )) ms; $(grep -o 'ERROR.*' "$OUT/$2.txt" | head -1 | cut -c1-160 || true)"; }
 app() { # one full pass of the application tests against a server started for this phase
   admin -c "delete from auth.sessions" -c "truncate public.coach_conversations, public.coach_request_reservations cascade" -c "vacuum analyze"
   rm -f "$OUT/calls-$1.ndjson"

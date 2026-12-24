@@ -90,7 +90,7 @@ for (const p of phases) {
 }
 
 lines.push(
-  "",
+  "| --- | --- | --- | --- | --- | --- | --- |",
   "## Same answers in every phase",
   "",
   `| Phase | Identical requests also made in \`${base}\` | Different answer | Different only in which 1,000 rows the API kept | API matrix, lists and pages equal to \`${base}\` | Replayed requests | Leaks |`,

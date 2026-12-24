@@ -7,14 +7,31 @@
 -- account_access_required policies, table grants, arsenal_usage_rows, arsenal_kill_rows,
 -- match_result_inputs, and every other policy that calls owns_canonical_match.
 BEGIN;
-SET LOCAL lock_timeout = '3s';
--- lock_timeout counts per lock and statement_timeout per statement, so neither limits the whole change.
--- The API gives up at 8 s: this transaction ends (and undoes itself) at 7 s, whatever it is doing.
+-- The four locks, all or none. NOWAIT: never waits while holding one, so it cannot deadlock with a reader
+-- nor make readers queue behind it; if a table is busy it lets go of everything and tries again.
+SET LOCAL statement_timeout = '20s';
+DO $lock$
+DECLARE give_up constant timestamptz := clock_timestamp() + interval '15 seconds';
+BEGIN
+  LOOP
+    BEGIN
+      LOCK TABLE public.round_events, public.match_rounds, public.round_players, public.match_participants
+        IN ACCESS EXCLUSIVE MODE NOWAIT;
+      EXIT;
+    EXCEPTION WHEN lock_not_available THEN
+      IF clock_timestamp() > give_up THEN
+        RAISE EXCEPTION 'tables busy for 15 s: nothing was changed, run again at a quieter moment';
+      END IF;
+    END;
+    PERFORM pg_sleep(0.02);
+  END LOOP;
+END
+$lock$;
+-- From here on the tables are locked. The API gives up at 8 s: this transaction ends, and undoes itself,
+-- 7 s after this line whatever it is doing.
 SET LOCAL transaction_timeout = '7s';
+SET LOCAL lock_timeout = '3s';
 SET LOCAL statement_timeout = '3s';
--- All four locks first, in one statement: no table waits locked while another one is still busy.
-LOCK TABLE public.round_events, public.match_rounds, public.round_players, public.match_participants
-  IN ACCESS EXCLUSIVE MODE;
 
 -- Same three ownership branches as public.owns_canonical_match, returned as a set.
 -- No argument: a caller can only ever ask about itself.

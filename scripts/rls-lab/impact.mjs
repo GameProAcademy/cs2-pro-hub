@@ -43,7 +43,23 @@ const REQUESTS = [
   (n) => ["rpc/match_result_inputs", { p_match_ids: own[n].map(mid), p_player_ids: [] }],
 ];
 
-async function scenario(name, change, { hold = 0, ok = true } = {}) {
+/** Quiet state change between scenarios, with no reader. */
+const isApplied = async () =>
+  (
+    await psql([
+      "-c",
+      "do $$ begin if to_regprocedure('private.caller_canonical_match_ids()') is null then raise exception 'absent'; end if; end $$",
+    ])
+  ).code === 0;
+async function prepare(change) {
+  const wanted = change.includes("rollback");
+  if ((await isApplied()) !== wanted)
+    await psql(["-f", `${P}/${wanted ? "04_apply_guarded" : "02_rollback"}.sql`]);
+}
+
+/** ok: true = must commit, false = must refuse, null = either, but never harm a reader. */
+async function scenario(name, change, { hold = 0, ok = true, pause = 400 } = {}) {
+  await prepare(change);
   const seen = [];
   let stop = false;
   const t0 = performance.now();
@@ -63,6 +79,7 @@ async function scenario(name, change, { hold = 0, ok = true } = {}) {
       });
       await r.arrayBuffer();
       seen.push({ at, end: performance.now() - t0, status: r.status });
+      if (pause) await sleep(pause * (0.5 + Math.random()));
     }
   };
   const readers = Array.from({ length: 8 }, (_, i) => reader(i * 5));
@@ -85,7 +102,11 @@ async function scenario(name, change, { hold = 0, ok = true } = {}) {
   const before = ms(seen.filter((x) => x.end < from));
   const during = ms(seen.filter((x) => x.end >= from && x.at <= to));
   const errors = seen.filter((x) => x.status >= 400).length;
-  const good = (res.code === 0) === ok && errors === 0 && during.at(-1) < 8000;
+  const good =
+    (ok === null || (res.code === 0) === ok) &&
+    (await isApplied()) === (change.includes("rollback") ? res.code !== 0 : res.code === 0) &&
+    errors === 0 &&
+    during.at(-1) < 8000;
   const q = (v, p) =>
     v.length ? Math.round(v[Math.min(v.length - 1, Math.floor(p * v.length))]) : "-";
   console.log(
@@ -110,13 +131,18 @@ console.log(
 console.log(
   "| Scenario | Result | Change | Requests | Errors | Before: median / longest ms | During: median / longest ms |\n| --- | --- | --- | --- | --- | --- | --- |",
 );
+const [apply, rollback] = [`${P}/04_apply_guarded.sql`, `${P}/02_rollback.sql`];
 const all = [
-  await scenario("Apply, tables free", `${P}/04_apply_guarded.sql`),
-  await scenario("Roll back, tables free", `${P}/02_rollback.sql`),
-  await scenario("Apply behind a 2 s query", `${P}/04_apply_guarded.sql`, { hold: 2 }),
-  await scenario("Roll back behind a 2 s query", `${P}/02_rollback.sql`, { hold: 2 }),
-  await scenario("Apply behind a 10 s query", `${P}/04_apply_guarded.sql`, { hold: 10, ok: false }),
+  await scenario("Apply, 8 people browsing", apply),
+  await scenario("Roll back, 8 people browsing", rollback),
+  await scenario("Apply behind a 2 s query", apply, { hold: 2 }),
+  await scenario("Roll back behind a 2 s query", rollback, { hold: 2 }),
+  await scenario("Apply, 8 clients without a pause", apply, { pause: 0, ok: null }),
+  await scenario("Roll back, 8 clients without a pause", rollback, { pause: 0, ok: null }),
+  await scenario("Apply behind a 25 s query", apply, { hold: 25, ok: false }),
+  await scenario("Roll back behind a 25 s query", rollback, { hold: 25, ok: false }),
 ];
+await prepare(apply);
 const failed = all.filter((x) => !x).length;
 console.log(`\n${all.length} scenarios, ${failed} with errors for readers or an unexpected end`);
 process.exit(failed ? 1 : 0);
