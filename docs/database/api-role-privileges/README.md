@@ -64,9 +64,6 @@ Never test with a real `TRUNCATE` in production, not even inside a transaction: 
 
 ## Known limits
 
-- `raw_evidence_artifacts` and `raw_evidence_chunks` get every right in a database built from the repository
-  (`20260926070000`), not in production. It is an earlier difference with its own task, listed as an exception in the
-  contract. The gate asks to remove the exception once it is not needed.
 - 16 other tables keep `MAINTAIN` for `authenticated`. It cannot read or change rows. The gate stops the list from growing.
 - Tables created in `public` by `supabase_admin` still get the platform's defaults, which `postgres` cannot change. The
   gate checks tables, whoever created them.

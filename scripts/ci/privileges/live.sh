@@ -39,7 +39,7 @@ s=PASS; node scripts/ci/privileges/behaviour.mjs "$OUT/api-before.txt" > "$OUT/a
 s=PASS; q -f $M > "$OUT/migration.txt" 2>&1 || s=FAIL; row "Migration" $s "$(head -1 "$OUT/migration.txt")"; rights after
 row "Same rights as in a database built from the migrations" "$(cmp -s "$OUT/rights-migrated.txt" "$OUT/rights-after.txt" && echo PASS || echo FAIL)" ""
 gone=$(diff "$OUT/rights-before.txt" "$OUT/rights-after.txt" | grep -c '^<' || true); new=$(diff "$OUT/rights-before.txt" "$OUT/rights-after.txt" | grep -c '^>' || true)
-other=$(diff "$OUT/rights-before.txt" "$OUT/rights-after.txt" | grep '^<' | grep -vE '^< default\|postgres\|[0-9]+\|r\|(anon|authenticated)\||^< rel\|(gamepro_entitlements|death_feedback|match_trajectories|round_trajectories|player_goal_notes)\|(anon|authenticated)\|(TRUNCATE|REFERENCES|TRIGGER|MAINTAIN)\|' | wc -l)
+other=$(diff "$OUT/rights-before.txt" "$OUT/rights-after.txt" | grep '^<' | grep -vE '^< default\|postgres\|[0-9]+\|r\|(anon|authenticated)\||^< rel\|(gamepro_entitlements|death_feedback|match_trajectories|round_trajectories|player_goal_notes)\|(anon|authenticated)\|(TRUNCATE|REFERENCES|TRIGGER|MAINTAIN)\|' | wc -l || true)
 row "Only the intended rights are gone, none is new" "$([ "$new" = 0 ] && [ "$other" = 0 ] && [ "$gone" -gt 0 ] && echo PASS || echo FAIL)" "$gone gone, $other of them unexpected, $new new"
 for r in authenticated anon; do truncate_as $r > "$OUT/truncate-after-$r.txt"; done
 row "TRUNCATE is refused on the five tables" "$(cat "$OUT"/truncate-after-*.txt | grep -c 'permission denied' | grep -qx 10 && echo PASS || echo FAIL)" "$(cat "$OUT"/truncate-after-*.txt | grep -c 'permission denied' || true) of 10 attempts refused"
