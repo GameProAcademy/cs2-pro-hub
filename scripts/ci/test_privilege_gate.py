@@ -57,6 +57,19 @@ class PrivilegeGate(unittest.TestCase):
             (Path(d) / "20991231000000_new.sql").write_text("GRANT ALL ON public.x TO anon;")
             self.assertEqual(len(gate.static_check(Path(d), Path(d) / "none")), 1)
 
+    def test_rollback_stops_before_it_opens_anything(self):
+        """The rollback names the same five tables as the migration and checks the state before the first GRANT."""
+        import json
+        import re
+        text = (gate.ROOT / "docs/database/api-role-privileges/rollback.sql").read_text()
+        migration = next(gate.MIGRATIONS.glob("20261224200000_*.sql")).read_text()
+        spec = {x["t"] for x in json.loads(re.search(r"\$j\$(.*?)\$j\$", text, re.S)[1])}
+        self.assertEqual(spec, set(re.findall(r"'public\.(\w+)'", migration)))
+        self.assertLess(text.index("IF problems <> '{}' THEN"), text.index("\n  GRANT "))
+        self.assertEqual(len(re.findall(r"^DO ", text, re.M)), 1, "one block: a client that ignores errors cannot go on")
+        self.assertIsNone(re.search(r"^(GRANT|ALTER|REVOKE)", text, re.M), "no command outside the block")
+        self.assertEqual(text.strip().splitlines()[-1], "COMMIT;")
+
     def test_exposed_schemas(self):
         ok = ["public", "graphql_public"]
         self.assertEqual(gate.scan_config('[api]\nschemas = ["public", "graphql_public"]', ok), [])
