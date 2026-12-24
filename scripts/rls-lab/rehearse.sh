@@ -76,6 +76,9 @@ same original after-failures
 fi
 s=PASS; node scripts/rls-lab/impact.mjs "$DB" > "$OUT/IMPACT.md" 2>"$OUT/impact.err" || s=FAIL; row "Readers during the change" $s "$(tail -1 "$OUT/IMPACT.md")"
 same original after-impact
-{ echo "# Deadlocks in the database log"; docker logs "$DB_CONTAINER" 2>&1 | grep -A14 'deadlock detected' | cut -c1-400 | head -80 || true; } > "$OUT/DEADLOCKS.md"
+{ echo "# Deadlocks in the database log"; docker logs "$DB_CONTAINER" 2>&1 | grep -A14 'deadlock detected' | cut -c1-400 | head -20 || true
+  echo; for r in $(docker logs "$DB_CONTAINER" 2>&1 | grep -oE 'on relation [0-9]+' | grep -oE '[0-9]+' | sort | uniq -c | awk '{print $2":"$1}'); do echo "relation ${r%%:*} = $(admin -c "select ${r%%:*}::regclass||' '||(select relkind from pg_class where oid=${r%%:*})"), ${r#*:} times"; done
+  echo; admin -c "select evtname, evtevent, evtfoid::regproc, evttags::text from pg_event_trigger"
+  echo "locks a single ALTER POLICY takes:"; admin -c "begin" -c "set local role postgres" -c "alter policy round_events_select_own on public.round_events using (public.is_staff(auth.uid()) or public.owns_canonical_match(match_id))" -c "select l.relation::regclass, l.mode from pg_locks l where l.pid=pg_backend_pid() and l.relation is not null order by 2,1" -c "rollback"; } > "$OUT/DEADLOCKS.md"
 rm -rf "$T"; rm -f "$OUT"/catalog-{after-refusal,rollback-1,rollback-2,applied-2,after-failures,after-impact}.sql
 say ""; say "Steps that failed: $bad"; [ "$bad" = 0 ]
