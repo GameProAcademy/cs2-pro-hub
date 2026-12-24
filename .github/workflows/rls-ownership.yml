@@ -115,8 +115,6 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Rehearse
-        env:
-          RLS_LAB_ONLY: impact
         run: bash scripts/rls-lab/rehearse.sh "$RUNNER_TEMP/rls"
       - name: Reports
         if: always()
