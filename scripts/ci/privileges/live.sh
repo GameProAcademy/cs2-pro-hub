@@ -101,6 +101,26 @@ select net.http_get('http://127.0.0.1:9');
 rollback;
 S
   row "As in production, without the right of PUBLIC the scheduled calls of postgres would stop" "$(grep -q 'with PUBLIC: true' "$OUT/net-public.txt" && grep -q 'permission denied' "$OUT/net-public.txt" && echo PASS || echo FAIL)" "\`$(tr '\n' ' ' < "$OUT/net-public.txt" | cut -c1-200)\`"
+  # the smallest set of explicit rights with which the scheduled calls work without PUBLIC (asked to Supabase, not applied)
+  admin > "$OUT/net-minimal.txt" 2>&1 <<'S' || true
+begin;
+do $$ declare f regprocedure; begin for f in select oid from pg_proc where pronamespace='net'::regnamespace and proname in ('http_get','http_post','http_delete') loop execute format('alter function %s security invoker', f); end loop; end $$;
+revoke all on all tables in schema net from public, anon, authenticated, service_role, postgres;
+revoke all on all sequences in schema net from public, anon, authenticated, service_role, postgres;
+revoke all on all functions in schema net from public, anon, authenticated, service_role, postgres;
+revoke usage on schema net from public, anon, authenticated;
+grant usage on schema net to postgres, service_role;
+grant select (id), insert on net.http_request_queue to postgres, service_role;
+grant usage on sequence net.http_request_queue_id_seq to postgres, service_role;
+grant execute on function net.http_post(text, jsonb, jsonb, jsonb, integer), net.wake(), net._urlencode_string(varchar), net._encode_url_with_params_array(text, text[]) to postgres, service_role;
+create function pg_temp.try(r text, what text) returns text language plpgsql as $$ begin perform set_config('role', r, true); execute what; perform set_config('role', 'none', true); return r||' allowed'; exception when insufficient_privilege then perform set_config('role', 'none', true); return r||' denied'; end $$;
+grant execute on function pg_temp.try(text, text) to public;
+select 'post: '||string_agg(pg_temp.try(r, $$select net.http_post('http://127.0.0.1:9', '{}'::jsonb, '{"a":"b c"}'::jsonb, '{"Content-Type":"application/json"}'::jsonb, 1000)$$), ', ') from unnest(array['postgres','service_role','anon','authenticated']) r;
+select 'read headers: '||string_agg(pg_temp.try(r, 'select headers from net.http_request_queue'), ', ') from unnest(array['postgres','service_role','anon','authenticated']) r;
+select 'restart worker: '||string_agg(pg_temp.try(r, 'select net.worker_restart() where false'), ', ') from unnest(array['anon','authenticated']) r;
+rollback;
+S
+  row "The smallest explicit rights keep the scheduled calls working without PUBLIC" "$(grep -q 'post: postgres allowed, service_role allowed, anon denied, authenticated denied' "$OUT/net-minimal.txt" && ! grep -q ERROR "$OUT/net-minimal.txt" && echo PASS || echo FAIL)" "\`$(tr '\n' ';' < "$OUT/net-minimal.txt" | cut -c1-420)\`"
   for sc in net private; do code=$(curl -s -o "$OUT/err" -w '%{http_code}' -H "apikey: $ANON" -H "Accept-Profile: $sc" "$API_URL/rest/v1/matches?select=id&limit=1"); row "The API does not expose schema $sc" "$([ "$code" = 406 ] && echo PASS || echo FAIL)" "HTTP $code"; done
 else say ""; say "Schema net: pg_net is not available in this image, not tested."; bad=$((bad + 1)); fi
 say ""; say "## Rollback: cases in which it must refuse"; say ""; say "| Case | Result | Message |"; say "| --- | --- | --- |"; tee -a "$LOG" < "$OUT/refusals.txt"
