@@ -151,7 +151,7 @@ unchanged and passing.
 
 The activation result covers the player Coach on desktop. It does not cover the three items above.
 
-## Reading time before the model (2026-12-22)
+## Reading time before the model (2026-12-22, solved on 2026-12-24)
 
 Correction: an earlier version of this section gave the distance between the Worker and the database
 as the cause of the 9-11 s spent reading data. Distance was a small part.
@@ -163,13 +163,14 @@ as the cause of the 9-11 s spent reading data. Distance was a small part.
   over 64 calls, and one of the direct reads of `round_events` by match and type 1,205 ms over 27 calls.
 - **Proven in an isolated PostgreSQL 17.12 with synthetic data.** The read policies of `round_events`,
   `round_players`, `match_participants` and `match_rounds` call `owns_canonical_match(match_id)` for each
-  row read. In `arsenal_usage_rows` that repeated check is over 90% of the time. Evidence and proposed
+  row read. In `arsenal_usage_rows` that repeated check is over 90% of the time. Evidence and
   fix: `docs/database/rls-owned-matches/`.
-- **Hypothesis.** The same check explains most of the 7.1 s of `blocks`. No stage was timed query by
-  query, so the share of each loader is unknown.
+- **Confirmed by the result.** The same check explained most of the 7.1 s of `blocks`: without it the
+  stage took 0.8 s. The share of each loader was not timed.
 - **Not measured.** The execution plan of the function in production under a user's session.
 - **Cost of `placement`.** The first HTML of a page went from about 45 ms to about 205 ms.
-- **Status.** The fix is a proposal. It is not applied; the Coach is still slow.
+- **Status.** Applied in production on 2026-12-24 at 16:33 (Brasília). One real question afterwards: 1.1 s of
+  reading, 11.1 s in total, of which 9.5 s are the model. Record: `docs/database/rls-owned-matches/APPLIED.md`.
 
 ## Sources in the reply
 

@@ -43,8 +43,8 @@ export const AI_VARS = {
 /**
  * Runs the Worker next to the database (Supabase cs2pro, us-east-1). By default it runs next to
  * the player, so from Brazil each query crossed the continent. The gain on the AI Coach was small
- * (data reading 9-11 s -> 7.9-8.8 s, 2026-12-22): most of that time is the per-row ownership check in
- * RLS, see docs/database/rls-owned-matches/. Static assets are still served near the player.
+ * (data reading 9-11 s -> 7.9-8.8 s, 2026-12-22): most of that time was the per-row ownership check in
+ * RLS, fixed on 2026-12-24, see docs/database/rls-owned-matches/. Static assets are still served near the player.
  */
 export const PLACEMENT = { region: "aws:us-east-1" };
 export const FORBIDDEN_VARS = ["STAGING_GATE", "STAGING_ACCESS_TOKEN_SHA256"];

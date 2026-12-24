@@ -1,10 +1,10 @@
 # Application runbook: RLS ownership once per statement
 
-Status (2026-12-24): **nothing here was run in production.** The whole cycle was rehearsed twice on a disposable
-Supabase with the real application (section 6). Every production step needs the owner's
-explicit approval. Lab evidence is in the generated files of this folder.
+Status: **followed in production on 2026-12-24, 16:27 to 16:58 (Brasília), with the owner's approval.** Results:
+`APPLIED.md`. The cycle had been rehearsed twice on a disposable Supabase with the real application (section 6).
+Section 1 is kept as it was followed; section 2 is still valid. Any new production step needs a new explicit approval.
 
-## 1. Checklist
+## 1. Checklist (done; do not apply again)
 
 Run as `postgres`, in the SQL editor or an equivalent session. Not through the migration tool: the file
 controls its own transaction.
@@ -13,12 +13,12 @@ controls its own transaction.
 
 - [ ] The owner approved this commit, by its hash.
 - [ ] `lab/make_guarded.py --check` and `scripts/ci/ownership_gate.py` pass on that commit.
-- [ ] **Somebody is signed in to the test account.** Production had 0 live sessions on 2026-12-24; without one
+- [ ] **Somebody is signed in to the test account.** Production had 0 live sessions on the morning of 2026-12-24; without one
       the file refuses to apply (`NO SESSION TO CHECK WITH`). A signed-in administrator and an account
       with a second factor cover two more lines of the report.
 - [ ] Quiet moment: no demo in processing, no database backup running, few people in the app.
 - [ ] `03_verify.sql` with `current` in its first statement: no `FAIL`. Save the report. It reads through
-      the slow policies: 8 s in the lab at production size, perhaps 40 s in production. No report means not checked.
+      the slow policies: 8 s in the lab at production size, 12.8 s in production. No report means not checked.
 - [ ] Save the `pg_stat_statements` lines of the three functions.
 - [ ] `02_rollback.sql` open in a second tab.
 
@@ -37,6 +37,7 @@ controls its own transaction.
 - [ ] Compare `pg_stat_statements`. Expected: a clear drop in the mean of the three functions.
 - [ ] Record the change as a migration in the repository, in a separate PR approved by the owner, and list that
       file in `scripts/ci/ownership/contract.json`. Until then the repository does not describe production.
+      **Open:** #749 is a draft; the file is already listed in the contract.
 
 `03_verify.sql` reads real accounts. For each user it sets JWT claims locally, inside a read-only
 transaction, and compares what RLS shows with the rule. It returns counts, never ids.
@@ -73,7 +74,8 @@ whole database schema (39,671 lines) was identical to the original after each ro
 | Schema `private`   | No `USAGE` for API roles, so a direct call is denied. It also holds internal tables of the pipeline: **never grant `USAGE` on it to API roles** |
 | MFA, sessions      | The helper does not check them, as `owns_canonical_match` does not. The restrictive policy does, and it is unchanged                            |
 
-Conclusion: created by `postgres`, it gives exactly the access that `owns_canonical_match` gives today.
+Conclusion: created by `postgres`, it gives exactly the access that `owns_canonical_match` gives. Checked in production
+after the application: 119 identities x 29 matches, 0 different.
 
 ## 4. Decision on `LIMIT 1`
 
@@ -105,11 +107,12 @@ the same setting). So for as long as the change holds its locks, **sign-in and e
 only the readers of the four tables. They are not refused: they continue when it ends.
 
 In the rehearsal, with 8 clients using the API and Auth: apply 0.4 to 0.7 s, roll back 30 to 50 ms, longest request
-under 1 s, 0 errors in 40 changes in a row. In production expect a pause of one to a few seconds; the ceiling is 7 s.
+under 1 s, 0 errors in 40 changes in a row. In production the locks were held for about 4.9 s and no request arrived meanwhile;
+the ceiling is 7 s.
 
 ### Two defects of the previous version, found by this rehearsal
 
-The version reviewed on 2026-12-22 is superseded. Under traffic it could:
+The version reviewed on 2026-12-22 was superseded before the application. Under traffic it could:
 
 1. **Deadlock**: 11 of 40 changes, and 95 requests of users ended in error. First it waited for one table while
    holding another; then, with that fixed, for the hidden Auth tables.
@@ -140,10 +143,11 @@ users. Run [51630253310](https://github.com/GameProAcademy/cs2-pro-hub/actions/r
 
 ## 7. Residual risks
 
-1. **Pause in production.** The time is estimated, not measured. Past 7 s the change undoes itself.
+1. **Pause in production.** Measured: about 4.9 s, more than the rehearsal showed. A rollback also takes the locks, without the
+   check inside, so it should be shorter; that was not measured in production.
 2. **A long query blocks the change**, a backup for example. It then refuses after 15 s; users notice nothing.
 3. **Version.** The rehearsal ran on PostgreSQL 17.6 (what the Supabase CLI ships) and the SQL lab on 17.12, the production version.
-4. **Real gain unknown.** Lab and CI show the ratio, not production times.
+4. **Real gain.** Measured once per item on an account with 3 matches (`APPLIED.md`); not measured on a larger account.
 5. **Future ambiguous ticks.** The `LIMIT 1` check runs at application time, not for each new demo.
 6. **Existing defect, not caused nor fixed here.** The API keeps the first 1,000 rows of an answer. One production
    player (13 matches) gets 1,204 rows from `arsenal_usage_rows`: 199 of 438 damage rows and the 5 of team damage fall
