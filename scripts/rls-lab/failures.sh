@@ -21,13 +21,13 @@ check() { local name=$1 file=$2 want=$3 action=$4 t0 ms got s=PASS st; n=$((n+1)
   snap "$T/after"; cmp -s "$T/before" "$T/after" || s=FAIL; [ "$(state)" = "$st" ] || s=FAIL
   [ "$(admin -c "$LOCKS")" = 0 ] || s=FAIL
   [ $s = PASS ] || bad=$((bad+1)); echo "| $name | $s | $ms ms | \`${got//|//}\` | $(cat "$T/locks") | $st |"; }
-hold() { psql "$DB" -X -q -c "begin; select 1 from public.$1 limit 1; select pg_sleep($2); commit" >/dev/null 2>&1 & sleep 0.7; }
+hold() { psql "$DB" -X -q -c "begin; select 1 from $1 limit 1; select pg_sleep($2); commit" >/dev/null 2>&1 & sleep 0.7; }
 inside() { # waits until the change holds its four locks, i.e. every DDL statement of the file is done or running
   for _ in $(seq 100); do [ "$(admin -c "$LOCKS")" = 4 ] && break; sleep 0.05; done; sleep 1; admin -c "$LOCKS" > "$T/locks"; }
 pid() { admin -c "select pid from pg_stat_activity where application_name='rls-change' limit 1"; }
 
 suite() { local label=$1 file=$2 slow=$3 # slow: same file with time to be interrupted after the DDL and before COMMIT
-  for t in round_events match_rounds round_players match_participants; do hold $t 40; check "$label: \`$t\` busy for 15 s" "$file" "tables busy for 15 s" ":"; done
+  for t in public.round_events public.match_rounds public.round_players public.match_participants auth.sessions; do hold $t 40; check "$label: \`$t\` busy for 15 s" "$file" "tables busy for 15 s" ":"; done
   check "$label: checks too slow (statement_timeout)" "$T/$slow-statement.sql" "statement timeout" "inside"
   check "$label: transaction too long (transaction_timeout 7 s)" "$T/$slow-transaction.sql" "transaction timeout" "inside"
   check "$label: cancelled by an operator (pg_cancel_backend)" "$T/$slow-slow.sql" "canceling statement due to user request" 'inside; admin -c "select pg_cancel_backend($(pid))" >/dev/null'
