@@ -8,6 +8,13 @@
 -- match_result_inputs, and every other policy that calls owns_canonical_match.
 BEGIN;
 SET LOCAL lock_timeout = '3s';
+-- lock_timeout counts per lock and statement_timeout per statement, so neither limits the whole change.
+-- The API gives up at 8 s: this transaction ends (and undoes itself) at 7 s, whatever it is doing.
+SET LOCAL transaction_timeout = '7s';
+SET LOCAL statement_timeout = '3s';
+-- All four locks first, in one statement: no table waits locked while another one is still busy.
+LOCK TABLE public.round_events, public.match_rounds, public.round_players, public.match_participants
+  IN ACCESS EXCLUSIVE MODE;
 
 -- Same three ownership branches as public.owns_canonical_match, returned as a set.
 -- No argument: a caller can only ever ask about itself.
@@ -62,7 +69,7 @@ ALTER POLICY "Players read their round players" ON public.round_players
 ALTER POLICY "Players read their match participants" ON public.match_participants
   USING (match_id IN (SELECT private.caller_canonical_match_ids()));
 
-SET LOCAL statement_timeout = '6s';  -- the app gives up at 8 s; past 6 s the application undoes itself
+SET LOCAL statement_timeout = '6s';  -- for the checks; the transaction as a whole still ends at 7 s
 SELECT set_config('gp_verify.expect', 'proposal', true), set_config('gp_verify.light', 'on', true);
 DO $verify$
 DECLARE
@@ -201,7 +208,7 @@ BEGIN
   IF want='proposal' THEN
     rep := rep || jsonb_build_object('c','helper equals owns_canonical_match for every user and match','ok', c_help>0 AND b_help=0,'d',format('%s identities x %s matches, %s different',c_help,cardinality(allm),b_help)); END IF;
   rep := rep || jsonb_build_object('c','rows visible per match equal the rule, 4 tables','ok', c_vis>0 AND b_vis=0,'d',format('%s comparisons, %s with rows, %s different',c_vis,pos,b_vis))
-    || jsonb_build_object('c','3 functions equal the authorized result, foreign pairs included','ok', b_fn=0 AND c_fn>0,'d',format('%s comparisons, %s different',c_fn,b_fn));
+    || jsonb_build_object('c','3 functions equal the authorized result, foreign pairs included','ok', b_fn=0 AND c_fn>0,'d',CASE WHEN c_fn=0 THEN 'NO SESSION TO CHECK WITH: sign in with the test account and run again' ELSE format('%s comparisons, %s different',c_fn,b_fn) END);
   FOR r IN SELECT * FROM (VALUES ('a live session with full access','full'),('second factor pending','mfa_required'),('account inactive by inactivity','reactivation')) v(l,k) LOOP
     ok := c_acc ? ('session -> '||r.k);
     rep := rep || jsonb_build_object('c','covered by a real case: '||r.l,'ok', CASE WHEN ok THEN true END,'d',CASE WHEN ok THEN c_acc->>('session -> '||r.k) ELSE 'NOT COVERED: no such session now' END);

@@ -144,7 +144,7 @@ BEGIN
   IF want='proposal' THEN
     rep := rep || jsonb_build_object('c','helper equals owns_canonical_match for every user and match','ok', c_help>0 AND b_help=0,'d',format('%s identities x %s matches, %s different',c_help,cardinality(allm),b_help)); END IF;
   rep := rep || jsonb_build_object('c','rows visible per match equal the rule, 4 tables','ok', c_vis>0 AND b_vis=0,'d',format('%s comparisons, %s with rows, %s different',c_vis,pos,b_vis))
-    || jsonb_build_object('c','3 functions equal the authorized result, foreign pairs included','ok', b_fn=0 AND c_fn>0,'d',format('%s comparisons, %s different',c_fn,b_fn));
+    || jsonb_build_object('c','3 functions equal the authorized result, foreign pairs included','ok', b_fn=0 AND c_fn>0,'d',CASE WHEN c_fn=0 THEN 'NO SESSION TO CHECK WITH: sign in with the test account and run again' ELSE format('%s comparisons, %s different',c_fn,b_fn) END);
   FOR r IN SELECT * FROM (VALUES ('a live session with full access','full'),('second factor pending','mfa_required'),('account inactive by inactivity','reactivation')) v(l,k) LOOP
     ok := c_acc ? ('session -> '||r.k);
     rep := rep || jsonb_build_object('c','covered by a real case: '||r.l,'ok', CASE WHEN ok THEN true END,'d',CASE WHEN ok THEN c_acc->>('session -> '||r.k) ELSE 'NOT COVERED: no such session now' END);
