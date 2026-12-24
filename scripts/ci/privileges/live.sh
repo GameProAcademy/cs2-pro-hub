@@ -57,8 +57,18 @@ if [ "$(admin -c "select count(*) from pg_extension where extname='pg_net'")" = 
   say ""; say "## Schema net"; say ""; say "| Step | Result | Detail |"; say "| --- | --- | --- |"
   b=$(admin -c "$acl"); q -c "revoke all on all tables in schema net from public, anon, authenticated" > "$OUT/net-revoke.txt" 2>&1 || true
   row "REVOKE by postgres changes nothing in net" "$([ "$b" = "$(admin -c "$acl")" ] && echo PASS || echo FAIL)" "\`$(head -1 "$OUT/net-revoke.txt" | cut -c1-110)\`; owner $(admin -c "select distinct relowner::regrole from pg_class where relnamespace='net'::regnamespace and relkind='r'")"
-  s=$(admin -c "begin" -c "revoke all on net.http_request_queue, net._http_response from public" -c "set local role postgres" -c "select net.http_get('http://127.0.0.1:9')" -c "rollback" 2>&1 | grep -o 'permission denied.*' | head -1 || true)
-  row "Without the right of PUBLIC, the scheduled calls of postgres would stop" "$([ -n "$s" ] && echo PASS || echo FAIL)" "\`$s\`"
+  row "pg_net here" PASS "version $(admin -c "select extversion from pg_extension where extname='pg_net'"), http_get SECURITY DEFINER: $(admin -c "select bool_or(prosecdef) from pg_proc where pronamespace='net'::regnamespace and proname='http_get'"), rights of postgres on the queue: $(admin -c "select coalesce(string_agg(a.privilege_type,','),'none of its own') from pg_class c, aclexplode(c.relacl) a where c.oid='net.http_request_queue'::regclass and a.grantee='postgres'::regrole")"
+  # the caller needs the queue and its sequence; both come from PUBLIC
+  admin > "$OUT/net-public.txt" 2>&1 <<'S' || true
+begin;
+revoke all on all tables in schema net from public;
+revoke all on all sequences in schema net from public;
+set local role postgres;
+select 'queue: '||has_table_privilege('net.http_request_queue','INSERT')||', sequence: '||has_sequence_privilege('net.http_request_queue_id_seq','USAGE');
+select net.http_get('http://127.0.0.1:9');
+rollback;
+S
+  row "Without the right of PUBLIC, the scheduled calls of postgres would stop" "$(grep -q 'permission denied' "$OUT/net-public.txt" && echo PASS || echo FAIL)" "\`$(tr '\n' ' ' < "$OUT/net-public.txt" | cut -c1-200)\`"
   for sc in net private; do code=$(curl -s -o "$OUT/err" -w '%{http_code}' -H "apikey: $ANON" -H "Accept-Profile: $sc" "$API_URL/rest/v1/matches?select=id&limit=1"); row "The API does not expose schema $sc" "$([ "$code" = 406 ] && echo PASS || echo FAIL)" "HTTP $code"; done
 else say ""; say "Schema net: pg_net is not available in this image, not tested."; bad=$((bad + 1)); fi
 say ""; say "Steps that failed: $bad"; [ "$bad" = 0 ]
