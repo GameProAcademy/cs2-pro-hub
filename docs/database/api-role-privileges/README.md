@@ -28,8 +28,9 @@ rights they named, so five tables kept the rest: `gamepro_entitlements` (both ro
 140 of the 148 tables created by the migrations already have explicit grants. The other 8 rely only on the default of
 `service_role`, which stays, or existed before this change.
 
-**When you create a table:** enable RLS and write `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated` with only
-what is needed. Without it the API answers "permission denied", which is the safe failure.
+**When you create a table or a view:** enable RLS (tables) and write `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated` with only
+what is needed. Without it the API answers "permission denied", which is the safe failure. This includes tables made in the
+Supabase dashboard, and views that a migration drops and creates again.
 
 ## Granted, exploitable, unknown
 
@@ -48,8 +49,13 @@ what is needed. Without it the API answers "permission denied", which is the saf
 - The scheduled jobs run as `postgres`. In production `net.http_post` runs with the rights of its caller, so they need that
   same right of `PUBLIC`. Removing it without granting `postgres` first would stop them (tested in that mode).
 - The schema is not exposed by the API. The gate fails if it becomes exposed, or if a function open to users calls it.
-- Closing it needs Supabase support, or a change of the extension by the platform. Request: grant `postgres` and
-  `service_role` explicitly, then revoke `PUBLIC`, `anon` and `authenticated`.
+- **Supabase documents that it does not change these grants for a single project**
+  ([page](https://supabase.com/docs/guides/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16)) and that
+  removing the ones of `PUBLIC` breaks `pg_net`. A request to support is prepared, but expect a refusal.
+- The smallest set that keeps the scheduled calls working without `PUBLIC` is tested here: `USAGE` on the schema, `INSERT` and
+  `SELECT (id)` on the queue, `USAGE` on its sequence, `EXECUTE` on `http_post`, `wake` and the two encoding functions.
+- What the project controls, and Supabase recommends: do not expose `net` in the API, give `LOGIN` to few roles, and treat every
+  header sent through `pg_net` as readable by any role that can connect. Dropping and creating the extension again does not help.
 
 ## Applying it (future approval)
 
