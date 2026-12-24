@@ -1,0 +1,20 @@
+{
+  "about": "Reviewed revisions of the match ownership rule (see ownership_gate.py). Append a revision only after --database shows no difference; each one must change both functions.",
+  "writers": {
+    "owns": [
+      "20260906024007_d17f7445-04be-4383-908b-55110f482fef.sql",
+      "20260906024036_f19b2ddf-918a-49f4-810f-5ea06432f425.sql",
+      "20261021090000_d19_multi_user_shared_match_identity.sql",
+      "20261224193000_rls_owned_matches_reconciliation.sql"
+    ],
+    "helper": ["20261224193000_rls_owned_matches_reconciliation.sql"]
+  },
+  "revisions": [
+    {
+      "date": "2026-12-24",
+      "rule": "owner of the match, linked participant, or own demo job (D19)",
+      "owns": "e7d6663a3448729ad2ccd610b27ae1add27a98a8d2dbe4e5714b4613595376da",
+      "helper": "acd574db88b27e5eeb0b74356f7500ba174f085e250ca0ce9fea828574e9aa63"
+    }
+  ]
+}
