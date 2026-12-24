@@ -1,0 +1,55 @@
+{
+  "schema": "cs2pro.br.railway-config.v1",
+  "readAt": "2026-12-11",
+  "readBy": "Railway MCP describe-service / describe-environment (read-only). Values of variables were NOT read.",
+  "project": { "id": "aa2176ec-0e35-45f0-8cfa-9f8c0707dca4", "name": "CS2 Pro Parser Worker" },
+  "environment": { "id": "2385d707-795d-4e32-a00b-0afaba0a9b7e", "name": "production" },
+  "service": {
+    "id": "706fa246-a263-484f-a986-c74516be862b",
+    "name": "cs2-demo-parser",
+    "source": { "repo": "GameProAcademy/cs2-pro-hub", "branch": "main", "rootDirectory": "services/cs2-demo-parser" },
+    "build": {
+      "builder": "DOCKERFILE",
+      "dockerfilePath": "Dockerfile",
+      "buildEnvironment": "V3",
+      "watchPatterns": ["/services/cs2-demo-parser/.release-freeze-r5-8-17"]
+    },
+    "deploy": {
+      "startCommand": null,
+      "dockerfileCmd": "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}",
+      "preDeployCommand": [],
+      "healthcheckPath": "/health",
+      "healthcheckTimeoutSeconds": 30,
+      "restartPolicyType": "ALWAYS",
+      "runtime": "V2",
+      "ipv6EgressEnabled": false,
+      "regions": { "sfo": { "numReplicas": 1 } },
+      "limits": { "cpu": 8, "memoryBytes": 8000000000 }
+    },
+    "networking": {
+      "serviceDomains": ["cs2-demo-parser-production.up.railway.app"],
+      "customDomains": ["parser.gamepro.network"],
+      "tcpProxies": []
+    },
+    "volumes": [],
+    "variables": [
+      { "name": "PARSER_TOKEN", "secret": true, "readByWorker": true, "purpose": "Bearer token required on /v1/parse and /v1/runtime/preflight; must equal the app-side DEMO_PARSER_TOKEN" },
+      { "name": "DEMO_PIPELINE_BRIDGE_SECRET", "secret": true, "readByWorker": true, "purpose": "Shared secret of the durable bridge / H3E91 recorder; must equal the app-side value" },
+      { "name": "DEMO_PARSER_TOKEN", "secret": true, "readByWorker": false, "purpose": "Not read by the worker code at 4f7466ec (app-side name of the parser token); kept on Railway" },
+      { "name": "DEMO_PIPELINE_BRIDGE_URL", "secret": false, "sensitive": true, "readByWorker": true, "purpose": "Bridge endpoint; when set together with the secret the worker starts the durable queue consumer" },
+      { "name": "ENVIRONMENT", "secret": false, "readByWorker": true, "purpose": "production enables fail-closed revision checks" },
+      { "name": "PARSER_REVISION", "secret": false, "readByWorker": true, "purpose": "git:<full-sha> of the deployed build (fail-closed in production)" },
+      { "name": "PARSER_BUILD_REVISION", "secret": false, "readByWorker": true, "purpose": "Optional exact git:<sha> build identifier" },
+      { "name": "PARSER_CONTRACT_VERSION", "secret": false, "readByWorker": true, "purpose": "Parser contract version (supported set in settings.py)" },
+      { "name": "MAX_DEMO_BYTES", "secret": false, "readByWorker": true, "purpose": "Worker download size limit" },
+      { "name": "MAX_PAYLOAD_BYTES", "secret": false, "readByWorker": true, "purpose": "Response payload cap (bounded by 8 MiB in code)" },
+      { "name": "DOWNLOAD_TIMEOUT_SECONDS", "secret": false, "readByWorker": true, "purpose": "Demo download timeout" },
+      { "name": "PARSE_TIMEOUT_SECONDS", "secret": false, "readByWorker": true, "purpose": "Parser child timeout" },
+      { "name": "MAX_DEMO_SIZE_BYTES", "secret": false, "readByWorker": false, "purpose": "Not read by the worker code at 4f7466ec (app-side name)" },
+      { "name": "MAX_RESPONSE_BYTES", "secret": false, "readByWorker": false, "purpose": "Not read by worker or app code on main" },
+      { "name": "GATE_1E1_DEPLOY_NONCE", "secret": false, "readByWorker": false, "purpose": "Not read by code on main; historical deploy nonce (forces a new deployment when changed)" }
+    ]
+  },
+  "valuesCaptured": false,
+  "note": "Non-secret values must be captured by the owner from the Railway panel into the encrypted backup (see SECRETS_RECOVERY_PROCEDURE.md); this repository never stores values."
+}
