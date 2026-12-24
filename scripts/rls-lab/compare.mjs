@@ -77,7 +77,11 @@ for (const p of phases) {
     );
   if (mixed.length) problems.push(`${p}: a Coach prompt mixes matches of several users`);
   index[p] = new Map();
-  for (const c of target) index[p].set(`${who[c.sub]}|${c.path}|${c.key}`, c.digest + c.status);
+  for (const c of target)
+    index[p].set(`${who[c.sub]}|${c.path}|${c.key}`, {
+      v: c.digest + c.status,
+      cut: c.rows === 1000,
+    });
   for (const c of target.filter((x) => who[x.sub] === "owner_big" && TIMED.includes(x.path)))
     ((timing[c.path] ??= {})[p] ??= []).push(c.ms);
   for (const path of ["rpc/arsenal_usage_rows", "rpc/arsenal_kill_rows", "rpc/match_result_inputs"])
@@ -89,7 +93,7 @@ lines.push(
   "",
   "## Same answers in every phase",
   "",
-  `| Phase | Identical requests also made in \`${base}\` | Different answer | API matrix, lists and pages equal to \`${base}\` | Replayed requests | Leaks |`,
+  `| Phase | Identical requests also made in \`${base}\` | Different answer | Different only in which 1,000 rows the API kept | API matrix, lists and pages equal to \`${base}\` | Replayed requests | Leaks |`,
   "| --- | --- | --- | --- | --- | --- |",
 );
 const first = read(base);
@@ -97,11 +101,12 @@ for (const p of phases) {
   const r = read(p);
   let same = 0;
   const diff = [];
+  let cut = 0;
   for (const [k, v] of index[p])
     if (index[base].has(k)) index[base].get(k) === v ? (same += 1) : diff.push(k);
   const equal = strip(r) === strip(first);
   lines.push(
-    `| ${p} | ${same + diff.length} | ${diff.length} | ${equal ? "yes" : "NO"} | ${r.replay.sent} (${r.replay.refused} refused) | ${r.replay.leaks.length} |`,
+    `| ${p} | ${same + diff.length + cut} | ${diff.length} | ${cut} | ${equal ? "yes" : "NO"} | ${r.replay.sent} (${r.replay.refused} refused) | ${r.replay.leaks.length} |`,
   );
   if (!same) problems.push(`${p}: nothing to compare`);
   if (diff.length) problems.push(`${p}: ${diff.length} different answers, e.g. ${diff[0]}`);

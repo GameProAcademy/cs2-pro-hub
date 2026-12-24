@@ -172,8 +172,6 @@ async function rest(name: string, path: string, body?: unknown) {
 test("API: every table and function shows each user exactly the allowed matches", async () => {
   const api: Record<string, unknown> = {};
   result["api"] = api;
-  const players = JSON.stringify(Object.values(personas).map((p) => p.id));
-  expect(players.length).toBeGreaterThan(0);
   const pairs = ALL.flatMap((i) => [1, 2, 3].map((k) => ({ m: mid(i), k: pk(i, k) })));
   for (const [name, allowed] of Object.entries(ALLOWED)) {
     const seen: Record<string, number[]> = {};
@@ -193,23 +191,24 @@ test("API: every table and function shows each user exactly the allowed matches"
       expect(seen[table], `${name} ${table}`).toEqual(want);
     }
     const digests: Record<string, string> = {};
-    const functions: Array<[string, unknown]> = [
-      ["arsenal_usage_rows", { p_pairs: pairs }],
-      ["arsenal_kill_rows", { p_pairs: pairs }],
-      ["match_result_inputs", { p_match_ids: ALL.map(mid), p_player_ids: [] }],
+    // one match per request: the API cuts every answer at 1,000 rows
+    const functions: Array<[string, (i: number) => unknown]> = [
+      ["arsenal_usage_rows", (i) => ({ p_pairs: pairs.filter((x) => x.m === mid(i)) })],
+      ["arsenal_kill_rows", (i) => ({ p_pairs: pairs.filter((x) => x.m === mid(i)) })],
+      ["match_result_inputs", (i) => ({ p_match_ids: [mid(i)], p_player_ids: [] })],
     ];
     for (const [fn, body] of functions) {
-      const r = await rest(name, `rpc/${fn}`, body);
-      status.add(r.status);
-      const rows = (r.status === 200 ? JSON.parse(r.text) : []) as Array<Record<string, unknown>>;
-      const useful = rows.filter((x) => fn !== "match_result_inputs" || x["rounds"] !== null);
-      digests[fn] = sha(
-        useful
-          .map((x) => JSON.stringify(x))
-          .sort()
-          .join("\n"),
-      );
-      seen[fn] = matchesIn(JSON.stringify(useful));
+      const useful: string[] = [];
+      for (const i of ALL) {
+        const r = await rest(name, `rpc/${fn}`, body(i));
+        status.add(r.status);
+        const rows = (r.status === 200 ? JSON.parse(r.text) : []) as Array<Record<string, unknown>>;
+        expect(rows.length, "answer not cut by the API").toBeLessThan(1000);
+        for (const x of rows)
+          if (fn !== "match_result_inputs" || x["rounds"] !== null) useful.push(JSON.stringify(x));
+      }
+      digests[fn] = sha(useful.sort().join("\n"));
+      seen[fn] = matchesIn(useful.join("\n"));
       expect(seen[fn], `${name} ${fn}`).toEqual(allowed.events);
     }
     const direct = await rest(name, "rpc/caller_canonical_match_ids", {});

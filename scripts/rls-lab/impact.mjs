@@ -91,6 +91,15 @@ async function scenario(name, change, { hold = 0, ok = true } = {}) {
   console.log(
     `| ${name} | ${good ? "PASS" : "FAIL"} | ${Math.round(res.ms)} ms ${res.code ? `(undone: ${res.err.slice(0, 70)})` : "(committed)"} | ${seen.length} | ${errors} | ${q(before, 0.5)} / ${q(before, 1)} | ${q(during, 0.5)} / ${q(during, 1)} |`,
   );
+  if (!good)
+    console.error(
+      name,
+      JSON.stringify(res),
+      JSON.stringify(
+        Object.entries(Object.groupBy(seen, (x) => x.status)).map(([k, v]) => [k, v.length]),
+      ),
+      during.at(-1),
+    );
   return good;
 }
 

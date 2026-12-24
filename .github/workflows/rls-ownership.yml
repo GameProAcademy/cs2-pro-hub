@@ -116,9 +116,16 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Rehearse
         run: bash scripts/rls-lab/rehearse.sh "$RUNNER_TEMP/rls"
-      - name: Summary
+      - name: Reports
         if: always()
-        run: for f in REHEARSAL APP FAILURES IMPACT; do cat "$RUNNER_TEMP/rls/$f.md" 2>/dev/null || true; echo; done >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          for f in REHEARSAL APP FAILURES IMPACT; do
+            [ -f "$RUNNER_TEMP/rls/$f.md" ] || continue
+            echo "=====BEGIN $f.md"; cat "$RUNNER_TEMP/rls/$f.md"; echo "=====END $f.md"
+            { cat "$RUNNER_TEMP/rls/$f.md"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          for f in verify-before verify-after-1 catalog-change; do echo "=====BEGIN $f"; cat "$RUNNER_TEMP/rls/$f".* 2>/dev/null || true; echo "=====END $f"; done
+          tail -5 "$RUNNER_TEMP"/rls/*.err 2>/dev/null || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
