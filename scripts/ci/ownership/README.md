@@ -1,7 +1,7 @@
 # Changing who owns a match
 
-The rule lives in two functions: `public.owns_canonical_match` and `private.caller_canonical_match_ids`. The gate is red
-while they differ. To change the rule, in one pull request:
+The rule lives in two functions: `public.owns_canonical_match` and `private.caller_canonical_match_ids`. Production has
+both since 2026-12-24. The gate is red while they differ. To change the rule, in one pull request:
 
 1. write the migration that changes **both** functions;
 2. update the reviewed texts: `owns_canonical_match.sql` here and `docs/database/rls-owned-matches/01_apply.sql`;

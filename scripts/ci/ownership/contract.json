@@ -4,9 +4,10 @@
     "owns": [
       "20260906024007_d17f7445-04be-4383-908b-55110f482fef.sql",
       "20260906024036_f19b2ddf-918a-49f4-810f-5ea06432f425.sql",
-      "20261021090000_d19_multi_user_shared_match_identity.sql"
+      "20261021090000_d19_multi_user_shared_match_identity.sql",
+      "20261224193000_rls_owned_matches_reconciliation.sql"
     ],
-    "helper": []
+    "helper": ["20261224193000_rls_owned_matches_reconciliation.sql"]
   },
   "revisions": [
     {

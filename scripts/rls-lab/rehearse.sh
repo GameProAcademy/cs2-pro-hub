@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full rehearsal of the RLS ownership proposal on a DISPOSABLE local Supabase (CI: rls-ownership.yml).
+# Full rehearsal of the RLS ownership change (in production since 2026-12-24) on a DISPOSABLE local Supabase (CI: rls-ownership.yml).
 # Needs `supabase start` done, the app built with NITRO_PRESET=node-server, Playwright, and in the
 # environment: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY (all local), DB_CONTAINER.
 # usage: rehearse.sh <out dir>
@@ -46,6 +46,8 @@ say "Tables that any ALTER POLICY by postgres also locks: $(sql -At -c "begin; a
 say ""; say "| UTC | Step | Result | Detail |"; say "| --- | --- | --- | --- |"
 node scripts/rls-lab/seed.mjs
 s=PASS; python3 -B scripts/ci/ownership_gate.py --migrated "$DB" > "$OUT/gate.txt" 2>&1 || s=FAIL; row "Ownership gate against the migrated database" $s "$(grep -c DIVERGENCE "$OUT/gate.txt" || true) divergences"
+# with the migration that records the change, start from the state before it, as production did
+if [ "$(admin -c "select to_regprocedure('private.caller_canonical_match_ids()') is not null")" = t ]; then run 02_rollback.sql start; fi
 catalog original
 s=FAIL; sql -f $P/04_apply_guarded.sql > "$OUT/no-session.txt" 2>&1 || { grep -q 'NO SESSION TO CHECK WITH' "$OUT/no-session.txt" && s=PASS; } || true
 row "Guarded application with nobody signed in: refuses" $s "\`$(grep -o 'NO SESSION[^]]*' "$OUT/no-session.txt" | head -1)\`"; same original after-refusal

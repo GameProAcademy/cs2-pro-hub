@@ -5,7 +5,7 @@
   private.caller_canonical_match_ids()       "which matches does the caller own?"
 
 Reviewed text of each function: ownership/owns_canonical_match.sql and, for the second one,
-docs/database/rls-owned-matches/01_apply.sql (a proposal, not applied to production on 2026-12-24).
+docs/database/rls-owned-matches/01_apply.sql (applied to production on 2026-12-24; see APPLIED.md there).
 
 Static part (always; also run by the unittest step of "Main required gates"):
   1. a migration that creates, alters, drops, grants or rewrites either function is red until it is listed
@@ -230,7 +230,7 @@ def compare_migrated(found: dict[str, str], url: str) -> list[str]:
     for name in (OWNS, HELPER):
         got = rows.get(name)
         if got is None and name == HELPER:
-            print(f"migrated database: {HELPER} absent (still a proposal)"); continue
+            print(f"migrated database: {HELPER} absent (production has it since 2026-12-24; these migrations do not)"); continue
         want = [source_md5(found[name]), "t", "s", '{"search_path=\\"\\""}', "postgres"]
         print(f"migrated database: {name} {got}")
         if got != want:
