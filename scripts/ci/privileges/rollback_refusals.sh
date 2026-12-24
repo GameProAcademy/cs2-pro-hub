@@ -33,7 +33,7 @@ state > "$T/start"
 RF=ROLLBACK_REFUSED; P=public; E=$P.gamepro_entitlements
 refuse "A table no longer exists" "death_feedback does not exist" "alter table $P.death_feedback rename to death_feedback_old" "alter table $P.death_feedback_old rename to death_feedback"
 refuse "A column was added" "match_trajectories has other columns" "alter table $P.match_trajectories add column zz int" "alter table $P.match_trajectories drop column zz"
-refuse "A column changed type" "death_feedback has other columns" "alter table $P.death_feedback alter column death_tick type bigint" "alter table $P.death_feedback alter column death_tick type integer"
+refuse "A column changed type" "match_trajectories has other columns" "alter table $P.match_trajectories alter column step_ticks type bigint" "alter table $P.match_trajectories alter column step_ticks type integer"
 refuse "RLS is off" "gamepro_entitlements: RLS is not as expected" "alter table $E disable row level security" "alter table $E enable row level security"
 refuse "RLS was made stricter (FORCE)" "gamepro_entitlements: RLS is not as expected" "alter table $E force row level security" "alter table $E no force row level security"
 refuse "Another owner" "player_goal_notes belongs to supabase_admin" "alter table $P.player_goal_notes owner to supabase_admin" "alter table $P.player_goal_notes owner to postgres"

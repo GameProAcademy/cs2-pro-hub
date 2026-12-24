@@ -73,7 +73,7 @@ It runs only from the exact state that the migration leaves. Before the first `G
 Any difference means a later change. It stops with `ROLLBACK_REFUSED`, lists every difference and changes nothing: write
 a change for that specific case instead of forcing the file. After the grants it checks that the result is the state from
 before the migration and that nothing else moved (`ROLLBACK_UNDONE` otherwise). Everything is one block in one
-transaction, so a client that ignores errors cannot leave half of it. 26 cases are tested, among them 23 that must be
+transaction, so a client that ignores errors cannot leave half of it. 26 cases are tested, among them 24 that must be
 refused or undone; without the preconditions 25 of the 26 fail.
 
 It does not look at policies: a policy added later stays as it is.
