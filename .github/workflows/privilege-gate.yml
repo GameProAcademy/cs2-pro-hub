@@ -1,0 +1,65 @@
+name: Privilege gate
+
+# Rights of the API roles that RLS does not filter (scripts/ci/privilege_gate.py). The static part also runs in
+# "Main required gates". Here a disposable Supabase gets every migration: the catalog is checked, dangerous
+# changes must turn the gate red, and the API must answer the same with and without the privilege migration.
+# Synthetic users only, no secrets, never connects to production.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "scripts/ci/privilege_gate.py"
+      - "scripts/ci/privileges/**"
+      - "docs/database/api-role-privileges/**"
+      - ".github/workflows/privilege-gate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: privilege-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Rights of the API roles
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: New migrations and configuration
+        run: python3 -B scripts/ci/privilege_gate.py
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359
+        with:
+          version: 2.118.0
+      - name: Start a disposable Supabase with every migration
+        env:
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+        run: |
+          set -euo pipefail
+          # runner copy only: PostgreSQL 17 as in production
+          printf '\n[db]\nmajor_version = 17\n' >> supabase/config.toml
+          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,realtime,postgres-meta,storage-api
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' | tr -d '"' > /tmp/sb.env
+          . /tmp/sb.env
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          { echo "API_URL=$API_URL"; echo "ANON=$ANON_KEY"; echo "SERVICE=$SERVICE_ROLE_KEY"; } >> "$GITHUB_ENV"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+      - name: PostgreSQL client
+        run: command -v psql || { sudo apt-get update && sudo apt-get install -y postgresql-client; }
+      - name: Migration, regression, rollback and sabotage
+        run: bash scripts/ci/privileges/live.sh "$RUNNER_TEMP/priv"
+      - name: Reports
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/priv/PRIVILEGES.md" >> "$GITHUB_STEP_SUMMARY" || true
+          for f in PRIVILEGES.md gate.txt gate-before.txt api-before.log api-after.txt truncate-before-anon.txt truncate-before-authenticated.txt truncate-after-anon.txt net-revoke.txt; do
+            [ -f "$RUNNER_TEMP/priv/$f" ] && { echo "=====BEGIN $f"; cat "$RUNNER_TEMP/priv/$f"; echo "=====END $f"; } || true
+          done
