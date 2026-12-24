@@ -387,6 +387,9 @@ test("Server functions: requests captured from other users never cross accounts"
   expect(withData.length).toBeGreaterThan(5);
   let sent = 0;
   let refused = 0;
+  let own = 0;
+  let empty = 0;
+  const blockedWithData: string[] = [];
   const leaks: string[] = [];
   for (const [name, allowed] of Object.entries(ALLOWED)) {
     for (const r of withData) {
@@ -396,17 +399,25 @@ test("Server functions: requests captured from other users never cross accounts"
       const res = await fetch(r.url, { headers });
       const text = await res.text();
       sent += 1;
-      if (res.status >= 400) refused += 1;
       const asked = matchesIn(decodeURIComponent(r.url));
       const bad = matchesIn(text).filter((i) => !allowed.app.includes(i) && !asked.includes(i));
       const named = /mk(\d{3})p\d{2}|9000(\d{3})\d{2}/g;
       const people = [...text.matchAll(named)]
         .map((m) => Number(m[1] ?? m[2]))
         .filter((i) => !allowed.app.includes(i));
+      const data =
+        /mk\d{3}p\d{2}|9000\d{5}/.test(text) || matchesIn(text).some((i) => !asked.includes(i));
+      if (/Unauthorized|MFA verification required/.test(text)) refused += 1;
+      else if (data) own += 1;
+      else empty += 1;
+      if (allowed.lands && !/Unauthorized|MFA verification required/.test(text))
+        blockedWithData.push(`${name} ${res.status} ${text.slice(0, 80)}`);
       if (bad.length || people.length)
         leaks.push(`${name}: ${[...new Set([...bad, ...people])].join(",")} ${r.url.slice(0, 90)}`);
     }
   }
-  result["replay"] = { requests: withData.length, sent, refused, leaks };
+  result["replay"] = { requests: withData.length, sent, refused, own, empty, leaks };
   expect(leaks).toEqual([]);
+  expect(blockedWithData, "blocked accounts are refused by the server itself").toEqual([]);
+  expect(own, "owners still get their own data").toBeGreaterThan(5);
 });

@@ -90,11 +90,11 @@ for (const p of phases) {
 }
 
 lines.push(
-  "| --- | --- | --- | --- | --- | --- | --- |",
+  "",
   "## Same answers in every phase",
   "",
   `| Phase | Identical requests also made in \`${base}\` | Different answer | Different only in which 1,000 rows the API kept | API matrix, lists and pages equal to \`${base}\` | Replayed requests | Leaks |`,
-  "| --- | --- | --- | --- | --- | --- |",
+  "| --- | --- | --- | --- | --- | --- | --- |",
 );
 const first = read(base);
 for (const p of phases) {
@@ -102,11 +102,16 @@ for (const p of phases) {
   let same = 0;
   const diff = [];
   let cut = 0;
-  for (const [k, v] of index[p])
-    if (index[base].has(k)) index[base].get(k) === v ? (same += 1) : diff.push(k);
+  for (const [k, v] of index[p]) {
+    const before = index[base].get(k);
+    if (!before) continue;
+    if (before.v === v.v) same += 1;
+    else if (v.cut) cut += 1;
+    else diff.push(k);
+  }
   const equal = strip(r) === strip(first);
   lines.push(
-    `| ${p} | ${same + diff.length + cut} | ${diff.length} | ${cut} | ${equal ? "yes" : "NO"} | ${r.replay.sent} (${r.replay.refused} refused) | ${r.replay.leaks.length} |`,
+    `| ${p} | ${same + diff.length + cut} | ${diff.length} | ${cut} | ${equal ? "yes" : "NO"} | ${r.replay.sent}: ${r.replay.own} with the caller's own data, ${r.replay.refused} refused, ${r.replay.empty} without match data | ${r.replay.leaks.length} |`,
   );
   if (!same) problems.push(`${p}: nothing to compare`);
   if (diff.length) problems.push(`${p}: ${diff.length} different answers, e.g. ${diff[0]}`);
