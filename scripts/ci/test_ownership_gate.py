@@ -68,7 +68,7 @@ class OwnershipGate(unittest.TestCase):
 
     def test_a_remote_database_is_refused(self):
         with self.assertRaises(gate.GateError):
-            gate.compare_migrated(self.found, "postgresql://u:p@db.example.com:5432/postgres")
+            gate.compare_migrated(self.found, "postgresql://db.example.com:5432/postgres")
 
 
 if __name__ == "__main__":
