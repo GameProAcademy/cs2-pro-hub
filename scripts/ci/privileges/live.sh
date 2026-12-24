@@ -58,9 +58,15 @@ if [ "$(admin -c "select count(*) from pg_extension where extname='pg_net'")" = 
   b=$(admin -c "$acl"); q -c "revoke all on all tables in schema net from public, anon, authenticated" > "$OUT/net-revoke.txt" 2>&1 || true
   row "REVOKE by postgres changes nothing in net" "$([ "$b" = "$(admin -c "$acl")" ] && echo PASS || echo FAIL)" "\`$(head -1 "$OUT/net-revoke.txt" | cut -c1-110)\`; owner $(admin -c "select distinct relowner::regrole from pg_class where relnamespace='net'::regnamespace and relkind='r'")"
   row "pg_net here" PASS "version $(admin -c "select extversion from pg_extension where extname='pg_net'"), http_get SECURITY DEFINER: $(admin -c "select bool_or(prosecdef) from pg_proc where pronamespace='net'::regnamespace and proname='http_get'"), rights of postgres on the queue: $(admin -c "select coalesce(string_agg(a.privilege_type,','),'none of its own') from pg_class c, aclexplode(c.relacl) a where c.oid='net.http_request_queue'::regclass and a.grantee='postgres'::regrole")"
-  # the caller needs the queue and its sequence; both come from PUBLIC
+  # In production these functions are SECURITY INVOKER (read 2026-12-24): the caller needs the queue and its
+  # sequence, and both come from PUBLIC. The local image makes them SECURITY DEFINER, so the test sets the mode first.
   admin > "$OUT/net-public.txt" 2>&1 <<'S' || true
 begin;
+do $$ declare f regprocedure; begin for f in select oid from pg_proc where pronamespace='net'::regnamespace and proname in ('http_get','http_post') loop execute format('alter function %s security invoker', f); end loop; end $$;
+savepoint open;
+set local role postgres;
+select 'with PUBLIC: '||(net.http_get('http://127.0.0.1:9') > 0);
+rollback to open;
 revoke all on all tables in schema net from public;
 revoke all on all sequences in schema net from public;
 set local role postgres;
@@ -68,7 +74,7 @@ select 'queue: '||has_table_privilege('net.http_request_queue','INSERT')||', seq
 select net.http_get('http://127.0.0.1:9');
 rollback;
 S
-  row "Without the right of PUBLIC, the scheduled calls of postgres would stop" "$(grep -q 'permission denied' "$OUT/net-public.txt" && echo PASS || echo FAIL)" "\`$(tr '\n' ' ' < "$OUT/net-public.txt" | cut -c1-200)\`"
+  row "As in production, without the right of PUBLIC the scheduled calls of postgres would stop" "$(grep -q 'with PUBLIC: true' "$OUT/net-public.txt" && grep -q 'permission denied' "$OUT/net-public.txt" && echo PASS || echo FAIL)" "\`$(tr '\n' ' ' < "$OUT/net-public.txt" | cut -c1-200)\`"
   for sc in net private; do code=$(curl -s -o "$OUT/err" -w '%{http_code}' -H "apikey: $ANON" -H "Accept-Profile: $sc" "$API_URL/rest/v1/matches?select=id&limit=1"); row "The API does not expose schema $sc" "$([ "$code" = 406 ] && echo PASS || echo FAIL)" "HTTP $code"; done
 else say ""; say "Schema net: pg_net is not available in this image, not tested."; bad=$((bad + 1)); fi
 say ""; say "Steps that failed: $bad"; [ "$bad" = 0 ]

@@ -43,8 +43,8 @@ what is needed. Without it the API answers "permission denied", which is the saf
 
 - The tables and functions belong to `supabase_admin` and are open to `PUBLIC`. `postgres`, which runs the migrations, is
   neither the owner nor a member of that role, and has no grant option: its `REVOKE` changes nothing (tested).
-- The scheduled jobs run as `postgres` and reach `net.http_post` through that same right of `PUBLIC`. Removing it without
-  granting `postgres` first would stop them (tested).
+- The scheduled jobs run as `postgres`. In production `net.http_post` runs with the rights of its caller, so they need that
+  same right of `PUBLIC`. Removing it without granting `postgres` first would stop them (tested in that mode).
 - The schema is not exposed by the API. The gate fails if it becomes exposed, or if a function open to users calls it.
 - Closing it needs Supabase support, or a change of the extension by the platform. Request: grant `postgres` and
   `service_role` explicitly, then revoke `PUBLIC`, `anon` and `authenticated`.
