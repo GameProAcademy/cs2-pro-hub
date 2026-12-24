@@ -1,0 +1,27 @@
+{
+  "static_from": "20261224000000",
+  "exposed_schemas": ["public", "graphql_public"],
+  "table_exceptions": {
+    "raw_evidence_artifacts": "20260926070000 grants ALL to authenticated. Known difference: production has SELECT and MAINTAIN only. Separate task.",
+    "raw_evidence_chunks": "20260926070000 grants ALL to authenticated. Known difference: production has SELECT and MAINTAIN only. Separate task."
+  },
+  "maintain_known": [
+    "catalog_content_groups",
+    "catalog_courses",
+    "catalog_import_runs",
+    "catalog_lessons",
+    "demo_identity_decisions",
+    "identity_correlation_evidence",
+    "match_participants",
+    "match_series",
+    "match_sources",
+    "player_nickname_history",
+    "player_profile_goals",
+    "player_profile_roles",
+    "raw_demo_evidence_reports",
+    "raw_evidence_artifacts",
+    "raw_evidence_chunks",
+    "round_players"
+  ],
+  "function_exceptions": {}
+}
