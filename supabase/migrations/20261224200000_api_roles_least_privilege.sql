@@ -19,10 +19,15 @@ DECLARE
   -- MAINTAIN exists since PostgreSQL 17
   rights constant text[] := ARRAY['TRUNCATE', 'REFERENCES', 'TRIGGER']
     || CASE WHEN current_setting('server_version_num')::int >= 170000 THEN ARRAY['MAINTAIN'] ELSE '{}'::text[] END;
-  keep constant text := $q$SELECT md5(string_agg(concat_ws('|', c.oid::regclass, a.grantee, a.privilege_type, a.is_grantable), ','
-      ORDER BY c.oid::regclass::text, a.grantee, a.privilege_type))
-    FROM pg_class c, aclexplode(c.relacl) a
-   WHERE c.oid = ANY ($1) AND NOT (a.grantee IN ('anon'::regrole, 'authenticated'::regrole) AND a.privilege_type = ANY ($2))$q$;
+  -- what must not change: owner, RLS and rights of every relation, rights on columns, every policy, every other default right
+  keep constant text := $q$SELECT md5(string_agg(x, E'\n' ORDER BY x COLLATE "C")) FROM (
+      SELECT concat_ws('|', 'rel', c.oid::regclass, c.relowner, c.relrowsecurity, c.relforcerowsecurity) x FROM pg_class c WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S') AND c.relpersistence <> 't'
+      UNION ALL SELECT concat_ws('|', 'right', c.oid::regclass, a.grantor, a.grantee, a.privilege_type, a.is_grantable) FROM pg_class c, aclexplode(c.relacl) a
+       WHERE c.relpersistence <> 't' AND NOT (c.oid = ANY ($1) AND a.grantee IN ('anon'::regrole, 'authenticated'::regrole) AND a.privilege_type = ANY ($2))
+      UNION ALL SELECT concat_ws('|', 'column', attrelid::regclass, attname, attacl) FROM pg_attribute WHERE attacl IS NOT NULL
+      UNION ALL SELECT concat_ws('|', 'policy', polrelid::regclass, polname, polcmd, polpermissive, polroles, pg_get_expr(polqual, polrelid), pg_get_expr(polwithcheck, polrelid)) FROM pg_policy
+      UNION ALL SELECT concat_ws('|', 'default', d.defaclrole, d.defaclnamespace, d.defaclobjtype, a.grantee, a.privilege_type, a.is_grantable) FROM pg_default_acl d, aclexplode(d.defaclacl) a
+       WHERE NOT (d.defaclrole = 'postgres'::regrole AND d.defaclnamespace = 'public'::regnamespace AND d.defaclobjtype = 'r' AND a.grantee IN ('anon'::regrole, 'authenticated'::regrole))) z$q$;
   before text; after text; t regclass; left_over text;
 BEGIN
   EXECUTE keep INTO before USING tabs, rights;
@@ -31,9 +36,9 @@ BEGIN
   END LOOP;
   ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
 
-  -- everything else on the five tables is what it was
+  -- everything else in the database is what it was
   EXECUTE keep INTO after USING tabs, rights;
-  IF before IS DISTINCT FROM after THEN RAISE EXCEPTION 'API_ROLE_PRIVILEGES: another right changed'; END IF;
+  IF before IS DISTINCT FROM after THEN RAISE EXCEPTION 'API_ROLE_PRIVILEGES: something else changed'; END IF;
   SELECT string_agg(concat_ws(' ', r, p, x), ', ') INTO left_over
     FROM unnest(tabs) x, unnest(ARRAY['anon', 'authenticated']) r, unnest(rights) p WHERE has_table_privilege(r, x::oid, p);
   IF left_over IS NOT NULL THEN RAISE EXCEPTION 'API_ROLE_PRIVILEGES: still granted: %', left_over; END IF;
