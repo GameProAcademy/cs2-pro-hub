@@ -25,10 +25,16 @@ test.setTimeout(20 * 60_000);
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const ALL = range(1, 25);
-type Allowed = { events: number[]; participants: number[]; app: number[]; lands?: RegExp };
+type Allowed = {
+  events: number[];
+  participants: number[];
+  players?: number[];
+  app: number[];
+  lands?: RegExp;
+};
 const only = (ids: number[]): Allowed => ({ events: ids, participants: ids, app: ids });
 const none = (lands: RegExp): Allowed => ({ events: [], participants: [], app: [], lands });
-/** events = round_events and match_rounds; participants = match_participants and round_players; app = pages. */
+/** events = round_events, match_rounds; participants = match_participants, and round_players unless `players` says otherwise; app = pages. */
 const ALLOWED: Record<string, Allowed> = {
   owner_a: only([1, 2, 3]),
   owner_b: only([4, 5]),
@@ -43,7 +49,11 @@ const ALLOWED: Record<string, Allowed> = {
   mfa_email_pending: none(/\/mfa/),
   mfa_totp_pending: none(/\/mfa|\/login/),
   // 'reactivation' state: the current rule still shows the participants of its own match, nothing else
-  inactive_inactivity: { ...none(/\/(login|reactivate|account-support)/), participants: [6] },
+  inactive_inactivity: {
+    ...none(/\/(login|reactivate|account-support)/),
+    participants: [6],
+    players: [],
+  },
   inactive_other: none(/\/(login|reactivate|account-support)/),
   revoked: none(/\/login/),
 };
@@ -188,7 +198,11 @@ test("API: every table and function shows each user exactly the allowed matches"
         status.add(r.status);
         if (matchesIn(r.text).length) seen[table].push(i);
       }
-      const want = /events|rounds/.test(table) ? allowed.events : allowed.participants;
+      const want = /events|rounds/.test(table)
+        ? allowed.events
+        : table === "round_players"
+          ? (allowed.players ?? allowed.participants)
+          : allowed.participants;
       expect(seen[table], `${name} ${table}`).toEqual(want);
     }
     const digests: Record<string, string> = {};

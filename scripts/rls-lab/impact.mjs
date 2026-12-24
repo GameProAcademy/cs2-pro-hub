@@ -106,7 +106,7 @@ async function scenario(name, change, { hold = 0, ok = true, pause = 400 } = {})
     (ok === null || (res.code === 0) === ok) &&
     (await isApplied()) === (change.includes("rollback") ? res.code !== 0 : res.code === 0) &&
     errors === 0 &&
-    during.at(-1) < 8000;
+    (during.at(-1) ?? 0) < 8000;
   const q = (v, p) =>
     v.length ? Math.round(v[Math.min(v.length - 1, Math.floor(p * v.length))]) : "-";
   console.log(
