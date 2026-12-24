@@ -32,6 +32,8 @@ type Allowed = {
   app: number[];
   lands?: RegExp;
 };
+/** Signed out: the login page, or already on the way to the GamePro ID sign-in. */
+const SIGNED_OUT = /\/(login|reactivate|account-support)|\/auth\/v1\/authorize\?provider=/;
 const only = (ids: number[]): Allowed => ({ events: ids, participants: ids, app: ids });
 const none = (lands: RegExp): Allowed => ({ events: [], participants: [], app: [], lands });
 /** events = round_events, match_rounds; participants = match_participants, and round_players unless `players` says otherwise; app = pages. */
@@ -47,15 +49,15 @@ const ALLOWED: Record<string, Allowed> = {
   mfa_email_ok: only([8]),
   mfa_totp_ok: only([9]),
   mfa_email_pending: none(/\/mfa/),
-  mfa_totp_pending: none(/\/mfa|\/login/),
+  mfa_totp_pending: none(/\/mfa/),
   // 'reactivation' state: the current rule still shows the participants of its own match, nothing else
   inactive_inactivity: {
-    ...none(/\/(login|reactivate|account-support)/),
+    ...none(SIGNED_OUT),
     participants: [6],
     players: [],
   },
-  inactive_other: none(/\/(login|reactivate|account-support)/),
-  revoked: none(/\/login/),
+  inactive_other: none(SIGNED_OUT),
+  revoked: none(SIGNED_OUT),
 };
 const mid = (i: number) => `10000000-0000-4000-8000-0000000${String(i).padStart(5, "0")}`;
 const pk = (i: number, k: number) =>
@@ -273,10 +275,15 @@ test("App: match list, match page, Arsenal and Coach for users with access", asy
     page.on("response", async (res) => {
       if (!res.url().includes("/_serverFn/") || res.request().method() !== "GET") return;
       const text = await res.text().catch(() => "");
+      const headers = await res
+        .request()
+        .allHeaders()
+        .catch(() => null); // the page may be closing
+      if (!headers) return;
       const key = `${name} ${res.url()}`;
       captured.set(key, {
         url: res.url(),
-        headers: await res.request().allHeaders(),
+        headers,
         shows: matchesIn(text),
       });
     });
@@ -350,6 +357,7 @@ test("App: match list, match page, Arsenal and Coach for users with access", asy
     expect(allowed.app, `${name} /coach shows`).toEqual(expect.arrayContaining(await shown(page)));
     log["pageErrors"] = errors;
     expect(errors, `${name} page errors`).toEqual([]);
+    await page.waitForTimeout(300);
     await page.context().close();
   }
 });

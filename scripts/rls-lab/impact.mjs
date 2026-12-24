@@ -143,6 +143,57 @@ const all = [
   await scenario("Roll back behind a 25 s query", rollback, { hold: 25, ok: false }),
 ];
 await prepare(apply);
+
+// Many changes in a row with people browsing fast: how often does a change fail, and does a reader ever notice?
+async function repeat(times) {
+  let stop = false;
+  let requests = 0;
+  let errors = 0;
+  let longest = 0;
+  const reader = async (seed) => {
+    for (let i = seed; !stop; i += 1) {
+      const n = Object.keys(own)[i % 4];
+      const [path, body] = REQUESTS[(i * 3) % REQUESTS.length](n);
+      const t = performance.now();
+      const r = await fetch(`${API}/rest/v1/${path}`, {
+        method: body ? "POST" : "GET",
+        headers: {
+          apikey: KEY,
+          authorization: `Bearer ${tokens[n]}`,
+          "content-type": "application/json",
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      const text = await r.text();
+      requests += 1;
+      longest = Math.max(longest, performance.now() - t);
+      if (r.status >= 400) {
+        errors += 1;
+        console.error(path.slice(0, 40), r.status, text.slice(0, 200));
+      }
+      await sleep(60 * Math.random());
+    }
+  };
+  const readers = Array.from({ length: 8 }, (_, i) => reader(i * 5));
+  const ends = {};
+  for (let i = 0; i < times; i += 1) {
+    const change = (await isApplied()) ? rollback : apply;
+    const r = await psql(["-f", change]);
+    const key = `${change === apply ? "apply" : "roll back"}: ${r.code ? r.err.slice(0, 60) : "committed"}`;
+    ends[key] = (ends[key] ?? 0) + 1;
+  }
+  stop = true;
+  await Promise.all(readers);
+  await prepare(apply);
+  const summary = Object.entries(ends)
+    .map(([k, v]) => `${k} (${v})`)
+    .join("; ");
+  console.log(
+    `\n${times} changes in a row, 8 clients browsing fast: ${summary}. ${requests} requests, ${errors} errors, longest ${Math.round(longest)} ms.`,
+  );
+  return errors === 0;
+}
+all.push(await repeat(40));
 const failed = all.filter((x) => !x).length;
 console.log(`\n${all.length} scenarios, ${failed} with errors for readers or an unexpected end`);
 process.exit(failed ? 1 : 0);

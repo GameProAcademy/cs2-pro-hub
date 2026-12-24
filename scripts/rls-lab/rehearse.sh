@@ -49,6 +49,7 @@ catalog original
 s=FAIL; sql -f $P/04_apply_guarded.sql > "$OUT/no-session.txt" 2>&1 || { grep -q 'NO SESSION TO CHECK WITH' "$OUT/no-session.txt" && s=PASS; } || true
 row "Guarded application with nobody signed in: refuses" $s "\`$(grep -o 'NO SESSION[^]]*' "$OUT/no-session.txt" | head -1)\`"; same original after-refusal
 
+if [ "${RLS_LAB_ONLY:-}" != impact ]; then
 app current
 verify current before
 run 04_apply_guarded.sql apply-1
@@ -72,7 +73,9 @@ diff "$OUT/catalog-original.sql" "$OUT/catalog-applied.sql" > "$OUT/catalog-chan
 s=PASS; node scripts/rls-lab/compare.mjs "$OUT" current applied rolledback reapplied > "$OUT/compare.log" 2>&1 || s=FAIL; row "Comparison of the four application passes" $s "$(grep -E '^Problems' "$OUT/compare.log" || tail -1 "$OUT/compare.log")"
 s=PASS; DB="$DB" OUT="$OUT" bash scripts/rls-lab/failures.sh > "$OUT/FAILURES.md" 2>"$OUT/failures.err" || s=FAIL; row "Lock, timeout and interruption tests" $s "$(tail -1 "$OUT/FAILURES.md")"
 same original after-failures
+fi
 s=PASS; node scripts/rls-lab/impact.mjs "$DB" > "$OUT/IMPACT.md" 2>"$OUT/impact.err" || s=FAIL; row "Readers during the change" $s "$(tail -1 "$OUT/IMPACT.md")"
 same original after-impact
+{ echo "# Deadlocks in the database log"; docker logs "$DB_CONTAINER" 2>&1 | grep -A14 'deadlock detected' | cut -c1-400 | head -80 || true; } > "$OUT/DEADLOCKS.md"
 rm -rf "$T"; rm -f "$OUT"/catalog-{after-refusal,rollback-1,rollback-2,applied-2,after-failures,after-impact}.sql
 say ""; say "Steps that failed: $bad"; [ "$bad" = 0 ]
