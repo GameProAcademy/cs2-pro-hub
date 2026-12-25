@@ -1,12 +1,13 @@
 # Reconciliation: the migrations and the match ownership policies of production
 
-Status (2026-12-24): migration written and tested on disposable databases. **Not applied in production, and production
-does not need it to work:** the change it describes is already there.
+Status: merged, and **recorded in the migration history of production on 2026-12-24 at 21:34 (Brasília)** with the owner's
+approval. Only the version `20261224193000` was recorded; the file was not run, because the change was already there.
+`verify.sql` before recording: `RECONCILED`. The history went from 289 to 290 versions and the older ones are the same.
 
 - Migration: `supabase/migrations/20261224193000_rls_owned_matches_reconciliation.sql`.
 - Verifier, read-only: `verify.sql`. Tests: `scripts/ci/rls-reconciliation/`, workflow `rls-reconciliation.yml`.
 
-## The difference
+## The difference, before the merge
 
 |                                                   | Production                                                  | A database built from the migrations of `main`         |
 | ------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------ |
@@ -50,7 +51,7 @@ No policy is created or removed. Who sees which match does not change.
 
 The tests cannot reproduce the size and traffic of production. That was measured there, and it is in the documents of #747.
 
-## Merging and recording it (future decisions of the owner)
+## Merging and recording it (done on 2026-12-24)
 
 1. **Merging changes nothing in the production database.** Nothing in this repository applies migrations there.
 2. It does not depend on the order in which #747, #748 and this pull request are merged. #747 already lists this file

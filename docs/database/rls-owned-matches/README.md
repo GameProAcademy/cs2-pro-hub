@@ -1,8 +1,8 @@
 # RLS: ownership of matches checked once instead of once per row
 
 Status: **applied in production on 2026-12-24 at 16:33 (Brasília)**, from commit `4cfc742d`. Verifier: 38 PASS, 0 FAIL,
-2 NOT COVERED. Record, evidence and limits: `APPLIED.md`. The migration that puts it in the history is in a separate pull
-request, [#749](https://github.com/GameProAcademy/cs2-pro-hub/pull/749), not applied.
+2 NOT COVERED. Record, evidence and limits: `APPLIED.md`. The migration that puts it in the history is
+[#749](https://github.com/GameProAcademy/cs2-pro-hub/pull/749), merged; its version was recorded in production on the same day.
 
 | File                     | Content                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------- |
@@ -107,4 +107,4 @@ disposable, with superuser `supabase_admin`: databases named `eq_*`, `lab_*` and
 
 ## Next
 
-Merge and migration #749 are decisions of the owner. To go back, `RUNBOOK.md`, section 2.
+Nothing pending. To go back, `RUNBOOK.md`, section 2.

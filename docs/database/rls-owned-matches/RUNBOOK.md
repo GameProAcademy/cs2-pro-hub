@@ -37,7 +37,7 @@ controls its own transaction.
 - [ ] Compare `pg_stat_statements`. Expected: a clear drop in the mean of the three functions.
 - [ ] Record the change as a migration in the repository, in a separate PR approved by the owner, and list that
       file in `scripts/ci/ownership/contract.json`. Until then the repository does not describe production.
-      **Open:** #749 is a draft; the file is already listed in the contract.
+      **Done:** #749, merged on 2026-12-24; version recorded in production.
 
 `03_verify.sql` reads real accounts. For each user it sets JWT claims locally, inside a read-only
 transaction, and compares what RLS shows with the rule. It returns counts, never ids.

@@ -1,7 +1,18 @@
 # Rights of the API roles on tables
 
-Status (2026-12-24): migration written and tested on a disposable Supabase. **Not applied in production.** Applying it
-needs the owner's explicit approval, separate from the merge.
+Status: **applied in production on 2026-12-24 at 21:32 (Brasília, 00:32 UTC on 12-25)**, once, with the owner's approval, from
+`main` `e3e106a1`. The rollback was not needed. The version `20261224200000` is **not** in the migration history of
+production: recording it is a separate decision of the owner.
+
+| Check in production, before and after              | Result                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| File                                               | sha256 `1def3057742be6cf735f07c7c5436df30880ac49b07aeb392b9c3fb4399d81c8`            |
+| Text that ran                                      | The block recorded by the database has the md5 of the one in the file; 1 call, 91 ms |
+| Rights removed                                     | 40: 24 on the five tables, 16 defaults. Every other right the same, by md5           |
+| Policies, functions, owners, RLS, column rights    | The same                                                                             |
+| `service_role`, objects of `supabase_admin`, `net` | The same                                                                             |
+| `gamepro_entitlements`                             | 32 rows, the same content                                                            |
+| As a user                                          | Same answers of the API; note and opinion on a death created, edited and removed     |
 
 - Migration: `supabase/migrations/20261224200000_api_roles_least_privilege.sql`. It undoes itself if an owner, an RLS
   flag, a policy or any other right in the database changes with it.
@@ -59,7 +70,7 @@ Supabase dashboard, and views that a migration drops and creates again.
 - What the project controls, and Supabase recommends: do not expose `net` in the API, give `LOGIN` to few roles, and treat every
   header sent through `pg_net` as readable by any role that can connect. Dropping and creating the extension again does not help.
 
-## Applying it (future approval)
+## Applying it (done on 2026-12-24, steps 1 to 5)
 
 1. Approve the commit. No long transaction, outside the backup window (03:00 to 04:00 in Brasília).
 2. Save the output of `python3 scripts/ci/privilege_gate.py --print-sql`, a read-only query.

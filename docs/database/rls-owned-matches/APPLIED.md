@@ -11,7 +11,7 @@
 | Verifier before, `current` | 32 PASS, 0 FAIL, 2 NOT COVERED (16:31)                                                            |
 | Verifier after, `proposal` | **38 PASS, 0 FAIL, 2 NOT COVERED** (16:33)                                                        |
 | What changed               | The `USING` text of four policies, and one new function                                           |
-| Migration history          | **Not recorded there.** The migration is in a separate pull request (last section)                |
+| Migration history          | Recorded later the same day, by #749 (last section)                                               |
 
 The headers of `01_apply.sql` and `04_apply_guarded.sql` still say `NOT APPLIED`. That is on purpose: they are the exact
 bytes that were approved and run, and their hashes are part of this record. This file has the current status.
@@ -61,7 +61,6 @@ was the check inside the transaction. No request arrived in that interval.
 
 ## The migration
 
-A database rebuilt from the migrations of `main` still gets the old policies. The migration that records this change is in a
-**separate pull request**, still a draft: [#749](https://github.com/GameProAcademy/cs2-pro-hub/pull/749). It does nothing in
-a database that is already as production is. Do not run `04_apply_guarded.sql` again: the function already exists, so it
-would stop with an error.
+[#749](https://github.com/GameProAcademy/cs2-pro-hub/pull/749), merged on 2026-12-24. Its version, `20261224193000`, was recorded in
+the history of production at 21:34 (Brasília) without running the file, which does nothing in a database that is already as
+production is. Do not run `04_apply_guarded.sql` again: the function already exists, so it would stop with an error.
