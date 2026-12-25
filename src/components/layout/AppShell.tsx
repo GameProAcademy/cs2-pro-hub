@@ -81,7 +81,7 @@ import { ACTIVATION_QUERY_KEY, getActivationState } from "@/lib/onboarding.funct
 import { cn } from "@/lib/utils";
 import { InstallAppButton, InstallInvite } from "@/components/pwa/InstallApp";
 
-/** Pages with a message composer at the bottom: the PWA banner would cover it (production 2026-12-10). */
+/** Pages with a message composer at the bottom: the app invite would cover it (production 2026-12-10). */
 const COMPOSER_PAGES = ["/coach", "/team/coach"];
 
 /** VGL 5.0 — the visual language of "you are here": surface, side bar, weight and colour. */
@@ -1008,7 +1008,7 @@ function SidebarContent({
             </Link>
           </Button>,
         )}
-        {/* PWA Install 2.0: below Tutorial e Suporte, above the account; only while not installed. */}
+        {/* GamePro App: below Tutorial e Suporte, above the account; gone once installed. */}
         <InstallAppButton compact={compact} />
         {adminSession
           ? tip(
@@ -1085,7 +1085,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
       <TooltipProvider delayDuration={150}>
         <div className="min-h-screen min-w-0 overflow-x-clip bg-background bg-[radial-gradient(1200px_600px_at_80%_-10%,color-mix(in_oklch,var(--primary)_6%,transparent),transparent)]">
-          {/* PWA banner waits until setup is done (setup owns the bottom of the screen) and never covers a
+          {/* The app invite waits until setup is done (setup owns the bottom of the screen) and never covers a
               message composer (Coach pages). */}
           <InstallInvite
             suppressed={!activated || COMPOSER_PAGES.some((p) => isOnPath(pathname, p))}

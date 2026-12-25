@@ -55,8 +55,4 @@ export const nav1En = {
   "nav1.syn.connected-accounts": "connected accounts, steam, faceit, gamers club, integrations",
   "nav1.syn.support": "tutorial, support, help, guide, academy",
   "nav1.syn.admin": "admin, administration",
-  "nav1.pwa.inapp.title": "Open in your browser to install",
-  "nav1.pwa.inapp.1": "This is another app's built-in browser, which cannot install web apps.",
-  "nav1.pwa.inapp.2": "Tap the menu (⋯ or ⋮) and choose “Open in browser” (Chrome or Safari).",
-  "nav1.pwa.inapp.3": "In the browser, use “Install app” in the CS2 INSIGHTS menu.",
 } as const;

@@ -55,11 +55,4 @@ export const nav1Fr = {
   "nav1.syn.connected-accounts": "comptes connectés, steam, faceit, gamers club",
   "nav1.syn.support": "tutoriel, assistance, aide, guide",
   "nav1.syn.admin": "admin, administration",
-  "nav1.pwa.inapp.title": "Ouvre dans ton navigateur pour installer",
-  "nav1.pwa.inapp.1":
-    "Tu es dans le navigateur intégré d'une autre application, qui n'installe pas les applications web.",
-  "nav1.pwa.inapp.2":
-    "Touche le menu (⋯ ou ⋮) et choisis « Ouvrir dans le navigateur » (Chrome ou Safari).",
-  "nav1.pwa.inapp.3":
-    "Dans le navigateur, utilise « Installer l'application » dans le menu de CS2 INSIGHTS.",
 } as const;

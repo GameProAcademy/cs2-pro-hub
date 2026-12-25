@@ -55,9 +55,4 @@ export const nav1PtBR = {
   "nav1.syn.connected-accounts": "contas conectadas, steam, faceit, gamers club, integrações",
   "nav1.syn.support": "tutorial, suporte, ajuda, academia, guia",
   "nav1.syn.admin": "admin, administração, painel admin",
-  "nav1.pwa.inapp.title": "Abra no navegador para instalar",
-  "nav1.pwa.inapp.1":
-    "Este é o navegador interno de outro aplicativo, que não instala aplicativos web.",
-  "nav1.pwa.inapp.2": "Toque no menu (⋯ ou ⋮) e escolha “Abrir no navegador” (Chrome ou Safari).",
-  "nav1.pwa.inapp.3": "No navegador, use “Instalar aplicativo” no menu do CS2 INSIGHTS.",
 } as const;

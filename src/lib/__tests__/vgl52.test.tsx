@@ -198,12 +198,12 @@ describe("wiring", () => {
     expect(f).toContain("parseGamersClubProfileUrl");
   });
 
-  it("coach drawer 40% wider; invite does not use the bottom-right corner", () => {
+  it("coach drawer 40% wider; the app invite never covers the Coach button", () => {
     expect(read("src/components/coach/CoachFab.tsx")).toContain("sm:w-[36.5rem]");
-    const inv = read("src/components/pwa/InstallApp.tsx");
-    expect(inv).toContain("backdrop-blur-xl");
-    expect(inv).not.toContain("sm:right-4");
-    expect(inv).toContain("lg:bottom-6");
+    // The invite (shared GamePro App script) stays above the Coach button.
+    expect(read("src/styles.css")).toMatch(
+      /body:has\(\[data-coach-fab\]\) \[data-gp-app-invite\] \{\s*--gp-app-bottom: 5\.5rem;/,
+    );
   });
 });
 

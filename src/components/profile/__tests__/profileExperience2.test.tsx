@@ -224,7 +224,7 @@ describe("save bar", () => {
   it("nothing fixed covers it: dock, Coach button and install invite give way", () => {
     const css = read("src/styles.css");
     expect(css).toMatch(
-      /body:has\(\[data-save-bar-floating\]\)\s*:is\(\[data-setup-dock\], \[data-coach-fab\], \[data-pwa-invite\]\)\s*\{\s*display: none;/,
+      /body:has\(\[data-save-bar-floating\]\)\s*:is\(\[data-setup-dock\], \[data-coach-fab\], \[data-gp-app-invite\]\)\s*\{\s*display: none;/,
     );
     expect(read("src/components/profile/CompetitiveIdentityForm.tsx")).toContain(
       '"data-save-bar-floating": ""',
@@ -232,7 +232,6 @@ describe("save bar", () => {
     for (const [file, mark] of [
       ["src/components/onboarding/SetupDock.tsx", "data-setup-dock"],
       ["src/components/coach/CoachFab.tsx", "data-coach-fab"],
-      ["src/components/pwa/InstallApp.tsx", "data-pwa-invite"],
     ] as const)
       expect(read(file)).toContain(mark);
   });
