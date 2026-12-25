@@ -1,0 +1,58 @@
+name: RLS reconciliation
+
+# The migration that records a change production already has (docs/database/rls-reconciliation/README.md):
+# on a disposable Supabase database it must do nothing in production's state, make the change from the state
+# before it, and refuse everything else. Synthetic data only, no secrets, never connects to production.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "docs/database/rls-reconciliation/**"
+      - "scripts/ci/rls-reconciliation/**"
+      - ".github/workflows/rls-reconciliation.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: rls-reconciliation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  reconciliation:
+    name: Reconciliation of the ownership policies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359
+        with:
+          version: 2.118.0
+      - name: Start a disposable Supabase with every migration
+        env:
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+        run: |
+          set -euo pipefail
+          # runner copy only: PostgreSQL 17 as in production
+          printf '\n[db]\nmajor_version = 17\n' >> supabase/config.toml
+          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,realtime,postgres-meta,storage-api > /dev/null
+      - name: PostgreSQL client
+        run: command -v psql || { sudo apt-get update && sudo apt-get install -y postgresql-client; }
+      - name: Nothing to do, change, refusals and equal access
+        run: >
+          bash scripts/ci/rls-reconciliation/live.sh "$RUNNER_TEMP/rc"
+          postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+          scripts/ci/rls-reconciliation/worlds.sql
+      - name: Reports
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/rc/RECONCILIATION.md" >> "$GITHUB_STEP_SUMMARY" || true
+          for f in RECONCILIATION.md verify-start.txt access-after.txt access.err; do
+            [ -f "$RUNNER_TEMP/rc/$f" ] && { echo "=====BEGIN $f"; cat "$RUNNER_TEMP/rc/$f"; echo "=====END $f"; } || true
+          done
