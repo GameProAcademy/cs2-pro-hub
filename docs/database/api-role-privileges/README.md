@@ -1,8 +1,8 @@
 # Rights of the API roles on tables
 
 Status: **applied in production on 2026-12-24 at 21:32 (Brasília, 00:32 UTC on 12-25)**, once, with the owner's approval, from
-`main` `e3e106a1`. The rollback was not needed. The version `20261224200000` is **not** in the migration history of
-production: recording it is a separate decision of the owner.
+`main` `e3e106a1`. The rollback was not needed. The version `20261224200000` was recorded in the migration
+history of production the same day at about 22:32, with the owner's approval and without running the file again.
 
 | Check in production, before and after              | Result                                                                               |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -13,6 +13,7 @@ production: recording it is a separate decision of the owner.
 | `service_role`, objects of `supabase_admin`, `net` | The same                                                                             |
 | `gamepro_entitlements`                             | 32 rows, the same content                                                            |
 | As a user                                          | Same answers of the API; note and opinion on a death created, edited and removed     |
+| History                                            | From 290 to 291 versions; the other 290 the same, by md5                             |
 
 - Migration: `supabase/migrations/20261224200000_api_roles_least_privilege.sql`. It undoes itself if an owner, an RLS
   flag, a policy or any other right in the database changes with it.
