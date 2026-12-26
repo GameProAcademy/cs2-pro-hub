@@ -8,6 +8,8 @@ import { defineConfig, devices } from "@playwright/test";
  * would capture the typed password and account data. The evidence is the JSON summary written by the
  * tests, which holds statuses and counts only.
  */
+const baseURL = process.env["E2E_BASE_URL"] ?? "https://gamepro.network";
+
 export default defineConfig({
   testDir: ".",
   testMatch: /.*\.e2e\.ts$/,
@@ -18,7 +20,17 @@ export default defineConfig({
   expect: { timeout: 30_000 },
   reporter: [["list"]],
   use: {
-    baseURL: process.env["E2E_BASE_URL"] ?? "https://gamepro.network",
+    baseURL,
+    // GamePro App invite: already seen today, so it never covers a button in the middle of a step.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: "gp.app.last", value: String(Date.now()) }],
+        },
+      ],
+    },
     trace: "off",
     video: "off",
     screenshot: "off",

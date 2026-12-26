@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { shouldRetryExpiredState } from "@/lib/gameproId/config";
 import { startGameProIdSignIn } from "@/lib/gameproId/signIn";
+import { GAMEPRO_APP_HOLD, GAMEPRO_APP_SCRIPT, GAMEPRO_APP_SKIP } from "@/lib/pwa/gameproApp";
 
 function NotFoundComponent() {
   return (
@@ -120,7 +121,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/pwa/apple-touch-icon.png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
+      // GamePro App: this small manifest only points to the one app (lib/pwa/gameproApp.ts).
+      { rel: "manifest", href: "/gamepro-app.webmanifest" },
+    ],
+    scripts: [
+      {
+        src: GAMEPRO_APP_SCRIPT,
+        async: true,
+        "data-skip": GAMEPRO_APP_SKIP.join(","),
+        "data-after": `[${GAMEPRO_APP_HOLD}]`,
+      },
     ],
   }),
 

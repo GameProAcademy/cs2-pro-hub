@@ -722,8 +722,17 @@
  * covered "Salvar"/"Descartar" (seen in production with a new account, 2026-12-22). They give way
  * until the player saves or discards.
  */
-body:has([data-save-bar-floating]) :is([data-setup-dock], [data-coach-fab], [data-pwa-invite]) {
+body:has([data-save-bar-floating]) :is([data-setup-dock], [data-coach-fab], [data-gp-app-invite]) {
   display: none;
+}
+/* GamePro App invite (shared script): above the bottom navigation and the Coach button. */
+body:has([data-mobile-bottom-nav]) [data-gp-app-invite] {
+  --gp-app-bottom: 4.75rem;
+}
+@media (min-width: 64rem) {
+  body:has([data-coach-fab]) [data-gp-app-invite] {
+    --gp-app-bottom: 5.5rem;
+  }
 }
 /* The setup dock is fixed over the end of the page: leave room to scroll past it. */
 body:has([data-setup-dock]) .vglx-page {
