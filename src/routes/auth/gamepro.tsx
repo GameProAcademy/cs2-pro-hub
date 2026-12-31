@@ -13,8 +13,8 @@ import { markSignIn } from "@/lib/startPanel";
 
 /**
  * End of "Entrar com GamePro ID" (and of the silent single sign-on). Supabase Auth already did the
- * OIDC code exchange with id.gamepro.gg and put the session in the URL; the browser client reads
- * it on load. The tokens are removed from the address bar at once and the same fail-closed checks
+ * OIDC code exchange with id.gamepro.gg and sends back a one-time code (PKCE); the browser client
+ * trades it for the session on load. The URL is cleaned at once and the same fail-closed checks
  * as the password login apply (ban/lifecycle, active profile, optional MFA).
  */
 export const Route = createFileRoute("/auth/gamepro")({
