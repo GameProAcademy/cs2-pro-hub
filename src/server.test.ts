@@ -102,4 +102,45 @@ describe("Security Program Phase 8 — security headers", () => {
     // The production live check reads HSTS on the redirect response of `/`.
     expect(res.headers.get("strict-transport-security")).toContain("max-age=31536000");
   });
+  it("pages allow only this site's scripts, by nonce; files keep the base policy", async () => {
+    const { withSecurityHeaders } = await import("./server");
+    const { newCspNonce } = await import("./lib/security/cspNonce");
+    const nonce = newCspNonce();
+    const req = new Request("https://gamepro.network/login");
+    const csp = withSecurityHeaders(
+      req,
+      new Response("ok", { headers: { "content-type": "text/html; charset=utf-8" } }),
+      nonce,
+    ).headers.get("content-security-policy");
+    const scripts = csp?.split("; ").find((d) => d.startsWith("script-src "));
+    expect(scripts).toContain(`'nonce-${nonce}'`);
+    expect(scripts).not.toMatch(/unsafe-inline|'unsafe-eval'|\*|data:/);
+    expect(csp).toContain("script-src-attr 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    const js = withSecurityHeaders(
+      req,
+      new Response("ok", { headers: { "content-type": "text/javascript" } }),
+      nonce,
+    ).headers.get("content-security-policy");
+    expect(js).not.toContain("script-src");
+    expect(newCspNonce()).not.toBe(nonce);
+  });
+  it("replaces a nonce sent by the visitor", async () => {
+    const { CSP_NONCE_HEADER, NONCE_RE, newCspNonce, withCspNonce } =
+      await import("./lib/security/cspNonce");
+    const nonce = newCspNonce();
+    expect(nonce).toMatch(NONCE_RE);
+    const req = withCspNonce(
+      new Request("https://gamepro.network/", {
+        headers: { [CSP_NONCE_HEADER]: "attacker", cookie: "a=1" },
+      }),
+      nonce,
+    );
+    expect(req.headers.get(CSP_NONCE_HEADER)).toBe(nonce);
+    expect(req.headers.get("cookie")).toBe("a=1");
+  });
+  it("the error page works without inline handlers", async () => {
+    const { renderErrorPage } = await import("./lib/error-page");
+    expect(renderErrorPage()).not.toMatch(/\son\w+=|<script/);
+  });
 });

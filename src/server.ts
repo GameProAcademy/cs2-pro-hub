@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { newCspNonce, scriptPolicy, withCspNonce } from "./lib/security/cspNonce";
 import { evaluateStagingGate, markStagingResponse } from "./lib/stagingGate";
 
 type ServerEntry = {
@@ -38,7 +39,8 @@ export function bindAttestationRuntimeSecrets(env: unknown): void {
  * its own host, which must keep working):
  *  - HSTS, `nosniff` and `strict-origin-when-cross-origin`;
  *  - framing forbidden (clickjacking): CSP `frame-ancestors 'none'` + `X-Frame-Options: DENY`;
- *  - `base-uri 'self'` and `object-src 'none'` (no script-affecting CSP: no breakage risk);
+ *  - `base-uri 'self'` and `object-src 'none'` ; on pages, `script-src` with a per-request nonce
+ *    (see `lib/security/cspNonce.ts`);
  *  - Permissions-Policy denying sensors the app never uses;
  *  - COOP `same-origin-allow-popups` (OAuth / FACEIT / Steam pop-ups keep working).
  * Existing values are never overwritten.
@@ -57,7 +59,11 @@ export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
   ["Cross-Origin-Opener-Policy", "same-origin-allow-popups"],
 ];
 
-export function withSecurityHeaders(request: Request, response: Response): Response {
+export function withSecurityHeaders(
+  request: Request,
+  response: Response,
+  nonce?: string,
+): Response {
   let host = "";
   try {
     host = new URL(request.url).hostname.toLowerCase();
@@ -65,7 +71,15 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
     return response;
   }
   if (!PRODUCTION_HOSTS.has(host)) return response;
-  const missing = SECURITY_HEADERS.filter(([name]) => !response.headers.has(name));
+  // Pages also say which scripts may run; files and API answers keep the base policy.
+  const page = nonce && (response.headers.get("content-type") ?? "").startsWith("text/html");
+  const missing = SECURITY_HEADERS.filter(([name]) => !response.headers.has(name)).map(
+    ([name, value]) =>
+      [
+        name,
+        page && name === "Content-Security-Policy" ? `${value}; ${scriptPolicy(nonce)}` : value,
+      ] as const,
+  );
   if (missing.length === 0) return response;
   try {
     for (const [name, value] of missing) response.headers.set(name, value);
@@ -132,10 +146,18 @@ export default {
     try {
       bindAttestationRuntimeSecrets(env);
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      // Only page loads are rebuilt with the nonce; uploads and server functions pass untouched.
+      const nonce =
+        request.method === "GET" || request.method === "HEAD" ? newCspNonce() : undefined;
+      const response = await handler.fetch(
+        nonce ? withCspNonce(request, nonce) : request,
+        env,
+        ctx,
+      );
       const finalResponse = withSecurityHeaders(
         request,
         await normalizeCatastrophicSsrResponse(response),
+        nonce,
       );
       return gate.kind === "pass" ? markStagingResponse(finalResponse) : finalResponse;
     } catch (error) {

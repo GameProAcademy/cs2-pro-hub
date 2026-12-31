@@ -55,6 +55,8 @@ function createSupabaseClient() {
       storage: brokeredPreviewStorage(),
       persistSession: true,
       autoRefreshToken: true,
+      // PKCE: the sign-in comes back with a one-time code, never with the session tokens in the URL.
+      flowType: "pkce",
     },
   });
 }

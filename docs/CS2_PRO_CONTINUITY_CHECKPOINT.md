@@ -6,6 +6,8 @@
 
 Última missão entregue (22/12/2026): **Profile Experience 2.0** — `docs/profile/PROFILE_EXPERIENCE_2_FINAL_REPORT.md` (#741, `main` `2d0a48a2`, Worker `cs2pro-web` publicado 04:07 UTC; sem migration; Railway inalterado). Correção da barra de salvar no #745 (`e14dcb9d`). VALIDADO EM PRODUÇÃO com a conta de teste (salvar, 1536 px e 394 px). A tabela abaixo é da migração de 18/12 e fica como HISTÓRICO.
 
+**Segurança (31/12/2026):** login do GamePro ID com PKCE (o endereço de retorno traz um código de uso único, nunca as chaves da sessão), `script-src` com nonce por página (`src/lib/security/cspNonce.ts`) e bibliotecas com aviso atualizadas. Resta o aviso do `zod` 3 (só corrigido na versão 4, que exige migração). Um script externo novo precisa entrar em `scriptPolicy`. Sem mudança em banco, `/upload`, parser ou Railway.
+
 Atualizado em: 2026-12-22 02:00 (America/Sao_Paulo) — Claude é a IA principal do Coach; antes: migração concluída (W7) e W8 aprovada
 
 Estados usados: CONFIRMADO · IMPLEMENTADO, NÃO VALIDADO · VALIDADO EM TESTE · VALIDADO EM
