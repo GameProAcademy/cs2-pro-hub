@@ -160,8 +160,8 @@ export const privacyEs: LegalDoc = {
         "En CS2 INSIGHTS, GamePro Academy y HUB ID, solo usamos el almacenamiento estrictamente necesario: la sesión de inicio, el idioma elegido y las preferencias de interfaz, guardados en tu navegador. No usamos cookies publicitarias ni de seguimiento de terceros.",
         "Nuestra infraestructura de red puede usar cookies técnicas de seguridad, necesarias para proteger el servicio frente a tráfico abusivo.",
         "En gamepro.gg y lobby.gamepro.gg también usamos Google Analytics para saber qué páginas se visitan y de dónde vienen las visitas. Guarda cookies en tu navegador (con nombres que empiezan por _ga) y envía a Google datos técnicos, como la dirección IP, el navegador y la página visitada. Estos datos no se usan para anuncios.",
-        "En la Unión Europea, el Espacio Económico Europeo, el Reino Unido y Suiza, o cuando no podemos identificar el país, Google Analytics solo se activa después de que lo aceptes. En los demás países está activo por defecto, sobre la base de nuestro interés legítimo en medir la audiencia, y puedes desactivarlo cuando quieras.",
-        "Puedes cambiar tu elección en cualquier momento en “Preferencias de cookies”, en el pie de página de gamepro.gg o en la página de reglas del Lobby. La elección vale para los dos sitios y se guarda durante seis meses en la cookie gp_consent. Si te suscribes al Pase GamePro desde gamepro.gg con la medición activa, los pasos de la suscripción también se cuentan en Google Analytics, sin nombre ni correo.",
+        "En todos los países, Google Analytics solo se activa después de que lo permitas en el aviso que muestra cada uno de estos sitios. Si lo rechazas o no respondes, no se mide nada.",
+        "La respuesta se guarda en tu navegador, por separado para cada sitio. Para cambiar de opinión, borra los datos del sitio en los ajustes del navegador y el aviso volverá a aparecer. Si te suscribes al Pase GamePro desde gamepro.gg después de permitir la medición, los pasos de la suscripción también se cuentan en Google Analytics, sin nombre ni correo.",
       ],
     },
     {
