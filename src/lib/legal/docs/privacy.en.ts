@@ -160,8 +160,8 @@ export const privacyEn: LegalDoc = {
         "On CS2 INSIGHTS, GamePro Academy and HUB ID, we only use strictly necessary storage: the login session, the chosen language and interface preferences, kept in your browser. We do not use advertising cookies or third-party tracking cookies.",
         "Our network infrastructure may use technical security cookies needed to protect the service against abusive traffic.",
         "On gamepro.gg and lobby.gamepro.gg, we also use Google Analytics to learn which pages are visited and where visits come from. It stores cookies in your browser (with names starting with _ga) and sends Google technical data such as IP address, browser and page visited. This data is not used for advertising.",
-        "In the European Union, the European Economic Area, the United Kingdom and Switzerland, or when we cannot identify the country, Google Analytics is only activated after you accept it. In other countries it is on by default, based on our legitimate interest in measuring our audience, and you can turn it off whenever you want.",
-        "You can change your choice at any time in “Cookie preferences”, in the footer of gamepro.gg or on the Lobby rules page. The choice applies to both sites and is kept for six months in the gp_consent cookie. If you subscribe to the GamePro Pass from gamepro.gg with measurement on, the subscription steps are also counted in Google Analytics, without your name or email.",
+        "In every country, Google Analytics is only activated after you allow it in the notice shown on each of these sites. If you decline or do not answer, nothing is measured.",
+        "Your answer is kept in your browser, separately for each site. To change your mind, clear the site's data in your browser settings and the notice will appear again. If you subscribe to the GamePro Pass from gamepro.gg after allowing measurement, the subscription steps are also counted in Google Analytics, without your name or email.",
       ],
     },
     {
