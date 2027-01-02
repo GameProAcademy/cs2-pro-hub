@@ -1,6 +1,6 @@
 import type { LegalDoc } from "../legalTypes";
 
-/** Politique de confidentialité — fr (version 2026-12-19). Décrit uniquement ce que fait CS2 INSIGHTS. */
+/** Politique de confidentialité — fr (version 2027-01-02). Décrit uniquement ce que fait CS2 INSIGHTS. */
 export const privacyFr: LegalDoc = {
   title: "Politique de confidentialité",
   intro:
@@ -157,8 +157,11 @@ export const privacyFr: LegalDoc = {
     {
       h: "18. Cookies et technologies similaires",
       p: [
-        "Nous utilisons uniquement le stockage strictement nécessaire : la session de connexion, la langue choisie et les préférences d'interface, conservées dans ton navigateur. Nous n'utilisons ni cookies publicitaires ni cookies de suivi tiers.",
+        "Sur CS2 INSIGHTS, GamePro Academy et HUB ID, nous utilisons uniquement le stockage strictement nécessaire : la session de connexion, la langue choisie et les préférences d'interface, conservées dans ton navigateur. Nous n'utilisons ni cookies publicitaires ni cookies de suivi tiers.",
         "Notre infrastructure réseau peut utiliser des cookies techniques de sécurité, nécessaires pour protéger le service contre le trafic abusif.",
+        "Sur gamepro.gg et lobby.gamepro.gg, nous utilisons aussi Google Analytics pour savoir quelles pages sont visitées et d'où viennent les visites. Il enregistre des cookies dans ton navigateur (dont le nom commence par _ga) et envoie à Google des données techniques, comme l'adresse IP, le navigateur et la page visitée. Ces données ne servent pas à la publicité.",
+        "Dans l'Union européenne, l'Espace économique européen, au Royaume-Uni et en Suisse, ou lorsque nous ne pouvons pas identifier le pays, Google Analytics n'est activé qu'après ton accord. Dans les autres pays, il est actif par défaut, sur la base de notre intérêt légitime à mesurer l'audience, et tu peux le désactiver quand tu veux.",
+        "Tu peux modifier ton choix à tout moment dans « Préférences de cookies », en bas de page de gamepro.gg ou sur la page des règles du Lobby. Ce choix vaut pour les deux sites et est conservé six mois dans le cookie gp_consent. Si tu t'abonnes au Pass GamePro depuis gamepro.gg avec la mesure active, les étapes de l'abonnement sont aussi comptées dans Google Analytics, sans ton nom ni ton e-mail.",
       ],
     },
     {

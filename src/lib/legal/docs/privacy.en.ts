@@ -1,6 +1,6 @@
 import type { LegalDoc } from "../legalTypes";
 
-/** Privacy Policy — en (version 2026-12-19). Describes only what CS2 INSIGHTS does today. */
+/** Privacy Policy — en (version 2027-01-02). Describes only what CS2 INSIGHTS does today. */
 export const privacyEn: LegalDoc = {
   title: "Privacy Policy",
   intro:
@@ -157,8 +157,11 @@ export const privacyEn: LegalDoc = {
     {
       h: "18. Cookies and similar technologies",
       p: [
-        "We only use strictly necessary storage: the login session, the chosen language and interface preferences, kept in your browser. We do not use advertising cookies or third-party tracking cookies.",
+        "On CS2 INSIGHTS, GamePro Academy and HUB ID, we only use strictly necessary storage: the login session, the chosen language and interface preferences, kept in your browser. We do not use advertising cookies or third-party tracking cookies.",
         "Our network infrastructure may use technical security cookies needed to protect the service against abusive traffic.",
+        "On gamepro.gg and lobby.gamepro.gg, we also use Google Analytics to learn which pages are visited and where visits come from. It stores cookies in your browser (with names starting with _ga) and sends Google technical data such as IP address, browser and page visited. This data is not used for advertising.",
+        "In the European Union, the European Economic Area, the United Kingdom and Switzerland, or when we cannot identify the country, Google Analytics is only activated after you accept it. In other countries it is on by default, based on our legitimate interest in measuring our audience, and you can turn it off whenever you want.",
+        "You can change your choice at any time in “Cookie preferences”, in the footer of gamepro.gg or on the Lobby rules page. The choice applies to both sites and is kept for six months in the gp_consent cookie. If you subscribe to the GamePro Pass from gamepro.gg with measurement on, the subscription steps are also counted in Google Analytics, without your name or email.",
       ],
     },
     {
