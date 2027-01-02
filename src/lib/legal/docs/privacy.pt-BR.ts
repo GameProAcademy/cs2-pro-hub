@@ -1,6 +1,6 @@
 import type { LegalDoc } from "../legalTypes";
 
-/** Política de Privacidade — pt-BR (versão 2026-12-19). Só descreve o que o CS2 INSIGHTS faz hoje. */
+/** Política de Privacidade — pt-BR (versão 2027-01-02). Só descreve o que o CS2 INSIGHTS faz hoje. */
 export const privacyPtBR: LegalDoc = {
   title: "Política de Privacidade",
   intro:
@@ -157,8 +157,11 @@ export const privacyPtBR: LegalDoc = {
     {
       h: "18. Cookies e tecnologias semelhantes",
       p: [
-        "Utilizamos apenas armazenamento estritamente necessário: a sessão de login, o idioma escolhido e preferências de interface, guardados no seu navegador. Não utilizamos cookies de publicidade nem de rastreamento de terceiros.",
+        "No CS2 INSIGHTS, na GamePro Academy e no HUB ID, utilizamos apenas armazenamento estritamente necessário: a sessão de login, o idioma escolhido e preferências de interface, guardados no seu navegador. Não utilizamos cookies de publicidade nem de rastreamento de terceiros.",
         "A nossa infraestrutura de rede pode usar cookies técnicos de segurança, necessários para proteger o serviço contra tráfego abusivo.",
+        "Nos sites gamepro.gg e lobby.gamepro.gg, usamos também o Google Analytics para saber quais páginas são visitadas e de onde vêm as visitas. Ele grava cookies no seu navegador (com nomes que começam por _ga) e envia ao Google dados técnicos, como endereço IP, navegador e página visitada. Esses dados não são usados para anúncios.",
+        "Na União Europeia, no Espaço Econômico Europeu, no Reino Unido e na Suíça, ou quando não conseguimos identificar o país, o Google Analytics só é ativado depois que você aceita. Nos demais países ele fica ativo por padrão, com base no nosso interesse legítimo em medir a audiência, e você pode desligá-lo quando quiser.",
+        "Você pode mudar a sua escolha a qualquer momento em “Preferências de cookies”, no rodapé do gamepro.gg ou na página de regras do Lobby. A escolha vale para os dois sites e fica guardada por seis meses no cookie gp_consent. Se você assinar o Passe GamePro a partir do gamepro.gg com a medição ativa, as etapas da assinatura também são contadas no Google Analytics, sem nome nem e-mail.",
       ],
     },
     {
